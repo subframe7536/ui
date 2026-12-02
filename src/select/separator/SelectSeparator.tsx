@@ -21,7 +21,7 @@ export interface SelectSeparatorProps extends BaseUIComponentProps<'div', Select
 export function SelectSeparator(props: SelectSeparatorProps): JSX.Element {
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'div'>) => {
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: SelectSeparatorState) => JSX.Element)(
@@ -31,7 +31,8 @@ export function SelectSeparator(props: SelectSeparatorProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <div {...(p as ElementPropsOf<'div'>)} />
   }

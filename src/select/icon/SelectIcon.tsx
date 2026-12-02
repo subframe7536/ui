@@ -30,7 +30,7 @@ export function SelectIcon(props: SelectIconProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'children')
 
-  const Render = (p: RenderElementProps<'span'>) => {
+  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: SelectIconState) => JSX.Element)(
@@ -40,7 +40,8 @@ export function SelectIcon(props: SelectIconProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <span {...(p as ElementPropsOf<'span'>)} />
   }

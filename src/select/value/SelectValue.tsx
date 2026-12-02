@@ -66,7 +66,7 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
 
   const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'span'>) => {
+  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: SelectValueState) => JSX.Element)(
@@ -76,7 +76,8 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <span {...(p as ElementPropsOf<'span'>)} />
   }

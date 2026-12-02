@@ -41,7 +41,7 @@ export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>) => {
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: SelectBackdropState) => JSX.Element)(
@@ -51,7 +51,8 @@ export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <div {...(p as ElementPropsOf<'div'>)} />
   }
