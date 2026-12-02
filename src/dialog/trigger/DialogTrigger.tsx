@@ -1,3 +1,4 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
@@ -7,6 +8,7 @@ import { REASONS } from '../../internals/reasons'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
@@ -40,7 +42,8 @@ export interface DialogTriggerProps
 export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
   const ctx = useDialogContext()
   const disabled = () => Boolean(props.disabled)
-  const isNativeButton = () => props.nativeButton ?? true
+  const isNativeButton = () =>
+    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
 
   const state = (): DialogTriggerState => ({
     open: ctx.open(),
@@ -58,12 +61,20 @@ export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'button'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, state()))
-    ) : (
-      <button {...(p as ElementPropsOf<'button'>)} />
-    )
+  const Render = (p: RenderElementProps<'button'>) => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: DialogTriggerState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+    }
+    return <button {...(p as ElementPropsOf<'button'>)} />
+  }
 
   return (
     <Render

@@ -1,3 +1,4 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -17,6 +18,7 @@ import type { TransitionStatus } from '../../internals/transition-status'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
 
@@ -245,12 +247,20 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, state()))
-    ) : (
-      <div {...(p as ElementPropsOf<'div'>)} />
-    )
+  const Render = (p: RenderElementProps<'div'>) => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: DialogPopupState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
 
   return (
     <Render
