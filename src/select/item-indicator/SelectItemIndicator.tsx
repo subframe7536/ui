@@ -1,9 +1,11 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
 
@@ -38,12 +40,20 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
 
-  const Render = (p: RenderElementProps<'span'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, state()))
-    ) : (
-      <span {...(p as ElementPropsOf<'span'>)} />
-    )
+  const Render = (p: RenderElementProps<'span'>) => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: SelectItemIndicatorState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+    }
+    return <span {...(p as ElementPropsOf<'span'>)} />
+  }
 
   return (
     <Show when={shouldRender()}>

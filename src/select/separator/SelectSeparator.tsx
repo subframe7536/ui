@@ -1,9 +1,11 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
@@ -19,12 +21,20 @@ export interface SelectSeparatorProps extends BaseUIComponentProps<'div', Select
 export function SelectSeparator(props: SelectSeparatorProps): JSX.Element {
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'div'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
-    ) : (
-      <div {...(p as ElementPropsOf<'div'>)} />
-    )
+  const Render = (p: RenderElementProps<'div'>) => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: SelectSeparatorState) => JSX.Element)(
+          p as Record<string, unknown>,
+          EMPTY_STATE,
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
 
   return (
     <Render

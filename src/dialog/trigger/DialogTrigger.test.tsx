@@ -26,6 +26,24 @@ describe('Dialog.Trigger', () => {
     expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
+  it('supports string tag name in render prop (e.g. render="a")', () => {
+    render(() => (
+      <Dialog.Root>
+        <Dialog.Trigger render="a">Open Link</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup>Link Dialog</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open Link' })
+    expect(trigger.tagName).toBe('A')
+    expect(trigger.getAttribute('tabindex')).toBe('0')
+
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
   it('ignores interaction when disabled', () => {
     render(() => (
       <Dialog.Root>

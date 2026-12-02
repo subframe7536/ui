@@ -1,3 +1,4 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createMemo, omit, untrack } from 'solid-js'
 
@@ -8,6 +9,7 @@ import { createTypeahead } from '../../internals/typeahead'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
@@ -38,7 +40,8 @@ export interface SelectTriggerProps
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const ctx = useSelectContext()
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
-  const isNativeButton = () => props.nativeButton ?? true
+  const isNativeButton = () =>
+    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
 
   const state = (): SelectTriggerState => ({
     open: ctx.open(),
@@ -69,12 +72,20 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'button'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, state()))
-    ) : (
-      <button {...(p as ElementPropsOf<'button'>)} />
-    )
+  const Render = (p: RenderElementProps<'button'>) => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: SelectTriggerState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+    }
+    return <button {...(p as ElementPropsOf<'button'>)} />
+  }
 
   return (
     <Render

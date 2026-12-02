@@ -1,3 +1,4 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -7,6 +8,7 @@ import { REASONS } from '../../internals/reasons'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
@@ -109,12 +111,20 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'onClick',
   )
 
-  const Render = (p: RenderElementProps<'div'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, state()))
-    ) : (
-      <div {...(p as ElementPropsOf<'div'>)} />
-    )
+  const Render = (p: RenderElementProps<'div'>) => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: SelectItemState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
 
   return (
     <SelectItemProvider
