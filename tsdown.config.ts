@@ -6,7 +6,7 @@ const entry = {
   index: './src/index.ts',
   dialog: './src/dialog/index.ts',
   select: './src/select/index.ts',
-  shared: './src/shared/index.ts',
+  types: './src/types/index.ts',
 }
 
 const packageExports: ExportsOptions = {
@@ -55,7 +55,11 @@ export default defineConfig([
     exports: packageExports,
   },
   {
-    entry,
+    entry: {
+      index: './src/index.ts',
+      dialog: './src/dialog/index.ts',
+      select: './src/select/index.ts',
+    },
     unbundle: true,
     clean: false,
     platform: 'neutral',

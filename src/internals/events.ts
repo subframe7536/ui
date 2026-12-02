@@ -1,0 +1,53 @@
+import type { JSX } from '@solidjs/web'
+
+import type { BaseUIEvent, MaybeBaseUIEvent } from './types'
+import { callHandler } from './utils'
+
+export function ensureBaseUIEvent<E extends Event>(event: E): BaseUIEvent<E> {
+  const candidate = event as MaybeBaseUIEvent<E>
+  if (typeof candidate.preventBaseUIHandler !== 'function') {
+    let prevented = false
+    Object.defineProperties(candidate, {
+      preventBaseUIHandler: {
+        configurable: true,
+        value() {
+          prevented = true
+        },
+      },
+      baseUIHandlerPrevented: {
+        configurable: true,
+        get() {
+          return prevented
+        },
+      },
+    })
+  }
+  return candidate as BaseUIEvent<E>
+}
+
+export function composeBaseUIEventHandler<TElement, E extends Event>(
+  userHandler: JSX.EventHandlerUnion<TElement, E> | undefined,
+  internalHandler: JSX.EventHandlerUnion<TElement, E> | undefined,
+): JSX.EventHandler<TElement, E> | undefined {
+  if (!userHandler) {
+    return internalHandler as JSX.EventHandler<TElement, E> | undefined
+  }
+  if (!internalHandler) {
+    return (event) => {
+      callHandler(
+        ensureBaseUIEvent(event) as E & { currentTarget: TElement; target: Element },
+        userHandler,
+      )
+    }
+  }
+  return (event) => {
+    const baseEvent = ensureBaseUIEvent(event) as BaseUIEvent<E> & {
+      currentTarget: TElement
+      target: Element
+    }
+    callHandler(baseEvent, userHandler)
+    if (!baseEvent.baseUIHandlerPrevented) {
+      callHandler(baseEvent, internalHandler)
+    }
+  }
+}

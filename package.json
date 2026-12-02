@@ -44,10 +44,9 @@
       "solid": "./dist/select.jsx",
       "default": "./dist/select.mjs"
     },
-    "./shared": {
-      "types": "./dist/shared.d.mts",
-      "solid": "./dist/shared.jsx",
-      "default": "./dist/shared.mjs"
+    "./types": {
+      "types": "./dist/types.d.mts",
+      "default": "./dist/types.mjs"
     },
     "./package.json": "./package.json"
   },
