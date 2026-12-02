@@ -1,11 +1,11 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
 describe('Select.Popup', () => {
   it('supports Home, End, ArrowUp, Escape, and Tab keyboard interactions', () => {
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Select.Root>
         <Select.Trigger>
           <Select.Value placeholder="Pick" />
@@ -28,13 +28,13 @@ describe('Select.Popup', () => {
       </Select.Root>
     ))
 
-    const trigger = getByRole('combobox')
+    const trigger = screen.getByRole('combobox')
     fireEvent.click(trigger)
 
-    const listbox = getByRole('listbox')
-    const alpha = getByRole('option', { name: 'Alpha' })
-    const beta = getByRole('option', { name: 'Beta' })
-    const gamma = getByRole('option', { name: 'Gamma' })
+    const listbox = screen.getByRole('listbox')
+    const alpha = screen.getByRole('option', { name: 'Alpha' })
+    const beta = screen.getByRole('option', { name: 'Beta' })
+    const gamma = screen.getByRole('option', { name: 'Gamma' })
 
     expect(alpha.hasAttribute('data-highlighted')).toBe(true)
 
@@ -48,6 +48,6 @@ describe('Select.Popup', () => {
     expect(alpha.hasAttribute('data-highlighted')).toBe(true)
 
     fireEvent.keyDown(listbox, { key: 'Tab' })
-    expect(queryByRole('listbox')).toBeNull()
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 })

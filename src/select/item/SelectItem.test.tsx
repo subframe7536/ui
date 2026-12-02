@@ -1,11 +1,11 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
 describe('Select.Item', () => {
   it('supports pointer hover highlight and ItemIndicator keepMounted', () => {
-    const { getByRole, getByTestId } = render(() => (
+    render(() => (
       <Select.Root defaultValue="a">
         <Select.Trigger>
           <Select.Value>{(value) => `Selected: ${String(value)}`}</Select.Value>
@@ -27,14 +27,14 @@ describe('Select.Item', () => {
       </Select.Root>
     ))
 
-    const trigger = getByRole('combobox')
+    const trigger = screen.getByRole('combobox')
     expect(trigger.textContent).toContain('Selected: a')
 
     fireEvent.click(trigger)
-    expect(getByTestId('ind-a').hasAttribute('data-selected')).toBe(true)
-    expect(getByTestId('ind-b').hasAttribute('data-selected')).toBe(false)
+    expect(screen.getByTestId('ind-a').hasAttribute('data-selected')).toBe(true)
+    expect(screen.getByTestId('ind-b').hasAttribute('data-selected')).toBe(false)
 
-    const beta = getByRole('option', { name: 'Beta' })
+    const beta = screen.getByRole('option', { name: 'Beta' })
     fireEvent.pointerMove(beta)
     expect(beta.hasAttribute('data-highlighted')).toBe(true)
   })

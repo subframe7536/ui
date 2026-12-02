@@ -1,11 +1,11 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
 describe('Select.Trigger', () => {
   it('supports preventBaseUIHandler(), functional class/style, and render prop', () => {
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Select.Root>
         <Select.Trigger
           class={(state) => ['trigger-base', state.placeholder ? 'is-placeholder' : 'has-value']}
@@ -27,13 +27,13 @@ describe('Select.Trigger', () => {
       </Select.Root>
     ))
 
-    const trigger = getByRole('combobox')
+    const trigger = screen.getByRole('combobox')
     expect(trigger.getAttribute('data-custom')).toBe('trigger')
     expect(trigger.className).toContain('trigger-base')
     expect(trigger.className).toContain('is-placeholder')
     expect(trigger.style.opacity).toBe('0.8')
 
     fireEvent.click(trigger)
-    expect(queryByRole('listbox')).toBeNull()
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 })

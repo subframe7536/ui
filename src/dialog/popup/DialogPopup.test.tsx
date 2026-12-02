@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
@@ -8,9 +8,14 @@ describe('Dialog.Popup', () => {
     let customInput: HTMLInputElement | undefined
     let finalButton: HTMLButtonElement | undefined
 
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <div>
-        <button ref={(el) => { finalButton = el }} type="button">
+        <button
+          ref={(el) => {
+            finalButton = el
+          }}
+          type="button"
+        >
           Final Target
         </button>
         <Dialog.Root>
@@ -23,7 +28,12 @@ describe('Dialog.Popup', () => {
             >
               <Dialog.Title id="custom-title">Title</Dialog.Title>
               <Dialog.Description id="custom-desc">Description</Dialog.Description>
-              <input ref={(el) => { customInput = el }} aria-label="Custom Input" />
+              <input
+                ref={(el) => {
+                  customInput = el
+                }}
+                aria-label="Custom Input"
+              />
               <Dialog.Close>Close</Dialog.Close>
             </Dialog.Popup>
           </Dialog.Portal>
@@ -31,15 +41,15 @@ describe('Dialog.Popup', () => {
       </div>
     ))
 
-    fireEvent.click(getByRole('button', { name: 'Open' }))
-    const popup = getByRole('dialog')
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const popup = screen.getByRole('dialog')
     expect(popup.id).toBe('custom-dialog')
     expect(popup.getAttribute('aria-labelledby')).toBe('custom-title')
     expect(popup.getAttribute('aria-describedby')).toBe('custom-desc')
     expect(document.activeElement).toBe(customInput)
 
-    fireEvent.click(getByRole('button', { name: 'Close' }))
-    expect(queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(finalButton)
   })
 })

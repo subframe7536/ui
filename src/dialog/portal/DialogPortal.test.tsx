@@ -1,4 +1,4 @@
-import { render } from '@solidjs/testing-library'
+import { render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
@@ -9,7 +9,7 @@ describe('Dialog.Portal', () => {
     document.body.appendChild(container)
 
     try {
-      const { getByTestId } = render(() => (
+      render(() => (
         <Dialog.Root>
           <Dialog.Portal container={container} keepMounted>
             <Dialog.Popup data-testid="kept-popup">Kept Content</Dialog.Popup>
@@ -17,7 +17,7 @@ describe('Dialog.Portal', () => {
         </Dialog.Root>
       ))
 
-      const popup = getByTestId('kept-popup')
+      const popup = screen.getByTestId('kept-popup')
       expect(container.contains(popup)).toBe(true)
       expect(popup.hasAttribute('data-closed')).toBe(true)
     } finally {

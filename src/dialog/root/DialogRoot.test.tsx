@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -7,7 +7,7 @@ import type { DialogRootActions, DialogRootChangeEventDetails } from '../index'
 
 describe('Dialog.Root', () => {
   it('opens and closes with aligned ARIA and data attributes', () => {
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Dialog.Root>
         <Dialog.Trigger>Open Dialog</Dialog.Trigger>
         <Dialog.Portal>
@@ -23,15 +23,15 @@ describe('Dialog.Root', () => {
       </Dialog.Root>
     ))
 
-    const trigger = getByRole('button', { name: 'Open Dialog' })
+    const trigger = screen.getByRole('button', { name: 'Open Dialog' })
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(trigger.hasAttribute('data-popup-open')).toBe(false)
-    expect(queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
 
     fireEvent.click(trigger)
 
-    const popup = getByRole('dialog')
+    const popup = screen.getByRole('dialog')
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(trigger.getAttribute('aria-controls')).toBe(popup.id)
     expect(trigger.hasAttribute('data-popup-open')).toBe(true)
@@ -39,14 +39,14 @@ describe('Dialog.Root', () => {
     expect(popup.getAttribute('aria-modal')).toBe('true')
     expect(popup.hasAttribute('data-open')).toBe(true)
 
-    const title = getByRole('heading', { name: 'Confirm Action' })
+    const title = screen.getByRole('heading', { name: 'Confirm Action' })
     expect(popup.getAttribute('aria-labelledby')).toBe(title.id)
     expect(popup.getAttribute('aria-describedby')).toBeTruthy()
 
-    const closeButton = getByRole('button', { name: 'Cancel' })
+    const closeButton = screen.getByRole('button', { name: 'Cancel' })
     fireEvent.click(closeButton)
 
-    expect(queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
@@ -54,7 +54,7 @@ describe('Dialog.Root', () => {
     const reasons: Array<string> = []
     let blockClose = true
 
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Dialog.Root
         onOpenChange={(_open, details: DialogRootChangeEventDetails) => {
           reasons.push(details.reason)
@@ -72,21 +72,21 @@ describe('Dialog.Root', () => {
       </Dialog.Root>
     ))
 
-    fireEvent.click(getByRole('button', { name: 'Open' }))
-    expect(getByRole('dialog')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.getByRole('dialog')).toBeTruthy()
     expect(reasons).toEqual(['trigger-press'])
 
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('dialog')).toBeTruthy()
     expect(reasons).toEqual(['trigger-press', 'escape-key'])
 
     blockClose = false
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('supports event.preventBaseUIHandler() on Trigger', () => {
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Dialog.Root>
         <Dialog.Trigger
           onClick={(event) => {
@@ -101,12 +101,12 @@ describe('Dialog.Root', () => {
       </Dialog.Root>
     ))
 
-    fireEvent.click(getByRole('button', { name: 'Blocked Trigger' }))
-    expect(queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Blocked Trigger' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('tracks nested dialogs and closes only the top dialog on Escape', () => {
-    const { getByRole, getByTestId, queryByTestId } = render(() => (
+    render(() => (
       <Dialog.Root defaultOpen>
         <Dialog.Portal>
           <Dialog.Popup data-testid="outer-popup">
@@ -124,19 +124,19 @@ describe('Dialog.Root', () => {
       </Dialog.Root>
     ))
 
-    const outer = getByTestId('outer-popup')
+    const outer = screen.getByTestId('outer-popup')
     expect(outer.hasAttribute('data-nested-dialog-open')).toBe(false)
 
-    fireEvent.click(getByRole('button', { name: 'Open Inner' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Inner' }))
 
-    const inner = getByTestId('inner-popup')
+    const inner = screen.getByTestId('inner-popup')
     expect(inner.hasAttribute('data-nested')).toBe(true)
     expect(outer.hasAttribute('data-nested-dialog-open')).toBe(true)
     expect(outer.style.getPropertyValue('--nested-dialogs')).toBe('1')
 
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(queryByTestId('inner-popup')).toBeNull()
-    expect(getByTestId('outer-popup')).toBeTruthy()
+    expect(screen.queryByTestId('inner-popup')).toBeNull()
+    expect(screen.getByTestId('outer-popup')).toBeTruthy()
     expect(outer.hasAttribute('data-nested-dialog-open')).toBe(false)
     expect(outer.style.getPropertyValue('--nested-dialogs')).toBe('')
   })
@@ -146,7 +146,7 @@ describe('Dialog.Root', () => {
     const [open, setOpen] = createSignal(false)
     let capturedTrigger: HTMLButtonElement | undefined
 
-    const { getByRole } = render(() => (
+    render(() => (
       <Dialog.Root
         open={open()}
         onOpenChange={(next, details) => {
@@ -170,7 +170,7 @@ describe('Dialog.Root', () => {
       </Dialog.Root>
     ))
 
-    const trigger = getByRole('button', { name: 'Custom Trigger' })
+    const trigger = screen.getByRole('button', { name: 'Custom Trigger' })
     expect(capturedTrigger).toBe(trigger)
     expect(trigger.getAttribute('data-custom-render')).toBe('yes')
     expect(trigger.className).toContain('base-trigger')
@@ -187,7 +187,7 @@ describe('Dialog.Root', () => {
     const reasons: Array<string> = []
     let actions: DialogRootActions | undefined
 
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Dialog.Root
         defaultOpen
         actionsRef={(a) => {
@@ -203,14 +203,14 @@ describe('Dialog.Root', () => {
       </Dialog.Root>
     ))
 
-    expect(getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('dialog')).toBeTruthy()
     actions?.close()
-    expect(queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(reasons).toEqual(['imperative-action'])
   })
 
   it('supports non-modal, alertdialog role, and disablePointerDismissal', () => {
-    const { getByRole } = render(() => (
+    render(() => (
       <div>
         <button type="button">Outside</button>
         <Dialog.Root defaultOpen modal={false} role="alertdialog" disablePointerDismissal>
@@ -221,10 +221,13 @@ describe('Dialog.Root', () => {
       </div>
     ))
 
-    const popup = getByRole('alertdialog')
+    const popup = screen.getByRole('alertdialog')
     expect(popup.getAttribute('aria-modal')).toBeNull()
 
-    fireEvent.pointerDown(getByRole('button', { name: 'Outside' }), { button: 0, pointerType: 'mouse' })
-    expect(getByRole('alertdialog')).toBeTruthy()
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), {
+      button: 0,
+      pointerType: 'mouse',
+    })
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
   })
 })

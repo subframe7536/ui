@@ -1,11 +1,11 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
 
 describe('Dialog.Trigger', () => {
   it('supports nativeButton={false} with keyboard activation', () => {
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Dialog.Root>
         <Dialog.Trigger
           nativeButton={false}
@@ -17,17 +17,17 @@ describe('Dialog.Trigger', () => {
       </Dialog.Root>
     ))
 
-    const trigger = getByRole('button', { name: 'Open Span' })
+    const trigger = screen.getByRole('button', { name: 'Open Span' })
     expect(trigger.tagName).toBe('SPAN')
     expect(trigger.getAttribute('tabindex')).toBe('0')
-    expect(queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
 
     fireEvent.keyDown(trigger, { key: 'Enter' })
-    expect(getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
   it('ignores interaction when disabled', () => {
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Dialog.Root>
         <Dialog.Trigger disabled>Disabled Trigger</Dialog.Trigger>
         <Dialog.Portal>
@@ -36,11 +36,11 @@ describe('Dialog.Trigger', () => {
       </Dialog.Root>
     ))
 
-    const trigger = getByRole('button', { name: 'Disabled Trigger' }) as HTMLButtonElement
+    const trigger = screen.getByRole('button', { name: 'Disabled Trigger' }) as HTMLButtonElement
     expect(trigger.disabled).toBe(true)
     expect(trigger.hasAttribute('data-disabled')).toBe(true)
 
     fireEvent.click(trigger)
-    expect(queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
