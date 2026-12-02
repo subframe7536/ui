@@ -1,0 +1,89 @@
+{
+  "name": "@subf/ui",
+  "version": "0.0.1",
+  "description": "Unstyled, accessible SolidJS 2.0 UI primitives aligned with Base UI semantics.",
+  "keywords": [
+    "solid",
+    "solidjs",
+    "solidjs-2",
+    "base-ui",
+    "headless",
+    "unstyled",
+    "a11y",
+    "ui"
+  ],
+  "homepage": "https://github.com/subframe7536/ui#readme",
+  "bugs": {
+    "url": "https://github.com/subframe7536/ui/issues"
+  },
+  "license": "MIT",
+  "author": "subframe7536",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/subframe7536/ui.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "solid": "./dist/index.jsx",
+      "default": "./dist/index.mjs"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.mts",
+      "solid": "./dist/dialog.jsx",
+      "default": "./dist/dialog.mjs"
+    },
+    "./select": {
+      "types": "./dist/select.d.mts",
+      "solid": "./dist/select.jsx",
+      "default": "./dist/select.mjs"
+    },
+    "./shared": {
+      "types": "./dist/shared.d.mts",
+      "solid": "./dist/shared.jsx",
+      "default": "./dist/shared.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "lint": "oxlint --fix --max-warnings 0 --report-unused-disable-directives",
+    "format": "oxfmt",
+    "typecheck": "tsrs --noEmit --fast",
+    "qa": "pnpm run lint && pnpm run format && pnpm run typecheck"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
+  },
+  "devDependencies": {
+    "@solidjs/compiler": "^2.0.3",
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.4",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^24.19.2",
+    "jsdom": "^31.0.1",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
+    "solid-js": "^2.0.4",
+    "tsdown": "^0.23.7",
+    "tsrs": "0.25.0-ts7.1.0-beta",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
+  },
+  "packageManager": "pnpm@12.0.0"
+}

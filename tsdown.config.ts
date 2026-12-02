@@ -1,0 +1,66 @@
+import solid from '@solidjs/vite-plugin'
+import { defineConfig } from 'tsdown'
+import type { ExportsOptions } from 'tsdown'
+
+const entry = {
+  index: './src/index.ts',
+  dialog: './src/dialog/index.ts',
+  select: './src/select/index.ts',
+  shared: './src/shared/index.ts',
+}
+
+const packageExports: ExportsOptions = {
+  customExports(exports, { chunks }) {
+    const jsxEntries = new Set<string>()
+    for (const group of Object.values(chunks)) {
+      for (const chunk of group) {
+        if (chunk.type !== 'chunk' || !chunk.isEntry || !chunk.fileName.endsWith('.jsx')) {
+          continue
+        }
+        jsxEntries.add(chunk.fileName.replaceAll('\\', '/').replace(/\.jsx$/, ''))
+      }
+    }
+
+    for (const [key, value] of Object.entries(exports)) {
+      if (typeof value !== 'string') {
+        continue
+      }
+      const slashIndex = value.lastIndexOf('/')
+      const fileName = value.slice(slashIndex + 1)
+      if (!fileName.endsWith('.mjs') && !fileName.endsWith('.jsx')) {
+        continue
+      }
+      const dir = value.slice(0, slashIndex + 1)
+      const name = fileName.replace(/\.(?:mjs|jsx)$/, '')
+      exports[key] = {
+        types: `${dir}${name}.d.mts`,
+        ...(jsxEntries.has(name) ? { solid: `${dir}${name}.jsx` } : {}),
+        default: `${dir}${name}.mjs`,
+      }
+    }
+
+    return exports
+  },
+}
+
+export default defineConfig([
+  {
+    entry,
+    plugins: [solid()],
+    unbundle: true,
+    clean: true,
+    dts: {
+      generator: 'tsrs',
+    },
+    exports: packageExports,
+  },
+  {
+    entry,
+    unbundle: true,
+    clean: false,
+    platform: 'neutral',
+    outExtensions: () => ({ js: '.jsx' }),
+    dts: false,
+    exports: packageExports,
+  },
+])
