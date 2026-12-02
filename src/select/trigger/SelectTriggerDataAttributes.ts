@@ -1,0 +1,5 @@
+export const popupOpen = 'data-popup-open'
+export const disabled = 'data-disabled'
+export const readonly = 'data-readonly'
+export const required = 'data-required'
+export const placeholder = 'data-placeholder'
