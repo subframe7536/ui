@@ -2,7 +2,12 @@
 
 Unstyled, accessible SolidJS 2.0 UI primitives aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, and `data-*` DOM attributes — powered directly by SolidJS 2.0's fine-grained reactivity (no custom `Store`, `useRender`, or `mergeProps` runtime).
 
-## Architecture
+## Documentation
+
+- [Architecture & Base UI Mapping](./docs/architecture.md)
+- [Agent & Contributor Guidelines](./AGENTS.md)
+
+## Overview
 
 - **SolidJS 2.0 Native Reactivity**: Built on `createSignal`, `createMemo`, `createEffect(compute, apply)`, `merge`, `omit`, and `@solidjs/web` `dynamic()`.
 - **Shared Headless Layer (`@subf/ui/shared`)**: Extracted and adapted from `subframe7536/moraine#176` (`feat/solid-2-migration`), stripped of styling recipes and extended with:
