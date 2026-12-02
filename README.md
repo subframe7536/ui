@@ -1,24 +1,18 @@
 # @subf/ui
 
-Unstyled, accessible SolidJS 2.0 UI primitives aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, and `data-*` DOM attributes — powered directly by SolidJS 2.0's fine-grained reactivity (no custom `Store`, `useRender`, or `mergeProps` runtime).
+Unstyled, accessible SolidJS 2.0 UI primitives aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, `data-*` DOM attributes, file structure (`src/` mirrors `packages/react/src/`), and export surface — powered directly by SolidJS 2.0's fine-grained reactivity.
 
 ## Documentation
 
+- [Agent & Review Guidelines](./AGENTS.md)
 - [Architecture & Base UI Mapping](./docs/architecture.md)
-- [Agent & Contributor Guidelines](./AGENTS.md)
 
-## Overview
+## Exports
 
-- **SolidJS 2.0 Native Reactivity**: Built on `createSignal`, `createMemo`, `createEffect(compute, apply)`, `merge`, `omit`, and `@solidjs/web` `dynamic()`.
-- **Shared Headless Layer (`@subf/ui/shared`)**: Extracted and adapted from `subframe7536/moraine#176` (`feat/solid-2-migration`), stripped of styling recipes and extended with:
-  - Base UI `REASONS` & cancelable `eventDetails` (`createChangeEventDetails`, `createGenericEventDetails`)
-  - Right-to-left event handler chaining with `event.preventBaseUIHandler()`
-  - `createTransitionStatus` (`data-open`, `data-closed`, `data-starting-style`, `data-ending-style` + Web Animations exit unmount)
-  - `renderBaseUIElement` supporting `render={(props, state) => ...}`, `as`, and function `class`/`className`/`style`
-  - `@floating-ui/dom` positioning, overlay stack, focus containment, aria-hide, scroll-lock, and typeahead primitives
-- **PoC Components**:
-  - `@subf/ui/dialog`: `Dialog.Root`, `Trigger`, `Portal`, `Backdrop`, `Viewport`, `Popup`, `Title`, `Description`, `Close`
-  - `@subf/ui/select`: `Select.Root`, `Label`, `Trigger`, `Value`, `Icon`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `List`, `Item`, `ItemText`, `ItemIndicator`, `Group`, `GroupLabel`, `Separator`, `Arrow`
+- `@subf/ui` — Root barrel (`Dialog`, `Select`, and public types)
+- `@subf/ui/dialog` — `Dialog` namespace (`Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Dialog.Viewport`, `Dialog.Popup`, `Dialog.Title`, `Dialog.Description`, `Dialog.Close`), types, `*DataAttributes`, and `DialogPopupCssVariables`
+- `@subf/ui/select` — `Select` namespace (`Select.Root`, `Select.Label`, `Select.Trigger`, `Select.Value`, `Select.Icon`, `Select.Portal`, `Select.Backdrop`, `Select.Positioner`, `Select.Popup`, `Select.List`, `Select.Item`, `Select.ItemText`, `Select.ItemIndicator`, `Select.Group`, `Select.GroupLabel`, `Select.Separator`, `Select.Arrow`), types, `*DataAttributes`, and `SelectPositionerCssVariables`
+- `@subf/ui/types` — Public shared types (`BaseUIEvent`, `BaseUIChangeEventDetails`, `ComponentRenderFn`, `BaseUIComponentProps`, etc.)
 
 ## Development
 

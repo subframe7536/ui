@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Definitive engineering guidelines for coding agents working on **@subf/ui** (`subframe7536/ui`) — an unstyled, accessible SolidJS 2.0 UI primitive library aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, and `data-*` DOM attributes.
+Definitive engineering guidelines for coding agents working on **@subf/ui** (`subframe7536/ui`) — an unstyled, accessible SolidJS 2.0 UI primitive library aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, `data-*` DOM attributes, file structure, and public export surface.
 
-Current stage: **PoC / pre-1.0**. Prioritize clean architecture, strict SolidJS 2.0 reactivity idioms, and faithful Base UI behavioral parity.
+Current stage: **PoC / pre-1.0**. Prioritize strict `mui/base-ui` structural & export parity for effortless side-by-side auditing, paired with pure SolidJS 2.0 native reactivity internally.
 
 ## Essential Commands
 
@@ -21,53 +21,80 @@ Use `pnpm` for package management and script execution.
 Follow Conventional Commits: `<type>(<scope>): <description>`.
 
 - Types: `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`.
-- Scope: affected component or layer (`shared`, `overlay`, `dialog`, `select`, `docs`, etc.).
-- Imperative English description, lowercase, no trailing period (e.g. `feat(select): support typeahead when trigger is closed`).
+- Scope: affected component or layer (`internals`, `overlay`, `dialog`, `select`, `types`, `docs`, etc.).
+- Imperative English description, lowercase, no trailing period.
 
-## Repository Structure
+## Base UI File Structure & Export Parity Rules (Mandatory for Review)
+
+**`src/` MUST mirror `mui/base-ui/packages/react/src/` 1:1** so reviewers can diff any component directly against upstream Base UI:
 
 ```text
-src/
-├── index.ts                # Root package entry (`@subf/ui`)
-├── shared/                 # Headless SolidJS 2.0 primitives (`@subf/ui/shared`)
-│   ├── controllable-value.ts   # Controlled/uncontrolled state with cancelable eventDetails
+src/                              <── mirrors mui/base-ui/packages/react/src/
+├── index.ts                      <── `export * from './<component>'` + `export type * from './types'`
+├── types/
+│   └── index.ts                  <── public Base UI types (`@subf/ui/types`)
+├── internals/                    <── internal SolidJS 2.0 primitives (NOT exported from root `src/index.ts`)
+│   ├── controllable-value.ts
 │   ├── create-context-provider.tsx
-│   ├── element.tsx             # `renderBaseUIElement` (Solid 2 dynamic + render fn + lazy getters)
-│   ├── event-details.ts        # Base UI `createChangeEventDetails` / `createGenericEventDetails`
-│   ├── event-listener.ts       # `attachEventListener` / `createEventListener`
-│   ├── events.ts               # `ensureBaseUIEvent` + `composeBaseUIEventHandler` (`preventBaseUIHandler`)
-│   ├── hidden-input.tsx        # Visually hidden native `<input>` for form integration
-│   ├── reasons.ts              # Base UI `REASONS` constants
-│   ├── resolve-props.ts        # Function `class`/`className` & `style` resolution + merging
-│   ├── state-attributes.ts     # `StateAttributesMapping`, `TransitionStatus`
-│   ├── transition-status.ts    # `createTransitionStatus` (`data-open`/`data-closed`/`data-starting-style`/`data-ending-style`)
-│   ├── typeahead.ts            # `Intl.Collator`-based keyboard typeahead
-│   ├── types.ts                # `BaseUIComponentProps`, `BaseUIEvent`, `NativeButtonProps`
-│   ├── utils.ts                # `createId`, `callHandler`, `publishElement`, `mergeDefinedProps`
-│   └── overlay/                # Headless overlay engine extracted from moraine#176
-│       ├── aria-hide.ts        # `acquireAriaHideOutside`
-│       ├── direction.ts        # `resolveDirection`
-│       ├── dom.ts              # Shadow/slot-safe DOM traversal
-│       ├── floating.ts         # `@floating-ui/dom` pipeline with Base UI CSS variables
-│       ├── focus.ts            # `focusContent`, `focusTrigger`, `containFocusInContainer`
-│       ├── outside-press.ts    # `createOutsidePressHandlers` (touch-scroll safe)
-│       ├── overlay-stack.ts    # Nested overlay stack (`pushOverlayLayer`, `isTopOverlay`)
-│       ├── placement.ts        # Side/align <-> Floating UI placement conversion
-│       ├── scroll-into-view.ts # `scrollIntoViewWithin`
-│       ├── scroll-lock.ts      # `acquireBodyScrollLock`
-│       └── transform-origin.ts # `getTransformOrigin`
-├── dialog/                 # `@subf/ui/dialog`
-├── select/                 # `@subf/ui/select`
-└── test-util/              # Solid 2 microtask-flushing `@solidjs/testing-library` wrapper
+│   ├── element.tsx
+│   ├── event-details.ts
+│   ├── event-listener.ts
+│   ├── events.ts
+│   ├── hidden-input.tsx
+│   ├── reasons.ts
+│   ├── resolve-props.ts
+│   ├── state-attributes.ts
+│   ├── transition-status.ts
+│   ├── typeahead.ts
+│   ├── types.ts
+│   ├── utils.ts
+│   └── overlay/                  <── headless overlay engine (`@floating-ui/dom`, stack, focus, aria-hide, scroll-lock)
+├── <component>/                  <── e.g. `dialog/`, `select/` (`@subf/ui/<component>`)
+│   ├── index.ts                  <── namespace export + `export type *` + `*DataAttributes` / `*CssVariables`
+│   ├── index.parts.ts            <── `export { <Component><Part> as <Part> } from './<part>/<Component><Part>'`
+│   ├── root/
+│   │   ├── <Component>Root.tsx
+│   │   ├── <Component>RootContext.ts
+│   │   └── <Component>Root.test.tsx
+│   └── <part>/                   <── kebab-case directory per part (e.g. `trigger/`, `item-indicator/`)
+│       ├── <Component><Part>.tsx             <── PascalCase component + merged `export namespace <Component><Part>`
+│       ├── <Component><Part>DataAttributes.ts <── present when the part emits `data-*` attributes
+│       └── <Component><Part>CssVars.ts        <── present when the part emits CSS custom properties
+└── test-util/                    <── Solid 2 microtask-flushing `@solidjs/testing-library` wrapper
 ```
 
-See [docs/architecture.md](./docs/architecture.md) for the full design rationale and Base UI mechanism mapping.
+### Strict Rules for Every Component Directory
+
+1. **One kebab-case folder per part, PascalCase filenames:**
+   - Every part lives in `src/<component>/<part>/<Component><Part>.tsx` (e.g. `src/select/item-indicator/SelectItemIndicator.tsx`, `src/dialog/popup/DialogPopup.tsx`).
+   - Context files sit alongside their owning part in PascalCase: `root/<Component>RootContext.ts`, `item/<Component>ItemContext.ts`, `group/<Component>GroupContext.ts`.
+   - Never flatten component parts into `src/<component>/<component>-<part>.tsx`.
+2. **Exact `index.parts.ts` format:**
+   - Export each part aliased to its short name: `export { DialogPopup as Popup } from './popup/DialogPopup'`.
+   - Do not export types, contexts, or helpers from `index.parts.ts`.
+3. **Exact `index.ts` export surface (no flat runtime component exports):**
+   - Namespace export: `export * as Dialog from './index.parts'`.
+   - Type re-exports for every part: `export type * from './root/DialogRoot'`, etc.
+   - Attribute & CSS var namespace exports matching upstream names:
+     - `export * as <Component><Part>DataAttributes from './<part>/<Component><Part>DataAttributes'`
+     - `export * as <Component><Part>CssVariables from './<part>/<Component><Part>CssVars'`
+   - **Never** re-export flat runtime components (like `export { DialogRoot }`) from `src/<component>/index.ts`; consumers always import `Dialog.Root` (matching `@base-ui/react`).
+4. **Merged TypeScript `namespace` on every part file:**
+   - Every `<Component><Part>.tsx` MUST declare a merged `export namespace <Component><Part>` exporting `Props`, `State`, and (on `Root`) `Actions`, `ChangeEventReason`, `ChangeEventDetails` so `Dialog.Root.Props`, `Select.Popup.State`, etc. work identically to `@base-ui/react`.
+5. **Root `src/index.ts` and `package.json` `exports`:**
+   - `src/index.ts` only re-exports public components (`export * from './dialog'`) and `export type * from './types'`.
+   - **Never** export `src/internals/*` from `src/index.ts` or `package.json` `exports`.
+   - Every component must have a matching subpath entry in both `package.json` (`"./<component>"`) and `tsdown.config.ts`.
+6. **Do NOT mirror React-only files from Base UI:**
+   - Omit `store/` (`DialogStore.ts`, `select/store.ts`), `merge-props/`, and `use-render/` — those are replaced by SolidJS 2.0 native signals/memos/context and `src/internals/`.
+
+See [docs/architecture.md](./docs/architecture.md) for the full Base UI -> SolidJS 2.0 mechanism mapping.
 
 ## Non-Negotiable Architecture Rules
 
 ### 1. Pure Headless — Zero Styling Layer
 - Never add UnoCSS, Tailwind, CSS-in-JS, or `*.recipe.ts` files.
-- Only functional inline styles are permitted (e.g., Floating UI positioning coordinates, visually-hidden `<input>`, CSS custom properties like `--nested-dialogs`, `--anchor-width`, `--available-width`, `--available-height`, `--transform-origin`).
+- Only functional inline styles are permitted (Floating UI positioning, visually-hidden `<input>`, CSS custom properties like `--nested-dialogs`, `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`).
 
 ### 2. SolidJS 2.0 Native Reactivity Only
 - **Do not port** Base UI's React runtime adapters: no custom `Store` / `useStore`, no React `useRender` / `cloneElement`, and no Base UI `mergeProps`.
@@ -79,7 +106,6 @@ See [docs/architecture.md](./docs/architecture.md) for the full design rationale
 - **No accidental outer tracking in `render` props:** Parameterized `render={(props, state) => ...}` callbacks must execute inside `untrack(...)` (handled by `renderBaseUIElement`).
 
 ### 3. Base UI API, Behavior & DOM Parity
-- **Compound namespace exports:** Every component directory must export `index.parts.ts` (`export { XxxRoot as Root } ...`) and `index.ts` (`export * as Xxx from './index.parts'` plus named component & type exports). Also expose a subpath entry in `package.json` and `tsdown.config.ts`.
 - **Controlled / uncontrolled triples:** Use `createControllableValue` for every controllable prop (`open`/`defaultOpen`/`onOpenChange`, `value`/`defaultValue`/`onValueChange`).
 - **Cancelable `eventDetails`:** Always pass a `createChangeEventDetails(REASONS.xxx, nativeEvent, triggerEl)` object as the second argument to change callbacks. Respect `details.isCanceled` before committing state or closing popups, and respect `details.isPropagationAllowed` before calling `event.stopPropagation()`.
 - **Event handler chaining:** User handlers run **before** internal handlers via `composeBaseUIEventHandler`. If the user calls `event.preventBaseUIHandler()`, skip the internal handler. Note that `callHandler(event, handler)` takes `event` first and `handler` second.
@@ -93,18 +119,19 @@ See [docs/architecture.md](./docs/architecture.md) for the full design rationale
 ## Testing Guidelines
 
 - Tests run in `jsdom` via Vitest. `vitest.config.ts` aliases `@solidjs/testing-library` to `src/test-util/testing-library.ts`, which calls `flush()` after every `fireEvent` dispatch so DOM assertions observe settled Solid 2 state.
+- Colocate tests beside the part they verify (e.g. `src/dialog/root/DialogRoot.test.tsx`).
 - Every component test suite must verify:
   1. Default & controlled/uncontrolled state transitions.
   2. Full ARIA roles and relationships (`aria-expanded`, `aria-controls`, `aria-labelledby`, `aria-describedby`, `aria-selected`, `aria-modal`, etc.).
-  3. All `data-*` state attributes (`data-open`, `data-closed`, `data-popup-open`, `data-disabled`, `data-selected`, `data-highlighted`, `data-placeholder`, `data-side`, `data-align`, etc.).
+  3. All `data-*` state attributes matching `*DataAttributes.ts`.
   4. Keyboard interactions (arrows, Home/End, Enter/Space, Escape, Tab focus containment, Typeahead where applicable).
   5. Event details (`reason`, `details.cancel()`) and `event.preventBaseUIHandler()`.
   6. Function `class`/`style` and function `render` prop composition.
 
 ## Checklist for Adding a New Component
 
-1. Inspect upstream `mui/base-ui` (`packages/react/src/<component>/`) for exact parts, props, `REASONS`, ARIA attributes, keyboard map, and `data-*` attributes.
-2. Create `src/<component>/` with `<component>-context.ts`, one file per part (`<component>-<part>.tsx`), `index.parts.ts`, `index.ts`, and `<component>.test.tsx`.
-3. Reuse `src/shared/` and `src/shared/overlay/` primitives; only add new shared helpers when at least two component families need them.
+1. Inspect upstream `mui/base-ui/packages/react/src/<component>/` for exact part folders, filenames, `index.ts`, `index.parts.ts`, `*DataAttributes.ts`, `*CssVars.ts`, props, `REASONS`, ARIA attributes, and keyboard map.
+2. Mirror the directory layout under `src/<component>/` (omitting React-only `store/` files; use `<Component>RootContext.ts` + Solid 2 signals/memos instead).
+3. Add merged `export namespace <Component><Part>` on every part file and verify `index.ts` exports match upstream.
 4. Register the subpath entry in `src/index.ts`, `tsdown.config.ts`, and `package.json` (`exports`).
 5. Run `pnpm run test && pnpm run qa && pnpm run build` and confirm 0 warnings and 0 type errors.
