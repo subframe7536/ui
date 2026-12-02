@@ -1,8 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { TransitionStatus } from '../../internals/state-attributes'
+import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
@@ -25,21 +24,26 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
     return ctx.transition.registerElement(node)
   })
 
-  const state = createMemo<DialogBackdropState>(() => ({
+  const state = (): DialogBackdropState => ({
     open: ctx.open(),
     transitionStatus: ctx.transitionStatus(),
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalRef: setEl,
-    dataAttrs: ctx.transition.dataAttrs,
-    internalProps: {
-      role: 'presentation',
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style', 'ref')
+
+  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+
+  return (
+    <Render
+      role="presentation"
+      {...ctx.transition.dataAttrs}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    />
+  )
 }
 
 export namespace DialogBackdrop {

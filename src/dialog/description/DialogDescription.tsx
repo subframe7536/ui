@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { EMPTY_STATE, createId } from '../../internals/utils'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
@@ -22,18 +21,19 @@ export function DialogDescription(props: DialogDescriptionProps): JSX.Element {
     }
   })
 
-  const state = createMemo<DialogDescriptionState>(() => ({}))
+  const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  return renderBaseUIElement({
-    defaultTag: 'p',
-    userProps: props,
-    state,
-    internalProps: {
-      get id() {
-        return id()
-      },
-    },
-  })
+  const Render = (p: JSX.HTMLAttributes<HTMLParagraphElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <p {...p} />
+
+  return (
+    <Render
+      {...rest}
+      id={id()}
+      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
+      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+    />
+  )
 }
 
 export namespace DialogDescription {

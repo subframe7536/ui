@@ -4,8 +4,7 @@ import { createContextProvider } from '../../internals/create-context-provider'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import type { REASONS } from '../../internals/reasons'
-import type { TransitionStatus } from '../../internals/state-attributes'
-import type { TransitionStatusController } from '../../internals/transition-status'
+import type { TransitionStatus, TransitionStatusController } from '../../internals/transition-status'
 
 export type DialogRootChangeEventReason =
   | typeof REASONS.triggerPress
