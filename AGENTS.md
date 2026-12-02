@@ -20,7 +20,7 @@ Before committing or opening a PR, always verify `pnpm run test && pnpm run qa &
 Follow Conventional Commits: `<type>(<scope>): <description>`.
 
 - Types: `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`.
-- Scope: affected component or layer (`internals`, `overlay`, `dialog`, `select`, `types`, `docs`, etc.).
+- Scope: affected component or layer (`internals`, `overlay`, `dialog`, `select`, `types`, `docs`, `ci`, etc.).
 - Imperative English description, lowercase, no trailing period.
 
 ## Base UI File Structure & Export Parity Rules (Mandatory for Review)
@@ -54,6 +54,7 @@ src/                              <── mirrors mui/base-ui/packages/react/src
 │   │   └── <Component>Root.test.tsx
 │   └── <part>/                   <── kebab-case directory per part (e.g. `trigger/`, `item-indicator/`)
 │       ├── <Component><Part>.tsx             <── PascalCase component + merged `export namespace <Component><Part>`
+│       ├── <Component><Part>.test.tsx        <── colocated tests for this part
 │       ├── <Component><Part>DataAttributes.ts <── present when the part emits `data-*` attributes
 │       └── <Component><Part>CssVars.ts        <── present when the part emits CSS custom properties
 └── test-util/                    <── Solid 2 microtask-flushing `@solidjs/testing-library` wrapper
@@ -83,6 +84,9 @@ src/                              <── mirrors mui/base-ui/packages/react/src
    - Every component must have a matching subpath entry in both `package.json` (`"./<component>"`) and `tsdown.config.ts`.
 6. **Do NOT mirror React-only files from Base UI:**
    - Omit `store/` (`DialogStore.ts`, `select/store.ts`), `merge-props/`, `use-render/`, and wrapper helpers like `renderBaseUIElement`, `mergeClass`, `mergeStyle`, or `composeRefs` — use SolidJS 2.0 native JSX, signals/memos/context, `omit`, `ref={[...]}`, and `class` (`ClassValue`) directly.
+7. **Preserve ALL comments and test cases (Mandatory):**
+   - **Comments & JSDoc:** Preserve and migrate all JSDoc comments on components, props, `State` interfaces, `*DataAttributes.ts`, `*CssVars.ts`, and non-obvious inline behavioral comments from upstream `mui/base-ui` (adapting only React-specific wording to Solid 2.0). Never strip existing JSDoc or explanatory comments during refactoring or porting.
+   - **Test cases:** Preserve all existing unit/interaction tests and migrate corresponding colocated test suites (`<Component><Part>.test.tsx`) from upstream `mui/base-ui` whenever porting or modifying a component. Never delete or weaken test assertions to make a refactor pass.
 
 See [docs/architecture.md](./docs/architecture.md) for the full Base UI -> SolidJS 2.0 mechanism mapping.
 
@@ -110,19 +114,20 @@ See [docs/architecture.md](./docs/architecture.md) for the full Base UI -> Solid
 ## Testing Guidelines
 
 - Tests run in `jsdom` via Vitest. `vitest.config.ts` aliases `@solidjs/testing-library` to `src/test-util/testing-library.ts`, which calls `flush()` after every `fireEvent` dispatch so DOM assertions observe settled Solid 2 state.
-- Colocate tests beside the part they verify (e.g. `src/dialog/root/DialogRoot.test.tsx`).
-- Every component test suite must verify:
+- Colocate tests beside the part they verify (e.g. `src/dialog/root/DialogRoot.test.tsx`, `src/dialog/trigger/DialogTrigger.test.tsx`, `src/dialog/popup/DialogPopup.test.tsx`).
+- Every component test suite must preserve all existing assertions and verify:
   1. Default & controlled/uncontrolled state transitions.
   2. Full ARIA roles and relationships (`aria-expanded`, `aria-controls`, `aria-labelledby`, `aria-describedby`, `aria-selected`, `aria-modal`, etc.).
   3. All `data-*` state attributes matching `*DataAttributes.ts`.
   4. Keyboard interactions (arrows, Home/End, Enter/Space, Escape, Tab focus containment, Typeahead where applicable).
-  5. Event details (`reason`, `details.cancel()`) and `event.preventBaseUIHandler()`.
-  6. Function `class`/`style` and function `render` prop composition.
+  5. Event details (`reason`, `details.cancel()`, `details.allowPropagation()`) and `event.preventBaseUIHandler()`.
+  6. Function `class`/`style`, Solid 2 `class` array/object values, `ref` composition, and function `render` prop composition.
 
 ## Checklist for Adding a New Component
 
-1. Inspect upstream `mui/base-ui/packages/react/src/<component>/` for exact part folders, filenames, `index.ts`, `index.parts.ts`, `*DataAttributes.ts`, `*CssVars.ts`, props, `REASONS`, ARIA attributes, and keyboard map.
+1. Inspect upstream `mui/base-ui/packages/react/src/<component>/` for exact part folders, filenames, `index.ts`, `index.parts.ts`, `*DataAttributes.ts`, `*CssVars.ts`, JSDoc comments, tests, props, `REASONS`, ARIA attributes, and keyboard map.
 2. Mirror the directory layout under `src/<component>/` (omitting React-only `store/` files; use `<Component>RootContext.ts` + Solid 2 signals/memos and native JSX directly).
-3. Add merged `export namespace <Component><Part>` on every part file and verify `index.ts` exports match upstream.
-4. Register the subpath entry in `src/index.ts`, `tsdown.config.ts`, and `package.json` (`exports`).
-5. Run `pnpm run test && pnpm run qa && pnpm run build` and confirm 0 warnings and 0 type errors.
+3. Preserve all JSDoc comments on components, props, data attributes, and CSS variables, and migrate colocated `<Component><Part>.test.tsx` test suites.
+4. Add merged `export namespace <Component><Part>` on every part file and verify `index.ts` exports match upstream.
+5. Register the subpath entry in `src/index.ts`, `tsdown.config.ts`, and `package.json` (`exports`).
+6. Run `pnpm run test && pnpm run qa && pnpm run build` and confirm 0 warnings and 0 type errors.
