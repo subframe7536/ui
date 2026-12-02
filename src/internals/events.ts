@@ -3,6 +3,10 @@ import type { JSX } from '@solidjs/web'
 import type { BaseUIEvent, MaybeBaseUIEvent } from './types'
 import { callHandler } from './utils'
 
+/**
+ * Attaches `preventBaseUIHandler()` and `baseUIHandlerPrevented` to a DOM event
+ * in-place if not already present.
+ */
 export function ensureBaseUIEvent<E extends Event>(event: E): BaseUIEvent<E> {
   const candidate = event as MaybeBaseUIEvent<E>
   if (typeof candidate.preventBaseUIHandler !== 'function') {
@@ -25,6 +29,10 @@ export function ensureBaseUIEvent<E extends Event>(event: E): BaseUIEvent<E> {
   return candidate as BaseUIEvent<E>
 }
 
+/**
+ * Chains a user-supplied event handler before an internal handler.
+ * If the user handler invokes `event.preventBaseUIHandler()`, the internal handler is skipped.
+ */
 export function composeHandlers<TElement, E extends Event>(
   userHandler:
     | JSX.EventHandlerUnion<TElement, BaseUIEvent<E>>

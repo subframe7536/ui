@@ -10,7 +10,7 @@ export interface DialogPortalProps {
   /**
    * A parent element to render the portal element into.
    */
-  container?: Node | null | undefined
+  container?: Element | ShadowRoot | null | undefined
   /**
    * Whether to keep the portal mounted in the DOM while the popup is hidden.
    * @default false

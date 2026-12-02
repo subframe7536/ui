@@ -4,7 +4,12 @@ import { omit, untrack } from 'solid-js'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  NativeButtonProps,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
@@ -20,8 +25,7 @@ export interface DialogTriggerState extends Record<string, unknown> {
 }
 
 export interface DialogTriggerProps
-  extends BaseUIComponentProps<'button', DialogTriggerState>,
-    NativeButtonProps {
+  extends BaseUIComponentProps<'button', DialogTriggerState>, NativeButtonProps {
   /**
    * Whether the component should ignore user interaction.
    * @default false
@@ -43,16 +47,29 @@ export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
     disabled: disabled(),
   })
 
-  const rest = omit(props, 'render', 'nativeButton', 'class', 'style', 'ref', 'onClick', 'onKeyDown')
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'class',
+    'style',
+    'ref',
+    'onClick',
+    'onKeyDown',
+  )
 
-  const Render = (p: JSX.ButtonHTMLAttributes<HTMLButtonElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <button {...p} />
+  const Render = (p: RenderElementProps<'button'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <button {...(p as ElementPropsOf<'button'>)} />
+    )
 
   return (
     <Render
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}
-      tabIndex={isNativeButton() ? undefined : disabled() ? undefined : 0}
+      tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
       disabled={isNativeButton() ? disabled() : undefined}
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       aria-haspopup="dialog"

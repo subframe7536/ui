@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
 
 import { useDialogContext } from '../root/DialogRootContext'
@@ -27,8 +31,12 @@ export function DialogDescription(props: DialogDescriptionProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLParagraphElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <p {...p} />
+  const Render = (p: RenderElementProps<'p'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
+    ) : (
+      <p {...(p as ElementPropsOf<'p'>)} />
+    )
 
   return (
     <Render

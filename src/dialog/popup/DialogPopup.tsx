@@ -14,7 +14,11 @@ import { createOutsidePressHandlers } from '../../internals/overlay/outside-pres
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
@@ -84,7 +88,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
   createEffect(
     () => props.id,
     (id) => {
-      if (id) {
+      if (typeof id === 'string' && id) {
         ctx.setPopupId(id)
       }
     },
@@ -231,10 +235,23 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     nestedDialogOpen: ctx.nestedOpenDialogCount() > 0,
   })
 
-  const rest = omit(props, 'render', 'initialFocus', 'finalFocus', 'class', 'style', 'ref', 'onKeyDown')
+  const rest = omit(
+    props,
+    'render',
+    'initialFocus',
+    'finalFocus',
+    'class',
+    'style',
+    'ref',
+    'onKeyDown',
+  )
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render
@@ -243,7 +260,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       aria-modal={ctx.modal() === true ? 'true' : undefined}
       aria-labelledby={ctx.titleId()}
       aria-describedby={ctx.descriptionId()}
-      tabIndex={-1}
+      tabindex={-1}
       {...ctx.transition.dataAttrs}
       data-nested={ctx.nested() ? '' : undefined}
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}

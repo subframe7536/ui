@@ -4,7 +4,7 @@ import { createMemo, createUniqueId } from 'solid-js'
 export const EMPTY_STATE: Record<string, never> = Object.freeze({})
 
 export function createId(
-  deterministicId?: () => string | null | undefined,
+  deterministicId?: () => string | boolean | null | undefined,
   prefix: string | (() => string) = 'subf-ui',
 ): Accessor<string> {
   const uniqueId = createUniqueId()
@@ -15,7 +15,7 @@ export function createId(
 
   return createMemo(() => {
     const id = deterministicId?.()
-    if (id) {
+    if (typeof id === 'string' && id) {
       return id
     }
     const resolvedPrefix = typeof prefix === 'function' ? prefix() : prefix
