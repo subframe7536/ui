@@ -1,4 +1,5 @@
 import type { ReferenceElement } from '@floating-ui/dom'
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -9,6 +10,7 @@ import type {
   Align,
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   RenderElementProps,
   Side,
 } from '../../internals/types'
@@ -139,12 +141,21 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     'ref',
   )
 
-  const Render = (p: RenderElementProps<'div'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, state()))
-    ) : (
-      <div {...(p as ElementPropsOf<'div'>)} />
-    )
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: SelectPositionerState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
 
   return (
     <Render

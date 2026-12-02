@@ -50,4 +50,50 @@ describe('Select.Popup', () => {
     fireEvent.keyDown(listbox, { key: 'Tab' })
     expect(screen.queryByRole('listbox')).toBeNull()
   })
+
+  it('supports open typeahead, Space selection, and Escape dismissal with cancel', () => {
+    let blockEscape = true
+
+    render(() => (
+      <Select.Root
+        onOpenChange={(_open, details) => {
+          if (details.reason === 'escape-key' && blockEscape) {
+            details.cancel()
+          }
+        }}
+      >
+        <Select.Trigger>
+          <Select.Value placeholder="Pick" />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="apple">
+                <Select.ItemText>Apple</Select.ItemText>
+              </Select.Item>
+              <Select.Item value="mango">
+                <Select.ItemText>Mango</Select.ItemText>
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const trigger = screen.getByRole('combobox')
+    fireEvent.click(trigger)
+
+    const listbox = screen.getByRole('listbox')
+    fireEvent.keyDown(listbox, { key: 'm' })
+    expect(screen.getByRole('option', { name: 'Mango' }).hasAttribute('data-highlighted')).toBe(
+      true,
+    )
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByRole('listbox')).toBeTruthy()
+
+    blockEscape = false
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
 })

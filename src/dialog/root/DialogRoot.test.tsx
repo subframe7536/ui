@@ -183,8 +183,9 @@ describe('Dialog.Root', () => {
     expect(trigger.style.opacity).toBe('1')
   })
 
-  it('supports actionsRef.close() with imperative-action reason', () => {
+  it('supports actionsRef.close() with imperative-action reason and onOpenChangeComplete', () => {
     const reasons: Array<string> = []
+    const onOpenChangeComplete = vi.fn()
     let actions: DialogRootActions | undefined
 
     render(() => (
@@ -196,6 +197,7 @@ describe('Dialog.Root', () => {
         onOpenChange={(_open, details) => {
           reasons.push(details.reason)
         }}
+        onOpenChangeComplete={onOpenChangeComplete}
       >
         <Dialog.Portal>
           <Dialog.Popup>Imperative Dialog</Dialog.Popup>
@@ -208,13 +210,14 @@ describe('Dialog.Root', () => {
     flush()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(reasons).toEqual(['imperative-action'])
+    expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
   })
 
-  it('supports non-modal, alertdialog role, and disablePointerDismissal', () => {
+  it('supports non-modal, trap-focus, alertdialog role, and disablePointerDismissal', () => {
     render(() => (
       <div>
         <button type="button">Outside</button>
-        <Dialog.Root defaultOpen modal={false} role="alertdialog" disablePointerDismissal>
+        <Dialog.Root defaultOpen modal="trap-focus" role="alertdialog" disablePointerDismissal>
           <Dialog.Portal>
             <Dialog.Popup>Alert Content</Dialog.Popup>
           </Dialog.Portal>
@@ -225,10 +228,39 @@ describe('Dialog.Root', () => {
     const popup = screen.getByRole('alertdialog')
     expect(popup.getAttribute('aria-modal')).toBeNull()
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), {
+    const outside = screen.getByRole('button', { name: 'Outside' })
+    fireEvent.pointerDown(outside, {
       button: 0,
       pointerType: 'mouse',
     })
     expect(screen.getByRole('alertdialog')).toBeTruthy()
+  })
+
+  it('supports details.allowPropagation() on Escape dismissal', () => {
+    const windowListener = vi.fn()
+    window.addEventListener('keydown', windowListener)
+
+    try {
+      render(() => (
+        <Dialog.Root
+          defaultOpen
+          onOpenChange={(_open, details) => {
+            if (details.reason === 'escape-key') {
+              details.allowPropagation()
+            }
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>Propagate Escape</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(windowListener).toHaveBeenCalledTimes(1)
+    } finally {
+      window.removeEventListener('keydown', windowListener)
+    }
   })
 })

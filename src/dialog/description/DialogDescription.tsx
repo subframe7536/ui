@@ -1,9 +1,11 @@
+import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
+  IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
@@ -31,12 +33,21 @@ export function DialogDescription(props: DialogDescriptionProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  const Render = (p: RenderElementProps<'p'>) =>
-    props.render ? (
-      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
-    ) : (
-      <p {...(p as ElementPropsOf<'p'>)} />
-    )
+  const Render = (p: RenderElementProps<'p'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: DialogDescriptionState) => JSX.Element)(
+          p as Record<string, unknown>,
+          EMPTY_STATE,
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <p {...(p as ElementPropsOf<'p'>)} />
+  }
 
   return (
     <Render

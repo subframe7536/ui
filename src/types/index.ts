@@ -12,6 +12,7 @@ export type {
   ClassNameProp,
   ClassProp,
   ComponentRenderFn,
+  ComponentRenderProp,
   IntrinsicElementTag,
   NativeButtonProps,
   NativeClassValue,

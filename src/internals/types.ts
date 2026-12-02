@@ -38,6 +38,10 @@ export type ComponentRenderFn<Props, State> = (props: Props, state: State) => JS
 
 export type IntrinsicElementTag = keyof JSX.IntrinsicElements
 
+export type ComponentRenderProp<Props = Record<string, unknown>, State = Record<string, unknown>> =
+  | IntrinsicElementTag
+  | ComponentRenderFn<Props, State>
+
 export type ElementPropsOf<Tag extends IntrinsicElementTag> = JSX.IntrinsicElements[Tag]
 
 export type WithBaseUIEvents<Props> = {
@@ -60,9 +64,10 @@ export type BaseUIComponentProps<
   RenderProps extends Record<string, unknown> = Record<string, unknown>,
 > = Omit<WithBaseUIEvents<ElementPropsOf<Tag>>, 'class' | 'style' | 'children'> & {
   /**
-   * Function renderer receiving merged DOM props and the component state.
+   * Allows replacing the default rendered element with an HTML tag name (e.g. `render="a"`)
+   * or a render function receiving merged DOM props and component state.
    */
-  render?: ComponentRenderFn<RenderProps, State> | undefined
+  render?: ComponentRenderProp<RenderProps, State> | undefined
   /**
    * CSS class applied to the element, or a function deriving a class from state.
    */
