@@ -2,7 +2,11 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { createId } from '../../internals/utils'
 
 import { useSelectContext } from '../root/SelectRootContext'
@@ -13,6 +17,10 @@ export interface SelectLabelState extends Record<string, unknown> {
 
 export interface SelectLabelProps extends BaseUIComponentProps<'div', SelectLabelState> {}
 
+/**
+ * An accessible label for the select trigger.
+ * Renders a `<div>` element.
+ */
 export function SelectLabel(props: SelectLabelProps): JSX.Element {
   const ctx = useSelectContext()
   const id = createId(() => props.id, 'select-label')
@@ -30,8 +38,12 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id', 'onClick')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render

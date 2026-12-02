@@ -5,7 +5,13 @@ import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import type {
+  Align,
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+  Side,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -17,14 +23,41 @@ export interface SelectPositionerState extends Record<string, unknown> {
 }
 
 export interface SelectPositionerProps extends BaseUIComponentProps<'div', SelectPositionerState> {
+  /**
+   * Which side of the anchor element to align the popup against.
+   * @default 'bottom'
+   */
   side?: Side | undefined
+  /**
+   * How to align the popup relative to the specified side.
+   * @default 'center'
+   */
   align?: Align | undefined
+  /**
+   * Distance between the anchor and the popup in pixels.
+   * @default 0
+   */
   sideOffset?: number | undefined
+  /**
+   * Additional offset along the alignment axis in pixels.
+   * @default 0
+   */
   alignOffset?: number | undefined
+  /**
+   * Additional space to maintain from the edge of the collision boundary.
+   * @default 5
+   */
   collisionPadding?: number | undefined
+  /**
+   * An element to position the popup against.
+   */
   anchor?: ReferenceElement | (() => ReferenceElement | undefined) | undefined
 }
 
+/**
+ * Positions the select popup against the trigger.
+ * Renders a `<div>` element.
+ */
 export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -106,8 +139,12 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     'ref',
   )
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render

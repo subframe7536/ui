@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { createMemo, omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -12,10 +16,20 @@ export interface SelectValueState extends Record<string, unknown> {
 
 export interface SelectValueProps
   extends Omit<BaseUIComponentProps<'span', SelectValueState>, 'children'> {
+  /**
+   * Placeholder content displayed when no value is selected.
+   */
   placeholder?: JSX.Element
+  /**
+   * Custom content or render function receiving the current selected value.
+   */
   children?: JSX.Element | ((value: unknown) => JSX.Element)
 }
 
+/**
+ * A text label of the currently selected item.
+ * Renders a `<span>` element.
+ */
 export function SelectValue(props: SelectValueProps): JSX.Element {
   const ctx = useSelectContext()
 
@@ -48,8 +62,12 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
 
   const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLSpanElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <span {...p} />
+  const Render = (p: RenderElementProps<'span'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <span {...(p as ElementPropsOf<'span'>)} />
+    )
 
   return (
     <Render

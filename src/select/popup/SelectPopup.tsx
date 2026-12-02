@@ -11,7 +11,13 @@ import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { REASONS } from '../../internals/reasons'
 import type { TransitionStatus } from '../../internals/transition-status'
 import { createTypeahead } from '../../internals/typeahead'
-import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import type {
+  Align,
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+  Side,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -24,6 +30,10 @@ export interface SelectPopupState extends Record<string, unknown> {
 
 export interface SelectPopupProps extends BaseUIComponentProps<'div', SelectPopupState> {}
 
+/**
+ * A container for the select list.
+ * Renders a `<div>` element.
+ */
 export function SelectPopup(props: SelectPopupProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -31,7 +41,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
   createEffect(
     () => props.id,
     (id) => {
-      if (id && !ctx.hasExplicitList()) {
+      if (typeof id === 'string' && id && !ctx.hasExplicitList()) {
         ctx.setListId(id)
       }
     },
@@ -208,8 +218,12 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render
@@ -217,8 +231,10 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       role={ctx.hasExplicitList() ? 'presentation' : 'listbox'}
       aria-multiselectable={!ctx.hasExplicitList() && ctx.multiple() ? 'true' : undefined}
       aria-readonly={!ctx.hasExplicitList() && ctx.readOnly() ? 'true' : undefined}
-      aria-labelledby={!ctx.hasExplicitList() ? (props['aria-labelledby'] ?? ctx.labelId()) : undefined}
-      tabIndex={-1}
+      aria-labelledby={
+        !ctx.hasExplicitList() ? (props['aria-labelledby'] ?? ctx.labelId()) : undefined
+      }
+      tabindex={-1}
       {...ctx.transition.dataAttrs}
       data-side={ctx.side()}
       data-align={ctx.align()}

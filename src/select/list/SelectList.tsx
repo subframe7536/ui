@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 
 import { useSelectContext } from '../root/SelectRootContext'
@@ -10,18 +14,27 @@ export interface SelectListState extends Record<string, unknown> {}
 
 export interface SelectListProps extends BaseUIComponentProps<'div', SelectListState> {}
 
+/**
+ * A container for the list of select items.
+ * Renders a `<div>` element with `role="listbox"`.
+ */
 export function SelectList(props: SelectListProps): JSX.Element {
   const ctx = useSelectContext()
 
-  ctx.setHasExplicitList(true)
-  onCleanup(() => {
-    ctx.setHasExplicitList(false)
-  })
+  createEffect(
+    () => true,
+    () => {
+      ctx.setHasExplicitList(true)
+      return () => {
+        ctx.setHasExplicitList(false)
+      }
+    },
+  )
 
   createEffect(
     () => props.id,
     (id) => {
-      if (id) {
+      if (typeof id === 'string' && id) {
         ctx.setListId(id)
       }
     },
@@ -29,8 +42,12 @@ export function SelectList(props: SelectListProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render

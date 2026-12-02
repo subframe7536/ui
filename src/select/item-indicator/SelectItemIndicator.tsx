@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { Show, omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectItemContext } from '../root/SelectRootContext'
 
@@ -11,9 +15,17 @@ export interface SelectItemIndicatorState extends Record<string, unknown> {
 
 export interface SelectItemIndicatorProps
   extends BaseUIComponentProps<'span', SelectItemIndicatorState> {
+  /**
+   * Whether to keep the HTML element in the DOM when the item is not selected.
+   * @default false
+   */
   keepMounted?: boolean | undefined
 }
 
+/**
+ * Indicates whether the select item is selected.
+ * Renders a `<span>` element.
+ */
 export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Element {
   const itemCtx = useSelectItemContext()
   const shouldRender = () => Boolean(props.keepMounted) || itemCtx.selected()
@@ -24,8 +36,12 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLSpanElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <span {...p} />
+  const Render = (p: RenderElementProps<'span'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <span {...(p as ElementPropsOf<'span'>)} />
+    )
 
   return (
     <Show when={shouldRender()}>

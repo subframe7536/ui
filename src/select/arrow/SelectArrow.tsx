@@ -1,7 +1,13 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import type {
+  Align,
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+  Side,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -13,6 +19,10 @@ export interface SelectArrowState extends Record<string, unknown> {
 
 export interface SelectArrowProps extends BaseUIComponentProps<'div', SelectArrowState> {}
 
+/**
+ * Displays an element positioned against the select popup anchor.
+ * Renders a `<div>` element.
+ */
 export function SelectArrow(props: SelectArrowProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -32,8 +42,12 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render

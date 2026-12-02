@@ -4,24 +4,51 @@ import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { createId } from '../../internals/utils'
 
 import { SelectItemProvider, useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectItemState extends Record<string, unknown> {
-  selected: boolean
-  highlighted: boolean
+  /**
+   * Whether the item should ignore user interaction.
+   */
   disabled: boolean
+  /**
+   * Whether the item is selected.
+   */
+  selected: boolean
+  /**
+   * Whether the item is highlighted.
+   */
+  highlighted: boolean
 }
 
 export interface SelectItemProps<Value = unknown>
   extends BaseUIComponentProps<'div', SelectItemState> {
+  /**
+   * A unique value that identifies this select item.
+   */
   value: Value
+  /**
+   * Specifies the text label to use when the item is matched during keyboard text navigation.
+   */
   label?: string | undefined
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
 }
 
+/**
+ * An individual option in the select popup.
+ * Renders a `<div>` element.
+ */
 export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.Element {
   const ctx = useSelectContext()
   const id = createId(() => props.id, 'select-item')
@@ -80,8 +107,12 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'onClick',
   )
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <SelectItemProvider
@@ -96,7 +127,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         role="option"
         aria-selected={selected() ? 'true' : 'false'}
         aria-disabled={disabled() ? 'true' : undefined}
-        tabIndex={highlighted() ? 0 : -1}
+        tabindex={highlighted() ? 0 : -1}
         data-selected={selected() ? '' : undefined}
         data-highlighted={highlighted() ? '' : undefined}
         data-disabled={disabled() ? '' : undefined}

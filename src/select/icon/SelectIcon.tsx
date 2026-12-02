@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -11,6 +15,10 @@ export interface SelectIconState extends Record<string, unknown> {
 
 export interface SelectIconProps extends BaseUIComponentProps<'span', SelectIconState> {}
 
+/**
+ * An icon that indicates that the trigger button opens a select.
+ * Renders a `<span>` element.
+ */
 export function SelectIcon(props: SelectIconProps): JSX.Element {
   const ctx = useSelectContext()
 
@@ -20,8 +28,12 @@ export function SelectIcon(props: SelectIconProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'children')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLSpanElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <span {...p} />
+  const Render = (p: RenderElementProps<'span'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <span {...(p as ElementPropsOf<'span'>)} />
+    )
 
   return (
     <Render

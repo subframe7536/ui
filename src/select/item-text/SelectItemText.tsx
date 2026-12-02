@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 
 import { useSelectItemContext } from '../root/SelectRootContext'
@@ -10,6 +14,10 @@ export interface SelectItemTextState extends Record<string, unknown> {}
 
 export interface SelectItemTextProps extends BaseUIComponentProps<'div', SelectItemTextState> {}
 
+/**
+ * A text label of the select item.
+ * Renders a `<div>` element.
+ */
 export function SelectItemText(props: SelectItemTextProps): JSX.Element {
   const itemCtx = useSelectItemContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -26,8 +34,12 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render

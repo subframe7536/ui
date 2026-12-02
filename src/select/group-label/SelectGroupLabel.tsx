@@ -1,7 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
 
 import { useOptionalSelectGroupContext } from '../root/SelectRootContext'
@@ -10,6 +14,10 @@ export interface SelectGroupLabelState extends Record<string, unknown> {}
 
 export interface SelectGroupLabelProps extends BaseUIComponentProps<'div', SelectGroupLabelState> {}
 
+/**
+ * An accessible label that is automatically associated with its parent group.
+ * Renders a `<div>` element.
+ */
 export function SelectGroupLabel(props: SelectGroupLabelProps): JSX.Element {
   const groupCtx = useOptionalSelectGroupContext()
   const id = createId(() => props.id, 'select-group-label')
@@ -23,8 +31,12 @@ export function SelectGroupLabel(props: SelectGroupLabelProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render

@@ -5,7 +5,12 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { createTypeahead } from '../../internals/typeahead'
-import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  NativeButtonProps,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -18,11 +23,18 @@ export interface SelectTriggerState extends Record<string, unknown> {
 }
 
 export interface SelectTriggerProps
-  extends BaseUIComponentProps<'button', SelectTriggerState>,
-    NativeButtonProps {
+  extends BaseUIComponentProps<'button', SelectTriggerState>, NativeButtonProps {
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
 }
 
+/**
+ * A button that opens the select popup.
+ * Renders a `<button>` element.
+ */
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const ctx = useSelectContext()
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
@@ -46,16 +58,29 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     },
   })
 
-  const rest = omit(props, 'render', 'nativeButton', 'class', 'style', 'ref', 'onClick', 'onKeyDown')
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'class',
+    'style',
+    'ref',
+    'onClick',
+    'onKeyDown',
+  )
 
-  const Render = (p: JSX.ButtonHTMLAttributes<HTMLButtonElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <button {...p} />
+  const Render = (p: RenderElementProps<'button'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <button {...(p as ElementPropsOf<'button'>)} />
+    )
 
   return (
     <Render
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role="combobox"
-      tabIndex={disabled() ? (isNativeButton() ? undefined : -1) : 0}
+      tabindex={disabled() ? (isNativeButton() ? undefined : -1) : 0}
       disabled={isNativeButton() ? disabled() : undefined}
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       aria-haspopup="listbox"

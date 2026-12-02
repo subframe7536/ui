@@ -1,18 +1,30 @@
 import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 
 export interface SelectSeparatorState extends Record<string, unknown> {}
 
 export interface SelectSeparatorProps extends BaseUIComponentProps<'div', SelectSeparatorState> {}
 
+/**
+ * A separator element accessible to screen readers.
+ * Renders a `<div>` element.
+ */
 export function SelectSeparator(props: SelectSeparatorProps): JSX.Element {
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
-    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
 
   return (
     <Render
