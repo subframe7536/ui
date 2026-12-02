@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, onCleanup } from 'solid-js'
+import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { EMPTY_STATE } from '../../internals/utils'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -27,28 +27,23 @@ export function SelectList(props: SelectListProps): JSX.Element {
     },
   )
 
-  const state = createMemo<SelectListState>(() => ({}))
+  const rest = omit(props, 'render', 'class', 'style')
 
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalProps: {
-      get id() {
-        return props.id ?? ctx.listId()
-      },
-      role: 'listbox',
-      get 'aria-multiselectable'() {
-        return ctx.multiple() ? 'true' : undefined
-      },
-      get 'aria-readonly'() {
-        return ctx.readOnly() ? 'true' : undefined
-      },
-      get 'aria-labelledby'() {
-        return props['aria-labelledby'] ?? ctx.labelId()
-      },
-    },
-  })
+  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+
+  return (
+    <Render
+      id={props.id ?? ctx.listId()}
+      role="listbox"
+      aria-multiselectable={ctx.multiple() ? 'true' : undefined}
+      aria-readonly={ctx.readOnly() ? 'true' : undefined}
+      aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
+      {...rest}
+      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
+      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+    />
+  )
 }
 
 export namespace SelectList {

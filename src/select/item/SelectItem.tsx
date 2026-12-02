@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { createChangeEventDetails } from '../../internals/event-details'
+import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
@@ -59,13 +59,29 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     },
   )
 
-  const state = createMemo<SelectItemState>(() => ({
+  const state = (): SelectItemState => ({
     selected: selected(),
     highlighted: highlighted(),
     disabled: disabled(),
-  }))
+  })
 
-  const userProps = omit(props, 'value', 'label', 'disabled')
+  const rest = omit(
+    props,
+    'render',
+    'value',
+    'label',
+    'disabled',
+    'class',
+    'style',
+    'ref',
+    'id',
+    'onPointerMove',
+    'onPointerLeave',
+    'onClick',
+  )
+
+  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
 
   return (
     <SelectItemProvider
@@ -76,68 +92,50 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         setTextLabel,
       }}
     >
-      {renderBaseUIElement({
-        defaultTag: 'div',
-        userProps,
-        state,
-        internalRef: setEl,
-        dataAttrs: {
-          get 'data-selected'() {
-            return selected() ? '' : undefined
-          },
-          get 'data-highlighted'() {
-            return highlighted() ? '' : undefined
-          },
-          get 'data-disabled'() {
-            return disabled() ? '' : undefined
-          },
-        },
-        internalProps: {
-          get id() {
-            return id()
-          },
-          role: 'option',
-          get 'aria-selected'() {
-            return selected() ? 'true' : 'false'
-          },
-          get 'aria-disabled'() {
-            return disabled() ? 'true' : undefined
-          },
-          get tabIndex() {
-            return highlighted() ? 0 : -1
-          },
-          onPointerMove() {
-            if (disabled() || !ctx.highlightItemOnHover()) {
-              return
-            }
-            if (ctx.highlightedId() !== id()) {
-              ctx.setHighlightedId(id())
-            }
-          },
-          onPointerLeave() {
-            if (ctx.highlightItemOnHover() && ctx.highlightedId() === id()) {
-              ctx.setHighlightedId(undefined)
-            }
-          },
-          onClick(event: MouseEvent) {
-            if (disabled() || ctx.readOnly()) {
-              return
-            }
-            const details = createChangeEventDetails(
-              REASONS.itemPress,
-              event,
-              event.currentTarget as Element,
+      <Render
+        role="option"
+        aria-selected={selected() ? 'true' : 'false'}
+        aria-disabled={disabled() ? 'true' : undefined}
+        tabIndex={highlighted() ? 0 : -1}
+        data-selected={selected() ? '' : undefined}
+        data-highlighted={highlighted() ? '' : undefined}
+        data-disabled={disabled() ? '' : undefined}
+        {...rest}
+        id={id()}
+        ref={[props.ref, (node) => setEl(node)]}
+        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        onPointerMove={composeHandlers(props.onPointerMove, () => {
+          if (disabled() || !ctx.highlightItemOnHover()) {
+            return
+          }
+          if (ctx.highlightedId() !== id()) {
+            ctx.setHighlightedId(id())
+          }
+        })}
+        onPointerLeave={composeHandlers(props.onPointerLeave, () => {
+          if (ctx.highlightItemOnHover() && ctx.highlightedId() === id()) {
+            ctx.setHighlightedId(undefined)
+          }
+        })}
+        onClick={composeHandlers(props.onClick, (event) => {
+          if (disabled() || ctx.readOnly()) {
+            return
+          }
+          const details = createChangeEventDetails(
+            REASONS.itemPress,
+            event,
+            event.currentTarget as Element,
+          )
+          ctx.selectValue(props.value, details)
+          if (!details.isCanceled && !ctx.multiple()) {
+            ctx.setOpen(
+              false,
+              createChangeEventDetails(REASONS.itemPress, event, event.currentTarget as Element),
             )
-            ctx.selectValue(props.value, details)
-            if (!details.isCanceled && !ctx.multiple()) {
-              ctx.setOpen(
-                false,
-                createChangeEventDetails(REASONS.itemPress, event, event.currentTarget as Element),
-              )
-            }
-          },
-        },
-      })}
+          }
+        })}
+      />
     </SelectItemProvider>
   )
 }

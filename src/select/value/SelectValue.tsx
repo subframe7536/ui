@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import type { BaseUIComponentProps } from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
@@ -22,10 +21,10 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
 
   const isPlaceholder = createMemo(() => !ctx.hasValue())
 
-  const state = createMemo<SelectValueState>(() => ({
+  const state = (): SelectValueState => ({
     value: ctx.value(),
     placeholder: isPlaceholder(),
-  }))
+  })
 
   const content = createMemo<JSX.Element>(() => {
     const current = ctx.value()
@@ -47,23 +46,21 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     return ctx.getLabelForValue(current)
   })
 
-  const userProps = omit(props, 'placeholder', 'children')
+  const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style')
 
-  return renderBaseUIElement({
-    defaultTag: 'span',
-    userProps,
-    state,
-    dataAttrs: {
-      get 'data-placeholder'() {
-        return isPlaceholder() ? '' : undefined
-      },
-    },
-    internalProps: {
-      get children() {
-        return content()
-      },
-    },
-  })
+  const Render = (p: JSX.HTMLAttributes<HTMLSpanElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <span {...p} />
+
+  return (
+    <Render
+      data-placeholder={isPlaceholder() ? '' : undefined}
+      {...rest}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    >
+      {content()}
+    </Render>
+  )
 }
 
 export namespace SelectValue {

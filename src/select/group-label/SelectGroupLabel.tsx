@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { EMPTY_STATE, createId } from '../../internals/utils'
 
 import { useOptionalSelectGroupContext } from '../root/SelectRootContext'
 
@@ -22,19 +21,20 @@ export function SelectGroupLabel(props: SelectGroupLabelProps): JSX.Element {
     }
   })
 
-  const state = createMemo<SelectGroupLabelState>(() => ({}))
+  const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalProps: {
-      get id() {
-        return id()
-      },
-      role: 'presentation',
-    },
-  })
+  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+
+  return (
+    <Render
+      role="presentation"
+      {...rest}
+      id={id()}
+      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
+      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+    />
+  )
 }
 
 export namespace SelectGroupLabel {

@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createMemo, omit } from 'solid-js'
+import { Show, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import type { BaseUIComponentProps } from '../../internals/types'
 
 import { useSelectItemContext } from '../root/SelectRootContext'
@@ -19,30 +18,26 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
   const itemCtx = useSelectItemContext()
   const shouldRender = () => Boolean(props.keepMounted) || itemCtx.selected()
 
-  const state = createMemo<SelectItemIndicatorState>(() => ({
+  const state = (): SelectItemIndicatorState => ({
     selected: itemCtx.selected(),
-  }))
+  })
 
-  const userProps = omit(props, 'keepMounted')
+  const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
+
+  const Render = (p: JSX.HTMLAttributes<HTMLSpanElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <span {...p} />
 
   return (
     <Show when={shouldRender()}>
-      {renderBaseUIElement({
-        defaultTag: 'span',
-        userProps,
-        state,
-        dataAttrs: {
-          get 'data-selected'() {
-            return itemCtx.selected() ? '' : undefined
-          },
-        },
-        internalProps: {
-          'aria-hidden': 'true',
-          get children() {
-            return props.children ?? '✓'
-          },
-        },
-      })}
+      <Render
+        aria-hidden="true"
+        data-selected={itemCtx.selected() ? '' : undefined}
+        {...rest}
+        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      >
+        {props.children ?? '✓'}
+      </Render>
     </Show>
   )
 }

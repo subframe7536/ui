@@ -1,11 +1,10 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
-import type { TransitionStatus } from '../../internals/state-attributes'
+import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
@@ -73,49 +72,55 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     onPositionedChange() {},
   })
 
-  const state = createMemo<SelectPositionerState>(() => ({
+  const state = (): SelectPositionerState => ({
     open: ctx.open(),
     side: ctx.side(),
     align: ctx.align(),
     transitionStatus: ctx.transitionStatus(),
-  }))
-
-  const userProps = omit(props, 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'anchor')
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps,
-    state,
-    internalRef: setEl,
-    dataAttrs: {
-      get 'data-open'() {
-        return ctx.transition.dataAttrs['data-open']
-      },
-      get 'data-closed'() {
-        return ctx.transition.dataAttrs['data-closed']
-      },
-      get 'data-starting-style'() {
-        return ctx.transition.dataAttrs['data-starting-style']
-      },
-      get 'data-ending-style'() {
-        return ctx.transition.dataAttrs['data-ending-style']
-      },
-      get 'data-side'() {
-        return ctx.side()
-      },
-      get 'data-align'() {
-        return ctx.align()
-      },
-    },
-    internalProps: {
-      role: 'presentation',
-      style: {
-        position: 'fixed',
-        top: '0',
-        left: '0',
-      },
-    },
   })
+
+  const resolvedStyle = (): JSX.CSSProperties | string => {
+    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    if (typeof userStyle === 'string') {
+      return `position:fixed;top:0;left:0;${userStyle}`
+    }
+    return {
+      position: 'fixed',
+      top: '0',
+      left: '0',
+      ...userStyle,
+    }
+  }
+
+  const rest = omit(
+    props,
+    'render',
+    'side',
+    'align',
+    'sideOffset',
+    'alignOffset',
+    'collisionPadding',
+    'anchor',
+    'class',
+    'style',
+    'ref',
+  )
+
+  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, state())) : <div {...p} />
+
+  return (
+    <Render
+      role="presentation"
+      {...ctx.transition.dataAttrs}
+      data-side={ctx.side()}
+      data-align={ctx.align()}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={resolvedStyle()}
+    />
+  )
 }
 
 export namespace SelectPositioner {

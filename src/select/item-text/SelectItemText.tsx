@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { EMPTY_STATE } from '../../internals/utils'
 
 import { useSelectItemContext } from '../root/SelectRootContext'
 
@@ -24,14 +24,19 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
     }
   })
 
-  const state = createMemo<SelectItemTextState>(() => ({}))
+  const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalRef: setEl,
-  })
+  const Render = (p: JSX.HTMLAttributes<HTMLDivElement>) =>
+    props.render ? untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE)) : <div {...p} />
+
+  return (
+    <Render
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
+      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+    />
+  )
 }
 
 export namespace SelectItemText {
