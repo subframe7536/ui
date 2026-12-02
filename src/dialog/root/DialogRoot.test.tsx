@@ -3,9 +3,9 @@ import { createSignal } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../index'
-import type { DialogRootChangeEventDetails } from '../index'
+import type { DialogRootActions, DialogRootChangeEventDetails } from '../index'
 
-describe('Dialog', () => {
+describe('Dialog.Root', () => {
   it('opens and closes with aligned ARIA and data attributes', () => {
     const { getByRole, queryByRole } = render(() => (
       <Dialog.Root>
@@ -138,11 +138,13 @@ describe('Dialog', () => {
     expect(queryByTestId('inner-popup')).toBeNull()
     expect(getByTestId('outer-popup')).toBeTruthy()
     expect(outer.hasAttribute('data-nested-dialog-open')).toBe(false)
+    expect(outer.style.getPropertyValue('--nested-dialogs')).toBe('')
   })
 
-  it('supports controlled open, function class, and function render prop', () => {
+  it('supports controlled open, function class/style, ref composition, and render prop', () => {
     const onOpenChange = vi.fn()
     const [open, setOpen] = createSignal(false)
+    let capturedTrigger: HTMLButtonElement | undefined
 
     const { getByRole } = render(() => (
       <Dialog.Root
@@ -153,7 +155,11 @@ describe('Dialog', () => {
         }}
       >
         <Dialog.Trigger
-          class={(state) => (state.open ? 'trigger-open' : 'trigger-closed')}
+          ref={(el) => {
+            capturedTrigger = el
+          }}
+          class={(state) => ['base-trigger', state.open ? 'trigger-open' : 'trigger-closed']}
+          style={(state) => ({ opacity: state.open ? '1' : '0.5' })}
           render={(props) => <button {...props} data-custom-render="yes" />}
         >
           Custom Trigger
@@ -165,11 +171,60 @@ describe('Dialog', () => {
     ))
 
     const trigger = getByRole('button', { name: 'Custom Trigger' })
+    expect(capturedTrigger).toBe(trigger)
     expect(trigger.getAttribute('data-custom-render')).toBe('yes')
+    expect(trigger.className).toContain('base-trigger')
     expect(trigger.className).toContain('trigger-closed')
+    expect(trigger.style.opacity).toBe('0.5')
 
     fireEvent.click(trigger)
     expect(onOpenChange).toHaveBeenCalledWith(true, 'trigger-press')
     expect(trigger.className).toContain('trigger-open')
+    expect(trigger.style.opacity).toBe('1')
+  })
+
+  it('supports actionsRef.close() with imperative-action reason', () => {
+    const reasons: Array<string> = []
+    let actions: DialogRootActions | undefined
+
+    const { getByRole, queryByRole } = render(() => (
+      <Dialog.Root
+        defaultOpen
+        actionsRef={(a) => {
+          actions = a
+        }}
+        onOpenChange={(_open, details) => {
+          reasons.push(details.reason)
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Popup>Imperative Dialog</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    expect(getByRole('dialog')).toBeTruthy()
+    actions?.close()
+    expect(queryByRole('dialog')).toBeNull()
+    expect(reasons).toEqual(['imperative-action'])
+  })
+
+  it('supports non-modal, alertdialog role, and disablePointerDismissal', () => {
+    const { getByRole } = render(() => (
+      <div>
+        <button type="button">Outside</button>
+        <Dialog.Root defaultOpen modal={false} role="alertdialog" disablePointerDismissal>
+          <Dialog.Portal>
+            <Dialog.Popup>Alert Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </div>
+    ))
+
+    const popup = getByRole('alertdialog')
+    expect(popup.getAttribute('aria-modal')).toBeNull()
+
+    fireEvent.pointerDown(getByRole('button', { name: 'Outside' }), { button: 0, pointerType: 'mouse' })
+    expect(getByRole('alertdialog')).toBeTruthy()
   })
 })

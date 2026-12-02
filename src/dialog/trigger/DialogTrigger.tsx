@@ -9,16 +9,30 @@ import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/ty
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogTriggerState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * Whether the trigger is currently disabled.
+   */
   disabled: boolean
 }
 
 export interface DialogTriggerProps
   extends BaseUIComponentProps<'button', DialogTriggerState>,
     NativeButtonProps {
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
 }
 
+/**
+ * A button that opens the dialog.
+ * Renders a `<button>` element.
+ */
 export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
   const ctx = useDialogContext()
   const disabled = () => Boolean(props.disabled)

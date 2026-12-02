@@ -26,14 +26,40 @@ export type FocusTarget =
   | undefined
 
 export interface DialogPopupState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * The transition status of the component.
+   */
   transitionStatus: TransitionStatus
+  /**
+   * Whether the dialog is nested within a parent dialog.
+   */
   nested: boolean
+  /**
+   * Whether the dialog has nested dialogs open.
+   */
   nestedDialogOpen: boolean
 }
 
 export interface DialogPopupProps extends BaseUIComponentProps<'div', DialogPopupState> {
+  /**
+   * Determines the element to focus when the dialog is opened.
+   *
+   * - `false`: Do not move focus.
+   * - `true`: Move focus based on the default behavior (first tabbable element or popup).
+   * - `HTMLElement` or getter: Move focus to the specified element.
+   */
   initialFocus?: FocusTarget
+  /**
+   * Determines the element to focus when the dialog is closed.
+   *
+   * - `false`: Do not move focus.
+   * - `true`: Move focus based on the default behavior (trigger or previously focused element).
+   * - `HTMLElement` or getter: Move focus to the specified element.
+   */
   finalFocus?: FocusTarget
 }
 
@@ -47,6 +73,10 @@ function resolveTarget(target: FocusTarget): HTMLElement | undefined {
   return undefined
 }
 
+/**
+ * A container for the dialog contents.
+ * Renders a `<div>` element.
+ */
 export function DialogPopup(props: DialogPopupProps): JSX.Element {
   const ctx = useDialogContext()
   const [el, setEl] = createSignal<HTMLElement>()

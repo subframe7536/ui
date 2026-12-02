@@ -10,6 +10,10 @@ export interface DialogTitleState extends Record<string, unknown> {}
 
 export interface DialogTitleProps extends BaseUIComponentProps<'h2', DialogTitleState> {}
 
+/**
+ * A heading that labels the dialog.
+ * Renders an `<h2>` element.
+ */
 export function DialogTitle(props: DialogTitleProps): JSX.Element {
   const ctx = useDialogContext()
   const id = createId(() => props.id, 'dialog-title')

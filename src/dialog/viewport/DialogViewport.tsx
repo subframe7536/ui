@@ -7,14 +7,30 @@ import type { BaseUIComponentProps } from '../../internals/types'
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogViewportState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * The transition status of the component.
+   */
   transitionStatus: TransitionStatus
+  /**
+   * Whether the dialog is nested within a parent dialog.
+   */
   nested: boolean
+  /**
+   * Whether the dialog has nested dialogs open.
+   */
   nestedDialogOpen: boolean
 }
 
 export interface DialogViewportProps extends BaseUIComponentProps<'div', DialogViewportState> {}
 
+/**
+ * A positioning container for the dialog popup that can be made scrollable.
+ * Renders a `<div>` element.
+ */
 export function DialogViewport(props: DialogViewportProps): JSX.Element {
   const ctx = useDialogContext()
 

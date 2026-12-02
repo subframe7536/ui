@@ -9,15 +9,26 @@ import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/ty
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogCloseState extends Record<string, unknown> {
+  /**
+   * Whether the button is currently disabled.
+   */
   disabled: boolean
 }
 
 export interface DialogCloseProps
   extends BaseUIComponentProps<'button', DialogCloseState>,
     NativeButtonProps {
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
 }
 
+/**
+ * A button that closes the dialog.
+ * Renders a `<button>` element.
+ */
 export function DialogClose(props: DialogCloseProps): JSX.Element {
   const ctx = useDialogContext()
   const disabled = () => Boolean(props.disabled)

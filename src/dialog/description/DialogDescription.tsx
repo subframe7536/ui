@@ -10,6 +10,10 @@ export interface DialogDescriptionState extends Record<string, unknown> {}
 
 export interface DialogDescriptionProps extends BaseUIComponentProps<'p', DialogDescriptionState> {}
 
+/**
+ * A paragraph with additional information about the dialog.
+ * Renders a `<p>` element.
+ */
 export function DialogDescription(props: DialogDescriptionProps): JSX.Element {
   const ctx = useDialogContext()
   const id = createId(() => props.id, 'dialog-description')
