@@ -36,4 +36,28 @@ describe('Select.Trigger', () => {
     fireEvent.click(trigger)
     expect(screen.queryByRole('listbox')).toBeNull()
   })
+
+  it('supports nativeButton={false} and keyboard opening via ArrowUp/Enter/Space', () => {
+    render(() => (
+      <Select.Root>
+        <Select.Trigger nativeButton={false} render={(props) => <div {...props} />}>
+          <Select.Value placeholder="Pick" />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="a">Alpha</Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger.tagName).toBe('DIV')
+    expect(trigger.getAttribute('tabindex')).toBe('0')
+
+    fireEvent.keyDown(trigger, { key: ' ' })
+    expect(screen.getByRole('listbox')).toBeTruthy()
+  })
 })

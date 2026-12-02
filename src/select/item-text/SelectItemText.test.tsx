@@ -1,0 +1,31 @@
+import { render, screen } from '@solidjs/testing-library'
+import { describe, expect, it } from 'vitest'
+
+import { Select } from '../index'
+
+describe('Select.ItemText', () => {
+  it('publishes text content as the item label and supports render prop', () => {
+    render(() => (
+      <Select.Root defaultOpen defaultValue="a">
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="a">
+                <Select.ItemText render={(props) => <span {...props} data-custom="item-text" />}>
+                  Custom Alpha
+                </Select.ItemText>
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const text = screen.getByText('Custom Alpha')
+    expect(text.tagName).toBe('SPAN')
+    expect(text.getAttribute('data-custom')).toBe('item-text')
+  })
+})

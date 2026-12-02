@@ -219,4 +219,56 @@ describe('Select.Root', () => {
     fireEvent.click(trigger)
     expect(screen.queryByRole('listbox')).toBeNull()
   })
+
+  it('supports object values with isItemEqualToValue, itemToStringLabel, and itemToStringValue', () => {
+    interface ItemObj {
+      id: number
+      name: string
+    }
+
+    const first: ItemObj = { id: 1, name: 'First' }
+    const second: ItemObj = { id: 2, name: 'Second' }
+
+    render(() => (
+      <Select.Root<ItemObj>
+        name="obj"
+        required
+        defaultValue={{ id: 1, name: 'First' }}
+        isItemEqualToValue={(a, b) => a.id === b.id}
+        itemToStringLabel={(item) => item.name}
+        itemToStringValue={(item) => String(item.id)}
+      >
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value={first}>
+                <Select.ItemText>First</Select.ItemText>
+              </Select.Item>
+              <Select.Item value={second}>
+                <Select.ItemText>Second</Select.ItemText>
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger.textContent).toContain('First')
+    expect(trigger.getAttribute('aria-required')).toBe('true')
+    expect(trigger.hasAttribute('data-required')).toBe(true)
+
+    const hiddenInput = document.querySelector<HTMLInputElement>('input[name="obj"]')
+    expect(hiddenInput?.value).toBe('1')
+    expect(hiddenInput?.required).toBe(true)
+
+    fireEvent.click(trigger)
+    expect(screen.getByRole('option', { name: 'First' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('option', { name: 'Second' }))
+    expect(trigger.textContent).toContain('Second')
+    expect(hiddenInput?.value).toBe('2')
+  })
 })
