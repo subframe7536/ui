@@ -31,6 +31,6 @@ describe('Select.ItemText', () => {
     expect(text.tagName).toBe('SPAN')
     expect(text.getAttribute('data-custom')).toBe('item-text')
     expect(text.textContent).toBe('Custom Alpha')
-    expect(screen.getByRole('combobox').textContent).toContain('Custom Alpha')
+    expect(screen.getByRole('combobox', { hidden: true }).textContent).toContain('Custom Alpha')
   })
 })

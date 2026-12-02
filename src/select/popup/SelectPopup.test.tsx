@@ -85,7 +85,9 @@ describe('Select.Popup', () => {
 
     const listbox = screen.getByRole('listbox')
     fireEvent.keyDown(listbox, { key: 'm' })
-    expect(screen.getByRole('option', { name: 'Mango' }).hasAttribute('data-highlighted')).toBe(true)
+    expect(screen.getByRole('option', { name: 'Mango' }).hasAttribute('data-highlighted')).toBe(
+      true,
+    )
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.getByRole('listbox')).toBeTruthy()

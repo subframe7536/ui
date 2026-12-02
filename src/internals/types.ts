@@ -38,10 +38,9 @@ export type ComponentRenderFn<Props, State> = (props: Props, state: State) => JS
 
 export type IntrinsicElementTag = keyof JSX.IntrinsicElements
 
-export type ComponentRenderProp<
-  Props = Record<string, unknown>,
-  State = Record<string, unknown>,
-> = IntrinsicElementTag | ComponentRenderFn<Props, State>
+export type ComponentRenderProp<Props = Record<string, unknown>, State = Record<string, unknown>> =
+  | IntrinsicElementTag
+  | ComponentRenderFn<Props, State>
 
 export type ElementPropsOf<Tag extends IntrinsicElementTag> = JSX.IntrinsicElements[Tag]
 
