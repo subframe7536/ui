@@ -289,11 +289,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const active = list[currentIndex]
           if (active && !active.disabled()) {
-            const details = createChangeEventDetails(
-              REASONS.itemPress,
-              event,
-              active.element(),
-            )
+            const details = createChangeEventDetails(REASONS.itemPress, event, active.element())
             ctx.selectValue(active.value, details)
             if (!details.isCanceled && !ctx.multiple()) {
               ctx.setOpen(

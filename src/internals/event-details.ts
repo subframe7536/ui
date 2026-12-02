@@ -89,7 +89,7 @@ export function createChangeEventDetails<
       return allowPropagation
     },
     trigger,
-    ...(customProperties ?? {}),
+    ...customProperties,
   }
   return details as BaseUIChangeEventDetails<Reason, CustomProperties>
 }
@@ -105,7 +105,7 @@ export function createGenericEventDetails<
   const details = {
     reason,
     event: (event ?? new Event('base-ui')) as ReasonToEvent<Reason>,
-    ...(customProperties ?? {}),
+    ...customProperties,
   }
   return details as BaseUIGenericEventDetails<Reason, CustomProperties>
 }

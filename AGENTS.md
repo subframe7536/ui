@@ -93,10 +93,12 @@ See [docs/architecture.md](./docs/architecture.md) for the full Base UI -> Solid
 ## Non-Negotiable Architecture Rules
 
 ### 1. Pure Headless — Zero Styling Layer
+
 - Never add UnoCSS, Tailwind, CSS-in-JS, or `*.recipe.ts` files.
 - Only functional inline styles are permitted (Floating UI positioning, visually-hidden `<input>`, CSS custom properties like `--nested-dialogs`, `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`).
 
 ### 2. SolidJS 2.0 Native JSX & Reactivity Only
+
 - **Do not port** Base UI's React runtime adapters: no custom `Store` / `useStore`, no React `useRender` / `cloneElement`, no `renderBaseUIElement`, no `mergeClass` / `mergeStyle` / `composeRefs` wrappers.
 - **Direct JSX in every part:** Render native JSX elements directly (`<button>`, `<div>`, `<h2>`, `<p>`, `<span>`), using `omit(props, ...)` to strip consumed props and letting the Solid compiler emit fine-grained attribute updates.
 - **Native `ref` & `class` composition:** Use Solid 2.0's native `ref={[props.ref, internalRef]}` array flattening and native `class` (`JSX.ClassValue` strings/objects/arrays) with inline functional evaluation (`typeof props.class === 'function' ? props.class(state()) : props.class`).
@@ -105,6 +107,7 @@ See [docs/architecture.md](./docs/architecture.md) for the full Base UI -> Solid
 - **Lazy state accessors:** Use plain getter functions `const state = () => ({ ... })` (or `EMPTY_STATE` for stateless parts) rather than eagerly allocating `createMemo` objects on every component instance.
 
 ### 3. Base UI API, Behavior & DOM Parity
+
 - **Controlled / uncontrolled triples:** Use `createControllableValue` for every controllable prop (`open`/`defaultOpen`/`onOpenChange`, `value`/`defaultValue`/`onValueChange`).
 - **Cancelable `eventDetails`:** Always pass a `createChangeEventDetails(REASONS.xxx, nativeEvent, triggerEl)` object as the second argument to change callbacks. Respect `details.isCanceled` before committing state or closing popups, and respect `details.isPropagationAllowed` before calling `event.stopPropagation()`.
 - **Event handler chaining:** User handlers run **before** internal handlers via `composeHandlers`. If the user calls `event.preventBaseUIHandler()`, skip the internal handler. Note that `callHandler(event, handler)` takes `event` first and `handler` second.

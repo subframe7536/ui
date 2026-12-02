@@ -13,8 +13,10 @@ export interface SelectItemIndicatorState extends Record<string, unknown> {
   selected: boolean
 }
 
-export interface SelectItemIndicatorProps
-  extends BaseUIComponentProps<'span', SelectItemIndicatorState> {
+export interface SelectItemIndicatorProps extends BaseUIComponentProps<
+  'span',
+  SelectItemIndicatorState
+> {
   /**
    * Whether to keep the HTML element in the DOM when the item is not selected.
    * @default false

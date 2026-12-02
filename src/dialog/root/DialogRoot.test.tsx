@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../index'
@@ -205,6 +205,7 @@ describe('Dialog.Root', () => {
 
     expect(screen.getByRole('dialog')).toBeTruthy()
     actions?.close()
+    flush()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(reasons).toEqual(['imperative-action'])
   })

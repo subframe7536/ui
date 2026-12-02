@@ -14,8 +14,10 @@ export interface SelectValueState extends Record<string, unknown> {
   placeholder: boolean
 }
 
-export interface SelectValueProps
-  extends Omit<BaseUIComponentProps<'span', SelectValueState>, 'children'> {
+export interface SelectValueProps extends Omit<
+  BaseUIComponentProps<'span', SelectValueState>,
+  'children'
+> {
   /**
    * Placeholder content displayed when no value is selected.
    */

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
@@ -193,6 +193,7 @@ describe('Select.Root', () => {
     fireEvent.click(trigger)
     expect(screen.getByRole('listbox')).toBeTruthy()
     actions?.close()
+    flush()
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 

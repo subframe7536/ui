@@ -28,8 +28,10 @@ export interface SelectItemState extends Record<string, unknown> {
   highlighted: boolean
 }
 
-export interface SelectItemProps<Value = unknown>
-  extends BaseUIComponentProps<'div', SelectItemState> {
+export interface SelectItemProps<Value = unknown> extends BaseUIComponentProps<
+  'div',
+  SelectItemState
+> {
   /**
    * A unique value that identifies this select item.
    */

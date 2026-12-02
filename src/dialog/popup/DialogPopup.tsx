@@ -128,8 +128,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
         return
       }
       const doc = node.ownerDocument
-      previouslyFocused =
-        doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
+      previouslyFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
 
       if (props.initialFocus !== false) {
         const custom = resolveTarget(props.initialFocus)

@@ -19,11 +19,7 @@ import type {
   DialogRootChangeEventReason,
 } from './DialogRootContext'
 
-export type {
-  DialogRootActions,
-  DialogRootChangeEventDetails,
-  DialogRootChangeEventReason,
-}
+export type { DialogRootActions, DialogRootChangeEventDetails, DialogRootChangeEventReason }
 
 export interface DialogRootState {}
 

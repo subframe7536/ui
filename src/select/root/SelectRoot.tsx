@@ -36,8 +36,9 @@ export type SelectItemsInput<Value> =
   | Record<string, string>
   | ReadonlyArray<{ label: string; value: Value }>
 
-export type SelectRootValue<Value, Multiple extends boolean | undefined> =
-  Multiple extends true ? Array<Value> : Value | null
+export type SelectRootValue<Value, Multiple extends boolean | undefined> = Multiple extends true
+  ? Array<Value>
+  : Value | null
 
 export interface SelectRootProps<Value = string, Multiple extends boolean | undefined = false> {
   /**
@@ -54,7 +55,10 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
    * Callback fired when the value of the select changes.
    */
   onValueChange?:
-    | ((value: SelectRootValue<Value, Multiple>, eventDetails: SelectRootChangeEventDetails) => void)
+    | ((
+        value: SelectRootValue<Value, Multiple>,
+        eventDetails: SelectRootChangeEventDetails,
+      ) => void)
     | undefined
   /**
    * When `true`, multiple items can be selected at once.
@@ -405,8 +409,10 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 }
 
 export namespace SelectRoot {
-  export type Props<Value = string, Multiple extends boolean | undefined = false> =
-    SelectRootProps<Value, Multiple>
+  export type Props<Value = string, Multiple extends boolean | undefined = false> = SelectRootProps<
+    Value,
+    Multiple
+  >
   export type State = SelectRootState
   export type Actions = SelectRootActions
   export type ChangeEventReason = SelectRootChangeEventReason
