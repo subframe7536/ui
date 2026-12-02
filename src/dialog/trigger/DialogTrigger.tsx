@@ -1,88 +1,96 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { createChangeEventDetails } from '../../internals/event-details'
+import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  NativeButtonProps,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogTriggerState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * Whether the trigger is currently disabled.
+   */
   disabled: boolean
 }
 
 export interface DialogTriggerProps
-  extends BaseUIComponentProps<'button', DialogTriggerState>,
-    NativeButtonProps {
+  extends BaseUIComponentProps<'button', DialogTriggerState>, NativeButtonProps {
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
 }
 
+/**
+ * A button that opens the dialog.
+ * Renders a `<button>` element.
+ */
 export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
   const ctx = useDialogContext()
-  const disabled = createMemo(() => Boolean(props.disabled))
-  const isNativeButton = createMemo(() => (props.nativeButton ?? true) && !props.as)
+  const disabled = () => Boolean(props.disabled)
+  const isNativeButton = () => props.nativeButton ?? true
 
-  const state = createMemo<DialogTriggerState>(() => ({
+  const state = (): DialogTriggerState => ({
     open: ctx.open(),
     disabled: disabled(),
-  }))
+  })
 
-  const userProps = omit(props, 'nativeButton')
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'class',
+    'style',
+    'ref',
+    'onClick',
+    'onKeyDown',
+  )
 
-  return renderBaseUIElement({
-    defaultTag: 'button',
-    userProps,
-    state,
-    internalRef: (el) => {
-      ctx.setTriggerElement(el)
-    },
-    dataAttrs: {
-      get 'data-popup-open'() {
-        return ctx.open() ? '' : undefined
-      },
-      get 'data-disabled'() {
-        return disabled() ? '' : undefined
-      },
-    },
-    internalProps: {
-      get type() {
-        return isNativeButton() ? (props.type ?? 'button') : undefined
-      },
-      get role() {
-        return isNativeButton() ? undefined : 'button'
-      },
-      get tabIndex() {
-        if (isNativeButton()) {
-          return undefined
-        }
-        return disabled() ? undefined : 0
-      },
-      get disabled() {
-        return isNativeButton() ? disabled() : undefined
-      },
-      get 'aria-disabled'() {
-        return !isNativeButton() && disabled() ? 'true' : undefined
-      },
-      'aria-haspopup': 'dialog',
-      get 'aria-expanded'() {
-        return ctx.open() ? 'true' : 'false'
-      },
-      get 'aria-controls'() {
-        return ctx.open() ? ctx.popupId() : undefined
-      },
-      onClick(event: MouseEvent) {
+  const Render = (p: RenderElementProps<'button'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <button {...(p as ElementPropsOf<'button'>)} />
+    )
+
+  return (
+    <Render
+      type={isNativeButton() ? (props.type ?? 'button') : undefined}
+      role={isNativeButton() ? undefined : 'button'}
+      tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
+      disabled={isNativeButton() ? disabled() : undefined}
+      aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
+      aria-haspopup="dialog"
+      aria-expanded={ctx.open() ? 'true' : 'false'}
+      aria-controls={ctx.open() ? ctx.popupId() : undefined}
+      data-popup-open={ctx.open() ? '' : undefined}
+      data-disabled={disabled() ? '' : undefined}
+      {...rest}
+      ref={[props.ref, ctx.setTriggerElement]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onClick={composeHandlers(props.onClick, (event) => {
         if (disabled()) {
           return
         }
-        const nextOpen = !ctx.open()
         ctx.setOpen(
-          nextOpen,
+          !ctx.open(),
           createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget as Element),
         )
-      },
-      onKeyDown(event: KeyboardEvent) {
+      })}
+      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (disabled() || isNativeButton()) {
           return
         }
@@ -93,9 +101,9 @@ export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
             createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget as Element),
           )
         }
-      },
-    },
-  })
+      })}
+    />
+  )
 }
 
 export namespace DialogTrigger {

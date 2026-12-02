@@ -1,9 +1,12 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { TransitionStatus } from '../../internals/state-attributes'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type { TransitionStatus } from '../../internals/transition-status'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -14,6 +17,10 @@ export interface SelectBackdropState extends Record<string, unknown> {
 
 export interface SelectBackdropProps extends BaseUIComponentProps<'div', SelectBackdropState> {}
 
+/**
+ * An overlay displayed beneath the select popup.
+ * Renders a `<div>` element.
+ */
 export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -25,21 +32,30 @@ export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
     return ctx.transition.registerElement(node)
   })
 
-  const state = createMemo<SelectBackdropState>(() => ({
+  const state = (): SelectBackdropState => ({
     open: ctx.open(),
     transitionStatus: ctx.transitionStatus(),
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalRef: setEl,
-    dataAttrs: ctx.transition.dataAttrs,
-    internalProps: {
-      role: 'presentation',
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style', 'ref')
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      role="presentation"
+      {...ctx.transition.dataAttrs}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    />
+  )
 }
 
 export namespace SelectBackdrop {

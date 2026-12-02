@@ -1,17 +1,23 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
+import { composeHandlers } from '../../internals/events'
 import { focusTrigger, focusWithoutScrolling } from '../../internals/overlay/focus'
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { REASONS } from '../../internals/reasons'
-import type { TransitionStatus } from '../../internals/state-attributes'
+import type { TransitionStatus } from '../../internals/transition-status'
 import { createTypeahead } from '../../internals/typeahead'
-import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import type {
+  Align,
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+  Side,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -24,6 +30,10 @@ export interface SelectPopupState extends Record<string, unknown> {
 
 export interface SelectPopupProps extends BaseUIComponentProps<'div', SelectPopupState> {}
 
+/**
+ * A container for the select list.
+ * Renders a `<div>` element.
+ */
 export function SelectPopup(props: SelectPopupProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -31,7 +41,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
   createEffect(
     () => props.id,
     (id) => {
-      if (id && !ctx.hasExplicitList()) {
+      if (typeof id === 'string' && id && !ctx.hasExplicitList()) {
         ctx.setListId(id)
       }
     },
@@ -199,56 +209,40 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     },
   })
 
-  const state = createMemo<SelectPopupState>(() => ({
+  const state = (): SelectPopupState => ({
     open: ctx.open(),
     side: ctx.side(),
     align: ctx.align(),
     transitionStatus: ctx.transitionStatus(),
-  }))
+  })
 
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalRef: setEl,
-    dataAttrs: {
-      get 'data-open'() {
-        return ctx.transition.dataAttrs['data-open']
-      },
-      get 'data-closed'() {
-        return ctx.transition.dataAttrs['data-closed']
-      },
-      get 'data-starting-style'() {
-        return ctx.transition.dataAttrs['data-starting-style']
-      },
-      get 'data-ending-style'() {
-        return ctx.transition.dataAttrs['data-ending-style']
-      },
-      get 'data-side'() {
-        return ctx.side()
-      },
-      get 'data-align'() {
-        return ctx.align()
-      },
-    },
-    internalProps: {
-      get id() {
-        return ctx.hasExplicitList() ? props.id : (props.id ?? ctx.listId())
-      },
-      get role() {
-        return ctx.hasExplicitList() ? 'presentation' : 'listbox'
-      },
-      get 'aria-multiselectable'() {
-        return !ctx.hasExplicitList() && ctx.multiple() ? 'true' : undefined
-      },
-      get 'aria-readonly'() {
-        return !ctx.hasExplicitList() && ctx.readOnly() ? 'true' : undefined
-      },
-      get 'aria-labelledby'() {
-        return !ctx.hasExplicitList() ? (props['aria-labelledby'] ?? ctx.labelId()) : undefined
-      },
-      tabIndex: -1,
-      onKeyDown(event: KeyboardEvent) {
+  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      id={ctx.hasExplicitList() ? props.id : (props.id ?? ctx.listId())}
+      role={ctx.hasExplicitList() ? 'presentation' : 'listbox'}
+      aria-multiselectable={!ctx.hasExplicitList() && ctx.multiple() ? 'true' : undefined}
+      aria-readonly={!ctx.hasExplicitList() && ctx.readOnly() ? 'true' : undefined}
+      aria-labelledby={
+        !ctx.hasExplicitList() ? (props['aria-labelledby'] ?? ctx.labelId()) : undefined
+      }
+      tabindex={-1}
+      {...ctx.transition.dataAttrs}
+      data-side={ctx.side()}
+      data-align={ctx.align()}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const list = untrack(ctx.items)
         const currentId = untrack(ctx.highlightedId)
         const currentIndex = list.findIndex((item) => item.id === currentId)
@@ -295,11 +289,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const active = list[currentIndex]
           if (active && !active.disabled()) {
-            const details = createChangeEventDetails(
-              REASONS.itemPress,
-              event,
-              active.element(),
-            )
+            const details = createChangeEventDetails(REASONS.itemPress, event, active.element())
             ctx.selectValue(active.value, details)
             if (!details.isCanceled && !ctx.multiple()) {
               ctx.setOpen(
@@ -322,9 +312,9 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
         if (openTypeahead.handleKeyDown(event)) {
           event.preventDefault()
         }
-      },
-    },
-  })
+      })}
+    />
+  )
 }
 
 export namespace SelectPopup {

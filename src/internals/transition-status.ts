@@ -1,7 +1,7 @@
 import type { Accessor } from 'solid-js'
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
 
-import type { TransitionStatus } from './state-attributes'
+export type TransitionStatus = 'starting' | 'idle' | 'ending'
 
 export interface CreateTransitionStatusOptions {
   open: Accessor<boolean>

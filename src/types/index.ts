@@ -10,11 +10,12 @@ export type {
   BaseUIEvent,
   BaseUIEventHandler,
   ClassNameProp,
+  ClassProp,
   ComponentRenderFn,
   IntrinsicElementTag,
   NativeButtonProps,
+  NativeClassValue,
   Orientation,
   Side,
   StyleProp,
-  ValidComponent,
 } from '../internals/types'

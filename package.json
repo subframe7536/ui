@@ -3,14 +3,14 @@
   "version": "0.0.1",
   "description": "Unstyled, accessible SolidJS 2.0 UI primitives aligned with Base UI semantics.",
   "keywords": [
+    "a11y",
+    "base-ui",
+    "headless",
     "solid",
     "solidjs",
     "solidjs-2",
-    "base-ui",
-    "headless",
-    "unstyled",
-    "a11y",
-    "ui"
+    "ui",
+    "unstyled"
   ],
   "homepage": "https://github.com/subframe7536/ui#readme",
   "bugs": {

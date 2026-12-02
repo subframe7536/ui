@@ -21,10 +21,9 @@ function resolveUpdate<T>(update: ControllableValueUpdate<T>, previous: T): T {
   return typeof update === 'function' ? (update as (previous: T) => T)(previous) : update
 }
 
-export function createControllableValue<
-  T,
-  TDetails extends CancelableDetails = CancelableDetails,
->(options: CreateControllableValueOptions<T, TDetails>) {
+export function createControllableValue<T, TDetails extends CancelableDetails = CancelableDetails>(
+  options: CreateControllableValueOptions<T, TDetails>,
+) {
   const equals = options.equals ?? Object.is
   const initialDefaultValue = untrack(options.defaultValue)
   const [uncontrolledValue, setUncontrolledValue] = createSignal<T>(

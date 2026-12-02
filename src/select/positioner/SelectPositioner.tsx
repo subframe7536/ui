@@ -1,12 +1,17 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
-import type { TransitionStatus } from '../../internals/state-attributes'
-import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import type { TransitionStatus } from '../../internals/transition-status'
+import type {
+  Align,
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+  Side,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -18,14 +23,41 @@ export interface SelectPositionerState extends Record<string, unknown> {
 }
 
 export interface SelectPositionerProps extends BaseUIComponentProps<'div', SelectPositionerState> {
+  /**
+   * Which side of the anchor element to align the popup against.
+   * @default 'bottom'
+   */
   side?: Side | undefined
+  /**
+   * How to align the popup relative to the specified side.
+   * @default 'center'
+   */
   align?: Align | undefined
+  /**
+   * Distance between the anchor and the popup in pixels.
+   * @default 0
+   */
   sideOffset?: number | undefined
+  /**
+   * Additional offset along the alignment axis in pixels.
+   * @default 0
+   */
   alignOffset?: number | undefined
+  /**
+   * Additional space to maintain from the edge of the collision boundary.
+   * @default 5
+   */
   collisionPadding?: number | undefined
+  /**
+   * An element to position the popup against.
+   */
   anchor?: ReferenceElement | (() => ReferenceElement | undefined) | undefined
 }
 
+/**
+ * Positions the select popup against the trigger.
+ * Renders a `<div>` element.
+ */
 export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -73,49 +105,59 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     onPositionedChange() {},
   })
 
-  const state = createMemo<SelectPositionerState>(() => ({
+  const state = (): SelectPositionerState => ({
     open: ctx.open(),
     side: ctx.side(),
     align: ctx.align(),
     transitionStatus: ctx.transitionStatus(),
-  }))
-
-  const userProps = omit(props, 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'anchor')
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps,
-    state,
-    internalRef: setEl,
-    dataAttrs: {
-      get 'data-open'() {
-        return ctx.transition.dataAttrs['data-open']
-      },
-      get 'data-closed'() {
-        return ctx.transition.dataAttrs['data-closed']
-      },
-      get 'data-starting-style'() {
-        return ctx.transition.dataAttrs['data-starting-style']
-      },
-      get 'data-ending-style'() {
-        return ctx.transition.dataAttrs['data-ending-style']
-      },
-      get 'data-side'() {
-        return ctx.side()
-      },
-      get 'data-align'() {
-        return ctx.align()
-      },
-    },
-    internalProps: {
-      role: 'presentation',
-      style: {
-        position: 'fixed',
-        top: '0',
-        left: '0',
-      },
-    },
   })
+
+  const resolvedStyle = (): JSX.CSSProperties | string => {
+    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    if (typeof userStyle === 'string') {
+      return `position:fixed;top:0;left:0;${userStyle}`
+    }
+    return {
+      position: 'fixed',
+      top: '0',
+      left: '0',
+      ...userStyle,
+    }
+  }
+
+  const rest = omit(
+    props,
+    'render',
+    'side',
+    'align',
+    'sideOffset',
+    'alignOffset',
+    'collisionPadding',
+    'anchor',
+    'class',
+    'style',
+    'ref',
+  )
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      role="presentation"
+      {...ctx.transition.dataAttrs}
+      data-side={ctx.side()}
+      data-align={ctx.align()}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={resolvedStyle()}
+    />
+  )
 }
 
 export namespace SelectPositioner {

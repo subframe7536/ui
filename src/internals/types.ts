@@ -1,6 +1,4 @@
-import type { JSX, ValidComponent } from '@solidjs/web'
-
-export type { ValidComponent }
+import type { JSX } from '@solidjs/web'
 
 export type Orientation = 'horizontal' | 'vertical'
 
@@ -24,11 +22,16 @@ export type BaseUIEventHandler<TElement, E extends Event> =
   | JSX.EventHandler<TElement, BaseUIEvent<E>>
   | JSX.BoundEventHandler<TElement, BaseUIEvent<E>>
 
-export type ClassNameProp<State> = string | ((state: State) => string | undefined) | undefined
+export type NativeClassValue = JSX.IntrinsicElements['div']['class']
+
+export type ClassProp<State> = NativeClassValue | ((state: State) => NativeClassValue)
+
+export type ClassNameProp<State> = ClassProp<State>
 
 export type StyleProp<State> =
   | JSX.CSSProperties
-  | ((state: State) => JSX.CSSProperties | undefined)
+  | string
+  | ((state: State) => JSX.CSSProperties | string | undefined)
   | undefined
 
 export type ComponentRenderFn<Props, State> = (props: Props, state: State) => JSX.Element
@@ -37,19 +40,45 @@ export type IntrinsicElementTag = keyof JSX.IntrinsicElements
 
 export type ElementPropsOf<Tag extends IntrinsicElementTag> = JSX.IntrinsicElements[Tag]
 
+export type WithBaseUIEvents<Props> = {
+  [K in keyof Props]: K extends `on${string}`
+    ? Props[K] extends JSX.EventHandlerUnion<infer TEl, infer TEv> | undefined
+      ? TEv extends Event
+        ? JSX.EventHandlerUnion<TEl, BaseUIEvent<TEv>> | undefined
+        : Props[K]
+      : Props[K]
+    : Props[K]
+}
+
+export type RenderElementProps<Tag extends IntrinsicElementTag> = WithBaseUIEvents<
+  ElementPropsOf<Tag>
+>
+
 export type BaseUIComponentProps<
   Tag extends IntrinsicElementTag,
   State extends Record<string, unknown> = Record<string, never>,
   RenderProps extends Record<string, unknown> = Record<string, unknown>,
-> = Omit<ElementPropsOf<Tag>, 'class' | 'classList' | 'style' | 'children'> & {
-  as?: ValidComponent | undefined
+> = Omit<WithBaseUIEvents<ElementPropsOf<Tag>>, 'class' | 'style' | 'children'> & {
+  /**
+   * Function renderer receiving merged DOM props and the component state.
+   */
   render?: ComponentRenderFn<RenderProps, State> | undefined
-  class?: ClassNameProp<State>
-  className?: ClassNameProp<State>
+  /**
+   * CSS class applied to the element, or a function deriving a class from state.
+   */
+  class?: ClassProp<State>
+  /**
+   * Inline style applied to the element, or a function deriving styles from state.
+   */
   style?: StyleProp<State>
   children?: JSX.Element
 }
 
 export interface NativeButtonProps {
+  /**
+   * Whether the component renders a native `<button>` element.
+   * Set to `false` when rendering a non-button element via `render`.
+   * @default true
+   */
   nativeButton?: boolean | undefined
 }

@@ -1,19 +1,32 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { TransitionStatus } from '../../internals/state-attributes'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type { TransitionStatus } from '../../internals/transition-status'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogBackdropState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * The transition status of the component.
+   */
   transitionStatus: TransitionStatus
 }
 
 export interface DialogBackdropProps extends BaseUIComponentProps<'div', DialogBackdropState> {}
 
+/**
+ * An overlay displayed beneath the popup.
+ * Renders a `<div>` element.
+ */
 export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
   const ctx = useDialogContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -25,21 +38,30 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
     return ctx.transition.registerElement(node)
   })
 
-  const state = createMemo<DialogBackdropState>(() => ({
+  const state = (): DialogBackdropState => ({
     open: ctx.open(),
     transitionStatus: ctx.transitionStatus(),
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalRef: setEl,
-    dataAttrs: ctx.transition.dataAttrs,
-    internalProps: {
-      role: 'presentation',
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style', 'ref')
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      role="presentation"
+      {...ctx.transition.dataAttrs}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    />
+  )
 }
 
 export namespace DialogBackdrop {

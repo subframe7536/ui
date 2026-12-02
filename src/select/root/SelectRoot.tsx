@@ -26,6 +26,9 @@ export type { SelectRootChangeEventDetails, SelectRootChangeEventReason }
 export interface SelectRootState {}
 
 export interface SelectRootActions {
+  /**
+   * Imperatively closes the select popup.
+   */
   close: () => void
 }
 
@@ -33,31 +36,106 @@ export type SelectItemsInput<Value> =
   | Record<string, string>
   | ReadonlyArray<{ label: string; value: Value }>
 
-export type SelectRootValue<Value, Multiple extends boolean | undefined> =
-  Multiple extends true ? Array<Value> : Value | null
+export type SelectRootValue<Value, Multiple extends boolean | undefined> = Multiple extends true
+  ? Array<Value>
+  : Value | null
 
 export interface SelectRootProps<Value = string, Multiple extends boolean | undefined = false> {
+  /**
+   * The controlled value of the select.
+   */
   value?: SelectRootValue<Value, Multiple> | undefined
+  /**
+   * The uncontrolled value of the select when it is initially rendered.
+   *
+   * To render a controlled select, use the `value` prop instead.
+   */
   defaultValue?: SelectRootValue<Value, Multiple> | undefined
+  /**
+   * Callback fired when the value of the select changes.
+   */
   onValueChange?:
-    | ((value: SelectRootValue<Value, Multiple>, eventDetails: SelectRootChangeEventDetails) => void)
+    | ((
+        value: SelectRootValue<Value, Multiple>,
+        eventDetails: SelectRootChangeEventDetails,
+      ) => void)
     | undefined
+  /**
+   * When `true`, multiple items can be selected at once.
+   * @default false
+   */
   multiple?: Multiple
+  /**
+   * Whether the select popup is currently open.
+   */
   open?: boolean | undefined
+  /**
+   * Whether the select popup is initially open.
+   *
+   * To render a controlled select, use the `open` prop instead.
+   * @default false
+   */
   defaultOpen?: boolean | undefined
+  /**
+   * Event handler called when the select popup is opened or closed.
+   */
   onOpenChange?: ((open: boolean, eventDetails: SelectRootChangeEventDetails) => void) | undefined
+  /**
+   * Event handler called after any animations complete when the select popup is opened or closed.
+   */
   onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  /**
+   * Data structure of the items rendered in the select popup, used for label lookup before the popup mounts.
+   */
   items?: SelectItemsInput<Value> | undefined
+  /**
+   * Custom comparison logic used to determine if a select item value matches the current selected value.
+   */
   isItemEqualToValue?: ((itemValue: Value, value: Value) => boolean) | undefined
+  /**
+   * Converts an item value to its human-readable label string.
+   */
   itemToStringLabel?: ((itemValue: Value) => string) | undefined
+  /**
+   * Converts an item value to its form submission string value.
+   */
   itemToStringValue?: ((itemValue: Value) => string) | undefined
+  /**
+   * Whether moving the pointer over items should highlight them.
+   * @default true
+   */
   highlightItemOnHover?: boolean | undefined
+  /**
+   * Determines if the select enters a modal state when open.
+   * @default true
+   */
   modal?: boolean | undefined
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
+  /**
+   * Whether the user should be unable to choose a different option from the select popup.
+   * @default false
+   */
   readOnly?: boolean | undefined
+  /**
+   * Whether the user must choose a value before submitting a form.
+   * @default false
+   */
   required?: boolean | undefined
+  /**
+   * Identifies the field when a form is submitted.
+   */
   name?: string | undefined
+  /**
+   * The id of the select.
+   */
   id?: string | undefined
+  /**
+   * A callback ref to imperative actions.
+   */
   actionsRef?: ((actions: SelectRootActions) => void) | undefined
   children?: JSX.Element
 }
@@ -80,6 +158,10 @@ function sortItemsByDomOrder(list: Array<SelectRegisteredItem>): Array<SelectReg
   })
 }
 
+/**
+ * Groups all parts of the select.
+ * Doesn't render its own HTML element.
+ */
 export function SelectRoot<Value = string, Multiple extends boolean | undefined = false>(
   props: SelectRootProps<Value, Multiple>,
 ): JSX.Element {
@@ -327,8 +409,10 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 }
 
 export namespace SelectRoot {
-  export type Props<Value = string, Multiple extends boolean | undefined = false> =
-    SelectRootProps<Value, Multiple>
+  export type Props<Value = string, Multiple extends boolean | undefined = false> = SelectRootProps<
+    Value,
+    Multiple
+  >
   export type State = SelectRootState
   export type Actions = SelectRootActions
   export type ChangeEventReason = SelectRootChangeEventReason

@@ -1,8 +1,11 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -12,29 +15,37 @@ export interface SelectIconState extends Record<string, unknown> {
 
 export interface SelectIconProps extends BaseUIComponentProps<'span', SelectIconState> {}
 
+/**
+ * An icon that indicates that the trigger button opens a select.
+ * Renders a `<span>` element.
+ */
 export function SelectIcon(props: SelectIconProps): JSX.Element {
   const ctx = useSelectContext()
 
-  const state = createMemo<SelectIconState>(() => ({
+  const state = (): SelectIconState => ({
     open: ctx.open(),
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'span',
-    userProps: props,
-    state,
-    dataAttrs: {
-      get 'data-popup-open'() {
-        return ctx.open() ? '' : undefined
-      },
-    },
-    internalProps: {
-      'aria-hidden': 'true',
-      get children() {
-        return props.children ?? '▼'
-      },
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style', 'children')
+
+  const Render = (p: RenderElementProps<'span'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <span {...(p as ElementPropsOf<'span'>)} />
+    )
+
+  return (
+    <Render
+      aria-hidden="true"
+      data-popup-open={ctx.open() ? '' : undefined}
+      {...rest}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    >
+      {props.children ?? '▼'}
+    </Render>
+  )
 }
 
 export namespace SelectIcon {

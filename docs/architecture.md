@@ -1,16 +1,16 @@
-# @subf/ui Architecture
+# @subf/ui Architecture & Base UI Mapping
 
 ## 1. Design Philosophy
 
-**@subf/ui** delivers unstyled, accessible SolidJS 2.0 UI primitives whose **external contract and directory layout** (`src/` mirroring `mui/base-ui/packages/react/src/`) align with [Base UI](https://base-ui.com), while its **internal runtime** is 100% native SolidJS 2.0 reactivity.
+**@subf/ui** delivers unstyled, accessible SolidJS 2.0 UI primitives whose **external contract and directory layout** (`src/` mirroring `mui/base-ui/packages/react/src/`) align with [Base UI](https://base-ui.com), while its **internal runtime** is 100% native SolidJS 2.0 JSX and fine-grained reactivity.
 
 Base UI's React implementation (`@base-ui/react`) carries several internal abstractions specifically designed to work around React's component-rerender model:
 
 - A custom pub/sub `Store` + `useSyncExternalStore` + memoized selectors to avoid Context fan-out rerenders.
 - `useRenderElement` + `React.cloneElement` to inject props into user-supplied JSX elements.
-- `mergeProps` to clone and combine prop objects on every render pass.
+- `mergeProps` + `StateAttributesMapping` to clone and combine prop objects on every render pass.
 
-In SolidJS 2.0, components execute once and updates flow through fine-grained signals, memos, and lazy property getters. Instead of porting those React adapters, **@subf/ui** builds on the headless SolidJS 2.0 infrastructure extracted from `subframe7536/moraine#176` (`feat/solid-2-migration`), stripped of all styling/recipe layers and organized under `src/internals/` to match Base UI's repository structure.
+In SolidJS 2.0, components execute once and the JSX compiler turns reactive expressions into fine-grained DOM bindings automatically. Instead of porting those React adapters (or wrapping every component in a `renderBaseUIElement` / `mergeClass` / `composeRefs` helper), **@subf/ui** writes native Solid 2.0 JSX directly in each part component and keeps `src/internals/` focused strictly on headless behavioral primitives.
 
 ## 2. Repository & Export Parity with Base UI
 
@@ -25,39 +25,30 @@ In SolidJS 2.0, components execute once and updates flow through fine-grained si
 
 ## 3. Base UI -> SolidJS 2.0 Mechanism Mapping
 
-| Base UI (`@base-ui/react`) | `@subf/ui` (SolidJS 2.0) | Notes & Intentional Boundaries |
-| :--- | :--- | :--- |
-| `Store` + `useStore` + selectors | `createSignal`, `createMemo`, `createStore`, `createContextProvider` | Fine-grained per-property tracking out of the box; no external subscription bridge. |
-| `useRenderElement` + `cloneElement` | `renderBaseUIElement` (`src/internals/element.tsx`) + `@solidjs/web` `dynamic()` | Supports `render={(props, state) => ...}` and `as` tag/component. React-style element cloning (`render={<a />}`) is intentionally omitted because Solid JSX eagerly creates DOM nodes. |
-| `mergeProps` | Solid 2 `merge` / `omit` + `composeBaseUIEventHandler` + `mergeClass` / `mergeStyle` | Preserves reactive getters across merged sources while chaining event handlers right-to-left with `event.preventBaseUIHandler()`. |
-| `useControlled` | `createControllableValue` (`src/internals/controllable-value.ts`) | Supports Base UI's cancelable `eventDetails` (`details.isCanceled` aborts uncontrolled state commits). |
-| `useTransitionStatus` + `useAnimationsFinished` | `createTransitionStatus` (`src/internals/transition-status.ts`) | Emits lazy `data-open`, `data-closed`, `data-starting-style`, `data-ending-style` and defers unmount until finite Web Animations (`element.getAnimations()`) settle. |
-| `@floating-ui/react-dom` + popup hooks | `@floating-ui/dom` + `src/internals/overlay/*` | Shared positioning, overlay stack, focus containment, outside-press, scroll-lock, and `aria-hidden` management. |
+| Base UI (`@base-ui/react`)                      | `@subf/ui` (SolidJS 2.0)                                                                                                   | Notes & Intentional Boundaries                                                                                                                                                                                         |
+| :---------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Store` + `useStore` + selectors                | `createSignal`, `createMemo`, `createContextProvider`                                                                      | Fine-grained per-property tracking out of the box; no external subscription bridge.                                                                                                                                    |
+| `useRenderElement` + `cloneElement`             | Direct Solid 2.0 JSX + local `<Render>` (`props.render ? untrack(() => props.render!(p, state())) : <tag {...p} />`)       | Zero `dynamic()` overhead on default tags; Solid's JSX compiler handles all reactive attribute getters automatically. React element cloning (`render={<a />}`) is omitted because Solid JSX eagerly creates DOM nodes. |
+| `mergeProps` / `mergeClass` / `composeRefs`     | Solid 2 `omit()`, native `ref={[props.ref, internalRef]}`, native `class` (`ClassValue`), and explicit `composeHandlers()` | Preserves per-property reactivity without wrapper proxies, `Object.keys` event scanning, or manual `get` descriptors.                                                                                                  |
+| `useControlled`                                 | `createControllableValue` (`src/internals/controllable-value.ts`)                                                          | Supports Base UI's cancelable `eventDetails` (`details.isCanceled` aborts uncontrolled state commits).                                                                                                                 |
+| `useTransitionStatus` + `useAnimationsFinished` | `createTransitionStatus` (`src/internals/transition-status.ts`)                                                            | Emits lazy `data-open`, `data-closed`, `data-starting-style`, `data-ending-style` and defers unmount until finite Web Animations (`element.getAnimations()`) settle.                                                   |
+| `@floating-ui/react-dom` + popup hooks          | `@floating-ui/dom` + `src/internals/overlay/*`                                                                             | Shared positioning, overlay stack, focus containment, outside-press, scroll-lock, and `aria-hidden` management.                                                                                                        |
 
 ## 4. Internals Layer (`src/internals/`)
 
-### 4.1 Element Rendering Pipeline (`element.tsx`)
+### 4.1 Native Solid 2.0 JSX Rendering Pattern
 
-Every rendered component part delegates DOM creation to `renderBaseUIElement`:
+Each part component renders its default HTML tag directly with Solid 2.0 JSX primitives:
 
-```text
-internalProps (lazy getters: ARIA, role, tabIndex, internal handlers)
-   + dataAttrs (lazy getters: data-open, data-selected, data-side, ...)
-   + restUserProps (omit reserved keys via Solid `omit`)
-   + eventOverrides (right-to-left chaining via `composeBaseUIEventHandler`)
-   + resolved class/className & style (createMemo over state())
-   + composed ref (internal signal setter + user ref)
-        │
-        ▼
-  Solid `merge(...)`  ──► preserves reactive property descriptors
-        │
-        ├─ userProps.render is a function ─► untrack(() => render(mergedProps, state()))
-        └─ otherwise ──────────────────────► dynamic(() => userProps.as ?? defaultTag, mergedProps)
-```
+- `omit(props, ...)` strips component-specific and explicitly composed props (`render`, `class`, `style`, `ref`, handled events) before spreading `{...rest}` so user props override internal defaults.
+- `ref={[props.ref, internalRef]}` leverages Solid 2.0's native nested ref array flattening.
+- `class={typeof props.class === 'function' ? props.class(state()) : props.class}` supports both Solid 2.0 `ClassValue` (strings, conditional objects, nested arrays) and Base UI functional state styling without `mergeClass`.
+- `style={typeof props.style === 'function' ? props.style(state()) : props.style}` supports CSS strings, kebab-case `JSX.CSSProperties`, and functional state styles.
+- `state` is a lazy getter function (or shared `EMPTY_STATE` for stateless parts) so components that do not use `render` or functional `class`/`style` allocate zero extra memos.
 
 ### 4.2 Event Contract (`reasons.ts`, `event-details.ts`, `events.ts`)
 
-1. **DOM-level interception (`event.preventBaseUIHandler()`)**: `composeBaseUIEventHandler(userHandler, internalHandler)` invokes `userHandler` first and skips `internalHandler` if `baseUIHandlerPrevented` is `true`.
+1. **DOM-level interception (`event.preventBaseUIHandler()`)**: `composeHandlers(props.onClick, internalHandler)` invokes the user handler first and skips `internalHandler` if `baseUIHandlerPrevented` is `true` (and returns `internalHandler` directly with zero wrapper when `userHandler` is `undefined`).
 2. **State-level interception (`eventDetails`)**: `createChangeEventDetails(reason, nativeEvent, triggerEl)` provides `cancel()` and `allowPropagation()` on change callbacks.
 
 ### 4.3 Transition Lifecycle (`transition-status.ts`)
@@ -79,7 +70,7 @@ internalProps (lazy getters: ARIA, role, tabIndex, internal handlers)
 
 ## 6. Known Boundaries & Roadmap
 
-1. **Element-style `render={<a />}`**: Omitted by design in SolidJS 2.0. Consumers use `render={(props, state) => <a {...props} />}` or `as="a"`.
+1. **Element-style `render={<a />}`**: Omitted by design in SolidJS 2.0. Consumers use `render={(props, state) => <a {...props} />}`.
 2. **Next Internal Primitives**: 2D Composite keyboard navigation, detached trigger handles (`createHandle`), and `Field` / `Form` context integration.
 3. **Migration Waves**:
    - **Wave 1**: `Separator`, `Progress`, `Meter`, `Toggle`, `ToggleGroup`, `Switch`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Collapsible`, `Accordion`, `Tabs`.

@@ -27,12 +27,7 @@ function startsWithCollator(text: string, query: string): boolean {
 }
 
 export function isTypeaheadKey(event: KeyboardEvent): boolean {
-  return (
-    event.key.length === 1 &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.altKey
-  )
+  return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
 }
 
 export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
@@ -72,9 +67,7 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     const activeIndex = options.getActiveIndex?.() ?? -1
     const isRepeatedChar = buffer.length > 1 && buffer.split('').every((ch) => ch === buffer[0])
     const searchQuery = isRepeatedChar ? buffer[0]! : buffer
-    const startIndex = isRepeatedChar
-      ? (activeIndex + 1) % items.length
-      : Math.max(0, activeIndex)
+    const startIndex = isRepeatedChar ? (activeIndex + 1) % items.length : Math.max(0, activeIndex)
 
     for (let offset = 0; offset < items.length; offset += 1) {
       const index = (startIndex + offset) % items.length

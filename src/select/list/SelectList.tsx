@@ -1,8 +1,12 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, onCleanup } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
+import { EMPTY_STATE } from '../../internals/utils'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -10,45 +14,53 @@ export interface SelectListState extends Record<string, unknown> {}
 
 export interface SelectListProps extends BaseUIComponentProps<'div', SelectListState> {}
 
+/**
+ * A container for the list of select items.
+ * Renders a `<div>` element with `role="listbox"`.
+ */
 export function SelectList(props: SelectListProps): JSX.Element {
   const ctx = useSelectContext()
 
-  ctx.setHasExplicitList(true)
-  onCleanup(() => {
-    ctx.setHasExplicitList(false)
-  })
+  createEffect(
+    () => true,
+    () => {
+      ctx.setHasExplicitList(true)
+      return () => {
+        ctx.setHasExplicitList(false)
+      }
+    },
+  )
 
   createEffect(
     () => props.id,
     (id) => {
-      if (id) {
+      if (typeof id === 'string' && id) {
         ctx.setListId(id)
       }
     },
   )
 
-  const state = createMemo<SelectListState>(() => ({}))
+  const rest = omit(props, 'render', 'class', 'style')
 
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalProps: {
-      get id() {
-        return props.id ?? ctx.listId()
-      },
-      role: 'listbox',
-      get 'aria-multiselectable'() {
-        return ctx.multiple() ? 'true' : undefined
-      },
-      get 'aria-readonly'() {
-        return ctx.readOnly() ? 'true' : undefined
-      },
-      get 'aria-labelledby'() {
-        return props['aria-labelledby'] ?? ctx.labelId()
-      },
-    },
-  })
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, EMPTY_STATE))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      id={props.id ?? ctx.listId()}
+      role="listbox"
+      aria-multiselectable={ctx.multiple() ? 'true' : undefined}
+      aria-readonly={ctx.readOnly() ? 'true' : undefined}
+      aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
+      {...rest}
+      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
+      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+    />
+  )
 }
 
 export namespace SelectList {

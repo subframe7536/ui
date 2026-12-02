@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
+import { composeHandlers } from '../../internals/events'
 import {
   containFocusInContainer,
   focusContent,
@@ -13,8 +13,12 @@ import {
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
-import type { TransitionStatus } from '../../internals/state-attributes'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type { TransitionStatus } from '../../internals/transition-status'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
@@ -26,14 +30,40 @@ export type FocusTarget =
   | undefined
 
 export interface DialogPopupState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * The transition status of the component.
+   */
   transitionStatus: TransitionStatus
+  /**
+   * Whether the dialog is nested within a parent dialog.
+   */
   nested: boolean
+  /**
+   * Whether the dialog has nested dialogs open.
+   */
   nestedDialogOpen: boolean
 }
 
 export interface DialogPopupProps extends BaseUIComponentProps<'div', DialogPopupState> {
+  /**
+   * Determines the element to focus when the dialog is opened.
+   *
+   * - `false`: Do not move focus.
+   * - `true`: Move focus based on the default behavior (first tabbable element or popup).
+   * - `HTMLElement` or getter: Move focus to the specified element.
+   */
   initialFocus?: FocusTarget
+  /**
+   * Determines the element to focus when the dialog is closed.
+   *
+   * - `false`: Do not move focus.
+   * - `true`: Move focus based on the default behavior (trigger or previously focused element).
+   * - `HTMLElement` or getter: Move focus to the specified element.
+   */
   finalFocus?: FocusTarget
 }
 
@@ -47,6 +77,10 @@ function resolveTarget(target: FocusTarget): HTMLElement | undefined {
   return undefined
 }
 
+/**
+ * A container for the dialog contents.
+ * Renders a `<div>` element.
+ */
 export function DialogPopup(props: DialogPopupProps): JSX.Element {
   const ctx = useDialogContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -54,7 +88,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
   createEffect(
     () => props.id,
     (id) => {
-      if (id) {
+      if (typeof id === 'string' && id) {
         ctx.setPopupId(id)
       }
     },
@@ -72,6 +106,20 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     }
   })
 
+  createEffect(
+    () => ({ node: el(), count: ctx.nestedOpenDialogCount() }),
+    ({ node, count }) => {
+      if (!node) {
+        return
+      }
+      if (count > 0) {
+        node.style.setProperty('--nested-dialogs', String(count))
+      } else {
+        node.style.removeProperty('--nested-dialogs')
+      }
+    },
+  )
+
   let previouslyFocused: HTMLElement | undefined
   createEffect(
     () => ({ isOpen: ctx.open(), node: el() }),
@@ -80,8 +128,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
         return
       }
       const doc = node.ownerDocument
-      previouslyFocused =
-        doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
+      previouslyFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
 
       if (props.initialFocus !== false) {
         const custom = resolveTarget(props.initialFocus)
@@ -180,73 +227,56 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     },
   )
 
-  const state = createMemo<DialogPopupState>(() => ({
+  const state = (): DialogPopupState => ({
     open: ctx.open(),
     transitionStatus: ctx.transitionStatus(),
     nested: ctx.nested(),
     nestedDialogOpen: ctx.nestedOpenDialogCount() > 0,
-  }))
+  })
 
-  const userProps = omit(props, 'initialFocus', 'finalFocus')
+  const rest = omit(
+    props,
+    'render',
+    'initialFocus',
+    'finalFocus',
+    'class',
+    'style',
+    'ref',
+    'onKeyDown',
+  )
 
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps,
-    state,
-    internalRef: setEl,
-    dataAttrs: {
-      get 'data-open'() {
-        return ctx.transition.dataAttrs['data-open']
-      },
-      get 'data-closed'() {
-        return ctx.transition.dataAttrs['data-closed']
-      },
-      get 'data-starting-style'() {
-        return ctx.transition.dataAttrs['data-starting-style']
-      },
-      get 'data-ending-style'() {
-        return ctx.transition.dataAttrs['data-ending-style']
-      },
-      get 'data-nested'() {
-        return ctx.nested() ? '' : undefined
-      },
-      get 'data-nested-dialog-open'() {
-        return ctx.nestedOpenDialogCount() > 0 ? '' : undefined
-      },
-    },
-    internalProps: {
-      get id() {
-        return props.id ?? ctx.popupId()
-      },
-      get role() {
-        return ctx.role()
-      },
-      get 'aria-modal'() {
-        return ctx.modal() === true ? 'true' : undefined
-      },
-      get 'aria-labelledby'() {
-        return ctx.titleId()
-      },
-      get 'aria-describedby'() {
-        return ctx.descriptionId()
-      },
-      tabIndex: -1,
-      get style() {
-        const count = ctx.nestedOpenDialogCount()
-        return count > 0
-          ? ({ '--nested-dialogs': String(count) } as JSX.CSSProperties)
-          : undefined
-      },
-      onKeyDown(event: KeyboardEvent) {
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      id={props.id ?? ctx.popupId()}
+      role={ctx.role()}
+      aria-modal={ctx.modal() === true ? 'true' : undefined}
+      aria-labelledby={ctx.titleId()}
+      aria-describedby={ctx.descriptionId()}
+      tabindex={-1}
+      {...ctx.transition.dataAttrs}
+      data-nested={ctx.nested() ? '' : undefined}
+      data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (event.key === 'Tab' && ctx.modal() !== false) {
           const node = el()
           if (node) {
             containFocusInContainer(event, node)
           }
         }
-      },
-    },
-  })
+      })}
+    />
+  )
 }
 
 export namespace DialogPopup {

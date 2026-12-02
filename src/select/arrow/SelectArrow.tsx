@@ -1,8 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import type {
+  Align,
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+  Side,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -14,6 +19,10 @@ export interface SelectArrowState extends Record<string, unknown> {
 
 export interface SelectArrowProps extends BaseUIComponentProps<'div', SelectArrowState> {}
 
+/**
+ * Displays an element positioned against the select popup anchor.
+ * Renders a `<div>` element.
+ */
 export function SelectArrow(props: SelectArrowProps): JSX.Element {
   const ctx = useSelectContext()
   const [el, setEl] = createSignal<HTMLElement>()
@@ -25,35 +34,34 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
     }
   })
 
-  const state = createMemo<SelectArrowState>(() => ({
+  const state = (): SelectArrowState => ({
     open: ctx.open(),
     side: ctx.side(),
     align: ctx.align(),
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    internalRef: setEl,
-    dataAttrs: {
-      get 'data-open'() {
-        return ctx.open() ? '' : undefined
-      },
-      get 'data-closed'() {
-        return ctx.open() ? undefined : ''
-      },
-      get 'data-side'() {
-        return ctx.side()
-      },
-      get 'data-align'() {
-        return ctx.align()
-      },
-    },
-    internalProps: {
-      'aria-hidden': 'true',
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style', 'ref')
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      aria-hidden="true"
+      data-open={ctx.open() ? '' : undefined}
+      data-closed={ctx.open() ? undefined : ''}
+      data-side={ctx.side()}
+      data-align={ctx.align()}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    />
+  )
 }
 
 export namespace SelectArrow {

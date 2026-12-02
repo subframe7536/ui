@@ -1,59 +1,70 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { TransitionStatus } from '../../internals/state-attributes'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type { TransitionStatus } from '../../internals/transition-status'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogViewportState extends Record<string, unknown> {
+  /**
+   * Whether the dialog is currently open.
+   */
   open: boolean
+  /**
+   * The transition status of the component.
+   */
   transitionStatus: TransitionStatus
+  /**
+   * Whether the dialog is nested within a parent dialog.
+   */
   nested: boolean
+  /**
+   * Whether the dialog has nested dialogs open.
+   */
   nestedDialogOpen: boolean
 }
 
 export interface DialogViewportProps extends BaseUIComponentProps<'div', DialogViewportState> {}
 
+/**
+ * A positioning container for the dialog popup that can be made scrollable.
+ * Renders a `<div>` element.
+ */
 export function DialogViewport(props: DialogViewportProps): JSX.Element {
   const ctx = useDialogContext()
 
-  const state = createMemo<DialogViewportState>(() => ({
+  const state = (): DialogViewportState => ({
     open: ctx.open(),
     transitionStatus: ctx.transitionStatus(),
     nested: ctx.nested(),
     nestedDialogOpen: ctx.nestedOpenDialogCount() > 0,
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    dataAttrs: {
-      get 'data-open'() {
-        return ctx.transition.dataAttrs['data-open']
-      },
-      get 'data-closed'() {
-        return ctx.transition.dataAttrs['data-closed']
-      },
-      get 'data-starting-style'() {
-        return ctx.transition.dataAttrs['data-starting-style']
-      },
-      get 'data-ending-style'() {
-        return ctx.transition.dataAttrs['data-ending-style']
-      },
-      get 'data-nested'() {
-        return ctx.nested() ? '' : undefined
-      },
-      get 'data-nested-dialog-open'() {
-        return ctx.nestedOpenDialogCount() > 0 ? '' : undefined
-      },
-    },
-    internalProps: {
-      role: 'presentation',
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style')
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      role="presentation"
+      {...ctx.transition.dataAttrs}
+      data-nested={ctx.nested() ? '' : undefined}
+      data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
+      {...rest}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    />
+  )
 }
 
 export namespace DialogViewport {

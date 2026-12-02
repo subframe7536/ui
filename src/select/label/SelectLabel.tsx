@@ -1,8 +1,12 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { BaseUIComponentProps } from '../../internals/types'
+import { composeHandlers } from '../../internals/events'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 import { createId } from '../../internals/utils'
 
 import { useSelectContext } from '../root/SelectRootContext'
@@ -13,6 +17,10 @@ export interface SelectLabelState extends Record<string, unknown> {
 
 export interface SelectLabelProps extends BaseUIComponentProps<'div', SelectLabelState> {}
 
+/**
+ * An accessible label for the select trigger.
+ * Renders a `<div>` element.
+ */
 export function SelectLabel(props: SelectLabelProps): JSX.Element {
   const ctx = useSelectContext()
   const id = createId(() => props.id, 'select-label')
@@ -24,28 +32,31 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
     }
   })
 
-  const state = createMemo<SelectLabelState>(() => ({
+  const state = (): SelectLabelState => ({
     disabled: ctx.disabled(),
-  }))
-
-  return renderBaseUIElement({
-    defaultTag: 'div',
-    userProps: props,
-    state,
-    dataAttrs: {
-      get 'data-disabled'() {
-        return ctx.disabled() ? '' : undefined
-      },
-    },
-    internalProps: {
-      get id() {
-        return id()
-      },
-      onClick() {
-        ctx.triggerElement()?.focus()
-      },
-    },
   })
+
+  const rest = omit(props, 'render', 'class', 'style', 'id', 'onClick')
+
+  const Render = (p: RenderElementProps<'div'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <div {...(p as ElementPropsOf<'div'>)} />
+    )
+
+  return (
+    <Render
+      data-disabled={ctx.disabled() ? '' : undefined}
+      {...rest}
+      id={id()}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onClick={composeHandlers(props.onClick, () => {
+        ctx.triggerElement()?.focus()
+      })}
+    />
+  )
 }
 
 export namespace SelectLabel {

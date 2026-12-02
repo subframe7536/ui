@@ -1,8 +1,11 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -11,21 +14,33 @@ export interface SelectValueState extends Record<string, unknown> {
   placeholder: boolean
 }
 
-export interface SelectValueProps
-  extends Omit<BaseUIComponentProps<'span', SelectValueState>, 'children'> {
+export interface SelectValueProps extends Omit<
+  BaseUIComponentProps<'span', SelectValueState>,
+  'children'
+> {
+  /**
+   * Placeholder content displayed when no value is selected.
+   */
   placeholder?: JSX.Element
+  /**
+   * Custom content or render function receiving the current selected value.
+   */
   children?: JSX.Element | ((value: unknown) => JSX.Element)
 }
 
+/**
+ * A text label of the currently selected item.
+ * Renders a `<span>` element.
+ */
 export function SelectValue(props: SelectValueProps): JSX.Element {
   const ctx = useSelectContext()
 
   const isPlaceholder = createMemo(() => !ctx.hasValue())
 
-  const state = createMemo<SelectValueState>(() => ({
+  const state = (): SelectValueState => ({
     value: ctx.value(),
     placeholder: isPlaceholder(),
-  }))
+  })
 
   const content = createMemo<JSX.Element>(() => {
     const current = ctx.value()
@@ -47,23 +62,25 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     return ctx.getLabelForValue(current)
   })
 
-  const userProps = omit(props, 'placeholder', 'children')
+  const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style')
 
-  return renderBaseUIElement({
-    defaultTag: 'span',
-    userProps,
-    state,
-    dataAttrs: {
-      get 'data-placeholder'() {
-        return isPlaceholder() ? '' : undefined
-      },
-    },
-    internalProps: {
-      get children() {
-        return content()
-      },
-    },
-  })
+  const Render = (p: RenderElementProps<'span'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <span {...(p as ElementPropsOf<'span'>)} />
+    )
+
+  return (
+    <Render
+      data-placeholder={isPlaceholder() ? '' : undefined}
+      {...rest}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+    >
+      {content()}
+    </Render>
+  )
 }
 
 export namespace SelectValue {

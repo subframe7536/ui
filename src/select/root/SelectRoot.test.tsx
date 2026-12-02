@@ -1,14 +1,15 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
-import type { SelectRootChangeEventDetails } from '../index'
+import type { SelectRootActions, SelectRootChangeEventDetails } from '../index'
 
-describe('Select', () => {
+describe('Select.Root', () => {
   it('opens listbox, navigates by keyboard, skips disabled items, and selects value', () => {
     const events: Array<{ value: string | null; reason: string }> = []
 
-    const { getByRole, queryByRole } = render(() => (
+    render(() => (
       <Select.Root
         name="fruit"
         items={{ apple: 'Apple', banana: 'Banana', cherry: 'Cherry' }}
@@ -42,23 +43,23 @@ describe('Select', () => {
       </Select.Root>
     ))
 
-    const trigger = getByRole('combobox')
+    const trigger = screen.getByRole('combobox')
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(trigger.hasAttribute('data-placeholder')).toBe(true)
     expect(trigger.textContent).toContain('Choose a fruit')
-    expect(queryByRole('listbox')).toBeNull()
+    expect(screen.queryByRole('listbox')).toBeNull()
 
     fireEvent.keyDown(trigger, { key: 'ArrowDown' })
-    const listbox = getByRole('listbox')
+    const listbox = screen.getByRole('listbox')
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(trigger.getAttribute('aria-controls')).toBe(listbox.id)
     expect(trigger.hasAttribute('data-popup-open')).toBe(true)
 
     const options = [
-      getByRole('option', { name: 'Apple' }),
-      getByRole('option', { name: 'Banana' }),
-      getByRole('option', { name: 'Cherry' }),
+      screen.getByRole('option', { name: 'Apple' }),
+      screen.getByRole('option', { name: 'Banana' }),
+      screen.getByRole('option', { name: 'Cherry' }),
     ]
     expect(options[0]!.hasAttribute('data-highlighted')).toBe(true)
     expect(options[1]!.getAttribute('aria-disabled')).toBe('true')
@@ -67,7 +68,7 @@ describe('Select', () => {
     expect(options[2]!.hasAttribute('data-highlighted')).toBe(true)
 
     fireEvent.keyDown(listbox, { key: 'Enter' })
-    expect(queryByRole('listbox')).toBeNull()
+    expect(screen.queryByRole('listbox')).toBeNull()
     expect(trigger.hasAttribute('data-placeholder')).toBe(false)
     expect(trigger.textContent).toContain('Cherry')
     expect(events).toEqual([{ value: 'cherry', reason: 'item-press' }])
@@ -77,7 +78,7 @@ describe('Select', () => {
   })
 
   it('supports multiple selection without closing on item press', () => {
-    const { getByRole } = render(() => (
+    render(() => (
       <Select.Root multiple defaultValue={['a']}>
         <Select.Trigger>
           <Select.Value placeholder="Pick tags" />
@@ -102,26 +103,26 @@ describe('Select', () => {
       </Select.Root>
     ))
 
-    const trigger = getByRole('combobox')
+    const trigger = screen.getByRole('combobox')
     fireEvent.click(trigger)
 
-    const listbox = getByRole('listbox')
+    const listbox = screen.getByRole('listbox')
     expect(listbox.getAttribute('aria-multiselectable')).toBe('true')
-    expect(getByRole('group').getAttribute('aria-labelledby')).toBeTruthy()
+    expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBeTruthy()
 
-    const alpha = getByRole('option', { name: 'Alpha' })
-    const beta = getByRole('option', { name: 'Beta' })
+    const alpha = screen.getByRole('option', { name: 'Alpha' })
+    const beta = screen.getByRole('option', { name: 'Beta' })
     expect(alpha.getAttribute('aria-selected')).toBe('true')
     expect(beta.getAttribute('aria-selected')).toBe('false')
 
     fireEvent.click(beta)
-    expect(getByRole('listbox')).toBeTruthy()
+    expect(screen.getByRole('listbox')).toBeTruthy()
     expect(beta.getAttribute('aria-selected')).toBe('true')
     expect(trigger.textContent).toContain('Alpha, Beta')
   })
 
   it('respects eventDetails.cancel() on value change', () => {
-    const { getByRole } = render(() => (
+    render(() => (
       <Select.Root
         defaultValue="one"
         onValueChange={(_val, details) => {
@@ -146,11 +147,76 @@ describe('Select', () => {
       </Select.Root>
     ))
 
-    const trigger = getByRole('combobox')
+    const trigger = screen.getByRole('combobox')
     fireEvent.click(trigger)
-    fireEvent.click(getByRole('option', { name: 'Two' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Two' }))
 
     expect(trigger.textContent).toContain('One')
-    expect(getByRole('listbox')).toBeTruthy()
+    expect(screen.getByRole('listbox')).toBeTruthy()
+  })
+
+  it('supports controlled value, actionsRef.close(), and label click focusing trigger', () => {
+    const [val, setVal] = createSignal<string | null>('one')
+    let actions: SelectRootActions | undefined
+
+    render(() => (
+      <Select.Root
+        value={val()}
+        onValueChange={(next) => setVal(next)}
+        actionsRef={(a) => {
+          actions = a
+        }}
+      >
+        <Select.Label>Number</Select.Label>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="one">
+                <Select.ItemText>One</Select.ItemText>
+              </Select.Item>
+              <Select.Item value="two">
+                <Select.ItemText>Two</Select.ItemText>
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const trigger = screen.getByRole('combobox')
+    fireEvent.click(screen.getByText('Number'))
+    expect(document.activeElement).toBe(trigger)
+
+    fireEvent.click(trigger)
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    actions?.close()
+    flush()
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('prevents opening when disabled or readOnly', () => {
+    render(() => (
+      <Select.Root readOnly defaultValue="one">
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="one">One</Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger.hasAttribute('data-readonly')).toBe(true)
+    expect(trigger.getAttribute('aria-readonly')).toBe('true')
+    fireEvent.click(trigger)
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 })

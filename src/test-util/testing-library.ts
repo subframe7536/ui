@@ -2,7 +2,6 @@ import { flush } from 'solid-js'
 
 import { fireEvent as domFireEvent } from '#tl'
 
-// oxlint-disable-next-line import/export -- #tl is a Vitest alias to @solidjs/testing-library
 export * from '#tl'
 
 export const fireEvent = new Proxy(domFireEvent, {

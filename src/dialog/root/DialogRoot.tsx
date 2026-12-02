@@ -19,26 +19,60 @@ import type {
   DialogRootChangeEventReason,
 } from './DialogRootContext'
 
-export type {
-  DialogRootActions,
-  DialogRootChangeEventDetails,
-  DialogRootChangeEventReason,
-}
+export type { DialogRootActions, DialogRootChangeEventDetails, DialogRootChangeEventReason }
 
 export interface DialogRootState {}
 
 export interface DialogRootProps {
+  /**
+   * Whether the dialog is currently open.
+   */
   open?: boolean | undefined
+  /**
+   * Whether the dialog is initially open.
+   *
+   * To render a controlled dialog, use the `open` prop instead.
+   * @default false
+   */
   defaultOpen?: boolean | undefined
+  /**
+   * Event handler called when the dialog is opened or closed.
+   */
   onOpenChange?: ((open: boolean, eventDetails: DialogRootChangeEventDetails) => void) | undefined
+  /**
+   * Event handler called after any animations complete when the dialog is opened or closed.
+   */
   onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  /**
+   * Determines if the dialog enters a modal state when open.
+   * - `true`: user interaction is limited to just the dialog: document page scroll is locked, and pointer interactions on outside elements are disabled.
+   * - `false`: user interaction with the rest of the document is allowed.
+   * - `'trap-focus'`: focus is trapped inside the dialog, but document page scroll is not locked and pointer interactions outside of it remain enabled.
+   * @default true
+   */
   modal?: boolean | 'trap-focus' | undefined
+  /**
+   * Determines whether the dialog should close on outside clicks.
+   * @default false
+   */
   disablePointerDismissal?: boolean | undefined
+  /**
+   * The ARIA role of the dialog popup.
+   * @default 'dialog'
+   */
   role?: 'dialog' | 'alertdialog' | undefined
+  /**
+   * A callback ref to imperative actions.
+   * When specified, the dialog can be closed imperatively.
+   */
   actionsRef?: ((actions: DialogRootActions) => void) | undefined
   children?: JSX.Element
 }
 
+/**
+ * Groups all parts of the dialog.
+ * Doesn't render its own HTML element.
+ */
 export function DialogRoot(props: DialogRootProps): JSX.Element {
   const parentDialog = useOptionalDialogContext()
   const modal = createMemo(() => props.modal ?? true)

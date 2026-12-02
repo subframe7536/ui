@@ -1,11 +1,16 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
-import { renderBaseUIElement } from '../../internals/element'
 import { createChangeEventDetails } from '../../internals/event-details'
+import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { createTypeahead } from '../../internals/typeahead'
-import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  NativeButtonProps,
+  RenderElementProps,
+} from '../../internals/types'
 
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -18,23 +23,30 @@ export interface SelectTriggerState extends Record<string, unknown> {
 }
 
 export interface SelectTriggerProps
-  extends BaseUIComponentProps<'button', SelectTriggerState>,
-    NativeButtonProps {
+  extends BaseUIComponentProps<'button', SelectTriggerState>, NativeButtonProps {
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
   disabled?: boolean | undefined
 }
 
+/**
+ * A button that opens the select popup.
+ * Renders a `<button>` element.
+ */
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const ctx = useSelectContext()
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
-  const isNativeButton = createMemo(() => (props.nativeButton ?? true) && !props.as)
+  const isNativeButton = () => props.nativeButton ?? true
 
-  const state = createMemo<SelectTriggerState>(() => ({
+  const state = (): SelectTriggerState => ({
     open: ctx.open(),
     disabled: disabled(),
     readOnly: ctx.readOnly(),
     required: ctx.required(),
     placeholder: !ctx.hasValue(),
-  }))
+  })
 
   const closedTypeahead = createTypeahead({
     items: ctx.items,
@@ -46,63 +58,47 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     },
   })
 
-  const userProps = omit(props, 'nativeButton')
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'class',
+    'style',
+    'ref',
+    'onClick',
+    'onKeyDown',
+  )
 
-  return renderBaseUIElement({
-    defaultTag: 'button',
-    userProps,
-    state,
-    internalRef: (el) => {
-      ctx.setTriggerElement(el)
-    },
-    dataAttrs: {
-      get 'data-popup-open'() {
-        return ctx.open() ? '' : undefined
-      },
-      get 'data-disabled'() {
-        return disabled() ? '' : undefined
-      },
-      get 'data-readonly'() {
-        return ctx.readOnly() ? '' : undefined
-      },
-      get 'data-required'() {
-        return ctx.required() ? '' : undefined
-      },
-      get 'data-placeholder'() {
-        return !ctx.hasValue() ? '' : undefined
-      },
-    },
-    internalProps: {
-      get type() {
-        return isNativeButton() ? (props.type ?? 'button') : undefined
-      },
-      role: 'combobox',
-      get tabIndex() {
-        return disabled() ? (isNativeButton() ? undefined : -1) : 0
-      },
-      get disabled() {
-        return isNativeButton() ? disabled() : undefined
-      },
-      get 'aria-disabled'() {
-        return !isNativeButton() && disabled() ? 'true' : undefined
-      },
-      'aria-haspopup': 'listbox',
-      get 'aria-expanded'() {
-        return ctx.open() ? 'true' : 'false'
-      },
-      get 'aria-controls'() {
-        return ctx.open() ? ctx.listId() : undefined
-      },
-      get 'aria-labelledby'() {
-        return props['aria-labelledby'] ?? ctx.labelId()
-      },
-      get 'aria-readonly'() {
-        return ctx.readOnly() ? 'true' : undefined
-      },
-      get 'aria-required'() {
-        return ctx.required() ? 'true' : undefined
-      },
-      onClick(event: MouseEvent) {
+  const Render = (p: RenderElementProps<'button'>) =>
+    props.render ? (
+      untrack(() => props.render!(p as Record<string, unknown>, state()))
+    ) : (
+      <button {...(p as ElementPropsOf<'button'>)} />
+    )
+
+  return (
+    <Render
+      type={isNativeButton() ? (props.type ?? 'button') : undefined}
+      role="combobox"
+      tabindex={disabled() ? (isNativeButton() ? undefined : -1) : 0}
+      disabled={isNativeButton() ? disabled() : undefined}
+      aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
+      aria-haspopup="listbox"
+      aria-expanded={ctx.open() ? 'true' : 'false'}
+      aria-controls={ctx.open() ? ctx.listId() : undefined}
+      aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
+      aria-readonly={ctx.readOnly() ? 'true' : undefined}
+      aria-required={ctx.required() ? 'true' : undefined}
+      data-popup-open={ctx.open() ? '' : undefined}
+      data-disabled={disabled() ? '' : undefined}
+      data-readonly={ctx.readOnly() ? '' : undefined}
+      data-required={ctx.required() ? '' : undefined}
+      data-placeholder={!ctx.hasValue() ? '' : undefined}
+      {...rest}
+      ref={[props.ref, ctx.setTriggerElement]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onClick={composeHandlers(props.onClick, (event) => {
         if (disabled() || ctx.readOnly()) {
           return
         }
@@ -110,8 +106,8 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
           !ctx.open(),
           createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget as Element),
         )
-      },
-      onKeyDown(event: KeyboardEvent) {
+      })}
+      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (disabled() || ctx.readOnly()) {
           return
         }
@@ -133,9 +129,9 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
         if (!ctx.open() && !ctx.multiple()) {
           closedTypeahead.handleKeyDown(event)
         }
-      },
-    },
-  })
+      })}
+    />
+  )
 }
 
 export namespace SelectTrigger {
