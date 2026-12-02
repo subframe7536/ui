@@ -61,7 +61,7 @@ export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'button'>) => {
+  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: DialogTriggerState) => JSX.Element)(
@@ -71,7 +71,8 @@ export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <button {...(p as ElementPropsOf<'button'>)} />
   }

@@ -33,7 +33,7 @@ export function DialogDescription(props: DialogDescriptionProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  const Render = (p: RenderElementProps<'p'>) => {
+  const Render = (p: RenderElementProps<'p'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: DialogDescriptionState) => JSX.Element)(
@@ -43,7 +43,8 @@ export function DialogDescription(props: DialogDescriptionProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <p {...(p as ElementPropsOf<'p'>)} />
   }

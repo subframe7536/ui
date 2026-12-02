@@ -33,7 +33,7 @@ export function DialogTitle(props: DialogTitleProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id')
 
-  const Render = (p: RenderElementProps<'h2'>) => {
+  const Render = (p: RenderElementProps<'h2'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: DialogTitleState) => JSX.Element)(
@@ -43,7 +43,8 @@ export function DialogTitle(props: DialogTitleProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <h2 {...(p as ElementPropsOf<'h2'>)} />
   }

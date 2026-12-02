@@ -14,7 +14,10 @@ describe('Select.ItemText', () => {
           <Select.Positioner>
             <Select.Popup>
               <Select.Item value="a">
-                <Select.ItemText render={(props) => <span {...props} data-custom="item-text" />}>
+                <Select.ItemText
+                  data-testid="item-text"
+                  render={(props) => <span {...props} data-custom="item-text" />}
+                >
                   Custom Alpha
                 </Select.ItemText>
               </Select.Item>
@@ -24,8 +27,10 @@ describe('Select.ItemText', () => {
       </Select.Root>
     ))
 
-    const text = screen.getByText('Custom Alpha')
+    const text = screen.getByTestId('item-text')
     expect(text.tagName).toBe('SPAN')
     expect(text.getAttribute('data-custom')).toBe('item-text')
+    expect(text.textContent).toBe('Custom Alpha')
+    expect(screen.getByRole('combobox').textContent).toContain('Custom Alpha')
   })
 })

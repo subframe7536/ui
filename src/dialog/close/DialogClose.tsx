@@ -47,7 +47,7 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
 
   const rest = omit(props, 'render', 'nativeButton', 'class', 'style', 'onClick', 'onKeyDown')
 
-  const Render = (p: RenderElementProps<'button'>) => {
+  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: DialogCloseState) => JSX.Element)(
@@ -57,7 +57,8 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <button {...(p as ElementPropsOf<'button'>)} />
   }

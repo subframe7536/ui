@@ -247,7 +247,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>) => {
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: DialogPopupState) => JSX.Element)(
@@ -257,7 +257,8 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       )
     }
     if (typeof props.render === 'string') {
-      return dynamic(() => props.render as IntrinsicElementTag, p as Record<string, unknown>)
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
     }
     return <div {...(p as ElementPropsOf<'div'>)} />
   }
