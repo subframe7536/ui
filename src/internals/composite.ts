@@ -1,0 +1,366 @@
+import type { Accessor } from 'solid-js'
+import { createSignal, latest, untrack } from 'solid-js'
+
+import type { TextDirection } from './direction-context'
+import type { Orientation } from './types'
+
+export interface CompositeItem {
+  element: Accessor<HTMLElement | undefined>
+  disabled?: Accessor<boolean>
+}
+
+export type CompositeOrientation = Orientation | 'both'
+
+export type CompositeNavigationAction =
+  | { type: 'delta'; delta: number }
+  | { type: 'first' }
+  | { type: 'last' }
+
+function isElementPreceding(a: Element, b: Element): boolean {
+  return Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING)
+}
+
+/**
+ * Finds the insertion index for `item` in `items` based on document DOM order.
+ * Scans in reverse order because items are most commonly registered sequentially.
+ */
+export function findDOMIndex<T extends CompositeItem>(items: ReadonlyArray<T>, item: T): number {
+  const itemEl = untrack(item.element)
+  if (!itemEl || items.length === 0) {
+    return -1
+  }
+
+  for (let i = items.length - 1; i >= 0; i -= 1) {
+    const currentItem = items[i]
+    const currentEl = currentItem ? untrack(currentItem.element) : undefined
+    if (!currentEl) {
+      continue
+    }
+    if (isElementPreceding(currentEl, itemEl)) {
+      return i + 1
+    }
+  }
+
+  return 0
+}
+
+/**
+ * Sorts a list of composite items by their live DOM document position.
+ * Returns the original array reference when the order is already sorted.
+ */
+export function sortItemsByDOMPosition<T extends CompositeItem>(items: Array<T>): Array<T> {
+  if (items.length < 2) {
+    return items
+  }
+
+  const pairs = items.map((item, index) => [index, item] as const)
+  let changed = false
+
+  pairs.sort(([indexA, a], [indexB, b]) => {
+    const elA = untrack(a.element)
+    const elB = untrack(b.element)
+    if (elA === elB || !elA || !elB) {
+      return 0
+    }
+    if (isElementPreceding(elA, elB)) {
+      if (indexA > indexB) {
+        changed = true
+      }
+      return -1
+    }
+    if (indexA < indexB) {
+      changed = true
+    }
+    return 1
+  })
+
+  return changed ? pairs.map(([, item]) => item) : items
+}
+
+export interface CreateDomCollectionOptions<T extends CompositeItem> {
+  onItemsChange?: (items: Array<T>) => void
+}
+
+export interface DomCollection<T extends CompositeItem> {
+  items: Accessor<Array<T>>
+  registerItem: (item: T) => () => void
+  sortItems: () => void
+}
+
+/**
+ * SolidJS 2.0 DOM-ordered item collection.
+ * Uses functional signal setters with `latest(items)` so concurrent `registerItem` calls within a
+ * microtask flush accumulate without overwriting earlier registrations.
+ */
+export function createDomCollection<T extends CompositeItem>(
+  options: CreateDomCollectionOptions<T> = {},
+): DomCollection<T> {
+  const [items, setItems] = createSignal<Array<T>>([])
+
+  const notify = (): void => {
+    if (options.onItemsChange) {
+      untrack(() => options.onItemsChange?.(latest(items)))
+    }
+  }
+
+  function registerItem(item: T): () => void {
+    setItems((prev) => {
+      if (prev.includes(item)) {
+        return prev
+      }
+      const index = findDOMIndex(prev, item)
+      return index >= 0 && index < prev.length
+        ? [...prev.slice(0, index), item, ...prev.slice(index)]
+        : [...prev, item]
+    })
+    notify()
+
+    return () => {
+      setItems((prev) => {
+        const next = prev.filter((candidate) => candidate !== item)
+        return next.length === prev.length ? prev : next
+      })
+      notify()
+    }
+  }
+
+  function sortItems(): void {
+    setItems((prev) => sortItemsByDOMPosition(prev))
+  }
+
+  return {
+    items,
+    registerItem,
+    sortItems,
+  }
+}
+
+function isItemDisabled(item: CompositeItem | undefined): boolean {
+  return Boolean(item && untrack(() => item.disabled?.()))
+}
+
+export function findBoundaryEnabledIndex<T extends CompositeItem>(
+  items: ReadonlyArray<T>,
+  fromEnd = false,
+): number {
+  if (fromEnd) {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      if (!isItemDisabled(items[i])) {
+        return i
+      }
+    }
+    return -1
+  }
+
+  for (let i = 0; i < items.length; i += 1) {
+    if (!isItemDisabled(items[i])) {
+      return i
+    }
+  }
+  return -1
+}
+
+export function findNextEnabledIndex<T extends CompositeItem>(
+  items: ReadonlyArray<T>,
+  currentIndex: number,
+  step: number,
+  loop = true,
+): number {
+  const count = items.length
+  if (count === 0 || step === 0) {
+    return -1
+  }
+
+  const direction = step > 0 ? 1 : -1
+  const magnitude = Math.abs(step)
+
+  let index = currentIndex
+  if (index < 0 || index >= count) {
+    return findBoundaryEnabledIndex(items, direction < 0)
+  }
+
+  for (let attempt = 0; attempt < count; attempt += 1) {
+    const offset = attempt === 0 ? step : direction
+    let next = index + offset
+
+    if (next < 0 || next >= count) {
+      if (!loop) {
+        if (magnitude > 1 && attempt === 0) {
+          return findBoundaryEnabledIndex(items, direction > 0)
+        }
+        return -1
+      }
+      next = ((next % count) + count) % count
+    }
+
+    index = next
+    if (!isItemDisabled(items[index])) {
+      return index
+    }
+  }
+
+  return -1
+}
+
+export interface CompositeKeyOptions {
+  orientation: CompositeOrientation
+  direction?: TextDirection
+  cols?: number
+}
+
+/**
+ * Resolves standard composite navigation keys (`Arrow*`, `Home`, `End`) into a relative delta or
+ * boundary move, applying RTL horizontal mirroring when `direction === 'rtl'`.
+ */
+export function resolveCompositeNavigationKey(
+  key: string,
+  options: CompositeKeyOptions,
+): CompositeNavigationAction | null {
+  const { orientation, direction = 'ltr', cols = 1 } = options
+  const horizontalAllowed = orientation === 'horizontal' || orientation === 'both'
+  const verticalAllowed = orientation === 'vertical' || orientation === 'both'
+  const isRtl = direction === 'rtl'
+
+  switch (key) {
+    case 'Home':
+      return { type: 'first' }
+    case 'End':
+      return { type: 'last' }
+    case 'ArrowRight':
+      return horizontalAllowed ? { type: 'delta', delta: isRtl ? -1 : 1 } : null
+    case 'ArrowLeft':
+      return horizontalAllowed ? { type: 'delta', delta: isRtl ? 1 : -1 } : null
+    case 'ArrowDown':
+      return verticalAllowed
+        ? { type: 'delta', delta: orientation === 'both' ? Math.max(1, cols) : 1 }
+        : null
+    case 'ArrowUp':
+      return verticalAllowed
+        ? { type: 'delta', delta: -(orientation === 'both' ? Math.max(1, cols) : 1) }
+        : null
+    default:
+      return null
+  }
+}
+
+export interface CreateCompositeNavigationOptions<T extends CompositeItem> {
+  orientation?: Accessor<CompositeOrientation>
+  direction?: Accessor<TextDirection>
+  loop?: Accessor<boolean>
+  cols?: Accessor<number>
+  /**
+   * When `true` (default), navigating moves DOM focus to the newly active item (roving tabindex).
+   * Set to `false` for `aria-activedescendant` widgets.
+   */
+  manageFocus?: Accessor<boolean>
+  onActiveIndexChange?: (index: number, item: T | undefined) => void
+}
+
+export interface CompositeNavigation<T extends CompositeItem> {
+  items: Accessor<Array<T>>
+  activeIndex: Accessor<number>
+  setActiveIndex: (index: number) => void
+  registerItem: (item: T) => () => void
+  sortItems: () => void
+  getItemTabIndex: (item: T) => 0 | -1
+  handleKeyDown: (event: KeyboardEvent) => boolean
+}
+
+/**
+ * Coordinates 1D/2D roving-tabindex or `aria-activedescendant` keyboard navigation over a
+ * DOM-ordered collection of composite items.
+ */
+export function createCompositeNavigation<T extends CompositeItem>(
+  options: CreateCompositeNavigationOptions<T> = {},
+): CompositeNavigation<T> {
+  const collection = createDomCollection<T>()
+  const [activeIndex, setActiveIndexState] = createSignal(-1)
+
+  const setActiveIndex = (index: number): void => {
+    setActiveIndexState(index)
+    const currentItems = untrack(collection.items)
+    untrack(() => options.onActiveIndexChange?.(index, currentItems[index]))
+  }
+
+  function getItemTabIndex(item: T): 0 | -1 {
+    if (item.disabled?.()) {
+      return -1
+    }
+    const list = collection.items()
+    const index = list.indexOf(item)
+    if (index === -1) {
+      return -1
+    }
+    const current = activeIndex()
+    if (current >= 0 && current < list.length && !list[current]?.disabled?.()) {
+      return current === index ? 0 : -1
+    }
+    const firstEnabled = findBoundaryEnabledIndex(list, false)
+    return firstEnabled === index ? 0 : -1
+  }
+
+  function handleKeyDown(event: KeyboardEvent): boolean {
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return false
+    }
+
+    const action = resolveCompositeNavigationKey(event.key, {
+      orientation: untrack(() => options.orientation?.() ?? 'horizontal'),
+      direction: untrack(() => options.direction?.() ?? 'ltr'),
+      cols: untrack(() => options.cols?.() ?? 1),
+    })
+
+    if (!action) {
+      return false
+    }
+
+    const list = untrack(collection.items)
+    if (list.length === 0) {
+      return false
+    }
+
+    const loop = untrack(() => options.loop?.() ?? true)
+    let current = untrack(activeIndex)
+    if (current < 0 || current >= list.length) {
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        current = list.findIndex((item) => untrack(item.element) === target)
+      }
+    }
+
+    let nextIndex = -1
+    if (action.type === 'first') {
+      nextIndex = findBoundaryEnabledIndex(list, false)
+    } else if (action.type === 'last') {
+      nextIndex = findBoundaryEnabledIndex(list, true)
+    } else {
+      nextIndex = findNextEnabledIndex(list, current, action.delta, loop)
+    }
+
+    if (nextIndex === -1 || nextIndex === current) {
+      return false
+    }
+
+    event.preventDefault()
+    setActiveIndex(nextIndex)
+
+    if (untrack(() => options.manageFocus?.() ?? true)) {
+      const nextItem = list[nextIndex]
+      if (nextItem) {
+        untrack(nextItem.element)?.focus()
+      }
+    }
+
+    return true
+  }
+
+  return {
+    items: collection.items,
+    activeIndex,
+    setActiveIndex,
+    registerItem: collection.registerItem,
+    sortItems: collection.sortItems,
+    getItemTabIndex,
+    handleKeyDown,
+  }
+}

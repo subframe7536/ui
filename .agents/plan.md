@@ -84,7 +84,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `src/csp-provider/` (`CSPProvider`) + `src/internals/csp-context.ts` for inline style `nonce` propagation (`ScrollArea`, `Slider`, `NumberField`).
   - Register subpaths, colocated tests, and docs.
 
-- [ ] **M0.3 Core Interaction & Overlay Internals**
+- [x] **M0.3 Core Interaction & Overlay Internals**
   - `src/internals/button-behavior.ts`: Shared `nativeButton`, non-button `role="button"` / `tabindex` / `Enter`+`Space` activation, and `aria-disabled` / `data-disabled` semantics (reused by `Dialog.Trigger`, `Select.Trigger`, and all upcoming button parts).
   - `src/internals/timeout-manager.ts`: Cancellable timer manager (`Tooltip`, `PreviewCard`, `ScrollArea`, `Toast`, `NavigationMenu`).
   - `src/internals/composite.ts`: `kobalte2`-style DOM-ordered collection (functional setter + `latest()` + `compareDocumentPosition`) + 1D/2D roving tabindex & `aria-activedescendant` navigation, loop/skip-disabled rules, and RTL mirroring.
