@@ -1,4 +1,4 @@
-import{V as e}from"./base-ChxezXkn.js";import{i as t,n,r,t as i}from"./mdx-oyUqY8u-.js";function a(e){let a=Object.assign({code:`code`,h2:`h2`,h3:`h3`,p:`p`,strong:`strong`},t(),e.components),{Callout:o,CodeBlock:c}=a;return c||s(`CodeBlock`,!0),o||s(`Callout`,!0),r(i,{children:[r(a.h2,{id:`the-render-prop`,children:[`The `,n(a.code,{children:`render`}),` prop`]}),`
+import{V as e}from"./base-ChxezXkn.js";import{i as t,n,r,t as i}from"./mdx-s0q4jYkx.js";function a(e){let a=Object.assign({code:`code`,h2:`h2`,h3:`h3`,p:`p`,strong:`strong`},t(),e.components),{Callout:o,CodeBlock:c}=a;return c||s(`CodeBlock`,!0),o||s(`Callout`,!0),r(i,{children:[r(a.h2,{id:`the-render-prop`,children:[`The `,n(a.code,{children:`render`}),` prop`]}),`
 `,r(a.p,{children:[`Every rendered part accepts a `,n(a.code,{children:`render`}),` prop for polymorphism without an `,n(a.code,{children:`as`}),` prop.`]}),`
 `,n(a.h3,{id:`html-tag-string`,children:`HTML tag string`}),`
 `,n(a.p,{children:`Pass any intrinsic HTML tag name to swap the underlying element:`}),`
