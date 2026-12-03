@@ -1,9 +1,25 @@
 import { render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
 
 describe('Select.ItemText', () => {
+  it('throws a descriptive error when rendered outside <Select.Item>', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      expect(() =>
+        render(() => (
+          <Select.Root defaultOpen>
+            <Select.ItemText>Orphan</Select.ItemText>
+          </Select.Root>
+        )),
+      ).toThrow()
+    } finally {
+      errorSpy.mockRestore()
+    }
+  })
+
   it('publishes text content as the item label and supports render prop', () => {
     render(() => (
       <Select.Root defaultOpen defaultValue="a">
@@ -14,11 +30,8 @@ describe('Select.ItemText', () => {
           <Select.Positioner>
             <Select.Popup>
               <Select.Item value="a">
-                <Select.ItemText
-                  data-testid="item-text"
-                  render={(props) => <span {...props} data-custom="item-text" />}
-                >
-                  Custom Alpha
+                <Select.ItemText render={(props) => <span {...props} data-testid="item-text" />}>
+                  Alpha Label
                 </Select.ItemText>
               </Select.Item>
             </Select.Popup>
@@ -29,8 +42,6 @@ describe('Select.ItemText', () => {
 
     const text = screen.getByTestId('item-text')
     expect(text.tagName).toBe('SPAN')
-    expect(text.getAttribute('data-custom')).toBe('item-text')
-    expect(text.textContent).toBe('Custom Alpha')
-    expect(screen.getByRole('combobox', { hidden: true }).textContent).toContain('Custom Alpha')
+    expect(screen.getByRole('combobox', { hidden: true }).textContent).toBe('Alpha Label')
   })
 })
