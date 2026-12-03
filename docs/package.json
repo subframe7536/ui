@@ -1,0 +1,28 @@
+{
+  "name": "@subf/ui-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite serve",
+    "build": "vite build",
+    "preview": "pnpm run build && vite preview --outDir dist/client",
+    "typecheck": "tsrs --noEmit --fast"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "@iconify-json/lucide": "^1.2.156",
+    "@shikijs/transformers": "^4.4.3",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.4",
+    "@subf/ui": "workspace:*",
+    "@subf/unocss": "^0.4.0",
+    "pathe": "^2.0.3",
+    "satteri": "^0.11.7",
+    "shiki": "^4.4.3",
+    "solid-file-router": "^1.0.0",
+    "solid-js": "^2.0.4",
+    "vite": "^8.3.8",
+    "yaml": "^2.9.1"
+  }
+}
