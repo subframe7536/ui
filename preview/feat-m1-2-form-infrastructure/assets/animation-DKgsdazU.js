@@ -1,4 +1,4 @@
-import{U as e}from"./base-C8my91_w.js";import{i as t,n,r,t as i}from"./mdx-BiZIAIZk.js";function a(e){let a=Object.assign({code:`code`,h2:`h2`,li:`li`,p:`p`,ul:`ul`},t(),e.components),{CodeBlock:o}=a;return o||s(`CodeBlock`,!0),r(i,{children:[n(a.h2,{id:`transition-lifecycle`,children:`Transition lifecycle`}),`
+import{U as e}from"./base-C8my91_w.js";import{i as t,n,r,t as i}from"./mdx-Cz8DLcce.js";function a(e){let a=Object.assign({code:`code`,h2:`h2`,li:`li`,p:`p`,ul:`ul`},t(),e.components),{CodeBlock:o}=a;return o||s(`CodeBlock`,!0),r(i,{children:[n(a.h2,{id:`transition-lifecycle`,children:`Transition lifecycle`}),`
 `,r(a.p,{children:[`Overlays (`,n(a.code,{children:`Dialog.Backdrop`}),`, `,n(a.code,{children:`Dialog.Viewport`}),`, `,n(a.code,{children:`Dialog.Popup`}),`, `,n(a.code,{children:`Select.Backdrop`}),`, `,n(a.code,{children:`Select.Positioner`}),`, `,n(a.code,{children:`Select.Popup`}),`) are driven by `,n(a.code,{children:`createTransitionStatus`}),`.`]}),`
 `,r(a.p,{children:[`When an overlay opens or closes, `,n(a.code,{children:`@subf/ui`}),` emits four attributes:`]}),`
 `,r(a.ul,{children:[`
