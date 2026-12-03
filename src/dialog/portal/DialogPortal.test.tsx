@@ -1,27 +1,42 @@
 import { render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../index'
 
 describe('Dialog.Portal', () => {
-  it('keeps popup mounted when keepMounted is true and renders into custom container', () => {
+  it('supports keepMounted and custom container', () => {
     const container = document.createElement('div')
-    document.body.appendChild(container)
+    document.body.append(container)
+
+    render(() => (
+      <Dialog.Root defaultOpen={false} modal={false}>
+        <Dialog.Portal keepMounted container={container}>
+          <Dialog.Popup data-testid="kept-popup">Kept in DOM</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    const popup = screen.getByTestId('kept-popup')
+    expect(container.contains(popup)).toBe(true)
+    expect(popup.hasAttribute('data-closed')).toBe(true)
+    expect(popup.hasAttribute('hidden')).toBe(true)
+
+    container.remove()
+  })
+
+  it('throws a descriptive error when a portaled part is rendered without <Dialog.Portal>', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     try {
-      render(() => (
-        <Dialog.Root>
-          <Dialog.Portal container={container} keepMounted>
-            <Dialog.Popup data-testid="kept-popup">Kept Content</Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-      ))
-
-      const popup = screen.getByTestId('kept-popup')
-      expect(container.contains(popup)).toBe(true)
-      expect(popup.hasAttribute('data-closed')).toBe(true)
+      expect(() =>
+        render(() => (
+          <Dialog.Root open>
+            <Dialog.Viewport />
+          </Dialog.Root>
+        )),
+      ).toThrow('Base UI: <Dialog.Portal> is missing.')
     } finally {
-      container.remove()
+      errorSpy.mockRestore()
     }
   })
 })
