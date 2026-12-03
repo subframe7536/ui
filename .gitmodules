@@ -1,0 +1,9 @@
+[submodule "ref/moraine"]
+	path = ref/moraine
+	url = https://github.com/subframe7536/moraine.git
+[submodule "ref/kobalte"]
+	path = ref/kobalte
+	url = https://github.com/kobaltedev/kobalte.git
+[submodule "ref/base-ui"]
+	path = ref/base-ui
+	url = https://github.com/mui/base-ui.git

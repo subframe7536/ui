@@ -66,8 +66,8 @@
   "scripts": {
     "build": "tsdown",
     "test": "vitest run",
-    "lint": "oxlint --fix --max-warnings 0 --report-unused-disable-directives",
-    "format": "oxfmt",
+    "lint": "oxlint --disable-nested-config --fix --max-warnings 0 --report-unused-disable-directives",
+    "format": "oxfmt --disable-nested-config",
     "typecheck": "tsrs --noEmit --fast",
     "qa": "pnpm run lint && pnpm run format && pnpm run typecheck",
     "docs:dev": "pnpm --filter @subf/ui-docs dev",
