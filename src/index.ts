@@ -1,6 +1,11 @@
+export * from './avatar'
+export * from './button'
 export * from './csp-provider'
 export * from './dialog'
 export * from './direction-provider'
+export * from './meter'
+export * from './progress'
 export * from './select'
+export * from './separator'
 
 export type * from './types'
