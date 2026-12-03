@@ -2,7 +2,7 @@
 
 Live progress tracker for **@subf/ui** (`subframe7536/ui`). Coding agents **MUST** update this file whenever a component, internal primitive, test suite, or docs/demo milestone is completed or deferred.
 
-For system architecture and dependency edges, see [`.agents/architect.md`](./architect.md).
+For the complete Base UI target architecture and component dependency graph, see [`.agents/architect.md`](./architect.md).
 
 ---
 
@@ -25,14 +25,15 @@ For system architecture and dependency edges, see [`.agents/architect.md`](./arc
 
 ---
 
-## 3. Migration Roadmap Tracker
+## 3. Complete Base UI Migration Tracker (2 / 41 Shipped)
 
-| Wave                                | Components                                                                                                                                                                               | Status      | Key Prerequisites / Notes                                                                                                   |
-| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| **PoC**                             | `Dialog`, `Select`                                                                                                                                                                       | **Done**    | Detached triggers, scroll arrows, exit transitions, touch highlight, full colocated test suites                             |
-| **Wave 1 — Form & Disclosure**      | `Separator`, `Progress`, `Meter`, `Toggle`, `ToggleGroup`, `Switch`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Collapsible`, `Accordion`, `Tabs`, `Field`, `Fieldset`, `Form` | **Planned** | Add Composite 2D nav before `ToggleGroup`/`RadioGroup`/`Tabs`; `Field`/`Form` unlocks deferred `Select`/`Dialog` form tests |
-| **Wave 2 — Overlays & Popups**      | `AlertDialog`, `Popover`, `Tooltip`, `PreviewCard`, `Drawer`                                                                                                                             | **Planned** | Reuses `overlay/*`, `transition-status`, and `DialogHandle` patterns; unlocks deferred `Dialog` cross-overlay tests         |
-| **Wave 3 — Composite & Data Input** | `Menu`, `ContextMenu`, `Menubar`, `Combobox`, `Autocomplete`, `NavigationMenu`, `NumberField`, `Slider`, `Toast`, `Toolbar`, `ScrollArea`                                                | **Planned** | Depends on Composite 2D nav + `overlay/floating` + `typeahead` + `Field`                                                    |
+| Wave                                      | Components & Providers                                                                                                                                                                                                                         | Status      | Key Prerequisites / Notes                                                                                                     |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| **PoC**                                   | `Dialog`, `Select`                                                                                                                                                                                                                             | **Done**    | Detached triggers, scroll arrows, exit transitions, touch highlight, full colocated test suites                               |
+| **Foundations**                           | `DirectionProvider`, `CSPProvider`, `internals/composite`, `internals/button-behavior`, `internals/timeout-manager`, `internals/field-root-context`, `internals/form-context`                                                                  | **Planned** | Unblocks Wave 1–3 components and deferred `Field`/`Form` cross-component tests                                                |
+| **Wave 1 — Leaf, Form & Disclosure (21)** | `Separator`, `Avatar`, `Button`, `Progress`, `Meter`, `Form`, `Field`, `Fieldset`, `Input`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Toggle`, `ToggleGroup`, `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea` | **Planned** | `Field`/`Form` unlocks deferred `Select`/`Dialog` form tests; `Composite` unlocks `RadioGroup`/`ToggleGroup`/`Tabs`/`Toolbar` |
+| **Wave 2 — Overlays & Feedback (6)**      | `AlertDialog`, `Popover`, `Tooltip`, `PreviewCard`, `Drawer`, `Toast`                                                                                                                                                                          | **Planned** | Reuses `overlay/*`, `transition-status`, and `DialogHandle` patterns; unlocks deferred `Dialog` cross-overlay tests           |
+| **Wave 3 — Menus & Advanced Inputs (10)** | `Menu`, `ContextMenu`, `Menubar`, `NavigationMenu`, `Combobox`, `Autocomplete`, `NumberField`, `Slider`, `OTPField`, `PasswordField`                                                                                                           | **Planned** | Depends on `Composite`, `overlay/floating`, `typeahead`, `filter`, `press-and-hold`, and `Field`                              |
 
 ---
 
