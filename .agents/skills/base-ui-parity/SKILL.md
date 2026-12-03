@@ -119,9 +119,10 @@ Mirror `mui/base-ui/packages/react/src/<component>/` 1:1 under `src/<component>/
    - Complete **Anatomy** snippet showing all parts.
    - Complete **API Reference** documenting **every part** with `<PropsTable>`, `<DataAttributesTable>`, and `<CssVarsTable>` matching the implemented TypeScript definitions and `*DataAttributes.ts` / `*CssVars.ts`.
    - Document keyboard interactions and accessibility notes where applicable.
-3. **Update docs navigation & roadmap**:
+3. **Update docs navigation, roadmap & agent trackers**:
    - Register the component page in `docs/src/nav.ts`.
    - Update status in `docs/pages/components/roadmap.mdx`.
+   - Update `.agents/status.md` (shipped modules, test baseline, wave status, deferred items) and `.agents/architect.md` (when adding new internal primitives or dependency edges).
 
 ## Phase 5: Quality Gate & Commit
 
