@@ -1,0 +1,72 @@
+---
+title: Meter
+description: A graphical display of a numeric value or a measurement within a known range.
+section: Components
+package: '@subf/ui/meter'
+baseUi: https://base-ui.com/react/components/meter
+---
+
+import { MeterBasicDemo } from '../../src/demos/meter/basic'
+
+<Demo preview={<MeterBasicDemo />} title="Meter.tsx">
+
+```tsx title="Meter.tsx"
+import { Meter } from '@subf/ui/meter'
+
+export function MeterBasicDemo() {
+  return (
+    <Meter.Root value={64} class="w-full max-w-xs grid grid-cols-2 gap-y-2">
+      <Meter.Label>Storage used</Meter.Label>
+      <Meter.Value />
+      <Meter.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200">
+        <Meter.Indicator class="bg-zinc-900" />
+      </Meter.Track>
+    </Meter.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+```tsx title="Anatomy"
+import { Meter } from '@subf/ui/meter'
+
+export default () => (
+  <Meter.Root value={50}>
+    <Meter.Label />
+    <Meter.Track>
+      <Meter.Indicator />
+    </Meter.Track>
+    <Meter.Value />
+  </Meter.Root>
+)
+```
+
+## API Reference
+
+### Meter.Root
+
+<PropsTable
+  rows={[
+    { name: 'value', type: 'number', required: true, description: 'The current value.' },
+    { name: 'min', type: 'number', defaultValue: '0', description: 'The minimum value.' },
+    { name: 'max', type: 'number', defaultValue: '100', description: 'The maximum value.' },
+    {
+      name: 'format',
+      type: 'Intl.NumberFormatOptions',
+      description: 'Options to format the value.',
+    },
+    {
+      name: 'locale',
+      type: 'Intl.LocalesArgument',
+      description: 'Locale used by `Intl.NumberFormat`.',
+    },
+    {
+      name: 'getAriaValueText',
+      type: '(formattedValue: string, value: number) => string',
+      description: 'Returns a custom human-readable `aria-valuetext`.',
+    },
+  ]}
+/>

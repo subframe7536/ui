@@ -31,7 +31,7 @@ Implementation patterns draw from the repository's local commits and the read-on
 2. **Native composition**: Use `ref={[props.ref, internalRef]}` and native `class` (`JSX.ClassValue` or `(state) => ClassValue`). Chain events explicitly with `composeHandlers(props.onXxx, internalHandler)` while honoring `event.preventBaseUIHandler()`. Use lazy `const state = () => ({ ... })` getters (or `EMPTY_STATE` for stateless parts).
 3. **Exit transitions & floating stability (`b868869`)**:
    - Drive `data-open`, `data-closed`, `data-starting-style`, and `data-ending-style` with `createTransitionStatus`, deferring `getAnimations()` until `data-ending-style` flushes to the DOM.
-   - Keep floating positioners active and visible while `ctx.mounted()` is true; reset only after unmount or on re-open.
+   - Keep floating positioners active and preserve transient visual state (such as active item highlights) while `ctx.mounted()` is true; reset only after unmount or on re-open.
 4. **Actual DOM `id` sync & multi-instance cleanup guard**: In label/title/description parts, read `node?.getAttribute('id') || undefined` inside `createEffect` and guard unmount cleanup with `if (domId && untrack(ctx.xxxId) === domId)`.
 5. **Avoid `REACTIVE_WRITE_IN_OWNED_SCOPE` (`DialogHandle` pattern)**: Never write signals synchronously in a component body or `createMemo`. For detached handles, register into a plain array/Map synchronously (`registerRootSync`) and update reactive signals inside `createEffect` (`attachRoot`).
 6. **Pointer, touch & Shadow DOM semantics**: Ignore non-main button clicks (`event.button !== 0`), use `event.composedPath()` for outside-press checks across Shadow DOM boundaries, and distinguish `pointerType === 'touch'` so mobile tap and scroll behave natively.
@@ -104,7 +104,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 
 ### Phase 1: Wave 1 — Leaf Primitives, Form Ecosystem & Disclosure/Layout (21 components)
 
-- [ ] **M1.1 Display & Action Leaf Components (5)**
+- [x] **M1.1 Display & Action Leaf Components (5)**
   - `Separator` (`orientation` + ARIA `separator`)
   - `Button` (powered by `internals/button-behavior`, including `focusableWhenDisabled`)
   - `Avatar` (`Root`, `Image`, `Fallback` with image load state machine and SSR safety)

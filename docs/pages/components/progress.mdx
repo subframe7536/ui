@@ -1,0 +1,88 @@
+---
+title: Progress
+description: Displays the status of a task that takes a long time.
+section: Components
+package: '@subf/ui/progress'
+baseUi: https://base-ui.com/react/components/progress
+---
+
+import { ProgressBasicDemo } from '../../src/demos/progress/basic'
+
+<Demo preview={<ProgressBasicDemo />} title="Progress.tsx">
+
+```tsx title="Progress.tsx"
+import { Progress } from '@subf/ui/progress'
+import { createSignal } from 'solid-js'
+
+export function ProgressBasicDemo() {
+  const [value, setValue] = createSignal<number | null>(45)
+
+  return (
+    <Progress.Root value={value()} class="grid grid-cols-2 gap-y-2">
+      <Progress.Label>Exporting data</Progress.Label>
+      <Progress.Value />
+      <Progress.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200">
+        <Progress.Indicator class="bg-zinc-900 transition-all" />
+      </Progress.Track>
+    </Progress.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+```tsx title="Anatomy"
+import { Progress } from '@subf/ui/progress'
+
+export default () => (
+  <Progress.Root value={50}>
+    <Progress.Label />
+    <Progress.Track>
+      <Progress.Indicator />
+    </Progress.Track>
+    <Progress.Value />
+  </Progress.Root>
+)
+```
+
+## API Reference
+
+### Progress.Root
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'number | null',
+      required: true,
+      description: 'The current value. Pass `null` for indeterminate progress.',
+    },
+    { name: 'min', type: 'number', defaultValue: '0', description: 'The minimum value.' },
+    { name: 'max', type: 'number', defaultValue: '100', description: 'The maximum value.' },
+    {
+      name: 'format',
+      type: 'Intl.NumberFormatOptions',
+      description: 'Options to format the value.',
+    },
+    {
+      name: 'locale',
+      type: 'Intl.LocalesArgument',
+      description: 'Locale used by `Intl.NumberFormat`.',
+    },
+    {
+      name: 'getAriaValueText',
+      type: '(formattedValue: string, value: number | null) => string',
+      description: 'Returns a custom human-readable `aria-valuetext`.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-complete', description: 'Present when progress reaches `max`.' },
+    { name: 'data-progressing', description: 'Present while progress is between `min` and `max`.' },
+    { name: 'data-indeterminate', description: 'Present when `value` is `null` or non-finite.' },
+  ]}
+/>

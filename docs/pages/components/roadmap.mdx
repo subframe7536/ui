@@ -6,16 +6,20 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (4 / 41)
+## Shipped (9 / 41)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
+- **[Avatar](/components/avatar)** — `Root`, `Image` (preload + `keepMounted` state machine), `Fallback` (`delay`).
+- **[Button](/components/button)** — Native & custom-element keyboard/disabled parity (`nativeButton`, `focusableWhenDisabled`).
 - **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack (`--nested-dialogs`), detached triggers & payloads (`Dialog.createHandle`).
+- **[Meter](/components/meter)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with range clamping and `Intl.NumberFormat`.
+- **[Progress](/components/progress)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with determinate/indeterminate status hooks and `Intl.NumberFormat`.
 - **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering, hover scroll arrows (`Select.ScrollUpArrow` / `Select.ScrollDownArrow`).
+- **[Separator](/components/separator)** — Accessible horizontal/vertical ARIA separator.
 
-## Wave 1 — Leaf Primitives, Forms & Disclosure (21)
+## Wave 1 — Remaining Forms & Disclosure (16)
 
-- **Display & Action**: `Separator`, `Button`, `Avatar`, `Progress`, `Meter`
 - **Form & Inputs**: `Form`, `Field`, `Fieldset`, `Input`, `Switch`, `Checkbox`, `CheckboxGroup`, `Toggle`, `ToggleGroup`, `Radio`, `RadioGroup`
 - **Disclosure & Layout**: `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea`
 

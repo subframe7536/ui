@@ -1,0 +1,113 @@
+---
+title: Avatar
+description: Displays a user's profile picture, initials, or fallback icon.
+section: Components
+package: '@subf/ui/avatar'
+baseUi: https://base-ui.com/react/components/avatar
+---
+
+import { AvatarBasicDemo } from '../../src/demos/avatar/basic'
+
+<Demo preview={<AvatarBasicDemo />} title="Avatar.tsx">
+
+```tsx title="Avatar.tsx"
+import { Avatar } from '@subf/ui/avatar'
+
+export function AvatarBasicDemo() {
+  return (
+    <div class="flex items-center gap-4">
+      <Avatar.Root class="inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-zinc-200">
+        <Avatar.Image
+          src="https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=128&h=128&dpr=2&q=80"
+          alt="User avatar"
+          class="h-full w-full object-cover"
+        />
+        <Avatar.Fallback>LT</Avatar.Fallback>
+      </Avatar.Root>
+      <Avatar.Root class="inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-zinc-200">
+        <Avatar.Fallback>JD</Avatar.Fallback>
+      </Avatar.Root>
+    </div>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+```tsx title="Anatomy"
+import { Avatar } from '@subf/ui/avatar'
+
+export default () => (
+  <Avatar.Root>
+    <Avatar.Image />
+    <Avatar.Fallback />
+  </Avatar.Root>
+)
+```
+
+## API Reference
+
+### Avatar.Root
+
+<PropsTable
+  rows={[
+    {
+      name: 'class',
+      type: 'JSX.ClassValue | ((state: Avatar.Root.State) => JSX.ClassValue)',
+      description: 'CSS class or functional class receiving `{ imageLoadingStatus }`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<Avatar.Root.Props, Avatar.Root.State>',
+      description: 'Allows replacing the default `<span>` element.',
+    },
+  ]}
+/>
+
+### Avatar.Image
+
+<PropsTable
+  rows={[
+    {
+      name: 'onLoadingStatusChange',
+      type: "(status: 'idle' | 'loading' | 'loaded' | 'error') => void",
+      description: 'Callback fired when the image loading status changes.',
+    },
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Keeps the `<img>` mounted in place instead of preloading off-DOM.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-loading',
+      description: 'Present while the image is loading (with `keepMounted`).',
+    },
+    {
+      name: 'data-error',
+      description: 'Present when the image failed to load (with `keepMounted`).',
+    },
+    { name: 'data-starting-style', description: 'Present when the image begins animating in.' },
+    { name: 'data-ending-style', description: 'Present when the image is animating out.' },
+  ]}
+/>
+
+### Avatar.Fallback
+
+<PropsTable
+  rows={[
+    {
+      name: 'delay',
+      type: 'number',
+      defaultValue: '0',
+      description: 'How long to wait in milliseconds before showing the fallback.',
+    },
+  ]}
+/>
