@@ -2,13 +2,13 @@
 
 Complete target architecture and component dependency reference for **@subf/ui** (`subframe7536/ui`), mirroring the full [`mui/base-ui`](https://github.com/mui/base-ui) (`@base-ui/react`) component surface on native **SolidJS 2.0 JSX and fine-grained reactivity**.
 
-For live migration status, verification baseline, and wave progress, see [`.agents/status.md`](./status.md).
+For live migration status, verification baseline, and wave progress, see [`.agents/status.md`](./status.md). For local upstream and Solid 2.0 reference inspection, **always check the local git submodules in `ref/`** (`ref/base-ui`, `ref/kobalte`, `ref/moraine`) rather than fetching or cloning from remote.
 
 ---
 
 ## 1. Architectural Principles
 
-1. **1:1 External Parity with Base UI**: Every public component directory, part name, `index.parts.ts` / `index.ts` export surface, prop signature, default value, `REASONS` / cancelable `eventDetails`, ARIA contract, `data-*` attribute (`*DataAttributes.ts`), CSS custom property (`*CssVars.ts`), and keyboard/pointer/touch behavior mirrors `mui/base-ui/packages/react/src/`.
+1. **1:1 External Parity with Base UI**: Every public component directory, part name, `index.parts.ts` / `index.ts` export surface, prop signature, default value, `REASONS` / cancelable `eventDetails`, ARIA contract, `data-*` attribute (`*DataAttributes.ts`), CSS custom property (`*CssVars.ts`), and keyboard/pointer/touch behavior mirrors `ref/base-ui/packages/react/src/` (`mui/base-ui`).
 2. **100% Native SolidJS 2.0 Internals**: Omit React-only runtime adapters (`merge-props`, `use-render`, `React.cloneElement`, external pub/sub `Store`/`useStore`). Use SolidJS 2.0 signals, memos, `createContextProvider`, `omit()`, native `ref={[...]}`, native `class` (`ClassValue`), explicit `composeHandlers()`, and direct JSX with a local `<Render>` wrapper.
 3. **Pure Headless (Zero Styling Layer)**: No CSS framework or visual styles in `src/`. Only functional inline styles (Floating UI coordinates, visually-hidden inputs, and Base UI CSS custom properties).
 4. **Dual Package Build (`tsdown`)**: Every public subpath (`src/<component>/index.ts`) emits unbundled compiled ESM (`.mjs`), Solid JSX (`.jsx` under the `"solid"` export condition), and `.d.mts` declarations (`tsrs`). `src/internals/*` is strictly private.
@@ -72,11 +72,26 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   └── Menus & Pickers (7):         Select, Menu, ContextMenu, Menubar, NavigationMenu,
 │                                    Combobox, Autocomplete
 │
-└── Layer 3: Docs, Demos & Automation
-    ├── docs/                       # solid-file-router + @subf/unocss + MDX + live demos
-    ├── .github/workflows/          # CI (qa + git diff + test) & Pages (main + PR previews)
-    └── .agents/                    # architect.md, status.md, skills/base-ui-parity/
+├── Layer 3: Docs, Demos & Automation
+│   ├── docs/                       # solid-file-router + @subf/unocss + MDX + live demos
+│   ├── .github/workflows/          # CI (qa + git diff + test) & Pages (main + PR previews)
+│   └── .agents/                    # architect.md, status.md, plan.md, skills/base-ui-parity/
+│
+└── Reference Submodules (ref/, read-only local checkouts — ignored by oxlint/oxfmt & tsdown)
+    ├── ref/base-ui/                # mui/base-ui (packages/react/src/, docs/src/app/(docs)/react/components/)
+    ├── ref/kobalte/                # kobaltedev/kobalte v2 (packages/core/src/ Solid 2.0 primitives)
+    └── ref/moraine/                # subframe7536/moraine (src/, docs/ companion Solid 2.0 patterns)
 ```
+
+### 2.1 Local Reference Submodules (`ref/`)
+
+Always inspect these local submodules directly instead of cloning or fetching from remote (if uninitialized on a fresh checkout, run `git submodule update --init --depth 1`):
+
+| Local Path    | Upstream Repository    | Role in `@subf/ui` Development                                                                                                     |
+| :------------ | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| `ref/base-ui` | `mui/base-ui`          | Canonical API/ARIA/`data-*`/CSS-var/keyboard/test/docs parity target (`ref/base-ui/packages/react/src/`, `ref/base-ui/docs/src/`). |
+| `ref/kobalte` | `kobaltedev/kobalte`   | SolidJS 2.0 reactive primitives & DOM edge-case reference (`ref/kobalte/packages/core/src/`, adapted zero-dependency into `src/`). |
+| `ref/moraine` | `subframe7536/moraine` | Author's companion SolidJS 2.0 UI library (`ref/moraine/src/`, `ref/moraine/docs/`) for JSX, testing, and docs conventions.        |
 
 ---
 

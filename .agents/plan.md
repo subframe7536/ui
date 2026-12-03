@@ -2,10 +2,12 @@
 
 This plan builds on [`.agents/status.md`](./status.md), the 41-module target architecture in [`.agents/architect.md`](./architect.md), [`AGENTS.md`](../AGENTS.md), and the 1:1 parity workflow in [`.agents/skills/base-ui-parity/SKILL.md`](./skills/base-ui-parity/SKILL.md). It breaks down the remaining **39 public modules (37 components + 2 providers)** and missing internal primitives into dependency-ordered, independently shippable milestones.
 
-Implementation patterns draw from two concrete references:
+Implementation patterns draw from the repository's local commits and the read-only git submodules in `ref/` (**always check local `ref/` submodules directly instead of cloning or fetching from remote**; if uninitialized, run `git submodule update --init --depth 1`):
 
-- **Latest `subframe7536/ui` commits** (`77b6bec` -> `795644b` -> `b868869` -> `7c0d428`): pure SolidJS 2.0 native JSX, `render` polymorphism, deferred exit-animation checks, detached `Handle` registration, and colocated test suites.
-- **`kobaltedev/kobalte` v2 (Solid 2.0)**: DOM-ordered collection registration, SSR ID fallbacks, `onSettled` layout measurements, native form reset listeners, safe-area hover polygons, and Solid 2.0 strict-mode safeguards — adapted natively into `src/internals/` while keeping `@subf/ui` **free of extra runtime dependencies (only `@floating-ui/dom`)** and without adopting `@solid-primitives/*` or `<Polymorphic as>`.
+- **Latest `subframe7536/ui` commits** (`77b6bec` -> `795644b` -> `b868869` -> `7c0d428` -> `eb0421d`): pure SolidJS 2.0 native JSX, `render` polymorphism, deferred exit-animation checks, detached `Handle` registration, shared interaction/overlay primitives, and colocated test suites.
+- **`ref/base-ui`** (`mui/base-ui`): canonical upstream component implementations (`ref/base-ui/packages/react/src/<component>/`), shared internals/utils (`ref/base-ui/packages/react/src/internals/` & `utils/`), unit/interaction test suites, and MDX docs/demos (`ref/base-ui/docs/src/app/(docs)/react/components/<component>/`).
+- **`ref/kobalte`** (`kobaltedev/kobalte` v2, Solid 2.0, `ref/kobalte/packages/core/src/`): DOM-ordered collection registration, SSR ID fallbacks, `onSettled` layout measurements, native form reset listeners, safe-area hover polygons, and Solid 2.0 strict-mode safeguards — adapted natively into `src/internals/` while keeping `@subf/ui` **free of extra runtime dependencies (only `@floating-ui/dom`)** and without adopting `@solid-primitives/*` or `<Polymorphic as>`.
+- **`ref/moraine`** (`subframe7536/moraine`, `ref/moraine/src/` & `ref/moraine/docs/`): companion SolidJS 2.0 component library conventions, test utilities, and documentation/demo patterns.
 
 ---
 
@@ -34,18 +36,18 @@ Implementation patterns draw from two concrete references:
 5. **Avoid `REACTIVE_WRITE_IN_OWNED_SCOPE` (`DialogHandle` pattern)**: Never write signals synchronously in a component body or `createMemo`. For detached handles, register into a plain array/Map synchronously (`registerRootSync`) and update reactive signals inside `createEffect` (`attachRoot`).
 6. **Pointer, touch & Shadow DOM semantics**: Ignore non-main button clicks (`event.button !== 0`), use `event.composedPath()` for outside-press checks across Shadow DOM boundaries, and distinguish `pointerType === 'touch'` so mobile tap and scroll behave natively.
 
-### 2.2 Adapted Patterns from `kobalte2` (Zero-Dependency `src/internals/` Equivalents)
+### 2.2 Adapted Patterns from `ref/kobalte` (Zero-Dependency `src/internals/` Equivalents)
 
-1. **DOM-ordered collection registration** (cf. `kobalte2/primitives/create-dom-collection`):
+1. **DOM-ordered collection registration** (cf. `ref/kobalte/packages/core/src/primitives/create-dom-collection/`):
    - Under Solid 2.0 microtask batching, concurrent `registerItem` calls must use functional setters (`setItems((prev) => ...)`) paired with `latest(items)` so earlier registrations are never overwritten.
    - Maintain DOM order via `compareDocumentPosition` (`findDOMIndex`) to power `internals/composite` (`RadioGroup`, `ToggleGroup`, `Tabs`, `Toolbar`, `Accordion`, `Menu`, `Menubar`, `Combobox`).
-2. **SSR ID association fallback** (cf. `kobalte2/form-control/create-form-control.tsx`):
+2. **SSR ID association fallback** (cf. `ref/kobalte/packages/core/src/form-control/create-form-control.tsx`):
    - Because `createEffect` does not run on the server, fall back to deterministic default IDs when `isServer` is true in `internals/labelable-provider` and `Field` so `for`, `aria-labelledby`, and `aria-describedby` are present in SSR HTML and hydrate without mismatches while client-registered DOM IDs take precedence.
-3. **`onSettled` post-commit layout measurement** (cf. `kobalte2/tabs/tabs-indicator.tsx`):
+3. **`onSettled` post-commit layout measurement** (cf. `ref/kobalte/packages/core/src/tabs/tabs-indicator.tsx`):
    - Use Solid 2.0 `onSettled` with `ResizeObserver` for DOM geometry reads (`Tabs.Indicator`, `Collapsible.Panel` / `Accordion.Panel` size CSS vars, `ScrollArea` metrics) to prevent first-frame flicker and `STRICT_READ_UNTRACKED` warnings.
-4. **Native `<form>` reset listener** (cf. `kobalte2` `createFormResetListener`):
+4. **Native `<form>` reset listener** (cf. `createFormResetListener` usage in `ref/kobalte/packages/core/src/switch/switch-root.tsx`):
    - Add `src/internals/form-reset.ts` to listen for native `<form>` `reset` events and restore uncontrolled defaults across all form controls (`Input`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Select`, `Slider`, `NumberField`, `OTPField`, `PasswordField`, `Combobox`).
-5. **Hover safe-area polygon** (cf. `kobalte2/tooltip/utils.ts` `getTooltipSafeArea`):
+5. **Hover safe-area polygon** (cf. `getTooltipSafeArea` in `ref/kobalte/packages/core/src/tooltip/utils.ts`):
    - Add `src/internals/overlay/safe-polygon.ts` to compute the anchor-to-floating safe triangle/polygon for diagonal pointer movement in `Tooltip`, `PreviewCard`, hover-triggered `Popover`, and nested `Menu` submenus.
 6. **Solid 2.0 strict-mode guardrails**:
    - Wrap external callback notifications and handle reads in `untrack(...)` to prevent `STRICT_READ_UNTRACKED`.
@@ -87,10 +89,10 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 - [x] **M0.3 Core Interaction & Overlay Internals**
   - `src/internals/button-behavior.ts`: Shared `nativeButton`, non-button `role="button"` / `tabindex` / `Enter`+`Space` activation, and `aria-disabled` / `data-disabled` semantics (reused by `Dialog.Trigger`, `Select.Trigger`, and all upcoming button parts).
   - `src/internals/timeout-manager.ts`: Cancellable timer manager (`Tooltip`, `PreviewCard`, `ScrollArea`, `Toast`, `NavigationMenu`).
-  - `src/internals/composite.ts`: `kobalte2`-style DOM-ordered collection (functional setter + `latest()` + `compareDocumentPosition`) + 1D/2D roving tabindex & `aria-activedescendant` navigation, loop/skip-disabled rules, and RTL mirroring.
+  - `src/internals/composite.ts`: `ref/kobalte`-style DOM-ordered collection (functional setter + `latest()` + `compareDocumentPosition`) + 1D/2D roving tabindex & `aria-activedescendant` navigation, loop/skip-disabled rules, and RTL mirroring.
   - `src/internals/press-and-hold.ts`: Auto-repeating pointer hold controller (`NumberField`, `Select.ScrollArrow`).
   - `src/internals/overlay/handle.ts`: Extract generic detached-trigger handle base from `DialogHandle` for `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `PreviewCard`, and `Menu`.
-  - `src/internals/overlay/safe-polygon.ts`: Anchor-to-floating safe hover polygon (adapted from `kobalte2` `getTooltipSafeArea`).
+  - `src/internals/overlay/safe-polygon.ts`: Anchor-to-floating safe hover polygon (adapted from `getTooltipSafeArea` in `ref/kobalte/packages/core/src/tooltip/utils.ts`).
 
 - [ ] **M0.4 Form & Data Retrieval Internals**
   - `src/internals/labelable-provider.ts`: Shared control-to-label association with `isServer` SSR fallback IDs.
@@ -153,7 +155,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Drawer` (reuses `Dialog` stack/focus/scroll-lock/handle mechanics + pointer swipe velocity, multi-directional `swipeDirection`, and `snapPoints`)
 
 - [ ] **M2.4 Imperative Toast Queue (1)**
-  - `Toast` (`Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `createToastManager` / `useToastManager`; timer pause/resume queue inspired by `kobalte2/toast`, swipe-to-dismiss, `createTransitionStatus`, and ARIA live region)
+  - `Toast` (`Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `createToastManager` / `useToastManager`; timer pause/resume queue inspired by `ref/kobalte/packages/core/src/toast/`, swipe-to-dismiss, `createTransitionStatus`, and ARIA live region)
 
 ---
 
@@ -177,7 +179,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 
 - [ ] **M3.5 Specialized Inputs (4)**
   - `PasswordField` (`Root`, `Input`, `Toggle`, `Icon`, visibility toggle + `Field` integration)
-  - `OTPField` (adapted from `kobalte2/otp-field` single hidden-input / slot-sync mechanics: multi-slot focus, paste splitting, backspace navigation, password-manager shift, `Field`/`form-reset`)
+  - `OTPField` (adapted from `ref/kobalte/packages/core/src/otp-field/` single hidden-input / slot-sync mechanics: multi-slot focus, paste splitting, backspace navigation, password-manager shift, `Field`/`form-reset`)
   - `Slider` (`Root`, `Control`, `Track`, `Indicator`, `Thumb`, `Value`, `Label`; single/range thumbs, RTL/`DirectionProvider`, pointer drag & step math, `HiddenInput`, `Field`)
   - `NumberField` (`Root`, `Group`, `Input`, `Increment`, `Decrement`, `ScrubArea`, `ScrubAreaCursor`; `press-and-hold`, `Intl.NumberFormat` locale parsing/formatting, Pointer Lock scrub, `Field`/`form-reset`)
 
@@ -198,5 +200,5 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 ## 5. Execution & Maintenance Protocol
 
 1. **One milestone per PR**: Work strictly in dependency order. Split large components (`Menu`, `Combobox`, `NumberField`) into dedicated single-component PRs to keep reviews focused.
-2. **Audit before coding**: At the start of each milestone, follow `.agents/skills/base-ui-parity/SKILL.md` Phase 1 to sparse-clone the upstream `mui/base-ui` component and build the full audit matrix; cross-check `kobalte2` when implementing complex Solid 2.0 reactivity or DOM edge cases.
+2. **Audit before coding**: At the start of each milestone, inspect the local submodules in `ref/` directly instead of cloning or fetching from remote: audit `ref/base-ui/packages/react/src/<component>/` and `ref/base-ui/docs/src/app/(docs)/react/components/<component>/` to build the full parity matrix per `.agents/skills/base-ui-parity/SKILL.md` (Phase 1), cross-check `ref/kobalte/packages/core/src/` when implementing complex Solid 2.0 reactivity or DOM edge cases, and consult `ref/moraine/src/` / `ref/moraine/docs/` for companion Solid 2.0 conventions.
 3. **Update trackers on completion**: Check off the finished milestone (`- [x]`) in this file and update `.agents/status.md` (plus `.agents/architect.md` if new internal primitives were added) in the same PR.
