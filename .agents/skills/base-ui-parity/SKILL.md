@@ -1,36 +1,52 @@
 ---
 name: base-ui-parity
-description: End-to-end workflow for migrating new components from mui/base-ui to @subf/ui (SolidJS 2.0) or auditing and updating existing components, tests, exports, and docs for full Base UI parity.
+description: End-to-end workflow for migrating new components from mui/base-ui to @subf/ui (SolidJS 2.0) or auditing and updating existing components, props, DOM attributes, a11y, keyboard events, tests, MDX docs, and demos for complete Base UI parity.
 ---
 
 # Base UI Parity Migration & Update Workflow
 
-Use this workflow when porting a new component from `mui/base-ui` into `@subf/ui` (`subframe7536/ui`) or auditing and updating an existing component so its parts, props, ARIA contracts, `data-*` attributes, CSS variables, interactions, tests, and docs match upstream Base UI while remaining 100% native SolidJS 2.0 JSX.
+Use this workflow when porting a new component from `mui/base-ui` into `@subf/ui` (`subframe7536/ui`) or auditing and updating an existing component for **complete, item-by-item Base UI parity** while keeping the implementation 100% native SolidJS 2.0 JSX.
 
 Always follow `AGENTS.md` and `docs/architecture.md` as the source of truth for repository architecture.
 
-## Phase 1: Fetch Upstream & Audit Parity Gaps
+## Mandatory Complete-Migration Bar (Zero Omissions)
 
-1. **Sparse-clone upstream `mui/base-ui`** into `/tmp/base-ui` (avoid cloning the full monorepo):
+Every component migration or parity update **MUST** achieve complete 1:1 coverage across all 7 dimensions—never ship a partial subset or omit secondary parts/props without explicit user approval:
+
+1. **Every part & component prop**: Every public `<Component>.<Part>`, detached handle (`createHandle` / `Handle`), prop, default value, `State`, `Actions`, `REASONS`, cancelable `eventDetails`, and merged `export namespace <Component><Part>`.
+2. **Every DOM attribute & CSS variable**: Every `data-*` attribute defined in upstream `*DataAttributes.ts`, every CSS custom property defined in `*CssVars.ts`, and all native/conditional HTML attributes (`id`, `role`, `hidden`, `disabled`, `tabindex`, `type`, etc.).
+3. **Complete a11y contract**: Every ARIA role, dynamic relationship (`aria-expanded`, `aria-controls`, `aria-labelledby`, `aria-describedby`, `aria-activedescendant`, `aria-selected`, `aria-checked`, `aria-pressed`, `aria-modal`, `aria-readonly`, `aria-required`, `aria-disabled`, `aria-hidden`, `aria-multiselectable`, etc.), focus management (`initialFocus`, `finalFocus`, focus trap, focus restoration), and modal inertness/scroll-lock.
+4. **Complete keyboard interaction map**: Every upstream keyboard binding and edge case (Arrow keys, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`, `Escape`, `Tab`/`Shift+Tab`, loop/skip-disabled rules, open/closed typeahead, modifier guards, and propagation/cancelation behavior).
+5. **Complete test suites**: Every applicable upstream `*.test.tsx` file and test case migrated to colocated `<Component><Part>.test.tsx` files with full assertions preserved.
+6. **Complete MDX documentation**: Full `docs/pages/components/<component>.mdx` covering anatomy, all parts' `<PropsTable>`, `<DataAttributesTable>`, `<CssVarsTable>`, a11y/keyboard behavior, and navigation/roadmap registration.
+7. **Complete interactive demos**: Every applicable example from upstream Base UI docs implemented as live SolidJS 2.0 demos under `docs/src/demos/<component>/*.tsx` and embedded in `<component>.mdx` with matching code blocks.
+
+## Phase 1: Fetch Upstream & Build Complete Audit Matrix
+
+1. **Sparse-clone upstream `mui/base-ui` source and docs** into `/tmp/base-ui` (avoid cloning the full monorepo):
 
    ```bash
    git clone --filter=blob:none --no-checkout --depth=1 https://github.com/mui/base-ui.git /tmp/base-ui
    git -C /tmp/base-ui sparse-checkout init --cone
-   git -C /tmp/base-ui sparse-checkout set packages/react/src/<component>
+   git -C /tmp/base-ui sparse-checkout set \
+     packages/react/src/<component> \
+     docs/src/app/(docs)/react/components/<component>
    git -C /tmp/base-ui checkout
    ```
 
-   When checking shared popup/list/transition behavior, also add `packages/react/src/utils/popups` or `packages/react/src/internals` to sparse-checkout.
+   When checking shared popup/list/transition/composite behavior, also add `packages/react/src/utils/popups` or `packages/react/src/internals` to sparse-checkout.
 
-2. **Build a parity audit matrix** comparing `packages/react/src/<component>/` against `src/<component>/`:
-   - **Parts & exports**: Every kebab-case part directory, `index.parts.ts`, `index.ts`, `*DataAttributes.ts`, `*CssVars.ts`, and detached trigger handles (`store/<Component>Handle.ts` when upstream exports `createHandle` / `Handle`).
-   - **API surface**: Props, defaults, `REASONS`, cancelable `eventDetails`, `actionsRef`, and merged `export namespace <Component><Part>` (`Props`, `State`, `Actions`, `ChangeEventReason`, `ChangeEventDetails`).
-   - **Behavior & DOM**: ARIA roles/relationships, `data-*` state hooks, CSS custom properties, keyboard navigation, typeahead, pointer/touch semantics, focus management, modal `aria-hidden`/scroll-lock, and exit transitions.
-   - **Upstream test suites**: List every `*.test.tsx` in upstream `<component>/`. Classify each test file/case as:
-     - **Migrate**: All component behavior, ARIA, style hooks, keyboard/pointer/touch, controlled/uncontrolled, render prop, and detached handle tests.
-     - **Defer explicitly**: Cross-component integration tests targeting components not yet in `@subf/ui` (e.g., `Field`, `Form`, `Popover`, `Menu`, `Tooltip`), React-internal store tests (`store.test.tsx`), React element-cloning `render={<a />}` tests, or unexported experimental parts.
+2. **Audit every single item against `src/<component>/` and `docs/`**:
+   - **Parts & exports**: Every kebab-case part directory, `index.parts.ts`, `index.ts`, `*DataAttributes.ts`, `*CssVars.ts`, and `store/<Component>Handle.ts`.
+   - **Props & types**: Diff every prop name, type signature, default value, callback parameter (`eventDetails`, `reason`), and `State` field on every part.
+   - **DOM attributes & CSS vars**: Verify every entry in `*DataAttributes.ts` and `*CssVars.ts` is emitted under the exact same state conditions.
+   - **a11y & keyboard map**: Walk through every ARIA attribute and `onKeyDown` / `keydown` handler in upstream source and tests; list every key and state transition.
+   - **Upstream test suites**: Enumerate every `*.test.tsx` file and every `it(...)` block in upstream `<component>/`. Classify each strictly as:
+     - **Migrate (required)**: All component behavior, props, DOM attributes, a11y, keyboard, pointer/touch, transitions, controlled/uncontrolled, render prop, and detached handle tests.
+     - **Defer only when blocked**: Cross-component integration tests for components not yet in `@subf/ui` (e.g. `Field`, `Form`, `Popover`, `Menu`, `Tooltip`), React-internal store tests (`store.test.tsx`), React element-cloning `render={<a />}` tests, or unexported experimental parts.
+   - **Upstream docs & demos**: Enumerate every demo and API table in upstream `docs/src/app/(docs)/react/components/<component>/`.
 
-3. **Confirm scope when ambiguous**: If an update reveals missing sub-components (e.g. `ScrollUpArrow`/`ScrollDownArrow`, `createHandle`) or cross-component tests that must be deferred, confirm scope before editing.
+3. **Confirm deferrals explicitly**: If any upstream sub-part or cross-component test cannot be ported yet due to missing external components, state the exact list and confirm scope before proceeding.
 
 ## Phase 2: Implement Component Parity (Native SolidJS 2.0)
 
@@ -75,33 +91,37 @@ Mirror `mui/base-ui/packages/react/src/<component>/` 1:1 under `src/<component>/
   - Emit `createChangeEventDetails(REASONS.xxx, nativeEvent, triggerEl)` and honor `details.isCanceled` and `details.isPropagationAllowed`.
 - **Comments & JSDoc**: Migrate and preserve all upstream JSDoc comments on components, props, `State`, `*DataAttributes.ts`, `*CssVars.ts`, and non-obvious behavioral comments (adapting React wording to SolidJS 2.0).
 
-## Phase 3: Migrate & Verify Test Suites
+## Phase 3: Complete Test Suite Migration
 
-1. **Colocate tests** beside each part: `src/<component>/<part>/<Component><Part>.test.tsx` (plus `root/<Component>Root.detached-triggers.test.tsx` when detached handles exist).
+1. **Colocate tests** beside every part: `src/<component>/<part>/<Component><Part>.test.tsx` (plus `root/<Component>Root.detached-triggers.test.tsx` when detached handles exist).
 2. **Follow `@subf/ui` testing patterns**:
    - Tests run in Vitest + `jsdom`; `@solidjs/testing-library` is aliased to `src/test-util/testing-library.ts`, which flushes Solid 2 microtasks after every `fireEvent`.
    - Call `flush()` from `solid-js` after direct signal writes (`setOpen(false); flush()`).
    - When an overlay is open with `modal={true}`, outside elements (including the trigger) are inside an `aria-hidden="true"` container—query them with `{ hidden: true }`.
-3. **Required coverage per component**:
-   - Default, controlled, and uncontrolled state transitions.
-   - Full ARIA roles and ID wiring (`aria-expanded`, `aria-controls`, `aria-labelledby`, `aria-describedby`, `aria-selected`, `aria-modal`, `aria-readonly`, `aria-required`, `aria-disabled`).
-   - All `data-*` attributes in `*DataAttributes.ts` and CSS vars in `*CssVars.ts`.
-   - Keyboard navigation (Arrow keys, Home/End, Enter/Space, Escape, Tab focus trap, typeahead).
-   - Pointer & touch interactions (hover highlight, touch tap/scroll, non-main button ignore, multi-touch outside-press).
+3. **Verify 100% coverage across every migrated test case**:
+   - Every part's default, controlled, and uncontrolled transitions and error messages when rendered outside its required context/portal.
+   - Every ARIA role and attribute (`aria-*`) and dynamic ID cleanup.
+   - Every `data-*` attribute in `*DataAttributes.ts` and CSS var in `*CssVars.ts`.
+   - Every keyboard event and navigation rule (Arrow keys, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`, `Escape`, `Tab`/`Shift+Tab`, disabled skipping, typeahead).
+   - Every pointer & touch interaction (hover highlight, touch tap/scroll, non-main button ignore, multi-touch outside-press, Shadow DOM outside-press).
    - `eventDetails.reason`, `details.cancel()`, `details.allowPropagation()`, `event.preventBaseUIHandler()`.
    - `keepMounted`, `initialFocus` / `finalFocus`, nested overlays, functional `class`/`style`, `ref` composition, and `render` prop (function and string tag).
 4. **Never weaken assertions** or delete existing tests to make a refactor pass.
 
-## Phase 4: Update Documentation & Demos
+## Phase 4: Complete MDX Documentation & Demos Migration
 
-When adding a new component or new public parts/props:
-
-1. Create or update live demos under `docs/src/demos/<component>/`.
+1. **Migrate all applicable demos** under `docs/src/demos/<component>/*.tsx` using `@subf/ui/<component>` and UnoCSS:
+   - Cover the primary usage plus every feature demo (controlled, grouped/disabled, multiple, nested, detached triggers, scroll arrows, transitions, etc.).
    - For components like `Select` whose popup is unmounted initially, always pass `items` to `<Select.Root>` when using `defaultValue` so SSR and initial closed state display labels rather than raw values.
-2. Create or update `docs/pages/components/<component>.mdx` with:
-   - Interactive `<Demo>` blocks whose code fences match `docs/src/demos/<component>/*.tsx`.
-   - Anatomy snippet and complete `<PropsTable>`, `<DataAttributesTable>`, and `<CssVarsTable>` entries.
-3. For a **new component**, register the route in `docs/src/nav.ts` and update `docs/pages/components/roadmap.mdx`.
+   - Verify prerendered HTML renders the expected initial label/state without hydration mismatches.
+2. **Write complete `docs/pages/components/<component>.mdx`**:
+   - Interactive `<Demo>` blocks for every demo file, with code fences kept 1:1 in sync with `docs/src/demos/<component>/*.tsx`.
+   - Complete **Anatomy** snippet showing all parts.
+   - Complete **API Reference** documenting **every part** with `<PropsTable>`, `<DataAttributesTable>`, and `<CssVarsTable>` matching the implemented TypeScript definitions and `*DataAttributes.ts` / `*CssVars.ts`.
+   - Document keyboard interactions and accessibility notes where applicable.
+3. **Update docs navigation & roadmap**:
+   - Register the component page in `docs/src/nav.ts`.
+   - Update status in `docs/pages/components/roadmap.mdx`.
 
 ## Phase 5: Quality Gate & Commit
 
@@ -118,7 +138,7 @@ Confirm:
 
 - `oxlint` reports **0 warnings and 0 errors**.
 - All formatted files match `oxfmt` output verbatim (CI checks `git diff --exit-code` after `pnpm run qa`).
-- Every test file and test case passes.
+- Every migrated test file and test case passes.
 - Both library build (`tsdown`) and docs prerender build (`docs:build`) succeed.
 
 Commit changes using Conventional Commits (`<type>(<scope>): <description>`, lowercase imperative English, no trailing period), grouping logical layers cleanly (e.g. `feat(<component>): ...`, `test(<component>): ...`, `docs(<component>): ...`).
