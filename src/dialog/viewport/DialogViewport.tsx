@@ -10,6 +10,7 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 
+import { useDialogPortalContext } from '../portal/DialogPortalContext'
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogViewportState extends Record<string, unknown> {
@@ -39,6 +40,7 @@ export interface DialogViewportProps extends BaseUIComponentProps<'div', DialogV
  */
 export function DialogViewport(props: DialogViewportProps): JSX.Element {
   const ctx = useDialogContext()
+  useDialogPortalContext()
 
   const state = (): DialogViewportState => ({
     open: ctx.open(),
@@ -68,6 +70,7 @@ export function DialogViewport(props: DialogViewportProps): JSX.Element {
   return (
     <Render
       role="presentation"
+      hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       data-nested={ctx.nested() ? '' : undefined}
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}

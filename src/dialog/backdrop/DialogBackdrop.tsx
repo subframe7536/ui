@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import type { TransitionStatus } from '../../internals/transition-status'
 import type {
@@ -23,7 +23,13 @@ export interface DialogBackdropState extends Record<string, unknown> {
   transitionStatus: TransitionStatus
 }
 
-export interface DialogBackdropProps extends BaseUIComponentProps<'div', DialogBackdropState> {}
+export interface DialogBackdropProps extends BaseUIComponentProps<'div', DialogBackdropState> {
+  /**
+   * Whether the backdrop is forced to render even when nested.
+   * @default false
+   */
+  forceRender?: boolean | undefined
+}
 
 /**
  * An overlay displayed beneath the popup.
@@ -32,6 +38,8 @@ export interface DialogBackdropProps extends BaseUIComponentProps<'div', DialogB
 export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
   const ctx = useDialogContext()
   const [el, setEl] = createSignal<HTMLElement>()
+
+  const shouldRender = () => Boolean(props.forceRender) || !ctx.nested()
 
   createEffect(el, (node) => {
     if (!node) {
@@ -45,7 +53,7 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
     transitionStatus: ctx.transitionStatus(),
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'render', 'forceRender', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -64,14 +72,17 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
   }
 
   return (
-    <Render
-      role="presentation"
-      {...ctx.transition.dataAttrs}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
-    />
+    <Show when={shouldRender()}>
+      <Render
+        role="presentation"
+        hidden={!ctx.mounted() ? true : undefined}
+        {...ctx.transition.dataAttrs}
+        {...rest}
+        ref={[props.ref, (node) => setEl(node)]}
+        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      />
+    </Show>
   )
 }
 

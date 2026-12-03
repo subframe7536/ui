@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 
 import { useDialogContext } from '../root/DialogRootContext'
+import { DialogPortalProvider } from './DialogPortalContext'
 
 export interface DialogPortalState {}
 
@@ -25,11 +26,14 @@ export interface DialogPortalProps {
  */
 export function DialogPortal(props: DialogPortalProps): JSX.Element {
   const ctx = useDialogContext()
-  const shouldRender = () => Boolean(props.keepMounted) || ctx.mounted()
+  const keepMounted = () => Boolean(props.keepMounted)
+  const shouldRender = () => keepMounted() || ctx.mounted()
 
   return (
     <Show when={shouldRender()}>
-      <Portal mount={props.container ?? undefined}>{props.children}</Portal>
+      <DialogPortalProvider value={{ keepMounted }}>
+        <Portal mount={props.container ?? undefined}>{props.children}</Portal>
+      </DialogPortalProvider>
     </Show>
   )
 }
