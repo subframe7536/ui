@@ -1,6 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { defineRoute } from 'solid-file-router'
 
+import { withBase } from '../src/base'
+
 export const route = defineRoute({
   metadata: {
     title: 'Page Not Found — @subf/ui',
@@ -18,7 +20,7 @@ export default function NotFoundPage(): JSX.Element {
         The documentation page you requested does not exist or has been moved.
       </p>
       <a
-        href="/overview/quick-start"
+        href={withBase('/overview/quick-start')}
         class="mt-6 inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90"
       >
         <span>Back to Quick Start</span>

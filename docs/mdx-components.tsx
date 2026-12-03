@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import type { MDXComponents } from 'solid-file-router/mdx'
 
+import { withBase } from './src/base'
 import { CssVarsTable, DataAttributesTable, PropsTable } from './src/components/ApiTable'
 import { Callout } from './src/components/Callout'
 import { CodeBlock } from './src/components/CodeBlock'
@@ -24,7 +25,13 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
   ul: (props: JSX.HTMLAttributes<HTMLUListElement>) => <ul {...props} class="docs-ul" />,
   ol: (props: JSX.HTMLAttributes<HTMLOListElement>) => <ol {...props} class="docs-ol" />,
   li: (props: JSX.LiHTMLAttributes<HTMLLIElement>) => <li {...props} class="docs-li" />,
-  a: (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props} class="docs-a" />,
+  a: (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a
+      {...props}
+      href={typeof props.href === 'string' ? withBase(props.href) : props.href}
+      class="docs-a"
+    />
+  ),
   blockquote: (props: JSX.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
     <blockquote {...props} class="docs-blockquote" />
   ),

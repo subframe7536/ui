@@ -11,7 +11,16 @@ const docsRoot = import.meta.dirname
 const projectRoot = path.resolve(docsRoot, '..')
 const sourceRoot = path.resolve(projectRoot, 'src')
 
+function normalizeBase(raw?: string): string {
+  if (!raw || raw === '/') {
+    return '/'
+  }
+  const withLeading = raw.startsWith('/') ? raw : `/${raw}`
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
+}
+
 export default defineConfig({
+  base: normalizeBase(process.env.DOCS_BASE),
   plugins: [
     uno(unocfg),
     solid({
@@ -36,7 +45,7 @@ export default defineConfig({
       eager: ['/'],
       mdx: createDocsMdxOptions(),
       output: 'routes.d.ts',
-      ssg: { enable: 'build-only' },
+      ssg: { enable: 'build-only', crawlLinks: false },
     }),
   ],
   resolve: {

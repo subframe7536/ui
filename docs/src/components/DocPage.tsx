@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createSignal } from 'solid-js'
 
 import type { DocHeading } from '../../build/mdx'
+import { withBase } from '../base'
 import { getPrevNextNav } from '../nav'
 
 export interface DocPageProps {
@@ -94,7 +95,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
               <Show when={pager().prev}>
                 {(prev) => (
                   <a
-                    href={prev().href}
+                    href={withBase(prev().href)}
                     class="group flex flex-col rounded-xl border border-[var(--border)] p-4 transition-colors hover:(border-[var(--border-strong)] bg-[var(--bg-subtle)])"
                   >
                     <span class="flex items-center gap-1 text-xs text-[var(--fg-subtle)]">
@@ -110,7 +111,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
               <Show when={pager().next}>
                 {(next) => (
                   <a
-                    href={next().href}
+                    href={withBase(next().href)}
                     class="group flex flex-col items-end rounded-xl border border-[var(--border)] p-4 text-right transition-colors hover:(border-[var(--border-strong)] bg-[var(--bg-subtle)])"
                   >
                     <span class="flex items-center gap-1 text-xs text-[var(--fg-subtle)]">

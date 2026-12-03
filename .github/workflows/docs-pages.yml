@@ -1,0 +1,213 @@
+name: Docs Pages
+
+on:
+  push:
+    branches-ignore:
+      - gh-pages
+    paths:
+      - 'docs/**'
+      - 'src/**'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/docs-pages.yml'
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-pages-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Docs (${{ github.ref_name }})
+    if: github.event_name != 'delete'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+
+      - name: Compute deploy target
+        id: target
+        shell: bash
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          BRANCH="${GITHUB_REF_NAME}"
+          if [ "$BRANCH" = "main" ]; then
+            echo "is_main=true" >> "$GITHUB_OUTPUT"
+            echo "slug=" >> "$GITHUB_OUTPUT"
+            echo "docs_base=/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
+            echo "preview_url=https://${OWNER}.github.io/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
+          else
+            SLUG="$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-|-$//g')"
+            echo "is_main=false" >> "$GITHUB_OUTPUT"
+            echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
+            echo "docs_base=/${REPO_NAME}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
+            echo "preview_url=https://${OWNER}.github.io/${REPO_NAME}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build docs
+        env:
+          DOCS_BASE: ${{ steps.target.outputs.docs_base }}
+        run: pnpm run docs:build
+
+      - name: Publish to gh-pages
+        shell: bash
+        env:
+          IS_MAIN: ${{ steps.target.outputs.is_main }}
+          SLUG: ${{ steps.target.outputs.slug }}
+          BRANCH: ${{ github.ref_name }}
+          SHORT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          trap 'rm -rf "$WORK_DIR"' EXIT
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$WORK_DIR"
+          else
+            git init "$WORK_DIR"
+            git -C "$WORK_DIR" checkout --orphan gh-pages
+            git -C "$WORK_DIR" remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+
+          git -C "$WORK_DIR" config user.name "github-actions[bot]"
+          git -C "$WORK_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          touch "$WORK_DIR/.nojekyll"
+
+          if [ "$IS_MAIN" = "true" ]; then
+            # Replace root files while preserving active branch previews under preview/
+            find "$WORK_DIR" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.nojekyll' ! -name 'preview' -exec rm -rf {} +
+            cp -R docs/dist/client/. "$WORK_DIR/"
+            COMMIT_MSG="docs: deploy main (${SHORT_SHA:0:7})"
+          else
+            TARGET_DIR="$WORK_DIR/preview/$SLUG"
+            rm -rf "$TARGET_DIR"
+            mkdir -p "$TARGET_DIR"
+            cp -R docs/dist/client/. "$TARGET_DIR/"
+            COMMIT_MSG="docs: deploy preview for ${BRANCH} (${SHORT_SHA:0:7})"
+          fi
+
+          git -C "$WORK_DIR" add -A
+          if git -C "$WORK_DIR" diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git -C "$WORK_DIR" commit -m "$COMMIT_MSG"
+          git -C "$WORK_DIR" push origin HEAD:gh-pages
+
+      - name: Write job summary
+        shell: bash
+        run: |
+          {
+            echo "### Docs Deployment"
+            echo ""
+            echo "- **Branch**: \`${{ github.ref_name }}\`"
+            echo "- **Base Path**: \`${{ steps.target.outputs.docs_base }}\`"
+            echo "- **URL**: ${{ steps.target.outputs.preview_url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview URL on open PR
+        if: steps.target.outputs.is_main == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const branch = context.ref.replace('refs/heads/', '')
+            const previewUrl = '${{ steps.target.outputs.preview_url }}'
+            const shortSha = context.sha.slice(0, 7)
+            const marker = '<!-- subf-ui-docs-preview -->'
+
+            const { data: prs } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${branch}`,
+            })
+
+            if (prs.length === 0) {
+              core.info(`No open PR found for branch ${branch}, skipping PR comment.`)
+              return
+            }
+
+            const body = [
+              marker,
+              `### Docs Preview`,
+              ``,
+              `- **Branch**: \`${branch}\``,
+              `- **Commit**: \`${shortSha}\``,
+              `- **Preview URL**: ${previewUrl}`,
+            ].join('\n')
+
+            for (const pr of prs) {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner,
+                repo,
+                issue_number: pr.number,
+                per_page: 100,
+              })
+              const existing = comments.find((c) => c.body && c.body.includes(marker))
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body,
+                })
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  body,
+                })
+              }
+            }
+
+  cleanup:
+    name: Cleanup Branch Preview
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch' && github.event.ref != 'main' && github.event.ref != 'gh-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove deleted branch preview from gh-pages
+        shell: bash
+        env:
+          DELETED_BRANCH: ${{ github.event.ref }}
+        run: |
+          set -euo pipefail
+          SLUG="$(printf '%s' "$DELETED_BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-|-$//g')"
+          if [ -z "$SLUG" ]; then
+            exit 0
+          fi
+
+          WORK_DIR="$(mktemp -d)"
+          trap 'rm -rf "$WORK_DIR"' EXIT
+
+          if ! git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages >/dev/null 2>&1; then
+            echo "gh-pages branch does not exist yet."
+            exit 0
+          fi
+
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$WORK_DIR"
+          TARGET_DIR="$WORK_DIR/preview/$SLUG"
+          if [ ! -d "$TARGET_DIR" ]; then
+            echo "No preview directory found for $SLUG."
+            exit 0
+          fi
+
+          git -C "$WORK_DIR" config user.name "github-actions[bot]"
+          git -C "$WORK_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          rm -rf "$TARGET_DIR"
+          git -C "$WORK_DIR" add -A
+          git -C "$WORK_DIR" commit -m "docs: remove preview for deleted branch ${DELETED_BRANCH}"
+          git -C "$WORK_DIR" push origin HEAD:gh-pages

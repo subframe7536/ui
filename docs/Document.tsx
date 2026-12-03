@@ -1,6 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { HydrationScript } from '@solidjs/web'
 
+import { withBase } from './src/base'
+
 const THEME_INIT = `(function(){try{var s=localStorage.getItem('subf-ui-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.style.colorScheme=t}catch(e){}})()`
 
 export default function Document(props: { children?: JSX.Element }): JSX.Element {
@@ -9,7 +11,7 @@ export default function Document(props: { children?: JSX.Element }): JSX.Element
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
         <script>{THEME_INIT}</script>
         <HydrationScript />
       </head>

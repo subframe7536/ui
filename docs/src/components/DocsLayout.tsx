@@ -3,12 +3,13 @@ import type { JSX } from '@solidjs/web'
 import { Dialog } from '@subf/ui/dialog'
 import { For, Show, createSignal } from 'solid-js'
 
+import { stripBase, withBase } from '../base'
 import { useTheme } from '../hooks/use-theme'
 import { DOCS_NAV } from '../nav'
 
 function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
   const location = useLocation()
-  const isCurrent = (href: string) => location.pathname.replace(/\/+$/, '') === href
+  const isCurrent = (href: string) => stripBase(location.pathname).replace(/\/+$/, '') === href
 
   return (
     <nav aria-label="Documentation" class="space-y-6">
@@ -23,7 +24,7 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
                 {(item) => (
                   <li>
                     <a
-                      href={item.href}
+                      href={withBase(item.href)}
                       onClick={() => props.onNavigate?.()}
                       class={
                         isCurrent(item.href)
@@ -54,7 +55,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
   const { theme, toggleTheme } = useTheme()
   const [mobileOpen, setMobileOpen] = createSignal(false)
 
-  const isLanding = () => location.pathname === '/'
+  const isLanding = () => stripBase(location.pathname) === '/'
 
   return (
     <div class="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--fg)]">
@@ -62,7 +63,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
         <div class="mx-auto flex h-full max-w-[1380px] items-center justify-between px-4 sm:px-6">
           <div class="flex items-center gap-6">
             <a
-              href="/"
+              href={withBase('/')}
               class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--fg)]"
             >
               <span class="grid size-6 grid-cols-2 gap-0.5 rounded-md bg-[var(--accent)] p-1">
@@ -79,19 +80,19 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
 
             <nav aria-label="Top navigation" class="hidden items-center gap-1 md:flex">
               <a
-                href="/overview/quick-start"
+                href={withBase('/overview/quick-start')}
                 class="rounded-md px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
               >
                 Overview
               </a>
               <a
-                href="/handbook/styling"
+                href={withBase('/handbook/styling')}
                 class="rounded-md px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
               >
                 Handbook
               </a>
               <a
-                href="/components/dialog"
+                href={withBase('/components/dialog')}
                 class="rounded-md px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
               >
                 Components

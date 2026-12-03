@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { defineRoute } from 'solid-file-router'
 
+import { withBase } from '../src/base'
 import { BasicDialogDemo } from '../src/demos/dialog/basic'
 import { BasicSelectDemo } from '../src/demos/select/basic'
 
@@ -34,14 +35,14 @@ export default function LandingPage(): JSX.Element {
 
         <div class="mt-8 flex flex-wrap items-center gap-3">
           <a
-            href="/overview/quick-start"
+            href={withBase('/overview/quick-start')}
             class="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90"
           >
             <span>Get started</span>
             <span class="i-lucide:arrow-right size-4" />
           </a>
           <a
-            href="/components/dialog"
+            href={withBase('/components/dialog')}
             class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 text-sm font-medium text-[var(--fg)] transition-colors hover:bg-[var(--bg-subtle)]"
           >
             <span>Browse components</span>
@@ -54,7 +55,7 @@ export default function LandingPage(): JSX.Element {
           <div class="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5 text-xs">
             <span class="font-medium text-[var(--fg)]">Dialog</span>
             <a
-              href="/components/dialog"
+              href={withBase('/components/dialog')}
               class="inline-flex items-center gap-1 text-[var(--fg-muted)] hover:text-[var(--fg)]"
             >
               <span>Docs</span>
@@ -70,7 +71,7 @@ export default function LandingPage(): JSX.Element {
           <div class="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5 text-xs">
             <span class="font-medium text-[var(--fg)]">Select</span>
             <a
-              href="/components/select"
+              href={withBase('/components/select')}
               class="inline-flex items-center gap-1 text-[var(--fg-muted)] hover:text-[var(--fg)]"
             >
               <span>Docs</span>
