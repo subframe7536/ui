@@ -79,7 +79,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - Add `Select.ScrollUpArrow` / `Select.ScrollDownArrow` API docs and scrollable demo to `docs/pages/components/select.mdx`.
   - Sync `docs/pages/components/roadmap.mdx` with all 41 modules in `.agents/architect.md` (including `DirectionProvider`, `CSPProvider`, `Avatar`, `Button`, `Form`, `Field`, `Fieldset`, `Input`, `Toolbar`, `ScrollArea`, `OTPField`, `PasswordField`).
 
-- [ ] **M0.2 Layer 0 Global Context Providers (2 public modules)**
+- [x] **M0.2 Layer 0 Global Context Providers (2 public modules)**
   - `src/direction-provider/` (`DirectionProvider`) + `src/internals/direction-context.ts`, wired into `src/internals/overlay/direction.ts`.
   - `src/csp-provider/` (`CSPProvider`) + `src/internals/csp-context.ts` for inline style `nonce` propagation (`ScrollArea`, `Slider`, `NumberField`).
   - Register subpaths, colocated tests, and docs.

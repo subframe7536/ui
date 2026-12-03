@@ -34,10 +34,20 @@
       "solid": "./dist/index.jsx",
       "default": "./dist/index.mjs"
     },
+    "./csp-provider": {
+      "types": "./dist/csp-provider.d.mts",
+      "solid": "./dist/csp-provider.jsx",
+      "default": "./dist/csp-provider.mjs"
+    },
     "./dialog": {
       "types": "./dist/dialog.d.mts",
       "solid": "./dist/dialog.jsx",
       "default": "./dist/dialog.mjs"
+    },
+    "./direction-provider": {
+      "types": "./dist/direction-provider.d.mts",
+      "solid": "./dist/direction-provider.jsx",
+      "default": "./dist/direction-provider.mjs"
     },
     "./select": {
       "types": "./dist/select.d.mts",

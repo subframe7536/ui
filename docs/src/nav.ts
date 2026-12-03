@@ -29,6 +29,13 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
     ],
   },
   {
+    title: 'Utils',
+    items: [
+      { title: 'DirectionProvider', href: '/utils/direction-provider' },
+      { title: 'CSPProvider', href: '/utils/csp-provider' },
+    ],
+  },
+  {
     title: 'Components',
     items: [
       { title: 'Dialog', href: '/components/dialog' },

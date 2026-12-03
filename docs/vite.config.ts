@@ -50,9 +50,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: [
-      { find: '@subf/ui/dialog', replacement: path.resolve(sourceRoot, 'dialog/index.ts') },
-      { find: '@subf/ui/select', replacement: path.resolve(sourceRoot, 'select/index.ts') },
-      { find: '@subf/ui/types', replacement: path.resolve(sourceRoot, 'types/index.ts') },
+      { find: /^@subf\/ui\/(.+)$/, replacement: `${sourceRoot}/$1/index.ts` },
       { find: '@subf/ui', replacement: path.resolve(sourceRoot, 'index.ts') },
     ],
     dedupe: ['solid-js', '@solidjs/web', '@solidjs/router'],

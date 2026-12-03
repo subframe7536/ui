@@ -1,4 +1,6 @@
-export function resolveDirection(element?: Element, explicit?: 'ltr' | 'rtl'): 'ltr' | 'rtl' {
+import type { TextDirection } from '../direction-context'
+
+export function resolveDirection(element?: Element, explicit?: TextDirection): TextDirection {
   const ownDirection = element?.getAttribute?.('dir')
   if (ownDirection === 'ltr' || ownDirection === 'rtl') {
     return ownDirection

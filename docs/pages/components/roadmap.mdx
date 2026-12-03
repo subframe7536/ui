@@ -6,14 +6,12 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (PoC — 2 / 41)
+## Shipped (4 / 41)
 
+- **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
+- **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
 - **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack (`--nested-dialogs`), detached triggers & payloads (`Dialog.createHandle`).
 - **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering, hover scroll arrows (`Select.ScrollUpArrow` / `Select.ScrollDownArrow`).
-
-## Foundations — Global Providers (2)
-
-- `DirectionProvider`, `CSPProvider`
 
 ## Wave 1 — Leaf Primitives, Forms & Disclosure (21)
 

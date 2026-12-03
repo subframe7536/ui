@@ -13,6 +13,7 @@ import type { Coords, Middleware, Placement, ReferenceElement } from '@floating-
 import type { Accessor } from 'solid-js'
 import { createEffect, createRoot, flush, getOwner, onCleanup, runWithOwner } from 'solid-js'
 
+import { useOptionalDirectionContext } from '../direction-context'
 import { resolveDirection } from './direction'
 import { getTransformOrigin } from './transform-origin'
 
@@ -46,7 +47,8 @@ export interface FloatingPositionOptions {
 }
 
 export function useFloatingPosition(options: FloatingPositionOptions): void {
-  const providerDirection = (): 'ltr' | 'rtl' => 'ltr'
+  const directionContext = useOptionalDirectionContext()
+  const providerDirection = () => directionContext?.direction()
   let positioned: boolean | undefined
   let consumedInitialPosition: Coords | undefined
   const publishPositioned = (value: boolean): void => {

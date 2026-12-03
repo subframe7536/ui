@@ -4,7 +4,9 @@ import type { ExportsOptions } from 'tsdown'
 
 const entry = {
   index: './src/index.ts',
+  'csp-provider': './src/csp-provider/index.ts',
   dialog: './src/dialog/index.ts',
+  'direction-provider': './src/direction-provider/index.ts',
   select: './src/select/index.ts',
   types: './src/types/index.ts',
 }
@@ -57,7 +59,9 @@ export default defineConfig([
   {
     entry: {
       index: './src/index.ts',
+      'csp-provider': './src/csp-provider/index.ts',
       dialog: './src/dialog/index.ts',
+      'direction-provider': './src/direction-provider/index.ts',
       select: './src/select/index.ts',
     },
     unbundle: true,
