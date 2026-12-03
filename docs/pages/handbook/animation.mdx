@@ -1,0 +1,30 @@
+---
+title: Animation
+description: Animate enter and exit transitions using data-starting-style, data-ending-style, and automatic unmount deferral.
+section: Handbook
+---
+
+## Transition lifecycle
+
+Overlays (`Dialog.Backdrop`, `Dialog.Viewport`, `Dialog.Popup`, `Select.Backdrop`, `Select.Positioner`, `Select.Popup`) are driven by `createTransitionStatus`.
+
+When an overlay opens or closes, `@subf/ui` emits four attributes:
+
+- `data-open` — Present while the overlay is open.
+- `data-closed` — Present while the overlay is closed or animating out.
+- `data-starting-style` — Present on the initial mount frame so CSS transitions can interpolate from an entering state.
+- `data-ending-style` — Present while the overlay is animating out before unmounting.
+
+## UnoCSS transition example
+
+Combine `transition-*` utilities with `data-[starting-style]` and `data-[ending-style]`:
+
+```tsx title="AnimatedPopup.tsx"
+<Dialog.Popup class="rounded-xl bg-white p-6 shadow-xl transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+  ...
+</Dialog.Popup>
+```
+
+## Automatic unmount deferral
+
+You do not need an external animation wrapper to keep exiting popups in the DOM. `@subf/ui` inspects finite Web Animations (`element.getAnimations()`) on registered overlay elements and waits until they finish before unmounting the `Portal` and firing `onOpenChangeComplete(false)`.

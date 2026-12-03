@@ -59,7 +59,10 @@
     "lint": "oxlint --fix --max-warnings 0 --report-unused-disable-directives",
     "format": "oxfmt",
     "typecheck": "tsrs --noEmit --fast",
-    "qa": "pnpm run lint && pnpm run format && pnpm run typecheck"
+    "qa": "pnpm run lint && pnpm run format && pnpm run typecheck",
+    "docs:dev": "pnpm --filter @subf/ui-docs dev",
+    "docs:build": "pnpm --filter @subf/ui-docs build",
+    "docs:preview": "pnpm --filter @subf/ui-docs preview"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0"

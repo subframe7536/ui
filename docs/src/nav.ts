@@ -1,0 +1,58 @@
+export interface NavItem {
+  title: string
+  href: string
+  badge?: string
+}
+
+export interface NavSection {
+  title: string
+  items: ReadonlyArray<NavItem>
+}
+
+export const DOCS_NAV: ReadonlyArray<NavSection> = [
+  {
+    title: 'Overview',
+    items: [
+      { title: 'Quick Start', href: '/overview/quick-start' },
+      { title: 'About', href: '/overview/about' },
+      { title: 'Accessibility', href: '/overview/accessibility' },
+      { title: 'Architecture', href: '/overview/architecture' },
+    ],
+  },
+  {
+    title: 'Handbook',
+    items: [
+      { title: 'Styling', href: '/handbook/styling' },
+      { title: 'Animation', href: '/handbook/animation' },
+      { title: 'Composition', href: '/handbook/composition' },
+      { title: 'TypeScript', href: '/handbook/typescript' },
+    ],
+  },
+  {
+    title: 'Components',
+    items: [
+      { title: 'Dialog', href: '/components/dialog' },
+      { title: 'Select', href: '/components/select' },
+      { title: 'Roadmap', href: '/components/roadmap', badge: 'Pre-1.0' },
+    ],
+  },
+]
+
+export const FLAT_NAV_ITEMS: ReadonlyArray<NavItem & { section: string }> = DOCS_NAV.flatMap(
+  (section) => section.items.map((item) => ({ ...item, section: section.title })),
+)
+
+export function getPrevNextNav(pathname: string): {
+  prev?: NavItem & { section: string }
+  next?: NavItem & { section: string }
+} {
+  const normalized = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
+  const index = FLAT_NAV_ITEMS.findIndex((item) => item.href === normalized)
+  if (index === -1) {
+    return {}
+  }
+  return {
+    prev: index > 0 ? FLAT_NAV_ITEMS[index - 1] : undefined,
+    next: index < FLAT_NAV_ITEMS.length - 1 ? FLAT_NAV_ITEMS[index + 1] : undefined,
+  }
+}

@@ -1,0 +1,6 @@
+packages:
+  - docs
+
+minimumReleaseAgeExclude:
+  - '@subf/*'
+  - solid-file-router
