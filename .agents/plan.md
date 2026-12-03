@@ -1,201 +1,202 @@
-# @subf/ui 可执行迁移与研发计划
+# @subf/ui Executable Migration & Implementation Plan
 
-本计划基于 [`.agents/status.md`](./status.md) 当前进度、[`.agents/architect.md`](./architect.md) 41 模块目标架构、[`AGENTS.md`](../AGENTS.md) 工程规范以及 [`.agents/skills/base-ui-parity/SKILL.md`](./skills/base-ui-parity/SKILL.md) 1:1 迁移标准制定，将剩余 **39 个公开模块（37 个组件 + 2 个 Provider）** 与缺失的内部原语拆分为按依赖顺序排列、可独立交付与验证的里程碑（Milestone）。
+This plan builds on [`.agents/status.md`](./status.md), the 41-module target architecture in [`.agents/architect.md`](./architect.md), [`AGENTS.md`](../AGENTS.md), and the 1:1 parity workflow in [`.agents/skills/base-ui-parity/SKILL.md`](./skills/base-ui-parity/SKILL.md). It breaks down the remaining **39 public modules (37 components + 2 providers)** and missing internal primitives into dependency-ordered, independently shippable milestones.
 
-具体实现模式同时参考：
-- **`subframe7536/ui` 最新提交**（`77b6bec` → `795644b` → `b868869` → `7c0d428`）：纯 SolidJS 2.0 原生 JSX、`render` 多态、延迟退出动画查询、分离式 `Handle` 与全量共置测试。
-- **`kobaltedev/kobalte` v2（Solid 2.0）**：DOM 顺序集合注册、SSR ID 回退、`onSettled` 布局测量、表单 reset 监听、安全区多边形（safe-area polygon）与 Solid 2.0 严格模式规避经验——但保持 `@subf/ui` **零外部 runtime 依赖（仅 `@floating-ui/dom`）**，不引入 `@solid-primitives/*` 或 `<Polymorphic as>`。
+Implementation patterns draw from two concrete references:
 
----
-
-## 1. 当前基线与目标差距
-
-- **已交付（PoC，2 / 41）**：`Dialog`（10 测试套件 / 72 用例）、`Select`（18 测试套件）及 `src/internals/`（11 个核心原语 + 11 个 overlay 引擎模块）。
-- **验证基线**：29 个测试文件 / 139 个测试通过；`pnpm run qa`、`pnpm run build`、`pnpm run docs:build`（13 个预渲染路由）全绿。
-- **待补齐项**：
-  1. **文档同步**：`Dialog.createHandle` / `Dialog.Handle` 与 `Select.ScrollUpArrow` / `Select.ScrollDownArrow` 的 MDX 文档和交互 Demo；`docs/pages/components/roadmap.mdx` 对齐 41 模块清单。
-  2. **跨组件延期测试**：`Dialog` × (`Popover` / `Menu` / `Tooltip` / `Form`)，`Select` × (`Field` / `Form`)。
-  3. **缺失基础原语**：`DirectionProvider`、`CSPProvider`、`internals/button-behavior`、`internals/composite`、`internals/timeout-manager`、`internals/press-and-hold`、`internals/labelable-provider`、`internals/form-reset`、`internals/field-root-context`、`internals/form-context`、`internals/item-equality`、`internals/filter`、`internals/overlay/handle`、`internals/overlay/safe-polygon`。
-  4. **剩余 37 个公开组件**：按 Wave 1（21）→ Wave 2（6）→ Wave 3（10）推进。
+- **Latest `subframe7536/ui` commits** (`77b6bec` -> `795644b` -> `b868869` -> `7c0d428`): pure SolidJS 2.0 native JSX, `render` polymorphism, deferred exit-animation checks, detached `Handle` registration, and colocated test suites.
+- **`kobaltedev/kobalte` v2 (Solid 2.0)**: DOM-ordered collection registration, SSR ID fallbacks, `onSettled` layout measurements, native form reset listeners, safe-area hover polygons, and Solid 2.0 strict-mode safeguards — adapted natively into `src/internals/` while keeping `@subf/ui` **free of extra runtime dependencies (only `@floating-ui/dom`)** and without adopting `@solid-primitives/*` or `<Polymorphic as>`.
 
 ---
 
-## 2. SolidJS 2.0 实现规范与参考模式
+## 1. Current Baseline & Gaps
 
-### 2.1 沿用 `subframe7536/ui` 最新提交模式
-
-1. **纯原生 JSX + 局部 `<Render>` 包装**：支持 `render` 传 HTML 标签字符串（`dynamic(() => props.render)`）或渲染函数（`untrack(() => props.render(p, state()))`）；使用 `omit(props, ...)` 透传剩余属性；按钮类 part 在 `render` 为非 `'button'` 字符串时默认 `isNativeButton = false`。
-2. **原生组合能力**：`ref={[props.ref, internalRef]}`、`class` 直接支持 Solid 2 `ClassValue` 及 `(state) => ClassValue`；事件显式使用 `composeHandlers(props.onXxx, internalHandler)` 并尊重 `event.preventBaseUIHandler()`；惰性 `const state = () => ({ ... })`（无状态 part 复用 `EMPTY_STATE`）。
-3. **退出动画与定位稳定性（参考 `b868869`）**：
-   - 使用 `createTransitionStatus` 驱动 `data-open` / `data-closed` / `data-starting-style` / `data-ending-style`，并在 `data-ending-style` flush 到 DOM 后的下一帧再查询 `getAnimations()`。
-   - Floating 定位与瞬时高亮态在 `ctx.mounted()` 期间保持有效，仅在彻底 unmount 或重新打开时重置。
-4. **真实 DOM `id` 同步与多实例清理守卫**：`Label` / `Title` / `Description` 在 `createEffect` 中读取 `node?.getAttribute('id') || undefined`，卸载时按 `if (domId && untrack(ctx.xxxId) === domId)` 守卫清理。
-5. **规避 `REACTIVE_WRITE_IN_OWNED_SCOPE`（参考 `DialogHandle`）**：禁止在组件体或 `createMemo` 中同步写 signal；分离式 handle 采用“同步写入普通数组/Map（`registerRootSync`）+ `createEffect` 内 `attachRoot` 更新 signal”的两段式注册。
-6. **Pointer / Touch / Shadow DOM 语义**：忽略非主键点击（`event.button !== 0`）；outside-press 使用 `event.composedPath()` 兼容 Shadow DOM；区分 `pointerType === 'touch'` 避免移动端滚动误触发。
-
-### 2.2 借鉴 `kobalte2` 的 SolidJS 2.0 工程实践（轻量化内化至 `src/internals/`）
-
-1. **DOM 顺序集合注册（参考 `kobalte2/primitives/create-dom-collection`）**：
-   - Solid 2.0 微任务批量更新下，并发 `registerItem` 必须使用**函数式 setter**（`setItems((prev) => ...)`）配合 `latest(items)` 读取最新值，防止后写入覆盖先注册项。
-   - 使用 `compareDocumentPosition`（`findDOMIndex`）按真实 DOM 顺序维护列表，支撑 `internals/composite`（`RadioGroup`、`ToggleGroup`、`Tabs`、`Toolbar`、`Accordion`、`Menu`、`Menubar`、`Combobox`）。
-2. **SSR 关联 ID 回退（参考 `kobalte2/form-control/create-form-control.tsx`）**：
-   - 服务端不执行 `createEffect`，`label` / `description` / `error` 在 SSR 阶段无法通过 effect 注册 ID。
-   - 在 `internals/labelable-provider` 与 `Field` 中，客户端优先使用已注册的真实 DOM ID，SSR 阶段（`isServer`）回退到确定性默认 ID，确保无 JS/首屏 HTML 的 `for` / `aria-labelledby` / `aria-describedby` 完整且零 hydration mismatch。
-3. **`onSettled` 布局测量（参考 `kobalte2/tabs/tabs-indicator.tsx`）**：
-   - 使用 Solid 2.0 `onSettled` 配合 `ResizeObserver` 在 DOM 提交后计算几何尺寸，用于 `Tabs.Indicator`、`Collapsible.Panel` / `Accordion.Panel` 尺寸 CSS 变量及 `ScrollArea` 滚动条比例，避免首帧闪烁和 `STRICT_READ_UNTRACKED` 警告。
-4. **原生 `<form>` 重置监听（参考 `kobalte2` `createFormResetListener`）**：
-   - 在 `internals/form-reset.ts` 封装原生 `form.addEventListener('reset', ...)` 监听，统一接入 `Input`、`Checkbox`、`CheckboxGroup`、`RadioGroup`、`Switch`、`Select`、`Slider`、`NumberField`、`OTPField`、`PasswordField`、`Combobox`。
-5. **悬停安全区多边形（参考 `kobalte2/tooltip/utils.ts` `getTooltipSafeArea`）**：
-   - 在 `internals/overlay/safe-polygon.ts` 实现基于锚点与浮层矩形的安全多边形命中检测，服务 `Tooltip`、`PreviewCard`、`Popover`（hover 触发）以及 `Menu` 多级子菜单。
-6. **Solid 2.0 严格模式红线**：
-   - 所有事件回调、外部 listener 通知与 handle 查询均用 `untrack(...)` 包裹，避免 `STRICT_READ_UNTRACKED`。
-   - 禁止在 `createMemo` 内部触发回调写入外部 signal（参考 Kobalte 2 `#769` 教训）。
+- **Shipped (PoC, 2 / 41)**: `Dialog` (10 test suites / 72 tests), `Select` (18 test suites), and `src/internals/` (11 core primitives + 11 overlay engine modules).
+- **Verification baseline**: 29 test files / 139 tests passing; `pnpm run qa`, `pnpm run build`, and `pnpm run docs:build` (13 prerendered routes) all green.
+- **Remaining gaps**:
+  1. **Docs sync**: Missing MDX API tables and demos for `Dialog.createHandle` / `Dialog.Handle` and `Select.ScrollUpArrow` / `Select.ScrollDownArrow`; `docs/pages/components/roadmap.mdx` needs to match the full 41-module list in `.agents/architect.md`.
+  2. **Deferred cross-component tests**: `Dialog` x (`Popover` / `Menu` / `Tooltip` / `Form`), and `Select` x (`Field` / `Form`).
+  3. **Missing internal primitives**: `DirectionProvider`, `CSPProvider`, `internals/button-behavior`, `internals/composite`, `internals/timeout-manager`, `internals/press-and-hold`, `internals/labelable-provider`, `internals/form-reset`, `internals/field-root-context`, `internals/form-context`, `internals/item-equality`, `internals/filter`, `internals/overlay/handle`, `internals/overlay/safe-polygon`.
+  4. **Remaining 37 public components**: Sequenced across Wave 1 (21) -> Wave 2 (6) -> Wave 3 (10).
 
 ---
 
-## 3. 单任务交付标准（Definition of Done）
+## 2. SolidJS 2.0 Implementation Blueprint
 
-每个里程碑 / PR 必须严格按 `.agents/skills/base-ui-parity/SKILL.md` 完成 7 维度闭环：
+### 2.1 Established Patterns from Latest `subframe7536/ui` Commits
 
-1. **目录与导出 1:1**：`src/<component>/<part>/<Component><Part>.tsx`、`index.parts.ts`、`index.ts`、合并 `export namespace <Component><Part>`、`*DataAttributes.ts`、`*CssVars.ts`；在 `src/index.ts`、`tsdown.config.ts`（ESM+DTS 与 `.jsx` 双入口）和 `package.json`（`exports`）注册 subpath。
-2. **注释与 JSDoc 完整**：保留并迁移上游 `mui/base-ui` 所有组件/Props/State/DataAttributes/CssVars JSDoc 及关键行为注释。
-3. **测试全量迁移**：共置 `<Component><Part>.test.tsx`，覆盖可控/非可控、ARIA、所有 `data-*` 与 CSS 变量、键盘映射、pointer/touch、`eventDetails.cancel()` / `allowPropagation()`、`preventBaseUIHandler()`、`render` 字符串与函数形式；单测需使用 `flush()` 验证状态收敛。
-4. **文档与 Demo 同步**：新增 `docs/pages/components/<component>.mdx`（Anatomy、全 part `<PropsTable>` / `<DataAttributesTable>` / `<CssVarsTable>`、键盘/a11y 说明）与 `docs/src/demos/<component>/*.tsx`，更新 `docs/src/nav.ts` 与 `docs/pages/components/roadmap.mdx`。
-5. **状态追踪更新**：同步更新 `.agents/status.md`（已交付列表、测试数、延期项）及本文件进度勾选；若新增内部原语，同步更新 `.agents/architect.md`。
-6. **质量门禁全绿**：
-   ```bash
-   pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
-   ```
+1. **Direct native JSX + local `<Render>` wrapper**: Support `render` as an HTML tag string (`dynamic(() => props.render)`) or a render function (`untrack(() => props.render(p, state()))`). Strip consumed props with `omit(props, ...)`. For button parts, default `isNativeButton = false` when `render` is a non-`'button'` string tag.
+2. **Native composition**: Use `ref={[props.ref, internalRef]}` and native `class` (`JSX.ClassValue` or `(state) => ClassValue`). Chain events explicitly with `composeHandlers(props.onXxx, internalHandler)` while honoring `event.preventBaseUIHandler()`. Use lazy `const state = () => ({ ... })` getters (or `EMPTY_STATE` for stateless parts).
+3. **Exit transitions & floating stability (`b868869`)**:
+   - Drive `data-open`, `data-closed`, `data-starting-style`, and `data-ending-style` with `createTransitionStatus`, deferring `getAnimations()` until `data-ending-style` flushes to the DOM.
+   - Keep floating positioners active and preserve transient visual state (such as active item highlights) while `ctx.mounted()` is true; reset only after unmount or on re-open.
+4. **Actual DOM `id` sync & multi-instance cleanup guard**: In label/title/description parts, read `node?.getAttribute('id') || undefined` inside `createEffect` and guard unmount cleanup with `if (domId && untrack(ctx.xxxId) === domId)`.
+5. **Avoid `REACTIVE_WRITE_IN_OWNED_SCOPE` (`DialogHandle` pattern)**: Never write signals synchronously in a component body or `createMemo`. For detached handles, register into a plain array/Map synchronously (`registerRootSync`) and update reactive signals inside `createEffect` (`attachRoot`).
+6. **Pointer, touch & Shadow DOM semantics**: Ignore non-main button clicks (`event.button !== 0`), use `event.composedPath()` for outside-press checks across Shadow DOM boundaries, and distinguish `pointerType === 'touch'` so mobile tap and scroll behave natively.
 
----
+### 2.2 Adapted Patterns from `kobalte2` (Zero-Dependency `src/internals/` Equivalents)
 
-## 4. 分阶段可执行拆解计划
-
-### Phase 0：基线对齐与共享基础设施（解阻塞 Wave 1–3）
-
-- [ ] **M0.1 文档与路线图同步**
-  - 在 `docs/pages/components/dialog.mdx` 补充 `Dialog.createHandle` / `Dialog.Handle` API 表及分离式触发器交互 Demo。
-  - 在 `docs/pages/components/select.mdx` 补充 `Select.ScrollUpArrow` / `Select.ScrollDownArrow` API 表及长列表滚动 Demo。
-  - 更新 `docs/pages/components/roadmap.mdx`，使其与 `.agents/architect.md` 的 41 模块（含 `DirectionProvider`、`CSPProvider`、`Avatar`、`Button`、`Form`、`Field`、`Fieldset`、`Input`、`Toolbar`、`ScrollArea`、`OTPField`、`PasswordField`）完全一致。
-
-- [ ] **M0.2 Layer 0 全局上下文 Providers（2 个公开模块）**
-  - `src/direction-provider/`（`DirectionProvider`）+ `src/internals/direction-context.ts`，并与现有 `src/internals/overlay/direction.ts` 打通。
-  - `src/csp-provider/`（`CSPProvider`）+ `src/internals/csp-context.ts`（为 `ScrollArea` / `Slider` / `NumberField` 内联样式提供 `nonce`）。
-  - 注册 subpath 导出、共置测试与文档。
-
-- [ ] **M0.3 核心交互与 Overlay 共享原语**
-  - `src/internals/button-behavior.ts`：统一 `nativeButton`、非 `<button>` 标签的 `role="button"` / `tabindex` / `Enter`+`Space` 激活 / `aria-disabled` + `data-disabled` 逻辑（复用于 `Dialog.Trigger`、`Select.Trigger` 及后续所有按钮 part）。
-  - `src/internals/timeout-manager.ts`：可取消定时器管理（服务 `Tooltip`、`PreviewCard`、`ScrollArea`、`Toast`、`NavigationMenu`）。
-  - `src/internals/composite.ts`：基于 `kobalte2` DOM 顺序集合模式（函数式 setter + `latest()` + `compareDocumentPosition`），实现 1D/2D roving tabindex 与 `aria-activedescendant` 导航、循环/跳过禁用项、RTL 镜像。
-  - `src/internals/press-and-hold.ts`：长按自动连发指针控制器（服务 `NumberField`、`Select.ScrollArrow`）。
-  - `src/internals/overlay/handle.ts`：从 `DialogHandle` 抽离通用分离式触发器 Handle 基类（复用于 `AlertDialog`、`Drawer`、`Popover`、`Tooltip`、`PreviewCard`、`Menu`）。
-  - `src/internals/overlay/safe-polygon.ts`：参考 `kobalte2` `getTooltipSafeArea` 实现锚点-浮层安全区多边形检测。
-
-- [ ] **M0.4 表单与数据检索内部原语**
-  - `src/internals/labelable-provider.ts`：统一控件与 `<label>` 关联（含 `isServer` SSR 默认 ID 回退）。
-  - `src/internals/form-reset.ts`：原生 `<form>` `reset` 事件监听与非可控状态复位。
-  - `src/internals/field-root-context.ts` & `src/internals/form-context.ts`：字段状态（`disabled` / `valid` / `dirty` / `touched` / `filled` / `focused`）与表单校验/错误汇总契约。
-  - `src/internals/item-equality.ts` & `src/internals/filter.ts`：自定义 `isItemEqualToValue` / `itemToStringLabel` / `Intl.Collator` 过滤引擎（并与现有 `Select` 对齐）。
+1. **DOM-ordered collection registration** (cf. `kobalte2/primitives/create-dom-collection`):
+   - Under Solid 2.0 microtask batching, concurrent `registerItem` calls must use functional setters (`setItems((prev) => ...)`) paired with `latest(items)` so earlier registrations are never overwritten.
+   - Maintain DOM order via `compareDocumentPosition` (`findDOMIndex`) to power `internals/composite` (`RadioGroup`, `ToggleGroup`, `Tabs`, `Toolbar`, `Accordion`, `Menu`, `Menubar`, `Combobox`).
+2. **SSR ID association fallback** (cf. `kobalte2/form-control/create-form-control.tsx`):
+   - Because `createEffect` does not run on the server, fall back to deterministic default IDs when `isServer` is true in `internals/labelable-provider` and `Field` so `for`, `aria-labelledby`, and `aria-describedby` are present in SSR HTML and hydrate without mismatches while client-registered DOM IDs take precedence.
+3. **`onSettled` post-commit layout measurement** (cf. `kobalte2/tabs/tabs-indicator.tsx`):
+   - Use Solid 2.0 `onSettled` with `ResizeObserver` for DOM geometry reads (`Tabs.Indicator`, `Collapsible.Panel` / `Accordion.Panel` size CSS vars, `ScrollArea` metrics) to prevent first-frame flicker and `STRICT_READ_UNTRACKED` warnings.
+4. **Native `<form>` reset listener** (cf. `kobalte2` `createFormResetListener`):
+   - Add `src/internals/form-reset.ts` to listen for native `<form>` `reset` events and restore uncontrolled defaults across all form controls (`Input`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Select`, `Slider`, `NumberField`, `OTPField`, `PasswordField`, `Combobox`).
+5. **Hover safe-area polygon** (cf. `kobalte2/tooltip/utils.ts` `getTooltipSafeArea`):
+   - Add `src/internals/overlay/safe-polygon.ts` to compute the anchor-to-floating safe triangle/polygon for diagonal pointer movement in `Tooltip`, `PreviewCard`, hover-triggered `Popover`, and nested `Menu` submenus.
+6. **Solid 2.0 strict-mode guardrails**:
+   - Wrap external callback notifications and handle reads in `untrack(...)` to prevent `STRICT_READ_UNTRACKED`.
+   - Never invoke state-mutating callbacks inside `createMemo` (avoids `REACTIVE_WRITE_IN_OWNED_SCOPE`, as seen in Kobalte 2 `#769`).
 
 ---
 
-### Phase 1：Wave 1 — 叶子原语、表单体系与展开/布局组件（21 个组件）
+## 3. Per-Milestone Definition of Done
 
-- [ ] **M1.1 展示与动作叶子组件（5 个）**
-  - `Separator`（`orientation` + ARIA `separator`）
-  - `Button`（基于 `internals/button-behavior`，支持 `focusableWhenDisabled`）
-  - `Avatar`（`Root`、`Image`、`Fallback`，图片加载状态机与 SSR 兼容）
-  - `Progress`（`Root`、`Label`、`Track`、`Indicator`、`Value`，含 `labelable-provider` 与 `Intl.NumberFormat`）
-  - `Meter`（`Root`、`Label`、`Track`、`Indicator`、`Value`）
+Every milestone / PR must satisfy all 7 parity dimensions in `.agents/skills/base-ui-parity/SKILL.md`:
 
-- [ ] **M1.2 表单核心基础设施（4 个）+ 解除延期测试**
-  - `Form`（原生约束校验、外部 `errors`、`onClearErrors`、`onFormSubmit`、`validationMode`）
-  - `Field`（`Root`、`Label`、`Control`、`Description`、`Error`、`Validity`、`Item`，接入 `field-root-context`、`labelable-provider` 与 `form-reset`）
-  - `Fieldset`（`Root`、`Legend`，`aria-labelledby` 与组级 `disabled`）
-  - `Input`（对接 `Field` 状态、`onValueChange`、`REASONS` 与 `form-reset`）
-  - **回补延期测试**：接入 `Select` × `Field`/`Form` 与 `Dialog` × `Form` 集成测试，并更新 `Select` 支持 `Field` 状态联动与表单 reset。
+1. **1:1 file layout & export surface**: `src/<component>/<part>/<Component><Part>.tsx`, `index.parts.ts`, `index.ts`, merged `export namespace <Component><Part>`, `*DataAttributes.ts`, and `*CssVars.ts`; subpath registered in `src/index.ts`, `tsdown.config.ts` (ESM+DTS and `.jsx` entries), and `package.json` (`exports`).
+2. **Full JSDoc & comments**: Preserve and migrate all upstream `mui/base-ui` JSDoc comments and behavioral notes (adapting React wording to SolidJS 2.0).
+3. **Complete colocated tests**: Migrate all applicable upstream `*.test.tsx` suites beside each part, verifying controlled/uncontrolled state, ARIA, every `data-*` attribute and CSS var, keyboard map, pointer/touch, `eventDetails.cancel()` / `allowPropagation()`, `preventBaseUIHandler()`, and `render` (string tag and function). Use `flush()` for settled Solid 2 assertions.
+4. **Complete MDX docs & demos**: Add `docs/pages/components/<component>.mdx` (Anatomy, all parts' `<PropsTable>`, `<DataAttributesTable>`, `<CssVarsTable>`, keyboard/a11y notes) and live demos in `docs/src/demos/<component>/*.tsx`; update `docs/src/nav.ts` and `docs/pages/components/roadmap.mdx`.
+5. **Tracker sync**: Update `.agents/status.md` (shipped modules, test counts, deferred items) and check off the completed milestone below; update `.agents/architect.md` when adding new internal primitives.
+6. **Clean quality gate**:
 
-- [ ] **M1.3 二元与切换表单控件（4 个）**
-  - `Switch`（`Root`、`Thumb`，`HiddenInput` + `Field` + `form-reset`）
-  - `Checkbox`（`Root`、`Indicator`，支持 `indeterminate`、`parent`、`HiddenInput` + `Field`）
-  - `CheckboxGroup`（共享 `value[]`、`allValues`、父级全选/半选联动）
-  - `Toggle`（独立或受 `ToggleGroup` 控制的 `aria-pressed` 按钮）
-
-- [ ] **M1.4 组选择控件（3 个）**
-  - `ToggleGroup`（单选/多选 + `internals/composite` 键盘导航 + `DirectionProvider`）
-  - `Radio`（`Root`、`Indicator`）
-  - `RadioGroup`（`HiddenInput`、`Field`、`form-reset`、`internals/composite` 方向键自动选中与 roving focus）
-
-- [ ] **M1.5 展开与导航布局组件（4 个）**
-  - `Collapsible`（`Root`、`Trigger`、`Panel`，`createTransitionStatus` + `onSettled` 测量 `--collapsible-panel-height` / `--collapsible-panel-width`、`hiddenUntilFound`）
-  - `Accordion`（`Root`、`Item`、`Header`、`Trigger`、`Panel`，复用 `Collapsible` 机制 + `internals/composite` 标题导航）
-  - `Tabs`（`Root`、`List`、`Tab`、`Indicator`、`Panel`，`internals/composite`、`activateOnFocus`、参考 `kobalte2` `onSettled` + `ResizeObserver` 计算 `--active-tab-*` CSS 变量）
-  - `Toolbar`（`Root`、`Button`、`Link`、`Separator`、`Group`、`Input`，`internals/composite` + `DirectionProvider`）
-
-- [ ] **M1.6 自定义滚动容器（1 个）**
-  - `ScrollArea`（`Root`、`Viewport`、`Content`、`Scrollbar`、`Thumb`、`Corner`，接入 `DirectionProvider`、`CSPProvider`、`timeout-manager`、`ResizeObserver`、溢出 `data-overflow-*` 与拖拽滚动）
+```bash
+pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
+```
 
 ---
 
-### Phase 2：Wave 2 — 浮层与反馈组件（6 个组件）
+## 4. Phased Executable Roadmap
 
-- [ ] **M2.1 警示对话框（1 个）**
-  - `AlertDialog`（复用 `Dialog` 核心原语与 `overlay/handle`，默认 `role="alertdialog"` 且禁用点击外部关闭，支持嵌套与分离式触发器）
+### Phase 0: Baseline Sync & Shared Foundations (Unblocks Waves 1-3)
 
-- [ ] **M2.2 锚定弹出层与提示（2 个）+ 解除延期测试**
-  - `Popover`（`Root`、`Trigger`、`Portal`、`Backdrop`、`Positioner`、`Popup`、`Arrow`、`Title`、`Description`、`Close`、`Viewport`、`createHandle`；支持点击与 hover 触发、`safe-polygon`、`modal` 与 `trap-focus`）
-  - `Tooltip`（`Provider`、`Root`、`Trigger`、`Portal`、`Positioner`、`Popup`、`Arrow`、`Viewport`、`createHandle`；基于 `timeout-manager` 实现 Provider 延迟组 warmup/cooldown、`safe-polygon` 与 hoverable popup）
-  - **回补延期测试**：补齐 `Dialog` × `Popover`、`Dialog` × `Tooltip` 跨浮层嵌套与焦点恢复测试。
+- [ ] **M0.1 Docs & Roadmap Sync**
+  - Add `Dialog.createHandle` / `Dialog.Handle` API docs and detached-trigger demo to `docs/pages/components/dialog.mdx`.
+  - Add `Select.ScrollUpArrow` / `Select.ScrollDownArrow` API docs and scrollable demo to `docs/pages/components/select.mdx`.
+  - Sync `docs/pages/components/roadmap.mdx` with all 41 modules in `.agents/architect.md` (including `DirectionProvider`, `CSPProvider`, `Avatar`, `Button`, `Form`, `Field`, `Fieldset`, `Input`, `Toolbar`, `ScrollArea`, `OTPField`, `PasswordField`).
 
-- [ ] **M2.3 悬停预览卡片与抽屉（2 个）**
-  - `PreviewCard`（`Root`、`Trigger`、`Portal`、`Backdrop`、`Positioner`、`Popup`、`Arrow`、`Viewport`、`createHandle`；hover/focus 延迟触发 + `safe-polygon`）
-  - `Drawer`（复用 `Dialog` 栈/焦点/滚动锁/Handle 能力 + 指针滑动手势速度判定、多方向 `swipeDirection` 与 `snapPoints` 吸附）
+- [ ] **M0.2 Layer 0 Global Context Providers (2 public modules)**
+  - `src/direction-provider/` (`DirectionProvider`) + `src/internals/direction-context.ts`, wired into `src/internals/overlay/direction.ts`.
+  - `src/csp-provider/` (`CSPProvider`) + `src/internals/csp-context.ts` for inline style `nonce` propagation (`ScrollArea`, `Slider`, `NumberField`).
+  - Register subpaths, colocated tests, and docs.
 
-- [ ] **M2.4 通知队列系统（1 个）**
-  - `Toast`（`Provider`、`Portal`、`Viewport`、`Root`、`Content`、`Title`、`Description`、`Action`、`Close`、`createToastManager` / `useToastManager`；参考 `kobalte2/toast` 队列与倒计时暂停/恢复机制 + 滑动关闭 + `createTransitionStatus` + ARIA live region）
+- [ ] **M0.3 Core Interaction & Overlay Internals**
+  - `src/internals/button-behavior.ts`: Shared `nativeButton`, non-button `role="button"` / `tabindex` / `Enter`+`Space` activation, and `aria-disabled` / `data-disabled` semantics (reused by `Dialog.Trigger`, `Select.Trigger`, and all upcoming button parts).
+  - `src/internals/timeout-manager.ts`: Cancellable timer manager (`Tooltip`, `PreviewCard`, `ScrollArea`, `Toast`, `NavigationMenu`).
+  - `src/internals/composite.ts`: `kobalte2`-style DOM-ordered collection (functional setter + `latest()` + `compareDocumentPosition`) + 1D/2D roving tabindex & `aria-activedescendant` navigation, loop/skip-disabled rules, and RTL mirroring.
+  - `src/internals/press-and-hold.ts`: Auto-repeating pointer hold controller (`NumberField`, `Select.ScrollArrow`).
+  - `src/internals/overlay/handle.ts`: Extract generic detached-trigger handle base from `DialogHandle` for `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `PreviewCard`, and `Menu`.
+  - `src/internals/overlay/safe-polygon.ts`: Anchor-to-floating safe hover polygon (adapted from `kobalte2` `getTooltipSafeArea`).
 
----
-
-### Phase 3：Wave 3 — 菜单、选择器与高级输入组件（10 个组件）
-
-- [ ] **M3.1 菜单核心（1 个）+ 解除延期测试**
-  - `Menu`（`Root`、`Trigger`、`Portal`、`Backdrop`、`Positioner`、`Popup`、`Arrow`、`Item`、`LinkItem`、`Group`、`GroupLabel`、`RadioGroup`、`RadioItem`、`RadioItemIndicator`、`CheckboxItem`、`CheckboxItemIndicator`、`Separator`、`SubmenuRoot`、`SubmenuTrigger`、`createHandle`）
-  - 集成 `overlay-stack`、`floating`、`composite`、`typeahead`、`safe-polygon` 多级子菜单与分离式触发器。
-  - **回补延期测试**：补齐 `Dialog` × `Menu` 跨组件交互测试（至此 `Dialog` 与 `Select` 所有延期跨组件测试全部清零）。
-
-- [ ] **M3.2 菜单扩展（2 个）**
-  - `ContextMenu`（基于 `Menu`，右键 `contextmenu` 触发 + `(clientX, clientY)` 虚拟锚点定位 + 移动端长按）
-  - `Menubar`（基于 `Menu` + 水平 `internals/composite` 导航栏 + 子菜单 hover 自动切换）
-
-- [ ] **M3.3 导航菜单（1 个）**
-  - `NavigationMenu`（`Root`、`List`、`Item`、`Trigger`、`Content`、`Link`、`Portal`、`Backdrop`、`Positioner`、`Popup`、`Viewport`、`Arrow`、`Icon`；共享 Viewport 切换、方向态 `data-activation-direction`、`timeout-manager`）
-
-- [ ] **M3.4 可过滤选择器（2 个）**
-  - `Combobox`（`Root`、`Value`、`Input`、`Trigger`、`Clear`、`Icon`、`Portal`、`Backdrop`、`Positioner`、`Popup`、`List`、`Empty`、`Status`、`Item`、`ItemIndicator`、`Group`、`GroupLabel`、`Separator`、`Collection`、`Row`、`Chips`、`Chip`、`ChipRemove`、`Arrow`；接入 `filter`、`item-equality`、`composite`、`Field`、`form-reset`、`scroll-into-view`）
-  - `Autocomplete`（复用 `Combobox` 核心引擎，自由文本输入模式、内联补全 `inline` 与 `Field`/`Form` 联动）
-
-- [ ] **M3.5 高级表单输入（4 个）**
-  - `PasswordField`（`Root`、`Input`、`Toggle`、`Icon`，密码可见性切换 + `Field` 联动）
-  - `OTPField`（参考 `kobalte2/otp-field` 单隐藏输入或槽位同步策略，多格聚焦、粘贴拆分、退格回退、密码管理器偏移与 `Field`/`form-reset`）
-  - `Slider`（`Root`、`Control`、`Track`、`Indicator`、`Thumb`、`Value`、`Label`，单/多滑块、RTL、`DirectionProvider`、指针拖拽与步进计算、`HiddenInput`、`Field`）
-  - `NumberField`（`Root`、`Group`、`Input`、`Increment`、`Decrement`、`ScrubArea`、`ScrubAreaCursor`，`press-and-hold` 长按连发、`Intl.NumberFormat` 本地化解析/格式化、Pointer Lock 拖拽调值、`Field`/`form-reset`）
+- [ ] **M0.4 Form & Data Retrieval Internals**
+  - `src/internals/labelable-provider.ts`: Shared control-to-label association with `isServer` SSR fallback IDs.
+  - `src/internals/form-reset.ts`: Native `<form>` `reset` event listener for uncontrolled state reset.
+  - `src/internals/field-root-context.ts` & `src/internals/form-context.ts`: Field state (`disabled`, `valid`, `dirty`, `touched`, `filled`, `focused`) and form validation/error coordination contracts.
+  - `src/internals/item-equality.ts` & `src/internals/filter.ts`: Shared `isItemEqualToValue` / `itemToStringLabel` and `Intl.Collator` filtering engine (aligned with `Select`).
 
 ---
 
-### Phase 4：Pre-1.0 收尾与全量发布就绪
+### Phase 1: Wave 1 — Leaf Primitives, Form Ecosystem & Disclosure/Layout (21 components)
 
-- [ ] **M4.1 全量跨组件集成与 SSR / Hydration 验证**
-  - 核查 `.agents/status.md` 中所有延期项清零（41 / 41 模块均达 Base UI 1:1 parity）。
-  - 为全部 41 个模块补充 SSR 预渲染与客户端 hydration 无报错校验，覆盖 `docs:build` 全路由预渲染。
+- [ ] **M1.1 Display & Action Leaf Components (5)**
+  - `Separator` (`orientation` + ARIA `separator`)
+  - `Button` (powered by `internals/button-behavior`, including `focusableWhenDisabled`)
+  - `Avatar` (`Root`, `Image`, `Fallback` with image load state machine and SSR safety)
+  - `Progress` (`Root`, `Label`, `Track`, `Indicator`, `Value` with `labelable-provider` and `Intl.NumberFormat`)
+  - `Meter` (`Root`, `Label`, `Track`, `Indicator`, `Value`)
 
-- [ ] **M4.2 打包产物与发布检查**
-  - 核查 `tsdown` 产物（41 个 subpath 的 `.mjs` / `.jsx` / `.d.mts`、`sideEffects: false`、零 `internals` 泄露）。
-  - 核查 `docs/src/nav.ts`、`docs/pages/components/roadmap.mdx`、`README.md` 与 `.agents/status.md` 完全一致，准备发布 `0.1.0` / `1.0.0`。
+- [ ] **M1.2 Form Infrastructure (4) + Unlock Deferred Tests**
+  - `Form` (native constraint validation, external `errors`, `onClearErrors`, `onFormSubmit`, `validationMode`)
+  - `Field` (`Root`, `Label`, `Control`, `Description`, `Error`, `Validity`, `Item`, wired to `field-root-context`, `labelable-provider`, `form-reset`)
+  - `Fieldset` (`Root`, `Legend`, `aria-labelledby`, group `disabled`)
+  - `Input` (`Field` integration, `onValueChange`, `REASONS`, `form-reset`)
+  - **Unlock deferred tests**: Wire `Select` into `Field` / `Form` (including reset & validity state) and migrate deferred `Select` x `Field`/`Form` and `Dialog` x `Form` test suites.
+
+- [ ] **M1.3 Binary & Toggle Inputs (4)**
+  - `Switch` (`Root`, `Thumb`, `HiddenInput`, `Field`, `form-reset`)
+  - `Checkbox` (`Root`, `Indicator`, `indeterminate`, `parent`, `HiddenInput`, `Field`)
+  - `CheckboxGroup` (shared `value[]`, `allValues`, parent indeterminate coordination)
+  - `Toggle` (standalone or `ToggleGroup`-managed `aria-pressed` button)
+
+- [ ] **M1.4 Group Selection Inputs (3)**
+  - `ToggleGroup` (single/multiple pressed state + `internals/composite` + `DirectionProvider`)
+  - `Radio` (`Root`, `Indicator`)
+  - `RadioGroup` (`HiddenInput`, `Field`, `form-reset`, `internals/composite` arrow selection & roving focus)
+
+- [ ] **M1.5 Disclosure & Navigation Layout (4)**
+  - `Collapsible` (`Root`, `Trigger`, `Panel`, `createTransitionStatus`, `onSettled` panel size CSS vars `--collapsible-panel-height` / `--collapsible-panel-width`, `hiddenUntilFound`)
+  - `Accordion` (`Root`, `Item`, `Header`, `Trigger`, `Panel`, reusing `Collapsible` mechanics + `internals/composite` header navigation)
+  - `Tabs` (`Root`, `List`, `Tab`, `Indicator`, `Panel`, `internals/composite`, `activateOnFocus`, `onSettled` + `ResizeObserver` for `--active-tab-*` CSS vars)
+  - `Toolbar` (`Root`, `Button`, `Link`, `Separator`, `Group`, `Input`, `internals/composite` + `DirectionProvider`)
+
+- [ ] **M1.6 Custom Scroll Container (1)**
+  - `ScrollArea` (`Root`, `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner`, wired to `DirectionProvider`, `CSPProvider`, `timeout-manager`, `ResizeObserver`, overflow `data-overflow-*` hooks, and thumb drag)
 
 ---
 
-## 5. 执行与维护约定
+### Phase 2: Wave 2 — Overlays & Feedback (6 components)
 
-1. **按序推进，单次聚焦 1 个里程碑**（大型组件如 `Menu`、`Combobox`、`NumberField` 可按单组件拆 PR，保持单 PR 可审查）。
-2. **启动每个里程碑前**：先按 `.agents/skills/base-ui-parity/SKILL.md` Phase 1 sparse-clone 对应上游 `mui/base-ui` 目录，生成完整审计矩阵；涉及 Solid 2.0 复杂响应式或 DOM 边缘场景时，对照 `kobalte2` 对应模块确认实现细节。
-3. **完成每个里程碑后**：勾选本文件对应 `- [x]` 条目，并同步更新 `.agents/status.md`（及 `.agents/architect.md` 如有新增内部原语）。
+- [ ] **M2.1 Alert Dialog (1)**
+  - `AlertDialog` (reuses `Dialog` primitives and `overlay/handle` with `role="alertdialog"`, pointer dismissal disabled by default, nesting, and detached triggers)
+
+- [ ] **M2.2 Anchored Popups & Tooltips (2) + Unlock Deferred Tests**
+  - `Popover` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Title`, `Description`, `Close`, `Viewport`, `createHandle`; click & hover triggers, `safe-polygon`, `modal`, `trap-focus`)
+  - `Tooltip` (`Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle`; `timeout-manager` delay group warmup/cooldown, `safe-polygon`, hoverable popup)
+  - **Unlock deferred tests**: Migrate deferred `Dialog` x `Popover` and `Dialog` x `Tooltip` cross-overlay nesting and focus-restoration tests.
+
+- [ ] **M2.3 Hover Preview & Swipe Drawer (2)**
+  - `PreviewCard` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle`; hover/focus delay + `safe-polygon`)
+  - `Drawer` (reuses `Dialog` stack/focus/scroll-lock/handle mechanics + pointer swipe velocity, multi-directional `swipeDirection`, and `snapPoints`)
+
+- [ ] **M2.4 Imperative Toast Queue (1)**
+  - `Toast` (`Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `createToastManager` / `useToastManager`; timer pause/resume queue inspired by `kobalte2/toast`, swipe-to-dismiss, `createTransitionStatus`, and ARIA live region)
+
+---
+
+### Phase 3: Wave 3 — Menus, Pickers & Advanced Inputs (10 components)
+
+- [ ] **M3.1 Menu Core (1) + Unlock Deferred Tests**
+  - `Menu` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Item`, `LinkItem`, `Group`, `GroupLabel`, `RadioGroup`, `RadioItem`, `RadioItemIndicator`, `CheckboxItem`, `CheckboxItemIndicator`, `Separator`, `SubmenuRoot`, `SubmenuTrigger`, `createHandle`)
+  - Integrates `overlay-stack`, `floating`, `composite`, `typeahead`, `safe-polygon` nested submenus, and detached triggers.
+  - **Unlock deferred tests**: Migrate deferred `Dialog` x `Menu` tests (clearing all remaining deferred `Dialog` and `Select` cross-component tests).
+
+- [ ] **M3.2 Menu Extensions (2)**
+  - `ContextMenu` (built on `Menu`, `contextmenu` trigger, `(clientX, clientY)` virtual anchor positioning, touch long-press)
+  - `Menubar` (built on `Menu` + horizontal `internals/composite` bar + hover-switch coordination)
+
+- [ ] **M3.3 Navigation Menu (1)**
+  - `NavigationMenu` (`Root`, `List`, `Item`, `Trigger`, `Content`, `Link`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Viewport`, `Arrow`, `Icon`; shared viewport transitions, `data-activation-direction`, `timeout-manager`)
+
+- [ ] **M3.4 Filterable Pickers (2)**
+  - `Combobox` (`Root`, `Value`, `Input`, `Trigger`, `Clear`, `Icon`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `List`, `Empty`, `Status`, `Item`, `ItemIndicator`, `Group`, `GroupLabel`, `Separator`, `Collection`, `Row`, `Chips`, `Chip`, `ChipRemove`, `Arrow`; wired to `filter`, `item-equality`, `composite`, `Field`, `form-reset`, `scroll-into-view`)
+  - `Autocomplete` (built on `Combobox` engine in free-form input mode with `inline` completion and `Field`/`Form` integration)
+
+- [ ] **M3.5 Specialized Inputs (4)**
+  - `PasswordField` (`Root`, `Input`, `Toggle`, `Icon`, visibility toggle + `Field` integration)
+  - `OTPField` (adapted from `kobalte2/otp-field` single hidden-input / slot-sync mechanics: multi-slot focus, paste splitting, backspace navigation, password-manager shift, `Field`/`form-reset`)
+  - `Slider` (`Root`, `Control`, `Track`, `Indicator`, `Thumb`, `Value`, `Label`; single/range thumbs, RTL/`DirectionProvider`, pointer drag & step math, `HiddenInput`, `Field`)
+  - `NumberField` (`Root`, `Group`, `Input`, `Increment`, `Decrement`, `ScrubArea`, `ScrubAreaCursor`; `press-and-hold`, `Intl.NumberFormat` locale parsing/formatting, Pointer Lock scrub, `Field`/`form-reset`)
+
+---
+
+### Phase 4: Pre-1.0 Hardening & Release Readiness
+
+- [ ] **M4.1 Full Cross-Component & SSR / Hydration Verification**
+  - Confirm all 41 / 41 modules reach Base UI 1:1 parity with zero remaining deferred items in `.agents/status.md`.
+  - Verify SSR prerendering and client hydration produce zero warnings/mismatches across all 41 modules and `docs:build` routes.
+
+- [ ] **M4.2 Package Exports & Release Checklist**
+  - Audit `tsdown` output across all 41 subpaths (`.mjs`, `.jsx`, `.d.mts`, `sideEffects: false`, zero `internals` leaks).
+  - Verify `docs/src/nav.ts`, `docs/pages/components/roadmap.mdx`, `README.md`, and `.agents/status.md` are fully aligned for `0.1.0` / `1.0.0` release.
+
+---
+
+## 5. Execution & Maintenance Protocol
+
+1. **One milestone per PR**: Work strictly in dependency order. Split large components (`Menu`, `Combobox`, `NumberField`) into dedicated single-component PRs to keep reviews focused.
+2. **Audit before coding**: At the start of each milestone, follow `.agents/skills/base-ui-parity/SKILL.md` Phase 1 to sparse-clone the upstream `mui/base-ui` component and build the full audit matrix; cross-check `kobalte2` when implementing complex Solid 2.0 reactivity or DOM edge cases.
+3. **Update trackers on completion**: Check off the finished milestone (`- [x]`) in this file and update `.agents/status.md` (plus `.agents/architect.md` if new internal primitives were added) in the same PR.
