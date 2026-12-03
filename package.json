@@ -59,6 +59,26 @@
       "solid": "./dist/direction-provider.jsx",
       "default": "./dist/direction-provider.mjs"
     },
+    "./field": {
+      "types": "./dist/field.d.mts",
+      "solid": "./dist/field.jsx",
+      "default": "./dist/field.mjs"
+    },
+    "./fieldset": {
+      "types": "./dist/fieldset.d.mts",
+      "solid": "./dist/fieldset.jsx",
+      "default": "./dist/fieldset.mjs"
+    },
+    "./form": {
+      "types": "./dist/form.d.mts",
+      "solid": "./dist/form.jsx",
+      "default": "./dist/form.mjs"
+    },
+    "./input": {
+      "types": "./dist/input.d.mts",
+      "solid": "./dist/input.jsx",
+      "default": "./dist/input.mjs"
+    },
     "./meter": {
       "types": "./dist/meter.d.mts",
       "solid": "./dist/meter.jsx",
