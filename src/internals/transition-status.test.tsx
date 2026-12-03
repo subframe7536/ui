@@ -144,7 +144,7 @@ describe('createTransitionStatus exit animations', () => {
           <Select.Value />
         </Select.Trigger>
         <Select.Portal>
-          <Select.Positioner>
+          <Select.Positioner data-testid="select-positioner">
             <Select.Popup
               ref={(el) => {
                 el.getAnimations = () => [
@@ -173,8 +173,11 @@ describe('createTransitionStatus exit animations', () => {
     fireEvent.pointerMove(betaOption)
     expect(betaOption.hasAttribute('data-highlighted')).toBe(true)
 
-    // Clicking option starts closing transition, but highlight stays active during exit.
+    const positioner = screen.getByTestId('select-positioner')
+
+    // Clicking option starts closing transition, keeping positioner visible and highlight active.
     fireEvent.click(betaOption)
+    expect(positioner.style.visibility).not.toBe('hidden')
     expect(betaOption.hasAttribute('data-highlighted')).toBe(true)
 
     // Pointer leave during exit transition should not clear highlight prematurely.
