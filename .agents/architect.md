@@ -40,7 +40,8 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   │   ├── hidden-input            # Visually-hidden native <input> for form submission
 │   │   ├── labelable-provider      # Shared control id / label association
 │   │   ├── field-root-context      # Field state (disabled, valid, dirty, touched, filled)
-│   │   ├── form-context            # Form validation, errors, reset coordination
+│   │   ├── form-context            # Form validation, errors, field registry coordination
+│   │   ├── form-reset              # Native <form> reset event listener (zero-dependency)
 │   │   ├── item-equality           # Custom value equality & label/value resolution
 │   │   ├── filter                  # Locale-aware Intl.Collator filtering (Combobox/Autocomplete)
 │   │   └── typeahead               # Incremental keyboard character-buffer matching

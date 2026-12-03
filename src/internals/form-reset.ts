@@ -1,0 +1,60 @@
+import type { Accessor } from 'solid-js'
+import { createEffect, untrack } from 'solid-js'
+
+function getFormElement(element: Element | null | undefined): HTMLFormElement | null {
+  if (!element) {
+    return null
+  }
+
+  if (
+    'form' in element &&
+    typeof HTMLFormElement !== 'undefined' &&
+    element.form instanceof HTMLFormElement
+  ) {
+    return element.form
+  }
+
+  const formId = element.getAttribute('form')
+  if (formId) {
+    const ownerDoc = element.ownerDocument ?? document
+    const linkedForm = ownerDoc.getElementById(formId)
+    if (typeof HTMLFormElement !== 'undefined' && linkedForm instanceof HTMLFormElement) {
+      return linkedForm
+    }
+  }
+
+  return element.closest('form')
+}
+
+/**
+ * Listens for native `<form>` `reset` events on the form associated with `getElement()`
+ * (via the element's `.form` property, `form` attribute, or nearest ancestor `<form>`)
+ * and invokes `onReset`.
+ *
+ * Resolves the associated form inside the effect callback so elements attached to the DOM
+ * after initial `ref` assignment (such as external `form="..."` associations) are found reliably.
+ * Automatically rebinds when the target element changes and cleans up on unmount.
+ */
+export function createFormResetListener(
+  getElement: Accessor<Element | null | undefined>,
+  onReset: (event: Event) => void,
+): void {
+  createEffect(
+    () => getElement(),
+    (element) => {
+      const form = getFormElement(element)
+      if (!form) {
+        return
+      }
+
+      const handleReset = (event: Event): void => {
+        untrack(() => onReset(event))
+      }
+
+      form.addEventListener('reset', handleReset)
+      return () => {
+        form.removeEventListener('reset', handleReset)
+      }
+    },
+  )
+}
