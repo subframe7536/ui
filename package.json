@@ -44,6 +44,16 @@
       "solid": "./dist/button.jsx",
       "default": "./dist/button.mjs"
     },
+    "./checkbox": {
+      "types": "./dist/checkbox.d.mts",
+      "solid": "./dist/checkbox.jsx",
+      "default": "./dist/checkbox.mjs"
+    },
+    "./checkbox-group": {
+      "types": "./dist/checkbox-group.d.mts",
+      "solid": "./dist/checkbox-group.jsx",
+      "default": "./dist/checkbox-group.mjs"
+    },
     "./csp-provider": {
       "types": "./dist/csp-provider.d.mts",
       "solid": "./dist/csp-provider.jsx",
@@ -98,6 +108,16 @@
       "types": "./dist/separator.d.mts",
       "solid": "./dist/separator.jsx",
       "default": "./dist/separator.mjs"
+    },
+    "./switch": {
+      "types": "./dist/switch.d.mts",
+      "solid": "./dist/switch.jsx",
+      "default": "./dist/switch.mjs"
+    },
+    "./toggle": {
+      "types": "./dist/toggle.d.mts",
+      "solid": "./dist/toggle.jsx",
+      "default": "./dist/toggle.mjs"
     },
     "./types": {
       "types": "./dist/types.d.mts",
