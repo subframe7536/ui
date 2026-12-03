@@ -150,7 +150,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onPointerMove={composeHandlers(props.onPointerMove, () => {
-          if (disabled() || !ctx.highlightItemOnHover()) {
+          if (!ctx.open() || disabled() || !ctx.highlightItemOnHover()) {
             return
           }
           if (ctx.highlightedId() !== id()) {
@@ -158,7 +158,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           }
         })}
         onPointerLeave={composeHandlers(props.onPointerLeave, () => {
-          if (ctx.highlightItemOnHover() && ctx.highlightedId() === id()) {
+          if (ctx.open() && ctx.highlightItemOnHover() && ctx.highlightedId() === id()) {
             ctx.setHighlightedId(undefined)
           }
         })}

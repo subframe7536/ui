@@ -3,6 +3,7 @@ import { createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../dialog'
+import { Select } from '../select'
 
 describe('createTransitionStatus exit animations', () => {
   afterEach(() => {
@@ -123,5 +124,72 @@ describe('createTransitionStatus exit animations', () => {
     const popup = screen.getByRole('dialog')
     expect(popup.hasAttribute('data-open')).toBe(true)
     expect(popup.hasAttribute('data-ending-style')).toBe(false)
+  })
+
+  it('preserves Select.Item highlight during exit animation until popup unmounts', async () => {
+    let resolveAnimation!: () => void
+    const finished = new Promise<Animation>((resolve) => {
+      resolveAnimation = () => resolve({} as Animation)
+    })
+
+    let rafCallback: FrameRequestCallback | undefined
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      rafCallback = cb
+      return 1
+    })
+
+    render(() => (
+      <Select.Root defaultOpen defaultValue="a">
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup
+              ref={(el) => {
+                el.getAnimations = () => [
+                  {
+                    finished,
+                    effect: { getComputedTiming: () => ({ duration: 150 }) },
+                  } as unknown as Animation,
+                ]
+              }}
+            >
+              <Select.List>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="b">
+                  <Select.ItemText>Beta</Select.ItemText>
+                </Select.Item>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const betaOption = screen.getByRole('option', { name: 'Beta' })
+    fireEvent.pointerMove(betaOption)
+    expect(betaOption.hasAttribute('data-highlighted')).toBe(true)
+
+    // Clicking option starts closing transition, but highlight stays active during exit.
+    fireEvent.click(betaOption)
+    expect(betaOption.hasAttribute('data-highlighted')).toBe(true)
+
+    // Pointer leave during exit transition should not clear highlight prematurely.
+    fireEvent.pointerLeave(betaOption)
+    expect(betaOption.hasAttribute('data-highlighted')).toBe(true)
+
+    rafCallback?.(16)
+    expect(betaOption.hasAttribute('data-highlighted')).toBe(true)
+
+    // Once exit animation finishes, popup unmounts cleanly.
+    resolveAnimation()
+    await Promise.resolve()
+    await Promise.resolve()
+    flush()
+
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 })

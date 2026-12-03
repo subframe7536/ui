@@ -122,11 +122,19 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       return
     }
     return () => {
-      ctx.setHighlightedId(undefined)
       const trigger = untrack(ctx.triggerElement)
       if (trigger) {
         focusTrigger(trigger)
       }
+    }
+  })
+
+  createEffect(ctx.mounted, (isMounted) => {
+    if (!isMounted) {
+      return
+    }
+    return () => {
+      ctx.setHighlightedId(undefined)
     }
   })
 
