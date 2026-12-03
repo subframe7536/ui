@@ -1,4 +1,4 @@
-import{V as e}from"./base-BWP4GG0n.js";import{i as t,n,r,t as i}from"./mdx-DsPqDzl4.js";function a(e){let a=Object.assign({code:`code`,h2:`h2`,li:`li`,p:`p`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`},t(),e.components);return r(i,{children:[n(a.h2,{id:`base-ui-to-solid-js-2-0-mapping`,children:`Base UI to SolidJS 2.0 mapping`}),`
+import{U as e}from"./base-B5uSgJOp.js";import{i as t,n,r,t as i}from"./mdx-CbgQGCh2.js";function a(e){let a=Object.assign({code:`code`,h2:`h2`,li:`li`,p:`p`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`},t(),e.components);return r(i,{children:[n(a.h2,{id:`base-ui-to-solid-js-2-0-mapping`,children:`Base UI to SolidJS 2.0 mapping`}),`
 `,r(a.p,{children:[`Base UI's React implementation carries internal abstractions designed specifically around React's component rerender model. Because SolidJS 2.0 components execute once and compile JSX expressions into fine-grained DOM bindings, `,n(a.code,{children:`@subf/ui`}),` replaces those adapters with native Solid primitives:`]}),`
 `,r(a.table,{children:[`
 `,r(a.thead,{children:[`
