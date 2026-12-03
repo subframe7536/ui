@@ -1,0 +1,60 @@
+---
+title: Checkbox Group
+description: Provides shared selection state and parent-child coordination for a series of checkboxes.
+section: Components
+package: '@subf/ui/checkbox-group'
+baseUi: https://base-ui.com/react/components/checkbox-group
+---
+
+import { CheckboxGroupBasicDemo } from '../../src/demos/checkbox-group/basic'
+
+<Demo preview={<CheckboxGroupBasicDemo />} title="CheckboxGroup.tsx">
+
+```tsx title="CheckboxGroup.tsx"
+import { Checkbox } from '@subf/ui/checkbox'
+import { CheckboxGroup } from '@subf/ui/checkbox-group'
+
+export function CheckboxGroupBasicDemo() {
+  return (
+    <CheckboxGroup defaultValue={['apple']} allValues={['apple', 'banana', 'cherry']}>
+      <Checkbox.Root parent />
+      <Checkbox.Root value="apple" />
+      <Checkbox.Root value="banana" />
+      <Checkbox.Root value="cherry" />
+    </CheckboxGroup>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### CheckboxGroup
+
+<PropsTable
+  rows={[
+    { name: 'value', type: 'string[]', description: 'Controlled list of checked values.' },
+    { name: 'defaultValue', type: 'string[]', description: 'Initial uncontrolled checked values.' },
+    {
+      name: 'onValueChange',
+      type: '(value: string[], eventDetails: CheckboxGroup.ChangeEventDetails) => void',
+      description: 'Fired when the selected values change.',
+    },
+    {
+      name: 'allValues',
+      type: 'string[]',
+      description: 'All child checkbox values, required when using a parent Checkbox.Root.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Disables all checkboxes in the group.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-disabled', description: 'Present when the checkbox group is disabled.' }]}
+/>

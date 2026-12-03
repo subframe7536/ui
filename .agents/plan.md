@@ -118,7 +118,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Input` (`Field` integration, `onValueChange`, `REASONS`, `form-reset`)
   - **Unlock deferred tests**: Wire `Select` into `Field` / `Form` (including reset & validity state) and migrate deferred `Select` x `Field`/`Form` and `Dialog` x `Form` test suites.
 
-- [ ] **M1.3 Binary & Toggle Inputs (4)**
+- [x] **M1.3 Binary & Toggle Inputs (4)**
   - `Switch` (`Root`, `Thumb`, `HiddenInput`, `Field`, `form-reset`)
   - `Checkbox` (`Root`, `Indicator`, `indeterminate`, `parent`, `HiddenInput`, `Field`)
   - `CheckboxGroup` (shared `value[]`, `allValues`, parent indeterminate coordination)
