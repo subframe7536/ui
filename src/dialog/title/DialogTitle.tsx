@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
@@ -23,15 +23,24 @@ export interface DialogTitleProps extends BaseUIComponentProps<'h2', DialogTitle
 export function DialogTitle(props: DialogTitleProps): JSX.Element {
   const ctx = useDialogContext()
   const id = createId(() => props.id, 'dialog-title')
+  const [el, setEl] = createSignal<HTMLElement>()
 
-  createEffect(id, (resolvedId) => {
-    ctx.setTitleId(resolvedId)
-    return () => {
-      ctx.setTitleId(undefined)
-    }
-  })
+  createEffect(
+    () => ({ node: el(), propId: id(), render: props.render }),
+    ({ node }) => {
+      const domId = node?.getAttribute('id') || undefined
+      if (domId) {
+        ctx.setTitleId(domId)
+      }
+      return () => {
+        if (domId && untrack(ctx.titleId) === domId) {
+          ctx.setTitleId(undefined)
+        }
+      }
+    },
+  )
 
-  const rest = omit(props, 'render', 'class', 'style', 'id')
+  const rest = omit(props, 'render', 'class', 'style', 'id', 'ref')
 
   const Render = (p: RenderElementProps<'h2'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -53,6 +62,7 @@ export function DialogTitle(props: DialogTitleProps): JSX.Element {
     <Render
       {...rest}
       id={id()}
+      ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
       style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
     />

@@ -65,9 +65,11 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     props,
     'render',
     'nativeButton',
+    'disabled',
     'class',
     'style',
     'ref',
+    'id',
     'onClick',
     'onKeyDown',
   )
@@ -90,9 +92,10 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
 
   return (
     <Render
+      id={props.id ?? ctx.rootId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role="combobox"
-      tabindex={disabled() ? (isNativeButton() ? undefined : -1) : 0}
+      tabindex={disabled() ? undefined : 0}
       disabled={isNativeButton() ? disabled() : undefined}
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       aria-haspopup="listbox"
@@ -102,6 +105,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
       aria-required={ctx.required() ? 'true' : undefined}
       data-popup-open={ctx.open() ? '' : undefined}
+      data-pressed={ctx.open() ? '' : undefined}
       data-disabled={disabled() ? '' : undefined}
       data-readonly={ctx.readOnly() ? '' : undefined}
       data-required={ctx.required() ? '' : undefined}
@@ -111,7 +115,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
-        if (disabled() || ctx.readOnly()) {
+        if (disabled()) {
           return
         }
         ctx.setOpen(
@@ -120,7 +124,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
         )
       })}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        if (disabled() || ctx.readOnly()) {
+        if (disabled()) {
           return
         }
         if (
@@ -138,7 +142,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
           }
           return
         }
-        if (!ctx.open() && !ctx.multiple()) {
+        if (!ctx.open() && !ctx.multiple() && !ctx.readOnly()) {
           closedTypeahead.handleKeyDown(event)
         }
       })}

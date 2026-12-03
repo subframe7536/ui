@@ -30,11 +30,19 @@ export interface SelectRootActions {
    * Imperatively closes the select popup.
    */
   close: () => void
+  /**
+   * Imperatively unmounts the select popup.
+   */
+  unmount: () => void
+}
+
+export interface SelectItemHighlightedEventDetails {
+  index: number
 }
 
 export type SelectItemsInput<Value> =
-  | Record<string, string>
-  | ReadonlyArray<{ label: string; value: Value }>
+  | Record<string, JSX.Element>
+  | ReadonlyArray<{ label: JSX.Element; value: Value }>
 
 export type SelectRootValue<Value, Multiple extends boolean | undefined> = Multiple extends true
   ? Array<Value>
@@ -59,6 +67,12 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
         value: SelectRootValue<Value, Multiple>,
         eventDetails: SelectRootChangeEventDetails,
       ) => void)
+    | undefined
+  /**
+   * Callback fired when an item is highlighted or unhighlighted.
+   */
+  onItemHighlighted?:
+    | ((value: Value | undefined, eventDetails: SelectItemHighlightedEventDetails) => void)
     | undefined
   /**
    * When `true`, multiple items can be selected at once.
@@ -171,6 +185,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const required = createMemo(() => Boolean(props.required))
   const modal = createMemo(() => props.modal ?? true)
   const highlightItemOnHover = createMemo(() => props.highlightItemOnHover ?? true)
+  const rootId = createMemo(() => props.id)
 
   const itemEquals = (a: unknown, b: unknown): boolean => {
     if (props.isItemEqualToValue) {
@@ -207,16 +222,28 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [listId, setListId] = createSignal(defaultListId())
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const [hasExplicitList, setHasExplicitList] = createSignal(false)
-  const [highlightedId, setHighlightedId] = createSignal<string | undefined>(undefined)
+  const [highlightedId, setHighlightedIdState] = createSignal<string | undefined>(undefined)
   const [registeredItems, setRegisteredItems] = createSignal<Array<SelectRegisteredItem>>([])
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
+  const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowElement, setArrowElement] = createSignal<HTMLElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
 
   const items = createMemo(() => sortItemsByDomOrder(registeredItems()))
+
+  function setHighlightedId(nextId: string | undefined) {
+    const prevId = untrack(highlightedId)
+    setHighlightedIdState(nextId)
+    if (prevId !== nextId && props.onItemHighlighted) {
+      const list = untrack(items)
+      const index = nextId ? list.findIndex((item) => item.id === nextId) : -1
+      const item = index >= 0 ? list[index] : undefined
+      props.onItemHighlighted(item ? (item.value as Value) : undefined, { index })
+    }
+  }
 
   function registerItem(item: SelectRegisteredItem): () => void {
     setRegisteredItems((prev) => [...prev.filter((entry) => entry.id !== item.id), item])
@@ -230,7 +257,20 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     if (multiple()) {
       return Array.isArray(current) && current.length > 0
     }
-    return current !== null && current !== undefined
+    if (current === null || current === undefined) {
+      return false
+    }
+    if (props.itemToStringValue) {
+      return props.itemToStringValue(current as Value) !== ''
+    }
+    if (
+      typeof current === 'object' &&
+      'value' in current &&
+      (current as { value: unknown }).value === null
+    ) {
+      return false
+    }
+    return true
   })
 
   function isValueSelected(itemValue: unknown): boolean {
@@ -260,37 +300,61 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   }
 
   function setOpen(nextOpen: boolean, eventDetails: SelectRootChangeEventDetails): void {
-    if (nextOpen && (disabled() || readOnly())) {
+    if (nextOpen && disabled()) {
       return
     }
     setOpenState(nextOpen, eventDetails)
   }
 
-  function getLabelForValue(itemValue: unknown): string | undefined {
-    if (itemValue === null || itemValue === undefined) {
+  function lookupItemsLabel(itemValue: unknown): JSX.Element | undefined {
+    const input = props.items
+    if (!input) {
       return undefined
+    }
+    if (Array.isArray(input)) {
+      const match = input.find((entry) => itemEquals(entry.value, itemValue))
+      if (match && match.label !== undefined && match.label !== null) {
+        return match.label
+      }
+      return undefined
+    }
+    const key = String(itemValue)
+    if (Object.prototype.hasOwnProperty.call(input, key)) {
+      const label = (input as Record<string, JSX.Element>)[key]
+      if (label !== undefined && label !== null) {
+        return label
+      }
+    }
+    return undefined
+  }
+
+  function getLabelForValue(itemValue: unknown): JSX.Element | undefined {
+    if (itemValue === undefined) {
+      return undefined
+    }
+    if (itemValue === null) {
+      return lookupItemsLabel(null)
     }
     if (props.itemToStringLabel) {
       return props.itemToStringLabel(itemValue as Value)
     }
-    if (props.items) {
-      if (Array.isArray(props.items)) {
-        const match = props.items.find((entry) => itemEquals(entry.value, itemValue))
-        if (match) {
-          return match.label
-        }
-      } else {
-        const key = String(itemValue)
-        if (Object.prototype.hasOwnProperty.call(props.items, key)) {
-          return (props.items as Record<string, string>)[key]
-        }
-      }
+    const fromItems = lookupItemsLabel(itemValue)
+    if (fromItems !== undefined) {
+      return fromItems
     }
     const registered = items().find((entry) => itemEquals(entry.value, itemValue))
     if (registered) {
       const label = registered.label()
       if (label) {
         return label
+      }
+    }
+    if (typeof itemValue === 'object' && itemValue !== null) {
+      if ('label' in itemValue && (itemValue as { label?: unknown }).label != null) {
+        return String((itemValue as { label: unknown }).label)
+      }
+      if ('value' in itemValue && (itemValue as { value?: unknown }).value != null) {
+        return String((itemValue as { value: unknown }).value)
       }
     }
     return String(itemValue)
@@ -332,6 +396,11 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
         close() {
           setOpen(false, createChangeEventDetails(REASONS.imperativeAction))
         },
+        unmount() {
+          if (untrack(open)) {
+            setOpen(false, createChangeEventDetails(REASONS.imperativeAction))
+          }
+        },
       }),
     )
   }
@@ -372,10 +441,13 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     setHighlightedId,
     items,
     registerItem,
+    rootId,
     triggerElement,
     setTriggerElement,
     popupElement,
     setPopupElement,
+    listElement,
+    setListElement,
     positionerElement,
     setPositionerElement,
     arrowElement,
@@ -401,7 +473,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
           name={props.name}
           value={serializedFormValue()}
           disabled={disabled()}
-          required={required()}
+          required={required() && !hasValue()}
         />
       </Show>
     </SelectProvider>

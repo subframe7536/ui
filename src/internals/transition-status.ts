@@ -93,26 +93,54 @@ export function createTransitionStatus(
 
     setTransitionStatus('ending')
 
-    const animations: Array<Animation> = []
-    for (const el of elements) {
-      animations.push(...getFiniteAnimations(el))
-    }
-
-    if (animations.length === 0) {
-      setMounted(false)
-      setTransitionStatus('idle')
-      options.onOpenChangeComplete?.(false)
-      return
-    }
-
-    void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+    const finishClose = () => {
       if (currentVersion !== version) {
         return
       }
       setMounted(false)
       setTransitionStatus('idle')
       options.onOpenChangeComplete?.(false)
-    })
+    }
+
+    const supportsWebAnimations = Array.from(elements).some(
+      (el) => typeof el.getAnimations === 'function',
+    )
+
+    if (!supportsWebAnimations) {
+      finishClose()
+      return
+    }
+
+    const checkExitAnimations = () => {
+      if (currentVersion !== version) {
+        return
+      }
+
+      const animations: Array<Animation> = []
+      for (const el of elements) {
+        animations.push(...getFiniteAnimations(el))
+      }
+
+      if (animations.length === 0) {
+        finishClose()
+        return
+      }
+
+      void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+        finishClose()
+      })
+    }
+
+    // Wait a frame so Solid flushes `data-ending-style` / `data-closed` to the DOM
+    // and CSS transitions start before querying `element.getAnimations()`.
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(() => {
+        rafId = undefined
+        checkExitAnimations()
+      })
+    } else {
+      queueMicrotask(checkExitAnimations)
+    }
   })
 
   const dataAttrs: TransitionStatusController['dataAttrs'] = {

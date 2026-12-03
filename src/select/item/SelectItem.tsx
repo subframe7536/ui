@@ -63,6 +63,15 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
   const selected = createMemo(() => ctx.isValueSelected(props.value))
   const highlighted = createMemo(() => ctx.highlightedId() === id())
 
+  function highlightSelf() {
+    if (!ctx.open() || disabled()) {
+      return
+    }
+    if (ctx.highlightedId() !== id()) {
+      ctx.setHighlightedId(id())
+    }
+  }
+
   const resolvedLabel = () => {
     if (props.label !== undefined) {
       return props.label
@@ -106,6 +115,8 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'style',
     'ref',
     'id',
+    'onFocus',
+    'onPointerDown',
     'onPointerMove',
     'onPointerLeave',
     'onClick',
@@ -149,23 +160,41 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         ref={[props.ref, (node) => setEl(node)]}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={typeof props.style === 'function' ? props.style(state()) : props.style}
-        onPointerMove={composeHandlers(props.onPointerMove, () => {
-          if (disabled() || !ctx.highlightItemOnHover()) {
+        onFocus={composeHandlers(props.onFocus, () => {
+          highlightSelf()
+        })}
+        onPointerDown={composeHandlers(props.onPointerDown, () => {
+          highlightSelf()
+        })}
+        onPointerMove={composeHandlers(props.onPointerMove, (event) => {
+          if (event.pointerType === 'touch' || !ctx.highlightItemOnHover()) {
             return
           }
-          if (ctx.highlightedId() !== id()) {
-            ctx.setHighlightedId(id())
-          }
+          highlightSelf()
         })}
-        onPointerLeave={composeHandlers(props.onPointerLeave, () => {
-          if (ctx.highlightItemOnHover() && ctx.highlightedId() === id()) {
-            ctx.setHighlightedId(undefined)
+        onPointerLeave={composeHandlers(props.onPointerLeave, (event) => {
+          if (
+            !ctx.open() ||
+            !ctx.highlightItemOnHover() ||
+            event.pointerType === 'touch' ||
+            ctx.highlightedId() !== id()
+          ) {
+            return
           }
+          const relatedTarget = event.relatedTarget
+          if (
+            relatedTarget instanceof Node &&
+            untrack(ctx.items).some((item) => item.element()?.contains(relatedTarget))
+          ) {
+            return
+          }
+          ctx.setHighlightedId(undefined)
         })}
         onClick={composeHandlers(props.onClick, (event) => {
           if (disabled() || ctx.readOnly()) {
             return
           }
+          highlightSelf()
           const details = createChangeEventDetails(
             REASONS.itemPress,
             event,

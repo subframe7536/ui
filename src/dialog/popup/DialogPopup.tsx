@@ -267,6 +267,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     <Render
       id={props.id ?? ctx.popupId()}
       role={ctx.role()}
+      hidden={!ctx.mounted() ? true : undefined}
       aria-modal={ctx.modal() === true ? 'true' : undefined}
       aria-labelledby={ctx.titleId()}
       aria-describedby={ctx.descriptionId()}

@@ -24,7 +24,13 @@ export interface DialogRootActions {
   close: () => void
 }
 
-export interface DialogContextValue {
+export interface DialogTriggerRegistration<Payload = unknown> {
+  id: string
+  element: Accessor<HTMLElement | undefined>
+  payload: Accessor<Payload | undefined>
+}
+
+export interface DialogContextValue<Payload = unknown> {
   open: Accessor<boolean>
   mounted: Accessor<boolean>
   transitionStatus: Accessor<TransitionStatus>
@@ -42,6 +48,11 @@ export interface DialogContextValue {
   setDescriptionId: (id: string | undefined) => void
   triggerElement: Accessor<HTMLElement | undefined>
   setTriggerElement: (el: HTMLElement | undefined) => void
+  activeTriggerId: Accessor<string | null>
+  setActiveTriggerId: (id: string | null) => void
+  payload: Accessor<Payload | undefined>
+  setPayload: (payload: Payload | undefined) => void
+  registerTrigger: (entry: DialogTriggerRegistration<Payload>) => () => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
   setOpen: (nextOpen: boolean, eventDetails: DialogRootChangeEventDetails) => void
@@ -50,4 +61,4 @@ export interface DialogContextValue {
 }
 
 export const [DialogProvider, useDialogContext, useOptionalDialogContext] =
-  createContextProvider<DialogContextValue>('Dialog')
+  createContextProvider<DialogContextValue<any>>('Dialog')

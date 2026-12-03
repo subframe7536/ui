@@ -45,7 +45,16 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
     disabled: disabled(),
   })
 
-  const rest = omit(props, 'render', 'nativeButton', 'class', 'style', 'onClick', 'onKeyDown')
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'disabled',
+    'class',
+    'style',
+    'onClick',
+    'onKeyDown',
+  )
 
   const Render = (p: RenderElementProps<'button'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -75,7 +84,7 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
-        if (disabled()) {
+        if (disabled() || !ctx.open()) {
           return
         }
         ctx.setOpen(
@@ -84,7 +93,7 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
         )
       })}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        if (disabled() || isNativeButton()) {
+        if (disabled() || !ctx.open() || isNativeButton()) {
           return
         }
         if (event.key === 'Enter' || event.key === ' ') {

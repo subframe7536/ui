@@ -22,6 +22,16 @@ export interface OutsidePressHandlers {
   pointercancel: (event: PointerEvent) => void
 }
 
+function getEventTarget(event: Event): EventTarget | null {
+  if (typeof event.composedPath === 'function') {
+    const path = event.composedPath()
+    if (path.length > 0) {
+      return path[0] ?? event.target
+    }
+  }
+  return event.target
+}
+
 export function createOutsidePressHandlers(options: OutsidePressOptions): OutsidePressHandlers {
   const pendingPointers = new Map<number, PendingPointer>()
   let disposed = false
@@ -52,7 +62,7 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
         return
       }
 
-      const target = event.target
+      const target = getEventTarget(event)
       if (
         event.defaultPrevented ||
         event.button !== 0 ||

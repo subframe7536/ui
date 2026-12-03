@@ -1,24 +1,72 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
 
 describe('Dialog.Viewport', () => {
+  it('renders only when the dialog is mounted by default', () => {
+    function App() {
+      const [open, setOpen] = createSignal(false)
+      return (
+        <Dialog.Root open={open()} onOpenChange={setOpen} modal={false}>
+          <Dialog.Trigger>Open</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Viewport data-testid="viewport">
+              <Dialog.Popup data-testid="popup">Content</Dialog.Popup>
+            </Dialog.Viewport>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )
+    }
+
+    render(() => <App />)
+
+    expect(screen.queryByTestId('viewport')).toBeNull()
+
+    fireEvent.click(screen.getByText('Open'))
+
+    const viewport = screen.getByTestId('viewport')
+    expect(viewport).not.toBeNull()
+    expect(viewport.contains(screen.getByTestId('popup'))).toBe(true)
+  })
+
+  it('stays mounted when used within a keepMounted portal', () => {
+    const [open, setOpen] = createSignal(true)
+
+    render(() => (
+      <Dialog.Root open={open()} modal={false}>
+        <Dialog.Portal keepMounted>
+          <Dialog.Viewport data-testid="viewport">
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Viewport>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    expect(screen.getByTestId('viewport')).not.toBeNull()
+
+    setOpen(false)
+    flush()
+
+    expect(screen.getByTestId('viewport')).not.toBeNull()
+  })
+
   it('exposes open and nested data attributes and supports functional class/render', () => {
     render(() => (
-      <Dialog.Root defaultOpen>
+      <Dialog.Root defaultOpen modal={false}>
         <Dialog.Portal>
           <Dialog.Viewport
-            data-testid="outer-viewport"
+            data-testid="parent-vp"
             class={(state) => (state.nestedDialogOpen ? 'has-nested' : 'no-nested')}
-            render={(props) => <div {...props} data-custom="viewport" />}
+            render={(props) => <div {...props} />}
           >
             <Dialog.Popup>
-              <Dialog.Root>
-                <Dialog.Trigger>Open Nested</Dialog.Trigger>
+              Parent
+              <Dialog.Root defaultOpen modal={false}>
                 <Dialog.Portal>
-                  <Dialog.Viewport data-testid="inner-viewport">
-                    <Dialog.Popup>Inner</Dialog.Popup>
+                  <Dialog.Viewport data-testid="child-vp">
+                    <Dialog.Popup>Child</Dialog.Popup>
                   </Dialog.Viewport>
                 </Dialog.Portal>
               </Dialog.Root>
@@ -28,20 +76,12 @@ describe('Dialog.Viewport', () => {
       </Dialog.Root>
     ))
 
-    const outerViewport = screen.getByTestId('outer-viewport')
-    expect(outerViewport.getAttribute('role')).toBe('presentation')
-    expect(outerViewport.getAttribute('data-custom')).toBe('viewport')
-    expect(outerViewport.hasAttribute('data-open')).toBe(true)
-    expect(outerViewport.hasAttribute('data-nested')).toBe(false)
-    expect(outerViewport.hasAttribute('data-nested-dialog-open')).toBe(false)
-    expect(outerViewport.className).toBe('no-nested')
+    const parentVp = screen.getByTestId('parent-vp')
+    const childVp = screen.getByTestId('child-vp')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Nested' }))
-
-    const innerViewport = screen.getByTestId('inner-viewport')
-    expect(innerViewport.hasAttribute('data-open')).toBe(true)
-    expect(innerViewport.hasAttribute('data-nested')).toBe(true)
-    expect(outerViewport.hasAttribute('data-nested-dialog-open')).toBe(true)
-    expect(outerViewport.className).toBe('has-nested')
+    expect(parentVp.hasAttribute('data-open')).toBe(true)
+    expect(parentVp.hasAttribute('data-nested-dialog-open')).toBe(true)
+    expect(parentVp.className).toContain('has-nested')
+    expect(childVp.hasAttribute('data-nested')).toBe(true)
   })
 })

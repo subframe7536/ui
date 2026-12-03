@@ -83,7 +83,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   )
 
   useFloatingPosition({
-    open: ctx.open,
+    open: ctx.mounted,
     floatingElement: el,
     contentElement: ctx.popupElement,
     getReferenceElement: () => {

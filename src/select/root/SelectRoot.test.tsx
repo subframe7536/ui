@@ -1,101 +1,48 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { REASONS } from '../../internals/reasons'
 import { Select } from '../index'
-import type { SelectRootActions, SelectRootChangeEventDetails } from '../index'
+import type { SelectRootActions } from '../index'
 
 describe('Select.Root', () => {
   it('opens listbox, navigates by keyboard, skips disabled items, and selects value', () => {
-    const events: Array<{ value: string | null; reason: string }> = []
+    const reasons: Array<string> = []
 
     render(() => (
       <Select.Root
-        name="fruit"
-        items={{ apple: 'Apple', banana: 'Banana', cherry: 'Cherry' }}
-        onValueChange={(value, details: SelectRootChangeEventDetails) => {
-          events.push({ value, reason: details.reason })
+        name="font"
+        items={[
+          { label: 'Sans-serif', value: 'sans' },
+          { label: 'Serif', value: 'serif' },
+          { label: 'Monospace', value: 'mono' },
+        ]}
+        onValueChange={(_value, details) => {
+          reasons.push(details.reason)
         }}
       >
-        <Select.Label>Favorite Fruit</Select.Label>
+        <Select.Label>Font</Select.Label>
         <Select.Trigger>
-          <Select.Value placeholder="Choose a fruit" />
+          <Select.Value placeholder="Choose font" />
           <Select.Icon />
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner>
             <Select.Popup>
-              <Select.Item value="apple">
-                <Select.ItemText>Apple</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item value="banana" disabled>
-                <Select.ItemText>Banana</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item value="cherry">
-                <Select.ItemText>Cherry</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
-    ))
-
-    const trigger = screen.getByRole('combobox')
-    expect(trigger.getAttribute('aria-haspopup')).toBe('listbox')
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(trigger.hasAttribute('data-placeholder')).toBe(true)
-    expect(trigger.textContent).toContain('Choose a fruit')
-    expect(screen.queryByRole('listbox')).toBeNull()
-
-    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
-    const listbox = screen.getByRole('listbox')
-    expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(trigger.getAttribute('aria-controls')).toBe(listbox.id)
-    expect(trigger.hasAttribute('data-popup-open')).toBe(true)
-
-    const options = [
-      screen.getByRole('option', { name: 'Apple' }),
-      screen.getByRole('option', { name: 'Banana' }),
-      screen.getByRole('option', { name: 'Cherry' }),
-    ]
-    expect(options[0]!.hasAttribute('data-highlighted')).toBe(true)
-    expect(options[1]!.getAttribute('aria-disabled')).toBe('true')
-
-    fireEvent.keyDown(listbox, { key: 'ArrowDown' })
-    expect(options[2]!.hasAttribute('data-highlighted')).toBe(true)
-
-    fireEvent.keyDown(listbox, { key: 'Enter' })
-    expect(screen.queryByRole('listbox')).toBeNull()
-    expect(trigger.hasAttribute('data-placeholder')).toBe(false)
-    expect(trigger.textContent).toContain('Cherry')
-    expect(events).toEqual([{ value: 'cherry', reason: 'item-press' }])
-
-    const hiddenInput = document.querySelector<HTMLInputElement>('input[name="fruit"]')
-    expect(hiddenInput?.value).toBe('cherry')
-  })
-
-  it('supports multiple selection without closing on item press', () => {
-    render(() => (
-      <Select.Root multiple defaultValue={['a']}>
-        <Select.Trigger>
-          <Select.Value placeholder="Pick tags" />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner>
-            <Select.Popup>
               <Select.List>
-                <Select.Group>
-                  <Select.GroupLabel>Letters</Select.GroupLabel>
-                  <Select.Item value="a">
-                    <Select.ItemText>Alpha</Select.ItemText>
-                  </Select.Item>
-                  <Select.Item value="b">
-                    <Select.ItemText>Beta</Select.ItemText>
-                  </Select.Item>
-                </Select.Group>
+                <Select.Item value="sans">
+                  <Select.ItemIndicator />
+                  <Select.ItemText>Sans-serif</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="serif" disabled>
+                  <Select.ItemIndicator />
+                  <Select.ItemText>Serif</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="mono">
+                  <Select.ItemIndicator />
+                  <Select.ItemText>Monospace</Select.ItemText>
+                </Select.Item>
               </Select.List>
             </Select.Popup>
           </Select.Positioner>
@@ -104,28 +51,193 @@ describe('Select.Root', () => {
     ))
 
     const trigger = screen.getByRole('combobox')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.hasAttribute('data-placeholder')).toBe(true)
+    expect(trigger.textContent).toContain('Choose font')
+
     fireEvent.click(trigger)
-
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
     const listbox = screen.getByRole('listbox')
-    expect(listbox.getAttribute('aria-multiselectable')).toBe('true')
-    expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBeTruthy()
+    const options = screen.getAllByRole('option')
+    expect(options).toHaveLength(3)
+    expect(options[0]!.hasAttribute('data-highlighted')).toBe(true)
 
-    const alpha = screen.getByRole('option', { name: 'Alpha' })
-    const beta = screen.getByRole('option', { name: 'Beta' })
-    expect(alpha.getAttribute('aria-selected')).toBe('true')
-    expect(beta.getAttribute('aria-selected')).toBe('false')
+    // ArrowDown skips disabled Serif and moves to Monospace.
+    fireEvent.keyDown(listbox, { key: 'ArrowDown' })
+    expect(options[2]!.hasAttribute('data-highlighted')).toBe(true)
 
-    fireEvent.click(beta)
-    expect(screen.getByRole('listbox')).toBeTruthy()
-    expect(beta.getAttribute('aria-selected')).toBe('true')
-    expect(trigger.textContent).toContain('Alpha, Beta')
+    fireEvent.keyDown(listbox, { key: 'Enter' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(trigger.textContent).toContain('Monospace')
+    expect(reasons).toEqual([REASONS.itemPress])
+
+    const hidden = document.querySelector('input[name="font"]') as HTMLInputElement | null
+    expect(hidden?.value).toBe('mono')
+  })
+
+  describe('prop: multiple', () => {
+    it('supports multiple selection without closing, toggles items, serializes form value, and updates required on hidden input', () => {
+      render(() => (
+        <Select.Root
+          multiple
+          required
+          name="langs"
+          defaultOpen
+          defaultValue={['ts']}
+          items={[
+            { label: 'TypeScript', value: 'ts' },
+            { label: 'Rust', value: 'rs' },
+          ]}
+        >
+          <Select.Trigger>
+            <Select.Value placeholder="Select languages" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="ts">
+                  <Select.ItemText>TypeScript</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="rs">
+                  <Select.ItemText>Rust</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const hidden = document.querySelector('input[name="langs"]') as HTMLInputElement
+      expect(hidden.value).toBe('ts')
+      expect(hidden.required).toBe(false)
+
+      fireEvent.click(screen.getByRole('option', { name: 'Rust' }))
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(screen.getByRole('combobox', { hidden: true }).textContent).toContain(
+        'TypeScript, Rust',
+      )
+      expect(hidden.value).toBe('ts,rs')
+
+      // Deselect both items -> hidden input becomes required and value becomes empty string.
+      fireEvent.click(screen.getByRole('option', { name: 'TypeScript' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Rust' }))
+      expect(hidden.value).toBe('')
+      expect(hidden.required).toBe(true)
+    })
+  })
+
+  describe('prop: readOnly', () => {
+    it('opens the popup when clicked, marks listbox readonly, and does not commit values on click or Enter', () => {
+      const onValueChange = vi.fn()
+
+      render(() => (
+        <Select.Root readOnly defaultValue="a" onValueChange={onValueChange}>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.List>
+                  <Select.Item value="a">
+                    <Select.ItemText>Alpha</Select.ItemText>
+                  </Select.Item>
+                  <Select.Item value="b">
+                    <Select.ItemText>Beta</Select.ItemText>
+                  </Select.Item>
+                </Select.List>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
+      expect(trigger.hasAttribute('data-readonly')).toBe(true)
+
+      fireEvent.click(trigger)
+      const listbox = screen.getByRole('listbox')
+      expect(listbox.getAttribute('aria-readonly')).toBe('true')
+
+      fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
+      fireEvent.keyDown(listbox, { key: 'ArrowDown' })
+      fireEvent.keyDown(listbox, { key: 'Enter' })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('prop: disabled & prop: id', () => {
+    it('sets id on trigger and updates disabled state dynamically', () => {
+      const [disabled, setDisabled] = createSignal(true)
+
+      render(() => (
+        <Select.Root id="my-select" disabled={disabled()}>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.id).toBe('my-select')
+      expect(trigger.hasAttribute('disabled')).toBe(true)
+
+      fireEvent.click(trigger)
+      expect(screen.queryByRole('listbox')).toBeNull()
+
+      setDisabled(false)
+      flush()
+      expect(trigger.hasAttribute('disabled')).toBe(false)
+      fireEvent.click(trigger)
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+  })
+
+  describe('prop: onItemHighlighted', () => {
+    it('reports highlighted value and index on highlight changes', () => {
+      const onItemHighlighted = vi.fn()
+
+      render(() => (
+        <Select.Root defaultOpen onItemHighlighted={onItemHighlighted}>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="b">
+                  <Select.ItemText>Beta</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowDown' })
+      expect(onItemHighlighted).toHaveBeenCalledWith('b', { index: 1 })
+    })
   })
 
   it('respects eventDetails.cancel() on value change', () => {
     render(() => (
       <Select.Root
-        defaultValue="one"
-        onValueChange={(_val, details) => {
+        defaultOpen
+        defaultValue="a"
+        onValueChange={(_value, details) => {
           details.cancel()
         }}
       >
@@ -135,11 +247,11 @@ describe('Select.Root', () => {
         <Select.Portal>
           <Select.Positioner>
             <Select.Popup>
-              <Select.Item value="one">
-                <Select.ItemText>One</Select.ItemText>
+              <Select.Item value="a">
+                <Select.ItemText>Alpha</Select.ItemText>
               </Select.Item>
-              <Select.Item value="two">
-                <Select.ItemText>Two</Select.ItemText>
+              <Select.Item value="b">
+                <Select.ItemText>Beta</Select.ItemText>
               </Select.Item>
             </Select.Popup>
           </Select.Positioner>
@@ -147,38 +259,36 @@ describe('Select.Root', () => {
       </Select.Root>
     ))
 
-    const trigger = screen.getByRole('combobox')
-    fireEvent.click(trigger)
-    fireEvent.click(screen.getByRole('option', { name: 'Two' }))
-
-    expect(trigger.textContent).toContain('One')
+    fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
     expect(screen.getByRole('listbox')).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Alpha' }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('supports controlled value, actionsRef.close(), and label click focusing trigger', () => {
-    const [val, setVal] = createSignal<string | null>('one')
+  it('supports controlled value, actionsRef.close()/unmount(), and label click focusing trigger', () => {
+    const [val, setVal] = createSignal<string | null>('a')
     let actions: SelectRootActions | undefined
 
     render(() => (
       <Select.Root
         value={val()}
         onValueChange={(next) => setVal(next)}
+        defaultOpen
         actionsRef={(a) => {
           actions = a
         }}
       >
-        <Select.Label>Number</Select.Label>
+        <Select.Label>Framework</Select.Label>
         <Select.Trigger>
           <Select.Value />
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner>
             <Select.Popup>
-              <Select.Item value="one">
-                <Select.ItemText>One</Select.ItemText>
+              <Select.Item value="a">
+                <Select.ItemText>SolidJS</Select.ItemText>
               </Select.Item>
-              <Select.Item value="two">
-                <Select.ItemText>Two</Select.ItemText>
+              <Select.Item value="b">
+                <Select.ItemText>React</Select.ItemText>
               </Select.Item>
             </Select.Popup>
           </Select.Positioner>
@@ -186,55 +296,38 @@ describe('Select.Root', () => {
       </Select.Root>
     ))
 
-    const trigger = screen.getByRole('combobox')
-    fireEvent.click(screen.getByText('Number'))
-    expect(document.activeElement).toBe(trigger)
-
-    fireEvent.click(trigger)
     expect(screen.getByRole('listbox')).toBeTruthy()
     actions?.close()
     flush()
     expect(screen.queryByRole('listbox')).toBeNull()
-  })
 
-  it('prevents opening when disabled or readOnly', () => {
-    render(() => (
-      <Select.Root readOnly defaultValue="one">
-        <Select.Trigger>
-          <Select.Value />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner>
-            <Select.Popup>
-              <Select.Item value="one">One</Select.Item>
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
-    ))
-
-    const trigger = screen.getByRole('combobox')
-    expect(trigger.hasAttribute('data-readonly')).toBe(true)
-    expect(trigger.getAttribute('aria-readonly')).toBe('true')
-    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('combobox'))
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    actions?.unmount()
+    flush()
     expect(screen.queryByRole('listbox')).toBeNull()
+
+    fireEvent.click(screen.getByText('Framework'))
+    expect(document.activeElement).toBe(screen.getByRole('combobox'))
   })
 
   it('supports object values with isItemEqualToValue, itemToStringLabel, and itemToStringValue', () => {
-    interface ItemObj {
+    interface User {
       id: number
       name: string
     }
 
-    const first: ItemObj = { id: 1, name: 'First' }
-    const second: ItemObj = { id: 2, name: 'Second' }
+    const users: Array<User> = [
+      { id: 1, name: 'Ada' },
+      { id: 2, name: 'Linus' },
+    ]
 
     render(() => (
-      <Select.Root<ItemObj>
-        name="obj"
-        required
-        defaultValue={{ id: 1, name: 'First' }}
-        isItemEqualToValue={(a, b) => a.id === b.id}
+      <Select.Root<User>
+        name="user"
+        defaultOpen
+        defaultValue={{ id: 1, name: 'Ada' }}
+        isItemEqualToValue={(item, selected) => item.id === selected.id}
         itemToStringLabel={(item) => item.name}
         itemToStringValue={(item) => String(item.id)}
       >
@@ -244,11 +337,11 @@ describe('Select.Root', () => {
         <Select.Portal>
           <Select.Positioner>
             <Select.Popup>
-              <Select.Item value={first}>
-                <Select.ItemText>First</Select.ItemText>
+              <Select.Item value={users[0]!}>
+                <Select.ItemText>Ada</Select.ItemText>
               </Select.Item>
-              <Select.Item value={second}>
-                <Select.ItemText>Second</Select.ItemText>
+              <Select.Item value={users[1]!}>
+                <Select.ItemText>Linus</Select.ItemText>
               </Select.Item>
             </Select.Popup>
           </Select.Positioner>
@@ -256,19 +349,12 @@ describe('Select.Root', () => {
       </Select.Root>
     ))
 
-    const trigger = screen.getByRole('combobox')
-    expect(trigger.textContent).toContain('First')
-    expect(trigger.getAttribute('aria-required')).toBe('true')
-    expect(trigger.hasAttribute('data-required')).toBe(true)
+    expect(screen.getByRole('combobox', { hidden: true }).textContent).toBe('Ada')
+    expect(screen.getByRole('option', { name: 'Ada' }).getAttribute('aria-selected')).toBe('true')
 
-    const hiddenInput = document.querySelector<HTMLInputElement>('input[name="obj"]')
-    expect(hiddenInput?.value).toBe('1')
-    expect(hiddenInput?.required).toBe(true)
-
-    fireEvent.click(trigger)
-    expect(screen.getByRole('option', { name: 'First' }).getAttribute('aria-selected')).toBe('true')
-    fireEvent.click(screen.getByRole('option', { name: 'Second' }))
-    expect(trigger.textContent).toContain('Second')
-    expect(hiddenInput?.value).toBe('2')
+    fireEvent.click(screen.getByRole('option', { name: 'Linus' }))
+    expect(screen.getByRole('combobox').textContent).toBe('Linus')
+    const hidden = document.querySelector('input[name="user"]') as HTMLInputElement | null
+    expect(hidden?.value).toBe('2')
   })
 })

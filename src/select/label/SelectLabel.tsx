@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import type {
@@ -26,19 +26,28 @@ export interface SelectLabelProps extends BaseUIComponentProps<'div', SelectLabe
 export function SelectLabel(props: SelectLabelProps): JSX.Element {
   const ctx = useSelectContext()
   const id = createId(() => props.id, 'select-label')
+  const [el, setEl] = createSignal<HTMLElement>()
 
-  createEffect(id, (resolvedId) => {
-    ctx.setLabelId(resolvedId)
-    return () => {
-      ctx.setLabelId(undefined)
-    }
-  })
+  createEffect(
+    () => ({ node: el(), propId: id() }),
+    ({ node }) => {
+      const domId = node?.getAttribute('id') || undefined
+      if (domId) {
+        ctx.setLabelId(domId)
+      }
+      return () => {
+        if (domId && untrack(ctx.labelId) === domId) {
+          ctx.setLabelId(undefined)
+        }
+      }
+    },
+  )
 
   const state = (): SelectLabelState => ({
     disabled: ctx.disabled(),
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'id', 'onClick')
+  const rest = omit(props, 'render', 'class', 'style', 'id', 'ref', 'onClick')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -61,6 +70,7 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
       data-disabled={ctx.disabled() ? '' : undefined}
       {...rest}
       id={id()}
+      ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, () => {

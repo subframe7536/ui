@@ -109,9 +109,16 @@ Organize related options using `Select.Group`, `Select.GroupLabel`, and `Select.
 ```tsx title="GroupedSelect.tsx"
 import { Select } from '@subf/ui/select'
 
+const FRAMEWORKS = {
+  solid: 'SolidJS 2.0',
+  svelte: 'Svelte 5',
+  react: 'React',
+  legacy: 'Legacy (Disabled)',
+} as const
+
 export function GroupedSelectDemo() {
   return (
-    <Select.Root defaultValue="solid">
+    <Select.Root items={FRAMEWORKS} defaultValue="solid">
       <Select.Trigger class="inline-flex h-9 min-w-52 items-center justify-between rounded-lg border px-3 text-sm">
         <Select.Value placeholder="Select a framework" />
         <Select.Icon />
