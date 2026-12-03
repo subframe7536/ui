@@ -27,13 +27,6 @@ jobs:
     if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/setup@v3
-        with:
-          runtime: node@24
-          cache: true
-
       - name: Compute deploy target
         id: target
         shell: bash
@@ -54,12 +47,69 @@ jobs:
             echo "preview_url=https://${OWNER}.github.io/${REPO_NAME}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Mark PR preview comment as Building
+        if: steps.target.outputs.is_main == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const branch = context.ref.replace('refs/heads/', '')
+            const marker = '<!-- subf-ui-docs-preview -->'
+
+            const { data: prs } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${branch}`,
+            })
+
+            if (prs.length === 0) {
+              core.info(`No open PR found for branch ${branch}, skipping Building comment.`)
+              return
+            }
+
+            const body = [marker, `### Docs Preview`, ``, `Building...`].join('\n')
+
+            for (const pr of prs) {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner,
+                repo,
+                issue_number: pr.number,
+                per_page: 100,
+              })
+              const existing = comments.find((c) => c.body && c.body.includes(marker))
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body,
+                })
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  body,
+                })
+              }
+            }
+
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+
       - name: Build docs
+        id: build
         env:
           DOCS_BASE: ${{ steps.target.outputs.docs_base }}
         run: pnpm run docs:build
 
       - name: Publish to gh-pages
+        id: publish
         shell: bash
         env:
           IS_MAIN: ${{ steps.target.outputs.is_main }}
@@ -100,10 +150,15 @@ jobs:
           git -C "$WORK_DIR" add -A
           if git -C "$WORK_DIR" diff --cached --quiet; then
             echo "No changes to publish."
-            exit 0
+          else
+            git -C "$WORK_DIR" commit -m "$COMMIT_MSG"
+            git -C "$WORK_DIR" push origin HEAD:gh-pages
           fi
-          git -C "$WORK_DIR" commit -m "$COMMIT_MSG"
-          git -C "$WORK_DIR" push origin HEAD:gh-pages
+
+          BUILD_SHA="$(git -C "$WORK_DIR" rev-parse --short HEAD)"
+          BUILD_FULL_SHA="$(git -C "$WORK_DIR" rev-parse HEAD)"
+          echo "build_sha=${BUILD_SHA}" >> "$GITHUB_OUTPUT"
+          echo "build_full_sha=${BUILD_FULL_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Write job summary
         shell: bash
@@ -112,18 +167,30 @@ jobs:
             echo "### Docs Deployment"
             echo ""
             echo "- **Branch**: \`${{ github.ref_name }}\`"
+            echo "- **Commit**: \`${GITHUB_SHA:0:7}\`"
+            echo "- **Build**: \`${{ steps.publish.outputs.build_sha }}\`"
             echo "- **Base Path**: \`${{ steps.target.outputs.docs_base }}\`"
             echo "- **URL**: ${{ steps.target.outputs.preview_url }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment preview URL on open PR
-        if: steps.target.outputs.is_main == 'false'
+        if: always() && steps.target.outputs.is_main == 'false'
         uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.target.outputs.preview_url }}
+          BUILD_SHA: ${{ steps.publish.outputs.build_sha }}
+          BUILD_FULL_SHA: ${{ steps.publish.outputs.build_full_sha }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
         with:
           script: |
             const { owner, repo } = context.repo
             const branch = context.ref.replace('refs/heads/', '')
-            const previewUrl = '${{ steps.target.outputs.preview_url }}'
+            const previewUrl = process.env.PREVIEW_URL
+            const buildSha = process.env.BUILD_SHA
+            const buildFullSha = process.env.BUILD_FULL_SHA
+            const buildOutcome = process.env.BUILD_OUTCOME
+            const publishOutcome = process.env.PUBLISH_OUTCOME
             const shortSha = context.sha.slice(0, 7)
             const marker = '<!-- subf-ui-docs-preview -->'
 
@@ -139,14 +206,32 @@ jobs:
               return
             }
 
-            const body = [
-              marker,
-              `### Docs Preview`,
-              ``,
-              `- **Branch**: \`${branch}\``,
-              `- **Commit**: \`${shortSha}\``,
-              `- **Preview URL**: ${previewUrl}`,
-            ].join('\n')
+            let body
+            if (buildOutcome === 'success' && publishOutcome === 'success') {
+              const commitLink = `[\`${shortSha}\`](${context.serverUrl}/${owner}/${repo}/commit/${context.sha})`
+              const buildLink =
+                buildSha && buildFullSha
+                  ? `[\`${buildSha}\`](${context.serverUrl}/${owner}/${repo}/commit/${buildFullSha})`
+                  : `\`${shortSha}\``
+
+              body = [
+                marker,
+                `### Docs Preview`,
+                ``,
+                `- **Branch**: \`${branch}\``,
+                `- **Commit**: ${commitLink}`,
+                `- **Build**: ${buildLink}`,
+                `- **Preview URL**: ${previewUrl}`,
+              ].join('\n')
+            } else {
+              const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+              body = [
+                marker,
+                `### Docs Preview`,
+                ``,
+                `Build failed for \`${shortSha}\`. [View workflow run](${runUrl})`,
+              ].join('\n')
+            }
 
             for (const pr of prs) {
               const { data: comments } = await github.rest.issues.listComments({
