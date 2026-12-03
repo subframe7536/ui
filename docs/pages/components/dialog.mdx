@@ -9,6 +9,7 @@ baseUi: https://base-ui.com/react/components/dialog
 import { BasicDialogDemo } from '../../src/demos/dialog/basic'
 import { NestedDialogDemo } from '../../src/demos/dialog/nested'
 import { ControlledDialogDemo } from '../../src/demos/dialog/controlled'
+import { DetachedTriggersDialogDemo } from '../../src/demos/dialog/detached-triggers'
 
 <Demo preview={<BasicDialogDemo />} title="BasicDialog.tsx">
 
@@ -172,6 +173,74 @@ export function ControlledDialogDemo() {
 
 </Demo>
 
+### Detached triggers & payloads
+
+Create a shared handle with `Dialog.createHandle<Payload>()` to render triggers outside `Dialog.Root`, pass typed payloads per trigger, or control the dialog imperatively.
+
+<Demo preview={<DetachedTriggersDialogDemo />} title="DetachedTriggersDialog.tsx">
+
+```tsx title="DetachedTriggersDialog.tsx"
+import { Dialog } from '@subf/ui/dialog'
+import { For } from 'solid-js'
+
+interface ActionPayload {
+  title: string
+  description: string
+}
+
+const ACTIONS = [
+  {
+    id: 'rename',
+    label: 'Rename project',
+    payload: {
+      title: 'Rename project',
+      description: 'Update the display name without changing existing repository URLs.',
+    },
+  },
+  {
+    id: 'archive',
+    label: 'Archive project',
+    payload: {
+      title: 'Archive project',
+      description: 'Archived projects become read-only until restored by an administrator.',
+    },
+  },
+] as const
+
+export function DetachedTriggersDialogDemo() {
+  const handle = Dialog.createHandle<ActionPayload>()
+
+  return (
+    <div class="flex flex-wrap items-center gap-2">
+      <For each={ACTIONS}>
+        {(action) => (
+          <Dialog.Trigger handle={handle} id={action.id} payload={action.payload}>
+            {action.label}
+          </Dialog.Trigger>
+        )}
+      </For>
+
+      <Dialog.Root handle={handle}>
+        {({ payload }) => (
+          <Dialog.Portal>
+            <Dialog.Backdrop class="fixed inset-0 bg-black/40" />
+            <Dialog.Viewport class="fixed inset-0 flex items-center justify-center p-4">
+              <Dialog.Popup class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+                <Dialog.Title>{payload?.title ?? 'Project action'}</Dialog.Title>
+                <Dialog.Description>{payload?.description}</Dialog.Description>
+                <Dialog.Close>Close</Dialog.Close>
+              </Dialog.Popup>
+            </Dialog.Viewport>
+          </Dialog.Portal>
+        )}
+      </Dialog.Root>
+    </div>
+  )
+}
+```
+
+</Demo>
+
 ## API Reference
 
 ### Root
@@ -221,9 +290,30 @@ Groups all parts of the dialog. Does not render its own HTML element.
       description: 'The ARIA role applied to Dialog.Popup.',
     },
     {
+      name: 'handle',
+      type: 'DialogHandle<Payload>',
+      description:
+        'Handle created via Dialog.createHandle() for detached triggers and imperative control.',
+    },
+    {
+      name: 'triggerId',
+      type: 'string | null',
+      description: 'Controlled ID of the trigger currently paired with the dialog.',
+    },
+    {
+      name: 'defaultTriggerId',
+      type: 'string | null',
+      description: 'Initial ID of the trigger paired with the dialog (uncontrolled).',
+    },
+    {
       name: 'actionsRef',
       type: '(actions: DialogRootActions) => void',
       description: 'Callback ref exposing imperative actions (close).',
+    },
+    {
+      name: 'children',
+      type: 'JSX.Element | (({ payload }) => JSX.Element)',
+      description: 'Dialog content or a render function receiving the active trigger payload.',
     },
   ]}
 />
@@ -239,6 +329,16 @@ A button that opens the dialog. Renders a `<button>` element.
       type: 'boolean',
       defaultValue: 'false',
       description: 'Whether the trigger ignores user interaction.',
+    },
+    {
+      name: 'handle',
+      type: 'DialogHandle<Payload>',
+      description: 'Associates this trigger with a detached Dialog.Root sharing the same handle.',
+    },
+    {
+      name: 'payload',
+      type: 'Payload',
+      description: 'Reactive payload passed to Dialog.Root when this trigger opens the dialog.',
     },
     {
       name: 'nativeButton',
@@ -384,3 +484,32 @@ A container for the dialog contents. Renders a `<div>` element.
 - **`Dialog.Title`** — Renders an `<h2>` element automatically linked to `Dialog.Popup` via `aria-labelledby`.
 - **`Dialog.Description`** — Renders a `<p>` element automatically linked to `Dialog.Popup` via `aria-describedby`.
 - **`Dialog.Close`** — Renders a `<button>` element that closes the dialog on click (supports `disabled`, `nativeButton`, and `data-disabled`).
+
+### Handle & createHandle
+
+Call `Dialog.createHandle<Payload>()` to construct a `Dialog.Handle<Payload>` instance for imperative control and detached trigger coordination.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open(triggerId)',
+      type: '(triggerId: string | null) => void',
+      description: 'Opens the dialog, optionally associating it with a registered trigger ID.',
+    },
+    {
+      name: 'openWithPayload(payload)',
+      type: '(payload: Payload) => void',
+      description: 'Opens the dialog directly with the provided payload without pairing a trigger.',
+    },
+    {
+      name: 'close()',
+      type: '() => void',
+      description: 'Closes the currently attached dialog.',
+    },
+    {
+      name: 'isOpen',
+      type: 'boolean (readonly)',
+      description: 'Reactive getter returning whether the attached dialog is currently open.',
+    },
+  ]}
+/>

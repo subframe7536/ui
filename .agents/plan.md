@@ -74,7 +74,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 
 ### Phase 0: Baseline Sync & Shared Foundations (Unblocks Waves 1-3)
 
-- [ ] **M0.1 Docs & Roadmap Sync**
+- [x] **M0.1 Docs & Roadmap Sync**
   - Add `Dialog.createHandle` / `Dialog.Handle` API docs and detached-trigger demo to `docs/pages/components/dialog.mdx`.
   - Add `Select.ScrollUpArrow` / `Select.ScrollDownArrow` API docs and scrollable demo to `docs/pages/components/select.mdx`.
   - Sync `docs/pages/components/roadmap.mdx` with all 41 modules in `.agents/architect.md` (including `DirectionProvider`, `CSPProvider`, `Avatar`, `Button`, `Form`, `Field`, `Fieldset`, `Input`, `Toolbar`, `ScrollArea`, `OTPField`, `PasswordField`).

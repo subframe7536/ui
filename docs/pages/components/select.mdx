@@ -9,6 +9,7 @@ baseUi: https://base-ui.com/react/components/select
 import { BasicSelectDemo } from '../../src/demos/select/basic'
 import { GroupedSelectDemo } from '../../src/demos/select/grouped'
 import { MultipleSelectDemo } from '../../src/demos/select/multiple'
+import { ScrollableSelectDemo } from '../../src/demos/select/scrollable'
 
 <Demo preview={<BasicSelectDemo />} title="BasicSelect.tsx">
 
@@ -81,6 +82,7 @@ export default () => (
       <Select.Positioner>
         <Select.Popup>
           <Select.Arrow />
+          <Select.ScrollUpArrow />
           <Select.List>
             <Select.Group>
               <Select.GroupLabel />
@@ -91,6 +93,7 @@ export default () => (
             </Select.Group>
             <Select.Separator />
           </Select.List>
+          <Select.ScrollDownArrow />
         </Select.Popup>
       </Select.Positioner>
     </Select.Portal>
@@ -213,6 +216,62 @@ export function MultipleSelectDemo() {
                 )}
               </For>
             </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+### Scrollable list with scroll arrows
+
+For long option lists, place `Select.ScrollUpArrow` and `Select.ScrollDownArrow` around a scrollable `Select.List`. Arrows appear automatically when additional items are available in that direction and smoothly auto-scroll while hovered.
+
+<Demo preview={<ScrollableSelectDemo />} title="ScrollableSelect.tsx">
+
+```tsx title="ScrollableSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For } from 'solid-js'
+
+const TIMEZONES = [
+  { label: 'UTC-08:00 — Los Angeles', value: 'America/Los_Angeles' },
+  { label: 'UTC-05:00 — New York', value: 'America/New_York' },
+  { label: 'UTC+00:00 — London', value: 'Europe/London' },
+  { label: 'UTC+08:00 — Shanghai', value: 'Asia/Shanghai' },
+  { label: 'UTC+09:00 — Tokyo', value: 'Asia/Tokyo' },
+  // ...additional time zones
+] as const
+
+export function ScrollableSelectDemo() {
+  return (
+    <Select.Root items={TIMEZONES} defaultValue="Asia/Shanghai">
+      <Select.Label class="text-xs font-medium">Time zone</Select.Label>
+      <Select.Trigger class="inline-flex h-9 min-w-60 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Choose a time zone" />
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={6}>
+          <Select.Popup class="min-w-[var(--anchor-width)] overflow-hidden rounded-xl border bg-white shadow-lg">
+            <Select.ScrollUpArrow class="flex h-6 items-center justify-center border-b text-xs">
+              ▲
+            </Select.ScrollUpArrow>
+            <Select.List class="max-h-52 overflow-y-auto p-1">
+              <For each={TIMEZONES}>
+                {(item) => (
+                  <Select.Item value={item.value}>
+                    <Select.ItemIndicator>✓</Select.ItemIndicator>
+                    <Select.ItemText>{item.label}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
+            </Select.List>
+            <Select.ScrollDownArrow class="flex h-6 items-center justify-center border-t text-xs">
+              ▼
+            </Select.ScrollDownArrow>
           </Select.Popup>
         </Select.Positioner>
       </Select.Portal>
@@ -474,6 +533,43 @@ Positions the popup against the trigger using `@floating-ui/dom`. Renders a `<di
       description: 'Present when the item is keyboard- or pointer-highlighted.',
     },
     { name: 'data-disabled', description: 'Present when the item is disabled.' },
+  ]}
+/>
+
+### ScrollUpArrow & ScrollDownArrow
+
+Elements that smoothly scroll the select list up or down when hovered. Each renders a `<div>` element with `aria-hidden="true"` and automatically hides when scrolled to the corresponding edge unless `keepMounted` is enabled.
+
+<PropsTable
+  rows={[
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether to keep the arrow element mounted in the DOM while hidden.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp',
+      description: 'HTML tag string or render function (props, state) => JSX.Element.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state) => ClassValue)',
+      description: 'CSS class value or function receiving { direction, visible, side, align }.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-direction', description: "The scroll direction ('up' or 'down')." },
+    {
+      name: 'data-visible',
+      description: 'Present when the list can scroll further in this direction.',
+    },
+    { name: 'data-side', description: 'Resolved side of the popup relative to the trigger.' },
+    { name: 'data-align', description: 'Resolved alignment of the popup relative to the trigger.' },
   ]}
 />
 

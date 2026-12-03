@@ -1,29 +1,32 @@
 ---
 title: Roadmap
-description: Planned migration waves from Base UI to native SolidJS 2.0 primitives.
+description: Planned migration waves from Base UI to native SolidJS 2.0 primitives across all 41 modules.
 section: Components
 ---
 
-`@subf/ui` is built in progressive waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com).
+`@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (PoC)
+## Shipped (PoC — 2 / 41)
 
-- **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack, `--nested-dialogs`.
-- **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering.
+- **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack (`--nested-dialogs`), detached triggers & payloads (`Dialog.createHandle`).
+- **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering, hover scroll arrows (`Select.ScrollUpArrow` / `Select.ScrollDownArrow`).
 
-## Wave 1 — Form & Disclosure Primitives
+## Foundations — Global Providers (2)
 
-- `Separator`, `Progress`, `Meter`
-- `Toggle`, `ToggleGroup`, `Switch`
-- `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`
-- `Collapsible`, `Accordion`, `Tabs`
+- `DirectionProvider`, `CSPProvider`
 
-## Wave 2 — Overlays & Popups
+## Wave 1 — Leaf Primitives, Forms & Disclosure (21)
 
-- `AlertDialog`, `Popover`, `Tooltip`, `PreviewCard`, `Drawer`
+- **Display & Action**: `Separator`, `Button`, `Avatar`, `Progress`, `Meter`
+- **Form & Inputs**: `Form`, `Field`, `Fieldset`, `Input`, `Switch`, `Checkbox`, `CheckboxGroup`, `Toggle`, `ToggleGroup`, `Radio`, `RadioGroup`
+- **Disclosure & Layout**: `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea`
 
-## Wave 3 — Composite & Data Input
+## Wave 2 — Overlays & Feedback (6)
 
-- `Menu`, `ContextMenu`, `Menubar`
-- `Combobox`, `Autocomplete`, `NavigationMenu`
-- `NumberField`, `Slider`, `Toast`
+- `AlertDialog`, `Popover`, `Tooltip`, `PreviewCard`, `Drawer`, `Toast`
+
+## Wave 3 — Menus, Pickers & Advanced Inputs (10)
+
+- **Menus & Navigation**: `Menu`, `ContextMenu`, `Menubar`, `NavigationMenu`
+- **Filterable Pickers**: `Combobox`, `Autocomplete`
+- **Specialized Inputs**: `PasswordField`, `OTPField`, `Slider`, `NumberField`
