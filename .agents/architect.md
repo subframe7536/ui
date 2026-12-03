@@ -178,7 +178,7 @@ Group / Parent-Child Component Pairs:
 
 ## 4. Recommended Implementation Order (Dependency-Driven)
 
-1. **Foundation Utilities**: `DirectionProvider`, `CSPProvider`, `internals/button-behavior`, `internals/composite`, `internals/timeout-manager`, `internals/labelable-provider`, `internals/field-root-context`, `internals/form-context`.
+1. **Foundation Utilities & Overlay Engine**: `DirectionProvider`, `CSPProvider`, `internals/overlay/*`, `internals/transition-status`, `internals/controllable-value`, `internals/typeahead`, `internals/button-behavior`, `internals/composite`, `internals/timeout-manager`, `internals/labelable-provider`, `internals/field-root-context`, `internals/form-context`.
 2. **Wave 1 — Leaf Primitives & Form Infrastructure**: `Separator`, `Avatar`, `Button`, `Progress`, `Meter`, `Form`, `Field`, `Fieldset`, `Input`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Toggle`, `ToggleGroup`, `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea`.
-3. **Wave 2 — Overlays & Popups**: `AlertDialog`, `Popover`, `Tooltip`, `PreviewCard`, `Drawer`, `Toast`.
-4. **Wave 3 — Menus, Pickers & Advanced Inputs**: `Menu`, `ContextMenu`, `Menubar`, `NavigationMenu`, `Combobox`, `Autocomplete`, `NumberField`, `Slider`, `OTPField`, `PasswordField`.
+3. **Wave 2 — Overlays & Feedback**: `Dialog`, `AlertDialog` _(depends on `Dialog` mechanics)_, `Drawer` _(depends on `Dialog` mechanics)_, `Popover`, `Tooltip`, `PreviewCard`, `Toast`.
+4. **Wave 3 — Menus, Pickers & Advanced Inputs**: `Select`, `Menu`, `ContextMenu` _(depends on `Menu`)_, `Menubar` _(depends on `Menu`)_, `NavigationMenu`, `Combobox`, `Autocomplete` _(depends on `Combobox`)_, `NumberField`, `Slider`, `OTPField`, `PasswordField`.
