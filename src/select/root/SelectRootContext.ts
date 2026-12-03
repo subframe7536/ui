@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
@@ -48,15 +49,18 @@ export interface SelectContextValue {
   isValueSelected: (itemValue: unknown) => boolean
   selectValue: (itemValue: unknown, eventDetails: SelectRootChangeEventDetails) => void
   setOpen: (nextOpen: boolean, eventDetails: SelectRootChangeEventDetails) => void
-  getLabelForValue: (itemValue: unknown) => string | undefined
+  getLabelForValue: (itemValue: unknown) => JSX.Element | undefined
   highlightedId: Accessor<string | undefined>
   setHighlightedId: (id: string | undefined) => void
   items: Accessor<Array<SelectRegisteredItem>>
   registerItem: (item: SelectRegisteredItem) => () => void
+  rootId: Accessor<string | undefined>
   triggerElement: Accessor<HTMLElement | undefined>
   setTriggerElement: (el: HTMLElement | undefined) => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
+  listElement: Accessor<HTMLElement | undefined>
+  setListElement: (el: HTMLElement | undefined) => void
   positionerElement: Accessor<HTMLElement | undefined>
   setPositionerElement: (el: HTMLElement | undefined) => void
   arrowElement: Accessor<HTMLElement | undefined>

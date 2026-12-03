@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
@@ -22,6 +22,7 @@ export interface SelectListProps extends BaseUIComponentProps<'div', SelectListS
  */
 export function SelectList(props: SelectListProps): JSX.Element {
   const ctx = useSelectContext()
+  const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(
     () => true,
@@ -33,6 +34,13 @@ export function SelectList(props: SelectListProps): JSX.Element {
     },
   )
 
+  createEffect(el, (node) => {
+    ctx.setListElement(node)
+    return () => {
+      ctx.setListElement(undefined)
+    }
+  })
+
   createEffect(
     () => props.id,
     (id) => {
@@ -42,7 +50,7 @@ export function SelectList(props: SelectListProps): JSX.Element {
     },
   )
 
-  const rest = omit(props, 'render', 'class', 'style')
+  const rest = omit(props, 'render', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -68,6 +76,7 @@ export function SelectList(props: SelectListProps): JSX.Element {
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
       aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
       {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
       style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
     />

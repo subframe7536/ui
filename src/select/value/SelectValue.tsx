@@ -37,7 +37,15 @@ export interface SelectValueProps extends Omit<
 export function SelectValue(props: SelectValueProps): JSX.Element {
   const ctx = useSelectContext()
 
-  const isPlaceholder = createMemo(() => !ctx.hasValue())
+  const nullItemLabel = createMemo(() => {
+    const current = ctx.value()
+    if (current === null) {
+      return ctx.getLabelForValue(null)
+    }
+    return undefined
+  })
+
+  const isPlaceholder = createMemo(() => !ctx.hasValue() && nullItemLabel() === undefined)
 
   const state = (): SelectValueState => ({
     value: ctx.value(),
@@ -52,14 +60,34 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     if (props.children !== undefined) {
       return props.children
     }
-    if (isPlaceholder()) {
+    if (Array.isArray(current)) {
+      if (current.length === 0) {
+        return props.placeholder
+      }
+      const labels = current
+        .map((entry) => ctx.getLabelForValue(entry))
+        .filter((label) => label !== undefined && label !== null && label !== '')
+      if (labels.every((label) => typeof label === 'string')) {
+        return (labels as Array<string>).join(', ')
+      }
+      const nodes: Array<JSX.Element> = []
+      labels.forEach((label, index) => {
+        if (index > 0) {
+          nodes.push(', ')
+        }
+        nodes.push(label)
+      })
+      return nodes
+    }
+    if (current === null) {
+      const nullLabel = nullItemLabel()
+      if (nullLabel !== undefined) {
+        return nullLabel
+      }
       return props.placeholder
     }
-    if (Array.isArray(current)) {
-      return current
-        .map((entry) => ctx.getLabelForValue(entry))
-        .filter((label): label is string => Boolean(label))
-        .join(', ')
+    if (isPlaceholder()) {
+      return props.placeholder
     }
     return ctx.getLabelForValue(current)
   })
