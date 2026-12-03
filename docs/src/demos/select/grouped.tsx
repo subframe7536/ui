@@ -1,9 +1,16 @@
 import type { JSX } from '@solidjs/web'
 import { Select } from '@subf/ui/select'
 
+const FRAMEWORKS = {
+  solid: 'SolidJS 2.0',
+  svelte: 'Svelte 5',
+  react: 'React',
+  legacy: 'Legacy (Disabled)',
+} as const
+
 export function GroupedSelectDemo(): JSX.Element {
   return (
-    <Select.Root defaultValue="solid">
+    <Select.Root items={FRAMEWORKS} defaultValue="solid">
       <Select.Trigger class="inline-flex h-9 min-w-52 cursor-pointer items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
         <Select.Value placeholder="Select a framework" />
         <Select.Icon class="flex text-[var(--fg-muted)]">
@@ -26,7 +33,7 @@ export function GroupedSelectDemo(): JSX.Element {
                   <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
                     <span class="i-lucide:check size-3.5" />
                   </Select.ItemIndicator>
-                  <Select.ItemText class="col-start-2">SolidJS 2.0</Select.ItemText>
+                  <Select.ItemText class="col-start-2">{FRAMEWORKS.solid}</Select.ItemText>
                 </Select.Item>
                 <Select.Item
                   value="svelte"
@@ -35,7 +42,7 @@ export function GroupedSelectDemo(): JSX.Element {
                   <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
                     <span class="i-lucide:check size-3.5" />
                   </Select.ItemIndicator>
-                  <Select.ItemText class="col-start-2">Svelte 5</Select.ItemText>
+                  <Select.ItemText class="col-start-2">{FRAMEWORKS.svelte}</Select.ItemText>
                 </Select.Item>
               </Select.Group>
 
@@ -52,14 +59,14 @@ export function GroupedSelectDemo(): JSX.Element {
                   <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
                     <span class="i-lucide:check size-3.5" />
                   </Select.ItemIndicator>
-                  <Select.ItemText class="col-start-2">React</Select.ItemText>
+                  <Select.ItemText class="col-start-2">{FRAMEWORKS.react}</Select.ItemText>
                 </Select.Item>
                 <Select.Item
                   value="legacy"
                   disabled
                   class="grid cursor-not-allowed grid-cols-[1rem_1fr] items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm opacity-45 outline-none select-none"
                 >
-                  <Select.ItemText class="col-start-2">Legacy (Disabled)</Select.ItemText>
+                  <Select.ItemText class="col-start-2">{FRAMEWORKS.legacy}</Select.ItemText>
                 </Select.Item>
               </Select.Group>
             </Select.List>
