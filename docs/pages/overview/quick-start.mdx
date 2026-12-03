@@ -1,0 +1,75 @@
+---
+title: Quick Start
+description: Install @subf/ui and build your first accessible, unstyled SolidJS 2.0 component.
+section: Overview
+---
+
+## Installation
+
+Install `@subf/ui` alongside SolidJS 2.0:
+
+```bash title="pnpm"
+pnpm add @subf/ui solid-js @solidjs/web
+```
+
+`@subf/ui` ships tree-shakeable ESM and Solid JSX entrypoints (`@subf/ui`, `@subf/ui/dialog`, `@subf/ui/select`, and `@subf/ui/types`).
+
+## Set up styling
+
+`@subf/ui` is completely unstyled and ships zero CSS files. You can style components using **UnoCSS**, **Tailwind CSS**, CSS Modules, or plain CSS via standard `class`, `style`, and `data-*` attributes.
+
+If you use UnoCSS with `presetWind4`, you can target component states directly with `data-[...]` variants:
+
+```ts title="uno.config.ts"
+import { defineConfig, presetWind4, transformerVariantGroup } from '@subf/unocss'
+
+export default defineConfig({
+  presets: [presetWind4()],
+  transformers: [transformerVariantGroup({ separators: [':'] })],
+})
+```
+
+## Render a component
+
+Import any component namespace from its subpath entry (recommended for optimal tree-shaking) or from `@subf/ui`:
+
+```tsx title="Example.tsx"
+import { Dialog } from '@subf/ui/dialog'
+
+export function NotificationDialog() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger class="rounded-lg border px-3.5 py-2 text-sm font-medium">
+        Open dialog
+      </Dialog.Trigger>
+
+      <Dialog.Portal>
+        <Dialog.Backdrop class="fixed inset-0 bg-black/40 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+        <Dialog.Viewport class="fixed inset-0 flex items-center justify-center p-4">
+          <Dialog.Popup class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl transition-all data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+            <Dialog.Title class="text-base font-semibold">Notifications</Dialog.Title>
+            <Dialog.Description class="mt-2 text-sm text-gray-600">
+              You are all caught up.
+            </Dialog.Description>
+            <div class="mt-6 flex justify-end">
+              <Dialog.Close class="rounded-lg border px-3 py-1.5 text-sm">Close</Dialog.Close>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
+
+<Callout type="tip" title="Portals & stacking context">
+  Components like `Dialog` and `Select` render popups inside a `Portal` attached to `document.body`.
+  Make sure your root application container sets `isolation: isolate` if you need predictable
+  z-index layering across portals.
+</Callout>
+
+## Next steps
+
+- Learn how to style state attributes and CSS variables in [Styling](/handbook/styling).
+- Explore [Animation](/handbook/animation) for enter/exit transitions with `data-starting-style` and `data-ending-style`.
+- Browse the [Dialog](/components/dialog) and [Select](/components/select) component references.

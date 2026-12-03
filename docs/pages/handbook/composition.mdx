@@ -1,0 +1,58 @@
+---
+title: Composition
+description: Customize rendered elements with the render prop, ref composition, and cancelable event handlers.
+section: Handbook
+---
+
+## The `render` prop
+
+Every rendered part accepts a `render` prop for polymorphism without an `as` prop.
+
+### HTML tag string
+
+Pass any intrinsic HTML tag name to swap the underlying element:
+
+```tsx title="RenderTag.tsx"
+<Dialog.Title render="h3" class="text-lg font-semibold">
+  Settings
+</Dialog.Title>
+```
+
+For button parts (`Dialog.Trigger`, `Dialog.Close`, `Select.Trigger`), passing a non-`'button'` tag string automatically switches accessibility semantics to a non-native button (`role="button"`, `tabindex`, keyboard activation) unless `nativeButton` is explicitly overridden.
+
+### Render function
+
+Pass a render function `(props, state) => JSX.Element` to integrate custom components or router links. Remember to spread `props` onto your rendered element:
+
+```tsx title="RenderFunction.tsx"
+<Dialog.Trigger
+  render={(props, state) => (
+    <a {...props} href="#notifications" data-active={state.open ? '' : undefined}>
+      Notifications
+    </a>
+  )}
+/>
+```
+
+<Callout type="info" title="Why no element-style render={<a />}?">
+  Unlike React, SolidJS JSX creates real DOM nodes eagerly when evaluated. Element-style `render=
+  {<a />}` is intentionally omitted in favor of `render="a"` and `render=
+  {(props, state) => <a {...props} />}`.
+</Callout>
+
+## Event interception
+
+User event handlers always execute **before** `@subf/ui`'s internal handlers. Call `event.preventBaseUIHandler()` to skip the built-in behavior without blocking browser defaults:
+
+```tsx title="PreventHandler.tsx"
+<Dialog.Trigger
+  onClick={(event) => {
+    if (!isAuthenticated()) {
+      event.preventBaseUIHandler()
+      redirectToLogin()
+    }
+  }}
+>
+  Account settings
+</Dialog.Trigger>
+```

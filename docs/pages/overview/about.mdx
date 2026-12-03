@@ -1,0 +1,22 @@
+---
+title: About
+description: Why @subf/ui exists and how it aligns with Base UI on top of SolidJS 2.0.
+section: Overview
+---
+
+## Design philosophy
+
+**@subf/ui** provides unstyled, accessible UI primitives for **SolidJS 2.0** whose public API, directory layout, ARIA contracts, keyboard interactions, and `data-*` attributes mirror [Base UI](https://base-ui.com).
+
+Instead of porting React's internal rerender workarounds (`useSyncExternalStore`, `React.cloneElement`, or dynamic prop-merging wrappers), `@subf/ui` is authored directly with native SolidJS 2.0 JSX and fine-grained signals.
+
+## Core principles
+
+- **Zero styling lock-in** — Components never import UnoCSS, Tailwind, or CSS-in-JS. Only functional inline styles required for positioning (`@floating-ui/dom`), hidden form inputs, and CSS custom properties are emitted.
+- **Strict Base UI contract parity** — Every component exposes a compound namespace (`Dialog.Root`, `Dialog.Trigger`, `Dialog.Popup`, …), merged TypeScript namespaces (`Dialog.Root.Props`, `Dialog.Popup.State`), and matching `*DataAttributes` / `*CssVariables` exports.
+- **Native SolidJS 2.0 primitives** — Every part renders real HTML tags directly, forwards props via `omit()`, flattens refs natively via `ref={[props.ref, internalRef]}`, and computes state lazily via plain getters.
+- **Cancelable events** — Both DOM-level interception (`event.preventBaseUIHandler()`) and state-level interception (`eventDetails.cancel()` in `onOpenChange` / `onValueChange`) work identically to Base UI.
+
+## Current status
+
+`@subf/ui` is currently **pre-1.0**. `Dialog` and `Select` establish the complete headless overlay architecture (`@floating-ui/dom`, LIFO overlay stack, focus containment, scroll locking, `aria-hidden` coordination, and Web Animations transition lifecycle). See the [Roadmap](/components/roadmap) for upcoming component waves.

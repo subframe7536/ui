@@ -1,0 +1,484 @@
+---
+title: Select
+description: A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
+section: Components
+package: '@subf/ui/select'
+baseUi: https://base-ui.com/react/components/select
+---
+
+import { BasicSelectDemo } from '../../src/demos/select/basic'
+import { GroupedSelectDemo } from '../../src/demos/select/grouped'
+import { MultipleSelectDemo } from '../../src/demos/select/multiple'
+
+<Demo preview={<BasicSelectDemo />} title="BasicSelect.tsx">
+
+```tsx title="BasicSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For } from 'solid-js'
+
+const FONTS = [
+  { label: 'Sans-serif', value: 'sans' },
+  { label: 'Serif', value: 'serif' },
+  { label: 'Monospace', value: 'mono' },
+  { label: 'Cursive', value: 'cursive' },
+] as const
+
+export function BasicSelectDemo() {
+  return (
+    <Select.Root items={FONTS} defaultValue="sans">
+      <Select.Label class="text-xs font-medium">Font family</Select.Label>
+      <Select.Trigger class="inline-flex h-9 min-w-44 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Choose a font" />
+        <Select.Icon class="transition-transform data-[popup-open]:rotate-180">
+          <span class="i-lucide:chevron-down size-4" />
+        </Select.Icon>
+      </Select.Trigger>
+
+      <Select.Portal>
+        <Select.Positioner sideOffset={6} class="z-50 outline-none">
+          <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-xl border bg-white p-1 shadow-lg transition-all data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+            <Select.List class="outline-none">
+              <For each={FONTS}>
+                {(item) => (
+                  <Select.Item
+                    value={item.value}
+                    class="grid cursor-pointer grid-cols-[1rem_1fr] items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none data-[highlighted]:(bg-black text-white)"
+                  >
+                    <Select.ItemIndicator class="col-start-1">
+                      <span class="i-lucide:check size-3.5" />
+                    </Select.ItemIndicator>
+                    <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the `Select` namespace and compose the parts:
+
+```tsx title="Anatomy"
+import { Select } from '@subf/ui/select'
+
+export default () => (
+  <Select.Root>
+    <Select.Label />
+    <Select.Trigger>
+      <Select.Value />
+      <Select.Icon />
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Backdrop />
+      <Select.Positioner>
+        <Select.Popup>
+          <Select.Arrow />
+          <Select.List>
+            <Select.Group>
+              <Select.GroupLabel />
+              <Select.Item>
+                <Select.ItemIndicator />
+                <Select.ItemText />
+              </Select.Item>
+            </Select.Group>
+            <Select.Separator />
+          </Select.List>
+        </Select.Popup>
+      </Select.Positioner>
+    </Select.Portal>
+  </Select.Root>
+)
+```
+
+## Examples
+
+### Grouped & disabled items
+
+Organize related options using `Select.Group`, `Select.GroupLabel`, and `Select.Separator`. Disabled items are automatically skipped during keyboard navigation.
+
+<Demo preview={<GroupedSelectDemo />} title="GroupedSelect.tsx">
+
+```tsx title="GroupedSelect.tsx"
+import { Select } from '@subf/ui/select'
+
+export function GroupedSelectDemo() {
+  return (
+    <Select.Root defaultValue="solid">
+      <Select.Trigger class="inline-flex h-9 min-w-52 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Select a framework" />
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={6}>
+          <Select.Popup class="min-w-[var(--anchor-width)] rounded-xl border bg-white p-1 shadow-lg">
+            <Select.List>
+              <Select.Group>
+                <Select.GroupLabel class="px-2.5 py-1.5 text-xs font-semibold uppercase">
+                  Fine-grained
+                </Select.GroupLabel>
+                <Select.Item value="solid">
+                  <Select.ItemIndicator>✓</Select.ItemIndicator>
+                  <Select.ItemText>SolidJS 2.0</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="svelte">
+                  <Select.ItemIndicator>✓</Select.ItemIndicator>
+                  <Select.ItemText>Svelte 5</Select.ItemText>
+                </Select.Item>
+              </Select.Group>
+              <Select.Separator class="my-1 h-px bg-gray-200" />
+              <Select.Group>
+                <Select.GroupLabel class="px-2.5 py-1.5 text-xs font-semibold uppercase">
+                  Virtual DOM
+                </Select.GroupLabel>
+                <Select.Item value="react">
+                  <Select.ItemIndicator>✓</Select.ItemIndicator>
+                  <Select.ItemText>React</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="legacy" disabled>
+                  <Select.ItemText>Legacy (Disabled)</Select.ItemText>
+                </Select.Item>
+              </Select.Group>
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+### Multiple selection
+
+Pass `multiple` to `Select.Root` to allow choosing multiple values, and provide a function child to `Select.Value` to format the selected summary.
+
+<Demo preview={<MultipleSelectDemo />} title="MultipleSelect.tsx">
+
+```tsx title="MultipleSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For, createSignal } from 'solid-js'
+
+const LANGUAGES = [
+  { label: 'TypeScript', value: 'ts' },
+  { label: 'Rust', value: 'rs' },
+  { label: 'Go', value: 'go' },
+  { label: 'Zig', value: 'zig' },
+] as const
+
+export function MultipleSelectDemo() {
+  const [selected, setSelected] = createSignal<Array<string>>(['ts', 'rs'])
+
+  return (
+    <Select.Root
+      multiple
+      items={LANGUAGES}
+      value={selected()}
+      onValueChange={(next) => setSelected(next)}
+    >
+      <Select.Trigger class="inline-flex h-9 min-w-56 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Select languages">
+          {(value) => {
+            const list = Array.isArray(value) ? value : []
+            return list.length > 0 ? list.join(', ') : 'Select languages'
+          }}
+        </Select.Value>
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={6}>
+          <Select.Popup class="min-w-[var(--anchor-width)] rounded-xl border bg-white p-1 shadow-lg">
+            <Select.List>
+              <For each={LANGUAGES}>
+                {(item) => (
+                  <Select.Item value={item.value}>
+                    <Select.ItemIndicator>✓</Select.ItemIndicator>
+                    <Select.ItemText>{item.label}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Root
+
+Groups all parts of the select. Does not render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'Value | null | Array<Value>',
+      description: 'Controlled value (single value or array when multiple is true).',
+    },
+    {
+      name: 'defaultValue',
+      type: 'Value | null | Array<Value>',
+      description: 'Uncontrolled initial value.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value, eventDetails: SelectRootChangeEventDetails) => void',
+      description: 'Callback fired when the selected value changes.',
+    },
+    {
+      name: 'multiple',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Allows selecting multiple items simultaneously.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Whether the popup is currently open (controlled).',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the popup is initially open (uncontrolled).',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: SelectRootChangeEventDetails) => void',
+      description: 'Callback fired when the popup opens or closes.',
+    },
+    {
+      name: 'onOpenChangeComplete',
+      type: '(open: boolean) => void',
+      description: 'Callback fired after open or close animations finish.',
+    },
+    {
+      name: 'items',
+      type: 'Record<string, string> | ReadonlyArray<{ label: string; value: Value }>',
+      description: 'Item label map used by Select.Value before the popup mounts.',
+    },
+    {
+      name: 'isItemEqualToValue',
+      type: '(itemValue: Value, value: Value) => boolean',
+      description: 'Custom equality comparator for object values.',
+    },
+    {
+      name: 'itemToStringLabel',
+      type: '(itemValue: Value) => string',
+      description: 'Converts an item value to its display label.',
+    },
+    {
+      name: 'itemToStringValue',
+      type: '(itemValue: Value) => string',
+      description: 'Converts an item value to its form submission value.',
+    },
+    {
+      name: 'highlightItemOnHover',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether pointer hover highlights options.',
+    },
+    {
+      name: 'modal',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether the select enters a modal state when open.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Disables user interaction.',
+    },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Prevents changing the selected option.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Marks the select as required for form validation.',
+    },
+  ]}
+/>
+
+### Trigger
+
+A button that toggles the select popup. Renders a `<button>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-popup-open', description: 'Present when the select popup is open.' },
+    { name: 'data-disabled', description: 'Present when the select or trigger is disabled.' },
+    { name: 'data-readonly', description: 'Present when the select is read-only.' },
+    { name: 'data-required', description: 'Present when the select is required.' },
+    {
+      name: 'data-placeholder',
+      description: 'Present when no value is selected and a placeholder is shown.',
+    },
+  ]}
+/>
+
+### Value
+
+Displays the selected item label or placeholder. Renders a `<span>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'placeholder',
+      type: 'JSX.Element',
+      description: 'Fallback content rendered when no value is selected.',
+    },
+    {
+      name: 'children',
+      type: 'JSX.Element | ((value: unknown) => JSX.Element)',
+      description: 'Custom content or render function receiving the current selected value.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-placeholder', description: 'Present when displaying the placeholder.' }]}
+/>
+
+### Positioner
+
+Positions the popup against the trigger using `@floating-ui/dom`. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'side',
+      type: "'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end'",
+      defaultValue: "'bottom'",
+      description: 'Side of the anchor element to position against.',
+    },
+    {
+      name: 'align',
+      type: "'start' | 'center' | 'end'",
+      defaultValue: "'center'",
+      description: 'Alignment along the specified side.',
+    },
+    {
+      name: 'sideOffset',
+      type: 'number',
+      defaultValue: '0',
+      description: 'Distance between the anchor and popup in pixels.',
+    },
+    {
+      name: 'alignOffset',
+      type: 'number',
+      defaultValue: '0',
+      description: 'Additional offset along the alignment axis in pixels.',
+    },
+    {
+      name: 'collisionPadding',
+      type: 'number',
+      defaultValue: '5',
+      description: 'Space maintained from the collision boundary in pixels.',
+    },
+    {
+      name: 'anchor',
+      type: 'ReferenceElement | (() => ReferenceElement | undefined)',
+      description: 'Custom anchor element to position against.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the popup is open.' },
+    { name: 'data-closed', description: 'Present when the popup is closed.' },
+    { name: 'data-starting-style', description: 'Present when animating in.' },
+    { name: 'data-ending-style', description: 'Present when animating out.' },
+    { name: 'data-side', description: 'Resolved side relative to the anchor.' },
+    { name: 'data-align', description: 'Resolved alignment relative to the side.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--anchor-width', description: "The anchor element's width." },
+    { name: '--anchor-height', description: "The anchor element's height." },
+    {
+      name: '--available-width',
+      description: 'Available width between the trigger and viewport edge.',
+    },
+    {
+      name: '--available-height',
+      description: 'Available height between the trigger and viewport edge.',
+    },
+    {
+      name: '--transform-origin',
+      description: 'Computed transform origin pointing toward the anchor.',
+    },
+  ]}
+/>
+
+### Item & ItemIndicator
+
+`Select.Item` renders an individual option (`role="option"`). `Select.ItemIndicator` renders only when selected (unless `keepMounted` is set).
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'Value',
+      required: true,
+      description: 'Unique value identifying this select item.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Explicit text label matched during keyboard typeahead navigation.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the item ignores pointer and keyboard interaction.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-selected', description: 'Present when the item is currently selected.' },
+    {
+      name: 'data-highlighted',
+      description: 'Present when the item is keyboard- or pointer-highlighted.',
+    },
+    { name: 'data-disabled', description: 'Present when the item is disabled.' },
+  ]}
+/>
+
+### Additional parts
+
+- **`Select.Label`** — Accessible label linked to the trigger and listbox (`data-disabled`).
+- **`Select.Icon`** — Indicator icon inside the trigger (`data-popup-open`).
+- **`Select.Portal`** — Renders popup into `document.body` or a custom `container` (supports `keepMounted`).
+- **`Select.Backdrop`** — Backdrop overlay beneath the popup (`data-open`, `data-closed`, `data-starting-style`, `data-ending-style`).
+- **`Select.Popup`** — Popup surface wrapping the list (`data-open`, `data-closed`, `data-starting-style`, `data-ending-style`, `data-side`, `data-align`).
+- **`Select.List`** — `role="listbox"` container for items.
+- **`Select.ItemText`** — Text label inside `Select.Item`.
+- **`Select.Group` & `Select.GroupLabel`** — Accessible option grouping (`role="group"`).
+- **`Select.Separator`** — Visual and screen-reader separator (`role="separator"`).
+- **`Select.Arrow`** — Floating arrow element (`data-open`, `data-closed`, `data-side`, `data-align`).

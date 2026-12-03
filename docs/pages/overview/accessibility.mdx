@@ -1,0 +1,26 @@
+---
+title: Accessibility
+description: Built-in WAI-ARIA roles, focus management, keyboard navigation, and screen reader support.
+section: Overview
+---
+
+## WAI-ARIA compliance
+
+Every primitive in `@subf/ui` follows the [WAI-ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/) and aligns with Base UI's accessibility guarantees:
+
+- **Automatic ID association** — `Dialog.Title` and `Dialog.Description` automatically wire `aria-labelledby` and `aria-describedby` onto `Dialog.Popup`. `Select.Label` and `Select.GroupLabel` associate with `Select.Trigger`, `Select.List`, and `Select.Group`.
+- **Background inerting** — Modal overlays apply reference-counted `aria-hidden="true"` to sibling DOM subtrees while open, preventing screen readers from escaping behind an active modal.
+- **Scroll locking** — Modal dialogs lock background scroll with scrollbar-width compensation so the page does not shift horizontally.
+
+## Focus management
+
+- **Initial & final focus** — `Dialog.Popup` moves focus into the dialog on open (configurable via `initialFocus`) and restores focus to the trigger on close (configurable via `finalFocus`).
+- **Focus containment** — Modal and `'trap-focus'` dialogs cycle `Tab` and `Shift+Tab` inside composed-tree focusable descendants.
+- **Nested overlay stack** — Multiple open overlays coordinate via a per-document LIFO stack. Pressing `Escape` or clicking outside only dismisses the topmost overlay layer.
+
+## Keyboard interactions
+
+All interactive primitives support full keyboard control out of the box:
+
+- **Dialog**: `Escape` dismisses the top dialog; `Tab` / `Shift+Tab` cycles focus within the popup.
+- **Select**: `ArrowDown` / `ArrowUp` move highlight across enabled options, `Home` / `End` jump to the first or last option, `Enter` / `Space` selects, `Escape` closes, and printable characters trigger incremental typeahead search.

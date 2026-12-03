@@ -1,0 +1,49 @@
+---
+title: Styling
+description: Style @subf/ui components with UnoCSS, Tailwind CSS, functional class props, data attributes, and CSS variables.
+section: Handbook
+---
+
+## Styling with UnoCSS
+
+Because `@subf/ui` exposes semantic `data-*` attributes on every stateful part, you can style open, closed, highlighted, selected, disabled, and transition states directly with UnoCSS `data-[...]` variants:
+
+```tsx title="StyledSelectItem.tsx"
+<Select.Item
+  value="solid"
+  class="rounded-lg px-2.5 py-1.5 text-sm select-none data-[highlighted]:(bg-black text-white) data-[disabled]:opacity-40"
+>
+  <Select.ItemText>SolidJS 2.0</Select.ItemText>
+</Select.Item>
+```
+
+## Functional `class` and `style` props
+
+Just like Base UI, every rendered part accepts either a static value or a function receiving the part's current `state`:
+
+```tsx title="FunctionalClass.tsx"
+<Select.Trigger
+  class={(state) => [
+    'inline-flex h-9 items-center rounded-lg border px-3 text-sm',
+    state.open && 'border-blue-500 ring-2 ring-blue-500/20',
+    state.disabled && 'cursor-not-allowed opacity-50',
+  ]}
+>
+  <Select.Value placeholder="Choose an option" />
+</Select.Trigger>
+```
+
+Notice that `@subf/ui` uses SolidJS 2.0's native `class` prop (`JSX.ClassValue` — strings, conditional objects, and nested arrays) rather than React's `className`.
+
+## CSS custom properties
+
+Positioned and nested components expose runtime measurements as CSS custom properties:
+
+- **Dialog.Popup**: `--nested-dialogs` (number of open nested child dialogs).
+- **Select.Positioner**: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, and `--transform-origin`.
+
+```tsx title="MatchTriggerWidth.tsx"
+<Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-xl border bg-white p-1 shadow-lg">
+  ...
+</Select.Popup>
+```

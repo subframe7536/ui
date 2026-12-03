@@ -1,0 +1,47 @@
+---
+title: TypeScript
+description: Strict TypeScript types, merged component namespaces, and shared Base UI types.
+section: Handbook
+---
+
+## Merged component namespaces
+
+Every component part exports a merged TypeScript namespace matching `@base-ui/react`, so you can reference `Props`, `State`, `Actions`, `ChangeEventReason`, and `ChangeEventDetails` directly from the component namespace:
+
+```tsx title="ComponentTypes.tsx"
+import { Dialog } from '@subf/ui/dialog'
+import type { Select } from '@subf/ui/select'
+
+type MyDialogProps = Dialog.Root.Props
+type MyPopupState = Dialog.Popup.State
+type MyChangeDetails = Dialog.Root.ChangeEventDetails
+
+type FontSelectProps = Select.Root.Props<'sans' | 'serif' | 'mono', false>
+```
+
+## Shared public types
+
+Import shared event, render, and styling types from `@subf/ui/types` (or root `@subf/ui`):
+
+```ts title="SharedTypes.ts"
+import type {
+  BaseUIChangeEventDetails,
+  BaseUIComponentProps,
+  BaseUIEvent,
+  ComponentRenderFn,
+  ComponentRenderProp,
+} from '@subf/ui/types'
+```
+
+## Data attribute & CSS variable constants
+
+Every stateful part also exports typed string constant namespaces for programmatic queries or tests:
+
+```ts title="Constants.ts"
+import { DialogPopupCssVariables, DialogPopupDataAttributes } from '@subf/ui/dialog'
+import { SelectPositionerCssVariables } from '@subf/ui/select'
+
+console.log(DialogPopupDataAttributes.nestedDialogOpen) // 'data-nested-dialog-open'
+console.log(DialogPopupCssVariables.nestedDialogs) // '--nested-dialogs'
+console.log(SelectPositionerCssVariables.anchorWidth) // '--anchor-width'
+```
