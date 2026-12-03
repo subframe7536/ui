@@ -88,7 +88,7 @@ src/                              <── mirrors mui/base-ui/packages/react/src
    - **Comments & JSDoc:** Preserve and migrate all JSDoc comments on components, props, `State` interfaces, `*DataAttributes.ts`, `*CssVars.ts`, and non-obvious inline behavioral comments from upstream `mui/base-ui` (adapting only React-specific wording to Solid 2.0). Never strip existing JSDoc or explanatory comments during refactoring or porting.
    - **Test cases:** Preserve all existing unit/interaction tests and migrate corresponding colocated test suites (`<Component><Part>.test.tsx`) from upstream `mui/base-ui` whenever porting or modifying a component. Never delete or weaken test assertions to make a refactor pass.
 
-See [docs/architecture.md](./docs/architecture.md) for the full Base UI -> SolidJS 2.0 mechanism mapping.
+See [.agents/architect.md](./.agents/architect.md) for the live system architecture, component dependency graph, and current migration status & progress (keep it updated whenever a component or internal primitive changes), [docs/architecture.md](./docs/architecture.md) for the Base UI -> SolidJS 2.0 mechanism mapping, and [.agents/skills/base-ui-parity/SKILL.md](./.agents/skills/base-ui-parity/SKILL.md) for the end-to-end Base UI parity migration & update workflow.
 
 ## Non-Negotiable Architecture Rules
 
