@@ -188,6 +188,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     shift: () => props.alignOffset ?? 0,
     overflowPadding: () => props.collisionPadding ?? 5,
     positionMethod: () => props.positionMethod,
+    collisionBoundary: () => props.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
     disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
@@ -250,14 +251,15 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   )
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
+    const pos = props.positionMethod ?? 'absolute'
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     const pointerEvents = isInert() ? 'none' : undefined
     if (typeof userStyle === 'string') {
       const pe = pointerEvents ? `pointer-events:${pointerEvents};` : ''
-      return `position:absolute;top:0;left:0;${pe}${userStyle}`
+      return `position:${pos};top:0;left:0;${pe}${userStyle}`
     }
     return {
-      position: 'absolute',
+      position: pos,
       top: '0',
       left: '0',
       ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),

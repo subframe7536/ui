@@ -235,7 +235,10 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
       return resolveOffset(props.alignOffset, defaultAlignOffset)
     },
     overflowPadding: resolvedCollisionPadding,
+    positionMethod: () => (isContextMenuRoot() ? 'fixed' : props.positionMethod),
+    collisionBoundary: () => props.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),

@@ -164,7 +164,11 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     gutter: () => props.sideOffset ?? positionerProps()?.sideOffset ?? 0,
     shift: () => props.alignOffset ?? positionerProps()?.alignOffset ?? 0,
     overflowPadding: resolvedCollisionPadding,
+    positionMethod: () => props.positionMethod ?? positionerProps()?.positionMethod,
+    collisionBoundary: () => props.collisionBoundary ?? positionerProps()?.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () =>
+      Boolean(props.disableAnchorTracking ?? positionerProps()?.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky ?? positionerProps()?.sticky),

@@ -177,6 +177,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
     overflowPadding: () => props.collisionPadding ?? 5,
+    positionMethod: () => props.positionMethod,
     collisionBoundary: () => props.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
     disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
@@ -202,7 +203,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
   })
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
-    const pos = props.positionMethod ?? 'fixed'
+    const pos = props.positionMethod ?? 'absolute'
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (typeof userStyle === 'string') {
       return `position:${pos};top:0;left:0;${userStyle}`
