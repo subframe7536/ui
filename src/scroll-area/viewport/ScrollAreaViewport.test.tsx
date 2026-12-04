@@ -75,6 +75,7 @@ describe('<ScrollArea.Viewport />', () => {
     const observers = new Set<{ callback: ResizeObserverCallback; instance: ResizeObserver }>()
     const originalRO = window.ResizeObserver
 
+    /* oxlint-disable class-methods-use-this -- mock observer ignores instance state */
     class MockResizeObserver implements ResizeObserver {
       callback: ResizeObserverCallback
       constructor(callback: ResizeObserverCallback) {
@@ -83,7 +84,7 @@ describe('<ScrollArea.Viewport />', () => {
       observe(): void {
         observers.add({ callback: this.callback, instance: this })
       }
-      unobserve(): void {}
+      unobserve = (): void => {}
       disconnect(): void {
         for (const entry of observers) {
           if (entry.instance === this) {
@@ -91,10 +92,9 @@ describe('<ScrollArea.Viewport />', () => {
           }
         }
       }
-      takeRecords(): Array<ResizeObserverEntry> {
-        return []
-      }
+      takeRecords = (): Array<ResizeObserverEntry> => []
     }
+    /* oxlint-enable class-methods-use-this */
 
     window.ResizeObserver = MockResizeObserver
 
@@ -207,13 +207,15 @@ describe('<ScrollArea.Viewport />', () => {
   it('throws when Viewport or Content is rendered outside its required context', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(() => render(() => <ScrollArea.Viewport />)).toThrow()
+    expect(() => render(() => <ScrollArea.Viewport />)).toThrow(
+      /useScrollAreaRootContext must be used/,
+    )
     expect(() =>
       render(() => (
         <ScrollArea.Root>
           <ScrollArea.Content />
         </ScrollArea.Root>
       )),
-    ).toThrow()
+    ).toThrow(/useScrollAreaViewportContext must be used/)
   })
 })

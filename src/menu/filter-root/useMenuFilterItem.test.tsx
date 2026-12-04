@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Menu } from '../index'
 
-describe('Menu filter item matching', () => {
+describe('menu filter item matching', () => {
   it('uses the label prop for filtering when provided', () => {
     render(() => (
       <Menu.FilterProvider>

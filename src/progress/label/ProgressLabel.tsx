@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 

@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
+
 import { NavigationMenuPortalProvider } from './NavigationMenuPortalContext'
 
 export interface NavigationMenuPortalState extends Record<string, unknown> {}

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Menu } from '../menu'
+
 import { Menubar } from './Menubar'
 
 function renderMenubar(

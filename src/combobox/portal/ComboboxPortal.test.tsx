@@ -6,7 +6,7 @@ import { Combobox } from '../index'
 describe('<Combobox.Portal />', () => {
   it('mounts popup into a custom container when open', () => {
     const container = document.createElement('div')
-    document.body.appendChild(container)
+    document.body.append(container)
 
     render(() => (
       <Combobox.Root items={['Apple']} defaultOpen>

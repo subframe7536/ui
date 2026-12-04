@@ -8,7 +8,7 @@ export function stringifyLocale(locale?: Intl.LocalesArgument): string {
     return locale.map((value) => stringifyLocale(value)).join(',')
   }
 
-  if (locale == null) {
+  if (locale === undefined || locale === null) {
     return ''
   }
 

@@ -3,12 +3,13 @@ import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Form } from '../../form'
-import { Field, type FieldValidityState } from '../index'
+import { Field } from '../index'
+import type { FieldValidityState } from '../index'
 
 describe('<Field.Validity />', () => {
   it('passes validity data in validationMode="onSubmit" and updates when corrected', () => {
     let latestState: FieldValidityState | undefined
-    const handleValidity = vi.fn((state: FieldValidityState) => {
+    const handleValidity = vi.fn<(...args: Array<any>) => any>((state: FieldValidityState) => {
       latestState = state
       return <span data-testid="status">{String(state.validity.valid)}</span>
     })

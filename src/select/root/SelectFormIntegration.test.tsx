@@ -4,12 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Field } from '../../field'
 import { Form } from '../../form'
-
 import { Select } from '../index'
 
 describe('<Select.Root /> x <Field.Root /> x <Form />', () => {
   it('inherits Field.Root disabled & name, submits value in Form, and resets on native form.reset()', () => {
-    const onFormSubmit = vi.fn()
+    const onFormSubmit = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Form data-testid="form" onFormSubmit={onFormSubmit}>

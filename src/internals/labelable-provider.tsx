@@ -9,7 +9,7 @@ import { createId } from './utils'
 
 const NOOP = (): void => {}
 const NOOP_SETTER = NOOP as Setter<any>
-const EMPTY_MESSAGE_IDS: string[] = []
+const EMPTY_MESSAGE_IDS: Array<string> = []
 
 function resolveAccessor<T>(value: MaybeAccessor<T>): T {
   return typeof value === 'function' ? (value as () => T)() : value
@@ -96,11 +96,11 @@ export interface LabelableContextValue {
   /**
    * An array of `id`s of elements that provide an accessible description.
    */
-  messageIds: Accessor<string[]>
+  messageIds: Accessor<Array<string>>
   /**
    * Updates the list of accessible description `id`s.
    */
-  setMessageIds: Setter<string[]>
+  setMessageIds: Setter<Array<string>>
   /**
    * Merges an external `aria-describedby` string with ancestor and local `messageIds`.
    */
@@ -149,7 +149,7 @@ export function LabelableProvider(props: LabelableProviderProps): JSX.Element {
     defaultControlId,
   )
   const [labelIdState, setLabelIdState] = createSignal<string | undefined>(undefined)
-  const [messageIds, setMessageIds] = createSignal<string[]>([])
+  const [messageIds, setMessageIds] = createSignal<Array<string>>([])
 
   const parentContext = useLabelableContext()
   const registrations = new Map<symbol, string | null>()
@@ -482,6 +482,10 @@ export function focusElementWithVisible(element: HTMLElement): void {
   } as FocusOptions)
 }
 
+function handlePointerDown(event: PointerEvent): void {
+  event.preventDefault()
+}
+
 /**
  * Registers a label element with the nearest `<LabelableProvider>` and returns reactive DOM props
  * for either a native `<label>` (`for`, `onMouseDown`) or a non-native label (`onClick`, `onPointerDown`).
@@ -559,10 +563,6 @@ export function useLabel(params: UseLabelParameters = {}): UseLabelReturnValue {
     }
 
     focusControl(event)
-  }
-
-  function handlePointerDown(event: PointerEvent): void {
-    event.preventDefault()
   }
 
   return {

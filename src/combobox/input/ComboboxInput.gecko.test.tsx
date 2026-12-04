@@ -5,7 +5,7 @@ import { Combobox } from '../index'
 
 describe('<Combobox.Input /> (Gecko keyDown during composition)', () => {
   it('ignores Enter and ArrowDown while isComposing is true', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     const { getByRole } = render(() => (
       <Combobox.Root items={['Apple', 'Banana']} defaultOpen onValueChange={onValueChange}>
         <Combobox.Input />

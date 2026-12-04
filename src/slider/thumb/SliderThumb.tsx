@@ -39,7 +39,7 @@ const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft
 const ALL_KEYS = new Set([...COMPOSITE_KEYS, 'PageUp', 'PageDown'])
 
 function getDefaultAriaValueText(
-  values: readonly number[],
+  values: ReadonlyArray<number>,
   index: number,
   format: Intl.NumberFormatOptions | undefined,
   locale: Intl.LocalesArgument | undefined,
@@ -530,7 +530,8 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
         tabindex={props.tabindex}
         aria-label={ariaLabel()}
         aria-labelledby={
-          props['aria-labelledby'] ?? (ariaLabel() == null ? root.labelId() : undefined)
+          props['aria-labelledby'] ??
+          (ariaLabel() === undefined || ariaLabel() === null ? root.labelId() : undefined)
         }
         aria-describedby={props['aria-describedby']}
         aria-orientation={root.orientation()}
@@ -539,9 +540,9 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
         aria-invalid={!disabled() && field.invalid() ? 'true' : undefined}
         style={inputStyle()}
         onChange={handleRangeChange}
-        onFocus={composeHandlers(props.onFocus, handleInputFocus)}
-        onBlur={composeHandlers(props.onBlur, handleInputBlur)}
-        onKeyDown={composeHandlers(props.onKeyDown, handleInputKeyDown)}
+        onFocus={(event) => composeHandlers(props.onFocus, handleInputFocus)(event)}
+        onBlur={(event) => composeHandlers(props.onBlur, handleInputBlur)(event)}
+        onKeyDown={(event) => composeHandlers(props.onKeyDown, handleInputKeyDown)(event)}
       />
     </Render>
   )

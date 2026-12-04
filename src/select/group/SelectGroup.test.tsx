@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Group', () => {
+describe('select.Group', () => {
   it('renders role="group" and associates aria-labelledby with Select.GroupLabel', () => {
     render(() => (
       <Select.Root defaultOpen>

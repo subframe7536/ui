@@ -23,10 +23,10 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import * as NavigationMenuPositionerCssVars from '../positioner/NavigationMenuPositionerCssVars'
 import { CLOSE_DELAY, OPEN_DELAY } from '../utils/constants'
 import { setSharedFixedSize } from '../utils/setSharedFixedSize'
+
 import {
   NavigationMenuRootProvider,
   useOptionalNavigationMenuRootContext,
@@ -161,7 +161,7 @@ export function NavigationMenuRoot<Value = any>(
   props: NavigationMenuRootProps<Value>,
 ): JSX.Element {
   const parentRootContext = useOptionalNavigationMenuRootContext()
-  const nested = () => parentRootContext != null
+  const nested = () => parentRootContext !== undefined && parentRootContext !== null
 
   const delay = () => props.delay ?? OPEN_DELAY
   const closeDelay = () => props.closeDelay ?? CLOSE_DELAY
@@ -179,7 +179,7 @@ export function NavigationMenuRoot<Value = any>(
   })
 
   // Derive open state from value being non-nullish
-  const open = () => value() != null
+  const open = () => value() !== undefined && value() !== null
 
   const [rootElement, setRootElement] = createSignal<HTMLElement>()
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement>()
@@ -268,7 +268,11 @@ export function NavigationMenuRoot<Value = any>(
       !isReturnFocusBlocked &&
       isHTMLElement(prevTriggerEl) &&
       (activeEl === doc.body ||
-        (popupEl != null && activeEl != null && containsComposed(popupEl, activeEl)))
+        (popupEl !== undefined &&
+          popupEl !== null &&
+          activeEl !== undefined &&
+          activeEl !== null &&
+          containsComposed(popupEl, activeEl)))
     ) {
       try {
         prevTriggerEl.focus({ preventScroll: true })
@@ -447,7 +451,7 @@ export function NavigationMenuRoot<Value = any>(
     nextValue: Value | null,
     eventDetails: Omit<NavigationMenuRootChangeEventDetails, 'preventUnmountOnClose'>,
   ): void => {
-    if (nextValue == null) {
+    if (nextValue === undefined || nextValue === null) {
       closeReason = eventDetails.reason
     } else {
       setOpenReason(eventDetails.reason)
@@ -468,8 +472,8 @@ export function NavigationMenuRoot<Value = any>(
       }
     }
 
-    if (nextValue == null) {
-      if (currentValue != null) {
+    if (nextValue === undefined || nextValue === null) {
+      if (currentValue !== undefined && currentValue !== null) {
         setPreventUnmountOnClose(unmountPrevented)
       }
       setActivationDirection(null)
@@ -477,7 +481,7 @@ export function NavigationMenuRoot<Value = any>(
 
     if (
       nested() &&
-      nextValue == null &&
+      (nextValue === undefined || nextValue === null) &&
       eventDetails.reason === REASONS.linkPress &&
       parentRootContext
     ) {

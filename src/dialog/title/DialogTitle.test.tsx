@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Title', () => {
+describe('dialog.Title', () => {
   it('renders an h2 by default, links aria-labelledby, and cleans up on unmount', () => {
     const [showTitle, setShowTitle] = createSignal(true)
 

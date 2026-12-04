@@ -30,8 +30,8 @@ import { SliderRootContextProvider } from './SliderRootContext'
 import type { RegisteredThumb, SliderRootContextValue } from './SliderRootContext'
 
 function areValuesEqual(
-  newValue: number | readonly number[],
-  oldValue: number | readonly number[],
+  newValue: number | ReadonlyArray<number>,
+  oldValue: number | ReadonlyArray<number>,
 ): boolean {
   return (
     newValue === oldValue ||
@@ -86,7 +86,7 @@ export interface SliderRootState extends FieldRootState, Record<string, unknown>
   /**
    * The raw number value of the slider.
    */
-  values: readonly number[]
+  values: ReadonlyArray<number>
 }
 
 export interface SliderRootChangeEventCustomProperties {
@@ -118,7 +118,7 @@ export type SliderRootCommitEventReason =
 export type SliderRootCommitEventDetails = BaseUIGenericEventDetails<SliderRootCommitEventReason>
 
 export interface SliderRootProps<
-  Value extends number | readonly number[] = number | readonly number[],
+  Value extends number | ReadonlyArray<number> = number | ReadonlyArray<number>,
 > extends BaseUIComponentProps<'div', SliderRootState> {
   /**
    * The uncontrolled value of the slider when it's initially rendered.
@@ -235,9 +235,9 @@ export interface SliderRootProps<
  *
  * Documentation: [Base UI Slider](https://base-ui.com/react/components/slider)
  */
-export function SliderRoot<Value extends number | readonly number[] = number | readonly number[]>(
-  props: SliderRootProps<Value>,
-): JSX.Element {
+export function SliderRoot<
+  Value extends number | ReadonlyArray<number> = number | ReadonlyArray<number>,
+>(props: SliderRootProps<Value>): JSX.Element {
   const field = useFieldRootContext(true)
   const formContext = useFormContext()
   const labelable = useLabelableContext()
@@ -270,21 +270,21 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
       labelable.labelId(),
   )
 
-  const [uncontrolledValue, setUncontrolledValue] = createSignal<number | readonly number[]>(
+  const [uncontrolledValue, setUncontrolledValue] = createSignal<number | ReadonlyArray<number>>(
     untrack(() => props.defaultValue ?? min()),
   )
   const isControlled = (): boolean => props.value !== undefined
-  const valueUnwrapped = createMemo<number | readonly number[]>(() =>
-    isControlled() ? (props.value as number | readonly number[]) : uncontrolledValue(),
+  const valueUnwrapped = createMemo<number | ReadonlyArray<number>>(() =>
+    isControlled() ? (props.value as number | ReadonlyArray<number>) : uncontrolledValue(),
   )
 
   const [sliderEl, setSliderEl] = createSignal<HTMLDivElement | null>(null)
   const sliderRef: { current: HTMLDivElement | null } = { current: null }
   const controlRef: { current: HTMLElement | null } = { current: null }
-  const thumbRefs: { current: (HTMLElement | null)[] } = { current: [] }
+  const thumbRefs: { current: Array<HTMLElement | null> } = { current: [] }
   const pressedThumbCenterOffsetRef: { current: number | null } = { current: null }
   const pressedThumbIndexRef = { current: -1 }
-  const pressedValuesRef: { current: readonly number[] | null } = { current: null }
+  const pressedValuesRef: { current: ReadonlyArray<number> | null } = { current: null }
   const lastChangeReasonRef: { current: SliderRoot.ChangeEventReason } = {
     current: SLIDER_REASONS.none,
   }
@@ -292,11 +292,11 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
   const [active, setActiveState] = createSignal(-1)
   const [lastUsedThumbIndex, setLastUsedThumbIndex] = createSignal(-1)
   const [dragging, setDragging] = createSignal(false)
-  const [indicatorPosition, setIndicatorPosition] = createSignal<(number | undefined)[]>([
+  const [indicatorPosition, setIndicatorPosition] = createSignal<Array<number | undefined>>([
     undefined,
     undefined,
   ])
-  const [thumbEntries, setThumbEntries] = createSignal<RegisteredThumb[]>([])
+  const [thumbEntries, setThumbEntries] = createSignal<Array<RegisteredThumb>>([])
 
   const setActive = (index: number): void => {
     setActiveState(index)
@@ -338,7 +338,7 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
 
   const range = (): boolean => Array.isArray(valueUnwrapped())
 
-  const values = createMemo<readonly number[]>(() => {
+  const values = createMemo<ReadonlyArray<number>>(() => {
     const raw = valueUnwrapped()
     const currentMin = min()
     const currentMax = max()
@@ -348,7 +348,7 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
     return raw.map((val) => clamp(val, currentMin, currentMax)).sort(asc)
   })
 
-  const fieldValue = createMemo<number | readonly number[]>(() =>
+  const fieldValue = createMemo<number | ReadonlyArray<number>>(() =>
     range() ? values() : values()[0]!,
   )
 
@@ -391,7 +391,7 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
 
       const initialValue = untrack(field.validityData).initialValue as
         | number
-        | readonly number[]
+        | ReadonlyArray<number>
         | undefined
       const isDirty =
         Array.isArray(nextValue) && Array.isArray(initialValue)
@@ -413,7 +413,7 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
     })
     ;(
       props.onValueChange as
-        | ((val: number | readonly number[], d: SliderRoot.ChangeEventDetails) => void)
+        | ((val: number | ReadonlyArray<number>, d: SliderRoot.ChangeEventDetails) => void)
         | undefined
     )?.(normalizedReset, details)
 
@@ -427,18 +427,18 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
   })
 
   const onValueCommitted = (
-    newValue: number | readonly number[],
+    newValue: number | ReadonlyArray<number>,
     details: SliderRoot.CommitEventDetails,
   ): void => {
     ;(
       props.onValueCommitted as
-        | ((val: number | readonly number[], d: SliderRoot.CommitEventDetails) => void)
+        | ((val: number | ReadonlyArray<number>, d: SliderRoot.CommitEventDetails) => void)
         | undefined
     )?.(newValue, details)
   }
 
   const setValue = (
-    newValue: number | number[],
+    newValue: number | Array<number>,
     details: SliderRoot.ChangeEventDetails,
   ): boolean => {
     if (
@@ -465,7 +465,7 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
     details.event = clonedEvent as never
     ;(
       props.onValueChange as
-        | ((val: number | number[], d: SliderRoot.ChangeEventDetails) => void)
+        | ((val: number | Array<number>, d: SliderRoot.ChangeEventDetails) => void)
         | undefined
     )?.(newValue, details)
 
@@ -663,7 +663,7 @@ export function SliderRoot<Value extends number | readonly number[] = number | r
 
 export namespace SliderRoot {
   export type State = SliderRootState
-  export type Props<Value extends number | readonly number[] = number | readonly number[]> =
+  export type Props<Value extends number | ReadonlyArray<number> = number | ReadonlyArray<number>> =
     SliderRootProps<Value>
   export type ChangeEventReason = SliderRootChangeEventReason
   export type ChangeEventDetails = SliderRootChangeEventDetails

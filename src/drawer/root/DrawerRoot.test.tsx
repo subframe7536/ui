@@ -7,7 +7,7 @@ import type { DrawerRootActions, DrawerRootChangeEventDetails } from '../index'
 
 afterEach(cleanup)
 
-describe('Drawer.Root', () => {
+describe('drawer.Root', () => {
   it('opens and closes uncontrolled via Trigger, Close, Escape, and outside press', () => {
     render(() => (
       <Drawer.Root>
@@ -65,7 +65,7 @@ describe('Drawer.Root', () => {
   })
 
   it('respects controlled open, onOpenChange details, and eventDetails.cancel()', () => {
-    const reasons: string[] = []
+    const reasons: Array<string> = []
     let cancelNext = false
 
     const [open, setOpen] = createSignal(false)
@@ -192,7 +192,7 @@ describe('Drawer.Root', () => {
   })
 
   it('resets the active snap point when closing and respects canceled close', () => {
-    const onSnapPointChange = vi.fn()
+    const onSnapPointChange = vi.fn<(...args: Array<any>) => any>()
     let cancelClose = true
 
     render(() => (

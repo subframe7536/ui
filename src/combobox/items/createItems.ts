@@ -1,6 +1,7 @@
 import { stringifyAsLabel } from '../../internals/item-equality'
 import type { ItemEqualityComparer } from '../../internals/item-equality'
 import { flattenLeafItems } from '../root/utils/resolveValueLabel'
+
 import { findCollectionItem } from './itemCollection'
 import type { ComboboxItemCollection } from './itemCollection'
 
@@ -22,7 +23,7 @@ type RemoveIndexSignature<Type> = {
 type HasGroupShape<Item> = Item extends object
   ? 'items' extends keyof RemoveIndexSignature<Item>
     ? [Extract<NonNullable<Item['items']>, ReadonlyArray<unknown>>] extends [never]
-      ? never[] extends NonNullable<Item['items']>
+      ? Array<never> extends NonNullable<Item['items']>
         ? true
         : never
       : true
@@ -42,8 +43,8 @@ type RejectGroupShapedItems<Item> =
       : unknown
 
 type ComboboxItemsData<Item> =
-  | (Extract<Item, { items: ReadonlyArray<unknown> }> extends never ? readonly Item[] : never)
-  | readonly { items: ReadonlyArray<Item> }[]
+  | (Extract<Item, { items: ReadonlyArray<unknown> }> extends never ? ReadonlyArray<Item> : never)
+  | ReadonlyArray<{ items: ReadonlyArray<Item> }>
 
 export interface CreateComboboxItemsOptions<
   Item,
@@ -90,10 +91,10 @@ export function createComboboxItems<Item, Value extends ComboboxPrimitiveValue>(
   function ensureDerived() {
     if (valueToItem === null) {
       const derived = new Map<Value, Item>()
-      const leafItems = data ? flattenLeafItems<Item>(data as readonly Item[]) : []
+      const leafItems = data ? flattenLeafItems<Item>(data as ReadonlyArray<Item>) : []
 
       for (const item of leafItems) {
-        if (item == null) {
+        if (item === undefined || item === null) {
           continue
         }
 
@@ -116,7 +117,7 @@ export function createComboboxItems<Item, Value extends ComboboxPrimitiveValue>(
   }
 
   function value(item: Item): Value {
-    if (item == null) {
+    if (item === undefined || item === null) {
       return item as unknown as Value
     }
     return getValue(item)

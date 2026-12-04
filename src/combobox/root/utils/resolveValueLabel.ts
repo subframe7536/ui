@@ -7,15 +7,15 @@ import type { ItemEqualityComparer } from '../../../internals/item-equality'
 
 export interface Group<Item = any> {
   value: unknown
-  items: Item[]
+  items: Array<Item>
 }
 
 /**
  * Checks whether an items array is grouped (each entry is an object with an `items` array).
  */
 export function isGroupedItems<Item>(
-  items: readonly Item[] | readonly Group<Item>[] | undefined,
-): items is readonly Group<Item>[] {
+  items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
+): items is ReadonlyArray<Group<Item>> {
   return (
     Array.isArray(items) &&
     items.length > 0 &&
@@ -30,15 +30,15 @@ export function isGroupedItems<Item>(
  * Flattens either a flat item array or an array of groups into a single flat leaf-item array.
  */
 export function flattenLeafItems<Item>(
-  items: readonly Item[] | readonly Group<Item>[] | undefined,
-): readonly Item[] {
+  items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
+): ReadonlyArray<Item> {
   if (!items || items.length === 0) {
     return []
   }
   if (!isGroupedItems(items)) {
-    return items as readonly Item[]
+    return items as ReadonlyArray<Item>
   }
-  const flat: Item[] = []
+  const flat: Array<Item> = []
   for (const group of items) {
     for (const item of group.items) {
       flat.push(item)
@@ -49,7 +49,7 @@ export function flattenLeafItems<Item>(
 
 function findMatchingItem<Item>(
   value: unknown,
-  items: readonly Item[] | readonly Group<Item>[] | undefined,
+  items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
   isItemEqualToValue: ItemEqualityComparer = defaultItemEquality,
 ): Item | undefined {
   if (!items) {
@@ -57,7 +57,7 @@ function findMatchingItem<Item>(
   }
   const flat = flattenLeafItems(items)
   for (const item of flat) {
-    if (item != null && typeof item === 'object' && 'value' in item) {
+    if (item !== undefined && item !== null && typeof item === 'object' && 'value' in item) {
       if (compareItemEquality((item as { value: unknown }).value, value, isItemEqualToValue)) {
         return item
       }
@@ -73,14 +73,14 @@ function findMatchingItem<Item>(
  */
 export function resolveSelectedLabel<Item>(
   selectedValue: unknown,
-  items: readonly Item[] | readonly Group<Item>[] | undefined,
+  items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
   itemToStringLabel?: (item: any) => string,
   isItemEqualToValue: ItemEqualityComparer = defaultItemEquality,
 ): string {
-  if (itemToStringLabel && selectedValue != null) {
+  if (itemToStringLabel && selectedValue !== undefined && selectedValue !== null) {
     return itemToStringLabel(selectedValue) ?? ''
   }
-  if (selectedValue == null) {
+  if (selectedValue === undefined || selectedValue === null) {
     const matchedNull = findMatchingItem(selectedValue, items, isItemEqualToValue)
     if (matchedNull && typeof matchedNull === 'object' && 'label' in matchedNull) {
       return String((matchedNull as { label: unknown }).label ?? '')
@@ -98,8 +98,8 @@ export function resolveSelectedLabel<Item>(
  * Resolves the display labels for an array of selected values.
  */
 export function resolveMultipleLabels<Item>(
-  selectedValues: readonly unknown[],
-  items: readonly Item[] | readonly Group<Item>[] | undefined,
+  selectedValues: ReadonlyArray<unknown>,
+  items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
   itemToStringLabel?: (item: any) => string,
   isItemEqualToValue: ItemEqualityComparer = defaultItemEquality,
 ): string {

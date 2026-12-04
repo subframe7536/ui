@@ -33,6 +33,6 @@ describe('<Switch.Thumb />', () => {
   })
 
   it('throws when rendered outside Switch.Root', () => {
-    expect(() => render(() => <Switch.Thumb />)).toThrow()
+    expect(() => render(() => <Switch.Thumb />)).toThrow(/useSwitchRootContext must be used/)
   })
 })

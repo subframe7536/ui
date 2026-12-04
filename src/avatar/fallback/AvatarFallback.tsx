@@ -9,7 +9,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { AvatarRootState } from '../root/AvatarRoot'
 import { useAvatarRootContext } from '../root/AvatarRootContext'
 

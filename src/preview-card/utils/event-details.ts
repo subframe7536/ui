@@ -1,6 +1,5 @@
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { ReasonToEvent } from '../../internals/event-details'
-
 import type {
   PreviewCardRootChangeEventDetails,
   PreviewCardRootChangeEventReason,

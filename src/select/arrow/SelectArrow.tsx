@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectArrowState extends Record<string, unknown> {

@@ -130,6 +130,6 @@ describe('<Popover.Backdrop />', () => {
   })
 
   it('throws when rendered outside Popover.Root', () => {
-    expect(() => render(() => <Popover.Backdrop />)).toThrow()
+    expect(() => render(() => <Popover.Backdrop />)).toThrow(/usePopoverContext must be used/)
   })
 })

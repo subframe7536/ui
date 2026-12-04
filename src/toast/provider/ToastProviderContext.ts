@@ -5,7 +5,6 @@ import { createContextProvider } from '../../internals/create-context-provider'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { TimeoutController } from '../../internals/timeout-manager'
-
 import { generateToastId } from '../createToastManager'
 import type {
   ToastManagerAddOptions,
@@ -619,7 +618,7 @@ export function createToastProviderState(
           timeout: errorOptions.timeout,
         })
 
-        return Promise.reject(error)
+        throw error
       })
 
     if (Object.hasOwn(options, 'setPromise')) {

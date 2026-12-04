@@ -53,7 +53,7 @@ describe('<Collapsible.Root />', () => {
   })
 
   it('supports controlled open and calls onOpenChange with trigger-press reason', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
     const [open, setOpen] = createSignal(false)
 
     render(() => (
@@ -101,7 +101,7 @@ describe('<Collapsible.Root />', () => {
   })
 
   it('ignores interaction when disabled', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Collapsible.Root disabled onOpenChange={onOpenChange} data-testid="root">

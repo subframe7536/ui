@@ -9,7 +9,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useDialogPortalContext } from '../portal/DialogPortalContext'
 import { useDialogContext } from '../root/DialogRootContext'
 

@@ -19,6 +19,15 @@ export interface SliderLabelProps extends Omit<
   'id'
 > {}
 
+const handleMouseDown = (
+  event: MouseEvent & { currentTarget: HTMLDivElement; target: Element },
+): void => {
+  // Prevent text selection when double-clicking the label.
+  if (!event.defaultPrevented && event.detail > 1) {
+    event.preventDefault()
+  }
+}
+
 /**
  * An accessible label that is automatically associated with the slider thumbs.
  * Renders a `<div>` element.
@@ -38,15 +47,6 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
   onCleanup(() => {
     setLabelId(undefined)
   })
-
-  const handleMouseDown = (
-    event: MouseEvent & { currentTarget: HTMLDivElement; target: Element },
-  ): void => {
-    // Prevent text selection when double-clicking the label.
-    if (!event.defaultPrevented && event.detail > 1) {
-      event.preventDefault()
-    }
-  }
 
   const handleClick = (): void => {
     const inputs = controlRef.current?.querySelectorAll('input[type="range"]')

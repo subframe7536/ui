@@ -10,8 +10,8 @@ describe('createTimeout', () => {
 
   it('starts, restarts, and clears scheduled callbacks', () => {
     vi.useFakeTimers()
-    const first = vi.fn()
-    const second = vi.fn()
+    const first = vi.fn<(...args: Array<any>) => any>()
+    const second = vi.fn<(...args: Array<any>) => any>()
 
     const timeout = createTimeout()
     expect(timeout.isStarted()).toBe(false)
@@ -32,7 +32,7 @@ describe('createTimeout', () => {
 
   it('clears pending timeouts automatically when the reactive owner disposes', () => {
     vi.useFakeTimers()
-    const callback = vi.fn()
+    const callback = vi.fn<(...args: Array<any>) => any>()
 
     const dispose = createRoot((cleanup) => {
       const timeout = createTimeout()

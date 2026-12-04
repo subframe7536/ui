@@ -2,7 +2,6 @@ import type { ReferenceElement } from '@floating-ui/dom'
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
-
 import type { MenuRootChangeEventDetails } from '../../menu/root/MenuRootContext'
 
 export interface ContextMenuRootContextValue {

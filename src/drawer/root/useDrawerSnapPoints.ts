@@ -3,6 +3,7 @@ import type { Accessor } from 'solid-js'
 
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
 import { clamp, ownerDocument, ownerWindow } from '../utils/swipe-dismiss'
+
 import { useDrawerRootContext } from './DrawerRootContext'
 import type { DrawerRootContextValue, DrawerSnapPoint } from './DrawerRootContext'
 
@@ -64,7 +65,7 @@ export function resolveSnapPointValue(
 /**
  * Returns the index of the value closest to `target`, or `-1` if `values` is empty.
  */
-export function closestSnapPointIndex(values: number[], target: number): number {
+export function closestSnapPointIndex(values: Array<number>, target: number): number {
   let closestIndex = -1
   let closestDistance = Infinity
 
@@ -84,12 +85,12 @@ export function closestSnapPointIndex(values: number[], target: number): number 
 }
 
 export interface DrawerSnapPointsController {
-  snapPoints: Accessor<DrawerSnapPoint[] | undefined>
+  snapPoints: Accessor<Array<DrawerSnapPoint> | undefined>
   activeSnapPoint: Accessor<DrawerSnapPoint | null>
   setActiveSnapPoint: DrawerRootContextValue['setActiveSnapPoint']
   popupHeight: Accessor<number>
   viewportHeight: Accessor<number>
-  resolvedSnapPoints: Accessor<ResolvedDrawerSnapPoint[]>
+  resolvedSnapPoints: Accessor<Array<ResolvedDrawerSnapPoint>>
   activeSnapPointOffset: Accessor<number | null>
 }
 
@@ -134,7 +135,7 @@ export function createDrawerSnapPoints(): DrawerSnapPointsController {
     },
   )
 
-  const resolvedSnapPoints = createMemo<ResolvedDrawerSnapPoint[]>(() => {
+  const resolvedSnapPoints = createMemo<Array<ResolvedDrawerSnapPoint>>(() => {
     const snapPoints = drawerCtx.snapPoints()
     const vpHeight = viewportHeight()
     const pHeight = drawerCtx.popupHeight()
@@ -166,8 +167,8 @@ export function createDrawerSnapPoints(): DrawerSnapPointsController {
       return resolved
     }
 
-    const deduped: ResolvedDrawerSnapPoint[] = []
-    const seenHeights: number[] = []
+    const deduped: Array<ResolvedDrawerSnapPoint> = []
+    const seenHeights: Array<number> = []
 
     for (let index = resolved.length - 1; index >= 0; index -= 1) {
       const point = resolved[index]

@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useMenuFilterPart } from '../filter-root/MenuFilterContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 

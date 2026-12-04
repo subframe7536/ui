@@ -24,10 +24,10 @@ import type {
   RenderElementProps,
 } from '../internals/types'
 
-const EMPTY_ARRAY: readonly never[] = []
+const EMPTY_ARRAY: ReadonlyArray<never> = []
 const ITEM_SELECTOR = 'button, [role="button"]'
 
-function areArraysEqual<T>(a: readonly T[], b: readonly T[]): boolean {
+function areArraysEqual<T>(a: ReadonlyArray<T>, b: ReadonlyArray<T>): boolean {
   if (a.length !== b.length) {
     return false
   }
@@ -47,7 +47,7 @@ function isElementDisabled(el: HTMLElement): boolean {
   )
 }
 
-function getGroupItems(root: HTMLElement): HTMLElement[] {
+function getGroupItems(root: HTMLElement): Array<HTMLElement> {
   return Array.from(root.querySelectorAll<HTMLElement>(ITEM_SELECTOR))
 }
 
@@ -82,18 +82,18 @@ export interface ToggleGroupProps<Value extends string = string> extends BaseUIC
    * the values of all pressed toggle buttons.
    * This is the controlled counterpart of `defaultValue`.
    */
-  value?: readonly Value[] | undefined
+  value?: ReadonlyArray<Value> | undefined
   /**
    * The pressed state of the toggle group represented by an array of
    * the values of all pressed toggle buttons.
    * This is the uncontrolled counterpart of `value`.
    */
-  defaultValue?: readonly Value[] | undefined
+  defaultValue?: ReadonlyArray<Value> | undefined
   /**
    * Callback fired when the pressed states of the toggle group changes.
    */
   onValueChange?:
-    | ((groupValue: Value[], eventDetails: ToggleGroupChangeEventDetails) => void)
+    | ((groupValue: Array<Value>, eventDetails: ToggleGroupChangeEventDetails) => void)
     | undefined
   /**
    * Whether the toggle group should ignore user interaction.
@@ -138,13 +138,13 @@ export function ToggleGroup<Value extends string = string>(
   let activeElement: HTMLElement | null = null
 
   const [groupValue, setGroupValueState] = createControllableValue<
-    readonly Value[],
+    ReadonlyArray<Value>,
     ToggleGroupChangeEventDetails
   >({
     value: () => props.value,
-    defaultValue: () => props.defaultValue ?? (EMPTY_ARRAY as readonly Value[]),
+    defaultValue: () => props.defaultValue ?? (EMPTY_ARRAY as ReadonlyArray<Value>),
     onChange: (nextValue, eventDetails) => {
-      props.onValueChange?.(nextValue as Value[], eventDetails)
+      props.onValueChange?.(nextValue as Array<Value>, eventDetails)
     },
     equals: areArraysEqual,
   })
@@ -155,9 +155,9 @@ export function ToggleGroup<Value extends string = string>(
     eventDetails?: ToggleGroupChangeEventDetails,
   ): void => {
     const currentValue = untrack(groupValue)
-    let newGroupValue: Value[]
+    let newGroupValue: Array<Value>
     if (untrack(multiple)) {
-      newGroupValue = currentValue.slice() as Value[]
+      newGroupValue = currentValue.slice() as Array<Value>
       if (nextPressed) {
         if (!newGroupValue.includes(newValue as Value)) {
           newGroupValue.push(newValue as Value)
@@ -185,7 +185,7 @@ export function ToggleGroup<Value extends string = string>(
 
     if (untrack(disabled)) {
       for (const item of items) {
-        if (!(item instanceof HTMLButtonElement && item.disabled)) {
+        if (!(item instanceof HTMLButtonElement) || !item.disabled) {
           item.setAttribute('tabindex', '-1')
         }
       }
@@ -208,7 +208,7 @@ export function ToggleGroup<Value extends string = string>(
     activeElement = target ?? null
     for (const item of items) {
       if (isElementDisabled(item)) {
-        if (!(item instanceof HTMLButtonElement && item.disabled)) {
+        if (!(item instanceof HTMLButtonElement) || !item.disabled) {
           item.setAttribute('tabindex', '-1')
         }
       } else {
@@ -283,7 +283,7 @@ export function ToggleGroup<Value extends string = string>(
       return
     }
 
-    const compositeItems: CompositeItem[] = items.map((item) => ({
+    const compositeItems: Array<CompositeItem> = items.map((item) => ({
       element: () => item,
       disabled: () => isElementDisabled(item),
     }))
@@ -293,7 +293,7 @@ export function ToggleGroup<Value extends string = string>(
       ? items.findIndex((item) => item === target || item.contains(target))
       : -1
 
-    let nextIndex = -1
+    let nextIndex: number
     if (action.type === 'first') {
       nextIndex = findBoundaryEnabledIndex(compositeItems, false)
     } else if (action.type === 'last') {

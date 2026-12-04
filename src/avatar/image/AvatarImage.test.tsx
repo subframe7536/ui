@@ -65,7 +65,7 @@ function mockImageLoading({ completeOnSet = false, naturalWidth = 100 } = {}) {
   }
 }
 
-describe('Avatar.Image', () => {
+describe('avatar.Image', () => {
   let restoreImage: () => void
 
   function installImageMock(options?: Parameters<typeof mockImageLoading>[0]) {
@@ -174,7 +174,7 @@ describe('Avatar.Image', () => {
   describe('prop: onLoadingStatusChange', () => {
     it('fires loading -> loaded and loading -> error', () => {
       const imageMock = installImageMock()
-      const onLoadingStatusChange = vi.fn()
+      const onLoadingStatusChange = vi.fn<(...args: Array<any>) => any>()
       const [src, setSrc] = createSignal('avatar-1.png')
 
       render(() => (
@@ -202,7 +202,7 @@ describe('Avatar.Image', () => {
 
     it('fires error when neither src nor srcset is provided', () => {
       installImageMock()
-      const onLoadingStatusChange = vi.fn()
+      const onLoadingStatusChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Avatar.Root>

@@ -1,5 +1,6 @@
 import { getFilter } from '../../../internals/filter'
 import type { Filter, GetFilterParameters as UseFilterOptions } from '../../../internals/filter'
+
 import { createCollatorItemFilter, createSingleSelectionCollatorFilter } from './index'
 
 export type { Filter, UseFilterOptions }

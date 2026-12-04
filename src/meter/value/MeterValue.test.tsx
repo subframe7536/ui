@@ -44,7 +44,9 @@ describe('<Meter.Value />', () => {
 
   it('accepts a children render function and updates reactively when value changes', () => {
     const [val, setVal] = createSignal(30)
-    const renderSpy = vi.fn((formatted: string, raw: number) => `${formatted} (${raw})`)
+    const renderSpy = vi.fn<(...args: Array<any>) => any>(
+      (formatted: string, raw: number) => `${formatted} (${raw})`,
+    )
 
     render(() => (
       <Meter.Root value={val()}>
@@ -85,6 +87,6 @@ describe('<Meter.Value />', () => {
   })
 
   it('throws when rendered outside Meter.Root', () => {
-    expect(() => render(() => <Meter.Value />)).toThrow()
+    expect(() => render(() => <Meter.Value />)).toThrow(/useMeterRootContext must be used/)
   })
 })

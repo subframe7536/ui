@@ -13,9 +13,9 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useOptionalMenuPortalContext } from '../portal/MenuPortalContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
+
 import { MenuPositionerProvider } from './MenuPositionerContext'
 
 export type MenuCollisionBoundary =
@@ -118,6 +118,10 @@ export interface MenuPositionerProps extends BaseUIComponentProps<'div', MenuPos
   disableAnchorTracking?: boolean | undefined
 }
 
+const anchorHidden = (): boolean => false
+const arrowUncentered = (): boolean => false
+const setArrowElement = (): void => {}
+
 /**
  * Positions the menu popup against the trigger.
  * Renders a `<div>` element.
@@ -128,9 +132,6 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   const ctx = useMenuRootContext()
   const portalCtx = useOptionalMenuPortalContext()
   const [el, setEl] = createSignal<HTMLElement>()
-  const [anchorHidden] = createSignal(false)
-  const [arrowUncentered] = createSignal(false)
-  const [, setArrowElement] = createSignal<HTMLElement>()
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)

@@ -10,9 +10,9 @@ function mockSize(el: HTMLElement, width: number, height: number) {
   Object.defineProperty(el, 'offsetHeight', { configurable: true, value: height })
 }
 
-describe('Drawer.Viewport swipe dismissal', () => {
+describe('drawer.Viewport swipe dismissal', () => {
   it('dismisses on downward swipe exceeding threshold and emits reason="swipe"', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root defaultOpen swipeDirection="down" onOpenChange={onOpenChange}>
@@ -68,7 +68,7 @@ describe('Drawer.Viewport swipe dismissal', () => {
   })
 
   it('stays open when swipe distance is below threshold', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root defaultOpen swipeDirection="down" onOpenChange={onOpenChange}>
@@ -118,7 +118,7 @@ describe('Drawer.Viewport swipe dismissal', () => {
   })
 
   it('dismisses on fast velocity flick even when distance is below threshold', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root defaultOpen swipeDirection="down" onOpenChange={onOpenChange}>
@@ -168,7 +168,7 @@ describe('Drawer.Viewport swipe dismissal', () => {
   })
 
   it('dismisses horizontal drawer on right swipe', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root defaultOpen swipeDirection="right" onOpenChange={onOpenChange}>
@@ -218,7 +218,7 @@ describe('Drawer.Viewport swipe dismissal', () => {
   })
 
   it('does not start non-touch pointer swipes from Drawer.Content or data-base-ui-swipe-ignore', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root defaultOpen swipeDirection="down" onOpenChange={onOpenChange}>

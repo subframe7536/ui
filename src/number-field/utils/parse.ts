@@ -63,7 +63,7 @@ export const ANY_PLUS_DETECT_RE = /[+＋﹢]/
 // so the locale-detail and allowed-character derivations enumerate the same parts. Some locales
 // only group from 6 digits (`11111.1` but `123,456.7` in ee), while compact notation abbreviates
 // 7 digits but can still group 5 (`1,1 Mio.` but `11.111` in de), so both sizes are needed.
-const SAMPLE_FORMAT_NUMBERS = [1111111.1, 11111.1]
+const SAMPLE_FORMAT_NUMBERS = [1_111_111.1, 11_111.1]
 
 // Labels change with the plural form (`1 foot` but `2 feet`, `1 день`, `2 дня` and `5 дней`), so
 // these values cover each form, including ones for 7–10 (`7 n-acra` in ga) and for the last
@@ -71,10 +71,10 @@ const SAMPLE_FORMAT_NUMBERS = [1111111.1, 11111.1]
 const PLURAL_FORM_NUMBERS = [0, 1, 2, 3, 5, 6, 7, 11, 21, 100, 0.02, 1.01, 1.5, 1.49, 1e6]
 
 function formatPartsOf(
-  values: number[],
+  values: Array<number>,
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
-): Intl.NumberFormatPart[] {
+): Array<Intl.NumberFormatPart> {
   const formatter = getFormatter(locale, options)
   return values.flatMap((value) => formatter.formatToParts(value))
 }
@@ -86,7 +86,7 @@ function formatPartsOf(
 export function getFormatParts(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
-): Intl.NumberFormatPart[] {
+): Array<Intl.NumberFormatPart> {
   return formatPartsOf(SAMPLE_FORMAT_NUMBERS, locale, options)
 }
 
@@ -97,7 +97,7 @@ export function getFormatParts(
 export function getAllFormatParts(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
-): Intl.NumberFormatPart[] {
+): Array<Intl.NumberFormatPart> {
   return formatPartsOf([...SAMPLE_FORMAT_NUMBERS, ...PLURAL_FORM_NUMBERS], locale, options)
 }
 
@@ -132,12 +132,12 @@ function getDecimalSeparator(locale?: Intl.LocalesArgument, numberingSystem?: st
 export function getLocaleDigits(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
-): string[] {
+): Array<string> {
   return Array.from(
     getFormatter(locale, {
       numberingSystem: options?.numberingSystem,
       useGrouping: false,
-    }).format(9876543210),
+    }).format(9_876_543_210),
   ).reverse()
 }
 
@@ -147,7 +147,7 @@ export function parseNumber(
   options?: Intl.NumberFormatOptions,
 ): number | null {
   // Normalize control characters and whitespace; remove bidi/format controls
-  let input = formattedNumber.replace(FORMAT_CONTROL_GLOBAL_RE, '').trim()
+  let input = formattedNumber.replaceAll(FORMAT_CONTROL_GLOBAL_RE, '').trim()
 
   // Heuristic locale detection
   let computedLocale = locale
@@ -163,7 +163,7 @@ export function parseNumber(
   const localeDigits = getLocaleDigits(computedLocale, options)
 
   // Normalize unicode minus/plus to ASCII, handle leading/trailing signs
-  input = input.replace(ANY_MINUS_RE, '-').replace(ANY_PLUS_RE, '+')
+  input = input.replaceAll(ANY_MINUS_RE, '-').replaceAll(ANY_PLUS_RE, '+')
 
   let isNegative = false
 
@@ -182,7 +182,7 @@ export function parseNumber(
   // (`st. C`) can't be read as a separator.
   getAllFormatParts(computedLocale, options)
     .filter((part) => part.type === 'currency' || part.type === 'unit')
-    .map((part) => part.value.replace(FORMAT_CONTROL_GLOBAL_RE, ''))
+    .map((part) => part.value.replaceAll(FORMAT_CONTROL_GLOBAL_RE, ''))
     // Longest first, so a short label (`g`) can't cut into a longer one (`grame` in ak)
     .sort((a, b) => b.length - a.length)
     .forEach((label) => {
@@ -191,7 +191,7 @@ export function parseNumber(
 
   // Numeral systems to ASCII digits
   const toAsciiDigits = (text: string) =>
-    text.replace(/[\p{Nd}零〇一二三四五六七八九]/gu, (ch) => {
+    text.replaceAll(/[\p{Nd}零〇一二三四五六七八九]/gu, (ch) => {
       const localeDigit = localeDigits.indexOf(ch)
       const hanDigit = HAN_NUMERALS.indexOf(ch)
       if (localeDigit !== -1) {
@@ -200,7 +200,7 @@ export function parseNumber(
       if (hanDigit !== -1) {
         return String(Math.max(hanDigit - 1, 0))
       }
-      return NON_ASCII_DIGIT_RE.test(ch) ? String(ch.charCodeAt(0) % 16) : ch
+      return NON_ASCII_DIGIT_RE.test(ch) ? String((ch.codePointAt(0) ?? 0) % 16) : ch
     })
 
   input = toAsciiDigits(input)
@@ -232,35 +232,35 @@ export function parseNumber(
   // Once groups are gone, a decimal always comes before a digit, so drop dots that don't, such
   // as the one left by a partially deleted unit label (`21,5 st.`). Symbols removed below don't
   // count (`0.，25`, `0.%25`).
-  input = input.replace(/\.(?![，٬%٪％﹪‰؉]*\d)/g, '')
+  input = input.replaceAll(/\.(?![，٬%٪％﹪‰؉]*\d)/g, '')
 
   let unformatted = input
     .replaceAll(decimal, '.')
     // A `numberingSystem` option changes the separator, but users may still type the locale's
     // usual one (`21,7` in de with Arabic digits)
     .replaceAll(getDecimalSeparator(computedLocale), '.')
-    .replace(/[．٫]/g, '.') // FULLWIDTH_DECIMAL, ARABIC DECIMAL SEPARATOR (U+066B)
-    .replace(/[，٬%٪％﹪‰؉]/g, '') // FULLWIDTH_GROUP, ARABIC THOUSANDS SEPARATOR, percent, permille
+    .replaceAll(/[．٫]/g, '.') // FULLWIDTH_DECIMAL, ARABIC DECIMAL SEPARATOR (U+066B)
+    .replaceAll(/[，٬%٪％﹪‰؉]/g, '') // FULLWIDTH_GROUP, ARABIC THOUSANDS SEPARATOR, percent, permille
     // Remove the space a prefix label leaves behind (`R$ 13,00` → ` 13.00`), which would otherwise
     // separate the sign from the digits
     .trim()
 
   // Mixed-locale safety: keep only the last '.' as decimal
-  unformatted = unformatted.replace(/\.(?=[^.]*\.)/g, '')
+  unformatted = unformatted.replaceAll(/\.(?=[^.]*\.)/g, '')
 
   // Guard against Infinity inputs (ASCII and symbol)
   if (/^[-+]?Infinity$/i.test(input) || input.includes('∞')) {
     return null
   }
 
-  let num = parseFloat((isNegative ? '-' : '') + unformatted)
+  let num = Number.parseFloat((isNegative ? '-' : '') + unformatted)
 
   // Check for a typed `%` after the labels are gone, so a unit whose label contains one
   // (`celsius-per-percent`) isn't rescaled
   if (PERMILLE_RE.test(input)) {
     num = shiftDecimal(num, -3)
   } else if (
-    !(options?.style === 'unit' && options.unit === 'percent') &&
+    (options?.style !== 'unit' || options.unit !== 'percent') &&
     (PERCENT_RE.test(input) || options?.style === 'percent')
   ) {
     num = shiftDecimal(num, -2)

@@ -34,7 +34,7 @@ describe('<Input />', () => {
   })
 
   it('supports uncontrolled defaultValue, onValueChange, cancel(), and native form reset', () => {
-    const handleValueChange = vi.fn()
+    const handleValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Form data-testid="form">

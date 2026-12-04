@@ -5,7 +5,7 @@ import { Drawer } from '../index'
 
 afterEach(cleanup)
 
-describe('Drawer.Provider, Drawer.Indent, and Drawer.IndentBackground', () => {
+describe('drawer.Provider, Drawer.Indent, and Drawer.IndentBackground', () => {
   it('sets data-active on Indent and IndentBackground while any drawer is open', () => {
     render(() => (
       <Drawer.Provider>

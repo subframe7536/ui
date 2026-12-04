@@ -29,7 +29,7 @@ describe('<NumberField.Root />', () => {
   })
 
   it('supports controlled value and cancelable onValueChange', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     const [val, setVal] = createSignal<number | null>(10)
 
     render(() => (
@@ -98,8 +98,8 @@ describe('<NumberField.Root />', () => {
   })
 
   it('supports allowWheelScrub while focused', () => {
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <NumberField.Root
@@ -128,7 +128,7 @@ describe('<NumberField.Root />', () => {
   })
 
   it('resets uncontrolled value on native form reset', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <form data-testid="form">

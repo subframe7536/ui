@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Popover } from '../index'
 
-describe('Popover.Positioner, Arrow & Viewport', () => {
+describe('popover.Positioner, Arrow & Viewport', () => {
   it('applies side, align, positionMethod, and data attributes on Positioner and Arrow', () => {
     render(() => (
       <Popover.Root defaultOpen>
@@ -49,7 +49,7 @@ describe('Popover.Positioner, Arrow & Viewport', () => {
 
   it('supports custom anchor element', () => {
     const customAnchor = document.createElement('div')
-    document.body.appendChild(customAnchor)
+    document.body.append(customAnchor)
 
     render(() => (
       <Popover.Root defaultOpen>

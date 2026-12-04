@@ -6,7 +6,7 @@ import { Radio, RadioRootDataAttributes } from '../index'
 
 describe('<Radio.Root />', () => {
   it('selects on click and Space, ignores Enter, and respects readOnly/disabled', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <RadioGroup onValueChange={onValueChange}>
         <Radio.Root value="a" aria-label="A">

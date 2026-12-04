@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Root detached triggers and handle', () => {
+describe('dialog.Root detached triggers and handle', () => {
   it('opens and closes a dialog from detached triggers with distinct payloads', () => {
     const handle = Dialog.createHandle<string>()
 

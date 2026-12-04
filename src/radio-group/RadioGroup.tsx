@@ -23,6 +23,7 @@ import type {
   RenderElementProps,
 } from '../internals/types'
 import { createId } from '../internals/utils'
+
 import { RadioGroupContextProvider } from './RadioGroupContext'
 import type { RadioCompositeItem, RadioGroupContextValue } from './RadioGroupContext'
 
@@ -169,7 +170,12 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
         firstEnabledInputEl = input
       }
 
-      if (input.checked || groupInputEl == null || groupInputEl.disabled) {
+      if (
+        input.checked ||
+        groupInputEl === undefined ||
+        groupInputEl === null ||
+        groupInputEl.disabled
+      ) {
         setForwardedInput(input)
       }
     }
@@ -228,7 +234,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
   createEffect(
     () => checkedValue(),
     (currentValue) => {
-      field.setFilled(currentValue != null)
+      field.setFilled(currentValue !== undefined && currentValue !== null)
     },
   )
 
@@ -245,7 +251,11 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
       field.setDirty(!Object.is(nextValue, untrack(field.validityData).initialValue))
       field.validation.change(nextValue)
 
-      if (nextValue == null && firstEnabledInputEl && !firstEnabledInputEl.disabled) {
+      if (
+        (nextValue === undefined || nextValue === null) &&
+        firstEnabledInputEl &&
+        !firstEnabledInputEl.disabled
+      ) {
         setForwardedInput(firstEnabledInputEl)
       }
     },

@@ -13,6 +13,7 @@ import {
   ToolbarRootDataAttributes,
   ToolbarSeparatorDataAttributes,
 } from '../index'
+
 import { useToolbarRootContext } from './ToolbarRootContext'
 
 describe('<Toolbar.Root />', () => {

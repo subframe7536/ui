@@ -82,7 +82,7 @@ describe('<Field.Control />', () => {
   })
 
   it('validates once on user change and skips validation when change is canceled', () => {
-    const validate = vi.fn((_value: unknown) => null)
+    const validate = vi.fn<(...args: Array<any>) => any>((_value: unknown) => null)
 
     render(() => (
       <Field.Root validationMode="onChange" validate={validate}>
@@ -94,7 +94,7 @@ describe('<Field.Control />', () => {
     expect(validate).toHaveBeenCalledTimes(1)
     expect(validate.mock.lastCall?.[0]).toBe('a')
 
-    const canceledValidate = vi.fn((_value: unknown) => null)
+    const canceledValidate = vi.fn<(...args: Array<any>) => any>((_value: unknown) => null)
     render(() => (
       <Field.Root validationMode="onChange" validate={canceledValidate}>
         <Field.Control

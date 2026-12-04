@@ -6,6 +6,7 @@ import { useCSPContext } from '../internals/csp-context'
 import { PasswordField } from '../password-field'
 import { ScrollArea } from '../scroll-area'
 import { Select } from '../select'
+
 import { CSPProvider } from './index'
 
 function CSPProbe(props: { testId?: string }) {

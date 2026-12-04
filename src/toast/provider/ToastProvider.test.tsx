@@ -24,7 +24,7 @@ function ToastList() {
   )
 }
 
-describe('Toast.Provider & ToastManager', () => {
+describe('toast.Provider & ToastManager', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -45,8 +45,8 @@ describe('Toast.Provider & ToastManager', () => {
   })
 
   it('adds, updates, and closes toasts via useToastManager', () => {
-    const onClose = vi.fn()
-    const onRemove = vi.fn()
+    const onClose = vi.fn<(...args: Array<any>) => any>()
+    const onRemove = vi.fn<(...args: Array<any>) => any>()
     let manager!: ReturnType<typeof Toast.useToastManager>
 
     function Trigger() {

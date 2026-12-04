@@ -1,9 +1,5 @@
-import { defineConfig } from 'oxfmt'
+import { subfFmt } from '@subf/config/oxfmt'
 
-export default defineConfig({
+export default subfFmt({
   ignorePatterns: ['ref/**'],
-  semi: false,
-  singleQuote: true,
-  trailingComma: 'all',
-  printWidth: 100,
 })

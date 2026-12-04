@@ -38,7 +38,11 @@ export interface AutocompleteItemProps
  *
  * Documentation: [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete)
  */
-export const AutocompleteItem = ComboboxItem as (props: AutocompleteItemProps) => JSX.Element
+const BaseAutocompleteItem = ComboboxItem as (props: AutocompleteItemProps) => JSX.Element
+
+export function AutocompleteItem(props: AutocompleteItemProps): JSX.Element {
+  return BaseAutocompleteItem(props)
+}
 
 export namespace AutocompleteItem {
   export type State = AutocompleteItemState

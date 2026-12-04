@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import { useSelectFilterPart } from '../filter-provider/SelectFilterProviderContext'
 
 export interface SelectEmptyState extends Record<string, unknown> {}

@@ -34,11 +34,11 @@ type ModeFromMultiple<Multiple extends boolean | undefined> = Multiple extends t
   : 'single'
 
 type ComboboxInputValue<Value, Multiple extends boolean | undefined> = Multiple extends true
-  ? readonly Value[]
+  ? ReadonlyArray<Value>
   : Value
 
 type ComboboxOutputValue<Value, Multiple extends boolean | undefined> = Multiple extends true
-  ? Value[]
+  ? Array<Value>
   : Value
 
 export type ComboboxRootProps<

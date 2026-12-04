@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Arrow', () => {
+describe('select.Arrow', () => {
   it('renders aria-hidden arrow with open, side, and align data attributes', () => {
     render(() => (
       <Select.Root defaultOpen>

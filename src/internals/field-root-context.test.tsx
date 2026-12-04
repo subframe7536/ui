@@ -70,7 +70,7 @@ function createMockFieldContext(options?: {
       filled: filled(),
       focused: focused(),
     }),
-    registerFieldControl: vi.fn(),
+    registerFieldControl: vi.fn<(...args: Array<any>) => any>(),
     validation: {
       ...DEFAULT_FIELD_ROOT_CONTEXT.validation,
       inputRef: { current: null },
@@ -226,7 +226,7 @@ describe('field-root-context', () => {
     const mock = createMockFieldContext()
     const [firstDisabled, setFirstDisabled] = createSignal(false)
     const [showSecond, setShowSecond] = createSignal(true)
-    const onFirstFocusChange = vi.fn()
+    const onFirstFocusChange = vi.fn<(...args: Array<any>) => any>()
 
     function ControlA() {
       const [el, setEl] = createSignal<HTMLInputElement | null>(null)

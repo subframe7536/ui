@@ -13,7 +13,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxClearState extends Record<string, unknown> {

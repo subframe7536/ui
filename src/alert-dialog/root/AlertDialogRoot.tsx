@@ -2,7 +2,6 @@ import type { JSX } from '@solidjs/web'
 
 import { DialogRoot } from '../../dialog/root/DialogRoot'
 import type { DialogRootProps } from '../../dialog/root/DialogRoot'
-
 import type { AlertDialogHandle } from '../handle'
 
 export interface AlertDialogRootState {}

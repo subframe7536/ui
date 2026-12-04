@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit, untrack, Show } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
@@ -9,8 +9,8 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import { GroupCollectionContextProvider } from '../collection/GroupCollectionContext'
+
 import { ComboboxGroupContextProvider } from './ComboboxGroupContext'
 
 export interface ComboboxGroupState extends Record<string, unknown> {}
@@ -19,7 +19,7 @@ export interface ComboboxGroupProps extends BaseUIComponentProps<'div', Combobox
   /**
    * The items belonging to this group (when rendering grouped collections).
    */
-  items?: readonly any[] | undefined
+  items?: ReadonlyArray<any> | undefined
 }
 
 /**
@@ -61,12 +61,12 @@ export function ComboboxGroup(props: ComboboxGroupProps): JSX.Element {
     </ComboboxGroupContextProvider>
   )
 
-  return props.items !== undefined ? (
-    <GroupCollectionContextProvider value={{ items: () => props.items ?? [] }}>
-      {renderGroup()}
-    </GroupCollectionContextProvider>
-  ) : (
-    renderGroup()
+  return (
+    <Show when={props.items !== undefined} fallback={renderGroup()}>
+      <GroupCollectionContextProvider value={{ items: () => props.items ?? [] }}>
+        {renderGroup()}
+      </GroupCollectionContextProvider>
+    </Show>
   )
 }
 

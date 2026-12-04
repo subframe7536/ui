@@ -1,7 +1,6 @@
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
-
 import type { MenuRootChangeEventDetails } from '../root/MenuRootContext'
 
 export interface MenuRadioGroupContextValue {

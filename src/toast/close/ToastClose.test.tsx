@@ -109,6 +109,8 @@ describe('<Toast.Close />', () => {
   })
 
   it('throws when rendered outside Toast.Provider or Toast.Root', () => {
-    expect(() => render(() => <Toast.Close>Close</Toast.Close>)).toThrow()
+    expect(() => render(() => <Toast.Close>Close</Toast.Close>)).toThrow(
+      /useToastManager must be used/,
+    )
   })
 })

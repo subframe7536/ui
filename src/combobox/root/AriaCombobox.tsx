@@ -25,9 +25,9 @@ import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { findCollectionItem } from '../items/itemCollection'
 import type { ComboboxItemCollection, ItemCollection } from '../items/itemCollection'
+
 import {
   ComboboxDerivedItemsContextProvider,
   ComboboxHasItemsContextProvider,
@@ -51,7 +51,7 @@ import type { ComboboxReason } from './utils/constants'
 import { flattenLeafItems, isGroupedItems } from './utils/resolveValueLabel'
 import type { Group } from './utils/resolveValueLabel'
 
-const EMPTY_ARRAY: readonly any[] = Object.freeze([])
+const EMPTY_ARRAY: ReadonlyArray<any> = Object.freeze([])
 
 export interface AriaComboboxState {}
 
@@ -73,7 +73,7 @@ export type AriaComboboxHighlightEventReason = ComboboxHighlightEventReason
 export type AriaComboboxHighlightEventDetails = ComboboxHighlightEventDetails
 
 type ModeValue<Value, Mode extends ComboboxSelectionMode> = Mode extends 'multiple'
-  ? readonly Value[]
+  ? ReadonlyArray<Value>
   : Mode extends 'single'
     ? Value | null
     : never
@@ -193,11 +193,15 @@ export interface AriaComboboxProps<
   /**
    * The items to be displayed in the list.
    */
-  items?: readonly Item[] | readonly Group<Item>[] | ComboboxItemCollection<Item, Value> | undefined
+  items?:
+    | ReadonlyArray<Item>
+    | ReadonlyArray<Group<Item>>
+    | ComboboxItemCollection<Item, Value>
+    | undefined
   /**
    * Externally filtered items to display in the list.
    */
-  filteredItems?: readonly Item[] | readonly Group<Item>[] | undefined
+  filteredItems?: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined
   /**
    * Filter function used to match items against the input query, or `null` to disable filtering.
    */
@@ -350,7 +354,7 @@ export function AriaCombobox<
     }
     const col = raw as unknown as ItemCollection<Item, Value>
     if (typeof col.label !== 'function') {
-      throw new Error(
+      throw new TypeError(
         'Base UI: the `items` prop received an object that is not a collection, ' +
           'so its items cannot be read. Pass an array of items, an array of groups with items, ' +
           'or the result of `createItems()`.',
@@ -359,9 +363,11 @@ export function AriaCombobox<
     return col
   })
 
-  const items = createMemo<readonly Item[] | readonly Group<Item>[] | undefined>(() => {
+  const items = createMemo<ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined>(() => {
     const col = collection()
-    return col ? col.data : (props.items as readonly Item[] | readonly Group<Item>[] | undefined)
+    return col
+      ? col.data
+      : (props.items as ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined)
   })
 
   const itemToValue = createMemo(() => collection()?.value)
@@ -395,17 +401,20 @@ export function AriaCombobox<
   })
 
   const itemToStringLabel = createMemo<((itemValue: any) => string) | undefined>(() => {
+    // oxlint-disable-next-line subf/solid-reactivity -- snapshot is intentional; the memo re-runs when the source changes
     const col = collection()
     const propFn = props.itemToStringLabel
     if (!col) {
       return propFn
     }
+    // oxlint-disable-next-line subf/solid-reactivity -- snapshot is intentional; the memo re-runs when the source changes
     const eq = isItemEqualToValue()
+    // oxlint-disable-next-line subf/solid-reactivity -- snapshot is intentional; the memo re-runs when the source changes
     const ext = externalWindow()
     return (itemValue: Value) =>
       col.label(itemValue, eq, (unresolvedValue: any) => {
         const externalItem = ext?.findItem(unresolvedValue, eq)
-        if (externalItem != null) {
+        if (externalItem !== undefined && externalItem !== null) {
           return col.itemLabel(externalItem)
         }
         return stringifyAsLabel(unresolvedValue, propFn)
@@ -462,7 +471,7 @@ export function AriaCombobox<
   const [queryChangedAfterOpen, setQueryChangedAfterOpen] = createSignal(false)
   const [closeQuery, setCloseQuery] = createSignal<string | null>(null)
   const [activeIndex, setActiveIndexSignal] = createSignal<number | null>(null)
-  const [registeredItems, setRegisteredItems] = createSignal<ComboboxRegisteredItem[]>([])
+  const [registeredItems, setRegisteredItems] = createSignal<Array<ComboboxRegisteredItem>>([])
 
   // DOM element signals
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | undefined>(undefined)
@@ -712,12 +721,12 @@ export function AriaCombobox<
     return !col || col.hasValue(selectedValue(), isItemEqualToValue())
   })
 
-  const flatItems = createMemo<readonly Item[]>(() => {
+  const flatItems = createMemo<ReadonlyArray<Item>>(() => {
     const current = items()
     return current ? flattenLeafItems<Item>(current) : EMPTY_ARRAY
   })
 
-  const filteredItems = createMemo<readonly Item[] | readonly Group<Item>[]>(() => {
+  const filteredItems = createMemo<ReadonlyArray<Item> | ReadonlyArray<Group<Item>>>(() => {
     if (props.filteredItems !== undefined && !shouldIgnoreExternalFiltering()) {
       return props.filteredItems
     }
@@ -733,8 +742,8 @@ export function AriaCombobox<
     const toStr = filterItemToString()
 
     if (isGrouped()) {
-      const groupedItems = currentItems as readonly Group<Item>[]
-      const resultingGroups: Group<Item>[] = []
+      const groupedItems = currentItems as ReadonlyArray<Group<Item>>
+      const resultingGroups: Array<Group<Item>> = []
       let currentCount = 0
 
       for (const group of groupedItems) {
@@ -769,7 +778,7 @@ export function AriaCombobox<
       return maxLimit > -1 ? flat.slice(0, maxLimit) : flat
     }
 
-    const limitedItems: Item[] = []
+    const limitedItems: Array<Item> = []
     for (const item of flat) {
       if (maxLimit > -1 && limitedItems.length >= maxLimit) {
         break
@@ -781,7 +790,7 @@ export function AriaCombobox<
     return limitedItems
   })
 
-  const flatFilteredValues = createMemo<readonly any[]>(() => {
+  const flatFilteredValues = createMemo<ReadonlyArray<any>>(() => {
     const ext = externalWindow()
     const filtered = filteredItems()
     if (ext && filtered === props.filteredItems) {
@@ -800,12 +809,14 @@ export function AriaCombobox<
     const flat = flattenLeafItems(currentItems)
     return flat.some(
       (item) =>
-        item != null &&
+        item !== undefined &&
+        item !== null &&
         typeof item === 'object' &&
         'value' in item &&
         (item as { value: unknown }).value === null &&
         'label' in item &&
-        (item as { label: unknown }).label != null,
+        (item as { label: unknown }).label !== undefined &&
+        (item as { label: unknown }).label !== null,
     )
   })
 
@@ -858,7 +869,7 @@ export function AriaCombobox<
 
   const highlightedId = createMemo(() => {
     const idx = activeIndex()
-    if (idx == null) {
+    if (idx === undefined || idx === null) {
       return undefined
     }
     return registeredItems()[idx]?.id
@@ -874,7 +885,7 @@ export function AriaCombobox<
   ) => {
     setActiveIndexSignal(index)
     const list = untrack(registeredItems)
-    const item = index != null ? list[index] : undefined
+    const item = index !== undefined && index !== null ? list[index] : undefined
     const nextVal = item ? item.value : undefined
     const nextIdx = index ?? -1
 
@@ -936,7 +947,8 @@ export function AriaCombobox<
       }
     } else {
       const step = direction === 'next' ? 1 : -1
-      const start = current == null ? (step === 1 ? -1 : list.length) : current
+      const start =
+        current === undefined || current === null ? (step === 1 ? -1 : list.length) : current
       if (shouldLoop) {
         let idx = start
         for (let tried = 0; tried < list.length; tried += 1) {
@@ -1052,7 +1064,7 @@ export function AriaCombobox<
     untrack(inputElement)?.focus()
   }
 
-  const serializedHiddenValues = createMemo<string[]>(() => {
+  const serializedHiddenValues = createMemo<Array<string>>(() => {
     if (selectionMode() === 'none') {
       return []
     }

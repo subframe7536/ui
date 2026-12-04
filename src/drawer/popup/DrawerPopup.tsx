@@ -23,12 +23,12 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
 import type { DrawerSwipeDirection } from '../root/DrawerRootContext'
 import { createDrawerSnapPoints, getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
 import { useDrawerViewportContext } from '../viewport/DrawerViewportContext'
+
 import * as DrawerPopupCssVars from './DrawerPopupCssVars'
 
 const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'])

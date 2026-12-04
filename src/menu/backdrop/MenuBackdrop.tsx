@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuRootContext } from '../root/MenuRootContext'
 
 export interface MenuBackdropState extends Record<string, unknown> {

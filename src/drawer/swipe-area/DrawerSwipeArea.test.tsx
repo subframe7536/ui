@@ -10,9 +10,9 @@ function mockSize(el: HTMLElement, width: number, height: number) {
   Object.defineProperty(el, 'offsetHeight', { configurable: true, value: height })
 }
 
-describe('Drawer.SwipeArea', () => {
+describe('drawer.SwipeArea', () => {
   it('opens the drawer when swiped in the opposite of root swipeDirection', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
@@ -65,7 +65,7 @@ describe('Drawer.SwipeArea', () => {
   })
 
   it('does not open when disabled', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>

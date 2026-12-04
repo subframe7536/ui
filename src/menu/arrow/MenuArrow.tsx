@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 

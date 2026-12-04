@@ -16,7 +16,7 @@ describe('button-behavior', () => {
   it('handles native button disabled vs focusableWhenDisabled semantics', () => {
     const [disabled, setDisabled] = createSignal(true)
     const [focusable, setFocusable] = createSignal(false)
-    const onActivate = vi.fn()
+    const onActivate = vi.fn<(...args: Array<any>) => any>()
 
     function TestButton() {
       const behavior = createButtonBehavior({
@@ -67,7 +67,7 @@ describe('button-behavior', () => {
   })
 
   it('activates non-native button elements on Enter keydown and Space keyup', () => {
-    const onActivate = vi.fn()
+    const onActivate = vi.fn<(...args: Array<any>) => any>()
 
     function NonNativeButton() {
       const behavior = createButtonBehavior({

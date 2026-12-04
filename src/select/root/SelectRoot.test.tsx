@@ -6,7 +6,7 @@ import { REASONS } from '../../internals/reasons'
 import { Select } from '../index'
 import type { SelectRootActions } from '../index'
 
-describe('Select.Root', () => {
+describe('select.Root', () => {
   it('opens listbox, navigates by keyboard, skips disabled items, and selects value', () => {
     const reasons: Array<string> = []
 
@@ -128,7 +128,7 @@ describe('Select.Root', () => {
 
   describe('prop: readOnly', () => {
     it('opens the popup when clicked, marks listbox readonly, and does not commit values on click or Enter', () => {
-      const onValueChange = vi.fn()
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Select.Root readOnly defaultValue="a" onValueChange={onValueChange}>
@@ -205,7 +205,7 @@ describe('Select.Root', () => {
 
   describe('prop: onItemHighlighted', () => {
     it('reports highlighted value and index on highlight changes', () => {
-      const onItemHighlighted = vi.fn()
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Select.Root defaultOpen onItemHighlighted={onItemHighlighted}>

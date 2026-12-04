@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 

@@ -2,7 +2,6 @@ import type { JSX } from '@solidjs/web'
 
 import { DialogTrigger } from '../../dialog/trigger/DialogTrigger'
 import type { DialogTriggerProps, DialogTriggerState } from '../../dialog/trigger/DialogTrigger'
-
 import type { DrawerHandle } from '../handle'
 
 export type DrawerTriggerState = DialogTriggerState

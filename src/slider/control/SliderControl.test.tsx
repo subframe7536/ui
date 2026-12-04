@@ -22,8 +22,8 @@ function mockRect(el: Element, rect: Partial<DOMRect>) {
 
 describe('<Slider.Control />', () => {
   it('updates value on track pointerdown, drag pointermove, and commits on pointerup', () => {
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Slider.Root
@@ -75,7 +75,7 @@ describe('<Slider.Control />', () => {
   })
 
   it('mirrors pointer coordinates in RTL direction', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <DirectionProvider direction="rtl">
@@ -104,7 +104,7 @@ describe('<Slider.Control />', () => {
   })
 
   it('calculates vertical orientation values from bottom to top', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Slider.Root defaultValue={20} orientation="vertical" onValueChange={onValueChange}>

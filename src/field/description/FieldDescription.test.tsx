@@ -1,5 +1,5 @@
 import { render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { createSignal, flush, Show } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Field } from '../index'
@@ -11,7 +11,9 @@ describe('<Field.Description />', () => {
     render(() => (
       <Field.Root>
         <Field.Control aria-describedby="ext-desc" />
-        {show() && <Field.Description>Helper</Field.Description>}
+        <Show when={show()}>
+          <Field.Description>Helper</Field.Description>
+        </Show>
       </Field.Root>
     ))
 

@@ -37,7 +37,7 @@ function TestField(props: {
     const externalErr = props.name ? formCtx.errors()[props.name] : undefined
     const missing = Boolean(props.required && !currentVal)
 
-    const errorsList: string[] = []
+    const errorsList: Array<string> = []
     if (customError) {
       errorsList.push(customError)
     }
@@ -138,8 +138,8 @@ describe('<Form />', () => {
   })
 
   it('does not submit when registered fields are invalid and focuses + selects the first invalid input', () => {
-    const onSubmit = vi.fn()
-    const onFormSubmit = vi.fn()
+    const onSubmit = vi.fn<(...args: Array<any>) => any>()
+    const onFormSubmit = vi.fn<(...args: Array<any>) => any>()
     const selectSpy = vi.spyOn(HTMLInputElement.prototype, 'select')
 
     try {
@@ -163,7 +163,7 @@ describe('<Form />', () => {
   })
 
   it('calls onFormSubmit with collected formValues and REASONS.none event details, and prevents default', () => {
-    const onFormSubmit = vi.fn()
+    const onFormSubmit = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Form<{ email: string; role: string }> data-testid="form" onFormSubmit={onFormSubmit}>
@@ -192,7 +192,7 @@ describe('<Form />', () => {
       email: 'Server error',
       username: 'Taken',
     })
-    const onClearErrors = vi.fn((next: FormErrors) => {
+    const onClearErrors = vi.fn<(...args: Array<any>) => any>((next: FormErrors) => {
       setErrors(next)
     })
 
@@ -254,8 +254,8 @@ describe('<Form />', () => {
   })
 
   it('supports actionsRef.validate() for all fields and a single field name', () => {
-    const validateA = vi.fn(() => null)
-    const validateB = vi.fn(() => null)
+    const validateA = vi.fn<(...args: Array<any>) => any>(() => null)
+    const validateB = vi.fn<(...args: Array<any>) => any>(() => null)
     let actions: FormActions | undefined
 
     render(() => (

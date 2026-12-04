@@ -5,12 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { Field } from '../../field'
 import { Form } from '../../form'
 import { REASONS } from '../../internals/reasons'
-
 import { Switch, SwitchRootDataAttributes, SwitchThumbDataAttributes } from '../index'
 
 describe('<Switch.Root />', () => {
   it('toggles uncontrolled state on click and keyboard activation and mirrors data attributes on Root and Thumb', () => {
-    const onCheckedChange = vi.fn()
+    const onCheckedChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Switch.Root onCheckedChange={onCheckedChange}>
         <Switch.Thumb data-testid="thumb" />
@@ -73,7 +72,7 @@ describe('<Switch.Root />', () => {
   })
 
   it('respects disabled, readOnly, and required props', () => {
-    const onCheckedChange = vi.fn()
+    const onCheckedChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <div>
         <Switch.Root disabled aria-label="disabled-sw" onCheckedChange={onCheckedChange} />

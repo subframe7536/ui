@@ -6,7 +6,7 @@ import { REASONS } from '../../internals/reasons'
 import { Popover } from '../index'
 import type { PopoverRootActions, PopoverRootChangeEventDetails } from '../index'
 
-describe('Popover.Root', () => {
+describe('popover.Root', () => {
   it('opens and closes with aligned ARIA and data attributes', () => {
     render(() => (
       <Popover.Root>
@@ -52,8 +52,8 @@ describe('Popover.Root', () => {
 
   it('supports defaultOpen and controlled open state', () => {
     const [open, setOpen] = createSignal(true)
-    const onOpenChange = vi.fn((next: boolean, _details: PopoverRootChangeEventDetails) =>
-      setOpen(next),
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>(
+      (next: boolean, _details: PopoverRootChangeEventDetails) => setOpen(next),
     )
 
     render(() => (
@@ -143,7 +143,7 @@ describe('Popover.Root', () => {
 
   it('supports actionsRef.close(), preventUnmountOnClose(), and actionsRef.unmount()', () => {
     let actions: PopoverRootActions | undefined
-    const onComplete = vi.fn()
+    const onComplete = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Popover.Root

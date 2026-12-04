@@ -1,7 +1,6 @@
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
-
 import type { MenuFilterProviderChangeEventDetails } from '../filter-provider/MenuFilterProviderOptions'
 
 export interface MenuFilterItemRegistration {

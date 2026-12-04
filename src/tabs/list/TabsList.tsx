@@ -14,6 +14,7 @@ import type {
 import type { TabsRootState } from '../root/TabsRoot'
 import { useTabsRootContext } from '../root/TabsRootContext'
 import type { TabsTabRegistration } from '../root/TabsRootContext'
+
 import { TabsListContextProvider } from './TabsListContext'
 import type { TabsListContextValue } from './TabsListContext'
 

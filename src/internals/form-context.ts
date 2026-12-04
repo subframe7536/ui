@@ -16,7 +16,7 @@ export type FormValidationMode = 'onSubmit' | 'onBlur' | 'onChange'
  * External validation errors keyed by field `name`, typically returned after submission
  * by a server or form action. Each entry may be a single message or an array of messages.
  */
-export type FormErrors = Record<string, string | string[]>
+export type FormErrors = Record<string, string | Array<string>>
 
 /**
  * Registry entry stored for each field participating in a surrounding `<Form>`.

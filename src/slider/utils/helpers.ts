@@ -18,7 +18,7 @@ export function valueToPercent(value: number, min: number, max: number): number 
   return ((value - min) * 100) / (max - min)
 }
 
-export function areArraysEqual(a: readonly number[], b: readonly number[]): boolean {
+export function areArraysEqual(a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolean {
   if (a.length !== b.length) {
     return false
   }
@@ -31,14 +31,14 @@ export function areArraysEqual(a: readonly number[], b: readonly number[]): bool
 }
 
 function stringifyLocale(locale?: Intl.LocalesArgument): string | undefined {
-  if (locale == null) {
+  if (locale === undefined || locale === null) {
     return undefined
   }
   if (typeof locale === 'string') {
     return locale
   }
   if (Array.isArray(locale)) {
-    return locale.map((l) => String(l)).join(',')
+    return locale.map(String).join(',')
   }
   return String(locale)
 }
@@ -50,7 +50,7 @@ export function formatSliderNumber(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
 ): string {
-  if (value == null) {
+  if (value === undefined || value === null) {
     return ''
   }
   const key = JSON.stringify({ locale: stringifyLocale(locale), options })

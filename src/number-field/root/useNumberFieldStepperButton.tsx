@@ -48,7 +48,7 @@ export function useNumberFieldStepperButton(
 
   const isAtBoundary = (): boolean => {
     const val = root.state().value
-    if (val == null) {
+    if (val === undefined || val === null) {
       return false
     }
     return isIncrement ? val >= root.maxWithDefault() : val <= root.minWithDefault()

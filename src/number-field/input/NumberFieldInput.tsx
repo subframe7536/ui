@@ -115,7 +115,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       if (el.value !== currentInputValue) {
         el.value = currentInputValue
       }
-      if (pendingCaretRef.current != null) {
+      if (pendingCaretRef.current !== undefined && pendingCaretRef.current !== null) {
         const caret = pendingCaretRef.current
         pendingCaretRef.current = null
         try {
@@ -333,8 +333,10 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     const isAllSelected = selectionStart === 0 && selectionEnd === currentInputValue.length
 
     const selectionContainsIndex = (index: number) =>
-      selectionStart != null &&
-      selectionEnd != null &&
+      selectionStart !== undefined &&
+      selectionStart !== null &&
+      selectionEnd !== undefined &&
+      selectionEnd !== null &&
       index >= selectionStart &&
       index < selectionEnd
 
@@ -350,10 +352,8 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
         const existingIndex = currentInputValue.search(globalRe)
         const isReplacingExisting = existingIndex !== -1 && selectionContainsIndex(existingIndex)
         isAllowedNonNumericKey =
-          !(
-            ANY_MINUS_DETECT_RE.test(currentInputValue) ||
-            ANY_PLUS_DETECT_RE.test(currentInputValue)
-          ) ||
+          (!ANY_MINUS_DETECT_RE.test(currentInputValue) &&
+            !ANY_PLUS_DETECT_RE.test(currentInputValue)) ||
           isAllSelected ||
           isReplacingExisting
       }
@@ -385,9 +385,9 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     const currentMin = untrack(root.min)
     const currentMax = untrack(root.max)
     let boundaryValue: number | null = null
-    if (event.key === 'Home' && currentMin != null) {
+    if (event.key === 'Home' && currentMin !== undefined && currentMin !== null) {
       boundaryValue = currentMin
-    } else if (event.key === 'End' && currentMax != null) {
+    } else if (event.key === 'End' && currentMax !== undefined && currentMax !== null) {
       boundaryValue = currentMax
     }
 
@@ -440,7 +440,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       return
     }
 
-    let pastedData = ''
+    let pastedData: string
     try {
       pastedData = event.clipboardData?.getData('text/plain') ?? ''
     } catch {

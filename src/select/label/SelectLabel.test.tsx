@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Label', () => {
+describe('select.Label', () => {
   it('wires aria-labelledby, focuses trigger on click without opening, and reflects disabled state', () => {
     render(() => (
       <Select.Root disabled={false}>

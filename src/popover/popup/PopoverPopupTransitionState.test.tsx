@@ -6,7 +6,7 @@ import { Popover } from '../index'
 
 afterEach(cleanup)
 
-describe('Popover popup transition state', () => {
+describe('popover popup transition state', () => {
   it('does not start an entry transition phase when initially open', () => {
     let observedStatus: Popover.Popup.State['transitionStatus'] = 'starting'
 
@@ -37,7 +37,7 @@ describe('Popover popup transition state', () => {
   })
 
   it('transitions open -> closed -> open cleanly when kept mounted and calls onOpenChangeComplete', async () => {
-    const onOpenChangeComplete = vi.fn()
+    const onOpenChangeComplete = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Popover.Root onOpenChangeComplete={onOpenChangeComplete}>

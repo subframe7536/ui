@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 

@@ -6,7 +6,7 @@ import { PreviewCard } from '../index'
 describe('<PreviewCard.Portal />', () => {
   it('mounts children into a custom container and supports keepMounted', () => {
     const container = document.createElement('div')
-    document.body.appendChild(container)
+    document.body.append(container)
 
     try {
       render(() => (

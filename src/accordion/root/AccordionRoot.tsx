@@ -32,7 +32,7 @@ export type {
 
 const EMPTY_ARRAY: AccordionValue<never> = Object.freeze([]) as unknown as AccordionValue<never>
 
-function areArraysEqual<T>(a: readonly T[], b: readonly T[]): boolean {
+function areArraysEqual<T>(a: ReadonlyArray<T>, b: ReadonlyArray<T>): boolean {
   if (a.length !== b.length) {
     return false
   }

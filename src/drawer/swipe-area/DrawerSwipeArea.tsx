@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import * as DrawerPopupDataAttributes from '../popup/DrawerPopupDataAttributes'
@@ -109,7 +108,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
   let swipePopupElement: HTMLElement | null = null
   let swipeBackdropElement: HTMLElement | null = null
   let popupTransition: string | null = null
-  let releaseGuardCleanup: () => void = () => {}
+  let releaseGuardCleanup: (() => void) | undefined
 
   // Register swipe area as a trigger
   createEffect(
@@ -129,12 +128,12 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
   }
 
   function disableDismissForSwipe() {
-    releaseGuardCleanup()
+    releaseGuardCleanup?.()
     drawerCtx.outsidePressEnabledRef.current = false
   }
 
   function enableDismissAfterRelease() {
-    releaseGuardCleanup()
+    releaseGuardCleanup?.()
 
     const doc = ownerDocument(untrack(el))
 
@@ -143,7 +142,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
         return
       }
 
-      releaseGuardCleanup = () => {}
+      releaseGuardCleanup = undefined
       doc.removeEventListener('pointerdown', restore, true)
       doc.removeEventListener('click', restore, true)
       drawerCtx.outsidePressEnabledRef.current = true
@@ -168,7 +167,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
 
   function resolveClosedOffset(popupElement: HTMLElement): number | null {
     const offset = getPopupSize(popupElement)
-    if (offset == null) {
+    if (offset === undefined || offset === null) {
       return null
     }
 
@@ -185,7 +184,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
 
   function resolveSwipeOpenThreshold(): number {
     const popupSize = resolvePopupSize()
-    if (popupSize == null) {
+    if (popupSize === undefined || popupSize === null) {
       return FALLBACK_SWIPE_OPEN_THRESHOLD
     }
     return popupSize * DEFAULT_SWIPE_OPEN_RATIO
@@ -201,7 +200,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
       return
     }
 
-    if (closedOffset == null) {
+    if (closedOffset === undefined || closedOffset === null) {
       closedOffset = resolveClosedOffset(popupElement)
     }
 
@@ -399,7 +398,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
     () => el(),
     () => {
       return () => {
-        releaseGuardCleanup()
+        releaseGuardCleanup?.()
         drawerCtx.outsidePressEnabledRef.current = true
       }
     },

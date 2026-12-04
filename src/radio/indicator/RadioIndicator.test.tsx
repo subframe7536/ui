@@ -31,6 +31,6 @@ describe('<Radio.Indicator />', () => {
   })
 
   it('throws when rendered outside Radio.Root', () => {
-    expect(() => render(() => <Radio.Indicator />)).toThrow()
+    expect(() => render(() => <Radio.Indicator />)).toThrow(/RadioRootContext is missing/)
   })
 })

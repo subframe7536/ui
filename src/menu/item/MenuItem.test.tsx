@@ -5,8 +5,8 @@ import { Menu } from '../index'
 
 describe('<Menu.Item />', () => {
   it('calls onClick and closes menu by default unless closeOnClick is false', () => {
-    const onStay = vi.fn()
-    const onClose = vi.fn()
+    const onStay = vi.fn<(...args: Array<any>) => any>()
+    const onClose = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.Root defaultOpen>
         <Menu.Trigger>Open</Menu.Trigger>

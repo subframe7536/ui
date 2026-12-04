@@ -1,5 +1,6 @@
 import type { Accessor } from 'solid-js'
 
+import type { ContextMenuRootContextValue } from '../../context-menu/root/ContextMenuRootContext'
 import { createContextProvider } from '../../internals/create-context-provider'
 import type {
   BaseUIChangeEventDetails,
@@ -11,8 +12,6 @@ import type {
   TransitionStatusController,
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
-
-import type { ContextMenuRootContextValue } from '../../context-menu/root/ContextMenuRootContext'
 import type { MenubarContextValue } from '../../menubar/MenubarContext'
 import type { MenuTreeEvents } from '../utils/menuTreeEvents'
 

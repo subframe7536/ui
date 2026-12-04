@@ -12,7 +12,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuFilterPart } from '../filter-root/MenuFilterContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 
@@ -35,6 +34,10 @@ export interface MenuClearProps extends BaseUIComponentProps<'button', MenuClear
    * @default false
    */
   disabled?: boolean | undefined
+}
+
+function handleMouseDown(event: MouseEvent) {
+  event.preventDefault()
 }
 
 /**
@@ -63,10 +66,6 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
     }
     filterCtx.setQuery('', createChangeEventDetails(REASONS.clearPress, event))
     untrack(filterCtx.focusOwnerElement)?.focus({ preventScroll: true })
-  }
-
-  function handleMouseDown(event: MouseEvent) {
-    event.preventDefault()
   }
 
   const state = (): MenuClearState => ({

@@ -8,10 +8,11 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { REASONS } from '../../internals/reasons'
-
 import type { DrawerHandle } from '../handle'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
-import { DRAWER_SWIPE_REASON, isAndroid, ownerWindow } from '../utils/swipe-dismiss'
+import type { DRAWER_SWIPE_REASON } from '../utils/swipe-dismiss'
+import { isAndroid, ownerWindow } from '../utils/swipe-dismiss'
+
 import { DrawerRootProvider, useDrawerRootContext } from './DrawerRootContext'
 import type {
   DrawerNestedSwipeProgressStore,
@@ -120,7 +121,7 @@ export interface DrawerRootProps<Payload = unknown> {
    * numbers greater than 1 as pixel values, or strings in `px`/`rem` units
    * (for example, `'148px'` or `'30rem'`).
    */
-  snapPoints?: DrawerSnapPoint[] | undefined
+  snapPoints?: Array<DrawerSnapPoint> | undefined
   /**
    * Disables velocity-based snap skipping so drag distance determines the next snap point.
    * @default false
@@ -209,6 +210,24 @@ function DrawerProviderReporter(props: {
     return props.parentDrawerCtx.registerNestedDrawerOpen()
   })
 
+  function handleCancel(event: Event) {
+    if (!untrack(dialogCtx.open)) {
+      return
+    }
+
+    const eventDetails = createChangeEventDetails(REASONS.closeWatcher, event)
+
+    if (!event.cancelable) {
+      eventDetails.cancel = () => {}
+    }
+
+    dialogCtx.setOpen(false, eventDetails as unknown as Parameters<typeof dialogCtx.setOpen>[1])
+
+    if (eventDetails.isCanceled) {
+      event.preventDefault()
+    }
+  }
+
   // CloseWatcher enables the Android back gesture (Chromium-only).
   createEffect(
     () => ({
@@ -230,24 +249,6 @@ function DrawerProviderReporter(props: {
 
       if (!CloseWatcherCtor) {
         return
-      }
-
-      function handleCancel(event: Event) {
-        if (!untrack(dialogCtx.open)) {
-          return
-        }
-
-        const eventDetails = createChangeEventDetails(REASONS.closeWatcher, event)
-
-        if (!event.cancelable) {
-          eventDetails.cancel = () => {}
-        }
-
-        dialogCtx.setOpen(false, eventDetails as unknown as Parameters<typeof dialogCtx.setOpen>[1])
-
-        if (eventDetails.isCanceled) {
-          event.preventDefault()
-        }
       }
 
       const closeWatcher = new CloseWatcherCtor()

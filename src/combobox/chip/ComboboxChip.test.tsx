@@ -6,7 +6,7 @@ import { Combobox } from '../index'
 
 describe('<Combobox.Chip />', () => {
   it('removes chip on Backspace key and navigates between chips', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     const { getByText } = render(() => (
       <Combobox.Root
         multiple
@@ -16,7 +16,7 @@ describe('<Combobox.Chip />', () => {
       >
         <Combobox.Chips>
           <Combobox.Value>
-            {(values: string[]) => (
+            {(values: Array<string>) => (
               <For each={values}>{(val) => <Combobox.Chip>{val}</Combobox.Chip>}</For>
             )}
           </Combobox.Value>

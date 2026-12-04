@@ -15,7 +15,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useComboboxChipsContext } from '../chips/ComboboxChipsContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import {
@@ -293,7 +292,7 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
         if (event.key === 'Enter') {
           if (isOpen) {
             const activeIdx = untrack(ctx.activeIndex)
-            if (activeIdx != null) {
+            if (activeIdx !== undefined && activeIdx !== null) {
               event.preventDefault()
               event.stopPropagation()
               clickHighlightedItem(ctx, activeIdx, event)
@@ -330,7 +329,7 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
 
           if (event.key === previousChipKey && atStart && chips.length > 0) {
             event.preventDefault()
-            chips[chips.length - 1]?.focus()
+            chips.at(-1)?.focus()
             return
           }
 
@@ -377,7 +376,9 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
             if (untrack(ctx.selectionMode) === 'single') {
               const sel = untrack(ctx.selectedValue)
               const expectedLabel =
-                sel != null ? stringifyAsLabel(sel, untrack(ctx.itemToStringLabel)) : ''
+                sel !== undefined && sel !== null
+                  ? stringifyAsLabel(sel, untrack(ctx.itemToStringLabel))
+                  : ''
               if (untrack(ctx.inputValue) !== expectedLabel) {
                 ctx.setInputValue(expectedLabel, createChangeEventDetails('none', event))
               }

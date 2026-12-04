@@ -5,7 +5,7 @@ import { Menu } from '../index'
 
 describe('<Menu.RadioGroup />', () => {
   it('manages selection across Menu.RadioItem children and supports disabled', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.Root defaultOpen>
         <Menu.Trigger>Open</Menu.Trigger>

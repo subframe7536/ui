@@ -120,13 +120,15 @@ describe('<ScrollArea.Content />', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    expect(() => render(() => <ScrollArea.Content />)).toThrow()
+    expect(() => render(() => <ScrollArea.Content />)).toThrow(
+      /useScrollAreaViewportContext must be used/,
+    )
     expect(() =>
       render(() => (
         <ScrollArea.Root>
           <ScrollArea.Content />
         </ScrollArea.Root>
       )),
-    ).toThrow()
+    ).toThrow(/useScrollAreaViewportContext must be used/)
   })
 })

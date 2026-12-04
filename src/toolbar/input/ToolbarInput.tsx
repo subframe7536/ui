@@ -16,7 +16,7 @@ import { useToolbarRootContext } from '../root/ToolbarRootContext'
 import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
 
 function serializeDefaultValue(value: unknown): string | undefined {
-  return value == null ? undefined : String(value)
+  return value === undefined || value === null ? undefined : String(value)
 }
 
 export interface ToolbarInputState extends ToolbarRootState {

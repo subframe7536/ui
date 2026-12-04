@@ -9,7 +9,7 @@ export type OTPValidationType = 'numeric' | 'alpha' | 'alphanumeric' | 'none'
 
 const OTP_VALIDATION_CONFIG: Record<Exclude<OTPValidationType, 'none'>, OTPValidationConfig> = {
   numeric: {
-    slotPattern: '\\d{1}',
+    slotPattern: String.raw`\d{1}`,
     getRootPattern: (length) => `\\d{${length}}`,
     regexp: /[^\d]/g,
     inputMode: 'numeric',
@@ -39,7 +39,7 @@ export function getOTPValidationConfig(
 }
 
 export function stripOTPWhitespace(value: string | null | undefined): string {
-  return (value ?? '').replace(/\s/g, '')
+  return (value ?? '').replaceAll(/\s/g, '')
 }
 
 function applyOTPValidation(value: string, validation: OTPValidationConfig | null): string {

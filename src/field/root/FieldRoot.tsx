@@ -5,12 +5,15 @@ import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 import {
   DEFAULT_VALIDITY_STATE,
   FieldRootContextProvider,
-  type FieldControlRegistration,
-  type FieldRootContextValue,
-  type FieldRootState as BaseFieldRootState,
-  type FieldValidityData,
 } from '../../internals/field-root-context'
-import { useFormContext, type FormValidationMode } from '../../internals/form-context'
+import type {
+  FieldControlRegistration,
+  FieldRootContextValue,
+  FieldRootState as BaseFieldRootState,
+  FieldValidityData,
+} from '../../internals/field-root-context'
+import { useFormContext } from '../../internals/form-context'
+import type { FormValidationMode } from '../../internals/form-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
 import type {
   BaseUIComponentProps,
@@ -18,8 +21,8 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
+
 import { useFieldValidation } from './useFieldValidation'
 
 export type { FieldValidityData }
@@ -46,7 +49,7 @@ export interface FieldRootProps extends BaseUIComponentProps<'div', FieldRootSta
     | ((
         value: unknown,
         formValues: Record<string, unknown>,
-      ) => string | string[] | null | void | Promise<string | string[] | null | void>)
+      ) => string | Array<string> | null | void | Promise<string | Array<string> | null | void>)
     | undefined
   /**
    * Determines when the field should be validated.

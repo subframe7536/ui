@@ -3,17 +3,18 @@ import { For, Show, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Checkbox } from '../checkbox'
+
 import { CheckboxGroup } from './index'
 
 describe('useCheckboxGroupParent', () => {
   const allValues = ['a', 'b', 'c']
 
   it('controls child checkboxes via parent click', () => {
-    const parentCheckedChange = vi.fn()
-    const childCheckedChange = vi.fn()
+    const parentCheckedChange = vi.fn<(...args: Array<any>) => any>()
+    const childCheckedChange = vi.fn<(...args: Array<any>) => any>()
 
     function App() {
-      const [value, setValue] = createSignal<string[]>([])
+      const [value, setValue] = createSignal<Array<string>>([])
       return (
         <CheckboxGroup value={value()} onValueChange={setValue} allValues={allValues}>
           <Checkbox.Root parent data-testid="parent" onCheckedChange={parentCheckedChange} />
@@ -28,7 +29,10 @@ describe('useCheckboxGroupParent', () => {
 
     const checkboxes = screen
       .getAllByRole('checkbox')
-      .filter((v) => v.getAttribute('data-parent') == null)
+      .filter(
+        (v) =>
+          v.getAttribute('data-parent') === undefined || v.getAttribute('data-parent') === null,
+      )
     const parent = screen.getByTestId('parent')
 
     for (const checkbox of checkboxes) {
@@ -53,10 +57,10 @@ describe('useCheckboxGroupParent', () => {
   })
 
   it('marks parent as mixed when some children are checked and updates when all are checked', () => {
-    const childCheckedChange = vi.fn()
+    const childCheckedChange = vi.fn<(...args: Array<any>) => any>()
 
     function App() {
-      const [value, setValue] = createSignal<string[]>([])
+      const [value, setValue] = createSignal<Array<string>>([])
       return (
         <CheckboxGroup value={value()} onValueChange={setValue} allValues={allValues}>
           <Checkbox.Root parent data-testid="parent" />
@@ -80,7 +84,7 @@ describe('useCheckboxGroupParent', () => {
   })
 
   it('updates uncontrolled parent-enabled groups from child clicks without duplicate callbacks', () => {
-    const handleValueChange = vi.fn()
+    const handleValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <CheckboxGroup allValues={allValues} onValueChange={handleValueChange}>
@@ -167,7 +171,7 @@ describe('useCheckboxGroupParent', () => {
 
   it('preserves initial mixed state across full parent toggle cycle', () => {
     function App() {
-      const [value, setValue] = createSignal<string[]>([])
+      const [value, setValue] = createSignal<Array<string>>([])
       return (
         <CheckboxGroup value={value()} onValueChange={setValue} allValues={allValues}>
           <Checkbox.Root parent data-testid="parent" />
@@ -205,7 +209,7 @@ describe('useCheckboxGroupParent', () => {
   })
 
   it('supports cancel() from parent, child, and group onValueChange without advancing cycle or polluting snapshot', () => {
-    const parentCancelGroup = vi.fn()
+    const parentCancelGroup = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <CheckboxGroup allValues={allValues} onValueChange={parentCancelGroup}>
         <Checkbox.Root
@@ -221,9 +225,11 @@ describe('useCheckboxGroupParent', () => {
     expect(parentCancelGroup).not.toHaveBeenCalled()
     expect(screen.getByTestId('cancel-child-a').getAttribute('aria-checked')).toBe('false')
 
-    const groupCancelCycle = vi.fn((_, details: CheckboxGroup.ChangeEventDetails) => {
-      details.cancel()
-    })
+    const groupCancelCycle = vi.fn<(...args: Array<any>) => any>(
+      (_, details: CheckboxGroup.ChangeEventDetails) => {
+        details.cancel()
+      },
+    )
     render(() => (
       <CheckboxGroup value={['a']} allValues={allValues} onValueChange={groupCancelCycle}>
         <Checkbox.Root parent data-testid="cycle-parent" />
@@ -240,9 +246,11 @@ describe('useCheckboxGroupParent', () => {
     expect(groupCancelCycle.mock.calls[0]![0]).toEqual(allValues)
     expect(groupCancelCycle.mock.calls[1]![0]).toEqual(allValues)
 
-    const groupCancelChild = vi.fn((_, details: CheckboxGroup.ChangeEventDetails) => {
-      details.cancel()
-    })
+    const groupCancelChild = vi.fn<(...args: Array<any>) => any>(
+      (_, details: CheckboxGroup.ChangeEventDetails) => {
+        details.cancel()
+      },
+    )
     render(() => (
       <CheckboxGroup value={allValues} allValues={allValues} onValueChange={groupCancelChild}>
         <Checkbox.Root parent data-testid="snap-parent" />
@@ -261,7 +269,7 @@ describe('useCheckboxGroupParent', () => {
 
   it('respects unchecked and checked disabled child checkboxes', () => {
     function UncheckedDisabled() {
-      const [value, setValue] = createSignal<string[]>([])
+      const [value, setValue] = createSignal<Array<string>>([])
       return (
         <CheckboxGroup value={value()} onValueChange={setValue} allValues={allValues}>
           <Checkbox.Root parent data-testid="u-parent" />
@@ -279,7 +287,7 @@ describe('useCheckboxGroupParent', () => {
     expect(screen.getByTestId('u-b').getAttribute('aria-checked')).toBe('true')
 
     function CheckedDisabled() {
-      const [value, setValue] = createSignal<string[]>(['a'])
+      const [value, setValue] = createSignal<Array<string>>(['a'])
       return (
         <CheckboxGroup value={value()} onValueChange={setValue} allValues={allValues}>
           <Checkbox.Root parent data-testid="c-parent" />

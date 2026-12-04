@@ -12,8 +12,8 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
+
 import { PasswordFieldToggleContextProvider } from './PasswordFieldToggleContext'
 
 function isShadowRoot(node: Node | null | undefined): node is ShadowRoot {

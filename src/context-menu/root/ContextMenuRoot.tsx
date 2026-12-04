@@ -3,7 +3,6 @@ import type { JSX } from '@solidjs/web'
 import { createSignal } from 'solid-js'
 
 import { createId } from '../../internals/utils'
-
 import { MenuRoot } from '../../menu/root/MenuRoot'
 import type {
   MenuRootActions,
@@ -12,6 +11,7 @@ import type {
   MenuRootProps,
 } from '../../menu/root/MenuRoot'
 import { MenuRootProvider } from '../../menu/root/MenuRootContext'
+
 import { ContextMenuRootProvider } from './ContextMenuRootContext'
 import type { ContextMenuRootContextValue } from './ContextMenuRootContext'
 

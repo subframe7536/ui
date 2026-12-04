@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Combobox } from '../../index'
 
-describe('Combobox.useFilter', () => {
+describe('combobox.useFilter', () => {
   it('matches items using contains, startsWith, and endsWith', () => {
     const filter = Combobox.useFilter()
     expect(filter.contains('Pineapple', 'apple')).toBe(true)

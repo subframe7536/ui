@@ -3,7 +3,6 @@ import { flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Field } from '../../field'
-
 import { PasswordField, PasswordFieldGroupDataAttributes } from '../index'
 
 describe('<PasswordField.Group />', () => {

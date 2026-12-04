@@ -16,7 +16,7 @@ describe('createTransitionStatus exit animations', () => {
       resolveAnimation = () => resolve({} as Animation)
     })
 
-    const onOpenChangeComplete = vi.fn()
+    const onOpenChangeComplete = vi.fn<(...args: Array<any>) => any>()
     let hadEndingStyleWhenQueried = false
     let rafCallback: FrameRequestCallback | undefined
 

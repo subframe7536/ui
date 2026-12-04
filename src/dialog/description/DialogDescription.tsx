@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
-
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogDescriptionState extends Record<string, unknown> {}

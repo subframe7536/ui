@@ -6,7 +6,7 @@ import { Combobox } from '../index'
 
 describe('<Combobox.ChipRemove />', () => {
   it('removes the corresponding chip with reason chip-remove-press', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     const { getByRole } = render(() => (
       <Combobox.Root
         multiple
@@ -16,7 +16,7 @@ describe('<Combobox.ChipRemove />', () => {
       >
         <Combobox.Chips>
           <Combobox.Value>
-            {(values: string[]) => (
+            {(values: Array<string>) => (
               <For each={values}>
                 {(val) => (
                   <Combobox.Chip>

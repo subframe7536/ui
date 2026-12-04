@@ -89,6 +89,8 @@ describe('<Toast.Title />', () => {
     expect(fnEl.tagName).toBe('H4')
     expect(fnEl.getAttribute('data-state-type')).toBe('warning')
 
-    expect(() => render(() => <Toast.Title>Orphan</Toast.Title>)).toThrow()
+    expect(() => render(() => <Toast.Title>Orphan</Toast.Title>)).toThrow(
+      /ToastRootContext is missing/,
+    )
   })
 })

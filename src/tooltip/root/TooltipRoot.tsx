@@ -11,11 +11,11 @@ import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalTooltipProviderContext } from '../provider/TooltipProviderContext'
 import type { TooltipHandle } from '../store/TooltipHandle'
 import { createTooltipChangeEventDetails } from '../utils/event-details'
 import type { InternalTooltipEventDetails } from '../utils/event-details'
+
 import { TooltipRootProvider } from './TooltipRootContext'
 import type {
   TooltipContextValue,
@@ -398,7 +398,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   createEffect(
     () => ({ id: activeTriggerId(), isOpen: open(), handle: props.handle }),
     ({ id, isOpen }) => {
-      if (id == null) {
+      if (id === undefined || id === null) {
         if (isOpen) {
           setPayload(undefined)
         }

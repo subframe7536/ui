@@ -3,6 +3,7 @@ import { createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Drawer } from '../index'
+
 import {
   closestSnapPointIndex,
   getSnapPointSwipeMovement,
@@ -44,7 +45,7 @@ describe('useDrawerSnapPoints helpers', () => {
   })
 })
 
-describe('Drawer snap points', () => {
+describe('drawer snap points', () => {
   function mockElementSize(el: HTMLElement, width: number, height: number) {
     Object.defineProperty(el, 'offsetWidth', { configurable: true, value: width })
     Object.defineProperty(el, 'offsetHeight', { configurable: true, value: height })
@@ -109,7 +110,7 @@ describe('Drawer snap points', () => {
   })
 
   it('snaps to sequential points on drag when snapToSequentialPoints is enabled', () => {
-    const onSnapPointChange = vi.fn()
+    const onSnapPointChange = vi.fn<(...args: Array<any>) => any>()
     const [open, setOpen] = createSignal(false)
 
     render(() => (

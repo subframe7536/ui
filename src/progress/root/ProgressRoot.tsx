@@ -9,11 +9,8 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 
-import {
-  ProgressRootProvider,
-  formatRangeValue,
-  type ProgressRootContextValue,
-} from './ProgressRootContext'
+import { ProgressRootProvider, formatRangeValue } from './ProgressRootContext'
+import type { ProgressRootContextValue } from './ProgressRootContext'
 
 const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
   'clip-path': 'inset(50%)',
@@ -99,7 +96,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     const maxVal = max()
     const formatLocale = props.locale ?? (isServer ? 'en-US' : undefined)
 
-    if (value != null && Number.isFinite(value)) {
+    if (value !== undefined && value !== null && Number.isFinite(value)) {
       const rawPercentage = valueToPercent(value, minVal, maxVal)
       const percentageValue = clamp(Number.isNaN(rawPercentage) ? 0 : rawPercentage, 0, 100)
       const clampedValue = clamp(value, minVal, maxVal)

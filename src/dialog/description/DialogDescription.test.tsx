@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Description', () => {
+describe('dialog.Description', () => {
   it('renders a paragraph, links aria-describedby, and cleans up on unmount', () => {
     const [showDesc, setShowDesc] = createSignal(true)
 

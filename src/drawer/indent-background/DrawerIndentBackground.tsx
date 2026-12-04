@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
 
 export interface DrawerIndentBackgroundState extends Record<string, unknown> {

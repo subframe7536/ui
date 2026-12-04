@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectIconState extends Record<string, unknown> {

@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import type { ToastObject as ToastObjectType } from '../useToastManager'
 import {
@@ -22,6 +21,7 @@ import {
   updateSwipeCancelBaseline,
 } from '../utils/swipeMath'
 import type { SwipeDirection } from '../utils/swipeMath'
+
 import { ToastRootContext } from './ToastRootContext'
 import * as ToastRootCssVars from './ToastRootCssVars'
 

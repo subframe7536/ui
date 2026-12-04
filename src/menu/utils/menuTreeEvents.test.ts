@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { REASONS } from '../../internals/reasons'
+
 import { createMenuTreeEvents, getMenuTreeEvents } from './menuTreeEvents'
 
 describe('menuTreeEvents', () => {
   it('registers, emits, and unregisters listeners', () => {
     const events = createMenuTreeEvents()
-    const listener = vi.fn()
+    const listener = vi.fn<(...args: Array<any>) => any>()
 
     events.on('nodeOpenChange', listener)
     events.emit('nodeOpenChange', {

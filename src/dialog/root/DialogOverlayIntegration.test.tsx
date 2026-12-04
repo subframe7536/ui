@@ -7,7 +7,7 @@ import { Popover } from '../../popover'
 import { Tooltip } from '../../tooltip'
 import { Dialog } from '../index'
 
-describe('Dialog x Popover, Tooltip & Menu integration', () => {
+describe('dialog x Popover, Tooltip & Menu integration', () => {
   it('dismisses a nested Popover on Escape without closing the parent Dialog', () => {
     render(() => (
       <Dialog.Root defaultOpen>

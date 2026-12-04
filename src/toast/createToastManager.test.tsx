@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
 import { For, flush } from 'solid-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Toast } from './index'
 import type { ToastObject } from './useToastManager'
+
+import { Toast } from './index'
 
 function ToastList() {
   const manager = Toast.useToastManager()
@@ -222,10 +223,12 @@ describe('createToastManager', () => {
     it('updates a toast via object or updater function and resets timers', () => {
       const toastManager = Toast.createToastManager<{ count: number }>()
       let toastId = ''
-      const updater = vi.fn((prev: ToastObject<{ count: number }>) => ({
-        title: `${String(prev.title)} updated`,
-        data: { count: (prev.data?.count ?? 0) + 1 },
-      }))
+      const updater = vi.fn<(...args: Array<any>) => any>(
+        (prev: ToastObject<{ count: number }>) => ({
+          title: `${String(prev.title)} updated`,
+          data: { count: (prev.data?.count ?? 0) + 1 },
+        }),
+      )
 
       render(() => (
         <Toast.Provider toastManager={toastManager}>
@@ -317,10 +320,10 @@ describe('createToastManager', () => {
   describe('close', () => {
     it('closes a specific toast, closes all toasts, and avoids duplicate onClose calls', () => {
       const toastManager = Toast.createToastManager()
-      const onClose1 = vi.fn(() => {
+      const onClose1 = vi.fn<(...args: Array<any>) => any>(() => {
         toastManager.close()
       })
-      const onClose2 = vi.fn()
+      const onClose2 = vi.fn<(...args: Array<any>) => any>()
       let id1 = ''
 
       render(() => (

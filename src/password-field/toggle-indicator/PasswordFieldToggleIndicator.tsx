@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 import { useOptionalPasswordFieldToggleContext } from '../toggle/PasswordFieldToggleContext'
 

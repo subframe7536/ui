@@ -8,8 +8,8 @@ import { Slider } from '../index'
 
 describe('<Slider.Root />', () => {
   it('renders single-thumb slider with defaultValue and updates on keyboard', () => {
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Slider.Root
@@ -46,8 +46,8 @@ describe('<Slider.Root />', () => {
   })
 
   it('supports controlled range slider and cancelable onValueChange', () => {
-    const [val, setVal] = createSignal<number[]>([20, 80])
-    const onValueChange = vi.fn()
+    const [val, setVal] = createSignal<Array<number>>([20, 80])
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Slider.Root
@@ -58,7 +58,7 @@ describe('<Slider.Root />', () => {
             details.cancel()
             return
           }
-          setVal(next as number[])
+          setVal(next as Array<number>)
         }}
       >
         <Slider.Control>
@@ -71,7 +71,7 @@ describe('<Slider.Root />', () => {
       </Slider.Root>
     ))
 
-    const sliders = screen.getAllByRole('slider') as HTMLInputElement[]
+    const sliders = screen.getAllByRole('slider') as Array<HTMLInputElement>
     expect(sliders).toHaveLength(2)
     expect(sliders[0]!.value).toBe('20')
     expect(sliders[1]!.value).toBe('80')
@@ -90,7 +90,7 @@ describe('<Slider.Root />', () => {
   })
 
   it('resets uncontrolled value on native form reset', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <form data-testid="form">

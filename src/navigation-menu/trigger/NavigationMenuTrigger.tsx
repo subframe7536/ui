@@ -58,6 +58,24 @@ export interface NavigationMenuTriggerProps
   disabled?: boolean | undefined
 }
 
+// Sync popup and positioner CSS dimension variables when active
+const syncPopupDimensions = (popup: HTMLElement, positioner: HTMLElement): void => {
+  popup.style.removeProperty(NavigationMenuPopupCssVars.popupWidth)
+  popup.style.removeProperty(NavigationMenuPopupCssVars.popupHeight)
+  const { width, height } = measureElementSize(popup)
+  if (width > 0 || height > 0) {
+    popup.style.setProperty(NavigationMenuPopupCssVars.popupWidth, `${width}px`)
+    popup.style.setProperty(NavigationMenuPopupCssVars.popupHeight, `${height}px`)
+    positioner.style.setProperty(NavigationMenuPositionerCssVars.positionerWidth, `${width}px`)
+    positioner.style.setProperty(NavigationMenuPositionerCssVars.positionerHeight, `${height}px`)
+  }
+}
+
+const getScopeElement = (el: HTMLElement): HTMLElement => {
+  const closestList = el.closest('ul')
+  return closestList ?? el.ownerDocument.body
+}
+
 /**
  * Opens the navigation menu popup when hovered or clicked, revealing the
  * associated content.
@@ -112,19 +130,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
       setPointerType('')
     }
   })
-
-  // Sync popup and positioner CSS dimension variables when active
-  const syncPopupDimensions = (popup: HTMLElement, positioner: HTMLElement): void => {
-    popup.style.removeProperty(NavigationMenuPopupCssVars.popupWidth)
-    popup.style.removeProperty(NavigationMenuPopupCssVars.popupHeight)
-    const { width, height } = measureElementSize(popup)
-    if (width > 0 || height > 0) {
-      popup.style.setProperty(NavigationMenuPopupCssVars.popupWidth, `${width}px`)
-      popup.style.setProperty(NavigationMenuPopupCssVars.popupHeight, `${height}px`)
-      positioner.style.setProperty(NavigationMenuPositionerCssVars.positionerWidth, `${width}px`)
-      positioner.style.setProperty(NavigationMenuPositionerCssVars.positionerHeight, `${height}px`)
-    }
-  }
 
   createEffect(
     () => ({
@@ -188,11 +193,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     } else if (orientation === 'vertical' && nextRect.top !== prevRect.top) {
       root.setActivationDirection(nextRect.top > prevRect.top ? 'down' : 'up')
     }
-  }
-
-  const getScopeElement = (el: HTMLElement): HTMLElement => {
-    const closestList = el.closest('ul')
-    return closestList ?? el.ownerDocument.body
   }
 
   const applySafePolygonLock = (el: HTMLElement): void => {

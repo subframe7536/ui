@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
-
 import { useToastRootContext } from '../root/ToastRootContext'
 import { isRenderableNode } from '../utils/isRenderableNode'
 

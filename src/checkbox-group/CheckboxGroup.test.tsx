@@ -5,11 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { Checkbox } from '../checkbox'
 import { Field } from '../field'
 import { Form } from '../form'
+
 import { CheckboxGroup, CheckboxGroupDataAttributes } from './index'
 
 describe('<CheckboxGroup />', () => {
   it('manages uncontrolled defaultValue and calls onValueChange', () => {
-    const handleValueChange = vi.fn()
+    const handleValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <CheckboxGroup defaultValue={['a']} onValueChange={handleValueChange}>
         <Checkbox.Root value="a" aria-label="A" />
@@ -30,7 +31,7 @@ describe('<CheckboxGroup />', () => {
 
   it('supports controlled value and cancel()', () => {
     function Controlled() {
-      const [val, setVal] = createSignal<string[]>(['a'])
+      const [val, setVal] = createSignal<Array<string>>(['a'])
       return (
         <CheckboxGroup
           value={val()}

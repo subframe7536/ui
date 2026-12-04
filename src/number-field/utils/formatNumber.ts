@@ -1,12 +1,12 @@
 function stringifyLocale(locale?: Intl.LocalesArgument): string | undefined {
-  if (locale == null) {
+  if (locale === undefined || locale === null) {
     return undefined
   }
   if (typeof locale === 'string') {
     return locale
   }
   if (Array.isArray(locale)) {
-    return locale.map((l) => String(l)).join(',')
+    return locale.map(String).join(',')
   }
   return String(locale)
 }
@@ -35,7 +35,7 @@ export function formatNumber(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
 ): string {
-  if (value == null) {
+  if (value === undefined || value === null) {
     return ''
   }
   return getFormatter(locale, options).format(value)

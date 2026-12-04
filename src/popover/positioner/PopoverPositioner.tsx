@@ -13,10 +13,10 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useOptionalPopoverPortalContext } from '../portal/PopoverPortalContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type { PopoverInstantType } from '../root/PopoverRootContext'
+
 import { PopoverPositionerProvider } from './PopoverPositionerContext'
 
 export type PopoverCollisionBoundary =
@@ -113,6 +113,10 @@ export interface PopoverPositionerProps extends BaseUIComponentProps<
   disableAnchorTracking?: boolean | undefined
 }
 
+const anchorHidden = (): boolean => false
+const arrowUncentered = (): boolean => false
+const setArrowElement = (): void => {}
+
 /**
  * Positions the popover against the trigger.
  * Renders a `<div>` element.
@@ -121,9 +125,6 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
   const ctx = usePopoverContext()
   const portalCtx = useOptionalPopoverPortalContext()
   const [el, setEl] = createSignal<HTMLElement>()
-  const [anchorHidden] = createSignal(false)
-  const [arrowUncentered] = createSignal(false)
-  const [, setArrowElement] = createSignal<HTMLElement>()
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)

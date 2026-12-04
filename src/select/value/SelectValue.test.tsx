@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Value', () => {
+describe('select.Value', () => {
   describe('prop: children', () => {
     it('accepts a function with a value parameter', () => {
       render(() => (

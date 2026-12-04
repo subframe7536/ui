@@ -6,7 +6,6 @@ import { Field } from '../../field'
 import { Fieldset } from '../../fieldset'
 import { Form } from '../../form'
 import { REASONS } from '../../internals/reasons'
-
 import { PasswordField, PasswordFieldPreview } from '../index'
 
 describe('<PasswordField.Root />', () => {
@@ -19,7 +18,7 @@ describe('<PasswordField.Root />', () => {
   })
 
   it('manages uncontrolled visibility toggling with defaultRevealed', () => {
-    const onRevealedChange = vi.fn()
+    const onRevealedChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <PasswordField.Root defaultRevealed={false} onRevealedChange={onRevealedChange}>
@@ -81,8 +80,8 @@ describe('<PasswordField.Root />', () => {
   })
 
   it('hides the password on form submit and restores initial visibility on form reset', () => {
-    const onRevealedChange = vi.fn()
-    const onSubmit = vi.fn((e: SubmitEvent) => e.preventDefault())
+    const onRevealedChange = vi.fn<(...args: Array<any>) => any>()
+    const onSubmit = vi.fn<(...args: Array<any>) => any>((e: SubmitEvent) => e.preventDefault())
 
     render(() => (
       <form data-testid="form" onSubmit={onSubmit}>
@@ -123,7 +122,7 @@ describe('<PasswordField.Root />', () => {
   })
 
   it('always reports submit and reset in controlled mode even when visibility already matches', () => {
-    const onRevealedChange = vi.fn()
+    const onRevealedChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <form data-testid="form" onSubmit={(e) => e.preventDefault()}>

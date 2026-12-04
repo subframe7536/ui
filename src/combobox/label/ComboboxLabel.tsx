@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId, EMPTY_STATE } from '../../internals/utils'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxLabelState extends Record<string, unknown> {}

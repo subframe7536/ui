@@ -5,7 +5,7 @@ import { Combobox } from '../index'
 
 describe('<Combobox.Clear />', () => {
   it('clears the selected value and input value when clicked', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     const { getByRole, queryByRole } = render(() => (
       <Combobox.Root items={['Apple', 'Banana']} defaultValue="Apple" onValueChange={onValueChange}>
         <Combobox.Input />

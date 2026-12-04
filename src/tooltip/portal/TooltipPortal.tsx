@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 
 import { useTooltipRootContext } from '../root/TooltipRootContext'
+
 import { TooltipPortalProvider } from './TooltipPortalContext'
 
 export interface TooltipPortalState {}

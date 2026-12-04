@@ -1,19 +1,19 @@
 import type { Accessor } from 'solid-js'
 import { untrack } from 'solid-js'
 
-import {
-  DEFAULT_VALIDITY_STATE,
-  type FieldRegisteredInput,
-  type FieldRegisteredInputs,
-  type FieldRootState,
-  type FieldStateSetter,
-  type FieldValidation,
-  type FieldValidityData,
+import { DEFAULT_VALIDITY_STATE } from '../../internals/field-root-context'
+import type {
+  FieldRegisteredInput,
+  FieldRegisteredInputs,
+  FieldRootState,
+  FieldStateSetter,
+  FieldValidation,
+  FieldValidityData,
 } from '../../internals/field-root-context'
-import { useFormContext, type FormValidationMode } from '../../internals/form-context'
+import { useFormContext } from '../../internals/form-context'
+import type { FormValidationMode } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { createTimeout } from '../../internals/timeout-manager'
-
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
 
 const validityKeys = Object.keys(DEFAULT_VALIDITY_STATE) as Array<keyof ValidityState>
@@ -59,7 +59,7 @@ export interface UseFieldValidationParameters {
   validate: (
     value: unknown,
     formValues: Record<string, unknown>,
-  ) => string | string[] | null | void | Promise<string | string[] | null | void>
+  ) => string | Array<string> | null | void | Promise<string | Array<string> | null | void>
   validityData: Accessor<FieldValidityData>
   validationDebounceTime: Accessor<number>
   invalid: Accessor<boolean>
@@ -93,6 +93,25 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     return (el && registeredInputs.get(el)?.controlRef.current) || null
   }
 
+  const setCustom = (el: HTMLInputElement, msg: string) => {
+    const displaced = el.validity.customError ? el.validationMessage : ''
+    const owned = msg.replaceAll(/\r\n?/g, '\n')
+    el.setCustomValidity(owned)
+    customValidity = [el, owned, displaced]
+  }
+  const clearCustom = () => {
+    const rec = customValidity
+    customValidity = null
+    if (rec && (!rec[0].willValidate || rec[0].validationMessage === rec[1])) {
+      rec[0].setCustomValidity(rec[2])
+    }
+  }
+
+  const resolveEl = () =>
+    registeredInputs.size > 0
+      ? findRepresentativeInput(registeredInputs, elementRef.current)
+      : inputRef.current
+
   const commit = async (value: unknown, revalidate = false): Promise<void> => {
     const seq = ++commitSeq
     const curVD = untrack(params.validityData)
@@ -101,20 +120,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     const curMode = untrack(params.validationMode)
     const curId = untrack(controlId)
 
-    const setCustom = (el: HTMLInputElement, msg: string) => {
-      const displaced = el.validity.customError ? el.validationMessage : ''
-      const owned = msg.replace(/\r\n?/g, '\n')
-      el.setCustomValidity(owned)
-      customValidity = [el, owned, displaced]
-    }
-    const clearCustom = () => {
-      const rec = customValidity
-      customValidity = null
-      if (rec && (!rec[0].willValidate || rec[0].validationMessage === rec[1])) {
-        rec[0].setCustomValidity(rec[2])
-      }
-    }
-    const publish = (vs: FieldValidityData['state'], msgs: string[], extInv = curInv) => {
+    const publish = (vs: FieldValidityData['state'], msgs: Array<string>, extInv = curInv) => {
       const errors = vs.valid === false ? msgs : []
       const next: FieldValidityData = {
         value,
@@ -124,8 +130,9 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
         initialValue: curVD.initialValue,
       }
       const fid = params.registeredFieldIdRef.current ?? curId
-      const existing = fid != null ? formRef.current.fields.get(fid) : undefined
-      if (fid != null && existing) {
+      const existing =
+        fid !== undefined && fid !== null ? formRef.current.fields.get(fid) : undefined
+      if (fid !== undefined && fid !== null && existing) {
         formRef.current.fields.set(fid, {
           ...existing,
           validityData: getCombinedFieldValidityData(next, extInv),
@@ -155,10 +162,6 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
       }
       return s
     }
-    const resolveEl = () =>
-      registeredInputs.size > 0
-        ? findRepresentativeInput(registeredInputs, elementRef.current)
-        : inputRef.current
 
     let el = resolveEl()
     const refresh = () => {
@@ -197,7 +200,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
         }
       }
       const res = params.validate(value, formValues)
-      let result: string | string[] | null | void
+      let result: string | Array<string> | null | void
       if (typeof res === 'object' && res !== null && 'then' in res) {
         if (nextState.valid === false) {
           publish(nextState, errors)
@@ -213,7 +216,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
       } else {
         result = res
       }
-      errors = result ? ([] as string[]).concat(result).filter(Boolean) : []
+      errors = result ? ([] as Array<string>).concat(result).filter(Boolean) : []
       if (errors.length > 0) {
         nextState.valid = false
         nextState.customError = true

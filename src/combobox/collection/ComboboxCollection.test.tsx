@@ -12,7 +12,7 @@ describe('<Combobox.Collection />', () => {
     const { getAllByRole, getByText } = render(() => (
       <Combobox.Root items={groups} inline open>
         <Combobox.List>
-          {(group: { value: string; items: string[] }) => (
+          {(group: { value: string; items: Array<string> }) => (
             <Combobox.Group items={group.items}>
               <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
               <Combobox.Collection>

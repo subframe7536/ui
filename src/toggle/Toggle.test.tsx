@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { REASONS } from '../internals/reasons'
 import { ToggleGroupContextProvider } from '../internals/toggle-group-context'
+
 import { Toggle, ToggleDataAttributes } from './index'
 
 describe('<Toggle />', () => {
@@ -92,7 +93,7 @@ describe('<Toggle />', () => {
 
   describe('prop: onPressedChange', () => {
     it('is called when the pressed state changes', () => {
-      const handlePressed = vi.fn()
+      const handlePressed = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Toggle defaultPressed={false} onPressedChange={handlePressed}>
@@ -132,7 +133,7 @@ describe('<Toggle />', () => {
     })
 
     it('canceling in a grouped Toggle prevents the group value from changing', () => {
-      const setGroupValue = vi.fn()
+      const setGroupValue = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <ToggleGroupContextProvider
@@ -165,7 +166,7 @@ describe('<Toggle />', () => {
     })
 
     it('allows skipping toggle via event.preventBaseUIHandler() in onClick', () => {
-      const handlePressed = vi.fn()
+      const handlePressed = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Toggle
@@ -187,14 +188,16 @@ describe('<Toggle />', () => {
     })
   })
 
-  describe('ToggleGroupContext integration', () => {
+  describe('toggleGroupContext integration', () => {
     it('syncs pressed state with ToggleGroupContext value and invokes setGroupValue', () => {
-      const [groupValue, setGroupValueSignal] = createSignal<readonly string[]>(['left'])
-      const setGroupValue = vi.fn((newValue: string, nextPressed: boolean) => {
-        setGroupValueSignal((prev) =>
-          nextPressed ? [...prev, newValue] : prev.filter((item) => item !== newValue),
-        )
-      })
+      const [groupValue, setGroupValueSignal] = createSignal<ReadonlyArray<string>>(['left'])
+      const setGroupValue = vi.fn<(...args: Array<any>) => any>(
+        (newValue: string, nextPressed: boolean) => {
+          setGroupValueSignal((prev) =>
+            nextPressed ? [...prev, newValue] : prev.filter((item) => item !== newValue),
+          )
+        },
+      )
 
       render(() => (
         <ToggleGroupContextProvider
@@ -230,7 +233,7 @@ describe('<Toggle />', () => {
 
   describe('prop: disabled', () => {
     it('disables the component', () => {
-      const handlePressed = vi.fn()
+      const handlePressed = vi.fn<(...args: Array<any>) => any>()
       render(() => (
         <Toggle disabled onPressedChange={handlePressed}>
           Disabled
@@ -251,7 +254,7 @@ describe('<Toggle />', () => {
     })
 
     it('inherits disabled state from ToggleGroupContext', () => {
-      const setGroupValue = vi.fn()
+      const setGroupValue = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <ToggleGroupContextProvider
@@ -279,7 +282,7 @@ describe('<Toggle />', () => {
 
   describe('prop: nativeButton, render, class, style', () => {
     it('supports non-button string render tags with keyboard activation', () => {
-      const handlePressed = vi.fn()
+      const handlePressed = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Toggle render="span" onPressedChange={handlePressed}>

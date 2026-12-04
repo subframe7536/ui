@@ -9,7 +9,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogBackdropState extends Record<string, unknown> {

@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useMenuGroupContext } from '../group/MenuGroupContext'
 
 export interface MenuGroupLabelState extends Record<string, unknown> {}

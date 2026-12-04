@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, untrack, Show } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { createControllableValue } from '../../internals/controllable-value'
@@ -472,7 +472,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
         onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}
         onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
       />
-      {!checked() && name() && props.uncheckedValue !== undefined ? (
+      <Show when={!checked() && name() && props.uncheckedValue !== undefined} fallback={null}>
         <input
           type="hidden"
           form={props.form}
@@ -480,7 +480,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
           value={props.uncheckedValue}
           disabled={disabled()}
         />
-      ) : null}
+      </Show>
       <HiddenInput
         type="checkbox"
         checked={checked()}

@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Close', () => {
+describe('dialog.Close', () => {
   describe('prop: disabled', () => {
     it('disables the button', () => {
-      const handleOpenChange = vi.fn()
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Dialog.Root onOpenChange={handleOpenChange}>
@@ -34,7 +34,7 @@ describe('Dialog.Close', () => {
     })
 
     it('custom element', () => {
-      const handleOpenChange = vi.fn()
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Dialog.Root onOpenChange={handleOpenChange}>
@@ -66,7 +66,7 @@ describe('Dialog.Close', () => {
   })
 
   it('closes the dialog when undefined is passed to the `onClick` prop', () => {
-    const handleOpenChange = vi.fn()
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Dialog.Root onOpenChange={handleOpenChange}>
@@ -91,7 +91,7 @@ describe('Dialog.Close', () => {
   })
 
   it('does not close the dialog when the Base UI click handler is prevented', () => {
-    const handleOpenChange = vi.fn()
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
@@ -110,8 +110,8 @@ describe('Dialog.Close', () => {
   })
 
   it('does not request another close when clicked after the dialog has closed', () => {
-    const handleOpenChange = vi.fn()
-    const handleClick = vi.fn()
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+    const handleClick = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Dialog.Root open={false} modal={false} onOpenChange={handleOpenChange}>

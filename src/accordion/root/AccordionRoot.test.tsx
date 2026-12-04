@@ -106,8 +106,8 @@ describe('<Accordion.Root />', () => {
   })
 
   it('supports controlled value, onValueChange, and cancelable eventDetails', () => {
-    const onValueChange = vi.fn()
-    const [val, setVal] = createSignal<string[]>([])
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const [val, setVal] = createSignal<Array<string>>([])
 
     render(() => (
       <Accordion.Root

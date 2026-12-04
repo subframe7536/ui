@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useComboboxItemContext } from '../item/ComboboxItemContext'
 
 export interface ComboboxItemIndicatorState extends Record<string, unknown> {

@@ -7,8 +7,8 @@ const ITEMS = ['Alpha', 'Beta', 'Gamma']
 
 describe('<Combobox.Input />', () => {
   it('sets combobox ARIA attributes and navigates with keyboard', () => {
-    const onItemHighlighted = vi.fn()
-    const onValueChange = vi.fn()
+    const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Combobox.Root
         items={ITEMS}

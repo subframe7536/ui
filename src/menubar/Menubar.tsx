@@ -13,8 +13,8 @@ import type {
   RenderElementProps,
 } from '../internals/types'
 import { createId } from '../internals/utils'
-
 import type { MenuRootChangeEventReason, MenuRootOrientation } from '../menu/root/MenuRootContext'
+
 import { MenubarProvider } from './MenubarContext'
 import type { MenubarContextValue, MenubarTriggerEntry } from './MenubarContext'
 
@@ -163,7 +163,7 @@ export function Menubar(props: MenubarProps): JSX.Element {
       ? items.findIndex((item) => untrack(item.element) === fromElement)
       : -1
 
-    let nextIndex = -1
+    let nextIndex: number
     if (dir === 'first') {
       nextIndex = findBoundaryEnabledIndex(items, false)
     } else if (dir === 'last') {

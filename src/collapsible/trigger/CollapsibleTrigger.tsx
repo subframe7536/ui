@@ -11,7 +11,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 

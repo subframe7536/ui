@@ -1,11 +1,11 @@
 import type { JSX } from '@solidjs/web'
 
-import {
-  Input,
-  type InputChangeEventDetails,
-  type InputChangeEventReason,
-  type InputProps,
-  type InputState,
+import { Input } from '../../input/Input'
+import type {
+  InputChangeEventDetails,
+  InputChangeEventReason,
+  InputProps,
+  InputState,
 } from '../../input/Input'
 
 export type FieldControlState = InputState

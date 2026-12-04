@@ -1,5 +1,4 @@
 import type { REASONS } from '../../internals/reasons'
-
 import type { MenuRootChangeEventReason } from '../root/MenuRootContext'
 
 export interface MenuNodeOpenChangeDetails {

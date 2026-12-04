@@ -12,7 +12,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useSelectFilterPart } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 

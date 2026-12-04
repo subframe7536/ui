@@ -268,6 +268,7 @@
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.4",
+    "@subf/config": "^0.7.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.2",
     "jsdom": "^31.0.1",
@@ -276,12 +277,12 @@
     "solid-js": "^2.0.4",
     "tsdown": "^0.23.7",
     "tsrs": "0.25.0-ts7.1.0-beta",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.4",
     "solid-js": "^2.0.4"
   },
-  "packageManager": "pnpm@12.0.0"
+  "packageManager": "pnpm@12.18.0"
 }

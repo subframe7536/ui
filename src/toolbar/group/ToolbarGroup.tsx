@@ -10,6 +10,7 @@ import type {
 } from '../../internals/types'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
 import { useToolbarRootContext } from '../root/ToolbarRootContext'
+
 import { ToolbarGroupContextProvider } from './ToolbarGroupContext'
 import type { ToolbarGroupContextValue } from './ToolbarGroupContext'
 

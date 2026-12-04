@@ -2,7 +2,8 @@ import { render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Progress, type ProgressRoot } from '../index'
+import { Progress } from '../index'
+import type { ProgressRoot } from '../index'
 
 function formatPercent(value: number): string {
   return value.toLocaleString(undefined, { style: 'percent' })
@@ -86,7 +87,7 @@ describe('<Progress.Root />', () => {
   it('clamps custom ranges, formats with Intl.NumberFormat, and supports getAriaValueText', () => {
     const format: Intl.NumberFormatOptions = { style: 'currency', currency: 'USD' }
     const expected = new Intl.NumberFormat('de-DE', format).format(40)
-    const getAriaValueText = vi.fn(
+    const getAriaValueText = vi.fn<(...args: Array<any>) => any>(
       (formattedValue: string, rawValue: number | null) => `${formattedValue} (${rawValue})`,
     )
 

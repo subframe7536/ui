@@ -39,7 +39,7 @@ export interface FieldValidityData {
   /**
    * All active error messages for the field.
    */
-  errors: string[]
+  errors: Array<string>
   /**
    * Latest committed control value.
    */

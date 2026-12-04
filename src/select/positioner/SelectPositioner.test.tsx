@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Positioner', () => {
+describe('select.Positioner', () => {
   it('renders positioning data attributes and merges user inline styles', () => {
     render(() => (
       <Select.Root defaultOpen>

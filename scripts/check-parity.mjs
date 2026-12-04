@@ -1,10 +1,10 @@
 #!/usr/bin/env node
+// oxlint-disable no-console
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const __dirname = import.meta.dirname
 const ROOT = path.resolve(__dirname, '..')
 const SRC_DIR = path.join(ROOT, 'src')
 const DOCS_DIR = path.join(ROOT, 'docs')
@@ -92,7 +92,7 @@ function walkFiles(dir, prefix = '') {
  * Strip single-line and block comments from TypeScript source for safer regex parsing.
  */
 function stripComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1')
+  return source.replaceAll(/\/\*[\s\S]*?\*\//g, '').replaceAll(/(^|[^:\\])\/\/.*$/gm, '$1')
 }
 
 /**
@@ -228,6 +228,10 @@ function diffSets(expected, actual) {
   }
 }
 
+const isTestFile = (f) => /\.test\.tsx?$/.test(f)
+const normalizeTestName = (f) => path.basename(f).replace(/\.test\.tsx?$/, '')
+const isIgnoredTest = (name) => IGNORED_TEST_PATTERNS.some((re) => re.test(name))
+
 function checkModule(mod, context) {
   const baseDir = path.join(BASE_UI_SRC, mod)
   const localDir = path.join(SRC_DIR, mod)
@@ -257,7 +261,7 @@ function checkModule(mod, context) {
   const localIndexExports = parseExportedNames(path.join(localDir, 'index.ts'))
   const indexExportDiff = diffSets(baseIndexExports, localIndexExports)
 
-  let partsDiff = { missing: [], extra: [] }
+  let partsDiff
   if (baseHasParts) {
     const baseParts = parseExportedNames(basePartsFile)
     const localParts = localHasParts ? parseExportedNames(localPartsFile) : []
@@ -362,9 +366,6 @@ function checkModule(mod, context) {
   }
 
   // 5. Test Suites (*.test.ts / *.test.tsx)
-  const isTestFile = (f) => /\.test\.tsx?$/.test(f)
-  const normalizeTestName = (f) => path.basename(f).replace(/\.test\.tsx?$/, '')
-  const isIgnoredTest = (name) => IGNORED_TEST_PATTERNS.some((re) => re.test(name))
 
   const baseTests = baseFiles
     .filter(isTestFile)

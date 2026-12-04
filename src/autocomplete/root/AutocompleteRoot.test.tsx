@@ -8,7 +8,7 @@ const TAGS = ['SolidJS', 'TypeScript', 'Vitest', 'Floating UI']
 
 describe('<Autocomplete.Root />', () => {
   it('filters suggestions on input and fills input on item press', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Autocomplete.Root items={TAGS} onValueChange={onValueChange}>
         <Autocomplete.Input placeholder="Search tags" />

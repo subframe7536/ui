@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useToastPositionerContext } from '../positioner/ToastPositionerContext'
 
 export interface ToastArrowState extends Record<string, unknown> {

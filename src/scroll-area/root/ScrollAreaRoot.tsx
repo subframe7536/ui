@@ -15,6 +15,7 @@ import { createId } from '../../internals/utils'
 import { DISABLE_SCROLLBAR_CSS, SCROLL_AREA_CONTENT_CSS, SCROLL_TIMEOUT } from '../constants'
 import * as ScrollAreaScrollbarDataAttributes from '../scrollbar/ScrollAreaScrollbarDataAttributes'
 import { containsElement, getOffset, mergeStyles } from '../utils/getOffset'
+
 import { ScrollAreaRootContextProvider } from './ScrollAreaRootContext'
 import type {
   ScrollAreaOverflowEdgeThreshold,

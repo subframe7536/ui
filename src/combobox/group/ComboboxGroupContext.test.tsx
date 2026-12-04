@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Combobox } from '../index'
 
-describe('ComboboxGroupContext', () => {
+describe('comboboxGroupContext', () => {
   it('throws when Combobox.GroupLabel is rendered outside Combobox.Group', () => {
     expect(() =>
       render(() => (

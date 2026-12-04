@@ -13,7 +13,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 import { useAccordionRootContext } from '../root/AccordionRootContext'

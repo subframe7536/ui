@@ -76,7 +76,7 @@ export function AutocompleteRoot<ItemValue = any>(
     }
 
     setInlineInputValue(
-      untrack(enableInline) && highlightedValue != null
+      untrack(enableInline) && highlightedValue !== undefined && highlightedValue !== null
         ? stringifyAsLabel(highlightedValue, props.itemToStringValue)
         : '',
     )
@@ -165,11 +165,11 @@ export interface AutocompleteRootProps<ItemValue = any> extends Omit<
    * The items to be displayed in the list.
    * Can be either a flat array of items or an array of groups with items.
    */
-  items?: readonly ItemValue[] | readonly Group<ItemValue>[] | undefined
+  items?: ReadonlyArray<ItemValue> | ReadonlyArray<Group<ItemValue>> | undefined
   /**
    * Filtered items to display in the list.
    */
-  filteredItems?: readonly ItemValue[] | readonly Group<ItemValue>[] | undefined
+  filteredItems?: ReadonlyArray<ItemValue> | ReadonlyArray<Group<ItemValue>> | undefined
   /**
    * Filter function used to match items against the input query.
    */

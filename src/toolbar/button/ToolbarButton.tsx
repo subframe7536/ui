@@ -147,6 +147,7 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {
+        // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, (ev) => {
           if (props.onClick) {
             callHandler(ensureBaseUIEvent(ev), props.onClick)

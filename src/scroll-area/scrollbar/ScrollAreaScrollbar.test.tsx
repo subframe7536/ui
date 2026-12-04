@@ -246,11 +246,13 @@ describe('<ScrollArea.Scrollbar /> & <ScrollArea.Thumb />', () => {
     mockMetrics(thumbY, { offsetWidth: 10, offsetHeight: 40 })
 
     let capturedId: number | null = null
-    thumbY.setPointerCapture = vi.fn((id: number) => {
+    thumbY.setPointerCapture = vi.fn<(...args: Array<any>) => any>((id: number) => {
       capturedId = id
     })
-    thumbY.hasPointerCapture = vi.fn((id: number) => capturedId === id)
-    thumbY.releasePointerCapture = vi.fn((id: number) => {
+    thumbY.hasPointerCapture = vi.fn<(...args: Array<any>) => any>(
+      (id: number) => capturedId === id,
+    )
+    thumbY.releasePointerCapture = vi.fn<(...args: Array<any>) => any>((id: number) => {
       if (capturedId === id) {
         capturedId = null
       }
@@ -304,13 +306,15 @@ describe('<ScrollArea.Scrollbar /> & <ScrollArea.Thumb />', () => {
   it('throws when Scrollbar or Thumb is rendered outside its required context', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(() => render(() => <ScrollArea.Scrollbar />)).toThrow()
+    expect(() => render(() => <ScrollArea.Scrollbar />)).toThrow(
+      /useScrollAreaRootContext must be used/,
+    )
     expect(() =>
       render(() => (
         <ScrollArea.Root>
           <ScrollArea.Thumb />
         </ScrollArea.Root>
       )),
-    ).toThrow()
+    ).toThrow(/useScrollAreaScrollbarContext must be used/)
   })
 })

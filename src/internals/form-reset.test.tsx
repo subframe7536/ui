@@ -6,7 +6,7 @@ import { createFormResetListener } from './form-reset'
 
 describe('createFormResetListener', () => {
   it('invokes onReset when the enclosing form is reset', () => {
-    const onReset = vi.fn()
+    const onReset = vi.fn<(...args: Array<any>) => any>()
 
     function Sample() {
       const [el, setEl] = createSignal<HTMLInputElement | null>(null)
@@ -26,7 +26,7 @@ describe('createFormResetListener', () => {
   })
 
   it('resolves form associated via the HTML `form` attribute outside the form tree', () => {
-    const onReset = vi.fn()
+    const onReset = vi.fn<(...args: Array<any>) => any>()
 
     function Sample() {
       const [el, setEl] = createSignal<HTMLInputElement | null>(null)
@@ -47,7 +47,7 @@ describe('createFormResetListener', () => {
   })
 
   it('rebinds when the tracked element switches forms and cleans up on unmount', () => {
-    const onReset = vi.fn()
+    const onReset = vi.fn<(...args: Array<any>) => any>()
     const [activeForm, setActiveForm] = createSignal<'a' | 'b'>('a')
     const [mounted, setMounted] = createSignal(true)
 
@@ -101,7 +101,7 @@ describe('createFormResetListener', () => {
   })
 
   it('safely skips when the element has no associated form', () => {
-    const onReset = vi.fn()
+    const onReset = vi.fn<(...args: Array<any>) => any>()
 
     function OrphanControl() {
       const [el, setEl] = createSignal<HTMLDivElement | null>(null)

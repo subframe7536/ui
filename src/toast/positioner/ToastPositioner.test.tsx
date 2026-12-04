@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Toast } from '../index'
 
-describe('Toast.Positioner & Toast.Arrow', () => {
+describe('toast.Positioner & Toast.Arrow', () => {
   it('renders anchored toast positioner and arrow with side/align data attributes', () => {
     const manager = Toast.createToastManager()
     let anchorEl!: HTMLButtonElement

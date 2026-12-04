@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 
@@ -32,7 +31,7 @@ export function ProgressIndicator(props: ProgressIndicatorProps): JSX.Element {
   const mergedStyle = (): JSX.CSSProperties | string | undefined => {
     const pct = ctx.percentageValue()
     const baseStyle: JSX.CSSProperties =
-      pct == null
+      pct === undefined || pct === null
         ? {}
         : {
             'inset-inline-start': 0,
@@ -42,7 +41,7 @@ export function ProgressIndicator(props: ProgressIndicatorProps): JSX.Element {
 
     const userStyle = typeof props.style === 'function' ? props.style(ctx.state()) : props.style
     if (typeof userStyle === 'string') {
-      if (pct == null) {
+      if (pct === undefined || pct === null) {
         return userStyle
       }
       return `inset-inline-start: 0; height: inherit; width: ${pct}%; ${userStyle}`

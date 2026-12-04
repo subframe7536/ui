@@ -13,7 +13,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { OTP_INPUT_PASTE_REASON } from '../root/OTPFieldRoot'
 import type { OTPFieldRootState } from '../root/OTPFieldRoot'
 import { getOTPFieldInputState, useOTPFieldRootContext } from '../root/OTPFieldRootContext'
@@ -141,7 +140,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
             removeOTPCharacter(currentValue, currentIndex),
             createChangeEventDetails(REASONS.inputClear, event),
           )
-          if (committed == null && currentSlotValue !== '') {
+          if ((committed === undefined || committed === null) && currentSlotValue !== '') {
             event.currentTarget.value = currentSlotValue
           }
         } else if (currentSlotValue !== '') {
@@ -166,7 +165,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       createChangeEventDetails(reason, event),
     )
 
-    if (committedValue != null) {
+    if (committedValue !== undefined && committedValue !== null) {
       root.queueFocusInput(
         Math.min(currentIndex + nextDigits.length, currentLength - 1),
         committedValue,
@@ -218,7 +217,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   const handleCompositionEnd = (
     event: CompositionEvent & { currentTarget: HTMLInputElement },
   ): void => {
-    if (untrack(composingValue) == null) {
+    if (untrack(composingValue) === undefined || untrack(composingValue) === null) {
       return
     }
 
@@ -234,7 +233,11 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       return
     }
 
-    if (event.type === 'change' && lastHandledInputEvent != null) {
+    if (
+      event.type === 'change' &&
+      lastHandledInputEvent !== undefined &&
+      lastHandledInputEvent !== null
+    ) {
       // Avoid double-committing when a user interaction dispatches both `input` and `change`
       // with the same value; still process standalone `change` events (e.g. fireEvent.change).
       const expected = untrack(displayedValue)
@@ -248,7 +251,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       lastHandledInputEvent = event
     }
 
-    if (untrack(composingValue) != null) {
+    if (untrack(composingValue) !== undefined && untrack(composingValue) !== null) {
       setComposingValue(event.currentTarget.value)
       return
     }
@@ -259,7 +262,11 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   const handleKeyDown = (event: KeyboardEvent & { currentTarget: HTMLInputElement }): void => {
     // Browsers deliver real key names (such as `Backspace`) for keydowns inside a composition.
     // The IME owns editing until `compositionend`, so OTP commands must not run on them.
-    if (event.defaultPrevented || untrack(root.disabled) || untrack(composingValue) != null) {
+    if (
+      event.defaultPrevented ||
+      untrack(root.disabled) ||
+      (untrack(composingValue) !== undefined && untrack(composingValue) !== null)
+    ) {
       return
     }
 
@@ -314,7 +321,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
         createChangeEventDetails(REASONS.keyboard, event),
       )
 
-      if (committedValue != null) {
+      if (committedValue !== undefined && committedValue !== null) {
         root.queueFocusInput(targetIndex, committedValue)
       }
     }
@@ -361,7 +368,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       return
     }
 
-    let rawValue = ''
+    let rawValue: string
 
     try {
       rawValue = event.clipboardData?.getData('text/plain') ?? ''
@@ -425,7 +432,9 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       pattern={root.pattern()}
       readonly={root.readOnly()}
       required={root.required()}
-      aria-labelledby={ariaLabel() == null ? inheritedLabel() : undefined}
+      aria-labelledby={
+        ariaLabel() === undefined || ariaLabel() === null ? inheritedLabel() : undefined
+      }
       aria-invalid={!root.disabled() && root.invalid() ? 'true' : undefined}
       aria-label={ariaLabel()}
       data-complete={inputState().complete ? '' : undefined}

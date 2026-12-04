@@ -13,7 +13,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useComboboxChipContext } from '../chip/ComboboxChipContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
@@ -64,7 +63,7 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
     const removedItem = selected[idx]
 
     const activeIdx = untrack(ctx.activeIndex)
-    if (activeIdx != null) {
+    if (activeIdx !== undefined && activeIdx !== null) {
       const listValues = untrack(ctx.items).map((item) => item.value)
       const removedIndex = findItemIndex(listValues, removedItem, untrack(ctx.isItemEqualToValue))
       if (removedIndex !== -1 && activeIdx === removedIndex) {

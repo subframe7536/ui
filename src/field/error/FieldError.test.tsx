@@ -2,7 +2,8 @@ import { render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
-import { Form, type FormErrors } from '../../form'
+import { Form } from '../../form'
+import type { FormErrors } from '../../form'
 import { Field } from '../index'
 
 describe('<Field.Error />', () => {

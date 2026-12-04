@@ -204,7 +204,7 @@ export function getDisplacement(direction: SwipeDirection, deltaX: number, delta
 export function applyDirectionalDamping(
   deltaX: number,
   deltaY: number,
-  directions: readonly SwipeDirection[],
+  directions: ReadonlyArray<SwipeDirection>,
 ): { x: number; y: number } {
   const dampAxis = (delta: number, negative: SwipeDirection, positive: SwipeDirection) =>
     (delta < 0 && !directions.includes(negative)) || (delta > 0 && !directions.includes(positive))
@@ -217,14 +217,14 @@ export function applyDirectionalDamping(
   }
 }
 
+const clampAxis = (pos: number, base: number, move: number) =>
+  (move < 0 && pos > base) || (move > 0 && pos < base) ? pos : base
+
 export function updateSwipeCancelBaseline(
   baseline: { x: number; y: number },
   position: { x: number; y: number },
   movement: { x: number; y: number },
 ): { x: number; y: number } {
-  const clampAxis = (pos: number, base: number, move: number) =>
-    (move < 0 && pos > base) || (move > 0 && pos < base) ? pos : base
-
   return {
     x: clampAxis(position.x, baseline.x, movement.x),
     y: clampAxis(position.y, baseline.y, movement.y),
@@ -232,19 +232,19 @@ export function updateSwipeCancelBaseline(
 }
 
 export function shouldCancelReverseSwipe(
-  directions: readonly SwipeDirection[],
+  directions: ReadonlyArray<SwipeDirection>,
   maxDisplacement: number,
   currentDisplacement: number,
 ): boolean {
   return (
-    !(directions.includes('left') && directions.includes('right')) &&
-    !(directions.includes('up') && directions.includes('down')) &&
+    (!directions.includes('left') || !directions.includes('right')) &&
+    (!directions.includes('up') || !directions.includes('down')) &&
     maxDisplacement - currentDisplacement >= REVERSE_CANCEL_THRESHOLD
   )
 }
 
 export function getDismissDirection(
-  directions: readonly SwipeDirection[],
+  directions: ReadonlyArray<SwipeDirection>,
   deltaX: number,
   deltaY: number,
   threshold: number,
@@ -276,10 +276,8 @@ function safelyChangePointerCapture(
 
   try {
     pointerCaptureMethod.call(element, pointerId)
-  } catch (err) {
-    if (err && typeof err === 'object' && 'name' in err && err.name === 'NotFoundError') {
-      return
-    }
+  } catch {
+    // Capture can throw `NotFoundError` once the pointer is gone; nothing to recover.
   }
 }
 
@@ -296,7 +294,7 @@ export interface SwipeDismissStartDetails {
 
 export interface CreateSwipeDismissOptions {
   enabled: () => boolean
-  directions: () => readonly SwipeDirection[]
+  directions: () => ReadonlyArray<SwipeDirection>
   element: () => HTMLElement | undefined
   movementCssVars: { x: string; y: string }
   swipeThreshold?:
@@ -345,6 +343,21 @@ export interface SwipeDismissController {
   moveNative: (nativeEvent: TouchEvent, currentTarget: HTMLElement) => void
   getDragStyles: () => JSX.CSSProperties
   reset: () => void
+}
+
+function getPrimaryPointerPosition(event: PointerEvent | TouchEvent) {
+  if ('touches' in event) {
+    const touch = event.touches[0]
+    return touch ? { x: touch.clientX, y: touch.clientY } : null
+  }
+  return { x: event.clientX, y: event.clientY }
+}
+
+function isTouchLikeEvent(event: PointerEvent | TouchEvent): boolean {
+  if ('touches' in event) {
+    return true
+  }
+  return event.pointerType === 'touch'
 }
 
 export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDismissController {
@@ -404,7 +417,7 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
   let isSwipingRef = false
   let dragStyleSnapshot: [string, string] | null = null
 
-  function getDirections(): readonly SwipeDirection[] {
+  function getDirections(): ReadonlyArray<SwipeDirection> {
     return directions()
   }
 
@@ -551,21 +564,6 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
     syncDragStyles(false)
   }
 
-  function getPrimaryPointerPosition(event: PointerEvent | TouchEvent) {
-    if ('touches' in event) {
-      const touch = event.touches[0]
-      return touch ? { x: touch.clientX, y: touch.clientY } : null
-    }
-    return { x: event.clientX, y: event.clientY }
-  }
-
-  function isTouchLikeEvent(event: PointerEvent | TouchEvent): boolean {
-    if ('touches' in event) {
-      return true
-    }
-    return event.pointerType === 'touch'
-  }
-
   function getTargetAtPoint(position: { x: number; y: number }, event: Event): HTMLElement | null {
     const root = getElement()?.getRootNode()
     const elementAtPoint = getElementAtPoint(root, position.x, position.y)
@@ -624,7 +622,7 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
     const element = getElement()
     if (ignoreScrollableAncestors && element && target) {
       const ignoreAncestors = startOptions?.ignoreScrollableAncestors ?? false
-      if (!ignoreAncestors && findScrollableAncestor(target, element, getScrollAxis()) != null) {
+      if (!ignoreAncestors && findScrollableAncestor(target, element, getScrollAxis()) !== null) {
         return false
       }
     }

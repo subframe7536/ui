@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { CSPProvider } from '../../csp-provider'
 import { Field } from '../../field'
-
 import { PasswordField, PasswordFieldInputDataAttributes } from '../index'
+
 import { HIDE_NATIVE_REVEAL_CLASS_NAME } from './PasswordFieldInput'
 
 describe('<PasswordField.Input />', () => {
@@ -88,7 +88,7 @@ describe('<PasswordField.Input />', () => {
   })
 
   it('integrates with Field.Root and fires onValueChange', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Field.Root name="pass">

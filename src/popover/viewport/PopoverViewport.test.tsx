@@ -88,7 +88,9 @@ describe('<Popover.Viewport />', () => {
   })
 
   it('throws when rendered outside Popover.Root or Popover.Positioner', () => {
-    expect(() => render(() => <Popover.Viewport>Orphan</Popover.Viewport>)).toThrow()
+    expect(() => render(() => <Popover.Viewport>Orphan</Popover.Viewport>)).toThrow(
+      /usePopoverContext must be used/,
+    )
 
     let caught: unknown
     render(() => (

@@ -17,11 +17,11 @@ import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import type { PreviewCardHandle } from '../store/PreviewCardHandle'
 import { CLOSE_DELAY } from '../utils/constants'
 import { createPreviewCardChangeEventDetails } from '../utils/event-details'
 import type { InternalPreviewCardEventDetails } from '../utils/event-details'
+
 import {
   PreviewCardRootProvider,
   useOptionalPreviewCardRootContext,
@@ -190,7 +190,7 @@ export function PreviewCardRoot<Payload = unknown>(
   const payload = createMemo<Payload | undefined>(() => {
     triggerVersion()
     const id = activeTriggerId()
-    if (id != null) {
+    if (id !== undefined && id !== null) {
       const entry = findTrigger(id)
       if (entry) {
         return entry.payload()
@@ -415,7 +415,7 @@ export function PreviewCardRoot<Payload = unknown>(
   createEffect(
     () => ({ id: activeTriggerId(), isOpen: open(), handle: props.handle }),
     ({ id, isOpen }) => {
-      if (id == null) {
+      if (id === undefined || id === null) {
         if (isOpen) {
           setPayloadState(undefined)
         }

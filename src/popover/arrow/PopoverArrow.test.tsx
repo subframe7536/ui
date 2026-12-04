@@ -93,7 +93,7 @@ describe('<Popover.Arrow />', () => {
   })
 
   it('throws when rendered outside Popover.Root or Popover.Positioner', () => {
-    expect(() => render(() => <Popover.Arrow />)).toThrow()
+    expect(() => render(() => <Popover.Arrow />)).toThrow(/usePopoverContext must be used/)
 
     let caught: unknown
     render(() => (

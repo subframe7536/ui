@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.GroupLabel', () => {
+describe('select.GroupLabel', () => {
   it('is hidden from the accessibility tree by default', () => {
     render(() => (
       <Select.Root defaultOpen>
@@ -64,7 +64,7 @@ describe('Select.GroupLabel', () => {
             <Select.GroupLabel>Orphan Label</Select.GroupLabel>
           </Select.Root>
         )),
-      ).toThrow()
+      ).toThrow(/useSelectGroupContext must be used/)
     } finally {
       errorSpy.mockRestore()
     }

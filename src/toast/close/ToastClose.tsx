@@ -11,7 +11,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import { useToastRootContext } from '../root/ToastRootContext'
 

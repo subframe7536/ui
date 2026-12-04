@@ -14,7 +14,7 @@ vi.mock('../utils/otp', async (importOriginal) => {
 
 describe('<OTPField.Input /> Android', () => {
   it('commits each change during an IME composition', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <OTPField.Root length={3} validationType="alphanumeric" onValueChange={onValueChange}>

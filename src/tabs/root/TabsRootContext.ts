@@ -3,6 +3,7 @@ import type { Accessor } from 'solid-js'
 import type { CompositeItem } from '../../internals/composite'
 import { createContextProvider } from '../../internals/create-context-provider'
 import type { TabsTabActivationDirection, TabsTabValue } from '../tab/TabsTab'
+
 import type { TabsRootChangeEventDetails, TabsRootOrientation } from './TabsRoot'
 
 export interface TabsTabRegistration extends CompositeItem {

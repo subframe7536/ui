@@ -266,7 +266,9 @@ describe('<NavigationMenu.Root />', () => {
   describe('prop: value, defaultValue, and onValueChange', () => {
     it('supports defaultValue and controlled value including falsy values', () => {
       const [val, setVal] = createSignal<number | null>(0)
-      const onValueChange = vi.fn((next: number | null) => setVal(next))
+      const onValueChange = vi.fn<(...args: Array<any>) => any>((next: number | null) =>
+        setVal(next),
+      )
 
       render(() => (
         <NavigationMenu.Root value={val()} onValueChange={onValueChange}>
@@ -295,7 +297,7 @@ describe('<NavigationMenu.Root />', () => {
     })
 
     it('does not open when onValueChange cancels the interaction', () => {
-      const onValueChange = vi.fn(
+      const onValueChange = vi.fn<(...args: Array<any>) => any>(
         (_next: string | null, details: NavigationMenuRootChangeEventDetails) => {
           details.cancel()
         },
@@ -339,7 +341,7 @@ describe('<NavigationMenu.Root />', () => {
     })
 
     it('does not emit a duplicate onValueChange when opening via ArrowDown', () => {
-      const onValueChange = vi.fn()
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
       render(() => <BasicMenu onValueChange={onValueChange} />)
 
       const trigger1 = screen.getByTestId('trigger-1')
@@ -426,7 +428,7 @@ describe('<NavigationMenu.Root />', () => {
   describe('prop: actionsRef', () => {
     it('keeps popup mounted until unmount() when preventUnmountOnClose is called', () => {
       const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
-      const onOpenChangeComplete = vi.fn()
+      const onOpenChangeComplete = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <BasicMenu
@@ -434,7 +436,7 @@ describe('<NavigationMenu.Root />', () => {
           actionsRef={actionsRef}
           onOpenChangeComplete={onOpenChangeComplete}
           onValueChange={(nextValue, details) => {
-            if (nextValue == null) {
+            if (nextValue === undefined || nextValue === null) {
               details.preventUnmountOnClose()
             }
           }}
@@ -472,7 +474,7 @@ describe('<NavigationMenu.Root />', () => {
 
   describe('nested menus', () => {
     it('renders inline nested viewport and closes all levels when nested closeOnClick link is clicked', () => {
-      const parentOnValueChange = vi.fn()
+      const parentOnValueChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <NavigationMenu.Root onValueChange={parentOnValueChange}>
@@ -535,7 +537,7 @@ describe('<NavigationMenu.Root />', () => {
     })
   })
 
-  describe('Solid 2 class, style, ref, and render composition', () => {
+  describe('solid 2 class, style, ref, and render composition', () => {
     it('supports function class/style, class arrays/objects, ref, and render prop', () => {
       let rootEl: HTMLElement | undefined
       render(() => (

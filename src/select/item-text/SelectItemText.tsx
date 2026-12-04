@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import { useSelectItemContext } from '../root/SelectRootContext'
 
 export interface SelectItemTextState extends Record<string, unknown> {}

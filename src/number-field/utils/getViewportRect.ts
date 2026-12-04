@@ -2,7 +2,7 @@
 export function getViewportRect(teleportDistance: number | undefined, scrubAreaEl: HTMLElement) {
   const win = scrubAreaEl.ownerDocument?.defaultView ?? window
 
-  if (teleportDistance != null) {
+  if (teleportDistance !== undefined && teleportDistance !== null) {
     const rect = scrubAreaEl.getBoundingClientRect()
     return {
       left: rect.left - teleportDistance / 2,

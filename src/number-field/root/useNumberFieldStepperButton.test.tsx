@@ -12,8 +12,8 @@ describe('useNumberFieldStepperButton', () => {
 
   it('auto-repeats stepping while pointer is held down and commits on pointerup', () => {
     vi.useFakeTimers()
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <NumberField.Root

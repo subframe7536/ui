@@ -1,10 +1,8 @@
 import { untrack } from 'solid-js'
 
 import type { Side } from '../../internals/types'
-import {
-  useComboboxDerivedItemsContext,
-  type ComboboxRootContextValue,
-} from '../root/ComboboxRootContext'
+import { useComboboxDerivedItemsContext } from '../root/ComboboxRootContext'
+import type { ComboboxRootContextValue } from '../root/ComboboxRootContext'
 
 /**
  * The popup side is only meaningful while the positioner is mounted.

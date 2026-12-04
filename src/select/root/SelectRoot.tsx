@@ -16,7 +16,6 @@ import { REASONS } from '../../internals/reasons'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import {
   SELECT_FILTER_POPUP_CLOSE_REASON,
   SelectFilterContextProvider,
@@ -27,6 +26,7 @@ import type {
   SelectFilterContextValue,
   SelectFilterProviderChangeEventDetails,
 } from '../filter-provider/SelectFilterProviderContext'
+
 import { SelectProvider } from './SelectRootContext'
 import type {
   SelectContextValue,
@@ -293,14 +293,14 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     const defaultFilter = createMemo(() => getFilter({ locale: filterProvider.locale() }))
     const isEmpty = createMemo(() => items().length === 0)
 
-    function onQueryChange(
+    const onQueryChange = (
       nextQuery: string,
       eventDetails: SelectFilterProviderChangeEventDetails,
-    ) {
+    ): void => {
       setQueryState(nextQuery, eventDetails)
     }
 
-    function matchesQuery(text: string): boolean {
+    const matchesQuery = (text: string): boolean => {
       const customFilter = filterProvider!.filter()
       if (customFilter === null) {
         return true
@@ -448,7 +448,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
       return undefined
     }
     const key = String(itemValue)
-    if (Object.prototype.hasOwnProperty.call(input, key)) {
+    if (Object.hasOwn(input, key)) {
       const label = (input as Record<string, JSX.Element>)[key]
       if (label !== undefined && label !== null) {
         return label
@@ -479,10 +479,18 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
       }
     }
     if (typeof itemValue === 'object' && itemValue !== null) {
-      if ('label' in itemValue && (itemValue as { label?: unknown }).label != null) {
+      if (
+        'label' in itemValue &&
+        (itemValue as { label?: unknown }).label !== undefined &&
+        (itemValue as { label?: unknown }).label !== null
+      ) {
         return String((itemValue as { label: unknown }).label)
       }
-      if ('value' in itemValue && (itemValue as { value?: unknown }).value != null) {
+      if (
+        'value' in itemValue &&
+        (itemValue as { value?: unknown }).value !== undefined &&
+        (itemValue as { value?: unknown }).value !== null
+      ) {
         return String((itemValue as { value: unknown }).value)
       }
     }
@@ -519,6 +527,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     },
   )
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (props.actionsRef) {
     untrack(() =>
       props.actionsRef?.({

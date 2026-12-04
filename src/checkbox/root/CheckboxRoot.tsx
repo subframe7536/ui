@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, untrack, Show } from 'solid-js'
 
 import { useCheckboxGroupContext } from '../../checkbox-group/CheckboxGroupContext'
 import { useFieldItemContext } from '../../field/item/FieldItemContext'
@@ -27,6 +27,7 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
+
 import { CheckboxRootContextProvider } from './CheckboxRootContext'
 
 export const PARENT_CHECKBOX = 'data-parent'
@@ -674,11 +675,16 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         )}
         onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
       />
-      {!computedChecked() &&
-      !groupContext &&
-      name() &&
-      !isParent() &&
-      props.uncheckedValue !== undefined ? (
+      <Show
+        when={
+          !computedChecked() &&
+          !groupContext &&
+          name() &&
+          !isParent() &&
+          props.uncheckedValue !== undefined
+        }
+        fallback={null}
+      >
         <input
           type="hidden"
           form={props.form}
@@ -686,7 +692,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
           value={props.uncheckedValue}
           disabled={disabled()}
         />
-      ) : null}
+      </Show>
       <HiddenInput
         type="checkbox"
         checked={computedChecked()}

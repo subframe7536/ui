@@ -2,6 +2,8 @@ import { flush } from 'solid-js'
 
 import { fireEvent as domFireEvent } from '#tl'
 
+// `#tl` is a vitest alias, so the resolver cannot see its named exports.
+// oxlint-disable-next-line import/export
 export * from '#tl'
 
 export const fireEvent = new Proxy(domFireEvent, {

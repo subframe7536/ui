@@ -3,7 +3,6 @@ import type {
   OverlayHandleRootAdapter,
   OverlayHandleTriggerEntry,
 } from '../../internals/overlay/handle'
-
 import type { MenuRootContextValue } from '../root/MenuRootContext'
 
 export type MenuHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>

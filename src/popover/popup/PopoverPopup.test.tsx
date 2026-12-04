@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 
 import { Popover } from '../index'
 
-describe('Popover.Popup, Portal, Backdrop & Close', () => {
+describe('popover.Popup, Portal, Backdrop & Close', () => {
   it('supports Portal keepMounted and custom container', () => {
     const container = document.createElement('div')
-    document.body.appendChild(container)
+    document.body.append(container)
 
     render(() => (
       <Popover.Root>

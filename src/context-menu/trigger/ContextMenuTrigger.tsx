@@ -13,7 +13,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuRootContext } from '../../menu/root/MenuRootContext'
 import type { MenuRootChangeEventDetails } from '../../menu/root/MenuRootContext'
 import { findRootOwnerId } from '../../menu/utils/findRootOwnerId'
@@ -32,6 +31,25 @@ export interface ContextMenuTriggerProps extends BaseUIComponentProps<
   'div',
   ContextMenuTriggerState
 > {}
+
+function makeDetails(
+  reason: MenuRootChangeEventDetails['reason'],
+  event: Event,
+): MenuRootChangeEventDetails {
+  const base = createChangeEventDetails(reason, event)
+  return {
+    ...base,
+    cancel: base.cancel,
+    allowPropagation: base.allowPropagation,
+    get isCanceled() {
+      return base.isCanceled
+    },
+    get isPropagationAllowed() {
+      return base.isPropagationAllowed
+    },
+    preventUnmountOnClose() {},
+  } as unknown as MenuRootChangeEventDetails
+}
 
 /**
  * An area that opens the menu on right click or long press.
@@ -69,25 +87,6 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     clearAllowMouseUpTimer()
     mouseUpAbortController?.abort()
   })
-
-  function makeDetails(
-    reason: MenuRootChangeEventDetails['reason'],
-    event: Event,
-  ): MenuRootChangeEventDetails {
-    const base = createChangeEventDetails(reason, event)
-    return {
-      ...base,
-      cancel: base.cancel,
-      allowPropagation: base.allowPropagation,
-      get isCanceled() {
-        return base.isCanceled
-      },
-      get isPropagationAllowed() {
-        return base.isPropagationAllowed
-      },
-      preventUnmountOnClose() {},
-    } as unknown as MenuRootChangeEventDetails
-  }
 
   function handleLongPress(x: number, y: number, event: MouseEvent | TouchEvent) {
     const isTouchEvent = event.type.startsWith('touch')

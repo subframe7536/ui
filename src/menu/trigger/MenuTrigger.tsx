@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalMenubarContext } from '../../menubar/MenubarContext'
 import { useOptionalMenuRootContext } from '../root/MenuRootContext'
 import type { MenuRootContextValue } from '../root/MenuRootContext'
@@ -90,6 +89,7 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
     return localCtx
   }
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (!props.handle && !localCtx) {
     throw new Error(
       'Base UI: <Menu.Trigger> must be either used within a <Menu.Root> component or provided with a handle.',
@@ -375,6 +375,7 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
           event.stopPropagation()
           return
         }
+        // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         composeHandlers(props.onClick, (e: MouseEvent) => {
           button.handleClick(e, handleActivate)
         })(event as MouseEvent & { currentTarget: HTMLButtonElement; target: Element })

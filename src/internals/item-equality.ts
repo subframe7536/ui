@@ -48,7 +48,12 @@ export function compareItemEquality<Item, Value>(
   selectedValue: Value,
   comparer: ItemEqualityComparer<Item, Value> = defaultItemEquality,
 ): boolean {
-  if (itemValue == null || selectedValue == null) {
+  if (
+    itemValue === undefined ||
+    itemValue === null ||
+    selectedValue === undefined ||
+    selectedValue === null
+  ) {
     return Object.is(itemValue, selectedValue)
   }
   return comparer(itemValue, selectedValue)
@@ -76,7 +81,7 @@ export function isSelectedValueDirty(
  * `undefined` entries in `selectedValues` are never matched.
  */
 export function selectedValueIncludes<Item, Value>(
-  selectedValues: readonly Item[] | undefined | null,
+  selectedValues: ReadonlyArray<Item> | undefined | null,
   itemValue: Value,
   comparer: ItemEqualityComparer<Value, Item> = defaultItemEquality,
 ): boolean {
@@ -96,7 +101,7 @@ export function selectedValueIncludes<Item, Value>(
  * Returns `-1` if `itemValues` is nullish or no matching item is found.
  */
 export function findItemIndex<Item, Value>(
-  itemValues: readonly Item[] | undefined | null,
+  itemValues: ReadonlyArray<Item> | undefined | null,
   selectedValue: Value,
   comparer: ItemEqualityComparer<Item, Value> = defaultItemEquality,
 ): number {
@@ -114,7 +119,7 @@ export function findItemIndex<Item, Value>(
 // The default comparer is `Object.is`, so the values can be indexed instead of rescanned
 // for every item. A custom comparer may match values that don't hash alike.
 function createSelectionMatcher<Item, Value>(
-  selectedValues: readonly Value[],
+  selectedValues: ReadonlyArray<Value>,
   comparer: ItemEqualityComparer<Item, Value>,
 ): (itemValue: Item) => boolean {
   if (comparer !== defaultItemEquality) {
@@ -132,8 +137,8 @@ function createSelectionMatcher<Item, Value>(
  * In multiple mode, anchors to the first selected item in rendered order rather than value order.
  */
 export function findSelectionIndex<Item, Value>(
-  itemValues: readonly Item[],
-  selectedValue: Value | readonly Value[] | null | undefined,
+  itemValues: ReadonlyArray<Item>,
+  selectedValue: Value | ReadonlyArray<Value> | null | undefined,
   comparer: ItemEqualityComparer<Item, Value> = defaultItemEquality,
   multiple = false,
 ): number | null {
@@ -154,14 +159,15 @@ export function findSelectionIndex<Item, Value>(
 export function resolveSelectedIndex<Item, Value>(
   index: number,
   itemValue: Item,
-  registry: readonly Item[],
-  selectedValues: readonly Value[],
+  registry: ReadonlyArray<Item>,
+  selectedValues: ReadonlyArray<Value>,
   comparer: ItemEqualityComparer<Item, Value>,
   currentIndex: number | null,
 ): number | null {
   if (selectedValueIncludes(selectedValues, itemValue, comparer)) {
     // A later item only takes over once the current anchor stops being selected.
-    return currentIndex != null &&
+    return currentIndex !== undefined &&
+      currentIndex !== null &&
       index > currentIndex &&
       selectedValueIncludes(selectedValues, registry[currentIndex] as Item, comparer)
       ? currentIndex
@@ -177,10 +183,10 @@ export function resolveSelectedIndex<Item, Value>(
  * Returns a new array with all entries equal to `itemValue` removed.
  */
 export function removeItem<Item, Value>(
-  selectedValues: readonly Item[],
+  selectedValues: ReadonlyArray<Item>,
   itemValue: Value,
   comparer: ItemEqualityComparer<Value, Item> = defaultItemEquality,
-): Item[] {
+): Array<Item> {
   return selectedValues.filter(
     (selectedValue) => !compareItemEquality(itemValue, selectedValue, comparer),
   )
@@ -191,7 +197,7 @@ export function removeItem<Item, Value>(
  * Nullish values serialize to an empty string.
  */
 export function serializeValue(value: unknown): string {
-  if (value == null) {
+  if (value === undefined || value === null) {
     return ''
   }
   if (typeof value === 'string') {
@@ -213,11 +219,11 @@ export function stringifyAsLabel<Item = unknown>(
   item: Item,
   itemToStringLabel?: (item: Item) => string,
 ): string {
-  if (itemToStringLabel && item != null) {
+  if (itemToStringLabel && item !== undefined && item !== null) {
     return itemToStringLabel(item) ?? ''
   }
   if (item && typeof item === 'object') {
-    if ('label' in item && item.label != null) {
+    if ('label' in item && item.label !== undefined && item.label !== null) {
       return String(item.label)
     }
     if ('value' in item) {
@@ -236,7 +242,7 @@ export function stringifyAsValue<Item = unknown>(
   item: Item,
   itemToStringValue?: (item: Item) => string,
 ): string {
-  if (itemToStringValue && item != null) {
+  if (itemToStringValue && item !== undefined && item !== null) {
     return itemToStringValue(item) ?? ''
   }
   if (item && typeof item === 'object' && 'value' in item && 'label' in item) {
@@ -250,14 +256,14 @@ export function stringifyAsValue<Item = unknown>(
  * (aligned with `Select` placeholder and filled state semantics).
  */
 export function itemHasValue<Item = unknown>(
-  value: Item | readonly Item[] | null | undefined,
+  value: Item | ReadonlyArray<Item> | null | undefined,
   multiple = false,
   itemToStringValue?: (item: Item) => string,
 ): boolean {
   if (multiple) {
     return Array.isArray(value) && value.length > 0
   }
-  if (value == null) {
+  if (value === undefined || value === null) {
     return false
   }
   if (itemToStringValue) {

@@ -9,7 +9,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 
 export interface PreviewCardBackdropState extends Record<string, unknown> {

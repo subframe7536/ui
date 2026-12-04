@@ -10,9 +10,9 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
+
 import * as DrawerBackdropCssVars from './DrawerBackdropCssVars'
 
 export interface DrawerBackdropState extends Record<string, unknown> {

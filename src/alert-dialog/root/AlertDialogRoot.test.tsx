@@ -28,7 +28,7 @@ function AlertDialogStateProbe(props: { 'data-testid'?: string }) {
   )
 }
 
-describe('AlertDialog.Root', () => {
+describe('alertDialog.Root', () => {
   it('renders ARIA attributes with role="alertdialog", aria-labelledby, and aria-describedby', () => {
     render(() => (
       <AlertDialog.Root open>
@@ -61,7 +61,7 @@ describe('AlertDialog.Root', () => {
   })
 
   it('opens on trigger click and closes on Close button click', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <AlertDialog.Root onOpenChange={onOpenChange}>
@@ -99,7 +99,7 @@ describe('AlertDialog.Root', () => {
   })
 
   it('ignores outside pointer presses and backdrop clicks', () => {
-    const handleOpenChange = vi.fn()
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <div>

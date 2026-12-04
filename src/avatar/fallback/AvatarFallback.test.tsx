@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Avatar } from '../index'
 
-describe('Avatar.Fallback', () => {
+describe('avatar.Fallback', () => {
   const OriginalImage = window.Image
 
   afterEach(() => {

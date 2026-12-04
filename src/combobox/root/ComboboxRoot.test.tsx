@@ -8,7 +8,7 @@ const FRUITS = ['Apple', 'Banana', 'Cherry', 'Date']
 
 describe('<Combobox.Root />', () => {
   it('renders and opens popup on input click, selects an item, and updates input value', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Combobox.Root items={FRUITS} onValueChange={onValueChange}>
         <Combobox.Input placeholder="Pick a fruit" />
@@ -70,7 +70,7 @@ describe('<Combobox.Root />', () => {
   })
 
   it('supports multiple selection mode', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Combobox.Root multiple items={FRUITS} defaultOpen onValueChange={onValueChange}>
         <Combobox.Input />

@@ -2,10 +2,10 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DEFAULT_VALIDITY_STATE } from '../../internals/field-root-context'
 import { Form } from '../../form'
-
-import { Field, type FieldRootActions } from '../index'
+import { DEFAULT_VALIDITY_STATE } from '../../internals/field-root-context'
+import { Field } from '../index'
+import type { FieldRootActions } from '../index'
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
 
 describe('<Field.Root />', () => {
@@ -40,8 +40,10 @@ describe('<Field.Root />', () => {
   it('supports debounced onChange validation, actionsRef.validate, and Form integration', async () => {
     vi.useFakeTimers()
     const actionsRef: { current: FieldRootActions | null } = { current: null }
-    const validate = vi.fn((v: unknown) => (v === 'bad' ? 'Invalid' : null))
-    const onFormSubmit = vi.fn()
+    const validate = vi.fn<(...args: Array<any>) => any>((v: unknown) =>
+      v === 'bad' ? 'Invalid' : null,
+    )
+    const onFormSubmit = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Form data-testid="form" onFormSubmit={onFormSubmit}>

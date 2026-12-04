@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Popup', () => {
+describe('dialog.Popup', () => {
   it('throws a descriptive error when rendered outside <Dialog.Root>', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     try {
-      expect(() => render(() => <Dialog.Popup />)).toThrow()
+      expect(() => render(() => <Dialog.Popup />)).toThrow(/useDialogContext must be used/)
     } finally {
       errorSpy.mockRestore()
     }

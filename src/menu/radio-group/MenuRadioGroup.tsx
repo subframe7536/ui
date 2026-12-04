@@ -9,9 +9,9 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import type { MenuRootChangeEventDetails, MenuRootChangeEventReason } from '../root/MenuRootContext'
+
 import { MenuRadioGroupProvider } from './MenuRadioGroupContext'
 
 export type MenuRadioGroupChangeEventReason = MenuRootChangeEventReason

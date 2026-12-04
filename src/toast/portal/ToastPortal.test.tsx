@@ -22,7 +22,7 @@ describe('<Toast.Portal />', () => {
   it('renders into a custom container element', () => {
     const customContainer = document.createElement('div')
     customContainer.id = 'custom-toast-portal'
-    document.body.appendChild(customContainer)
+    document.body.append(customContainer)
 
     try {
       render(() => (

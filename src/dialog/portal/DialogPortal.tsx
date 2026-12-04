@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 
 import { useDialogContext } from '../root/DialogRootContext'
+
 import { DialogPortalProvider } from './DialogPortalContext'
 
 export interface DialogPortalState {}

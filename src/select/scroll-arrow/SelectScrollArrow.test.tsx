@@ -20,7 +20,7 @@ function mockScrollMetrics(
   })
 }
 
-describe('Select.ScrollArrow', () => {
+describe('select.ScrollArrow', () => {
   afterEach(() => {
     vi.useRealTimers()
   })

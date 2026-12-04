@@ -63,7 +63,7 @@ describe('<Popover.Portal />', () => {
   it('renders into a custom container element', () => {
     const customContainer = document.createElement('div')
     customContainer.id = 'custom-popover-portal'
-    document.body.appendChild(customContainer)
+    document.body.append(customContainer)
 
     try {
       render(() => (
@@ -90,6 +90,6 @@ describe('<Popover.Portal />', () => {
           <div>Orphan</div>
         </Popover.Portal>
       )),
-    ).toThrow()
+    ).toThrow(/usePopoverContext must be used/)
   })
 })

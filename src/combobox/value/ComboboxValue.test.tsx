@@ -20,7 +20,7 @@ describe('<Combobox.Value />', () => {
     const { getByTestId } = render(() => (
       <Combobox.Root multiple items={['Apple', 'Banana']} defaultValue={['Apple', 'Banana']}>
         <span data-testid="val">
-          <Combobox.Value>{(vals: string[]) => `${vals.length} selected`}</Combobox.Value>
+          <Combobox.Value>{(vals: Array<string>) => `${vals.length} selected`}</Combobox.Value>
         </span>
       </Combobox.Root>
     ))

@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
-
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 export interface PopoverDescriptionState extends Record<string, unknown> {}

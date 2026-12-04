@@ -24,13 +24,13 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import {
   getOTPValidationConfig,
   normalizeOTPValue,
   normalizeOTPValueWithDetails,
 } from '../utils/otp'
 import type { OTPValidationType } from '../utils/otp'
+
 import { OTPFieldRootContextProvider } from './OTPFieldRootContext'
 import type { OTPFieldRootContextValue, OTPFieldSlotItem } from './OTPFieldRootContext'
 
@@ -326,7 +326,9 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     id,
   )
   const inputAriaLabelledBy = (): string | undefined =>
-    props['aria-labelledby'] == null ? ariaLabelledBy() : undefined
+    props['aria-labelledby'] === undefined || props['aria-labelledby'] === null
+      ? ariaLabelledBy()
+      : undefined
   const ariaDescribedBy = (): string | undefined =>
     labelable.getAriaDescribedBy(
       typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined,
@@ -453,7 +455,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
       field.validation.change(nextValue)
 
       const currentPendingFocus = pendingFocus
-      if (currentPendingFocus != null) {
+      if (currentPendingFocus !== undefined && currentPendingFocus !== null) {
         pendingFocus = null
         if (currentPendingFocus.value === nextValue) {
           focusInput(currentPendingFocus.index)
@@ -473,7 +475,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
       }
 
       const currentPendingComplete = pendingCompleteValue
-      if (currentPendingComplete != null) {
+      if (currentPendingComplete !== undefined && currentPendingComplete !== null) {
         pendingCompleteValue = null
         if (currentPendingComplete.value === nextValue) {
           completeValue(nextValue, currentPendingComplete.eventDetails)
@@ -533,7 +535,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
         : null
 
     if (normalizedValue === currentValue) {
-      if (completeEventDetails != null) {
+      if (completeEventDetails !== undefined && completeEventDetails !== null) {
         completeValue(normalizedValue, completeEventDetails)
       }
       return null
@@ -545,7 +547,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
       return null
     }
 
-    if (completeEventDetails != null) {
+    if (completeEventDetails !== undefined && completeEventDetails !== null) {
       pendingCompleteValue = {
         value: normalizedValue,
         eventDetails: completeEventDetails,
@@ -670,7 +672,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
       createChangeEventDetails(REASONS.inputChange, event),
     )
 
-    if (committedValue != null && committedValue !== '') {
+    if (committedValue !== undefined && committedValue !== null && committedValue !== '') {
       queueFocusInput(committedValue.length - 1, committedValue)
     } else {
       const currentVal = untrack(value)
@@ -761,7 +763,9 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
             el.value = untrack(value)
           }}
           type="text"
-          id={id() && name() == null ? `${id()}-hidden-input` : undefined}
+          id={
+            id() && (name() === undefined || name() === null) ? `${id()}-hidden-input` : undefined
+          }
           form={form()}
           name={name()}
           value={value()}

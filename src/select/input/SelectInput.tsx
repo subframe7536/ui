@@ -14,7 +14,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useSelectFilterPart } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -59,7 +58,9 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
   const highlighted = createMemo(
     () =>
       filterCtx.inputFocusVisible() &&
-      (!filterCtx.keyboardModality() || ctx.highlightedId() == null),
+      (!filterCtx.keyboardModality() ||
+        ctx.highlightedId() === undefined ||
+        ctx.highlightedId() === null),
   )
 
   createEffect(el, (node) => {

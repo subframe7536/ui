@@ -22,7 +22,7 @@ export function AutocompleteValue(props: AutocompleteValueProps): JSX.Element {
     if (typeof children === 'function') {
       return children(String(inputValue()))
     }
-    if (children != null) {
+    if (children !== undefined && children !== null) {
       return children
     }
     return inputValue()

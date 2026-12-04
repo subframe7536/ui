@@ -4,8 +4,8 @@ import { handleInputPress } from './handleInputPress'
 
 describe('handleInputPress', () => {
   it('focuses input and opens popup when clicking non-interactive area', () => {
-    const focus = vi.fn()
-    const setOpen = vi.fn()
+    const focus = vi.fn<(...args: Array<any>) => any>()
+    const setOpen = vi.fn<(...args: Array<any>) => any>()
     const container = document.createElement('div')
     const ctx = {
       inputElement: () => ({ focus }) as unknown as HTMLInputElement,

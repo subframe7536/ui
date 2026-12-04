@@ -15,6 +15,7 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import type { TabsTabActivationDirection, TabsTabValue } from '../tab/TabsTab'
+
 import { TabsRootContextProvider } from './TabsRootContext'
 import type {
   TabsPanelRegistration,
@@ -104,7 +105,7 @@ function computeActivationDirection(
   orientation: TabsRootOrientation,
   tabs: ReadonlyArray<TabsTabRegistration>,
 ): TabsTabActivationDirection {
-  if (oldValue == null || newValue == null) {
+  if (oldValue === undefined || oldValue === null || newValue === undefined || newValue === null) {
     return 'none'
   }
 
@@ -116,7 +117,7 @@ function computeActivationDirection(
   const oldTab = findTabElement(tabs, oldValue)
   const newTab = findTabElement(tabs, newValue)
 
-  if (oldTab == null || newTab == null) {
+  if (oldTab === undefined || oldTab === null || newTab === undefined || newTab === null) {
     if (
       oldTab !== newTab &&
       (typeof oldValue === 'number' || typeof oldValue === 'string') &&
@@ -193,9 +194,11 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       setTabActivationDirection(direction)
 
       const incomplete =
-        previousValue != null &&
-        currentValue != null &&
-        findTabElement(currentTabs, currentValue) == null
+        previousValue !== undefined &&
+        previousValue !== null &&
+        currentValue !== undefined &&
+        currentValue !== null &&
+        findTabElement(currentTabs, currentValue) === null
 
       if (!incomplete) {
         previousValue = currentValue
@@ -284,7 +287,8 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       const firstEnabledTabValue: TabsTabValue | undefined = firstEnabledTab?.value
 
       const selectionIsDisabled = Boolean(selectedTab?.disabled)
-      const selectionIsMissing = selectedTab == null && currentValue !== null
+      const selectionIsMissing =
+        (selectedTab === undefined || selectedTab === null) && currentValue !== null
 
       if (!selectionIsDisabled && Object.is(currentValue, initialDefaultValue)) {
         shouldHonorDisabledDefaultValue = false
@@ -320,7 +324,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         return
       }
 
-      if (notifyInitial && selectedTab != null) {
+      if (notifyInitial && selectedTab !== undefined && selectedTab !== null) {
         notifyAutomaticValueChange(currentValue, 'initial')
         shouldNotifyInitialValueChange = false
       }

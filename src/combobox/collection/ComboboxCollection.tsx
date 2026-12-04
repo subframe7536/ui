@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { For, untrack } from 'solid-js'
 
 import { useComboboxDerivedItemsContext } from '../root/ComboboxRootContext'
+
 import { useGroupCollectionContext } from './GroupCollectionContext'
 
 export interface ComboboxCollectionState {}

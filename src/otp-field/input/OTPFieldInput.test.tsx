@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '../../direction-provider'
 import { REASONS } from '../../internals/reasons'
-
 import { OTPField } from '../index'
 
 function pasteText(target: HTMLElement, text: string): void {
@@ -148,7 +147,7 @@ describe('<OTPField.Input />', () => {
   })
 
   it('commits an IME composition once on compositionend instead of per intermediate change', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => <OTPFieldTest validationType="alphanumeric" onValueChange={onValueChange} />)
     flush()
@@ -175,7 +174,7 @@ describe('<OTPField.Input />', () => {
   })
 
   it('ignores keyboard commands while a composition is buffered', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <OTPFieldTest validationType="alphanumeric" defaultValue="12" onValueChange={onValueChange} />
@@ -202,7 +201,7 @@ describe('<OTPField.Input />', () => {
 
   it('does not commit a composition that ends after becoming disabled or readOnly', () => {
     const [isDisabled, setIsDisabled] = createSignal(false)
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <OTPFieldTest
@@ -256,7 +255,7 @@ describe('<OTPField.Input />', () => {
   })
 
   it('supports Backspace, Ctrl/Cmd+Backspace clear all, and Delete', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => <OTPFieldTest defaultValue="1234" onValueChange={onValueChange} />)
     flush()
 

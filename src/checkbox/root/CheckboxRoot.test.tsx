@@ -9,7 +9,7 @@ import { Checkbox, CheckboxRootDataAttributes } from '../index'
 
 describe('<Checkbox.Root />', () => {
   it('toggles uncontrolled state via click and Space, while Enter does not toggle', () => {
-    const onCheckedChange = vi.fn()
+    const onCheckedChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Checkbox.Root aria-label="Accept terms" onCheckedChange={onCheckedChange}>
         <Checkbox.Indicator data-testid="indicator">✓</Checkbox.Indicator>
@@ -101,7 +101,7 @@ describe('<Checkbox.Root />', () => {
   })
 
   it('integrates with Field.Root and respects disabled/readOnly/required', () => {
-    const onCheckedChange = vi.fn()
+    const onCheckedChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Form>
         <Field.Root name="terms">

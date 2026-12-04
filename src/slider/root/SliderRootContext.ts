@@ -31,7 +31,7 @@ export interface SliderRootContextValue {
    */
   format: Accessor<Intl.NumberFormatOptions | undefined>
   handleInputChange: (valueInput: number, index: number, event: KeyboardEvent | Event) => void
-  indicatorPosition: Accessor<(number | undefined)[]>
+  indicatorPosition: Accessor<Array<number | undefined>>
   inset: Accessor<boolean>
   /**
    * Whether the slider value is an array, including single-thumb arrays.
@@ -68,7 +68,7 @@ export interface SliderRootContextValue {
    * Function to be called when drag ends and the pointer is released.
    */
   onValueCommitted: (
-    newValue: number | readonly number[],
+    newValue: number | ReadonlyArray<number>,
     data: SliderRoot.CommitEventDetails,
   ) => void
   /**
@@ -78,17 +78,17 @@ export interface SliderRootContextValue {
   orientation: Accessor<Orientation>
   pressedThumbCenterOffsetRef: { current: number | null }
   pressedThumbIndexRef: { current: number }
-  pressedValuesRef: { current: readonly number[] | null }
+  pressedValuesRef: { current: ReadonlyArray<number> | null }
   registerFieldControlRef: (element: HTMLElement | null) => void
   setActive: (index: number) => void
   setDragging: Setter<boolean>
-  setIndicatorPosition: Setter<(number | undefined)[]>
+  setIndicatorPosition: Setter<Array<number | undefined>>
   setLabelId: Setter<string | undefined>
   /**
    * Applies a new value through `onValueChange` for keyboard, input, track-press,
    * and drag interactions.
    */
-  setValue: (newValue: number | number[], details: SliderRoot.ChangeEventDetails) => boolean
+  setValue: (newValue: number | Array<number>, details: SliderRoot.ChangeEventDetails) => boolean
   state: Accessor<SliderRootState>
   /**
    * The step increment of the slider.
@@ -96,14 +96,14 @@ export interface SliderRootContextValue {
    */
   step: Accessor<number>
   thumbCollisionBehavior: Accessor<ThumbCollisionBehavior>
-  thumbEntries: Accessor<RegisteredThumb[]>
+  thumbEntries: Accessor<Array<RegisteredThumb>>
   registerThumb: (entry: RegisteredThumb) => void
   unregisterThumb: (id: symbol) => void
-  thumbRefs: { current: (HTMLElement | null)[] }
+  thumbRefs: { current: Array<HTMLElement | null> }
   /**
    * The value(s) of the slider.
    */
-  values: Accessor<readonly number[]>
+  values: Accessor<ReadonlyArray<number>>
 }
 
 export const [SliderRootContextProvider, useSliderRootContext] =

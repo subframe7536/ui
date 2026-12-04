@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Toast } from '../index'
 
-describe('Toast.Viewport & Toast.Portal', () => {
+describe('toast.Viewport & Toast.Portal', () => {
   it('renders ARIA live region defaults and high-priority alert live region', () => {
     const manager = Toast.createToastManager()
 

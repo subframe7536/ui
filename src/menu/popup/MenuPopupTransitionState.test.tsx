@@ -8,7 +8,7 @@ import type { MenuRootActions } from '../root/MenuRoot'
 describe('<Menu.Popup /> transition state', () => {
   it('supports preventUnmountOnClose and actionsRef.unmount()', () => {
     let actions: MenuRootActions | undefined
-    const onComplete = vi.fn()
+    const onComplete = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.Root
         defaultOpen

@@ -4,13 +4,13 @@ import { createSignal, untrack } from 'solid-js'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import type { REASONS } from '../internals/reasons'
 
-const EMPTY_ARRAY: string[] = []
+const EMPTY_ARRAY: Array<string> = []
 
 export interface UseCheckboxGroupParentParameters {
-  allValues?: Accessor<string[] | undefined> | undefined
-  value: Accessor<string[]>
+  allValues?: Accessor<Array<string> | undefined> | undefined
+  value: Accessor<Array<string>>
   onValueChange?:
-    | ((value: string[], eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>) => void)
+    | ((value: Array<string>, eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>) => void)
     | undefined
 }
 
@@ -41,9 +41,9 @@ export interface UseCheckboxGroupParentReturnValue {
 export function useCheckboxGroupParent(
   params: UseCheckboxGroupParentParameters,
 ): UseCheckboxGroupParentReturnValue {
-  const allValues = (): string[] => params.allValues?.() ?? EMPTY_ARRAY
+  const allValues = (): Array<string> => params.allValues?.() ?? EMPTY_ARRAY
   const disabledStatesRef = { current: new Map<string, boolean>() }
-  const childIds = new Map<string, readonly string[]>()
+  const childIds = new Map<string, ReadonlyArray<string>>()
 
   let uncontrolledState = untrack(params.value)
   const [status, setStatus] = createSignal<'on' | 'off' | 'mixed'>('mixed')

@@ -1,9 +1,9 @@
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
+import type { SwipeDirection } from '../utils/swipe-dismiss'
 
 import type { DrawerRootSnapPointChangeEventDetails } from './DrawerRoot'
-import type { SwipeDirection } from '../utils/swipe-dismiss'
 
 export type DrawerSwipeDirection = SwipeDirection
 export type DrawerSnapPoint = number | string
@@ -32,7 +32,7 @@ export interface DrawerRootContextValue {
   /**
    * Snap points used to size/position the drawer.
    */
-  snapPoints: Accessor<DrawerSnapPoint[] | undefined>
+  snapPoints: Accessor<Array<DrawerSnapPoint> | undefined>
   /**
    * The currently active snap point.
    */

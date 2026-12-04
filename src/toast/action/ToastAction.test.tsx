@@ -8,7 +8,7 @@ afterEach(cleanup)
 
 describe('<Toast.Action />', () => {
   it('renders action button from actionProps, forwards props, and invokes onClick', () => {
-    const onClick = vi.fn()
+    const onClick = vi.fn<(...args: Array<any>) => any>()
 
     function App() {
       const manager = Toast.useToastManager()
@@ -80,7 +80,7 @@ describe('<Toast.Action />', () => {
   })
 
   it('supports disabled state, function class/style, and render prop (tag + function)', () => {
-    const onClick = vi.fn()
+    const onClick = vi.fn<(...args: Array<any>) => any>()
     const toast: Toast.Root.ToastObject = { id: 't1', type: 'warning' }
 
     render(() => (
@@ -128,6 +128,8 @@ describe('<Toast.Action />', () => {
   })
 
   it('throws when rendered outside Toast.Root', () => {
-    expect(() => render(() => <Toast.Action>Undo</Toast.Action>)).toThrow()
+    expect(() => render(() => <Toast.Action>Undo</Toast.Action>)).toThrow(
+      /ToastRootContext is missing/,
+    )
   })
 })

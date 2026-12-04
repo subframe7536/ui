@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useMenuRootContext } from '../root/MenuRootContext'
 
 export interface MenuListState extends Record<string, unknown> {}

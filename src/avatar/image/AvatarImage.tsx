@@ -11,7 +11,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { AvatarRootState, ImageLoadingStatus } from '../root/AvatarRoot'
 import { useAvatarRootContext } from '../root/AvatarRootContext'
 
@@ -68,7 +67,7 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
         return
       }
 
-      if (typeof window === 'undefined' || typeof window.Image === 'undefined') {
+      if (typeof window === 'undefined' || window.Image === undefined) {
         return
       }
 

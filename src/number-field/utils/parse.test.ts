@@ -19,7 +19,7 @@ describe('number-field parse utils', () => {
 
   it('parses de-DE and fr-FR localized numbers', () => {
     expect(parseNumber('1.234,56', 'de-DE')).toBe(1234.56)
-    expect(parseNumber('1\u00a0234,56', 'fr-FR')).toBe(1234.56)
+    expect(parseNumber('1\u00A0234,56', 'fr-FR')).toBe(1234.56)
     expect(parseNumber('1 234,56', 'fr-FR')).toBe(1234.56)
   })
 

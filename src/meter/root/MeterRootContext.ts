@@ -7,11 +7,11 @@ const formatterCache = new Map<string, Intl.NumberFormat>()
 function stringifyLocale(
   locale: Intl.LocalesArgument | undefined,
 ): string | Array<string> | undefined {
-  if (locale == null) {
+  if (locale === undefined || locale === null) {
     return undefined
   }
   if (Array.isArray(locale)) {
-    return locale.map((entry) => String(entry))
+    return locale.map(String)
   }
   return String(locale)
 }

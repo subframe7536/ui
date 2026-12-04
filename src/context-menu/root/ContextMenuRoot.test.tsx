@@ -6,7 +6,7 @@ import { ContextMenu } from '../index'
 
 describe('<ContextMenu.Root />', () => {
   it('opens on right click (contextmenu) and closes on Escape or item click', () => {
-    const onSelect = vi.fn()
+    const onSelect = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <ContextMenu.Root>
         <ContextMenu.Trigger>Right click area</ContextMenu.Trigger>
@@ -34,7 +34,7 @@ describe('<ContextMenu.Root />', () => {
   })
 
   it('supports controlled open state and cancelable onOpenChange', () => {
-    const onOpenChange = vi.fn((_open, details) => {
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>((_open, details) => {
       if (details.reason === 'escape-key') {
         details.cancel()
       }

@@ -7,8 +7,8 @@ export function getSliderValue(
   min: number,
   max: number,
   range: boolean,
-  values: readonly number[],
-): number | number[] {
+  values: ReadonlyArray<number>,
+): number | Array<number> {
   const clamped = clamp(valueInput, min, max)
 
   if (!range) {

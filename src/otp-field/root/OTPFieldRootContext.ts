@@ -3,8 +3,8 @@ import type { Accessor, Setter } from 'solid-js'
 
 import type { CompositeItem } from '../../internals/composite'
 import { createContextProvider } from '../../internals/create-context-provider'
-
 import type { OTPFieldInputState } from '../input/OTPFieldInput'
+
 import type { OTPFieldRoot, OTPFieldRootState } from './OTPFieldRoot'
 
 export interface OTPFieldSlotItem extends CompositeItem {

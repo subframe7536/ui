@@ -14,7 +14,6 @@ import type {
   Side,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
 import { useMenuRootContext } from '../root/MenuRootContext'

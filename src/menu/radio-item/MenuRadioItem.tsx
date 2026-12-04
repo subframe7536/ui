@@ -13,12 +13,12 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRadioGroupContext } from '../radio-group/MenuRadioGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuRootChangeEventDetails } from '../root/MenuRootContext'
+
 import { MenuRadioItemProvider } from './MenuRadioItemContext'
 
 export interface MenuRadioItemState extends Record<string, unknown> {
@@ -243,6 +243,7 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
             event.stopPropagation()
             return
           }
+          // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
           composeHandlers(props.onClick, (e: MouseEvent) => {
             button.handleClick(e, handleActivate)
           })(event as MouseEvent & { currentTarget: HTMLDivElement; target: Element })

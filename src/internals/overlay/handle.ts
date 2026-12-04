@@ -27,6 +27,9 @@ export interface OverlayHandleRootAdapter<
 export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload = unknown> {
   private readonly roots: Array<OverlayHandleRootAdapter<TContext, Payload>> = []
   private readonly triggers = new Map<string, OverlayHandleTriggerEntry<Payload>>()
+  // The handle is created outside components (`createHandle()`), so its signal is intentionally
+  // owned by the instance rather than a component scope.
+  // oxlint-disable-next-line subf/solid-no-module-scope-reactive-primitive, subf/solid-reactivity
   private readonly activeRootSignal = createSignal<
     OverlayHandleRootAdapter<TContext, Payload> | undefined
   >(undefined)

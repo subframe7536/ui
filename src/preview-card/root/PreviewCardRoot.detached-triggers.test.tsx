@@ -108,7 +108,7 @@ describe('<PreviewCard.Root /> detached triggers', () => {
 
   it('closes when the active detached trigger unmounts', () => {
     const handle = PreviewCard.createHandle<number>()
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
     const [showFirst, setShowFirst] = createSignal(true)
 
     render(() => (

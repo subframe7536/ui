@@ -5,12 +5,16 @@ import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import type { FieldValidation } from '../internals/field-root-context'
 import type { LabelableContextValue } from '../internals/labelable-provider'
 import type { REASONS } from '../internals/reasons'
+
 import type { UseCheckboxGroupParentReturnValue } from './useCheckboxGroupParent'
 
 export interface CheckboxGroupContextValue {
-  value: Accessor<string[]>
-  setValue: (value: string[], eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>) => void
-  allValues: Accessor<string[] | undefined>
+  value: Accessor<Array<string>>
+  setValue: (
+    value: Array<string>,
+    eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>,
+  ) => void
+  allValues: Accessor<Array<string> | undefined>
   parent: UseCheckboxGroupParentReturnValue
   disabled: Accessor<boolean>
   validation: FieldValidation

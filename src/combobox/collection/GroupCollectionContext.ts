@@ -3,7 +3,7 @@ import type { Accessor } from 'solid-js'
 import { createContextProvider } from '../../internals/create-context-provider'
 
 export interface GroupCollectionContextValue {
-  items: Accessor<readonly any[]>
+  items: Accessor<ReadonlyArray<any>>
 }
 
 export const [

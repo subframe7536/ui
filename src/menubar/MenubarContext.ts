@@ -1,7 +1,6 @@
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../internals/create-context-provider'
-
 import type { MenuRootChangeEventReason, MenuRootOrientation } from '../menu/root/MenuRootContext'
 
 export interface MenubarTriggerEntry {

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Toast } from '../index'
 
-describe('Toast.Root, Content, Title, Description, Action, Close', () => {
+describe('toast.Root, Content, Title, Description, Action, Close', () => {
   it('sets dialog/alertdialog ARIA roles, aria-labelledby, aria-describedby, and conditional rendering', () => {
     const manager = Toast.createToastManager()
 
@@ -27,7 +27,7 @@ describe('Toast.Root, Content, Title, Description, Action, Close', () => {
       </Toast.Provider>
     ))
 
-    const onAction = vi.fn()
+    const onAction = vi.fn<(...args: Array<any>) => any>()
     manager.add({
       id: 'low',
       title: 'Low Priority',
@@ -78,7 +78,7 @@ describe('Toast.Root, Content, Title, Description, Action, Close', () => {
 
   it('supports swipe-to-dismiss beyond threshold and snaps back below threshold', () => {
     const manager = Toast.createToastManager()
-    const onClose = vi.fn()
+    const onClose = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Toast.Provider toastManager={manager} timeout={0}>

@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
+import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import {
   createDomCollection,
   findBoundaryEnabledIndex,
@@ -23,8 +24,6 @@ import { createTransitionStatus } from '../../internals/transition-status'
 import { createTypeahead } from '../../internals/typeahead'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
-import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import { useOptionalMenubarContext } from '../../menubar/MenubarContext'
 import {
   MenuFilterProviderContextProvider,
@@ -39,6 +38,7 @@ import type {
 import type { MenuHandle } from '../store/MenuHandle'
 import { findRootOwnerId } from '../utils/findRootOwnerId'
 import { createMenuTreeEvents } from '../utils/menuTreeEvents'
+
 import { MenuRootProvider, useOptionalMenuRootContext } from './MenuRootContext'
 import type {
   MenuHoverConfig,
@@ -397,7 +397,9 @@ export function MenuRootInternal<Payload = unknown>(
     isDisabled: (item) => untrack(item.entry.disabled),
     getActiveIndex: () => {
       const currentIdx = untrack(highlightedIndex)
-      if (currentIdx === null) return -1
+      if (currentIdx === null) {
+        return -1
+      }
       return getNavigableItems().findIndex((n) => n.index === currentIdx)
     },
     onMatch(matched) {
@@ -759,6 +761,7 @@ export function MenuRootInternal<Payload = unknown>(
         releaseSafePolygonListener = attachEventListener(
           document,
           'pointermove',
+          // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
           (moveEvent: PointerEvent) => {
             const target = moveEvent.target
             if ((isNode(target) && containsComposed(triggerEl, target)) || containsInTree(target)) {
@@ -870,7 +873,9 @@ export function MenuRootInternal<Payload = unknown>(
     },
   }
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (props.handle) {
+    // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
     props.handle.registerRootSync(handleAdapter)
   }
 
@@ -1042,7 +1047,7 @@ export function MenuRootInternal<Payload = unknown>(
       const currentNavIdx = currentIdx !== null ? nav.findIndex((n) => n.index === currentIdx) : -1
       const loop = untrack(loopFocus)
 
-      let nextNavIdx = -1
+      let nextNavIdx: number
       if (event.key === 'Home') {
         nextNavIdx = findBoundaryEnabledIndex(navEntries, false)
       } else if (event.key === 'End') {

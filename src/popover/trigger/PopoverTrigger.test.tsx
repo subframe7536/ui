@@ -9,7 +9,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('Popover.Trigger', () => {
+describe('popover.Trigger', () => {
   it('throws when rendered outside Popover.Root without a handle', () => {
     expect(() => render(() => <Popover.Trigger>Orphan</Popover.Trigger>)).toThrow(
       /Popover\.Trigger/,
@@ -85,7 +85,7 @@ describe('Popover.Trigger', () => {
 
   it('opens and closes on hover with delay, closeDelay, and safe-polygon corridor', () => {
     vi.useFakeTimers()
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Popover.Root onOpenChange={onOpenChange}>

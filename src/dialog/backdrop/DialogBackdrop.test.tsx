@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Backdrop', () => {
+describe('dialog.Backdrop', () => {
   it('has role="presentation"', () => {
     render(() => (
       <Dialog.Root open>

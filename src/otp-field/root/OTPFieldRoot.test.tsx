@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { Field } from '../../field'
 import { Form } from '../../form'
 import { REASONS } from '../../internals/reasons'
-
 import { OTPField, OTPFieldInputDataAttributes, OTPFieldRootDataAttributes } from '../index'
 
 function pasteText(target: HTMLElement, text: string): void {
@@ -169,8 +168,8 @@ describe('<OTPField.Root />', () => {
 
   describe('callbacks: onValueChange, onValueInvalid, onValueComplete, autoSubmit', () => {
     it('fires onValueInvalid when rejected characters are entered or pasted', () => {
-      const onValueInvalid = vi.fn()
-      const onValueChange = vi.fn()
+      const onValueInvalid = vi.fn<(...args: Array<any>) => any>()
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => <OTPFieldSix onValueChange={onValueChange} onValueInvalid={onValueInvalid} />)
       flush()
@@ -193,8 +192,10 @@ describe('<OTPField.Root />', () => {
     })
 
     it('fires onValueComplete when all slots are filled and supports autoSubmit', () => {
-      const onValueComplete = vi.fn()
-      const handleSubmit = vi.fn((e: SubmitEvent) => e.preventDefault())
+      const onValueComplete = vi.fn<(...args: Array<any>) => any>()
+      const handleSubmit = vi.fn<(...args: Array<any>) => any>((e: SubmitEvent) =>
+        e.preventDefault(),
+      )
 
       render(() => (
         <form data-testid="form" onSubmit={handleSubmit}>
@@ -216,8 +217,8 @@ describe('<OTPField.Root />', () => {
     })
 
     it('fires onValueComplete when pasting a complete value even if already complete', () => {
-      const onValueComplete = vi.fn()
-      const onValueChange = vi.fn()
+      const onValueComplete = vi.fn<(...args: Array<any>) => any>()
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <OTPFieldSix
@@ -300,7 +301,7 @@ describe('<OTPField.Root />', () => {
     })
   })
 
-  describe('Field, Form & native form reset integration', () => {
+  describe('field, Form & native form reset integration', () => {
     it('integrates with Field.Root label, description, dirty, touched, and native form reset', () => {
       render(() => (
         <Form data-testid="form">

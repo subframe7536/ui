@@ -32,13 +32,15 @@ describe('otp utils', () => {
   it('uses custom normalization when validationType is none', () => {
     expect(
       normalizeOTPValue('ab-12 cd', 6, 'none', (value) =>
-        value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase(),
+        value.replaceAll(/[^a-zA-Z0-9]/g, '').toUpperCase(),
       ),
     ).toBe('AB12CD')
   })
 
   it('applies custom normalization after built-in validation', () => {
-    const normalizeValue = vi.fn((value: string) => value.toUpperCase())
+    const normalizeValue = vi.fn<(...args: Array<any>) => any>((value: string) =>
+      value.toUpperCase(),
+    )
 
     expect(normalizeOTPValue('ab-12 cd!', 6, 'alphanumeric', normalizeValue)).toBe('AB12CD')
     expect(normalizeValue).toHaveBeenCalledTimes(1)
@@ -70,14 +72,16 @@ describe('otp utils', () => {
   })
 
   it('applies custom normalization when replacing OTP values', () => {
-    const normalizeValue = vi.fn((value: string) => value.toUpperCase())
+    const normalizeValue = vi.fn<(...args: Array<any>) => any>((value: string) =>
+      value.toUpperCase(),
+    )
 
     expect(replaceOTPValue('123456', 2, 'ab', 6, 'alphanumeric', normalizeValue)).toBe('12AB56')
   })
 
   it('preserves suffix characters when custom normalization removes part of a middle replacement', () => {
     expect(
-      replaceOTPValue('1303', 1, '29', 4, 'numeric', (value) => value.replace(/[^0-3]/g, '')),
+      replaceOTPValue('1303', 1, '29', 4, 'numeric', (value) => value.replaceAll(/[^0-3]/g, '')),
     ).toBe('1203')
   })
 

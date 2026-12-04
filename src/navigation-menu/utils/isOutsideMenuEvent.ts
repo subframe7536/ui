@@ -21,15 +21,15 @@ export function isOutsideMenuEvent(
 
   if (!popupElement) {
     return (
-      !(rootElement && relatedNode && containsComposed(rootElement, relatedNode)) &&
+      (!rootElement || !relatedNode || !containsComposed(rootElement, relatedNode)) &&
       !nodeChildrenContains
     )
   }
 
   return (
-    !(currentTarget && containsComposed(popupElement, currentTarget)) &&
-    !(relatedNode && containsComposed(popupElement, relatedNode)) &&
-    !(rootElement && relatedNode && containsComposed(rootElement, relatedNode)) &&
+    (!currentTarget || !containsComposed(popupElement, currentTarget)) &&
+    (!relatedNode || !containsComposed(popupElement, relatedNode)) &&
+    (!rootElement || !relatedNode || !containsComposed(rootElement, relatedNode)) &&
     !nodeChildrenContains
   )
 }

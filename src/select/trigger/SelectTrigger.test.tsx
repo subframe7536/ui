@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Trigger', () => {
+describe('select.Trigger', () => {
   it('throws a descriptive error when rendered outside <Select.Root>', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     try {
-      expect(() => render(() => <Select.Trigger />)).toThrow()
+      expect(() => render(() => <Select.Trigger />)).toThrow(/useSelectContext must be used/)
     } finally {
       errorSpy.mockRestore()
     }

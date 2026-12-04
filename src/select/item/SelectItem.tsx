@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import {
   SelectItemProvider,

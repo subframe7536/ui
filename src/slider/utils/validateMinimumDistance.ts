@@ -1,5 +1,5 @@
 export function validateMinimumDistance(
-  values: number | readonly number[],
+  values: number | ReadonlyArray<number>,
   step: number,
   minStepsBetweenValues: number,
 ): boolean {

@@ -5,7 +5,7 @@ import { Combobox } from '../index'
 
 describe('<Combobox.Input /> (Android IME composition)', () => {
   it('defers value commit until compositionend', () => {
-    const onInputValueChange = vi.fn()
+    const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
     const { getByRole } = render(() => (
       <Combobox.Root items={['Apple', 'Banana']} onInputValueChange={onInputValueChange}>
         <Combobox.Input />

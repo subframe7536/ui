@@ -64,6 +64,6 @@ describe('<Progress.Track />', () => {
   })
 
   it('throws when rendered outside Progress.Root', () => {
-    expect(() => render(() => <Progress.Track />)).toThrow()
+    expect(() => render(() => <Progress.Track />)).toThrow(/useProgressRootContext must be used/)
   })
 })

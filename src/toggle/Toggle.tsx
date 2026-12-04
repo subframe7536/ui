@@ -164,6 +164,7 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {
+        // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, () => {
           composeHandlers(props.onClick, (ev) => {
             const nextPressed = !pressed()

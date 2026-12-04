@@ -328,7 +328,7 @@ export function createCompositeNavigation<T extends CompositeItem>(
       }
     }
 
-    let nextIndex = -1
+    let nextIndex: number
     if (action.type === 'first') {
       nextIndex = findBoundaryEnabledIndex(list, false)
     } else if (action.type === 'last') {

@@ -24,6 +24,7 @@ import type {
 import { createId } from '../../internals/utils'
 import { useRadioGroupContext } from '../../radio-group/RadioGroupContext'
 import type { RadioCompositeItem } from '../../radio-group/RadioGroupContext'
+
 import { RadioRootContextProvider } from './RadioRootContext'
 
 function dispatchClickWithModifiers(input: HTMLInputElement, event: MouseEvent): void {
@@ -97,6 +98,13 @@ export interface RadioRootProps<Value = any> extends Omit<
    * A ref to access the hidden input element.
    */
   inputRef?: JSX.Ref<HTMLInputElement> | undefined
+}
+
+const handleKeyDown = (event: KeyboardEvent & { preventBaseUIHandler?: () => void }): void => {
+  if (event.key === 'Enter') {
+    event.preventBaseUIHandler?.()
+    event.preventDefault()
+  }
 }
 
 /**
@@ -243,13 +251,6 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     inputRefObj.current = el
     el.checked = untrack(checked)
     setInputElement(el)
-  }
-
-  const handleKeyDown = (event: KeyboardEvent & { preventBaseUIHandler?: () => void }): void => {
-    if (event.key === 'Enter') {
-      event.preventBaseUIHandler?.()
-      event.preventDefault()
-    }
   }
 
   const handleClick = (event: MouseEvent): void => {

@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuRadioItemContext } from '../radio-item/MenuRadioItemContext'
 
 export interface MenuRadioItemIndicatorState extends Record<string, unknown> {

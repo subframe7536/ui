@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import type { MeterRootState } from '../root/MeterRoot'
 import { useMeterRootContext } from '../root/MeterRootContext'
 

@@ -35,11 +35,11 @@ describe('<Tooltip.Provider />', () => {
 
       expect(screen.queryByText('Content')).toBeNull()
 
-      vi.advanceTimersByTime(1_000)
+      vi.advanceTimersByTime(1000)
       flush()
       expect(screen.queryByText('Content')).toBeNull()
 
-      vi.advanceTimersByTime(9_000)
+      vi.advanceTimersByTime(9000)
       flush()
       expect(screen.queryByText('Content')).not.toBeNull()
     })

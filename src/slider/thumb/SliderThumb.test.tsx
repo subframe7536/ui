@@ -46,7 +46,7 @@ describe('<Slider.Thumb />', () => {
       </Slider.Root>
     ))
 
-    const [low, high] = screen.getAllByRole('slider') as HTMLInputElement[]
+    const [low, high] = screen.getAllByRole('slider') as Array<HTMLInputElement>
 
     fireEvent.keyDown(low!, { key: 'ArrowRight' })
     expect(low!.value).toBe('35')

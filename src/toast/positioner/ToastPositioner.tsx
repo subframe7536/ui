@@ -13,10 +13,10 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import * as ToastRootCssVars from '../root/ToastRootCssVars'
 import type { ToastObject } from '../useToastManager'
+
 import { ToastPositionerContext } from './ToastPositionerContext'
 
 export type ToastCollisionBoundary =
@@ -105,6 +105,10 @@ export interface ToastPositionerProps extends BaseUIComponentProps<'div', ToastP
   toast: ToastObject<any>
 }
 
+const anchorHidden = (): boolean => false
+const arrowUncentered = (): boolean => false
+const setArrowElement = (): void => {}
+
 /**
  * Positions the toast against the anchor.
  * Renders a `<div>` element.
@@ -116,9 +120,6 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLDivElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('top')
   const [align, setAlign] = createSignal<Align>('center')
-  const [anchorHidden] = createSignal(false)
-  const [arrowUncentered] = createSignal(false)
-  const [, setArrowElement] = createSignal<HTMLElement | undefined>(undefined)
 
   const toast = () => props.toast
   const positionerProps = () => toast().positionerProps

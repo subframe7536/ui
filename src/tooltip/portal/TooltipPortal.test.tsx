@@ -6,7 +6,7 @@ import { Tooltip } from '../index'
 describe('<Tooltip.Portal />', () => {
   it('renders popup into a custom container and unmounts when closed', () => {
     const container = document.createElement('div')
-    document.body.appendChild(container)
+    document.body.append(container)
 
     render(() => (
       <Tooltip.Root>

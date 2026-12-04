@@ -9,7 +9,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxBackdropState extends Record<string, unknown> {

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Popover } from '../index'
 
-describe('Popover.Root detached triggers', () => {
+describe('popover.Root detached triggers', () => {
   it('opens from detached triggers with distinct payloads', () => {
     const handle = Popover.createHandle<{ label: string }>()
 

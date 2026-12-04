@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Separator', () => {
+describe('select.Separator', () => {
   it('renders role="separator" and supports string and function render prop', () => {
     render(() => (
       <Select.Root defaultOpen>

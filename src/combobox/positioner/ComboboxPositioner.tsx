@@ -13,9 +13,9 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useListEmpty } from '../utils/parts'
+
 import { ComboboxPositionerContextProvider } from './ComboboxPositionerContext'
 
 export interface ComboboxPositionerState extends Record<string, unknown> {
@@ -95,6 +95,10 @@ export interface ComboboxPositionerProps extends BaseUIComponentProps<
   arrowPadding?: number | undefined
 }
 
+const arrowX = (): number | undefined => undefined
+const arrowY = (): number | undefined => undefined
+const arrowUncentered = (): boolean => false
+
 /**
  * Positions the popup against the input or anchor element.
  * Renders a `<div>` element.
@@ -104,10 +108,6 @@ export interface ComboboxPositionerProps extends BaseUIComponentProps<
 export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const [el, setEl] = createSignal<HTMLElement>()
-  const [_arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [arrowX] = createSignal<number | undefined>(undefined)
-  const [arrowY] = createSignal<number | undefined>(undefined)
-  const [arrowUncentered] = createSignal(false)
 
   const arrowRef: { current: HTMLElement | undefined } = { current: undefined }
 
@@ -232,7 +232,6 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         arrowRef,
         setArrowElement: (node) => {
           arrowRef.current = node
-          setArrowEl(node)
         },
         arrowX,
         arrowY,

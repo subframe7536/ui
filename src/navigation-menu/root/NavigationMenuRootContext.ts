@@ -7,6 +7,7 @@ import type {
   TransitionStatusController,
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
+
 import type {
   NavigationMenuRoot,
   NavigationMenuRootChangeEventDetails,

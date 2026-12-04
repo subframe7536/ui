@@ -4,7 +4,7 @@ import { createContextProvider } from './create-context-provider'
 import type { Orientation } from './types'
 
 export interface ToggleGroupContextValue {
-  value: Accessor<readonly any[]>
+  value: Accessor<ReadonlyArray<any>>
   setGroupValue: (newValue: string, nextPressed: boolean, eventDetails: any) => void
   disabled: Accessor<boolean>
   loopFocus: Accessor<boolean>

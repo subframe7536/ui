@@ -372,7 +372,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     const parts = getAllFormatParts(currentLocale, currentFormat)
 
     const keys = new Set<string>(BASE_NON_NUMERIC_SYMBOLS)
-    const addAll = (chars: readonly string[]) => {
+    const addAll = (chars: ReadonlyArray<string>) => {
       for (const char of chars) {
         keys.add(char)
       }
@@ -490,7 +490,8 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     amount: number,
     { direction, currentValue, event, reason }: IncrementValueParameters,
   ): boolean => {
-    const prevValue = currentValue == null ? valueRef.current : currentValue
+    const prevValue =
+      currentValue === undefined || currentValue === null ? valueRef.current : currentValue
 
     if (typeof prevValue !== 'number') {
       return setValue(0, createChangeEventDetails(reason, event as never))

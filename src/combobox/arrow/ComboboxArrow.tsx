@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useComboboxPositionerContext } from '../positioner/ComboboxPositionerContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 

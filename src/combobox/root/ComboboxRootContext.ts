@@ -12,6 +12,7 @@ import type {
   TransitionStatus,
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
+
 import type { ComboboxReason } from './utils/constants'
 import type { Group } from './utils/resolveValueLabel'
 
@@ -110,7 +111,7 @@ export interface ComboboxRootContextValue {
     event?: Event,
   ) => void
   // Registered DOM items (in DOM/list order)
-  items: Accessor<ComboboxRegisteredItem[]>
+  items: Accessor<Array<ComboboxRegisteredItem>>
   registerItem: (item: ComboboxRegisteredItem) => () => void
   handleSelection: (
     itemValue: any,
@@ -152,7 +153,7 @@ export interface ComboboxRootContextValue {
   inputFocused: Accessor<boolean>
   setInputFocused: (focused: boolean) => void
   // Store items (for ComboboxValue label resolution when items are not projected)
-  storeItems: Accessor<readonly any[] | readonly Group<any>[] | undefined>
+  storeItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
   // Selection event ref for keyboard Enter -> item.click() attribution
   selectionEventRef: { current: MouseEvent | PointerEvent | KeyboardEvent | null }
   // Clear selection / input helper
@@ -165,9 +166,9 @@ export const [ComboboxRootContextProvider, useComboboxRootContext, useOptionalCo
   createContextProvider<ComboboxRootContextValue>('ComboboxRoot')
 
 export interface ComboboxDerivedItemsContextValue {
-  filteredItems: Accessor<readonly any[] | readonly Group<any>[]>
-  flatFilteredValues: Accessor<readonly any[]>
-  items: Accessor<readonly any[] | readonly Group<any>[] | undefined>
+  filteredItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>>>
+  flatFilteredValues: Accessor<ReadonlyArray<any>>
+  items: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
   hasItems: Accessor<boolean>
   isGrouped: Accessor<boolean>
 }

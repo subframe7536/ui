@@ -13,9 +13,9 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
+
 import { TooltipPositionerProvider } from './TooltipPositionerContext'
 
 export interface TooltipPositionerState extends Record<string, unknown> {
@@ -97,6 +97,9 @@ export interface TooltipPositionerProps extends BaseUIComponentProps<
   anchor?: ReferenceElement | (() => ReferenceElement | undefined) | undefined
 }
 
+const anchorHidden = (): boolean => false
+const arrowUncentered = (): boolean => false
+
 /**
  * Positions the tooltip against the trigger.
  * Renders a `<div>` element.
@@ -108,8 +111,6 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const keepMounted = useTooltipPortalContext()
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [anchorHidden] = createSignal(false)
-  const [arrowUncentered] = createSignal(false)
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)

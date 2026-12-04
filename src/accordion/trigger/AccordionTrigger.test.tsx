@@ -160,6 +160,8 @@ describe('<Accordion.Trigger />', () => {
   })
 
   it('throws when rendered outside Accordion.Root', () => {
-    expect(() => render(() => <Accordion.Trigger>Orphan</Accordion.Trigger>)).toThrow()
+    expect(() => render(() => <Accordion.Trigger>Orphan</Accordion.Trigger>)).toThrow(
+      /useAccordionRootContext must be used/,
+    )
   })
 })

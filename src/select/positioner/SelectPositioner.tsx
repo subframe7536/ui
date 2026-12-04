@@ -14,7 +14,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPositionerState extends Record<string, unknown> {

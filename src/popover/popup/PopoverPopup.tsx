@@ -23,7 +23,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { usePopoverPositionerContext } from '../positioner/PopoverPositionerContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type { PopoverInstantType } from '../root/PopoverRootContext'

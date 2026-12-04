@@ -38,9 +38,13 @@ export interface AutocompleteInputGroupProps extends BaseUIComponentProps<
  *
  * Documentation: [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete)
  */
-export const AutocompleteInputGroup = ComboboxInputGroup as (
+const BaseAutocompleteInputGroup = ComboboxInputGroup as (
   props: AutocompleteInputGroupProps,
 ) => JSX.Element
+
+export function AutocompleteInputGroup(props: AutocompleteInputGroupProps): JSX.Element {
+  return BaseAutocompleteInputGroup(props)
+}
 
 export namespace AutocompleteInputGroup {
   export type State = AutocompleteInputGroupState

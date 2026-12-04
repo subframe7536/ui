@@ -12,6 +12,7 @@ import type {
   Orientation as BaseOrientation,
   RenderElementProps,
 } from '../../internals/types'
+
 import { ToolbarRootContextProvider } from './ToolbarRootContext'
 import type { ToolbarCompositeItem, ToolbarRootContextValue } from './ToolbarRootContext'
 
@@ -30,7 +31,10 @@ function isNativeInput(
   }
   if (element.tagName === 'INPUT') {
     try {
-      return (element as HTMLInputElement).selectionStart != null
+      return (
+        (element as HTMLInputElement).selectionStart !== undefined &&
+        (element as HTMLInputElement).selectionStart !== null
+      )
     } catch {
       return false
     }
@@ -146,7 +150,11 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
       const textContent = target.value
 
       // Return to native textbox behavior when there is an active text selection.
-      if (selectionStart == null || selectionStart !== selectionEnd) {
+      if (
+        selectionStart === undefined ||
+        selectionStart === null ||
+        selectionStart !== selectionEnd
+      ) {
         return
       }
 

@@ -5,7 +5,7 @@ import { Menu } from '../index'
 
 describe('<Menu.CheckboxItem />', () => {
   it('toggles checked state, sets ARIA and data attributes, and stays open by default', () => {
-    const onCheckedChange = vi.fn()
+    const onCheckedChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.Root defaultOpen>
         <Menu.Trigger>Open</Menu.Trigger>

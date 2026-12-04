@@ -8,9 +8,9 @@ interface User {
   name: string
 }
 
-describe('Combobox.createItems', () => {
+describe('combobox.createItems', () => {
   it('derives values and labels from a collection of objects', () => {
-    const users: User[] = [
+    const users: Array<User> = [
       { id: 'u1', name: 'Alice' },
       { id: 'u2', name: 'Bob' },
     ]
@@ -19,7 +19,7 @@ describe('Combobox.createItems', () => {
       getLabel: (u) => u.name,
     })
 
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Combobox.Root items={collection} defaultValue="u1" defaultOpen onValueChange={onValueChange}>
         <Combobox.Input />

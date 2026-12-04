@@ -7,7 +7,7 @@ import { Select } from '../../select'
 import { Dialog } from '../index'
 import type { DialogRootActions } from '../index'
 
-describe('Dialog.Root', () => {
+describe('dialog.Root', () => {
   it('opens and closes with aligned ARIA and data attributes', () => {
     render(() => (
       <Dialog.Root>
@@ -148,7 +148,7 @@ describe('Dialog.Root', () => {
     })
 
     it('calls onOpenChange with outside-press when user clicks backdrop while modal dialog is open', () => {
-      const handleOpenChange = vi.fn()
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Dialog.Root defaultOpen onOpenChange={handleOpenChange}>
@@ -166,7 +166,7 @@ describe('Dialog.Root', () => {
     })
 
     it('calls onOpenChange with outside-press when user clicks outside while non-modal dialog is open', () => {
-      const handleOpenChange = vi.fn()
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <div>
@@ -186,7 +186,7 @@ describe('Dialog.Root', () => {
     })
 
     it('does not change open state on non-main button clicks', () => {
-      const handleOpenChange = vi.fn()
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Dialog.Root onOpenChange={handleOpenChange}>
@@ -203,7 +203,7 @@ describe('Dialog.Root', () => {
     })
 
     it('does not close on a right-button outside press', () => {
-      const handleOpenChange = vi.fn()
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <div>
@@ -497,7 +497,7 @@ describe('Dialog.Root', () => {
   })
 
   it('supports details.allowPropagation() on Escape dismissal', () => {
-    const outerKeyDown = vi.fn()
+    const outerKeyDown = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <div onKeyDown={outerKeyDown}>

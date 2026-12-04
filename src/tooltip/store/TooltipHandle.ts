@@ -3,7 +3,6 @@ import type {
   OverlayHandleRootAdapter,
   OverlayHandleTriggerEntry,
 } from '../../internals/overlay/handle'
-
 import type { TooltipContextValue } from '../root/TooltipRootContext'
 
 export type TooltipHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>

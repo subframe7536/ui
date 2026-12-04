@@ -11,11 +11,11 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 import type { AccordionRoot } from '../root/AccordionRoot'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
+
 import * as AccordionPanelCssVars from './AccordionPanelCssVars'
 
 export interface AccordionPanelState extends AccordionItemState {

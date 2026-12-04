@@ -39,16 +39,16 @@ export function createFormResetListener(
   getElement: Accessor<Element | null | undefined>,
   onReset: (event: Event) => void,
 ): void {
+  const handleReset = (event: Event): void => {
+    untrack(() => onReset(event))
+  }
+
   createEffect(
     () => getElement(),
     (element) => {
       const form = getFormElement(element)
       if (!form) {
         return
-      }
-
-      const handleReset = (event: Event): void => {
-        untrack(() => onReset(event))
       }
 
       form.addEventListener('reset', handleReset)

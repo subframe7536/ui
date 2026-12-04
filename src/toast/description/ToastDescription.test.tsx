@@ -90,6 +90,8 @@ describe('<Toast.Description />', () => {
     expect(fnEl.tagName).toBe('DIV')
     expect(fnEl.getAttribute('data-state-type')).toBe('error')
 
-    expect(() => render(() => <Toast.Description>Orphan</Toast.Description>)).toThrow()
+    expect(() => render(() => <Toast.Description>Orphan</Toast.Description>)).toThrow(
+      /ToastRootContext is missing/,
+    )
   })
 })

@@ -6,7 +6,7 @@ import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
 import type { Orientation } from '../../internals/types'
 
-export type AccordionValue<Value = any> = Value[]
+export type AccordionValue<Value = any> = Array<Value>
 
 export type AccordionRootChangeEventReason = typeof REASONS.triggerPress | typeof REASONS.none
 

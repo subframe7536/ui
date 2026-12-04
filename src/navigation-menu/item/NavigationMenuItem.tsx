@@ -9,6 +9,7 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId, EMPTY_STATE } from '../../internals/utils'
+
 import { NavigationMenuItemProvider } from './NavigationMenuItemContext'
 
 export interface NavigationMenuItemState extends Record<string, unknown> {}

@@ -43,7 +43,7 @@ export interface ItemCollection<Item = any, Value = any> {
    * Source items, preserving their flat or grouped structure for collection rendering.
    * `undefined` when the data has not loaded, which the root reads as no items prop at all.
    */
-  data: readonly Item[] | readonly Group<Item>[] | undefined
+  data: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined
   /**
    * Projects a source item to the value used by selection APIs.
    */

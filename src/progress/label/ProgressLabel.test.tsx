@@ -107,6 +107,8 @@ describe('<Progress.Label />', () => {
   })
 
   it('throws when rendered outside Progress.Root', () => {
-    expect(() => render(() => <Progress.Label>Orphan</Progress.Label>)).toThrow()
+    expect(() => render(() => <Progress.Label>Orphan</Progress.Label>)).toThrow(
+      /useProgressRootContext must be used/,
+    )
   })
 })

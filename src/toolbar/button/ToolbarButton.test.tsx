@@ -38,8 +38,8 @@ describe('<Toolbar.Button />', () => {
 
   describe('prop: nativeButton', () => {
     it('custom element: dispatches clicks from Space and Enter keyboard activation', () => {
-      const handleClick = vi.fn()
-      const handleAncestorClick = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleAncestorClick = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <div onClick={handleAncestorClick}>
@@ -74,11 +74,11 @@ describe('<Toolbar.Button />', () => {
 
   describe('prop: disabled', () => {
     it('disables the button while keeping it focusable by default', () => {
-      const handleClick = vi.fn()
-      const handleMouseDown = vi.fn()
-      const handlePointerDown = vi.fn()
-      const handleKeyDown = vi.fn()
-      const handleMouseMove = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleMouseDown = vi.fn<(...args: Array<any>) => any>()
+      const handlePointerDown = vi.fn<(...args: Array<any>) => any>()
+      const handleKeyDown = vi.fn<(...args: Array<any>) => any>()
+      const handleMouseMove = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Toolbar.Root>

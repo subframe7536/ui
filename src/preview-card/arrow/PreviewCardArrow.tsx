@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 

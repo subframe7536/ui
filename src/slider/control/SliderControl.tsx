@@ -28,7 +28,7 @@ interface Coords {
 }
 
 interface FingerState {
-  value: number | number[]
+  value: number | Array<number>
   thumbIndex: number
   didSwap: boolean
 }
@@ -47,14 +47,14 @@ function getEventTarget(event: Event): EventTarget | null {
   return event.target
 }
 
+function parseSize(value: string | null | undefined): number {
+  const parsed = value !== undefined && value !== null ? Number.parseFloat(value) : 0
+  return Number.isNaN(parsed) ? 0 : parsed
+}
+
 function getControlOffset(styles: CSSStyleDeclaration | null, vertical: boolean) {
   if (!styles) {
     return { start: 0, end: 0 }
-  }
-
-  function parseSize(value: string | null | undefined): number {
-    const parsed = value != null ? parseFloat(value) : 0
-    return Number.isNaN(parsed) ? 0 : parsed
   }
 
   const start = !vertical ? 'InlineStart' : 'Top'
@@ -70,7 +70,12 @@ function getFingerCoords(
   event: TouchEvent | PointerEvent,
   touchIdRef: { current: number | null },
 ): Coords | null {
-  if (touchIdRef.current != null && 'changedTouches' in event && event.changedTouches) {
+  if (
+    touchIdRef.current !== undefined &&
+    touchIdRef.current !== null &&
+    'changedTouches' in event &&
+    event.changedTouches
+  ) {
     for (let i = 0; i < event.changedTouches.length; i += 1) {
       const touch = event.changedTouches[i]
       if (touch && touch.identifier === touchIdRef.current) {
@@ -88,6 +93,10 @@ export interface SliderControlState extends SliderRootState {}
 
 export interface SliderControlProps extends BaseUIComponentProps<'div', SliderControlState> {}
 
+function getThumbInput(el: Element | null | undefined): HTMLInputElement | null {
+  return el?.querySelector<HTMLInputElement>('input[type="range"]') ?? null
+}
+
 /**
  * The clickable, interactive part of the slider.
  * Renders a `<div>` element.
@@ -104,9 +113,9 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   const touchIdRef: { current: number | null } = { current: null }
   const moveCountRef = { current: 0 }
   const insetThumbOffsetRef = { current: 0 }
-  const currentInteractionValueRef: { current: number | number[] | null } = { current: null }
+  const currentInteractionValueRef: { current: number | Array<number> | null } = { current: null }
   const pointerGestureRef = { current: false }
-  const latestValuesRef: { current: readonly number[] } = { current: untrack(root.values) }
+  const latestValuesRef: { current: ReadonlyArray<number> } = { current: untrack(root.values) }
   let focusFrameId: number | undefined
 
   createEffect(
@@ -115,10 +124,6 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       latestValuesRef.current = vals
     },
   )
-
-  function getThumbInput(el: Element | null | undefined): HTMLInputElement | null {
-    return el?.querySelector<HTMLInputElement>('input[type="range"]') ?? null
-  }
 
   function updatePressedThumb(nextIndex: number): void {
     root.pressedThumbIndexRef.current = nextIndex
@@ -313,7 +318,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   }
 
   const handleTouchEnd = (nativeEvent: TouchEvent | PointerEvent): void => {
-    if (getFingerCoords(nativeEvent, touchIdRef) == null) {
+    if (getFingerCoords(nativeEvent, touchIdRef) === null) {
       return
     }
 
@@ -329,7 +334,10 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       currentInteractionValueRef.current = null
     }
 
-    if (currentInteractionValueRef.current != null) {
+    if (
+      currentInteractionValueRef.current !== undefined &&
+      currentInteractionValueRef.current !== null
+    ) {
       const commitReason = root.lastChangeReasonRef.current
       root.onValueCommitted(
         currentInteractionValueRef.current,
@@ -354,7 +362,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
   const handleTouchMove = (nativeEvent: TouchEvent | PointerEvent): void => {
     const fingerCoords = getFingerCoords(nativeEvent, touchIdRef)
-    if (fingerCoords == null) {
+    if (fingerCoords === undefined || fingerCoords === null) {
       return
     }
 
@@ -366,7 +374,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     }
 
     const finger = getFingerState(fingerCoords)
-    if (finger == null) {
+    if (finger === undefined || finger === null) {
       return
     }
 
@@ -381,7 +389,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   }
 
   const handlePointerCancel = (nativeEvent: PointerEvent): void => {
-    if (touchIdRef.current != null) {
+    if (touchIdRef.current !== undefined && touchIdRef.current !== null) {
       return
     }
     handleTouchEnd(nativeEvent)
@@ -401,7 +409,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     }
 
     const touch = nativeEvent.changedTouches[0]
-    if (touch == null) {
+    if (touch === undefined || touch === null) {
       return
     }
 
@@ -412,7 +420,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       startPressing(fingerCoords)
 
       const finger = getFingerState(fingerCoords)
-      if (finger == null) {
+      if (finger === undefined || finger === null) {
         return
       }
 
@@ -465,7 +473,10 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     controlRef.current = el
     root.registerFieldControlRef(el)
     setControlElement(el)
-    if (stylesRef.current == null && el.ownerDocument?.defaultView) {
+    if (
+      (stylesRef.current === undefined || stylesRef.current === null) &&
+      el.ownerDocument?.defaultView
+    ) {
       stylesRef.current = el.ownerDocument.defaultView.getComputedStyle(el)
     }
   }
@@ -496,7 +507,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     startPressing(fingerCoords)
 
     const finger = getFingerState(fingerCoords)
-    if (finger == null) {
+    if (finger === undefined || finger === null) {
       return
     }
 
@@ -519,7 +530,9 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
     root.setDragging(true)
 
-    const pressedOnAnyThumb = root.pressedThumbCenterOffsetRef.current != null
+    const pressedOnAnyThumb =
+      root.pressedThumbCenterOffsetRef.current !== undefined &&
+      root.pressedThumbCenterOffsetRef.current !== null
     if (!pressedOnAnyThumb) {
       setValueFromPointer(finger, SLIDER_REASONS.trackPress, event)
     }

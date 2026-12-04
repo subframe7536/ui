@@ -61,6 +61,8 @@ describe('<Collapsible.Trigger />', () => {
   })
 
   it('throws when rendered outside Collapsible.Root', () => {
-    expect(() => render(() => <Collapsible.Trigger>Orphan</Collapsible.Trigger>)).toThrow()
+    expect(() => render(() => <Collapsible.Trigger>Orphan</Collapsible.Trigger>)).toThrow(
+      /useCollapsibleRootContext must be used/,
+    )
   })
 })

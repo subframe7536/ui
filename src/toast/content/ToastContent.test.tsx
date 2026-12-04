@@ -107,6 +107,8 @@ describe('<Toast.Content />', () => {
     expect(fnEl.tagName).toBe('ARTICLE')
     expect(fnEl.getAttribute('data-exp')).toBe('false')
 
-    expect(() => render(() => <Toast.Content>Orphan</Toast.Content>)).toThrow()
+    expect(() => render(() => <Toast.Content>Orphan</Toast.Content>)).toThrow(
+      /ToastRootContext is missing/,
+    )
   })
 })

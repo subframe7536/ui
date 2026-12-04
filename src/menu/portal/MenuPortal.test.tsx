@@ -6,7 +6,7 @@ import { Menu } from '../index'
 describe('<Menu.Portal />', () => {
   it('mounts into a custom container and supports keepMounted', () => {
     const container = document.createElement('div')
-    document.body.appendChild(container)
+    document.body.append(container)
     try {
       render(() => (
         <Menu.Root defaultOpen={false}>

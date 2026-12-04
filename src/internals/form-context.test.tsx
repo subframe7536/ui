@@ -118,7 +118,7 @@ describe('form-context', () => {
       elementRef: { current: null },
       submitCountRef: { current: 0 },
     }
-    const validate = vi.fn()
+    const validate = vi.fn<(...args: Array<any>) => any>()
 
     function FieldRegistrar() {
       const ctx = useFormContext()

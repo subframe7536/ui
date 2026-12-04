@@ -13,7 +13,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalPopoverContext } from '../root/PopoverRootContext'
 import type { PopoverHandle } from '../store/PopoverHandle'
 import { OPEN_DELAY } from '../utils/constants'
@@ -86,6 +85,7 @@ export function PopoverTrigger<Payload = unknown>(
   props: PopoverTriggerProps<Payload>,
 ): JSX.Element {
   const rootCtx = useOptionalPopoverContext()
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (!rootCtx && !props.handle) {
     throw new Error(
       'Base UI: <Popover.Trigger> must be either used within a <Popover.Root> component or provided with a handle.',

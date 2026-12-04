@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Popup', () => {
+describe('select.Popup', () => {
   it('has listbox aria attributes when no Select.List is present', () => {
     render(() => (
       <Select.Root defaultOpen multiple readOnly>

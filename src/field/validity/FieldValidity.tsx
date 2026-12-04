@@ -1,9 +1,10 @@
 import type { JSX } from '@solidjs/web'
 import { createMemo } from 'solid-js'
 
-import { type FieldValidityData, useFieldRootContext } from '../../internals/field-root-context'
-import { type TransitionStatus, createTransitionStatus } from '../../internals/transition-status'
-
+import { useFieldRootContext } from '../../internals/field-root-context'
+import type { FieldValidityData } from '../../internals/field-root-context'
+import { createTransitionStatus } from '../../internals/transition-status'
+import type { TransitionStatus } from '../../internals/transition-status'
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
 
 export interface FieldValidityState extends Omit<FieldValidityData, 'state'> {

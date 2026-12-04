@@ -34,7 +34,7 @@ describe('findSelectionIndex', () => {
       JSON.stringify(itemValue) === JSON.stringify(selectedValue)
 
     expect(
-      findSelectionIndex<string | string[], string[]>(
+      findSelectionIndex<string | Array<string>, Array<string>>(
         ['a', arrayValue],
         arrayValue,
         comparer,
@@ -82,7 +82,7 @@ describe('findSelectionIndex', () => {
   })
 
   it('matches `NaN` and `null` against themselves', () => {
-    expect(findSelectionIndex([1, NaN], [NaN], defaultItemEquality, true)).toBe(1)
+    expect(findSelectionIndex([1, Number.NaN], [Number.NaN], defaultItemEquality, true)).toBe(1)
     expect(findSelectionIndex(['a', null], [null], defaultItemEquality, true)).toBe(1)
   })
 
@@ -94,9 +94,9 @@ describe('findSelectionIndex', () => {
   })
 
   it('never matches a hole left by an unmounted item', () => {
-    const sparseItems: string[] = []
+    const sparseItems: Array<string> = []
     sparseItems[2] = 'c'
-    const sparseSelection: string[] = []
+    const sparseSelection: Array<string> = []
     sparseSelection[1] = 'c'
 
     expect(findSelectionIndex(sparseItems, sparseSelection, defaultItemEquality, true)).toBe(2)
@@ -107,7 +107,7 @@ describe('findSelectionIndex', () => {
 describe('resolveSelectedIndex', () => {
   const registry = ['a', 'b', 'c']
 
-  function resolve(index: number, selectedValues: string[], currentIndex: number | null) {
+  function resolve(index: number, selectedValues: Array<string>, currentIndex: number | null) {
     return resolveSelectedIndex(
       index,
       registry[index] as string,
@@ -141,7 +141,7 @@ describe('resolveSelectedIndex', () => {
   })
 
   it('takes over when the earlier holder has left the registry', () => {
-    const sparseRegistry: string[] = []
+    const sparseRegistry: Array<string> = []
     sparseRegistry[1] = 'b'
     sparseRegistry[2] = 'c'
 

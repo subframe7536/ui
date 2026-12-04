@@ -11,7 +11,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
 import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'

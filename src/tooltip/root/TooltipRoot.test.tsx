@@ -140,7 +140,7 @@ describe('<Tooltip.Root />', () => {
   })
 
   it('marks popup data-instant="dismiss" when Escape closes it and stops propagation unless allowed', () => {
-    const parentKeyDown = vi.fn()
+    const parentKeyDown = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <div onKeyDown={parentKeyDown}>
         <Tooltip.Root>
@@ -165,7 +165,7 @@ describe('<Tooltip.Root />', () => {
 
   it('prevents opening when disabled and closes with REASONS.disabled when disabled becomes true', () => {
     const [disabled, setDisabled] = createSignal(false)
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Tooltip.Root disabled={disabled()} onOpenChange={onOpenChange}>
@@ -262,7 +262,7 @@ describe('<Tooltip.Root />', () => {
 
   it('supports actionsRef.close() and preventUnmountOnClose() + actionsRef.unmount()', () => {
     let actions: Tooltip.Root.Actions | undefined
-    const onOpenChangeComplete = vi.fn()
+    const onOpenChangeComplete = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Tooltip.Root

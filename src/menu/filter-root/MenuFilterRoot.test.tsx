@@ -5,7 +5,7 @@ import { Menu } from '../index'
 
 describe('<Menu.FilterProvider /> + <Menu.Root />', () => {
   it('filters items by query, navigates with arrows/Enter, and clears via Menu.Clear', () => {
-    const onSelect = vi.fn()
+    const onSelect = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.FilterProvider>
         <Menu.Root defaultOpen>

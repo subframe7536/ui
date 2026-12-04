@@ -16,7 +16,7 @@ describe('<NumberField.ScrubAreaCursor />', () => {
   it('renders cursor in document.body while scrubbing with mouse and pointer lock granted', async () => {
     Object.defineProperty(document.body, 'requestPointerLock', {
       configurable: true,
-      value: vi.fn().mockResolvedValue(undefined),
+      value: vi.fn<(...args: Array<any>) => any>().mockResolvedValue(undefined),
     })
 
     render(() => (

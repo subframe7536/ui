@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Dialog } from '../index'
 
-describe('Dialog.Portal', () => {
+describe('dialog.Portal', () => {
   it('supports keepMounted and custom container', () => {
     const container = document.createElement('div')
     document.body.append(container)

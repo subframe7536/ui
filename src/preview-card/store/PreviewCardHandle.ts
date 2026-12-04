@@ -3,7 +3,6 @@ import type {
   OverlayHandleRootAdapter,
   OverlayHandleTriggerEntry,
 } from '../../internals/overlay/handle'
-
 import type { PreviewCardContextValue } from '../root/PreviewCardRootContext'
 
 export type PreviewCardHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>

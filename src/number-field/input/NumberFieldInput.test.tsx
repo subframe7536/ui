@@ -21,7 +21,7 @@ describe('<NumberField.Input />', () => {
   })
 
   it('handles keyboard ArrowUp, ArrowDown, Home, and End', () => {
-    const onValueCommitted = vi.fn()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <NumberField.Root defaultValue={5} min={0} max={10} onValueCommitted={onValueCommitted}>
         <NumberField.Input />
@@ -45,8 +45,8 @@ describe('<NumberField.Input />', () => {
   })
 
   it('rejects non-numeric characters and formats/commits on blur', () => {
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <NumberField.Root
@@ -83,8 +83,8 @@ describe('<NumberField.Input />', () => {
   })
 
   it('clears value to null when emptied', () => {
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <NumberField.Root
@@ -111,7 +111,7 @@ describe('<NumberField.Input />', () => {
   })
 
   it('splices pasted numeric text at the caret position', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <NumberField.Root defaultValue={12} onValueChange={onValueChange}>
         <NumberField.Input />

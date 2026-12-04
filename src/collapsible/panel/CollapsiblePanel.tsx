@@ -13,10 +13,10 @@ import type {
   RenderElementProps,
   StyleProp,
 } from '../../internals/types'
-
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 import type { CollapsibleRootContextValue } from '../root/CollapsibleRootContext'
+
 import * as CollapsiblePanelCssVars from './CollapsiblePanelCssVars'
 
 export interface CollapsiblePanelDimensions {

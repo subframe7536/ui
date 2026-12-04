@@ -1,4 +1,5 @@
 import { stringifyAsLabel } from '../../../internals/item-equality'
+
 import type { Filter } from './useFilter'
 
 export type FilterItemToString = ((item: any) => string) & {
@@ -11,7 +12,7 @@ export type FilterItemToString = ((item: any) => string) & {
  * so the convention only lives in one place.
  */
 export function getComboboxPopupId(rootId: string | null | undefined): string | undefined {
-  return rootId == null ? undefined : `${rootId}-popup`
+  return rootId === undefined || rootId === null ? undefined : `${rootId}-popup`
 }
 
 /**
@@ -25,7 +26,7 @@ export function createCollatorItemFilter(
   itemToStringLabel?: FilterItemToString,
 ): (item: any, query: string) => boolean {
   return (item: any, query: string) => {
-    if (item == null) {
+    if (item === undefined || item === null) {
       return false
     }
 
@@ -43,7 +44,7 @@ export function createSingleSelectionCollatorFilter(
   selectedValue?: any,
 ): (item: any, query: string) => boolean {
   return (item: any, query: string) => {
-    if (item == null) {
+    if (item === undefined || item === null) {
       return false
     }
     if (!query) {
@@ -52,7 +53,9 @@ export function createSingleSelectionCollatorFilter(
 
     const selectedValueToString = itemToStringLabel?.selected ?? itemToStringLabel
     const selectedString =
-      selectedValue != null ? stringifyAsLabel(selectedValue, selectedValueToString) : ''
+      selectedValue !== undefined && selectedValue !== null
+        ? stringifyAsLabel(selectedValue, selectedValueToString)
+        : ''
 
     if (
       selectedString &&

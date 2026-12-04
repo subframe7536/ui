@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Menu } from '../index'
 
-describe('Menu filter submenu trigger', () => {
+describe('menu filter submenu trigger', () => {
   it('filters submenu triggers by label and opens submenu when matched', () => {
     render(() => (
       <Menu.FilterProvider>

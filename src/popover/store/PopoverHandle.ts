@@ -3,7 +3,6 @@ import type {
   OverlayHandleRootAdapter,
   OverlayHandleTriggerEntry,
 } from '../../internals/overlay/handle'
-
 import type { PopoverContextValue } from '../root/PopoverRootContext'
 
 export type PopoverHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>

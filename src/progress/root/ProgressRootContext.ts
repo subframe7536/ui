@@ -11,7 +11,7 @@ function stringifyLocale(locale?: Intl.LocalesArgument): string {
     return locale.map((value) => stringifyLocale(value)).join(',')
   }
 
-  if (locale == null) {
+  if (locale === undefined || locale === null) {
     return ''
   }
 
@@ -45,7 +45,12 @@ export function formatRangeValue(
   locale: Intl.LocalesArgument | undefined,
   format: Intl.NumberFormatOptions | undefined,
 ): string {
-  if (value == null || percentageValue == null) {
+  if (
+    value === undefined ||
+    value === null ||
+    percentageValue === undefined ||
+    percentageValue === null
+  ) {
     return ''
   }
 

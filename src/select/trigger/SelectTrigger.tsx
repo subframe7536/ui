@@ -13,7 +13,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectTriggerState extends Record<string, unknown> {

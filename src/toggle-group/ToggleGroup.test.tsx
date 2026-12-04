@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DirectionProvider } from '../direction-provider'
 import { REASONS } from '../internals/reasons'
 import { Toggle } from '../toggle'
+
 import { ToggleGroup, ToggleGroupDataAttributes } from './index'
 
 describe('<ToggleGroup />', () => {
@@ -57,7 +58,7 @@ describe('<ToggleGroup />', () => {
     })
 
     it('supports controlled value updates', () => {
-      const [value, setValue] = createSignal<string[]>(['two'])
+      const [value, setValue] = createSignal<Array<string>>(['two'])
 
       render(() => (
         <ToggleGroup value={value()} onValueChange={(next) => setValue(next)}>
@@ -131,9 +132,11 @@ describe('<ToggleGroup />', () => {
 
   describe('prop: onValueChange', () => {
     it('fires with next group value and cancelable eventDetails', () => {
-      const onValueChange = vi.fn((_next: string[], details: ToggleGroup.ChangeEventDetails) => {
-        details.cancel()
-      })
+      const onValueChange = vi.fn<(...args: Array<any>) => any>(
+        (_next: Array<string>, details: ToggleGroup.ChangeEventDetails) => {
+          details.cancel()
+        },
+      )
 
       render(() => (
         <ToggleGroup onValueChange={onValueChange}>
@@ -158,7 +161,7 @@ describe('<ToggleGroup />', () => {
 
   describe('prop: disabled', () => {
     it('disables the whole group and prevents changes', () => {
-      const onValueChange = vi.fn()
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <ToggleGroup disabled onValueChange={onValueChange}>

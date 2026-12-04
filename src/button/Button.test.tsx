@@ -42,7 +42,7 @@ describe('<Button />', () => {
 
   describe('prop: nativeButton', () => {
     it('infers nativeButton=false for non-button string render tags', () => {
-      const handleClick = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button render="span" onClick={handleClick}>
@@ -67,7 +67,7 @@ describe('<Button />', () => {
     })
 
     it('custom link element: Space activates the link without scrolling the page', () => {
-      const handleClick = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button
@@ -91,8 +91,8 @@ describe('<Button />', () => {
     })
 
     it('custom element: applies button semantics and dispatches clicks to element and ancestors on keyboard activation', () => {
-      const handleClick = vi.fn()
-      const handleAncestorClick = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleAncestorClick = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <div onClick={handleAncestorClick}>
@@ -121,7 +121,7 @@ describe('<Button />', () => {
     })
 
     it('allows skipping keyboard activation via event.preventBaseUIHandler()', () => {
-      const handleClick = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button
@@ -145,10 +145,10 @@ describe('<Button />', () => {
 
   describe('prop: disabled', () => {
     it('native button: uses the disabled attribute and suppresses interactions', () => {
-      const handleClick = vi.fn()
-      const handleMouseDown = vi.fn()
-      const handlePointerDown = vi.fn()
-      const handleKeyDown = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleMouseDown = vi.fn<(...args: Array<any>) => any>()
+      const handlePointerDown = vi.fn<(...args: Array<any>) => any>()
+      const handleKeyDown = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button
@@ -181,10 +181,10 @@ describe('<Button />', () => {
     })
 
     it('custom element: applies aria-disabled, removes tabindex, and suppresses interactions', () => {
-      const handleClick = vi.fn()
-      const handleMouseDown = vi.fn()
-      const handlePointerDown = vi.fn()
-      const handleKeyDown = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleMouseDown = vi.fn<(...args: Array<any>) => any>()
+      const handlePointerDown = vi.fn<(...args: Array<any>) => any>()
+      const handleKeyDown = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button
@@ -223,10 +223,10 @@ describe('<Button />', () => {
 
   describe('prop: focusableWhenDisabled', () => {
     it('native button: prevents interactions but remains focusable', () => {
-      const handleClick = vi.fn()
-      const handleMouseDown = vi.fn()
-      const handlePointerDown = vi.fn()
-      const handleKeyDown = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleMouseDown = vi.fn<(...args: Array<any>) => any>()
+      const handlePointerDown = vi.fn<(...args: Array<any>) => any>()
+      const handleKeyDown = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button
@@ -264,7 +264,7 @@ describe('<Button />', () => {
     })
 
     it('keeps focus and suppresses interactions after becoming disabled', () => {
-      const handleClick = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
 
       function TestButton() {
         const [disabled, setDisabled] = createSignal(false)
@@ -305,10 +305,10 @@ describe('<Button />', () => {
     })
 
     it('custom element: prevents interactions but remains focusable', () => {
-      const handleClick = vi.fn()
-      const handleMouseDown = vi.fn()
-      const handlePointerDown = vi.fn()
-      const handleKeyDown = vi.fn()
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleMouseDown = vi.fn<(...args: Array<any>) => any>()
+      const handlePointerDown = vi.fn<(...args: Array<any>) => any>()
+      const handleKeyDown = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Button

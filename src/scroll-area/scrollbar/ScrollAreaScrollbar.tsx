@@ -14,6 +14,7 @@ import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import * as ScrollAreaRootCssVars from '../root/ScrollAreaRootCssVars'
 import { containsElement, getEventTarget, getOffset, mergeStyles } from '../utils/getOffset'
+
 import { ScrollAreaScrollbarContextProvider } from './ScrollAreaScrollbarContext'
 import type { ScrollAreaScrollbarOrientation } from './ScrollAreaScrollbarContext'
 import * as ScrollAreaScrollbarCssVars from './ScrollAreaScrollbarCssVars'

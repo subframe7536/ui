@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 export interface PopoverCloseState extends Record<string, unknown> {}

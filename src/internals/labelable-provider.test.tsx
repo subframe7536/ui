@@ -234,7 +234,7 @@ describe('labelable-provider', () => {
 
   describe('useLabel focus, cleanup, and multi-instance isolation', () => {
     it('focuses the target control when clicking a non-native label and supports custom focusControl', () => {
-      const customFocus = vi.fn()
+      const customFocus = vi.fn<(...args: Array<any>) => any>()
 
       function NonNativeSample() {
         const labelProps = useLabel({ native: false })

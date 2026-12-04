@@ -21,7 +21,7 @@ describe('<Popover.Close />', () => {
   })
 
   it('closes the popover on click and reports close-press reason', () => {
-    const handleOpenChange = vi.fn()
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Popover.Root defaultOpen onOpenChange={handleOpenChange}>
@@ -49,7 +49,7 @@ describe('<Popover.Close />', () => {
   })
 
   it('does not close when disabled and sets disabled / data-disabled attributes', () => {
-    const handleOpenChange = vi.fn()
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Popover.Root defaultOpen onOpenChange={handleOpenChange}>
@@ -116,6 +116,8 @@ describe('<Popover.Close />', () => {
   })
 
   it('throws when rendered outside Popover.Root', () => {
-    expect(() => render(() => <Popover.Close>Close</Popover.Close>)).toThrow()
+    expect(() => render(() => <Popover.Close>Close</Popover.Close>)).toThrow(
+      /usePopoverContext must be used/,
+    )
   })
 })

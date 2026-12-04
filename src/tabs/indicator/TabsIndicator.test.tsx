@@ -54,14 +54,17 @@ describe('<Tabs.Indicator />', () => {
   it('computes CSS custom properties from active tab layout and updates on tab switch and ResizeObserver', () => {
     let resizeCallback: ResizeObserverCallback | undefined
 
+    // No-op mock: the methods intentionally ignore instance state.
+    /* oxlint-disable class-methods-use-this */
     class MockResizeObserver implements ResizeObserver {
       constructor(cb: ResizeObserverCallback) {
         resizeCallback = cb
       }
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
+      observe = (): void => {}
+      unobserve = (): void => {}
+      disconnect = (): void => {}
     }
+    /* oxlint-enable class-methods-use-this */
 
     globalThis.ResizeObserver = MockResizeObserver
 

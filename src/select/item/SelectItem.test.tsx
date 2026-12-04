@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.Item', () => {
+describe('select.Item', () => {
   it('supports pointer hover highlight and ItemIndicator keepMounted', () => {
     render(() => (
       <Select.Root defaultValue="a">
@@ -43,8 +43,8 @@ describe('Select.Item', () => {
   })
 
   it('selects the item, calls onClick exactly once, and closes popup in single mode', () => {
-    const onClick = vi.fn()
-    const onValueChange = vi.fn()
+    const onClick = vi.fn<(...args: Array<any>) => any>()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Select.Root defaultOpen defaultValue="a" onValueChange={onValueChange}>
@@ -81,7 +81,7 @@ describe('Select.Item', () => {
   })
 
   it('inherits disabled state from root and does not select disabled items on click or Enter', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Select.Root defaultOpen disabled onValueChange={onValueChange}>

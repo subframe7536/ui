@@ -11,7 +11,6 @@ import type {
 import { useCSPContext } from '../../internals/csp-context'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { BaseUIComponentProps } from '../../internals/types'
-
 import { PASSWORD_FORM_RESET_REASON, PASSWORD_FORM_SUBMIT_REASON } from '../root/PasswordFieldRoot'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 

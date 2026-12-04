@@ -152,11 +152,11 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
       }
 
       const index = items.indexOf(tabItem)
-      if (!(isActive && index > -1 && highlightedIndex !== index)) {
+      if (!isActive || !(index > -1) || highlightedIndex === index) {
         return
       }
 
-      if (listElement != null) {
+      if (listElement !== undefined && listElement !== null) {
         const activeEl = getDeepActiveElement(listElement.ownerDocument)
         if (activeEl && listElement.contains(activeEl)) {
           return

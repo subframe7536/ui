@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
 import { useListEmpty, usePopupSide } from '../utils/parts'

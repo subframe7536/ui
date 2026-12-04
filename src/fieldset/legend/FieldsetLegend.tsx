@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useFieldsetRootContext } from '../root/FieldsetRootContext'
 
 export interface FieldsetLegendState extends Record<string, unknown> {

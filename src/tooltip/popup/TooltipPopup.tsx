@@ -14,7 +14,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
 import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'

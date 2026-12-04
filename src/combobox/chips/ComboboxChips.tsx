@@ -10,9 +10,9 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
+
 import { ComboboxChipsContextProvider } from './ComboboxChipsContext'
 
 export interface ComboboxChipsState extends Record<string, unknown> {}
@@ -30,7 +30,6 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
 
   const chipsRef: { current: Array<HTMLElement | null> } = { current: [] }
-  const [, setChipVersion] = createSignal(0)
 
   const sortChips = () => {
     chipsRef.current.sort((a, b) => {
@@ -52,11 +51,9 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
     if (!chipsRef.current.includes(chipEl)) {
       chipsRef.current.push(chipEl)
       sortChips()
-      setChipVersion((v) => v + 1)
     }
     return () => {
       chipsRef.current = chipsRef.current.filter((item) => item !== chipEl)
-      setChipVersion((v) => v + 1)
     }
   }
 

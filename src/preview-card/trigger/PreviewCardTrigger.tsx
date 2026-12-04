@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalPreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardContextValue } from '../root/PreviewCardRootContext'
 import type { PreviewCardHandle } from '../store/PreviewCardHandle'
@@ -68,6 +67,7 @@ export function PreviewCardTrigger<Payload = unknown>(
     return rootCtx as unknown as PreviewCardContextValue<Payload> | undefined
   })
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (!props.handle && !rootCtx) {
     throw new Error(
       'Base UI: <PreviewCard.Trigger> must be either used within a <PreviewCard.Root> component or provided with a handle.',

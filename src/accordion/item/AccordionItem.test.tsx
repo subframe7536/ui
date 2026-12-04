@@ -38,8 +38,8 @@ describe('<Accordion.Item />', () => {
   })
 
   it('calls item onOpenChange and supports canceling open transition', () => {
-    const onItemOpenChange = vi.fn()
-    const onRootValueChange = vi.fn()
+    const onItemOpenChange = vi.fn<(...args: Array<any>) => any>()
+    const onRootValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Accordion.Root onValueChange={onRootValueChange}>
@@ -92,6 +92,6 @@ describe('<Accordion.Item />', () => {
   })
 
   it('throws when rendered outside Accordion.Root', () => {
-    expect(() => render(() => <Accordion.Item />)).toThrow()
+    expect(() => render(() => <Accordion.Item />)).toThrow(/useAccordionRootContext must be used/)
   })
 })

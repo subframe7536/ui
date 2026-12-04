@@ -3,9 +3,10 @@ import { flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Menu } from '../index'
+
 import { createMenuHandle } from './MenuHandle'
 
-describe('MenuHandle / store', () => {
+describe('menuHandle / store', () => {
   it('opens and closes imperatively via handle', () => {
     const handle = createMenuHandle<{ label: string }>()
     render(() => (

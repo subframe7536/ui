@@ -22,7 +22,7 @@ describe('<NumberField.ScrubArea /> Gecko pointer lock delay', () => {
       value: 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0',
     })
 
-    const onValueCommitted = vi.fn()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <NumberField.Root defaultValue={5} onValueCommitted={onValueCommitted}>

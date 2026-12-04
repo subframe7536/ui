@@ -11,9 +11,9 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useComboboxRowContext } from '../row/ComboboxRowContext'
+
 import { ComboboxItemContextProvider } from './ComboboxItemContext'
 
 export interface ComboboxItemState extends Record<string, unknown> {

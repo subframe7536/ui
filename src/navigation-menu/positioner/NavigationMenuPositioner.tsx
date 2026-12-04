@@ -17,6 +17,7 @@ import type {
 } from '../../internals/types'
 import { useNavigationMenuPortalContext } from '../portal/NavigationMenuPortalContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
+
 import { NavigationMenuPositionerProvider } from './NavigationMenuPositionerContext'
 
 export type NavigationMenuCollisionBoundary =
@@ -113,6 +114,10 @@ export interface NavigationMenuPositionerProps extends BaseUIComponentProps<
   disableAnchorTracking?: boolean | undefined
 }
 
+const anchorHidden = (): boolean => false
+const arrowUncentered = (): boolean => false
+const setArrowElement = (): void => {}
+
 /**
  * Positions the navigation menu against the currently active trigger.
  * Renders a `<div>` element.
@@ -125,9 +130,6 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   useNavigationMenuPortalContext()
 
   const [el, setEl] = createSignal<HTMLElement>()
-  const [anchorHidden] = createSignal(false)
-  const [arrowUncentered] = createSignal(false)
-  const [, setArrowElement] = createSignal<HTMLElement>()
 
   const initialInstantTimeout = createTimeout()
   const resizeTimeout = createTimeout()

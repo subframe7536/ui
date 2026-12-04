@@ -14,10 +14,10 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
+
 import { PreviewCardPositionerProvider } from './PreviewCardPositionerContext'
 
 export type PreviewCardCollisionBoundary =
@@ -119,6 +119,9 @@ export interface PreviewCardPositionerProps extends BaseUIComponentProps<
   disableAnchorTracking?: boolean | undefined
 }
 
+const anchorHidden = (): boolean => false
+const arrowUncentered = (): boolean => false
+
 /**
  * Positions the popup against the trigger.
  * Renders a `<div>` element.
@@ -130,8 +133,6 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
   const keepMounted = usePreviewCardPortalContext()
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [anchorHidden] = createSignal(false)
-  const [arrowUncentered] = createSignal(false)
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)

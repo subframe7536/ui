@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Combobox } from '../index'
 
-describe('ComboboxItemContext', () => {
+describe('comboboxItemContext', () => {
   it('throws when Combobox.ItemIndicator is rendered outside Combobox.Item', () => {
     expect(() =>
       render(() => (

@@ -7,7 +7,7 @@ import { Drawer } from '../index'
 
 afterEach(cleanup)
 
-describe('Drawer.Popup', () => {
+describe('drawer.Popup', () => {
   it('defaults initial focus to the popup element and respects initialFocus={false}', () => {
     render(() => (
       <Drawer.Root>
@@ -52,7 +52,7 @@ describe('Drawer.Popup', () => {
   })
 
   it('stops composite navigation keys from escaping the popup', () => {
-    const parentKeyDown = vi.fn()
+    const parentKeyDown = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <div onKeyDown={parentKeyDown}>

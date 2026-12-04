@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuInstantType } from '../root/MenuRootContext'

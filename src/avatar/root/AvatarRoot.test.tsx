@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Avatar } from '../index'
 import type { ImageLoadingStatus } from '../index'
 
-describe('Avatar.Root', () => {
+describe('avatar.Root', () => {
   const OriginalImage = window.Image
 
   afterEach(() => {

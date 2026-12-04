@@ -1,3 +1,4 @@
+/* oxlint-disable subf/solid-no-innerhtml -- renders build-time Shiki HTML */
 import type { JSX } from '@solidjs/web'
 import { Show, createSignal } from 'solid-js'
 

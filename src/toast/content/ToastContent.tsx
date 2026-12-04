@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useToastRootContext } from '../root/ToastRootContext'
 
 export interface ToastContentState extends Record<string, unknown> {

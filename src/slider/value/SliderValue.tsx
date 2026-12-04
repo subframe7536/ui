@@ -20,7 +20,7 @@ export interface SliderValueProps extends Omit<
 > {
   children?:
     | null
-    | ((formattedValues: readonly string[], values: readonly number[]) => JSX.Element)
+    | ((formattedValues: ReadonlyArray<string>, values: ReadonlyArray<number>) => JSX.Element)
     | undefined
 }
 
@@ -44,7 +44,7 @@ export function SliderValue(props: SliderValueProps): JSX.Element {
     return ids || undefined
   })
 
-  const formattedValues = createMemo<readonly string[]>(() => {
+  const formattedValues = createMemo<ReadonlyArray<string>>(() => {
     const loc = formatLocale()
     const fmt = format()
     return values().map((v) => formatSliderNumber(v, loc, fmt))

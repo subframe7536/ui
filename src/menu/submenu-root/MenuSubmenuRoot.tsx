@@ -6,6 +6,7 @@ import type {
   MenuRootChangeEventReason,
   MenuRootProps,
 } from '../root/MenuRoot'
+
 import { MenuSubmenuRootProvider } from './MenuSubmenuRootContext'
 
 export interface MenuSubmenuRootState {}

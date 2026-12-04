@@ -5,7 +5,7 @@ import { Combobox } from '../index'
 
 describe('<Combobox.Item />', () => {
   it('exposes data-selected, data-highlighted, and data-disabled', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     const { getByRole } = render(() => (
       <Combobox.Root
         items={['One', 'Two']}

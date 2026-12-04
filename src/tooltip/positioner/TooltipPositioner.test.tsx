@@ -25,7 +25,7 @@ describe('<Tooltip.Positioner />', () => {
 
   it('respects custom side, align, sideOffset, alignOffset, and anchor props', () => {
     const customAnchor = document.createElement('div')
-    document.body.appendChild(customAnchor)
+    document.body.append(customAnchor)
 
     render(() => (
       <Tooltip.Root defaultOpen>

@@ -9,7 +9,7 @@ describe('createPressAndHold', () => {
 
   it('fires immediately on start, repeats after initial delay, and stops on pointerup', () => {
     vi.useFakeTimers()
-    const onStep = vi.fn()
+    const onStep = vi.fn<(...args: Array<any>) => any>()
 
     const controller = createPressAndHold({
       onStep,
@@ -38,7 +38,7 @@ describe('createPressAndHold', () => {
   })
 
   it('ignores non-primary mouse buttons and disabled state', () => {
-    const onStep = vi.fn()
+    const onStep = vi.fn<(...args: Array<any>) => any>()
     let disabled = false
 
     const controller = createPressAndHold({

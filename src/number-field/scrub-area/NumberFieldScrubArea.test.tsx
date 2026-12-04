@@ -6,8 +6,8 @@ import { NumberField } from '../index'
 
 describe('<NumberField.ScrubArea />', () => {
   it('scrubs horizontally on pointer drag and commits on pointerup', () => {
-    const onValueChange = vi.fn()
-    const onValueCommitted = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <NumberField.Root

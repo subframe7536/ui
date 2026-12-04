@@ -6,7 +6,9 @@ export function getDecimalPrecision(num: number): number {
   if (Math.abs(num) < 1) {
     const parts = num.toExponential().split('e-')
     const mantissaDecimalPart = parts[0]?.split('.')[1]
-    return (mantissaDecimalPart ? mantissaDecimalPart.length : 0) + parseInt(parts[1] ?? '0', 10)
+    return (
+      (mantissaDecimalPart ? mantissaDecimalPart.length : 0) + Number.parseInt(parts[1] ?? '0', 10)
+    )
   }
 
   const decimalPart = num.toString().split('.')[1]

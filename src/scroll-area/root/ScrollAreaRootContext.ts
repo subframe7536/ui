@@ -1,6 +1,7 @@
 import type { Accessor, Setter } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
+
 import type {
   Coords,
   HiddenState,

@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack, Show } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import type {
@@ -9,7 +9,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { ComboboxCollection } from '../collection/ComboboxCollection'
 import { useComboboxPositionerContext } from '../positioner/ComboboxPositionerContext'
 import { useComboboxDerivedItemsContext, useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -121,7 +120,7 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
         }
         if (event.key === 'Enter') {
           const activeIdx = untrack(ctx.activeIndex)
-          if (activeIdx == null) {
+          if (activeIdx === undefined || activeIdx === null) {
             return
           }
           event.preventDefault()
@@ -130,11 +129,14 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
         }
       })}
     >
-      {typeof props.children === 'function' && props.children.length > 0 ? (
-        <ComboboxCollection>{props.children}</ComboboxCollection>
-      ) : (
-        (props.children as JSX.Element)
-      )}
+      <Show
+        when={typeof props.children === 'function' && props.children.length > 0}
+        fallback={props.children as JSX.Element}
+      >
+        <ComboboxCollection>
+          {props.children as (item: any, index: number) => JSX.Element}
+        </ComboboxCollection>
+      </Show>
     </Render>
   )
 }

@@ -76,6 +76,28 @@ export interface NumberFieldScrubAreaProps extends BaseUIComponentProps<
   teleportDistance?: number | undefined
 }
 
+function updateCursorTransform(virtualCursor: HTMLSpanElement, x: number, y: number): void {
+  const win = virtualCursor.ownerDocument?.defaultView ?? window
+  const scale = win.visualViewport?.scale ?? 1
+  virtualCursor.style.transform = `translate3d(${x}px,${y}px,0) scale(${1 / scale})`
+}
+
+const wrap = (coord: number, halfSize: number, low: number, high: number) => {
+  if (coord + halfSize < low) {
+    return high - halfSize
+  }
+  if (coord + halfSize > high) {
+    return low - halfSize
+  }
+  return coord
+}
+
+const handleTouchStart = (event: TouchEvent) => {
+  if (event.touches.length === 1) {
+    event.preventDefault()
+  }
+}
+
 /**
  * An interactive area where the user can click and drag to change the field value.
  * Renders a `<span>` element.
@@ -106,12 +128,6 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   const [isPointerLockDenied, setIsPointerLockDenied] = createSignal(false)
   const [isScrubbing, setIsScrubbing] = createSignal(false)
 
-  function updateCursorTransform(virtualCursor: HTMLSpanElement, x: number, y: number): void {
-    const win = virtualCursor.ownerDocument?.defaultView ?? window
-    const scale = win.visualViewport?.scale ?? 1
-    virtualCursor.style.transform = `translate3d(${x}px,${y}px,0) scale(${1 / scale})`
-  }
-
   function onScrub({ movementX, movementY }: PointerEvent): void {
     const virtualCursor = scrubAreaCursorRef.current
     const el = scrubAreaRef.current
@@ -121,16 +137,6 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
     const rect = getViewportRect(untrack(teleportDistance), el)
     const coords = virtualCursorCoords.current
-
-    const wrap = (coord: number, halfSize: number, low: number, high: number) => {
-      if (coord + halfSize < low) {
-        return high - halfSize
-      }
-      if (coord + halfSize > high) {
-        return low - halfSize
-      }
-      return coord
-    }
 
     const newCoords = {
       x: wrap(
@@ -196,7 +202,12 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
             const pointerDownTarget = pointerDownTargetRef.current
             const input = root.inputRef.current
-            if (!didMoveRef.current && pointerDownTarget != null && input) {
+            if (
+              !didMoveRef.current &&
+              pointerDownTarget !== undefined &&
+              pointerDownTarget !== null &&
+              input
+            ) {
               const win = input.ownerDocument?.defaultView ?? window
               const MouseEventConstructor = win.MouseEvent
               syntheticClickTimeout.start(0, () => {
@@ -288,12 +299,6 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     ([el, disabled, readOnly]) => {
       if (!el || disabled || readOnly) {
         return
-      }
-
-      const handleTouchStart = (event: TouchEvent) => {
-        if (event.touches.length === 1) {
-          event.preventDefault()
-        }
       }
 
       return attachEventListener(el, 'touchstart', handleTouchStart, { passive: false })

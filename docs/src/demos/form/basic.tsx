@@ -1,7 +1,7 @@
 import { Button } from '@subf/ui/button'
 import { Field } from '@subf/ui/field'
 import { Form } from '@subf/ui/form'
-import { createSignal } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 
 export function FormBasicDemo() {
   const [submitted, setSubmitted] = createSignal<string | null>(null)
@@ -37,9 +37,9 @@ export function FormBasicDemo() {
       >
         Submit
       </Button>
-      {submitted() && (
+      <Show when={submitted()}>
         <p class="text-xs text-zinc-600 dark:text-zinc-400">Submitted: {submitted()}</p>
-      )}
+      </Show>
     </Form>
   )
 }

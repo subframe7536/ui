@@ -42,9 +42,11 @@ export interface AutocompleteTriggerProps
  *
  * Documentation: [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete)
  */
-export const AutocompleteTrigger = ComboboxTrigger as (
-  props: AutocompleteTriggerProps,
-) => JSX.Element
+const BaseAutocompleteTrigger = ComboboxTrigger as (props: AutocompleteTriggerProps) => JSX.Element
+
+export function AutocompleteTrigger(props: AutocompleteTriggerProps): JSX.Element {
+  return BaseAutocompleteTrigger(props)
+}
 
 export namespace AutocompleteTrigger {
   export type State = AutocompleteTriggerState

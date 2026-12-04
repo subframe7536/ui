@@ -19,13 +19,14 @@ import type {
   RenderElementProps,
 } from '../internals/types'
 import { createId } from '../internals/utils'
+
 import { CheckboxGroupContextProvider } from './CheckboxGroupContext'
 import type { CheckboxGroupContextValue } from './CheckboxGroupContext'
 import { useCheckboxGroupParent } from './useCheckboxGroupParent'
 
-const EMPTY_ARRAY: string[] = []
+const EMPTY_ARRAY: Array<string> = []
 
-function areArraysEqual(a: readonly string[], b: readonly string[]): boolean {
+function areArraysEqual(a: ReadonlyArray<string>, b: ReadonlyArray<string>): boolean {
   if (a.length !== b.length) {
     return false
   }
@@ -54,22 +55,22 @@ export interface CheckboxGroupProps extends BaseUIComponentProps<'div', Checkbox
    * Names of the checkboxes in the group that should be ticked.
    * To render an uncontrolled checkbox group, use the `defaultValue` prop instead.
    */
-  value?: string[] | undefined
+  value?: Array<string> | undefined
   /**
    * Names of the checkboxes in the group that should be initially ticked.
    * To render a controlled checkbox group, use the `value` prop instead.
    */
-  defaultValue?: string[] | undefined
+  defaultValue?: Array<string> | undefined
   /**
    * Event handler called when a checkbox in the group is ticked or unticked.
    */
   onValueChange?:
-    | ((value: string[], eventDetails: CheckboxGroupChangeEventDetails) => void)
+    | ((value: Array<string>, eventDetails: CheckboxGroupChangeEventDetails) => void)
     | undefined
   /**
    * Names of all checkboxes in the group. Use this when creating a parent checkbox.
    */
-  allValues?: string[] | undefined
+  allValues?: Array<string> | undefined
   /**
    * Whether the component should ignore user interaction.
    * @default false
@@ -88,18 +89,19 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   const form = useFormContext()
 
   const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
-  const allValues = (): string[] | undefined => props.allValues
+  const allValues = (): Array<string> | undefined => props.allValues
 
-  const [value, setValueState] = createControllableValue<string[], CheckboxGroupChangeEventDetails>(
-    {
-      value: () => props.value,
-      defaultValue: () => props.defaultValue ?? EMPTY_ARRAY,
-      onChange: (next, details) => props.onValueChange?.(next, details),
-      equals: areArraysEqual,
-    },
-  )
+  const [value, setValueState] = createControllableValue<
+    Array<string>,
+    CheckboxGroupChangeEventDetails
+  >({
+    value: () => props.value,
+    defaultValue: () => props.defaultValue ?? EMPTY_ARRAY,
+    onChange: (next, details) => props.onValueChange?.(next, details),
+    equals: areArraysEqual,
+  })
 
-  const setValue = (v: string[], eventDetails: CheckboxGroupChangeEventDetails): void => {
+  const setValue = (v: Array<string>, eventDetails: CheckboxGroupChangeEventDetails): void => {
     setValueState(v, eventDetails)
   }
 
@@ -123,7 +125,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     set current(_el: HTMLElement | null) {},
   }
 
-  const getFormValue = (): string[] => {
+  const getFormValue = (): Array<string> => {
     const currentValue = untrack(value)
     const formElement = form.elementRef.current
     if (!formElement) {
@@ -193,7 +195,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
 
       const rawInitial = untrack(field.validityData).initialValue
       const initialValue = Array.isArray(rawInitial)
-        ? (rawInitial as readonly string[])
+        ? (rawInitial as ReadonlyArray<string>)
         : EMPTY_ARRAY
       field.setDirty(!areArraysEqual(nextValue, initialValue))
       field.validation.change(nextValue)

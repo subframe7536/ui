@@ -11,7 +11,7 @@ const FRUITS = [
   { label: 'Café Crème', value: 'cafe' },
 ] as const
 
-describe('Select filter parts', () => {
+describe('select filter parts', () => {
   describe('context guards', () => {
     it.each([
       {
@@ -66,7 +66,7 @@ describe('Select filter parts', () => {
 
   describe('filtering, clearing, and empty state', () => {
     it('filters items case- and accent-insensitively, shows Empty when none match, and clears via Clear', () => {
-      const onQueryChange = vi.fn()
+      const onQueryChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Select.FilterProvider onValueChange={onQueryChange}>
@@ -191,7 +191,7 @@ describe('Select filter parts', () => {
 
   describe('keyboard navigation, autoHighlight, and selection', () => {
     it('navigates filtered items with ArrowDown/ArrowUp/Enter and updates aria-activedescendant & data-highlighted', () => {
-      const onValueChange = vi.fn()
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Select.FilterProvider autoHighlight>
@@ -246,7 +246,7 @@ describe('Select filter parts', () => {
     })
 
     it('clears query with isItemPress when toggling an item in multiple mode', () => {
-      const onQueryChange = vi.fn()
+      const onQueryChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Select.FilterProvider onValueChange={onQueryChange}>
@@ -289,7 +289,7 @@ describe('Select filter parts', () => {
     })
 
     it('resets query with popup-close reason when the popup closes', () => {
-      const onQueryChange = vi.fn()
+      const onQueryChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Select.FilterProvider onValueChange={onQueryChange}>

@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
-
 import { useSelectGroupContext } from '../root/SelectRootContext'
 
 export interface SelectGroupLabelState extends Record<string, unknown> {}

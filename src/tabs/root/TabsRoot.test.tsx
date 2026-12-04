@@ -81,13 +81,15 @@ describe('<Tabs.Root />', () => {
   it('supports controlled value updates and cancelable onValueChange', () => {
     const [value, setValue] = createSignal<TabsTabValue>('one')
     let shouldCancel = true
-    const onValueChange = vi.fn((next: TabsTabValue, details: TabsRootChangeEventDetails) => {
-      if (shouldCancel) {
-        details.cancel()
-        return
-      }
-      setValue(next)
-    })
+    const onValueChange = vi.fn<(...args: Array<any>) => any>(
+      (next: TabsTabValue, details: TabsRootChangeEventDetails) => {
+        if (shouldCancel) {
+          details.cancel()
+          return
+        }
+        setValue(next)
+      },
+    )
 
     render(() => (
       <Tabs.Root value={value()} onValueChange={onValueChange}>
@@ -121,9 +123,11 @@ describe('<Tabs.Root />', () => {
   })
 
   it('cancels uncontrolled state update when eventDetails.cancel() is called', () => {
-    const onValueChange = vi.fn((_next: TabsTabValue, details: TabsRootChangeEventDetails) => {
-      details.cancel()
-    })
+    const onValueChange = vi.fn<(...args: Array<any>) => any>(
+      (_next: TabsTabValue, details: TabsRootChangeEventDetails) => {
+        details.cancel()
+      },
+    )
 
     render(() => (
       <Tabs.Root defaultValue="one" onValueChange={onValueChange}>
@@ -145,7 +149,7 @@ describe('<Tabs.Root />', () => {
 
   it('computes horizontal and vertical activationDirection from tab positions', () => {
     const [orientation, setOrientation] = createSignal<'horizontal' | 'vertical'>('horizontal')
-    const directions: string[] = []
+    const directions: Array<string> = []
 
     render(() => (
       <Tabs.Root

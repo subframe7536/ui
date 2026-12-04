@@ -4,16 +4,16 @@ import { clamp } from './helpers'
 export type ThumbCollisionBehavior = 'push' | 'swap' | 'none'
 
 export interface ResolveThumbCollisionResult {
-  value: number | number[]
+  value: number | Array<number>
   thumbIndex: number
   didSwap: boolean
 }
 
 export function resolveThumbCollision(
   behavior: ThumbCollisionBehavior,
-  values: readonly number[],
-  currentValues: readonly number[] | null | undefined,
-  initialValues: readonly number[] | null | undefined,
+  values: ReadonlyArray<number>,
+  currentValues: ReadonlyArray<number> | null | undefined,
+  initialValues: ReadonlyArray<number> | null | undefined,
   pressedIndex: number,
   nextValue: number,
   min: number,
@@ -54,8 +54,12 @@ export function resolveThumbCollision(
   const candidateValues = activeValues.slice()
   const previousNeighbor = candidateValues[pressedIndex - 1]
   const nextNeighbor = candidateValues[pressedIndex + 1]
-  const lowerBound = previousNeighbor != null ? previousNeighbor + minValueDifference : min
-  const upperBound = nextNeighbor != null ? nextNeighbor - minValueDifference : max
+  const lowerBound =
+    previousNeighbor !== undefined && previousNeighbor !== null
+      ? previousNeighbor + minValueDifference
+      : min
+  const upperBound =
+    nextNeighbor !== undefined && nextNeighbor !== null ? nextNeighbor - minValueDifference : max
   const pressedValueAfterClamp = Number(clamp(nextValue, lowerBound, upperBound).toFixed(12))
   candidateValues[pressedIndex] = pressedValueAfterClamp
 
@@ -63,11 +67,17 @@ export function resolveThumbCollision(
   if (behavior === 'swap') {
     const pressedValue = activeValues[pressedIndex]!
     const epsilon = 1e-7
-    if (nextValue > pressedValue && nextNeighbor != null && nextValue >= nextNeighbor - epsilon) {
+    if (
+      nextValue > pressedValue &&
+      nextNeighbor !== undefined &&
+      nextNeighbor !== null &&
+      nextValue >= nextNeighbor - epsilon
+    ) {
       targetIndex += 1
     } else if (
       nextValue < pressedValue &&
-      previousNeighbor != null &&
+      previousNeighbor !== undefined &&
+      previousNeighbor !== null &&
       nextValue <= previousNeighbor + epsilon
     ) {
       targetIndex -= 1
@@ -98,11 +108,15 @@ export function resolveThumbCollision(
   const previousValue = adjustedValues[pressedIndex - 1]
   const nextValueAfter = adjustedValues[pressedIndex + 1]
   const neighborLowerBound = Math.max(
-    previousValue != null ? previousValue + minValueDifference : min,
+    previousValue !== undefined && previousValue !== null
+      ? previousValue + minValueDifference
+      : min,
     min + pressedIndex * minValueDifference,
   )
   const neighborUpperBound = Math.min(
-    nextValueAfter != null ? nextValueAfter - minValueDifference : max,
+    nextValueAfter !== undefined && nextValueAfter !== null
+      ? nextValueAfter - minValueDifference
+      : max,
     max - (adjustedValues.length - 1 - pressedIndex) * minValueDifference,
   )
   const restoredValue = clamp(pressedValueAfterClamp, neighborLowerBound, neighborUpperBound)

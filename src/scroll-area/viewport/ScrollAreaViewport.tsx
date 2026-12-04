@@ -25,6 +25,7 @@ import {
   mergeStyles,
   normalizeScrollOffset,
 } from '../utils/getOffset'
+
 import { ScrollAreaViewportContextProvider } from './ScrollAreaViewportContext'
 import * as ScrollAreaViewportCssVars from './ScrollAreaViewportCssVars'
 
@@ -122,7 +123,12 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
   const [viewportEl, setViewportEl] = createSignal<HTMLDivElement | null>(null)
 
   let programmaticScroll = true
-  const lastMeasuredViewportMetrics: [number, number, number, number] = [NaN, NaN, NaN, NaN]
+  const lastMeasuredViewportMetrics: [number, number, number, number] = [
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+  ]
 
   const scrollEndTimeout = createTimeout()
   const waitForAnimationsTimeout = createTimeout()

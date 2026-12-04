@@ -2,10 +2,12 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { type FieldRootState, useFieldRootContext } from '../../internals/field-root-context'
+import { useFieldRootContext } from '../../internals/field-root-context'
+import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
-import { type TransitionStatus, createTransitionStatus } from '../../internals/transition-status'
+import { createTransitionStatus } from '../../internals/transition-status'
+import type { TransitionStatus } from '../../internals/transition-status'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
@@ -103,7 +105,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     },
   )
 
-  const resolvedError = createMemo<string | string[] | null | undefined>(() => {
+  const resolvedError = createMemo<string | Array<string> | null | undefined>(() => {
     const vd = validityData()
     if (!hasSpecificMatch() && hasFormError()) {
       return formError()
@@ -114,7 +116,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     return vd.error
   })
 
-  const [lastError, setLastError] = createSignal<string | string[] | null | undefined>(
+  const [lastError, setLastError] = createSignal<string | Array<string> | null | undefined>(
     untrack(resolvedError),
   )
 

@@ -10,7 +10,7 @@ describe('<Combobox.Chips />', () => {
       <Combobox.Root multiple items={['Apple', 'Banana']} defaultValue={['Apple']}>
         <Combobox.Chips data-testid="chips">
           <Combobox.Value>
-            {(values: string[]) => (
+            {(values: Array<string>) => (
               <For each={values}>{(val) => <Combobox.Chip>{val}</Combobox.Chip>}</For>
             )}
           </Combobox.Value>

@@ -5,15 +5,15 @@ import { clamp } from './helpers'
  * beyond its neighbours "pushes" them while respecting `minStepsBetweenValues`.
  */
 export function getPushedThumbValues(
-  values: readonly number[],
+  values: ReadonlyArray<number>,
   index: number,
   nextValue: number,
   min: number,
   max: number,
   step: number,
   minStepsBetweenValues: number,
-  initialValues?: readonly number[] | undefined,
-): number[] {
+  initialValues?: ReadonlyArray<number> | undefined,
+): Array<number> {
   const nextValues = values.slice()
   const minValueDifference = step * minStepsBetweenValues
   const lastIndex = nextValues.length - 1

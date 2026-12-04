@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
 import { For, createSignal, flush } from 'solid-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Toast } from './index'
 import { useToastManager } from './useToastManager'
+
+import { Toast } from './index'
 
 function ToastList() {
   const manager = useToastManager()
@@ -41,8 +42,8 @@ describe('useToastManager', () => {
   })
 
   it('adds, updates, and auto-dismisses toasts with onClose and onRemove callbacks', () => {
-    const onClose = vi.fn()
-    const onRemove = vi.fn()
+    const onClose = vi.fn<(...args: Array<any>) => any>()
+    const onRemove = vi.fn<(...args: Array<any>) => any>()
 
     function Controls() {
       const manager = useToastManager()

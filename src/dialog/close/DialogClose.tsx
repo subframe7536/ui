@@ -12,7 +12,6 @@ import type {
   NativeButtonProps,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogCloseState extends Record<string, unknown> {

@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, onCleanup, untrack } from 'solid-js'
 
 import type { ToastManager } from '../createToastManager'
+
 import { ToastProviderContext, createToastProviderState } from './ToastProviderContext'
 
 export interface ToastProviderState extends Record<string, unknown> {}

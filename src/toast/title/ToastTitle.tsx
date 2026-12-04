@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useToastRootContext } from '../root/ToastRootContext'
 import { isRenderableNode } from '../utils/isRenderableNode'
 

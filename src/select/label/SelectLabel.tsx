@@ -10,7 +10,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectLabelState extends Record<string, unknown> {

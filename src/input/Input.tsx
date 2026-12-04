@@ -21,7 +21,7 @@ import type {
 } from '../internals/types'
 
 function serializeValue(value: unknown): string | undefined {
-  return value == null ? undefined : String(value)
+  return value === undefined || value === null ? undefined : String(value)
 }
 
 function toOptionalString(value: unknown): string | undefined {

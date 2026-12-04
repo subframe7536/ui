@@ -3,11 +3,12 @@ import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Menu } from '../index'
+
 import type { MenuRootActions } from './MenuRoot'
 
 describe('<Menu.Root />', () => {
   it('opens on trigger click, navigates with arrows/Home/End/typeahead, and closes on Escape', () => {
-    const onItemHighlighted = vi.fn()
+    const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.Root onItemHighlighted={onItemHighlighted}>
         <Menu.Trigger>Open menu</Menu.Trigger>
@@ -68,7 +69,7 @@ describe('<Menu.Root />', () => {
   it('supports controlled open, cancelable onOpenChange, and actionsRef.close()', () => {
     let actions: MenuRootActions | undefined
     const [open, setOpen] = createSignal(false)
-    const onOpenChange = vi.fn((next: boolean, details) => {
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>((next: boolean, details) => {
       if (!next && details.reason === 'escape-key') {
         details.cancel()
         return

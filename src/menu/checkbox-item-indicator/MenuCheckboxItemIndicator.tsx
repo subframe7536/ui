@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuCheckboxItemContext } from '../checkbox-item/MenuCheckboxItemContext'
 
 export interface MenuCheckboxItemIndicatorState extends Record<string, unknown> {

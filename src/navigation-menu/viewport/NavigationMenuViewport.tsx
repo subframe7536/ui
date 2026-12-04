@@ -210,7 +210,13 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
     </Render>
   )
 
-  return hasPositioner ? renderGuards(viewportEl) : viewportEl
+  return (
+    <>
+      <Show when={hasPositioner} fallback={viewportEl}>
+        {renderGuards(viewportEl)}
+      </Show>
+    </>
+  )
 }
 
 export namespace NavigationMenuViewport {

@@ -2,7 +2,8 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
-import { type FieldRootState, useFieldRootContext } from '../../internals/field-root-context'
+import { useFieldRootContext } from '../../internals/field-root-context'
+import type { FieldRootState } from '../../internals/field-root-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
 import type {
   BaseUIComponentProps,

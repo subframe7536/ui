@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { AlertDialog } from '../index'
 
-describe('AlertDialog.Trigger', () => {
+describe('alertDialog.Trigger', () => {
   it('supports function render prop, string render prop, functional class/style, and ref composition', () => {
     let triggerEl: HTMLElement | undefined
 

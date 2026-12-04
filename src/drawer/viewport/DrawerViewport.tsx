@@ -15,14 +15,13 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import { DRAWER_CONTENT_ATTRIBUTE } from '../content/drawerContentAttribute'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import * as DrawerPopupDataAttributes from '../popup/DrawerPopupDataAttributes'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
-import { useDrawerRootContext } from '../root/DrawerRootContext'
 import type { DrawerRootSnapPointChangeEventDetails } from '../root/DrawerRoot'
+import { useDrawerRootContext } from '../root/DrawerRootContext'
 import {
   closestSnapPointIndex,
   createDrawerSnapPoints,
@@ -48,6 +47,7 @@ import type {
   SwipeDismissProgressDetails,
 } from '../utils/swipe-dismiss'
 import { useDrawerVirtualKeyboardContext } from '../virtual-keyboard-provider/DrawerVirtualKeyboardContext'
+
 import { DrawerViewportProvider } from './DrawerViewportContext'
 
 const MIN_SWIPE_THRESHOLD = 10
@@ -178,7 +178,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     return clamp((offset - range.minOffset) / range.range, 0, 1)
   })
 
-  const swipeDirections = createMemo<SwipeDirection[]>(() => {
+  const swipeDirections = createMemo<Array<SwipeDirection>>(() => {
     const points = snapPoints()
     const dir = drawerCtx.swipeDirection()
     if (points && points.length > 0 && (dir === 'down' || dir === 'up')) {
@@ -323,6 +323,12 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     }
     nestedSwipeActive = true
     drawerCtx.notifyParentSwipingChange?.(true)
+  }
+
+  const settleInPlace = () => {
+    applySwipeProgress(0, true, true)
+    clearSwipeRelease()
+    return false
   }
 
   const swipe = createSwipeDismiss({
@@ -564,12 +570,6 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
         DRAWER_SWIPE_REASON,
         event,
       ) as DrawerRootSnapPointChangeEventDetails
-
-      const settleInPlace = () => {
-        applySwipeProgress(0, true, true)
-        clearSwipeRelease()
-        return false
-      }
 
       const settleOnSnapPoint = (snapPoint: ResolvedDrawerSnapPoint) => {
         setActiveSnapPoint(snapPoint.value, snapPointEventDetails)
@@ -1050,8 +1050,8 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
         const dir = untrack(drawerCtx.swipeDirection)
         const scrollTarget = findScrollableTouchTarget(target, rootElement, axis)
         const hasCrossAxisGestureTarget =
-          findScrollableTouchTarget(target, rootElement, crossAxis) != null ||
-          closestComposed(elementAtPoint, AXIS_SWIPE_IGNORE_SELECTORS[crossAxis]) != null
+          findScrollableTouchTarget(target, rootElement, crossAxis) !== null ||
+          closestComposed(elementAtPoint, AXIS_SWIPE_IGNORE_SELECTORS[crossAxis]) !== null
 
         let allowSwipe: boolean | null = null
         if (scrollTarget) {
@@ -1160,7 +1160,13 @@ function shouldIgnoreSwipeForTextSelection(doc: Document, rootElement: HTMLEleme
   const activeEl = getActiveElement(doc)
   if (activeEl && containsComposed(rootElement, activeEl) && isTextSelectionControl(activeEl)) {
     const { selectionStart, selectionEnd } = activeEl
-    if (selectionStart != null && selectionEnd != null && selectionStart < selectionEnd) {
+    if (
+      selectionStart !== undefined &&
+      selectionStart !== null &&
+      selectionEnd !== undefined &&
+      selectionEnd !== null &&
+      selectionStart < selectionEnd
+    ) {
       return true
     }
   }

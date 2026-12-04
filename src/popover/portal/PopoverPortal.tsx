@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 
 import { usePopoverContext } from '../root/PopoverRootContext'
+
 import { PopoverPortalProvider } from './PopoverPortalContext'
 
 export interface PopoverPortalState {}

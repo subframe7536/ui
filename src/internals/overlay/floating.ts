@@ -14,6 +14,7 @@ import type { Accessor } from 'solid-js'
 import { createEffect, createRoot, flush, getOwner, onCleanup, runWithOwner } from 'solid-js'
 
 import { useOptionalDirectionContext } from '../direction-context'
+
 import { resolveDirection } from './direction'
 import { getTransformOrigin } from './transform-origin'
 

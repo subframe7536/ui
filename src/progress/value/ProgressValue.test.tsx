@@ -5,7 +5,7 @@ import { Progress } from '../index'
 
 describe('<Progress.Value />', () => {
   it('renders formatted value by default and supports children render function', () => {
-    const renderFn = vi.fn(
+    const renderFn = vi.fn<(...args: Array<any>) => any>(
       (formatted: string | null, value: number | null) => `${formatted} (${value})`,
     )
 
@@ -21,7 +21,7 @@ describe('<Progress.Value />', () => {
   })
 
   it('passes "indeterminate" and null to children render function when indeterminate', () => {
-    const renderFn = vi.fn(
+    const renderFn = vi.fn<(...args: Array<any>) => any>(
       (formatted: string | null, value: number | null) => `${formatted}:${String(value)}`,
     )
 

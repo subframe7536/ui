@@ -104,7 +104,7 @@ describe('<PreviewCard.Root />', () => {
 
   it('supports controlled open and onOpenChange with cancelable eventDetails', () => {
     vi.useFakeTimers()
-    const handleChange = vi.fn()
+    const handleChange = vi.fn<(...args: Array<any>) => any>()
 
     function App() {
       const [open, setOpen] = createSignal(false)
@@ -234,7 +234,7 @@ describe('<PreviewCard.Root />', () => {
 
   it('does not call onOpenChange again when trigger is re-hovered while open', () => {
     vi.useFakeTimers()
-    const handleChange = vi.fn()
+    const handleChange = vi.fn<(...args: Array<any>) => any>()
 
     function App() {
       const [open, setOpen] = createSignal(false)
@@ -338,7 +338,7 @@ describe('<PreviewCard.Root />', () => {
 
   it('reports the active trigger for an Escape close and reopens on hover', () => {
     vi.useFakeTimers()
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <PreviewCard.Root onOpenChange={onOpenChange}>
@@ -373,7 +373,7 @@ describe('<PreviewCard.Root />', () => {
   })
 
   it('supports actionsRef.close and actionsRef.unmount with preventUnmountOnClose', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
     let actions: PreviewCard.Root.Actions | undefined
 
     render(() => (

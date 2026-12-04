@@ -15,8 +15,8 @@ import { REASONS } from '../../internals/reasons'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import type { PopoverHandle } from '../store/PopoverHandle'
+
 import { PopoverProvider } from './PopoverRootContext'
 import type {
   PopoverContextValue,
@@ -473,6 +473,7 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     }
   }
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (props.actionsRef) {
     untrack(() =>
       props.actionsRef?.({

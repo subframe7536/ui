@@ -17,9 +17,9 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import type { AccordionRootState } from '../root/AccordionRoot'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
+
 import { AccordionItemContext } from './AccordionItemContext'
 import type { AccordionItemContextValue } from './AccordionItemContext'
 

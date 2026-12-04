@@ -42,7 +42,9 @@ describe('<Meter.Root />', () => {
   it('supports custom ranges, clamping, format, locale, and getAriaValueText', () => {
     const format: Intl.NumberFormatOptions = { style: 'currency', currency: 'USD' }
     const expected = new Intl.NumberFormat('de-DE', format).format(100)
-    const getAriaValueText = vi.fn((formatted: string, raw: number) => `${formatted} (raw: ${raw})`)
+    const getAriaValueText = vi.fn<(...args: Array<any>) => any>(
+      (formatted: string, raw: number) => `${formatted} (raw: ${raw})`,
+    )
 
     render(() => (
       <Meter.Root value={150} locale="de-DE" format={format} getAriaValueText={getAriaValueText}>

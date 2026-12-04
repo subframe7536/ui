@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
@@ -215,6 +214,7 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
           event.stopPropagation()
           return
         }
+        // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         composeHandlers(props.onClick, (e: MouseEvent) => {
           button.handleClick(e, handleActivate)
         })(event as MouseEvent & { currentTarget: HTMLDivElement; target: Element })

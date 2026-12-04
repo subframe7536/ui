@@ -4,10 +4,10 @@ import { createEffect, createMemo } from 'solid-js'
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
 import { attachEventListener } from '../../internals/event-listener'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
-
 import { useDrawerRootContext } from '../root/DrawerRootContext'
 import { getEventTarget, ownerDocument, ownerWindow } from '../utils/swipe-dismiss'
 import * as DrawerViewportCssVars from '../viewport/DrawerViewportCssVars'
+
 import { DrawerVirtualKeyboardContextProvider } from './DrawerVirtualKeyboardContext'
 import type { DrawerVirtualKeyboardContextValue } from './DrawerVirtualKeyboardContext'
 

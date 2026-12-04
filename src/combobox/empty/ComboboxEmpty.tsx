@@ -9,7 +9,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
-
 import { useComboboxDerivedItemsContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxEmptyState extends Record<string, unknown> {}

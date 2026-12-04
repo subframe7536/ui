@@ -10,7 +10,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 export interface PopoverBackdropState extends Record<string, unknown> {

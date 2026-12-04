@@ -11,9 +11,9 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import { isFocusVisible } from '../utils/focusVisible'
+
 import * as ToastViewportCssVars from './ToastViewportCssVars'
 
 const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
@@ -71,6 +71,19 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     }
   })
 
+  function handleWindowFocus(event: FocusEvent) {
+    if (event.relatedTarget) {
+      return
+    }
+
+    windowFocusTimeout.start(0, () => {
+      ctx.setIsWindowFocused(true)
+      if (!ctx.isExpandedOrOutOfFocusNow()) {
+        ctx.resumeTimers()
+      }
+    })
+  }
+
   // Track window blur/focus, document visibilitychange, F6 hotkey, and outside touch pointerdown.
   createEffect(
     () => [el(), ctx.isEmpty()] as const,
@@ -101,19 +114,6 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
         windowFocusTimeout.clear()
         ctx.setIsWindowFocused(false)
         ctx.pauseTimers()
-      }
-
-      function handleWindowFocus(event: FocusEvent) {
-        if (event.relatedTarget) {
-          return
-        }
-
-        windowFocusTimeout.start(0, () => {
-          ctx.setIsWindowFocused(true)
-          if (!ctx.isExpandedOrOutOfFocusNow()) {
-            ctx.resumeTimers()
-          }
-        })
       }
 
       function handleVisibilityChange() {

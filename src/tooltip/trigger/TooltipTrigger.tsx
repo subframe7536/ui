@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useOptionalTooltipProviderContext } from '../provider/TooltipProviderContext'
 import { useOptionalTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipContextValue } from '../root/TooltipRootContext'
@@ -84,6 +83,7 @@ export function TooltipTrigger<Payload = unknown>(
     return rootCtx as unknown as TooltipContextValue<Payload> | undefined
   })
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (!props.handle && !rootCtx) {
     throw new Error(
       'Base UI: <Tooltip.Trigger> must be either used within a <Tooltip.Root> component or provided with a handle.',
@@ -424,7 +424,7 @@ export function TooltipTrigger<Payload = unknown>(
 
   return (
     <Render
-      type={typeof props.render === 'undefined' ? 'button' : undefined}
+      type={props.render === undefined ? 'button' : undefined}
       id={triggerId()}
       data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
       data-trigger-disabled={disabled() ? '' : undefined}

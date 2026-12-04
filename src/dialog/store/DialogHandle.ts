@@ -3,7 +3,6 @@ import type {
   OverlayHandleRootAdapter,
   OverlayHandleTriggerEntry,
 } from '../../internals/overlay/handle'
-
 import type { DialogContextValue } from '../root/DialogRootContext'
 
 export type DialogHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>

@@ -60,7 +60,7 @@ describe('<Tabs.Tab />', () => {
   })
 
   it('does not activate disabled tabs on click or focus and does not re-emit on active click', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Tabs.Root defaultValue="one" onValueChange={onValueChange}>
@@ -114,7 +114,7 @@ describe('<Tabs.Tab />', () => {
   })
 
   it('does not activate on secondary pointer press focus when activateOnFocus is true', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Tabs.Root defaultValue="one" onValueChange={onValueChange}>

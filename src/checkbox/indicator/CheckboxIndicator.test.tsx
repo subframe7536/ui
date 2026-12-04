@@ -29,6 +29,6 @@ describe('<Checkbox.Indicator />', () => {
   })
 
   it('throws when rendered outside Checkbox.Root', () => {
-    expect(() => render(() => <Checkbox.Indicator />)).toThrow()
+    expect(() => render(() => <Checkbox.Indicator />)).toThrow(/CheckboxRootContext is missing/)
   })
 })

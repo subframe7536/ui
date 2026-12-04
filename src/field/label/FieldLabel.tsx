@@ -3,7 +3,8 @@ import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import { useFieldRootContext, type FieldRootState } from '../../internals/field-root-context'
+import { useFieldRootContext } from '../../internals/field-root-context'
+import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabel } from '../../internals/labelable-provider'
 import type {
   BaseUIComponentProps,

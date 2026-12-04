@@ -5,7 +5,7 @@ import { NumberField } from '../index'
 
 describe('<NumberField.Increment />', () => {
   it('increments the value on click and sets ARIA attributes', () => {
-    const onValueChange = vi.fn()
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <NumberField.Root id="qty" defaultValue={5} onValueChange={onValueChange}>
         <NumberField.Input />

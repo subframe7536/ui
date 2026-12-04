@@ -2,7 +2,8 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { type FieldRootState, useFieldRootContext } from '../../internals/field-root-context'
+import { useFieldRootContext } from '../../internals/field-root-context'
+import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import type {
   BaseUIComponentProps,
@@ -11,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-
 import { useFieldItemContext } from '../item/FieldItemContext'
 
 export interface FieldDescriptionState extends FieldRootState, Record<string, unknown> {}

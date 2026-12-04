@@ -10,8 +10,8 @@ import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
 import { REASONS } from '../../internals/reasons'
 import { createTransitionStatus } from '../../internals/transition-status'
 import { createId } from '../../internals/utils'
-
 import type { DialogHandle } from '../store/DialogHandle'
+
 import { DialogProvider, useOptionalDialogContext } from './DialogRootContext'
 import type {
   DialogContextValue,
@@ -259,6 +259,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     setOpen(false, createChangeEventDetails(REASONS.imperativeAction))
   }
 
+  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (props.actionsRef) {
     untrack(() =>
       props.actionsRef?.({

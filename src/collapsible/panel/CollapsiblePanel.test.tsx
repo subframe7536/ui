@@ -35,7 +35,7 @@ describe('<Collapsible.Panel />', () => {
   })
 
   it('uses hidden="until-found" and opens on beforematch when hiddenUntilFound is true', () => {
-    const onOpenChange = vi.fn()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <Collapsible.Root onOpenChange={onOpenChange}>
@@ -75,6 +75,8 @@ describe('<Collapsible.Panel />', () => {
   })
 
   it('throws when rendered outside Collapsible.Root', () => {
-    expect(() => render(() => <Collapsible.Panel>Orphan</Collapsible.Panel>)).toThrow()
+    expect(() => render(() => <Collapsible.Panel>Orphan</Collapsible.Panel>)).toThrow(
+      /useCollapsibleRootContext must be used/,
+    )
   })
 })

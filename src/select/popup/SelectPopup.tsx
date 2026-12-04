@@ -20,7 +20,6 @@ import type {
   RenderElementProps,
   Side,
 } from '../../internals/types'
-
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 

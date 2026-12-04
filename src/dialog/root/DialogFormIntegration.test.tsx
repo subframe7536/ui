@@ -5,12 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { Field } from '../../field'
 import { Form } from '../../form'
 import { Input } from '../../input'
-
 import { Dialog } from '../index'
 
 describe('<Dialog.Root /> x <Form />', () => {
   it('validates and submits a Form inside Dialog.Popup and closes on valid submission', () => {
-    const onFormSubmit = vi.fn()
+    const onFormSubmit = vi.fn<(...args: Array<any>) => any>()
 
     function DialogFormDemo() {
       const [open, setOpen] = createSignal(true)

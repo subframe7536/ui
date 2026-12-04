@@ -2,6 +2,7 @@ import { createRoot, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ToastManagerAddOptions, ToastObject } from '../useToastManager'
+
 import { createToastProviderState } from './ToastProviderContext'
 import type { ToastProviderContextValue } from './ToastProviderContext'
 
@@ -31,9 +32,9 @@ function withStore(
     }
     dispose?.()
     return undefined
-  } catch (err) {
+  } catch (error) {
     dispose?.()
-    throw err
+    throw error
   }
 }
 
@@ -59,7 +60,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('ToastProviderStore (createToastProviderState)', () => {
+describe('toastProviderStore (createToastProviderState)', () => {
   it('keeps toast metadata synchronized after add, update, close, and remove mutations', () => {
     withStore([{ id: 'newest' }, { id: 'middle' }, { id: 'oldest' }], (store) => {
       store.updateToastInternal('newest', { height: 30 })
@@ -154,7 +155,7 @@ describe('ToastProviderStore (createToastProviderState)', () => {
 
       store.closeToast('a')
       flush()
-      const updater = vi.fn(() => ({ title: 'ignored' }))
+      const updater = vi.fn<(...args: Array<any>) => any>(() => ({ title: 'ignored' }))
       store.updateToast('a', updater)
       store.updateToast('missing', updater)
       expect(updater).not.toHaveBeenCalled()
@@ -184,7 +185,7 @@ describe('ToastProviderStore (createToastProviderState)', () => {
 
       expect(store.getToast('custom-id')).toMatchObject({ title: 'Saved', type: 'success' })
 
-      const onRemove = vi.fn()
+      const onRemove = vi.fn<(...args: Array<any>) => any>()
       const id = store.addToast({ title: 'Removable', onRemove })
       flush()
       store.removeToast(id)

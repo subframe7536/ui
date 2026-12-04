@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useMenuFilterPart } from '../filter-root/MenuFilterContext'
 
 export interface MenuEmptyState extends Record<string, unknown> {}

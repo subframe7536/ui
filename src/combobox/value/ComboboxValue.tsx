@@ -35,10 +35,15 @@ export function ComboboxValue(props: ComboboxValueProps): JSX.Element {
     if (typeof childrenProp === 'function') {
       return childrenProp(selectedValue)
     }
-    if (childrenProp != null) {
+    if (childrenProp !== undefined && childrenProp !== null) {
       return childrenProp
     }
-    if (!ctx.hasSelectedValue() && props.placeholder != null && !ctx.hasNullItemLabel()) {
+    if (
+      !ctx.hasSelectedValue() &&
+      props.placeholder !== undefined &&
+      props.placeholder !== null &&
+      !ctx.hasNullItemLabel()
+    ) {
       return props.placeholder
     }
     if (ctx.multiple() && Array.isArray(selectedValue)) {

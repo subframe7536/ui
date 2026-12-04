@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.ItemText', () => {
+describe('select.ItemText', () => {
   it('throws a descriptive error when rendered outside <Select.Item>', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -14,7 +14,7 @@ describe('Select.ItemText', () => {
             <Select.ItemText>Orphan</Select.ItemText>
           </Select.Root>
         )),
-      ).toThrow()
+      ).toThrow(/useSelectItemContext must be used/)
     } finally {
       errorSpy.mockRestore()
     }

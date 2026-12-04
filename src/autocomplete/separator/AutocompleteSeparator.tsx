@@ -27,9 +27,13 @@ export interface AutocompleteSeparatorProps extends BaseUIComponentProps<
  *
  * Documentation: [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete)
  */
-export const AutocompleteSeparator = ComboboxSeparator as (
+const BaseAutocompleteSeparator = ComboboxSeparator as (
   props: AutocompleteSeparatorProps,
 ) => JSX.Element
+
+export function AutocompleteSeparator(props: AutocompleteSeparatorProps): JSX.Element {
+  return BaseAutocompleteSeparator(props)
+}
 
 export namespace AutocompleteSeparator {
   export type Props = AutocompleteSeparatorProps

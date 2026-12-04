@@ -12,7 +12,7 @@ describe('<NavigationMenu.List />', () => {
   })
 
   it('stops vertical navigation keys from escaping the list', () => {
-    const handleKeyDown = vi.fn()
+    const handleKeyDown = vi.fn<(...args: Array<any>) => any>()
 
     render(() => (
       <div onKeyDown={handleKeyDown}>

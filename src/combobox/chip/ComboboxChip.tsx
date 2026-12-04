@@ -11,10 +11,10 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import { useComboboxChipsContext } from '../chips/ComboboxChipsContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { getChipNavigationKeys, getIndexAfterChipRemoval } from '../utils/parts'
+
 import { ComboboxChipContextProvider } from './ComboboxChipContext'
 
 export interface ComboboxChipState extends Record<string, unknown> {

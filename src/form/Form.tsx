@@ -260,6 +260,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
 
           submittedRef.current = true
 
+          // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
           composeHandlers(props.onSubmit, (baseEvent) => {
             if (props.onFormSubmit) {
               baseEvent.preventDefault()

@@ -8,7 +8,6 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-
 import type { SwitchRootState } from '../root/SwitchRoot'
 import { useSwitchRootContext } from '../root/SwitchRootContext'
 

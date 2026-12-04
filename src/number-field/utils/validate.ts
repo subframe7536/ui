@@ -17,13 +17,13 @@ export function hasNumberFormatRoundingOptions(
   format?: NumberFormatOptionsWithRounding,
 ): format is NumberFormatOptionsWithRounding {
   return (
-    format?.maximumFractionDigits != null ||
-    format?.minimumFractionDigits != null ||
-    format?.maximumSignificantDigits != null ||
-    format?.minimumSignificantDigits != null ||
-    format?.roundingIncrement != null ||
-    format?.roundingMode != null ||
-    format?.roundingPriority != null
+    (format?.maximumFractionDigits !== undefined && format?.maximumFractionDigits !== null) ||
+    (format?.minimumFractionDigits !== undefined && format?.minimumFractionDigits !== null) ||
+    (format?.maximumSignificantDigits !== undefined && format?.maximumSignificantDigits !== null) ||
+    (format?.minimumSignificantDigits !== undefined && format?.minimumSignificantDigits !== null) ||
+    (format?.roundingIncrement !== undefined && format?.roundingIncrement !== null) ||
+    (format?.roundingMode !== undefined && format?.roundingMode !== null) ||
+    (format?.roundingPriority !== undefined && format?.roundingPriority !== null)
   )
 }
 
@@ -41,7 +41,7 @@ export function removeFloatingPointErrors(
     // that fall within the same epsilon: arithmetic that produces sub-epsilon precision (e.g.
     // accumulating a high-significance `step` past the first tick) is normalized to ~15
     // significant digits.
-    const roundedValue = parseFloat(value.toPrecision(15))
+    const roundedValue = Number.parseFloat(value.toPrecision(15))
     const cleanupDelta = Math.abs(roundedValue - value)
     // Cap the cleanup delta so `toPrecision(15)` cannot erase meaningful fractional values
     // at large magnitudes, where the relative epsilon alone is too permissive.
@@ -103,7 +103,7 @@ export function toValidatedNumber(
 
   let nextValue = value
 
-  if (step != null && snapOnStep && step !== 0) {
+  if (step !== undefined && step !== null && snapOnStep && step !== 0) {
     const base =
       small || minWithDefault === Number.MIN_SAFE_INTEGER ? minWithZeroDefault : minWithDefault
 
@@ -124,7 +124,7 @@ export function toValidatedNumber(
   // verbatim to keep every digit, including values with more than 15 significant digits. Only
   // stepping/snapping arithmetic can introduce noise (e.g. 0.7 + 0.1), which
   // `removeFloatingPointErrors` cleans.
-  if (step == null && !hasNumberFormatRoundingOptions(format)) {
+  if ((step === undefined || step === null) && !hasNumberFormatRoundingOptions(format)) {
     return nextValue
   }
 

@@ -22,7 +22,7 @@ describe('<NavigationMenu.Portal />', () => {
 
   it('mounts into a custom container element', () => {
     const customContainer = document.createElement('div')
-    document.body.appendChild(customContainer)
+    document.body.append(customContainer)
     try {
       render(() => (
         <NavigationMenu.Root value="item-1">

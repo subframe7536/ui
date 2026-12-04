@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Select } from '../index'
 
-describe('Select.ItemIndicator', () => {
+describe('select.ItemIndicator', () => {
   it('mounts only while selected when keepMounted is false', () => {
     const [value, setValue] = createSignal<string | null>('a')
 

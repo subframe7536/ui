@@ -1,5 +1,6 @@
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
+import { For } from 'solid-js'
 
 const FRUITS = ['apple', 'banana', 'cherry']
 
@@ -23,17 +24,19 @@ export function CheckboxGroupBasicDemo() {
         All fruits
       </label>
       <div class="ml-5 flex flex-col gap-1.5">
-        {FRUITS.map((fruit) => (
-          <label class="inline-flex cursor-pointer items-center gap-2 capitalize">
-            <Checkbox.Root
-              value={fruit}
-              class="flex h-4 w-4 items-center justify-center rounded border border-neutral-400 data-[checked]:bg-neutral-900 data-[checked]:text-white dark:border-neutral-600 dark:data-[checked]:bg-neutral-100 dark:data-[checked]:text-neutral-900"
-            >
-              <Checkbox.Indicator>✓</Checkbox.Indicator>
-            </Checkbox.Root>
-            {fruit}
-          </label>
-        ))}
+        <For each={FRUITS}>
+          {(fruit) => (
+            <label class="inline-flex cursor-pointer items-center gap-2 capitalize">
+              <Checkbox.Root
+                value={fruit}
+                class="flex h-4 w-4 items-center justify-center rounded border border-neutral-400 data-[checked]:bg-neutral-900 data-[checked]:text-white dark:border-neutral-600 dark:data-[checked]:bg-neutral-100 dark:data-[checked]:text-neutral-900"
+              >
+                <Checkbox.Indicator>✓</Checkbox.Indicator>
+              </Checkbox.Root>
+              {fruit}
+            </label>
+          )}
+        </For>
       </div>
     </CheckboxGroup>
   )

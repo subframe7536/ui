@@ -6,11 +6,12 @@ import { DirectionProvider } from '../direction-provider'
 import { Field } from '../field'
 import { Form } from '../form'
 import { Radio } from '../radio'
+
 import { RadioGroup, RadioGroupDataAttributes } from './index'
 
 describe('<RadioGroup />', () => {
   it('manages uncontrolled defaultValue and calls onValueChange with REASONS.none', () => {
-    const handleValueChange = vi.fn()
+    const handleValueChange = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <RadioGroup defaultValue="a" onValueChange={handleValueChange}>
         <Radio.Root value="a" aria-label="A" />

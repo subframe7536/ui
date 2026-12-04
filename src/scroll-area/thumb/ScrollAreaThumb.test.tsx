@@ -185,7 +185,7 @@ describe('<ScrollArea.Thumb />', () => {
 
     const viewport = screen.getByTestId('viewport')
     const thumb = screen.getByTestId('thumb')
-    const setPointerCapture = vi.fn()
+    const setPointerCapture = vi.fn<(...args: Array<any>) => any>()
     Object.defineProperty(thumb, 'setPointerCapture', {
       configurable: true,
       value: setPointerCapture,
@@ -270,13 +270,15 @@ describe('<ScrollArea.Thumb />', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    expect(() => render(() => <ScrollArea.Thumb />)).toThrow()
+    expect(() => render(() => <ScrollArea.Thumb />)).toThrow(
+      /useScrollAreaRootContext must be used/,
+    )
     expect(() =>
       render(() => (
         <ScrollArea.Root>
           <ScrollArea.Thumb />
         </ScrollArea.Root>
       )),
-    ).toThrow()
+    ).toThrow(/useScrollAreaScrollbarContext must be used/)
   })
 })
