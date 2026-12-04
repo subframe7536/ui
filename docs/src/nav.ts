@@ -38,10 +38,12 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
   {
     title: 'Components',
     items: [
+      { title: 'Accordion', href: '/components/accordion' },
       { title: 'Avatar', href: '/components/avatar' },
       { title: 'Button', href: '/components/button' },
       { title: 'Checkbox', href: '/components/checkbox' },
       { title: 'Checkbox Group', href: '/components/checkbox-group' },
+      { title: 'Collapsible', href: '/components/collapsible' },
       { title: 'Dialog', href: '/components/dialog' },
       { title: 'Field', href: '/components/field' },
       { title: 'Fieldset', href: '/components/fieldset' },
@@ -53,8 +55,10 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Select', href: '/components/select' },
       { title: 'Separator', href: '/components/separator' },
       { title: 'Switch', href: '/components/switch' },
+      { title: 'Tabs', href: '/components/tabs' },
       { title: 'Toggle', href: '/components/toggle' },
       { title: 'Toggle Group', href: '/components/toggle-group' },
+      { title: 'Toolbar', href: '/components/toolbar' },
       { title: 'Roadmap', href: '/components/roadmap', badge: 'Pre-1.0' },
     ],
   },

@@ -1,0 +1,81 @@
+---
+title: Accordion
+description: A set of collapsible panels with headings and keyboard navigation.
+section: Components
+package: '@subf/ui/accordion'
+baseUi: https://base-ui.com/react/components/accordion
+---
+
+import { AccordionBasicDemo } from '../../src/demos/accordion/basic'
+
+<Demo preview={<AccordionBasicDemo />} title="Accordion.tsx">
+
+```tsx title="Accordion.tsx"
+import { Accordion } from '@subf/ui/accordion'
+
+export function AccordionBasicDemo() {
+  return (
+    <Accordion.Root defaultValue={['what']}>
+      <Accordion.Item value="what">
+        <Accordion.Header>
+          <Accordion.Trigger>What is @subf/ui?</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>An unstyled SolidJS 2.0 UI primitive library.</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Accordion.Root
+
+<PropsTable
+  rows={[
+    { name: 'value', type: 'readonly any[]', description: 'Controlled array of open item values.' },
+    {
+      name: 'defaultValue',
+      type: 'readonly any[]',
+      description: 'Initial uncontrolled open item values.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: any[], eventDetails: AccordionRoot.ChangeEventDetails) => void',
+      description: 'Fired when an item is opened or closed.',
+    },
+    {
+      name: 'multiple',
+      type: 'boolean',
+      default: 'true',
+      description: 'Allows multiple accordion items to be open at once.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Disables all accordion items.',
+    },
+    {
+      name: 'orientation',
+      type: "'vertical' | 'horizontal'",
+      default: "'vertical'",
+      description: 'Visual orientation and arrow-key navigation axis.',
+    },
+    {
+      name: 'loopFocus',
+      type: 'boolean',
+      default: 'true',
+      description: 'Loops keyboard focus from the last trigger back to the first.',
+    },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--accordion-panel-height', description: 'Measured height of the accordion panel.' },
+    { name: '--accordion-panel-width', description: 'Measured width of the accordion panel.' },
+  ]}
+/>
