@@ -1,0 +1,310 @@
+---
+title: Number Field
+description: A numeric input with increment and decrement buttons, scrub area, wheel support, and locale-aware formatting.
+section: Components
+package: '@subf/ui/number-field'
+baseUi: https://base-ui.com/react/components/number-field
+---
+
+import { NumberFieldBasicDemo } from '../../src/demos/number-field/basic'
+
+<Demo preview={<NumberFieldBasicDemo />} title="NumberField.tsx">
+
+```tsx title="NumberField.tsx"
+import { NumberField } from '@subf/ui/number-field'
+
+export function NumberFieldBasicDemo() {
+  return (
+    <NumberField.Root defaultValue={100}>
+      <NumberField.ScrubArea>
+        <label>Amount</label>
+        <NumberField.ScrubAreaCursor>↔</NumberField.ScrubAreaCursor>
+      </NumberField.ScrubArea>
+      <NumberField.Group>
+        <NumberField.Decrement>-</NumberField.Decrement>
+        <NumberField.Input />
+        <NumberField.Increment>+</NumberField.Increment>
+      </NumberField.Group>
+    </NumberField.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { NumberField } from '@subf/ui/number-field'
+
+export default () => (
+  <NumberField.Root>
+    <NumberField.ScrubArea>
+      <NumberField.ScrubAreaCursor />
+    </NumberField.ScrubArea>
+    <NumberField.Group>
+      <NumberField.Decrement />
+      <NumberField.Input />
+      <NumberField.Increment />
+    </NumberField.Group>
+  </NumberField.Root>
+)
+```
+
+## API Reference
+
+### Root
+
+Groups all parts of the number field and manages its state. Renders a `<div>` element and a visually-hidden `<input type="number">` for form submission.
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'number | null',
+      description: 'The controlled numeric value of the field.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'number',
+      description: 'The uncontrolled initial numeric value of the field.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: number | null, eventDetails: NumberFieldRoot.ChangeEventDetails) => void',
+      description: 'Callback fired when the numeric value changes.',
+    },
+    {
+      name: 'onValueCommitted',
+      type: '(value: number | null, eventDetails: NumberFieldRoot.CommitEventDetails) => void',
+      description:
+        'Callback fired when the value is committed on blur, release, keyboard, or wheel.',
+    },
+    {
+      name: 'min',
+      type: 'number',
+      description: 'The minimum value of the input.',
+    },
+    {
+      name: 'max',
+      type: 'number',
+      description: 'The maximum value of the input.',
+    },
+    {
+      name: 'step',
+      type: "number | 'any'",
+      defaultValue: '1',
+      description: 'Base amount to increment and decrement.',
+    },
+    {
+      name: 'smallStep',
+      type: 'number',
+      defaultValue: '0.1',
+      description: 'Step amount used while holding the Alt key.',
+    },
+    {
+      name: 'largeStep',
+      type: 'number',
+      defaultValue: '10',
+      description: 'Step amount used while holding the Shift key.',
+    },
+    {
+      name: 'snapOnStep',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether to snap to step multiples when incrementing or decrementing.',
+    },
+    {
+      name: 'allowWheelScrub',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether to allow scrubbing with the mouse wheel while focused.',
+    },
+    {
+      name: 'allowOutOfRange',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether direct text entry may remain outside `min`/`max` without clamping.',
+    },
+    {
+      name: 'format',
+      type: 'Intl.NumberFormatOptions',
+      description: 'Options passed to `Intl.NumberFormat` for formatting and parsing.',
+    },
+    {
+      name: 'locale',
+      type: 'Intl.LocalesArgument',
+      description: 'The locale used by `Intl.NumberFormat`. Defaults to the runtime locale.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the component should ignore user interaction.',
+    },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the user should be unable to change the field value.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the user must enter a value before submitting a form.',
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Identifies the field when a form is submitted.',
+    },
+    {
+      name: 'form',
+      type: 'string',
+      description: 'Identifies the form that owns the hidden input.',
+    },
+    {
+      name: 'inputRef',
+      type: 'JSX.Ref<HTMLInputElement>',
+      description: 'A ref to access the hidden `<input type="number">` element.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<NumberFieldRoot.Props, NumberFieldRoot.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-scrubbing', description: 'Present while scrubbing.' },
+    { name: 'data-disabled', description: 'Present when the number field is disabled.' },
+    { name: 'data-readonly', description: 'Present when the number field is read-only.' },
+    { name: 'data-required', description: 'Present when the number field is required.' },
+    { name: 'data-valid', description: 'Present when valid inside Field.Root.' },
+    { name: 'data-invalid', description: 'Present when invalid inside Field.Root.' },
+    { name: 'data-touched', description: 'Present when touched inside Field.Root.' },
+    { name: 'data-dirty', description: 'Present when the value has changed inside Field.Root.' },
+    { name: 'data-filled', description: 'Present when filled inside Field.Root.' },
+    { name: 'data-focused', description: 'Present when focused inside Field.Root.' },
+  ]}
+/>
+
+### Group
+
+Groups the input with the increment and decrement buttons. Renders a `<div role="group">` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<NumberFieldGroup.Props, NumberFieldGroup.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: NumberFieldGroup.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: NumberFieldGroup.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+### Input
+
+The native text input control in the number field. Renders an `<input>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'aria-roledescription',
+      type: "JSX.AriaAttributes['aria-roledescription']",
+      defaultValue: "'Number field'",
+      description: 'Accessible role description for assistive technologies.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<NumberFieldInput.Props, NumberFieldInput.State>',
+      description: 'Replaces the default `<input>` element with a custom tag or render callback.',
+    },
+  ]}
+/>
+
+### Increment & Decrement
+
+Stepper buttons that increase or decrease the field value on click or press-and-hold. Render `<button>` elements.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the stepper button is disabled.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Set to `false` when rendering a non-button element via `render`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<NumberFieldIncrement.Props, NumberFieldIncrement.State>',
+      description: 'Replaces the default `<button>` element with a custom tag or render callback.',
+    },
+  ]}
+/>
+
+### ScrubArea
+
+An interactive area where the user can click and drag to change the field value. Renders a `<span>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'direction',
+      type: "'horizontal' | 'vertical'",
+      defaultValue: "'horizontal'",
+      description: 'Cursor movement direction in the scrub area.',
+    },
+    {
+      name: 'pixelSensitivity',
+      type: 'number',
+      defaultValue: '2',
+      description: 'Pixels the cursor must move before changing the value.',
+    },
+    {
+      name: 'teleportDistance',
+      type: 'number',
+      description: 'Distance the virtual cursor may travel from center before wrapping around.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<NumberFieldScrubArea.Props, NumberFieldScrubArea.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+  ]}
+/>
+
+### ScrubAreaCursor
+
+A custom virtual cursor displayed in a portal while scrubbing with pointer lock. Renders a `<span>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<NumberFieldScrubAreaCursor.Props, NumberFieldScrubAreaCursor.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+  ]}
+/>
