@@ -1,0 +1,388 @@
+---
+title: Tooltip
+description: A popup that appears when an element is hovered or focused, showing a hint for sighted users.
+section: Components
+package: '@subf/ui/tooltip'
+baseUi: https://base-ui.com/react/components/tooltip
+---
+
+import { BasicTooltipDemo } from '../../src/demos/tooltip/basic'
+
+<Demo preview={<BasicTooltipDemo />} title="BasicTooltip.tsx">
+
+```tsx title="BasicTooltip.tsx"
+import { Tooltip } from '@subf/ui/tooltip'
+
+export function BasicTooltipDemo() {
+  return (
+    <Tooltip.Provider>
+      <div class="inline-flex items-center gap-1 rounded-lg border p-1">
+        <Tooltip.Root>
+          <Tooltip.Trigger
+            aria-label="Bold"
+            class="inline-flex size-8 items-center justify-center rounded-md font-bold"
+          >
+            B
+          </Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Positioner sideOffset={8}>
+              <Tooltip.Popup class="rounded-md border bg-white px-2.5 py-1 text-xs font-medium shadow-md transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[instant]:duration-0">
+                <Tooltip.Arrow />
+                Bold
+              </Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </div>
+    </Tooltip.Provider>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble its parts:
+
+```tsx title="Anatomy"
+import { Tooltip } from '@subf/ui/tooltip'
+
+export default () => (
+  <Tooltip.Provider>
+    <Tooltip.Root>
+      <Tooltip.Trigger />
+      <Tooltip.Portal>
+        <Tooltip.Positioner>
+          <Tooltip.Popup>
+            <Tooltip.Arrow />
+            <Tooltip.Viewport />
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  </Tooltip.Provider>
+)
+```
+
+## API Reference
+
+### Provider
+
+Provides a shared delay group so once one tooltip opens, adjacent tooltips appear instantly within the cooldown timeout.
+
+<PropsTable
+  rows={[
+    { name: 'delay', type: 'number', description: 'Shared open delay in milliseconds on hover.' },
+    {
+      name: 'closeDelay',
+      type: 'number',
+      description: 'Shared close delay in milliseconds when leaving.',
+    },
+    {
+      name: 'timeout',
+      type: 'number',
+      default: '400',
+      description: 'Cooldown window in milliseconds during which adjacent tooltips open instantly.',
+    },
+  ]}
+/>
+
+### Root
+
+Groups all parts of the tooltip. Doesn't render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      default: 'false',
+      description: 'Whether the tooltip is initially open.',
+    },
+    { name: 'open', type: 'boolean', description: 'Controlled open state.' },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: Tooltip.Root.ChangeEventDetails) => void',
+      description: 'Event handler called when the tooltip opens or closes.',
+    },
+    {
+      name: 'onOpenChangeComplete',
+      type: '(open: boolean) => void',
+      description: 'Event handler called after open/close animations complete.',
+    },
+    {
+      name: 'disableHoverablePopup',
+      type: 'boolean',
+      default: 'false',
+      description: 'Whether the popup cannot be hovered without closing the tooltip.',
+    },
+    {
+      name: 'trackCursorAxis',
+      type: "'none' | 'x' | 'y' | 'both'",
+      default: "'none'",
+      description: 'Determines which axis the tooltip should track the cursor on.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Whether the tooltip is disabled.',
+    },
+    {
+      name: 'handle',
+      type: 'Tooltip.Handle<Payload>',
+      description: 'Handle created by Tooltip.createHandle() to connect detached triggers.',
+    },
+    {
+      name: 'triggerId',
+      type: 'string | null',
+      description: 'Controlled active trigger ID for multi-trigger tooltips.',
+    },
+    { name: 'defaultTriggerId', type: 'string | null', description: 'Initial active trigger ID.' },
+    {
+      name: 'actionsRef',
+      type: '(actions: Tooltip.Root.Actions) => void',
+      description: 'Callback ref receiving imperative close() and unmount() actions.',
+    },
+  ]}
+/>
+
+### Trigger
+
+An element to attach the tooltip to. Renders a `<button>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'handle',
+      type: 'Tooltip.Handle<Payload>',
+      description: 'Handle associating a detached trigger with a Tooltip.Root.',
+    },
+    {
+      name: 'payload',
+      type: 'Payload',
+      description: 'Payload passed to Tooltip.Root render children when this trigger opens.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '600',
+      description: 'Open delay on hover in milliseconds.',
+    },
+    {
+      name: 'closeDelay',
+      type: 'number',
+      default: '0',
+      description: 'Close delay on leave in milliseconds.',
+    },
+    {
+      name: 'closeOnClick',
+      type: 'boolean',
+      default: 'true',
+      description: 'Whether clicking the trigger closes the tooltip.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Prevents the tooltip from opening for this trigger without setting HTML disabled.',
+    },
+    {
+      name: 'render',
+      type: 'IntrinsicElementTag | ((props, state) => JSX.Element)',
+      description: 'Custom element or render callback.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-popup-open', description: 'Present when the corresponding tooltip is open.' },
+    {
+      name: 'data-trigger-disabled',
+      description: 'Present when the trigger or root tooltip is disabled.',
+    },
+  ]}
+/>
+
+### Portal
+
+A portal element that moves the popup to a different part of the DOM.
+
+<PropsTable
+  rows={[
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: 'Whether to keep the portal mounted while closed.',
+    },
+    {
+      name: 'container',
+      type: 'Element | ShadowRoot | null',
+      description: 'Parent element to render the portal into.',
+    },
+  ]}
+/>
+
+### Positioner
+
+Positions the tooltip against the trigger using Floating UI. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'side',
+      type: "'top' | 'bottom' | 'left' | 'right'",
+      default: "'top'",
+      description: 'Side of the anchor to place the popup.',
+    },
+    {
+      name: 'align',
+      type: "'start' | 'center' | 'end'",
+      default: "'center'",
+      description: 'Alignment relative to the specified side.',
+    },
+    {
+      name: 'sideOffset',
+      type: 'number',
+      default: '0',
+      description: 'Distance between the anchor and popup in pixels.',
+    },
+    {
+      name: 'alignOffset',
+      type: 'number',
+      default: '0',
+      description: 'Additional offset along the alignment axis in pixels.',
+    },
+    {
+      name: 'collisionPadding',
+      type: 'number',
+      default: '5',
+      description: 'Padding from collision boundary edges in pixels.',
+    },
+    {
+      name: 'sticky',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the popup in the viewport when the anchor scrolls out.',
+    },
+    {
+      name: 'anchor',
+      type: 'ReferenceElement | (() => ReferenceElement | undefined)',
+      description: 'Custom anchor element to position against.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the tooltip is open.' },
+    { name: 'data-closed', description: 'Present when the tooltip is closed.' },
+    { name: 'data-side', description: 'Actual side after collision handling.' },
+    { name: 'data-align', description: 'Actual alignment after collision handling.' },
+    { name: 'data-anchor-hidden', description: 'Present when the anchor is hidden.' },
+    {
+      name: 'data-instant',
+      description:
+        'Present when animations should be skipped (e.g. tracking-cursor, delay, focus, dismiss).',
+    },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    {
+      name: '--available-width',
+      description: 'Available width between trigger and viewport edge.',
+    },
+    {
+      name: '--available-height',
+      description: 'Available height between trigger and viewport edge.',
+    },
+    { name: '--anchor-width', description: 'Width of the anchor element.' },
+    { name: '--anchor-height', description: 'Height of the anchor element.' },
+    { name: '--transform-origin', description: 'Transform origin anchored to the trigger.' },
+    { name: '--positioner-width', description: 'Measured width of the positioner.' },
+    { name: '--positioner-height', description: 'Measured height of the positioner.' },
+  ]}
+/>
+
+### Popup
+
+A container for the tooltip contents. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the tooltip is open.' },
+    { name: 'data-closed', description: 'Present when the tooltip is closed.' },
+    { name: 'data-starting-style', description: 'Present when the tooltip begins animating in.' },
+    { name: 'data-ending-style', description: 'Present when the tooltip is animating out.' },
+    { name: 'data-side', description: 'Positioned side relative to the trigger.' },
+    { name: 'data-align', description: 'Alignment relative to the specified side.' },
+    {
+      name: 'data-instant',
+      description: 'Present when animations should be instant (delay | dismiss | focus).',
+    },
+  ]}
+/>
+
+### Arrow
+
+Displays an element positioned against the tooltip anchor. Renders a `<div>` element with `aria-hidden="true"`.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the tooltip is open.' },
+    { name: 'data-closed', description: 'Present when the tooltip is closed.' },
+    { name: 'data-side', description: 'Positioned side relative to the trigger.' },
+    { name: 'data-align', description: 'Alignment relative to the specified side.' },
+    {
+      name: 'data-uncentered',
+      description: 'Present when the arrow cannot be centered on the anchor.',
+    },
+    { name: 'data-instant', description: 'Present when animations should be instant.' },
+  ]}
+/>
+
+### Viewport
+
+A viewport for displaying direction-aware content transitions across multiple triggers. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-current',
+      description: 'Applied to the direct child wrapping the current content.',
+    },
+    {
+      name: 'data-previous',
+      description: 'Applied to the exiting content container during transitions.',
+    },
+    {
+      name: 'data-activation-direction',
+      description:
+        'Direction of the new trigger relative to the previous trigger (left/right, up/down).',
+    },
+    {
+      name: 'data-transitioning',
+      description: 'Present while transitioning between old and new content.',
+    },
+    { name: 'data-instant', description: 'Present when animations should be instant.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    {
+      name: '--popup-width',
+      description: 'Width of the parent popup for freezing dimensions during content transitions.',
+    },
+    {
+      name: '--popup-height',
+      description: 'Height of the parent popup for freezing dimensions during content transitions.',
+    },
+  ]}
+/>

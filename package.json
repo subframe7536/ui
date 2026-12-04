@@ -109,6 +109,11 @@
       "solid": "./dist/meter.jsx",
       "default": "./dist/meter.mjs"
     },
+    "./popover": {
+      "types": "./dist/popover.d.mts",
+      "solid": "./dist/popover.jsx",
+      "default": "./dist/popover.mjs"
+    },
     "./progress": {
       "types": "./dist/progress.d.mts",
       "solid": "./dist/progress.jsx",
@@ -163,6 +168,11 @@
       "types": "./dist/toolbar.d.mts",
       "solid": "./dist/toolbar.jsx",
       "default": "./dist/toolbar.mjs"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip.d.mts",
+      "solid": "./dist/tooltip.jsx",
+      "default": "./dist/tooltip.mjs"
     },
     "./types": {
       "types": "./dist/types.d.mts",

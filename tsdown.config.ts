@@ -19,6 +19,7 @@ const entry = {
   form: './src/form/index.ts',
   input: './src/input/index.ts',
   meter: './src/meter/index.ts',
+  popover: './src/popover/index.ts',
   progress: './src/progress/index.ts',
   radio: './src/radio/index.ts',
   'radio-group': './src/radio-group/index.ts',
@@ -30,6 +31,7 @@ const entry = {
   toggle: './src/toggle/index.ts',
   'toggle-group': './src/toggle-group/index.ts',
   toolbar: './src/toolbar/index.ts',
+  tooltip: './src/tooltip/index.ts',
   types: './src/types/index.ts',
 }
 
@@ -96,6 +98,7 @@ export default defineConfig([
       form: './src/form/index.ts',
       input: './src/input/index.ts',
       meter: './src/meter/index.ts',
+      popover: './src/popover/index.ts',
       progress: './src/progress/index.ts',
       radio: './src/radio/index.ts',
       'radio-group': './src/radio-group/index.ts',
@@ -107,6 +110,7 @@ export default defineConfig([
       toggle: './src/toggle/index.ts',
       'toggle-group': './src/toggle-group/index.ts',
       toolbar: './src/toolbar/index.ts',
+      tooltip: './src/tooltip/index.ts',
     },
     unbundle: true,
     clean: false,
