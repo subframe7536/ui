@@ -14,6 +14,11 @@ import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectLabelState extends Record<string, unknown> {
   disabled: boolean
+  valid: boolean | null
+  touched: boolean
+  dirty: boolean
+  filled: boolean
+  focused: boolean
 }
 
 export interface SelectLabelProps extends BaseUIComponentProps<'div', SelectLabelState> {}
@@ -43,6 +48,7 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
   )
 
   const state = (): SelectLabelState => ({
+    ...ctx.fieldState(),
     disabled: ctx.disabled(),
   })
 

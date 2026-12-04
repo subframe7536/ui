@@ -3,6 +3,7 @@ import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
+import type { FieldRootState } from '../../internals/field-root-context'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import type { REASONS } from '../../internals/reasons'
 import type {
@@ -75,6 +76,8 @@ export interface SelectContextValue {
   setSide: (side: Side) => void
   align: Accessor<Align>
   setAlign: (align: Align) => void
+  instant: Accessor<'click' | 'dismiss' | undefined>
+  fieldState: Accessor<FieldRootState>
   layerEntry: OverlayStackEntry
 }
 

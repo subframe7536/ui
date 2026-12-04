@@ -4,6 +4,26 @@ export type Orientation = 'horizontal' | 'vertical'
 
 export type Side = 'top' | 'bottom' | 'left' | 'right'
 export type Align = 'start' | 'center' | 'end'
+export type PositionMethod = 'absolute' | 'fixed'
+export type CollisionBoundary =
+  | 'clipping-ancestors'
+  | Element
+  | Array<Element>
+  | { x: number; y: number; width: number; height: number }
+export type CollisionPadding =
+  | number
+  | { top?: number; right?: number; bottom?: number; left?: number }
+export type CollisionAvoidance =
+  | {
+      side?: 'flip' | 'shift' | 'none' | undefined
+      align?: 'flip' | 'shift' | 'none' | undefined
+      fallbackAxisSide?: 'start' | 'end' | 'none' | undefined
+    }
+  | {
+      side?: 'none' | undefined
+      align?: 'shift' | 'none' | undefined
+      fallbackAxisSide?: 'start' | 'end' | 'none' | undefined
+    }
 
 export type OverlayPlacement = Side
 export type OverlayAlign = Align

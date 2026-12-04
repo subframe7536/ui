@@ -9,21 +9,37 @@ import type { TransitionStatus } from '../../internals/transition-status'
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
+  CollisionBoundary,
+  CollisionPadding,
   ElementPropsOf,
   IntrinsicElementTag,
+  PositionMethod,
   RenderElementProps,
   Side,
 } from '../../internals/types'
+import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPositionerState extends Record<string, unknown> {
   open: boolean
-  side: Side
+  side: Side | 'none'
   align: Align
+  anchorHidden: boolean
+  instant: 'click' | 'dismiss' | undefined
   transitionStatus: TransitionStatus
 }
 
 export interface SelectPositionerProps extends BaseUIComponentProps<'div', SelectPositionerState> {
+  /**
+   * An element to position the popup against.
+   */
+  anchor?: ReferenceElement | (() => ReferenceElement | undefined) | null | undefined
+  /**
+   * Determines which CSS `position` property to use.
+   * @default 'absolute'
+   */
+  positionMethod?: PositionMethod | undefined
   /**
    * Which side of the anchor element to align the popup against.
    * @default 'bottom'
@@ -45,14 +61,40 @@ export interface SelectPositionerProps extends BaseUIComponentProps<'div', Selec
    */
   alignOffset?: number | undefined
   /**
+   * An element or a rectangle that delimits the area that the popup is confined to.
+   * @default 'clipping-ancestors'
+   */
+  collisionBoundary?: CollisionBoundary | undefined
+  /**
    * Additional space to maintain from the edge of the collision boundary.
    * @default 5
    */
-  collisionPadding?: number | undefined
+  collisionPadding?: CollisionPadding | undefined
   /**
-   * An element to position the popup against.
+   * Minimum distance to maintain between the arrow and the edges of the popup.
+   * @default 5
    */
-  anchor?: ReferenceElement | (() => ReferenceElement | undefined) | undefined
+  arrowPadding?: number | undefined
+  /**
+   * Whether to maintain the popup in the viewport after the anchor element was scrolled out of view.
+   * @default false
+   */
+  sticky?: boolean | undefined
+  /**
+   * Whether to disable the popup tracking any layout shift of its positioning anchor.
+   * @default false
+   */
+  disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
+  /**
+   * Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text.
+   * Ignored in a filterable select.
+   * @default true
+   */
+  alignItemWithTrigger?: boolean | undefined
 }
 
 /**
@@ -61,6 +103,7 @@ export interface SelectPositionerProps extends BaseUIComponentProps<'div', Selec
  */
 export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   const ctx = useSelectContext()
+  const filterCtx = useOptionalSelectFilterContext() ?? null
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(el, (node) => {
@@ -72,6 +115,18 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
 
   const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
   const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
+  const alignItemWithTrigger = createMemo(() => !filterCtx && (props.alignItemWithTrigger ?? true))
+
+  const resolvedCollisionPadding = createMemo(() => {
+    const pad = props.collisionPadding
+    if (typeof pad === 'number') {
+      return pad
+    }
+    if (pad && typeof pad === 'object') {
+      return pad.top ?? pad.right ?? pad.bottom ?? pad.left ?? 5
+    }
+    return 5
+  })
 
   createEffect(
     () => ({ s: requestedSide(), a: requestedAlign() }),
@@ -92,9 +147,14 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
       return props.anchor ?? ctx.triggerElement()
     },
     placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
+    positionMethod: () => props.positionMethod,
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
-    overflowPadding: () => props.collisionPadding ?? 5,
+    overflowPadding: resolvedCollisionPadding,
+    collisionBoundary: () => props.collisionBoundary,
+    collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
+    sticky: () => Boolean(props.sticky),
     flip: () => true,
     slide: () => true,
     sameWidth: () => false,
@@ -106,20 +166,25 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     onPositionedChange() {},
   })
 
+  const renderedSide = (): Side | 'none' => (alignItemWithTrigger() ? 'none' : ctx.side())
+
   const state = (): SelectPositionerState => ({
     open: ctx.open(),
-    side: ctx.side(),
+    side: renderedSide(),
     align: ctx.align(),
+    anchorHidden: false,
+    instant: ctx.instant(),
     transitionStatus: ctx.transitionStatus(),
   })
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
+    const position = props.positionMethod ?? 'fixed'
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (typeof userStyle === 'string') {
-      return `position:fixed;top:0;left:0;${userStyle}`
+      return `position:${position};top:0;left:0;${userStyle}`
     }
     return {
-      position: 'fixed',
+      position,
       top: '0',
       left: '0',
       ...userStyle,
@@ -133,7 +198,14 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     'align',
     'sideOffset',
     'alignOffset',
+    'collisionBoundary',
     'collisionPadding',
+    'arrowPadding',
+    'sticky',
+    'disableAnchorTracking',
+    'collisionAvoidance',
+    'alignItemWithTrigger',
+    'positionMethod',
     'anchor',
     'class',
     'style',
@@ -160,8 +232,9 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     <Render
       role="presentation"
       {...ctx.transition.dataAttrs}
-      data-side={ctx.side()}
+      data-side={renderedSide()}
       data-align={ctx.align()}
+      data-instant={ctx.instant()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}

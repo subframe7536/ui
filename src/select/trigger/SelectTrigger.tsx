@@ -12,6 +12,7 @@ import type {
   IntrinsicElementTag,
   NativeButtonProps,
   RenderElementProps,
+  Side,
 } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -21,6 +22,13 @@ export interface SelectTriggerState extends Record<string, unknown> {
   readOnly: boolean
   required: boolean
   placeholder: boolean
+  value: unknown
+  popupSide: Side
+  valid: boolean | null
+  touched: boolean
+  dirty: boolean
+  filled: boolean
+  focused: boolean
 }
 
 export interface SelectTriggerProps
@@ -43,11 +51,14 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
 
   const state = (): SelectTriggerState => ({
+    ...ctx.fieldState(),
     open: ctx.open(),
     disabled: disabled(),
     readOnly: ctx.readOnly(),
     required: ctx.required(),
     placeholder: !ctx.hasValue(),
+    value: ctx.value(),
+    popupSide: ctx.side(),
   })
 
   const closedTypeahead = createTypeahead({
