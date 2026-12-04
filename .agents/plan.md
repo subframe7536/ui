@@ -135,7 +135,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Tabs` (`Root`, `List`, `Tab`, `Indicator`, `Panel`, `internals/composite`, `activateOnFocus`, `onSettled` + `ResizeObserver` for `--active-tab-*` CSS vars)
   - `Toolbar` (`Root`, `Button`, `Link`, `Separator`, `Group`, `Input`, `internals/composite` + `DirectionProvider`)
 
-- [ ] **M1.6 Custom Scroll Container (1)**
+- [x] **M1.6 Custom Scroll Container (1)**
   - `ScrollArea` (`Root`, `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner`, wired to `DirectionProvider`, `CSPProvider`, `timeout-manager`, `ResizeObserver`, overflow `data-overflow-*` hooks, and thumb drag)
 
 ---

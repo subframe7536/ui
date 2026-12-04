@@ -6,7 +6,7 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (24 / 41)
+## Shipped (25 / 41 — Wave 1 Complete)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
@@ -24,6 +24,7 @@ section: Components
 - **[Meter](/components/meter)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with range clamping and `Intl.NumberFormat`.
 - **[Progress](/components/progress)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with determinate/indeterminate status hooks and `Intl.NumberFormat`.
 - **[Radio & Radio Group](/components/radio-group)** — `Radio.Root`, `Radio.Indicator`, and `RadioGroup` with roving focus, RTL arrow selection, `Field`/`Form` integration, and native reset.
+- **[Scroll Area](/components/scroll-area)** — `Root`, `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` with overflow edge data attributes/CSS vars, thumb drag, RTL, and `CSPProvider` nonce support.
 - **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering, hover scroll arrows, and `Field`/`Form` integration.
 - **[Separator](/components/separator)** — Accessible horizontal/vertical ARIA separator.
 - **[Switch](/components/switch)** — `Root` and `Thumb` with `role="switch"`, hidden checkbox submission (`uncheckedValue`), `Field`/`Form` integration, and native form reset.
@@ -31,10 +32,6 @@ section: Components
 - **[Toggle](/components/toggle)** — Two-state press button with `aria-pressed`, cancelable `onPressedChange`, and `ToggleGroup` context integration.
 - **[Toggle Group](/components/toggle-group)** — Single/multiple selection, roving focus, RTL mirroring via `DirectionProvider`, and orientation hooks.
 - **[Toolbar](/components/toolbar)** — `Root`, `Button`, `Link`, `Separator`, `Group`, `Input` with composite roving focus, focusable-when-disabled controls, and RTL support.
-
-## Wave 1 — Remaining Custom Scroll Container (1)
-
-- **Scroll Container**: `ScrollArea`
 
 ## Wave 2 — Overlays & Feedback (6)
 
