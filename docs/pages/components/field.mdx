@@ -1,0 +1,93 @@
+---
+title: Field
+description: A component that provides labeling and validation for form controls.
+section: Components
+package: '@subf/ui/field'
+baseUi: https://base-ui.com/react/components/field
+---
+
+import { FieldBasicDemo } from '../../src/demos/field/basic'
+
+<Demo preview={<FieldBasicDemo />} title="Field.tsx">
+
+```tsx title="Field.tsx"
+import { Field } from '@subf/ui/field'
+
+export function FieldBasicDemo() {
+  return (
+    <Field.Root name="name">
+      <Field.Label>Name</Field.Label>
+      <Field.Control required />
+      <Field.Error match="valueMissing">Please enter your name.</Field.Error>
+      <Field.Description>Visible on your profile.</Field.Description>
+    </Field.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+```tsx title="Anatomy"
+import { Field } from '@subf/ui/field'
+
+export default () => (
+  <Field.Root>
+    <Field.Label />
+    <Field.Control />
+    <Field.Description />
+    <Field.Error />
+    <Field.Validity>{(state) => null}</Field.Validity>
+  </Field.Root>
+)
+```
+
+## API Reference
+
+### Field.Root
+
+<PropsTable
+  rows={[
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Identifies the field when a form is submitted.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Disables the field and its control.',
+    },
+    { name: 'invalid', type: 'boolean', description: 'Forcefully marks the field as invalid.' },
+    {
+      name: 'validate',
+      type: '(value, formValues) => string | string[] | null | Promise<...>',
+      description: 'Custom sync or async validation function.',
+    },
+    {
+      name: 'validationMode',
+      type: "'onSubmit' | 'onBlur' | 'onChange'",
+      description: 'Overrides Form validationMode.',
+    },
+    {
+      name: 'validationDebounceTime',
+      type: 'number',
+      defaultValue: '0',
+      description: 'Debounce delay in ms for onChange validation.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the field is disabled.' },
+    { name: 'data-valid', description: 'Present when the field is valid.' },
+    { name: 'data-invalid', description: 'Present when the field is invalid.' },
+    { name: 'data-dirty', description: 'Present when the value differs from its initial value.' },
+    { name: 'data-touched', description: 'Present after the control loses focus.' },
+    { name: 'data-filled', description: 'Present when the control has a non-empty value.' },
+    { name: 'data-focused', description: 'Present while the control has focus.' },
+  ]}
+/>

@@ -1,0 +1,267 @@
+import type { Accessor } from 'solid-js'
+import { untrack } from 'solid-js'
+
+import {
+  DEFAULT_VALIDITY_STATE,
+  type FieldRegisteredInput,
+  type FieldRegisteredInputs,
+  type FieldRootState,
+  type FieldStateSetter,
+  type FieldValidation,
+  type FieldValidityData,
+} from '../../internals/field-root-context'
+import { useFormContext, type FormValidationMode } from '../../internals/form-context'
+import { useLabelableContext } from '../../internals/labelable-provider'
+import { createTimeout } from '../../internals/timeout-manager'
+
+import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
+
+const validityKeys = Object.keys(DEFAULT_VALIDITY_STATE) as Array<keyof ValidityState>
+
+export type RegisteredInput = FieldRegisteredInput
+export type RegisteredInputs = FieldRegisteredInputs
+
+export function isEligibleInput(input: HTMLInputElement, form: HTMLFormElement | null): boolean {
+  if (input.matches(':disabled')) {
+    return false
+  }
+  if (!form || input.form === form) {
+    return true
+  }
+  return input.form === null && !input.hasAttribute('form')
+}
+
+function findRepresentativeInput(inputs: RegisteredInputs, form: HTMLFormElement | null) {
+  let fallback: HTMLInputElement | null = null
+  for (const input of inputs.keys()) {
+    if (!isEligibleInput(input, form)) {
+      continue
+    }
+    if (!input.validity.valid) {
+      return input
+    }
+    fallback ??= input
+  }
+  return fallback
+}
+
+const makeState = (customError: boolean): Record<keyof ValidityState, boolean> => ({
+  ...DEFAULT_VALIDITY_STATE,
+  valid: !customError,
+  customError,
+})
+
+const nativeErrors = (el: HTMLInputElement | null) =>
+  el?.validationMessage ? [el.validationMessage] : []
+
+export interface UseFieldValidationParameters {
+  setValidityData: FieldStateSetter<FieldValidityData>
+  validate: (
+    value: unknown,
+    formValues: Record<string, unknown>,
+  ) => string | string[] | null | void | Promise<string | string[] | null | void>
+  validityData: Accessor<FieldValidityData>
+  validationDebounceTime: Accessor<number>
+  invalid: Accessor<boolean>
+  markedDirtyRef: { current: boolean }
+  state: Accessor<FieldRootState>
+  shouldValidateOnChange: () => boolean
+  validationMode: Accessor<FormValidationMode>
+  registeredFieldIdRef: { current: string | undefined }
+}
+
+export type UseFieldValidationReturnValue = FieldValidation
+
+export function useFieldValidation(params: UseFieldValidationParameters): FieldValidation {
+  const { elementRef, formRef } = useFormContext()
+  const { controlId, getAriaDescribedBy } = useLabelableContext()
+  const timeout = createTimeout()
+  const inputRef: { current: HTMLInputElement | null } = { current: null }
+  const registeredInputs: RegisteredInputs = new Map()
+  let commitSeq = 0
+  let customValidity: [HTMLInputElement, string, string] | null = null
+
+  const registerInput = (el: HTMLInputElement, reg: RegisteredInput) => {
+    registeredInputs.set(el, reg)
+    return () => {
+      registeredInputs.delete(el)
+    }
+  }
+
+  const getInputControl = () => {
+    const el = findRepresentativeInput(registeredInputs, elementRef.current)
+    return (el && registeredInputs.get(el)?.controlRef.current) || null
+  }
+
+  const commit = async (value: unknown, revalidate = false): Promise<void> => {
+    const seq = ++commitSeq
+    const curVD = untrack(params.validityData)
+    const curInv = untrack(params.invalid)
+    const curState = untrack(params.state)
+    const curMode = untrack(params.validationMode)
+    const curId = untrack(controlId)
+
+    const setCustom = (el: HTMLInputElement, msg: string) => {
+      const displaced = el.validity.customError ? el.validationMessage : ''
+      const owned = msg.replace(/\r\n?/g, '\n')
+      el.setCustomValidity(owned)
+      customValidity = [el, owned, displaced]
+    }
+    const clearCustom = () => {
+      const rec = customValidity
+      customValidity = null
+      if (rec && (!rec[0].willValidate || rec[0].validationMessage === rec[1])) {
+        rec[0].setCustomValidity(rec[2])
+      }
+    }
+    const publish = (vs: FieldValidityData['state'], msgs: string[], extInv = curInv) => {
+      const errors = vs.valid === false ? msgs : []
+      const next: FieldValidityData = {
+        value,
+        state: vs,
+        error: errors[0] ?? '',
+        errors,
+        initialValue: curVD.initialValue,
+      }
+      const fid = params.registeredFieldIdRef.current ?? curId
+      const existing = fid != null ? formRef.current.fields.get(fid) : undefined
+      if (fid != null && existing) {
+        formRef.current.fields.set(fid, {
+          ...existing,
+          validityData: getCombinedFieldValidityData(next, extInv),
+        })
+      }
+      params.setValidityData(next)
+    }
+    const getState = (el: HTMLInputElement) => {
+      const s = {} as Record<keyof ValidityState, boolean>
+      for (const k of validityKeys) {
+        s[k] = el.validity[k]
+      }
+      let onlyMissing = false
+      for (const k of validityKeys) {
+        if (k === 'valid') {
+          continue
+        }
+        if (k === 'valueMissing' && s[k]) {
+          onlyMissing = true
+        } else if (s[k]) {
+          return s
+        }
+      }
+      if (onlyMissing && !params.markedDirtyRef.current) {
+        s.valid = true
+        s.valueMissing = false
+      }
+      return s
+    }
+    const resolveEl = () =>
+      registeredInputs.size > 0
+        ? findRepresentativeInput(registeredInputs, elementRef.current)
+        : inputRef.current
+
+    let el = resolveEl()
+    const refresh = () => {
+      el = resolveEl()
+      return el?.willValidate ? getState(el) : makeState(false)
+    }
+
+    if (revalidate) {
+      if (curState.valid !== false || !el) {
+        return
+      }
+      if (!el.validity.valueMissing) {
+        clearCustom()
+        const cur = resolveEl()
+        const foreign = cur?.validity.customError ? nativeErrors(cur) : []
+        publish(makeState(foreign.length > 0), foreign, false)
+        return
+      }
+      for (const k of validityKeys) {
+        if (k !== 'valid' && k !== 'valueMissing' && k !== 'customError' && el.validity[k]) {
+          return
+        }
+      }
+    }
+
+    timeout.clear()
+    clearCustom()
+    let nextState: FieldValidityData['state'] = refresh()
+    let errors = nativeErrors(el)
+
+    if (errors.length === 0 || params.shouldValidateOnChange()) {
+      const formValues: Record<string, unknown> = {}
+      for (const f of formRef.current.fields.values()) {
+        if (f.name) {
+          formValues[f.name] = f.getValue()
+        }
+      }
+      const res = params.validate(value, formValues)
+      let result: string | string[] | null | void
+      if (typeof res === 'object' && res !== null && 'then' in res) {
+        if (nextState.valid === false) {
+          publish(nextState, errors)
+        } else if (curMode === 'onSubmit' || !curVD.state.customError) {
+          nextState.valid = null
+          publish(nextState, errors)
+        }
+        result = await res
+        if (seq !== commitSeq) {
+          return
+        }
+        nextState = refresh()
+      } else {
+        result = res
+      }
+      errors = result ? ([] as string[]).concat(result).filter(Boolean) : []
+      if (errors.length > 0) {
+        nextState.valid = false
+        nextState.customError = true
+        if (el?.willValidate) {
+          setCustom(el, errors.join('\n'))
+        }
+      } else {
+        errors = nativeErrors(el)
+      }
+    }
+    publish(nextState, errors)
+  }
+
+  const change = (value: unknown, cancelPending = false) => {
+    timeout.clear()
+    commitSeq += 1
+    if (cancelPending) {
+      return
+    }
+    const onChange = params.shouldValidateOnChange()
+    const delay = untrack(params.validationDebounceTime)
+    if (onChange && value !== '' && delay) {
+      timeout.start(delay, () => void commit(value))
+    } else {
+      void commit(value, !onChange)
+    }
+  }
+
+  const getValidationProps = (disabled: boolean, ext: Record<string, unknown> = {}) => {
+    const describedBy = getAriaDescribedBy(
+      typeof ext['aria-describedby'] === 'string' ? ext['aria-describedby'] : undefined,
+    )
+    const s = params.state()
+    const inv = s.valid === false && !s.disabled && !disabled
+    return {
+      ...ext,
+      ...(describedBy !== undefined ? { 'aria-describedby': describedBy } : undefined),
+      ...(inv ? { 'aria-invalid': 'true' } : undefined),
+    }
+  }
+
+  return {
+    getValidationProps,
+    inputRef,
+    registeredInputs,
+    registerInput,
+    getInputControl,
+    commit,
+    change,
+  }
+}

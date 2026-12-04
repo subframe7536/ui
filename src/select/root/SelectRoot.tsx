@@ -1,5 +1,8 @@
+import { useFieldRootContext } from '../../internals/field-root-context'
+import { useFormContext } from '../../internals/form-context'
+import { createFormResetListener } from '../../internals/form-reset'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, untrack, onCleanup } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -180,7 +183,10 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   props: SelectRootProps<Value, Multiple>,
 ): JSX.Element {
   const multiple = createMemo(() => Boolean(props.multiple))
-  const disabled = createMemo(() => Boolean(props.disabled))
+  const field = useFieldRootContext(true)
+  const form = useFormContext()
+  const disabled = createMemo(() => Boolean(field.disabled() || props.disabled))
+  const effectiveName = createMemo(() => field.name() ?? props.name)
   const readOnly = createMemo(() => Boolean(props.readOnly))
   const required = createMemo(() => Boolean(props.required))
   const modal = createMemo(() => props.modal ?? true)
@@ -465,12 +471,70 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     layerEntry,
   }
 
+  const controlSource = Symbol('select-control')
+  const triggerRefObj: { current: HTMLElement | null } = { current: null }
+
+  createEffect(triggerElement, (el) => {
+    triggerRefObj.current = el ?? null
+  })
+
+  createEffect(
+    () => ({
+      enabled: !disabled(),
+      id: rootId() || triggerElement()?.id || 'select-control',
+      name: effectiveName(),
+      val: value(),
+      filled: hasValue(),
+    }),
+    ({ enabled, id: currentId, name: currentName, val, filled }) => {
+      field.setFilled(filled)
+      if (!enabled) {
+        field.registerFieldControl(controlSource, undefined)
+        return
+      }
+      field.registerFieldControl(controlSource, {
+        controlRef: triggerRefObj,
+        id: currentId,
+        name: currentName,
+        getValue: () => untrack(value),
+        value: val,
+      })
+    },
+  )
+
+  let prevSelectVal = untrack(value)
+  createEffect(value, (nextVal) => {
+    if (Object.is(nextVal, prevSelectVal)) {
+      return
+    }
+    prevSelectVal = nextVal
+    form.clearErrors(untrack(effectiveName))
+    field.setDirty(!Object.is(nextVal, untrack(field.validityData).initialValue))
+    field.validation.change(nextVal)
+  })
+
+  createFormResetListener(triggerElement, (event) => {
+    if (props.value !== undefined) {
+      return
+    }
+    const defaultVal =
+      props.defaultValue !== undefined ? props.defaultValue : untrack(multiple) ? [] : null
+    const details = createChangeEventDetails(REASONS.none, event)
+    setValueState(defaultVal, details)
+    field.setDirty(false)
+    form.clearErrors(untrack(effectiveName))
+  })
+
+  onCleanup(() => {
+    field.registerFieldControl(controlSource, undefined)
+  })
+
   return (
     <SelectProvider value={contextValue}>
       {props.children}
-      <Show when={props.name !== undefined}>
+      <Show when={effectiveName() !== undefined}>
         <HiddenInput
-          name={props.name}
+          name={effectiveName()}
           value={serializedFormValue()}
           disabled={disabled()}
           required={required() && !hasValue()}

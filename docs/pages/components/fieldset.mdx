@@ -1,0 +1,44 @@
+---
+title: Fieldset
+description: A native fieldset element with an easily stylable legend.
+section: Components
+package: '@subf/ui/fieldset'
+baseUi: https://base-ui.com/react/components/fieldset
+---
+
+import { FieldsetBasicDemo } from '../../src/demos/fieldset/basic'
+
+<Demo preview={<FieldsetBasicDemo />} title="Fieldset.tsx">
+
+```tsx title="Fieldset.tsx"
+import { Fieldset } from '@subf/ui/fieldset'
+
+export function FieldsetBasicDemo() {
+  return (
+    <Fieldset.Root>
+      <Fieldset.Legend>Billing details</Fieldset.Legend>
+    </Fieldset.Root>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Fieldset.Root
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Disables the fieldset and propagates to legend and nested fieldsets.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-disabled', description: 'Present when the fieldset is disabled.' }]}
+/>

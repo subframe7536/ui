@@ -111,7 +111,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Progress` (`Root`, `Label`, `Track`, `Indicator`, `Value` with `labelable-provider` and `Intl.NumberFormat`)
   - `Meter` (`Root`, `Label`, `Track`, `Indicator`, `Value`)
 
-- [ ] **M1.2 Form Infrastructure (4) + Unlock Deferred Tests**
+- [x] **M1.2 Form Infrastructure (4) + Unlock Deferred Tests**
   - `Form` (native constraint validation, external `errors`, `onClearErrors`, `onFormSubmit`, `validationMode`)
   - `Field` (`Root`, `Label`, `Control`, `Description`, `Error`, `Validity`, `Item`, wired to `field-root-context`, `labelable-provider`, `form-reset`)
   - `Fieldset` (`Root`, `Legend`, `aria-labelledby`, group `disabled`)

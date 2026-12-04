@@ -1,0 +1,67 @@
+---
+title: Form
+description: A native form element with consolidated validation and error handling.
+section: Components
+package: '@subf/ui/form'
+baseUi: https://base-ui.com/react/components/form
+---
+
+import { FormBasicDemo } from '../../src/demos/form/basic'
+
+<Demo preview={<FormBasicDemo />} title="Form.tsx">
+
+```tsx title="Form.tsx"
+import { Button } from '@subf/ui/button'
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+
+export function FormBasicDemo() {
+  return (
+    <Form onFormSubmit={(values) => console.log(values)}>
+      <Field.Root name="url">
+        <Field.Label>Homepage</Field.Label>
+        <Field.Control type="url" required />
+        <Field.Error />
+      </Field.Root>
+      <Button type="submit">Submit</Button>
+    </Form>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Form
+
+<PropsTable
+  rows={[
+    {
+      name: 'validationMode',
+      type: "'onSubmit' | 'onBlur' | 'onChange'",
+      defaultValue: "'onSubmit'",
+      description: 'Determines when fields validate.',
+    },
+    {
+      name: 'errors',
+      type: 'Record<string, string | string[]>',
+      description: 'External validation errors keyed by field name.',
+    },
+    {
+      name: 'onClearErrors',
+      type: '(errors: FormErrors) => void',
+      description: 'Called when field errors are cleared on edit.',
+    },
+    {
+      name: 'onFormSubmit',
+      type: '(formValues: FormValues, eventDetails: Form.SubmitEventDetails) => void',
+      description: 'Called with collected field values when validation passes.',
+    },
+    {
+      name: 'actionsRef',
+      type: '((actions: Form.Actions) => void) | { current: Form.Actions | null }',
+      description: 'Imperative actions exposing `validate(fieldName?)`.',
+    },
+  ]}
+/>

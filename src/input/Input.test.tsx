@@ -1,0 +1,122 @@
+import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
+import { describe, expect, it, vi } from 'vitest'
+
+import { Field } from '../field'
+import { Form } from '../form'
+
+import { Input, InputDataAttributes } from './index'
+
+describe('<Input />', () => {
+  it('renders a native input element and forwards ref and native attributes', () => {
+    let capturedRef: HTMLInputElement | undefined
+
+    render(() => (
+      <Input
+        ref={(el) => {
+          capturedRef = el
+        }}
+        id="email-input"
+        type="email"
+        placeholder="name@example.com"
+        name="email"
+      />
+    ))
+
+    const input = screen.getByPlaceholderText('name@example.com') as HTMLInputElement
+    expect(input.tagName).toBe('INPUT')
+    expect(input.id).toBe('email-input')
+    expect(input.type).toBe('email')
+    expect(input.name).toBe('email')
+    expect(input.disabled).toBe(false)
+    expect(input.hasAttribute(InputDataAttributes.disabled)).toBe(false)
+    expect(capturedRef).toBe(input)
+  })
+
+  it('supports uncontrolled defaultValue, onValueChange, cancel(), and native form reset', () => {
+    const handleValueChange = vi.fn()
+
+    render(() => (
+      <Form data-testid="form">
+        <Field.Root name="note">
+          <Input defaultValue="hello" onValueChange={handleValueChange} />
+        </Field.Root>
+      </Form>
+    ))
+
+    const input = screen.getByRole('textbox') as HTMLInputElement
+    expect(input.value).toBe('hello')
+
+    fireEvent.input(input, { target: { value: 'hello world' } })
+    expect(handleValueChange).toHaveBeenCalledTimes(1)
+    expect(handleValueChange.mock.calls[0]![0]).toBe('hello world')
+    expect(input.hasAttribute(InputDataAttributes.dirty)).toBe(true)
+
+    const form = screen.getByTestId('form') as HTMLFormElement
+    form.reset()
+    flush()
+    expect(input.value).toBe('hello')
+    expect(input.hasAttribute(InputDataAttributes.dirty)).toBe(false)
+  })
+
+  it('supports controlled value and restores DOM value when eventDetails.cancel() is called', () => {
+    function ControlledInput() {
+      const [value, setValue] = createSignal('abc')
+      return (
+        <Input
+          value={value()}
+          onValueChange={(next, details) => {
+            if (next.length <= 4) {
+              setValue(next)
+            } else {
+              details.cancel()
+            }
+          }}
+        />
+      )
+    }
+
+    render(() => <ControlledInput />)
+    const input = screen.getByRole('textbox') as HTMLInputElement
+    expect(input.value).toBe('abc')
+
+    fireEvent.input(input, { target: { value: 'abcd' } })
+    expect(input.value).toBe('abcd')
+
+    fireEvent.input(input, { target: { value: 'abcde' } })
+    expect(input.value).toBe('abcd')
+  })
+
+  it('integrates with Field.Root for dirty, touched, filled, focused, valid, and invalid states', async () => {
+    render(() => (
+      <Field.Root
+        name="username"
+        validationMode="onBlur"
+        validate={(v) => (v === 'bad' ? 'Invalid username' : null)}
+      >
+        <Field.Label>Username</Field.Label>
+        <Input defaultValue="" />
+        <Field.Error />
+      </Field.Root>
+    ))
+
+    const input = screen.getByRole('textbox') as HTMLInputElement
+    expect(input.hasAttribute(InputDataAttributes.filled)).toBe(false)
+
+    fireEvent.focus(input)
+    expect(input.hasAttribute(InputDataAttributes.focused)).toBe(true)
+
+    fireEvent.input(input, { target: { value: 'bad' } })
+    expect(input.hasAttribute(InputDataAttributes.dirty)).toBe(true)
+    expect(input.hasAttribute(InputDataAttributes.filled)).toBe(true)
+
+    fireEvent.blur(input)
+    await Promise.resolve()
+    flush()
+    expect(input.hasAttribute(InputDataAttributes.touched)).toBe(true)
+    expect(input.hasAttribute(InputDataAttributes.focused)).toBe(false)
+    expect(input.hasAttribute(InputDataAttributes.invalid)).toBe(true)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText('Invalid username')).toBeTruthy()
+  })
+})
