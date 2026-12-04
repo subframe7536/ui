@@ -5,6 +5,7 @@ import type { ExportsOptions } from 'tsdown'
 const entry = {
   index: './src/index.ts',
   accordion: './src/accordion/index.ts',
+  'alert-dialog': './src/alert-dialog/index.ts',
   avatar: './src/avatar/index.ts',
   button: './src/button/index.ts',
   checkbox: './src/checkbox/index.ts',
@@ -81,6 +82,7 @@ export default defineConfig([
     entry: {
       index: './src/index.ts',
       accordion: './src/accordion/index.ts',
+      'alert-dialog': './src/alert-dialog/index.ts',
       avatar: './src/avatar/index.ts',
       button: './src/button/index.ts',
       checkbox: './src/checkbox/index.ts',
