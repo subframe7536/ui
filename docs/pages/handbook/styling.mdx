@@ -1,49 +1,103 @@
 ---
 title: Styling
-description: Style @subf/ui components with UnoCSS, Tailwind CSS, functional class props, data attributes, and CSS variables.
+description: Style unstyled @subf/ui primitives using data attributes, CSS variables, functional class/style callbacks, UnoCSS, Tailwind CSS, or CSS Modules.
 section: Handbook
+baseUi: https://base-ui.com/react/handbook/styling
 ---
 
-## Styling with UnoCSS
+`@subf/ui` ships zero CSS. Every component exposes semantic `data-*` attributes, CSS custom properties, and functional `class`/`style` callbacks so you can pair it with UnoCSS, Tailwind CSS, CSS Modules, or plain stylesheets.
 
-Because `@subf/ui` exposes semantic `data-*` attributes on every stateful part, you can style open, closed, highlighted, selected, disabled, and transition states directly with UnoCSS `data-[...]` variants:
+## Style hooks
 
-```tsx title="StyledSelectItem.tsx"
-<Select.Item
-  value="solid"
-  class="rounded-lg px-2.5 py-1.5 text-sm select-none data-[highlighted]:(bg-black text-white) data-[disabled]:opacity-40"
->
-  <Select.ItemText>SolidJS 2.0</Select.ItemText>
-</Select.Item>
+### Data attributes
+
+Stateful parts reflect their state on the DOM via `data-*` attributes (for example `data-open`, `data-closed`, `data-checked`, `data-unchecked`, `data-disabled`, `data-highlighted`, `data-side`, `data-align`, `data-starting-style`, `data-ending-style`):
+
+```css title="styles.css"
+.Trigger[data-popup-open] {
+  background-color: var(--surface-active);
+}
+
+.Item[data-highlighted] {
+  background-color: var(--accent);
+  color: white;
+}
 ```
 
-## Functional `class` and `style` props
+### Functional `class` and `style` callbacks
 
-Just like Base UI, every rendered part accepts either a static value or a function receiving the part's current `state`:
+Unlike React Base UI's `className`, SolidJS 2.0 components accept `class` and `style` as either static values or reactive functions receiving the part's `state` object:
 
-```tsx title="FunctionalClass.tsx"
-<Select.Trigger
-  class={(state) => [
-    'inline-flex h-9 items-center rounded-lg border px-3 text-sm',
-    state.open && 'border-blue-500 ring-2 ring-blue-500/20',
-    state.disabled && 'cursor-not-allowed opacity-50',
-  ]}
->
-  <Select.Value placeholder="Choose an option" />
-</Select.Trigger>
+```tsx title="State-driven class"
+import { Switch } from '@subf/ui/switch'
+
+export function StyledSwitch() {
+  return (
+    <Switch.Root
+      class={(state) =>
+        `inline-flex h-6 w-11 rounded-full transition-colors ${
+          state.checked ? 'bg-blue-600' : 'bg-gray-300'
+        }`
+      }
+    >
+      <Switch.Thumb
+        class={(state) =>
+          `block size-5 rounded-full bg-white transition-transform ${
+            state.checked ? 'translate-x-5' : 'translate-x-0.5'
+          }`
+        }
+      />
+    </Switch.Root>
+  )
+}
 ```
 
-Notice that `@subf/ui` uses SolidJS 2.0's native `class` prop (`JSX.ClassValue` — strings, conditional objects, and nested arrays) rather than React's `className`.
+### CSS custom properties
 
-## CSS custom properties
+Positioned and measurable parts publish dynamic geometry via CSS variables such as `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, and `--transform-origin`:
 
-Positioned and nested components expose runtime measurements as CSS custom properties:
+```css title="popup.css"
+.Popup {
+  min-width: var(--anchor-width);
+  max-height: var(--available-height);
+  transform-origin: var(--transform-origin);
+}
+```
 
-- **Dialog.Popup**: `--nested-dialogs` (number of open nested child dialogs).
-- **Select.Positioner**: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, and `--transform-origin`.
+## UnoCSS & Tailwind CSS
 
-```tsx title="MatchTriggerWidth.tsx"
-<Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-xl border bg-white p-1 shadow-lg">
-  ...
-</Select.Popup>
+Use attribute selectors (`data-[open]:...`, `data-[highlighted]:...`, `data-[starting-style]:...`) directly in `class`:
+
+```tsx title="UnoCSS / Tailwind example"
+import { Checkbox } from '@subf/ui/checkbox'
+
+export function TailwindCheckbox() {
+  return (
+    <Checkbox.Root class="flex size-5 items-center justify-center rounded border border-gray-400 data-[checked]:bg-black data-[checked]:text-white">
+      <Checkbox.Indicator>✓</Checkbox.Indicator>
+    </Checkbox.Root>
+  )
+}
+```
+
+## CSS Modules
+
+Import a `.module.css` file and combine it with data attribute selectors for zero-runtime scoped styles:
+
+```tsx title="CSS Modules"
+import { Accordion } from '@subf/ui/accordion'
+import styles from './Accordion.module.css'
+
+export function ScopedAccordion() {
+  return (
+    <Accordion.Root class={styles.root}>
+      <Accordion.Item class={styles.item}>
+        <Accordion.Header>
+          <Accordion.Trigger class={styles.trigger}>Section 1</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel class={styles.panel}>Content</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  )
+}
 ```

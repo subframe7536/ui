@@ -1,26 +1,31 @@
 ---
 title: Accessibility
-description: Built-in WAI-ARIA roles, focus management, keyboard navigation, and screen reader support.
+description: Accessibility guarantees, WAI-ARIA patterns, keyboard navigation, focus management, and testing practices in @subf/ui.
 section: Overview
+baseUi: https://base-ui.com/react/overview/accessibility
 ---
 
-## WAI-ARIA compliance
+Every `@subf/ui` primitive implements the WAI-ARIA Authoring Practices Guide (APG) patterns aligned with Base UI.
 
-Every primitive in `@subf/ui` follows the [WAI-ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/) and aligns with Base UI's accessibility guarantees:
+## Keyboard navigation
 
-- **Automatic ID association** — `Dialog.Title` and `Dialog.Description` automatically wire `aria-labelledby` and `aria-describedby` onto `Dialog.Popup`. `Select.Label` and `Select.GroupLabel` associate with `Select.Trigger`, `Select.List`, and `Select.Group`.
-- **Background inerting** — Modal overlays apply reference-counted `aria-hidden="true"` to sibling DOM subtrees while open, preventing screen readers from escaping behind an active modal.
-- **Scroll locking** — Modal dialogs lock background scroll with scrollbar-width compensation so the page does not shift horizontally.
+- Composite controls (`Menu`, `Menubar`, `Tabs`, `Toolbar`, `RadioGroup`, `ToggleGroup`, `Select`, `Combobox`, `Autocomplete`, `NavigationMenu`) support arrow-key roving focus, `Home`/`End`, and typeahead search where applicable.
+- RTL direction is automatically respected when wrapped in `<DirectionProvider direction="rtl">`.
 
 ## Focus management
 
-- **Initial & final focus** — `Dialog.Popup` moves focus into the dialog on open (configurable via `initialFocus`) and restores focus to the trigger on close (configurable via `finalFocus`).
-- **Focus containment** — Modal and `'trap-focus'` dialogs cycle `Tab` and `Shift+Tab` inside composed-tree focusable descendants.
-- **Nested overlay stack** — Multiple open overlays coordinate via a per-document LIFO stack. Pressing `Escape` or clicking outside only dismisses the topmost overlay layer.
+- Modal overlays (`Dialog`, `AlertDialog`, `Drawer`, modal `Select`, modal `Popover`) trap or isolate background interaction via `aria-hidden` outside the overlay and restore focus to the trigger (or custom `finalFocus` target) on close.
+- Use `initialFocus` and `finalFocus` on popup components when you need to override default focus placement.
 
-## Keyboard interactions
+## Accessible labels
 
-All interactive primitives support full keyboard control out of the box:
+- Form controls (`Input`, `Checkbox`, `Switch`, `Slider`, `NumberField`, `OTPField`, `PasswordField`, `Select`, `Combobox`, `RadioGroup`) automatically wire `aria-labelledby` and `aria-describedby` when placed inside `<Field.Root>` or paired with their dedicated `Label` part.
+- Icon-only buttons and triggers should always include `aria-label` or visually hidden text.
 
-- **Dialog**: `Escape` dismisses the top dialog; `Tab` / `Shift+Tab` cycles focus within the popup.
-- **Select**: `ArrowDown` / `ArrowUp` move highlight across enabled options, `Home` / `End` jump to the first or last option, `Enter` / `Space` selects, `Escape` closes, and printable characters trigger incremental typeahead search.
+## Color contrast
+
+Because `@subf/ui` is completely unstyled, you control color contrast. Ensure text meets WCAG 2.1 AA contrast ratios (`4.5:1` for normal text, `3:1` for large text and UI boundaries) across default, `:hover`, `:focus-visible`, `[data-highlighted]`, and `[data-disabled]` states.
+
+## Testing
+
+Verify accessibility in your own components using `@solidjs/testing-library` role queries (`getByRole`, `getByLabelText`) and `vitest` — querying by accessible role catches missing labels, broken `aria-controls`, and invalid ARIA states early.

@@ -1,47 +1,57 @@
 ---
 title: TypeScript
-description: Strict TypeScript types, merged component namespaces, and shared Base UI types.
+description: Use @subf/ui component namespaces, Props/State/ChangeEventDetails types, and generic wrapper components in TypeScript.
 section: Handbook
+baseUi: https://base-ui.com/react/handbook/typescript
 ---
 
-## Merged component namespaces
+`@subf/ui` is written in strict TypeScript and exports full `.d.mts` declarations for every root and subpath entry.
 
-Every component part exports a merged TypeScript namespace matching `@base-ui/react`, so you can reference `Props`, `State`, `Actions`, `ChangeEventReason`, and `ChangeEventDetails` directly from the component namespace:
+## Namespaces
 
-```tsx title="ComponentTypes.tsx"
-import { Dialog } from '@subf/ui/dialog'
-import type { Select } from '@subf/ui/select'
+Every component part exports its associated types on a matching TypeScript namespace (mirroring Base UI 1:1):
 
-type MyDialogProps = Dialog.Root.Props
-type MyPopupState = Dialog.Popup.State
-type MyChangeDetails = Dialog.Root.ChangeEventDetails
+- `Component.Part.Props` — full props interface for the part
+- `Component.Part.State` — reactive state object passed to `class`, `style`, and `render` callbacks
+- `Component.Root.ChangeEventReason` & `Component.Root.ChangeEventDetails` — typed change event metadata
+- `Component.Root.Actions` — imperative action handles for `actionsRef`
 
-type FontSelectProps = Select.Root.Props<'sans' | 'serif' | 'mono', false>
+```tsx title="Using namespace types"
+import { Select } from '@subf/ui/select'
+
+type RootProps = Select.Root.Props<string>
+type PositionerProps = Select.Positioner.Props
+type PositionerState = Select.Positioner.State
+type ChangeDetails = Select.Root.ChangeEventDetails
 ```
 
-## Shared public types
+## Generic wrapper components
 
-Import shared event, render, and styling types from `@subf/ui/types` (or root `@subf/ui`):
+Preserve generic value inference when wrapping multi-value or typed primitives like `Select`, `Combobox`, `Autocomplete`, `RadioGroup`, or `ToggleGroup`:
 
-```ts title="SharedTypes.ts"
+```tsx title="Typed Select wrapper"
+import { Select } from '@subf/ui/select'
+import type { JSX } from '@solidjs/web'
+
+export function MySelect<Value = string, Multiple extends boolean | undefined = false>(
+  props: Select.Root.Props<Value, Multiple>,
+): JSX.Element {
+  return <Select.Root {...props} />
+}
+```
+
+## Shared utility types
+
+Import shared positioning and render types directly from `@subf/ui/types`:
+
+```ts title="Shared types"
 import type {
-  BaseUIChangeEventDetails,
+  Align,
   BaseUIComponentProps,
-  BaseUIEvent,
-  ComponentRenderFn,
-  ComponentRenderProp,
+  CollisionAvoidance,
+  CollisionBoundary,
+  Orientation,
+  PositionMethod,
+  Side,
 } from '@subf/ui/types'
-```
-
-## Data attribute & CSS variable constants
-
-Every stateful part also exports typed string constant namespaces for programmatic queries or tests:
-
-```ts title="Constants.ts"
-import { DialogPopupCssVariables, DialogPopupDataAttributes } from '@subf/ui/dialog'
-import { SelectPositionerCssVariables } from '@subf/ui/select'
-
-console.log(DialogPopupDataAttributes.nestedDialogOpen) // 'data-nested-dialog-open'
-console.log(DialogPopupCssVariables.nestedDialogs) // '--nested-dialogs'
-console.log(SelectPositionerCssVariables.anchorWidth) // '--anchor-width'
 ```

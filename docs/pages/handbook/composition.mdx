@@ -1,58 +1,52 @@
 ---
 title: Composition
-description: Customize rendered elements with the render prop, ref composition, and cancelable event handlers.
+description: Compose @subf/ui primitives with custom HTML tags, SolidJS 2.0 render functions, composed event handlers, and array refs.
 section: Handbook
+baseUi: https://base-ui.com/react/handbook/composition
 ---
 
-## The `render` prop
+In `@subf/ui`, every visual part accepts a `render` prop designed specifically for SolidJS 2.0's fine-grained JSX without React element cloning.
 
-Every rendered part accepts a `render` prop for polymorphism without an `as` prop.
+## Changing the default rendered element
 
-### HTML tag string
+Pass an intrinsic HTML tag name directly as a string:
 
-Pass any intrinsic HTML tag name to swap the underlying element:
+```tsx title="String tag render prop"
+import { Button } from '@subf/ui/button'
 
-```tsx title="RenderTag.tsx"
-<Dialog.Title render="h3" class="text-lg font-semibold">
-  Settings
-</Dialog.Title>
+export function LinkButton() {
+  return (
+    <Button render="a" nativeButton={false} href="/overview/quick-start">
+      Get started
+    </Button>
+  )
+}
 ```
 
-For button parts (`Dialog.Trigger`, `Dialog.Close`, `Select.Trigger`), passing a non-`'button'` tag string automatically switches accessibility semantics to a non-native button (`role="button"`, `tabindex`, keyboard activation) unless `nativeButton` is explicitly overridden.
+When changing a `<button>`-based part (such as `Button`, `Dialog.Trigger`, `Menu.Trigger`, or `Select.Trigger`) to a non-button element like `<a>` or `<div>`, set `nativeButton={false}` so `@subf/ui` applies `role="button"`, keyboard activation, and `aria-disabled` automatically.
 
-### Render function
+## Render function
 
-Pass a render function `(props, state) => JSX.Element` to integrate custom components or router links. Remember to spread `props` onto your rendered element:
+For custom components or full control over the rendered element, pass a render function `(props, state) => JSX.Element`. Spread `props` onto the underlying element so ARIA attributes, `data-*` hooks, refs, and composed event handlers stay wired:
 
-```tsx title="RenderFunction.tsx"
-<Dialog.Trigger
-  render={(props, state) => (
-    <a {...props} href="#notifications" data-active={state.open ? '' : undefined}>
-      Notifications
-    </a>
-  )}
-/>
+```tsx title="Render function with state"
+import { Tooltip } from '@subf/ui/tooltip'
+
+export function CustomTrigger() {
+  return (
+    <Tooltip.Trigger
+      render={(props, state) => (
+        <button {...props} data-custom-open={state.open ? '' : undefined}>
+          Hover me
+        </button>
+      )}
+    />
+  )
+}
 ```
 
-<Callout type="info" title="Why no element-style render={<a />}?">
-  Unlike React, SolidJS JSX creates real DOM nodes eagerly when evaluated. Element-style `render=
-  {<a />}` is intentionally omitted in favor of `render="a"` and `render=
-  {(props, state) => <a {...props} />}`.
-</Callout>
+## How props, events, and refs are merged
 
-## Event interception
-
-User event handlers always execute **before** `@subf/ui`'s internal handlers. Call `event.preventBaseUIHandler()` to skip the built-in behavior without blocking browser defaults:
-
-```tsx title="PreventHandler.tsx"
-<Dialog.Trigger
-  onClick={(event) => {
-    if (!isAuthenticated()) {
-      event.preventBaseUIHandler()
-      redirectToLogin()
-    }
-  }}
->
-  Account settings
-</Dialog.Trigger>
-```
+- **Event handlers**: User-supplied `onClick`, `onKeyDown`, `onFocus`, `onBlur`, etc. are composed with internal handlers via `composeHandlers`. Calling `event.preventBaseUIHandler()` skips the primitive's internal handler while keeping your handler active.
+- **Refs**: SolidJS 2.0 supports native array refs (`ref={[props.ref, internalRef]}`), so both your `ref` callback and the primitive's internal element reference stay synchronized.
+- **Classes & styles**: Both static values and `(state) => ...` callbacks are supported on `class` and `style`.

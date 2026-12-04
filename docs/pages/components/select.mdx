@@ -107,6 +107,17 @@ export default () => (
 )
 ```
 
+## Usage guidelines
+
+- **Input-triggered popups**: Use [Combobox](/components/combobox) when you want an input to trigger the popup.
+- **Special positioning behavior**: The select popup by default overlaps its trigger so the selected item's text is aligned with the trigger's value text (`alignItemWithTrigger={true}`). Set `alignItemWithTrigger={false}` to position the popup below or above the trigger instead.
+- **Form controls must have an accessible name**: Prefer `<Select.Label>`, or provide an `aria-label` on `<Select.Trigger>` when no visible label is rendered. See the [Forms handbook](/handbook/forms).
+- **Closing animations**: The popup stays mounted until its closing CSS transition or animation completes. See [Animation](/handbook/animation).
+
+## Positioning
+
+`<Select.Positioner>` defaults `alignItemWithTrigger` to `true`, which exposes `data-side="none"` on the positioner so you can style overlapping menus distinctly from directional popups. Pass `alignItemWithTrigger={false}` (or wrap `Select.Root` in `Select.FilterProvider`) to use standard directional placement (`side`, `align`, `sideOffset`, `alignOffset`, `collisionBoundary`, `collisionAvoidance`).
+
 ## Examples
 
 ### Filterable select

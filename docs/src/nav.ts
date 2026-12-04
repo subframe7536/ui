@@ -25,6 +25,8 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Styling', href: '/handbook/styling' },
       { title: 'Animation', href: '/handbook/animation' },
       { title: 'Composition', href: '/handbook/composition' },
+      { title: 'Customization', href: '/handbook/customization' },
+      { title: 'Forms', href: '/handbook/forms' },
       { title: 'TypeScript', href: '/handbook/typescript' },
     ],
   },

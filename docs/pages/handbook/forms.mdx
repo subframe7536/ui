@@ -1,0 +1,135 @@
+---
+title: Forms
+description: Build accessible forms with @subf/ui using Field, Fieldset, Form, native constraint validation, custom validators, and server-side error reporting.
+section: Handbook
+baseUi: https://base-ui.com/react/handbook/forms
+---
+
+## Naming form controls
+
+Pass a `name` prop on `<Field.Root>` (or directly on any form control such as `Input`, `Checkbox.Root`, `Switch.Root`, `Select.Root`, `Slider.Root`, `NumberField.Root`, `OTPField.Root`, `PasswordField.Root`, or `RadioGroup`) so native `<form>` submission and `FormData` automatically include its value:
+
+```tsx title="Named form controls"
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+import { Select } from '@subf/ui/select'
+
+export function ProfileForm() {
+  return (
+    <Form
+      onFormSubmit={(values) => {
+        console.log('Submitted values:', values)
+      }}
+    >
+      <Field.Root name="username">
+        <Field.Label>Username</Field.Label>
+        <Field.Control required minlength={3} placeholder="subframe7536" />
+        <Field.Error />
+      </Field.Root>
+
+      <Field.Root name="role">
+        <Select.Root defaultValue="engineer">
+          <Select.Label>Role</Select.Label>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.List>
+                  <Select.Item value="engineer">
+                    <Select.ItemText>Engineer</Select.ItemText>
+                  </Select.Item>
+                  <Select.Item value="designer">
+                    <Select.ItemText>Designer</Select.ItemText>
+                  </Select.Item>
+                </Select.List>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Field.Root>
+
+      <button type="submit">Save</button>
+    </Form>
+  )
+}
+```
+
+## Building form fields
+
+`<Field.Root>` automatically links `<Field.Label>`, `<Field.Description>`, and `<Field.Error>` to the nested control via `id`, `aria-labelledby`, and `aria-describedby`, and propagates field state (`disabled`, `invalid`, `dirty`, `touched`, `filled`, `focused`) as `data-*` attributes and state callback arguments.
+
+Use `<Fieldset.Root>` with `<Fieldset.Legend>` to group related controls (such as a `CheckboxGroup` or `RadioGroup`).
+
+## Constraint validation
+
+`<Form>` integrates with native HTML5 constraint validation (`required`, `minlength`, `maxlength`, `pattern`, `min`, `max`, `type="email"`, `type="url"`). Choose when validation runs via `validationMode` on `<Form>` or `<Field.Root>`:
+
+- `'onSubmit'` (default): Validates on submit, then re-validates on change until valid.
+- `'onBlur'`: Validates when the control loses focus.
+- `'onChange'`: Validates on every value change.
+
+## Custom validation
+
+Pass a synchronous or asynchronous `validate` function to `<Field.Root>` returning an error message string, an array of strings, or `null` when valid:
+
+```tsx title="Custom validator"
+import { Field } from '@subf/ui/field'
+
+export function EmailField() {
+  return (
+    <Field.Root
+      name="email"
+      validationMode="onBlur"
+      validate={(value) => {
+        if (typeof value === 'string' && !value.endsWith('@example.com')) {
+          return 'Please use a company @example.com address.'
+        }
+        return null
+      }}
+    >
+      <Field.Label>Work email</Field.Label>
+      <Field.Control type="email" required />
+      <Field.Error />
+    </Field.Root>
+  )
+}
+```
+
+## Server-side validation
+
+Pass an `errors` object (`Record<string, string | string[]>`) to `<Form>` to display errors returned by your backend. Editing a field automatically clears its server error via `onClearErrors`:
+
+```tsx title="Server-side errors"
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+import { createSignal } from 'solid-js'
+
+export function ServerValidatedForm() {
+  const [errors, setErrors] = createSignal<Record<string, string>>({})
+
+  return (
+    <Form
+      errors={errors()}
+      onClearErrors={(next) => setErrors(next as Record<string, string>)}
+      onFormSubmit={async (values) => {
+        if (values.username === 'admin') {
+          setErrors({ username: 'That username is already taken.' })
+        }
+      }}
+    >
+      <Field.Root name="username">
+        <Field.Label>Username</Field.Label>
+        <Field.Control required />
+        <Field.Error />
+      </Field.Root>
+      <button type="submit">Create account</button>
+    </Form>
+  )
+}
+```
+
+## Native form reset
+
+Calling `form.reset()` or clicking `<button type="reset">` resets uncontrolled `@subf/ui` form controls back to their `defaultValue` / `defaultChecked` values, clears `data-dirty`, and clears form errors.
