@@ -145,7 +145,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 - [x] **M2.1 Alert Dialog (1)**
   - `AlertDialog` (reuses `Dialog` primitives and `overlay/handle` with `role="alertdialog"`, pointer dismissal disabled by default, nesting, and detached triggers)
 
-- [ ] **M2.2 Anchored Popups & Tooltips (2) + Unlock Deferred Tests**
+- [x] **M2.2 Anchored Popups & Tooltips (2) + Unlock Deferred Tests**
   - `Popover` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Title`, `Description`, `Close`, `Viewport`, `createHandle`; click & hover triggers, `safe-polygon`, `modal`, `trap-focus`)
   - `Tooltip` (`Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle`; `timeout-manager` delay group warmup/cooldown, `safe-polygon`, hoverable popup)
   - **Unlock deferred tests**: Migrate deferred `Dialog` x `Popover` and `Dialog` x `Tooltip` cross-overlay nesting and focus-restoration tests.
