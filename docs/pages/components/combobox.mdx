@@ -1,0 +1,304 @@
+---
+title: Combobox
+description: An input combined with a filterable list of predefined items supporting single and multiple selection, chips, groups, and keyboard navigation.
+section: Components
+package: '@subf/ui/combobox'
+baseUi: https://base-ui.com/react/components/combobox
+---
+
+import { BasicComboboxDemo } from '../../src/demos/combobox/basic'
+
+<Demo preview={<BasicComboboxDemo />} title="BasicCombobox.tsx">
+
+```tsx title="BasicCombobox.tsx"
+import { Combobox } from '@subf/ui/combobox'
+
+const FRUITS = ['Apple', 'Banana', 'Blueberry', 'Cherry', 'Grape', 'Mango', 'Orange', 'Peach']
+
+export function BasicComboboxDemo() {
+  return (
+    <Combobox.Root items={FRUITS}>
+      <Combobox.Label>Choose a fruit</Combobox.Label>
+      <Combobox.InputGroup>
+        <Combobox.Input placeholder="e.g. Apple" />
+        <Combobox.Clear aria-label="Clear selection">×</Combobox.Clear>
+        <Combobox.Trigger aria-label="Open popup">
+          <Combobox.Icon />
+        </Combobox.Trigger>
+      </Combobox.InputGroup>
+
+      <Combobox.Portal>
+        <Combobox.Positioner sideOffset={6}>
+          <Combobox.Popup>
+            <Combobox.Empty>No fruits found.</Combobox.Empty>
+            <Combobox.List>
+              {(item: string) => (
+                <Combobox.Item value={item}>
+                  <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
+                  {item}
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the `Combobox` namespace and compose the parts:
+
+```tsx title="Anatomy"
+import { Combobox } from '@subf/ui/combobox'
+
+export default () => (
+  <Combobox.Root>
+    <Combobox.Label />
+    <Combobox.InputGroup>
+      <Combobox.Chips>
+        <Combobox.Value />
+        <Combobox.Chip>
+          <Combobox.ChipRemove />
+        </Combobox.Chip>
+        <Combobox.Input />
+      </Combobox.Chips>
+      <Combobox.Clear />
+      <Combobox.Trigger>
+        <Combobox.Icon />
+      </Combobox.Trigger>
+    </Combobox.InputGroup>
+    <Combobox.Portal>
+      <Combobox.Backdrop />
+      <Combobox.Positioner>
+        <Combobox.Popup>
+          <Combobox.Arrow />
+          <Combobox.Status />
+          <Combobox.Empty />
+          <Combobox.List>
+            <Combobox.Group>
+              <Combobox.GroupLabel />
+              <Combobox.Collection>{(item) => <Combobox.Item value={item} />}</Combobox.Collection>
+            </Combobox.Group>
+            <Combobox.Row>
+              <Combobox.Item>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.Row>
+            <Combobox.Separator />
+          </Combobox.List>
+        </Combobox.Popup>
+      </Combobox.Positioner>
+    </Combobox.Portal>
+  </Combobox.Root>
+)
+```
+
+## API Reference
+
+### Root
+
+Groups all parts of the combobox. Doesn't render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'items',
+      type: 'readonly Item[] | readonly Group<Item>[] | ComboboxItemCollection<Item, Value>',
+      description:
+        'The items to display and filter in the list, or a collection created with Combobox.createItems().',
+    },
+    {
+      name: 'filteredItems',
+      type: 'readonly Item[] | readonly Group<Item>[]',
+      description: 'Externally filtered items to display instead of internal filtering.',
+    },
+    {
+      name: 'filter',
+      type: '((item: Item, query: string, itemToString?: (item: Item) => string) => boolean) | null',
+      description: 'Custom filter predicate, or null to disable built-in filtering.',
+    },
+    {
+      name: 'multiple',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether multiple items can be selected.',
+    },
+    {
+      name: 'value',
+      type: 'Value | readonly Value[] | null',
+      description: 'Controlled selected value.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'Value | readonly Value[] | null',
+      description: 'Uncontrolled initial selected value.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value, eventDetails: ComboboxRoot.ChangeEventDetails) => void',
+      description: 'Callback fired when the selected value changes.',
+    },
+    {
+      name: 'inputValue',
+      type: 'string',
+      description: 'Controlled text input value.',
+    },
+    {
+      name: 'defaultInputValue',
+      type: 'string',
+      description: 'Uncontrolled initial text input value.',
+    },
+    {
+      name: 'onInputValueChange',
+      type: '(inputValue: string, eventDetails: ComboboxRoot.ChangeEventDetails) => void',
+      description: 'Callback fired when the text input value changes.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Controlled open state of the popup.',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Uncontrolled initial open state.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: ComboboxRoot.OpenChangeEventDetails) => void',
+      description: 'Callback fired when the popup opens or closes.',
+    },
+    {
+      name: 'onItemHighlighted',
+      type: '(highlightedValue: Value | undefined, eventDetails: ComboboxRoot.HighlightEventDetails) => void',
+      description: 'Callback fired when an item is highlighted or unhighlighted.',
+    },
+    {
+      name: 'autoHighlight',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the first matching item is highlighted automatically while filtering.',
+    },
+    {
+      name: 'highlightItemOnHover',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether moving the pointer over items highlights them.',
+    },
+    {
+      name: 'openOnInputClick',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether clicking the input opens the popup.',
+    },
+    {
+      name: 'limit',
+      type: 'number',
+      defaultValue: '-1',
+      description: 'Maximum number of filtered items to display (-1 for unlimited).',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the combobox ignores user interaction.',
+    },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the user is prevented from changing the selection.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether a selection is required before form submission.',
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Form field name used by the hidden input(s).',
+    },
+  ]}
+/>
+
+### Input
+
+A text input (`<input role="combobox">`) that searches and filters items.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-popup-open', description: 'Present when the corresponding popup is open.' },
+    { name: 'data-pressed', description: 'Present when the input is pressed.' },
+    { name: 'data-disabled', description: 'Present when the component is disabled.' },
+    { name: 'data-readonly', description: 'Present when the component is read-only.' },
+    {
+      name: 'data-popup-side',
+      description: 'Indicates which side the popup is positioned relative to its anchor.',
+    },
+    { name: 'data-required', description: 'Present when the component is required.' },
+    { name: 'data-list-empty', description: 'Present when the filtered items list is empty.' },
+    {
+      name: 'data-valid / data-invalid',
+      description: 'Field validation status when wrapped in Field.Root.',
+    },
+    {
+      name: 'data-touched / data-dirty / data-filled / data-focused',
+      description: 'Field interaction states when wrapped in Field.Root.',
+    },
+  ]}
+/>
+
+### Positioner
+
+Positions the popup against the input or anchor element. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the popup is open.' },
+    { name: 'data-closed', description: 'Present when the popup is closed.' },
+    { name: 'data-side', description: 'Resolved side of the popup relative to its anchor.' },
+    { name: 'data-align', description: 'Resolved alignment of the popup relative to its anchor.' },
+    { name: 'data-anchor-hidden', description: 'Present when the anchor is hidden.' },
+    { name: 'data-empty', description: 'Present when the items list is empty.' },
+    { name: 'data-instant', description: 'Present when animations should be instant.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--anchor-width', description: "The anchor element's width." },
+    { name: '--anchor-height', description: "The anchor element's height." },
+    {
+      name: '--available-width',
+      description: 'Available width between the anchor and viewport edge.',
+    },
+    {
+      name: '--available-height',
+      description: 'Available height between the anchor and viewport edge.',
+    },
+    {
+      name: '--transform-origin',
+      description: 'Computed transform origin pointing toward the anchor.',
+    },
+  ]}
+/>
+
+### Item
+
+An individual option in the list. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-selected', description: 'Present when the item is selected.' },
+    { name: 'data-highlighted', description: 'Present when the item is highlighted.' },
+    { name: 'data-disabled', description: 'Present when the item is disabled.' },
+  ]}
+/>
