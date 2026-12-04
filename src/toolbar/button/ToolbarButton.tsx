@@ -147,6 +147,11 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {
+        if (untrack(disabled)) {
+          event.preventDefault()
+          ensureBaseUIEvent(event).preventBaseUIHandler()
+          return
+        }
         // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, (ev) => {
           if (props.onClick) {
@@ -155,7 +160,8 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
         })
       }}
       onMouseDown={(event) => {
-        if (disabled()) {
+        if (untrack(disabled)) {
+          ensureBaseUIEvent(event).preventBaseUIHandler()
           return
         }
         if (props.onMouseDown) {
@@ -163,8 +169,9 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
         }
       }}
       onPointerDown={(event) => {
-        if (disabled()) {
+        if (untrack(disabled)) {
           event.preventDefault()
+          ensureBaseUIEvent(event).preventBaseUIHandler()
           return
         }
         if (props.onPointerDown) {
@@ -172,14 +179,16 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
         }
       }}
       onKeyDown={(event) => {
-        if (disabled()) {
+        if (untrack(disabled)) {
           behavior.handleKeyDown(event)
+          ensureBaseUIEvent(event).preventBaseUIHandler()
           return
         }
         composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
       }}
       onKeyUp={(event) => {
-        if (disabled()) {
+        if (untrack(disabled)) {
+          ensureBaseUIEvent(event).preventBaseUIHandler()
           return
         }
         composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)

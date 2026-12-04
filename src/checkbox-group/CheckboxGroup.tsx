@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { isEligibleInput } from '../field/root/useFieldValidation'
+import { useFieldsetRootContext } from '../fieldset/root/FieldsetRootContext'
 import { createControllableValue } from '../internals/controllable-value'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
@@ -88,7 +89,9 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   const labelable = useLabelableContext()
   const form = useFormContext()
 
-  const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
+  const fieldset = useFieldsetRootContext(true)
+  const disabled = (): boolean =>
+    Boolean(fieldset?.disabled() || field.disabled() || props.disabled)
   const allValues = (): Array<string> | undefined => props.allValues
 
   const [value, setValueState] = createControllableValue<

@@ -2,6 +2,7 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
+import { useFieldsetRootContext } from '../../fieldset/root/FieldsetRootContext'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import type {
   BaseUIChangeEventDetails,
@@ -255,7 +256,9 @@ export function SliderRoot<
     props.thumbCollisionBehavior ?? 'push'
   const thumbAlignment = () => props.thumbAlignment ?? 'center'
   const inset = (): boolean => thumbAlignment() !== 'center'
-  const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
+  const fieldset = useFieldsetRootContext(true)
+  const disabled = (): boolean =>
+    Boolean(fieldset?.disabled() || field.disabled() || props.disabled)
   const nameProp = (): string | undefined => props.name
   const name = (): string | undefined => field.name() ?? props.name
   const form = (): string | undefined => props.form

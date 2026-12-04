@@ -23,6 +23,8 @@ import type {
   Orientation,
   RenderElementProps,
 } from '../internals/types'
+import { useToolbarGroupContext } from '../toolbar/group/ToolbarGroupContext'
+import { useToolbarRootContext } from '../toolbar/root/ToolbarRootContext'
 
 const EMPTY_ARRAY: ReadonlyArray<never> = []
 const ITEM_SELECTOR = 'button, [role="button"]'
@@ -128,8 +130,11 @@ export function ToggleGroup<Value extends string = string>(
   props: ToggleGroupProps<Value>,
 ): JSX.Element {
   const direction = useDirection()
+  const toolbarGroup = useToolbarGroupContext()
+  const toolbarRoot = useToolbarRootContext(true)
 
-  const disabled = (): boolean => Boolean(props.disabled)
+  const disabled = (): boolean =>
+    Boolean(props.disabled || toolbarGroup?.disabled() || toolbarRoot?.disabled())
   const multiple = (): boolean => Boolean(props.multiple)
   const loopFocus = (): boolean => props.loopFocus ?? true
   const orientation = (): Orientation => props.orientation ?? 'horizontal'

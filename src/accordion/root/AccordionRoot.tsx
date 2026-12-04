@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation, createDomCollection } from '../../internals/composite'
 import type { CompositeItem } from '../../internals/composite'
@@ -112,6 +112,19 @@ export interface AccordionRootProps<Value = any> extends BaseUIComponentProps<
  */
 export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JSX.Element {
   const direction = useDirection()
+
+  let hasWarnedKeepMounted = false
+  createEffect(
+    () => Boolean(props.hiddenUntilFound) && props.keepMounted === false,
+    (shouldWarn) => {
+      if (shouldWarn && !hasWarnedKeepMounted) {
+        hasWarnedKeepMounted = true
+        console.warn(
+          'Base UI: The `keepMounted={false}` prop on `Accordion.Root` is ignored when `hiddenUntilFound` is enabled, since panels must remain mounted while closed.',
+        )
+      }
+    },
+  )
 
   const disabled = (): boolean => Boolean(props.disabled)
   const hiddenUntilFound = (): boolean => Boolean(props.hiddenUntilFound)

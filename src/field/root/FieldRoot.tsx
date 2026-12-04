@@ -2,6 +2,7 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
+import { useFieldsetRootContext } from '../../fieldset/root/FieldsetRootContext'
 import {
   DEFAULT_VALIDITY_STATE,
   FieldRootContextProvider,
@@ -100,7 +101,8 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
 
   const focusOwnerRef: { current: unknown } = { current: undefined }
   const registeredFieldIdRef: { current: string | undefined } = { current: undefined }
-  const disabled = () => Boolean(props.disabled)
+  const fieldset = useFieldsetRootContext(true)
+  const disabled = () => Boolean(fieldset?.disabled() || props.disabled)
   const dirty = () => props.dirty ?? dirtyState()
   const touched = () => props.touched ?? touchedState()
   const effectiveName = () => props.name ?? regName()
