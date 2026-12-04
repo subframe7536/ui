@@ -9,10 +9,7 @@ import type { UseCheckboxGroupParentReturnValue } from './useCheckboxGroupParent
 
 export interface CheckboxGroupContextValue {
   value: Accessor<string[]>
-  setValue: (
-    value: string[],
-    eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>,
-  ) => void
+  setValue: (value: string[], eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>) => void
   allValues: Accessor<string[] | undefined>
   parent: UseCheckboxGroupParentReturnValue
   disabled: Accessor<boolean>
