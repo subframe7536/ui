@@ -119,6 +119,11 @@
       "solid": "./dist/radio-group.jsx",
       "default": "./dist/radio-group.mjs"
     },
+    "./scroll-area": {
+      "types": "./dist/scroll-area.d.mts",
+      "solid": "./dist/scroll-area.jsx",
+      "default": "./dist/scroll-area.mjs"
+    },
     "./select": {
       "types": "./dist/select.d.mts",
       "solid": "./dist/select.jsx",

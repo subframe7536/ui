@@ -1,0 +1,80 @@
+---
+title: Scroll Area
+description: A native scroll container with custom scrollbars, overflow hooks, and CSP-aware style injection.
+section: Components
+package: '@subf/ui/scroll-area'
+baseUi: https://base-ui.com/react/components/scroll-area
+---
+
+import { ScrollAreaBasicDemo } from '../../src/demos/scroll-area/basic'
+
+<Demo preview={<ScrollAreaBasicDemo />} title="ScrollArea.tsx">
+
+```tsx title="ScrollArea.tsx"
+import { ScrollArea } from '@subf/ui/scroll-area'
+
+export function ScrollAreaBasicDemo() {
+  return (
+    <ScrollArea.Root class="h-44 w-80">
+      <ScrollArea.Viewport class="h-full w-full">
+        <ScrollArea.Content>Scrollable content...</ScrollArea.Content>
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar>
+        <ScrollArea.Thumb />
+      </ScrollArea.Scrollbar>
+    </ScrollArea.Root>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### ScrollArea.Root
+
+<PropsTable
+  rows={[
+    {
+      name: 'overflowEdgeThreshold',
+      type: 'number | { xStart?: number; xEnd?: number; yStart?: number; yEnd?: number }',
+      default: '0',
+      description: 'Pixel threshold before overflow edge data attributes activate.',
+    },
+  ]}
+/>
+
+### ScrollArea.Scrollbar
+
+<PropsTable
+  rows={[
+    {
+      name: 'orientation',
+      type: "'vertical' | 'horizontal'",
+      default: "'vertical'",
+      description: 'Scrollbar axis.',
+    },
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the scrollbar mounted even when content does not overflow.',
+    },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--scroll-area-corner-width', description: 'Width of the ScrollArea.Corner element.' },
+    {
+      name: '--scroll-area-corner-height',
+      description: 'Height of the ScrollArea.Corner element.',
+    },
+    { name: '--scroll-area-thumb-width', description: 'Computed width of the horizontal thumb.' },
+    { name: '--scroll-area-thumb-height', description: 'Computed height of the vertical thumb.' },
+    { name: '--scroll-area-overflow-x-start', description: 'Horizontal start overflow distance.' },
+    { name: '--scroll-area-overflow-x-end', description: 'Horizontal end overflow distance.' },
+    { name: '--scroll-area-overflow-y-start', description: 'Vertical start overflow distance.' },
+    { name: '--scroll-area-overflow-y-end', description: 'Vertical end overflow distance.' },
+  ]}
+/>

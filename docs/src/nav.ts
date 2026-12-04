@@ -52,6 +52,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Meter', href: '/components/meter' },
       { title: 'Progress', href: '/components/progress' },
       { title: 'Radio Group', href: '/components/radio-group' },
+      { title: 'Scroll Area', href: '/components/scroll-area' },
       { title: 'Select', href: '/components/select' },
       { title: 'Separator', href: '/components/separator' },
       { title: 'Switch', href: '/components/switch' },
