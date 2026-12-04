@@ -293,6 +293,12 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                       setStyleProperty(styleElement, '--anchor-height', `${referenceHeight}px`)
                       setStyleProperty(styleElement, '--available-width', `${width}px`)
                       setStyleProperty(styleElement, '--available-height', `${height}px`)
+                      if (styleElement !== floating) {
+                        setStyleProperty(floating, '--anchor-width', `${referenceWidth}px`)
+                        setStyleProperty(floating, '--anchor-height', `${referenceHeight}px`)
+                        setStyleProperty(floating, '--available-width', `${width}px`)
+                        setStyleProperty(floating, '--available-height', `${height}px`)
+                      }
                       if (sameWidth) {
                         writeStyle(styleElement, 'width', `${referenceWidth}px`)
                       }
