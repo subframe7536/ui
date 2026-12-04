@@ -167,14 +167,13 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   const hiddenInputId = (): string | undefined => (isNativeButton() ? undefined : controlId())
   const rootId = (): string => (isNativeButton() ? controlId() : id())
 
-  const [checked, setCheckedState] = createControllableValue<
-    boolean,
-    SwitchRootChangeEventDetails
-  >({
-    value: () => props.checked,
-    defaultValue: () => Boolean(props.defaultChecked),
-    onChange: (nextChecked, details) => props.onCheckedChange?.(nextChecked, details),
-  })
+  const [checked, setCheckedState] = createControllableValue<boolean, SwitchRootChangeEventDetails>(
+    {
+      value: () => props.checked,
+      defaultValue: () => Boolean(props.defaultChecked),
+      onChange: (nextChecked, details) => props.onCheckedChange?.(nextChecked, details),
+    },
+  )
 
   const [switchElement, setSwitchElement] = createSignal<HTMLElement | null>(null)
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
