@@ -67,6 +67,18 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     },
   )
 
+  let defaultValueInitialized = false
+  createEffect(
+    () => ({ el: inputElement(), idx: root.getInputIndex(slotItem) }),
+    ({ el, idx }) => {
+      if (!el || idx < 0 || defaultValueInitialized) {
+        return
+      }
+      defaultValueInitialized = true
+      el.defaultValue = untrack(root.value)[idx] ?? ''
+    },
+  )
+
   const index = (): number => {
     const idx = root.getInputIndex(slotItem)
     return idx >= 0 ? idx : 0

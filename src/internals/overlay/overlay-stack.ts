@@ -14,8 +14,8 @@ const overlayStacks = new WeakMap<Document, Array<OverlayStackEntry>>()
 function getOverlayDocument(entry: OverlayStackEntry): Document | undefined {
   return (
     entry.ownerDocument ??
-    entry.contentElement()?.ownerDocument ??
-    entry.triggerElement()?.ownerDocument
+    untrack(entry.contentElement)?.ownerDocument ??
+    untrack(entry.triggerElement)?.ownerDocument
   )
 }
 
