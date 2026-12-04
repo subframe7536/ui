@@ -134,7 +134,17 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     transitionStatus: transition.transitionStatus(),
   })
 
-  const rest = omit(props, 'render', 'id', 'class', 'style', 'match', 'forceShow', 'children', 'ref')
+  const rest = omit(
+    props,
+    'render',
+    'id',
+    'class',
+    'style',
+    'match',
+    'forceShow',
+    'children',
+    'ref',
+  )
 
   const renderErrorMessage = (): JSX.Element => {
     if (props.children !== undefined) {
