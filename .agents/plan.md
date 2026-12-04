@@ -155,29 +155,29 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Drawer` (reuses `Dialog` stack/focus/scroll-lock/handle mechanics + pointer swipe velocity, multi-directional `swipeDirection`, and `snapPoints`)
 
 - [x] **M2.4 Imperative Toast Queue (1)**
-  - `Toast` (`Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `createToastManager` / `useToastManager`; timer pause/resume queue inspired by `ref/kobalte/packages/core/src/toast/`, swipe-to-dismiss, `createTransitionStatus`, and ARIA live region)
+  - `Toast` (`Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `Positioner`, `Arrow`, `createToastManager` / `useToastManager`; timer pause/resume queue inspired by `ref/kobalte/packages/core/src/toast/`, swipe-to-dismiss, `createTransitionStatus`, and ARIA live region)
 
 ---
 
 ### Phase 3: Wave 3 — Menus, Pickers & Advanced Inputs (10 components)
 
-- [ ] **M3.1 Menu Core (1) + Unlock Deferred Tests**
+- [x] **M3.1 Menu Core (1) + Unlock Deferred Tests**
   - `Menu` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Item`, `LinkItem`, `Group`, `GroupLabel`, `RadioGroup`, `RadioItem`, `RadioItemIndicator`, `CheckboxItem`, `CheckboxItemIndicator`, `Separator`, `SubmenuRoot`, `SubmenuTrigger`, `createHandle`)
   - Integrates `overlay-stack`, `floating`, `composite`, `typeahead`, `safe-polygon` nested submenus, and detached triggers.
   - **Unlock deferred tests**: Migrate deferred `Dialog` x `Menu` tests (clearing all remaining deferred `Dialog` and `Select` cross-component tests).
 
-- [ ] **M3.2 Menu Extensions (2)**
+- [x] **M3.2 Menu Extensions (2)**
   - `ContextMenu` (built on `Menu`, `contextmenu` trigger, `(clientX, clientY)` virtual anchor positioning, touch long-press)
   - `Menubar` (built on `Menu` + horizontal `internals/composite` bar + hover-switch coordination)
 
-- [ ] **M3.3 Navigation Menu (1)**
+- [x] **M3.3 Navigation Menu (1)**
   - `NavigationMenu` (`Root`, `List`, `Item`, `Trigger`, `Content`, `Link`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Viewport`, `Arrow`, `Icon`; shared viewport transitions, `data-activation-direction`, `timeout-manager`)
 
-- [ ] **M3.4 Filterable Pickers (2)**
+- [x] **M3.4 Filterable Pickers (2)**
   - `Combobox` (`Root`, `Value`, `Input`, `Trigger`, `Clear`, `Icon`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `List`, `Empty`, `Status`, `Item`, `ItemIndicator`, `Group`, `GroupLabel`, `Separator`, `Collection`, `Row`, `Chips`, `Chip`, `ChipRemove`, `Arrow`; wired to `filter`, `item-equality`, `composite`, `Field`, `form-reset`, `scroll-into-view`)
   - `Autocomplete` (built on `Combobox` engine in free-form input mode with `inline` completion and `Field`/`Form` integration)
 
-- [ ] **M3.5 Specialized Inputs (4)**
+- [x] **M3.5 Specialized Inputs (4)**
   - `PasswordField` (`Root`, `Input`, `Toggle`, `Icon`, visibility toggle + `Field` integration)
   - `OTPField` (adapted from `ref/kobalte/packages/core/src/otp-field/` single hidden-input / slot-sync mechanics: multi-slot focus, paste splitting, backspace navigation, password-manager shift, `Field`/`form-reset`)
   - `Slider` (`Root`, `Control`, `Track`, `Indicator`, `Thumb`, `Value`, `Label`; single/range thumbs, RTL/`DirectionProvider`, pointer drag & step math, `HiddenInput`, `Field`)
