@@ -1,0 +1,451 @@
+import { dynamic } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+
+import { composeHandlers } from '../../internals/events'
+import { containsComposed } from '../../internals/overlay/dom'
+import { REASONS } from '../../internals/reasons'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  IntrinsicElementTag,
+  RenderElementProps,
+} from '../../internals/types'
+import { createId } from '../../internals/utils'
+
+import { useOptionalTooltipProviderContext } from '../provider/TooltipProviderContext'
+import { useOptionalTooltipRootContext } from '../root/TooltipRootContext'
+import type { TooltipContextValue } from '../root/TooltipRootContext'
+import type { TooltipHandle } from '../store/TooltipHandle'
+import { OPEN_DELAY } from '../utils/constants'
+import { createTooltipChangeEventDetails } from '../utils/event-details'
+
+const TOOLTIP_TRIGGER_IDENTIFIER = 'data-base-ui-tooltip-trigger'
+
+export interface TooltipTriggerState extends Record<string, unknown> {
+  /**
+   * Whether the tooltip is currently open and was opened by this trigger.
+   */
+  open: boolean
+}
+
+export interface TooltipTriggerProps<Payload = unknown> extends BaseUIComponentProps<
+  'button',
+  TooltipTriggerState
+> {
+  /**
+   * A handle to associate the trigger with a tooltip.
+   */
+  handle?: TooltipHandle<Payload> | undefined
+  /**
+   * A payload to pass to the tooltip when it is opened.
+   */
+  payload?: Payload | undefined
+  /**
+   * How long to wait before opening the tooltip on hover. Specified in milliseconds.
+   * @default 600
+   */
+  delay?: number | undefined
+  /**
+   * Whether the tooltip should close when this trigger is clicked.
+   * @default true
+   */
+  closeOnClick?: boolean | undefined
+  /**
+   * How long to wait before closing the tooltip. Specified in milliseconds.
+   * @default 0
+   */
+  closeDelay?: number | undefined
+  /**
+   * If `true`, the tooltip will not open when interacting with this trigger.
+   * Note that this doesn't apply the `disabled` attribute to the trigger element.
+   * If you want to disable the trigger element itself, you can pass the `disabled` prop to the trigger element via the `render` prop.
+   * @default false
+   */
+  disabled?: boolean | undefined
+}
+
+/**
+ * An element to attach the tooltip to.
+ * Renders a `<button>` element.
+ *
+ * Documentation: [Base UI Tooltip](https://base-ui.com/react/components/tooltip)
+ */
+export function TooltipTrigger<Payload = unknown>(
+  props: TooltipTriggerProps<Payload>,
+): JSX.Element {
+  const rootCtx = useOptionalTooltipRootContext()
+  const providerCtx = useOptionalTooltipProviderContext()
+
+  const resolvedCtx = createMemo<TooltipContextValue<Payload> | undefined>(() => {
+    if (props.handle) {
+      return props.handle.activeRoot()?.context
+    }
+    return rootCtx as unknown as TooltipContextValue<Payload> | undefined
+  })
+
+  if (!props.handle && !rootCtx) {
+    throw new Error(
+      'Base UI: <Tooltip.Trigger> must be either used within a <Tooltip.Root> component or provided with a handle.',
+    )
+  }
+
+  const triggerId = createId(() => props.id, 'tooltip-trigger')
+  const [triggerEl, setTriggerEl] = createSignal<HTMLElement | undefined>(undefined)
+
+  let lastPointerType: string | undefined
+
+  const disabled = createMemo(() => Boolean(props.disabled) || Boolean(resolvedCtx()?.disabled()))
+  const closeOnClick = createMemo(() => props.closeOnClick ?? true)
+
+  const resolvedCloseDelay = createMemo(() => {
+    if (props.closeDelay !== undefined) {
+      return props.closeDelay
+    }
+    if (providerCtx?.closeDelay() !== undefined) {
+      return providerCtx.closeDelay()!
+    }
+    return 0
+  })
+
+  const isOpenedByThisTrigger = createMemo(() => {
+    const ctx = resolvedCtx()
+    if (!ctx || !ctx.open()) {
+      return false
+    }
+    const activeId = ctx.activeTriggerId()
+    if (activeId !== null) {
+      return activeId === triggerId()
+    }
+    // Single-trigger fallback when opened via defaultOpen / open={true} without triggerId.
+    return ctx.triggerElement() === triggerEl() || ctx.triggerElement() === undefined
+  })
+
+  // Register trigger with handle or root context.
+  createEffect(
+    () => ({ id: triggerId(), handle: props.handle, ctx: resolvedCtx() }),
+    ({ id, handle, ctx }) => {
+      const entry = {
+        id,
+        element: triggerEl,
+        payload: () => props.payload,
+        closeOnClick,
+        closeDelay: resolvedCloseDelay,
+      }
+      if (handle) {
+        const unregHandle = handle.registerTrigger(entry)
+        return () => {
+          unregHandle()
+          const currentCtx = untrack(resolvedCtx)
+          if (currentCtx && untrack(currentCtx.activeTriggerId) === id) {
+            currentCtx.cancelPendingOpen()
+            if (untrack(currentCtx.open)) {
+              currentCtx.setOpen(false, createTooltipChangeEventDetails(REASONS.none))
+            }
+          }
+        }
+      }
+      if (ctx) {
+        return ctx.registerTrigger(entry)
+      }
+    },
+  )
+
+  // Set default triggerElement when mounted inside Root and no triggerElement is set yet.
+  createEffect(
+    () => ({ el: triggerEl(), ctx: resolvedCtx() }),
+    ({ el, ctx }) => {
+      if (!el || !ctx) {
+        return
+      }
+      if (!untrack(ctx.triggerElement)) {
+        ctx.setTriggerElement(el)
+      }
+    },
+  )
+
+  onCleanup(() => {
+    const ctx = untrack(resolvedCtx)
+    if (ctx && untrack(ctx.activeTriggerId) === untrack(triggerId)) {
+      ctx.cancelPendingOpen()
+    }
+  })
+
+  function getOpenDelay(): number {
+    if (providerCtx && untrack(providerCtx.activeId) !== null) {
+      return 0
+    }
+    if (props.delay !== undefined) {
+      return props.delay
+    }
+    const provDelay = providerCtx?.delay()
+    if (provDelay !== undefined) {
+      return provDelay
+    }
+    return OPEN_DELAY
+  }
+
+  function isTouchPointer(): boolean {
+    return lastPointerType === 'touch'
+  }
+
+  function activateAndOpen(
+    reason: typeof REASONS.triggerHover | typeof REASONS.triggerFocus,
+    event: MouseEvent | FocusEvent,
+  ) {
+    const ctx = untrack(resolvedCtx)
+    const el = untrack(triggerEl)
+    if (!ctx || !el || untrack(disabled)) {
+      return
+    }
+    const id = untrack(triggerId)
+    if (untrack(ctx.activeTriggerId) !== id) {
+      ctx.capturePreviousTriggerRect()
+    }
+    ctx.setActiveTriggerId(id)
+    ctx.setTriggerElement(el)
+    ctx.setPayload(untrack(() => props.payload))
+    ctx.setCloseDelay(untrack(resolvedCloseDelay))
+    ctx.setCloseOnClick(untrack(closeOnClick))
+    if (reason === REASONS.triggerFocus) {
+      ctx.setInstantType('focus')
+    } else if (providerCtx && untrack(providerCtx.activeId) !== null) {
+      ctx.setInstantType('delay')
+    } else {
+      ctx.setInstantType(undefined)
+    }
+    ctx.setOpen(true, createTooltipChangeEventDetails(reason, event as never, el))
+  }
+
+  const handlePointerEnter = (event: PointerEvent) => {
+    lastPointerType = event.pointerType
+  }
+
+  const handlePointerDown = (event: PointerEvent) => {
+    lastPointerType = event.pointerType
+    const ctx = untrack(resolvedCtx)
+    if (!ctx) {
+      return
+    }
+    ctx.setCloseOnClick(untrack(closeOnClick))
+    if (untrack(closeOnClick)) {
+      ctx.cancelPendingOpen()
+      if (untrack(isOpenedByThisTrigger)) {
+        ctx.setOpen(
+          false,
+          createTooltipChangeEventDetails(REASONS.triggerPress, event, untrack(triggerEl)),
+        )
+      }
+    }
+  }
+
+  const handleClick = (event: MouseEvent) => {
+    const ctx = untrack(resolvedCtx)
+    if (!ctx) {
+      return
+    }
+    if (untrack(closeOnClick)) {
+      ctx.cancelPendingOpen()
+      if (untrack(isOpenedByThisTrigger)) {
+        ctx.setOpen(
+          false,
+          createTooltipChangeEventDetails(REASONS.triggerPress, event, untrack(triggerEl)),
+        )
+      }
+    }
+  }
+
+  const handleMouseEnter = (event: MouseEvent) => {
+    if (untrack(disabled) || isTouchPointer()) {
+      return
+    }
+    const ctx = untrack(resolvedCtx)
+    if (!ctx) {
+      return
+    }
+    ctx.setIsPointerInTrigger(true)
+    ctx.cancelPendingClose()
+    ctx.stopSafePolygonTracking()
+
+    if (untrack(ctx.trackCursorAxis) !== 'none') {
+      ctx.setCursorCoords({ x: event.clientX, y: event.clientY })
+    }
+
+    if (untrack(isOpenedByThisTrigger)) {
+      return
+    }
+
+    // If another trigger of the same root is already open, switch immediately.
+    if (untrack(ctx.open)) {
+      activateAndOpen(REASONS.triggerHover, event)
+      return
+    }
+
+    const openDelay = getOpenDelay()
+    if (openDelay <= 0) {
+      activateAndOpen(REASONS.triggerHover, event)
+    } else {
+      ctx.scheduleOpen(openDelay, () => {
+        if (!untrack(disabled) && untrack(triggerEl)?.isConnected) {
+          activateAndOpen(REASONS.triggerHover, event)
+        }
+      })
+    }
+  }
+
+  const handleMouseMove = (event: MouseEvent) => {
+    const ctx = untrack(resolvedCtx)
+    if (!ctx || untrack(disabled)) {
+      return
+    }
+    if (untrack(ctx.trackCursorAxis) !== 'none') {
+      ctx.setCursorCoords({ x: event.clientX, y: event.clientY })
+    }
+  }
+
+  const handleMouseLeave = (event: MouseEvent) => {
+    lastPointerType = undefined
+    const ctx = untrack(resolvedCtx)
+    if (!ctx) {
+      return
+    }
+    ctx.setIsPointerInTrigger(false)
+    ctx.cancelPendingOpen()
+
+    if (!untrack(isOpenedByThisTrigger)) {
+      return
+    }
+
+    const popup = untrack(ctx.popupElement)
+    const related = event.relatedTarget as Node | null
+    const canHoverPopup =
+      !untrack(ctx.disableHoverablePopup) && untrack(ctx.trackCursorAxis) !== 'both'
+
+    if (canHoverPopup && popup && related && containsComposed(popup, related)) {
+      return
+    }
+
+    const delayMs = untrack(resolvedCloseDelay)
+    const origin: readonly [number, number] = [event.clientX, event.clientY]
+
+    // If hoverable popup is enabled and rects have non-zero area, allow diagonal travel via safe polygon.
+    if (canHoverPopup && popup) {
+      const popupRect = popup.getBoundingClientRect()
+      if (popupRect.width > 0 || popupRect.height > 0) {
+        ctx.startSafePolygonTracking(origin, delayMs)
+        return
+      }
+    }
+
+    if (delayMs > 0) {
+      ctx.scheduleClose(delayMs, () => {
+        if (!untrack(ctx.isPointerInPopup) && !untrack(ctx.isPointerInTrigger)) {
+          ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
+        }
+      })
+    } else {
+      ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
+    }
+  }
+
+  const handleFocus = (event: FocusEvent) => {
+    if (untrack(disabled)) {
+      return
+    }
+    const ctx = untrack(resolvedCtx)
+    if (!ctx) {
+      return
+    }
+    ctx.cancelPendingClose()
+    activateAndOpen(REASONS.triggerFocus, event)
+  }
+
+  const handleBlur = (event: FocusEvent) => {
+    const ctx = untrack(resolvedCtx)
+    if (!ctx || !untrack(isOpenedByThisTrigger)) {
+      return
+    }
+    const popup = untrack(ctx.popupElement)
+    const related = event.relatedTarget as Node | null
+    if (popup && related && containsComposed(popup, related)) {
+      return
+    }
+    ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerFocus, event))
+  }
+
+  const state = (): TooltipTriggerState => ({
+    open: isOpenedByThisTrigger(),
+  })
+
+  const rest = omit(
+    props,
+    'render',
+    'class',
+    'style',
+    'ref',
+    'handle',
+    'payload',
+    'delay',
+    'closeOnClick',
+    'closeDelay',
+    'disabled',
+    'id',
+    'onPointerEnter',
+    'onPointerDown',
+    'onMouseEnter',
+    'onMouseMove',
+    'onMouseLeave',
+    'onClick',
+    'onFocus',
+    'onBlur',
+  )
+
+  const reactiveState: TooltipTriggerState = {
+    get open() {
+      return isOpenedByThisTrigger()
+    },
+  }
+
+  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: TooltipTriggerState) => JSX.Element)(
+          p as Record<string, unknown>,
+          reactiveState,
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <button {...(p as ElementPropsOf<'button'>)} />
+  }
+
+  return (
+    <Render
+      type={typeof props.render === 'undefined' ? 'button' : undefined}
+      id={triggerId()}
+      data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
+      data-trigger-disabled={disabled() ? '' : undefined}
+      {...{ [TOOLTIP_TRIGGER_IDENTIFIER]: disabled() ? undefined : '' }}
+      {...rest}
+      ref={[props.ref, (node) => setTriggerEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
+      onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
+      onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
+      onMouseMove={composeHandlers(props.onMouseMove, handleMouseMove)}
+      onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
+      onClick={composeHandlers(props.onClick, handleClick)}
+      onFocus={composeHandlers(props.onFocus, handleFocus)}
+      onBlur={composeHandlers(props.onBlur, handleBlur)}
+    />
+  )
+}
+
+export namespace TooltipTrigger {
+  export type State = TooltipTriggerState
+  export type Props<Payload = unknown> = TooltipTriggerProps<Payload>
+}

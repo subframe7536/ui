@@ -1,0 +1,84 @@
+import { render, screen } from '@solidjs/testing-library'
+import { describe, expect, it } from 'vitest'
+
+import { Tooltip } from '../index'
+
+describe('<Tooltip.Positioner />', () => {
+  it('applies default side="top", align="center", and data-open', () => {
+    render(() => (
+      <Tooltip.Root defaultOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner data-testid="positioner">
+            <Tooltip.Popup>Content</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+
+    const positioner = screen.getByTestId('positioner')
+    expect(positioner.hasAttribute('data-open')).toBe(true)
+    expect(positioner.getAttribute('data-side')).toBe('top')
+    expect(positioner.getAttribute('data-align')).toBe('center')
+    expect(positioner.getAttribute('role')).toBe('presentation')
+  })
+
+  it('respects custom side, align, sideOffset, alignOffset, and anchor props', () => {
+    const customAnchor = document.createElement('div')
+    document.body.appendChild(customAnchor)
+
+    render(() => (
+      <Tooltip.Root defaultOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner
+            data-testid="positioner"
+            side="bottom"
+            align="start"
+            sideOffset={12}
+            alignOffset={4}
+            collisionPadding={8}
+            sticky
+            anchor={customAnchor}
+          >
+            <Tooltip.Popup>Content</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+
+    const positioner = screen.getByTestId('positioner')
+    expect(positioner.getAttribute('data-side')).toBe('bottom')
+    expect(positioner.getAttribute('data-align')).toBe('start')
+
+    customAnchor.remove()
+  })
+
+  it('supports function class, style, and render prop', () => {
+    render(() => (
+      <Tooltip.Root defaultOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner
+            side="right"
+            class={(s) => `pos-${s.side}-${s.align}`}
+            render={(props, state) => (
+              <section
+                {...props}
+                data-testid="positioner"
+                data-rendered-open={String(state.open)}
+              />
+            )}
+          >
+            <Tooltip.Popup>Content</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+
+    const positioner = screen.getByTestId('positioner')
+    expect(positioner.tagName).toBe('SECTION')
+    expect(positioner.classList.contains('pos-right-center')).toBe(true)
+    expect(positioner.getAttribute('data-rendered-open')).toBe('true')
+  })
+})
