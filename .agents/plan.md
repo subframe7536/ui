@@ -124,7 +124,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `CheckboxGroup` (shared `value[]`, `allValues`, parent indeterminate coordination)
   - `Toggle` (standalone or `ToggleGroup`-managed `aria-pressed` button)
 
-- [ ] **M1.4 Group Selection Inputs (3)**
+- [x] **M1.4 Group Selection Inputs (3)**
   - `ToggleGroup` (single/multiple pressed state + `internals/composite` + `DirectionProvider`)
   - `Radio` (`Root`, `Indicator`)
   - `RadioGroup` (`HiddenInput`, `Field`, `form-reset`, `internals/composite` arrow selection & roving focus)

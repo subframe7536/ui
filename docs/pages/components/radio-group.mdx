@@ -1,0 +1,74 @@
+---
+title: Radio Group
+description: Provides shared single-selection state, roving focus, and form integration for a series of radio buttons.
+section: Components
+package: '@subf/ui/radio-group'
+baseUi: https://base-ui.com/react/components/radio
+---
+
+import { RadioGroupBasicDemo } from '../../src/demos/radio-group/basic'
+
+<Demo preview={<RadioGroupBasicDemo />} title="RadioGroup.tsx">
+
+```tsx title="RadioGroup.tsx"
+import { Radio } from '@subf/ui/radio'
+import { RadioGroup } from '@subf/ui/radio-group'
+
+export function RadioGroupBasicDemo() {
+  return (
+    <RadioGroup aria-label="Subscription plan" defaultValue="pro">
+      <Radio.Root value="starter">
+        <Radio.Indicator />
+      </Radio.Root>
+      <Radio.Root value="pro">
+        <Radio.Indicator />
+      </Radio.Root>
+    </RadioGroup>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### RadioGroup
+
+<PropsTable
+  rows={[
+    { name: 'value', type: 'Value', description: 'Controlled selected radio value.' },
+    { name: 'defaultValue', type: 'Value', description: 'Initial uncontrolled selected value.' },
+    {
+      name: 'onValueChange',
+      type: '(value: Value, eventDetails: RadioGroup.ChangeEventDetails) => void',
+      description: 'Fired when the selected value changes.',
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Form field name applied to hidden radio inputs.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Disables all radios in the group.',
+    },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Prevents changing the selection.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Marks selection required for form submission.',
+    },
+  ]}
+/>
+
+### Radio.Root & Radio.Indicator
+
+Import `Radio` from `@subf/ui/radio`. `Radio.Root` renders a `<span>` with `role="radio"` and a hidden `<input type="radio">`; `Radio.Indicator` renders while checked (or always when `keepMounted` is set) with `data-starting-style` and `data-ending-style` transition hooks.

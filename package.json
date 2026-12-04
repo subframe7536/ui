@@ -99,6 +99,16 @@
       "solid": "./dist/progress.jsx",
       "default": "./dist/progress.mjs"
     },
+    "./radio": {
+      "types": "./dist/radio.d.mts",
+      "solid": "./dist/radio.jsx",
+      "default": "./dist/radio.mjs"
+    },
+    "./radio-group": {
+      "types": "./dist/radio-group.d.mts",
+      "solid": "./dist/radio-group.jsx",
+      "default": "./dist/radio-group.mjs"
+    },
     "./select": {
       "types": "./dist/select.d.mts",
       "solid": "./dist/select.jsx",
@@ -118,6 +128,11 @@
       "types": "./dist/toggle.d.mts",
       "solid": "./dist/toggle.jsx",
       "default": "./dist/toggle.mjs"
+    },
+    "./toggle-group": {
+      "types": "./dist/toggle-group.d.mts",
+      "solid": "./dist/toggle-group.jsx",
+      "default": "./dist/toggle-group.mjs"
     },
     "./types": {
       "types": "./dist/types.d.mts",

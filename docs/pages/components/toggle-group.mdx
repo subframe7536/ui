@@ -1,0 +1,84 @@
+---
+title: Toggle Group
+description: Provides shared selection state and roving keyboard focus for a series of toggle buttons.
+section: Components
+package: '@subf/ui/toggle-group'
+baseUi: https://base-ui.com/react/components/toggle-group
+---
+
+import { ToggleGroupBasicDemo } from '../../src/demos/toggle-group/basic'
+
+<Demo preview={<ToggleGroupBasicDemo />} title="ToggleGroup.tsx">
+
+```tsx title="ToggleGroup.tsx"
+import { Toggle } from '@subf/ui/toggle'
+import { ToggleGroup } from '@subf/ui/toggle-group'
+
+export function ToggleGroupBasicDemo() {
+  return (
+    <ToggleGroup aria-label="Text alignment" defaultValue={['left']}>
+      <Toggle value="left">Left</Toggle>
+      <Toggle value="center">Center</Toggle>
+      <Toggle value="right">Right</Toggle>
+    </ToggleGroup>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### ToggleGroup
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'readonly string[]',
+      description: 'Controlled list of pressed toggle values.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'readonly string[]',
+      description: 'Initial uncontrolled pressed values.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(groupValue: string[], eventDetails: ToggleGroup.ChangeEventDetails) => void',
+      description: 'Fired when the pressed states change.',
+    },
+    {
+      name: 'multiple',
+      type: 'boolean',
+      default: 'false',
+      description: 'Allows multiple toggles to be pressed simultaneously.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Disables all toggles in the group.',
+    },
+    {
+      name: 'orientation',
+      type: "'horizontal' | 'vertical'",
+      default: "'horizontal'",
+      description: 'Layout and arrow-key navigation axis.',
+    },
+    {
+      name: 'loopFocus',
+      type: 'boolean',
+      default: 'true',
+      description: 'Loops keyboard focus from the last item back to the first.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the toggle group is disabled.' },
+    { name: 'data-multiple', description: 'Present when multiple selection is enabled.' },
+    { name: 'data-orientation', description: 'Indicates horizontal or vertical orientation.' },
+  ]}
+/>
