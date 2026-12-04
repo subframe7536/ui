@@ -1,0 +1,15 @@
+export * as Tabs from './index.parts'
+
+export type * from './root/TabsRoot'
+export type * from './list/TabsList'
+export type * from './tab/TabsTab'
+export type * from './indicator/TabsIndicator'
+export type * from './panel/TabsPanel'
+
+export * as TabsRootDataAttributes from './root/TabsRootDataAttributes'
+export * as TabsListDataAttributes from './list/TabsListDataAttributes'
+export * as TabsTabDataAttributes from './tab/TabsTabDataAttributes'
+export * as TabsIndicatorDataAttributes from './indicator/TabsIndicatorDataAttributes'
+export * as TabsIndicatorCssVars from './indicator/TabsIndicatorCssVars'
+export * as TabsIndicatorCssVariables from './indicator/TabsIndicatorCssVars'
+export * as TabsPanelDataAttributes from './panel/TabsPanelDataAttributes'

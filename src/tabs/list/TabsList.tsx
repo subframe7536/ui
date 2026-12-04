@@ -1,0 +1,197 @@
+import { dynamic } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
+
+import { createCompositeNavigation } from '../../internals/composite'
+import { useDirection } from '../../internals/direction-context'
+import { composeHandlers } from '../../internals/events'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  IntrinsicElementTag,
+  RenderElementProps,
+} from '../../internals/types'
+import type { TabsRootState } from '../root/TabsRoot'
+import { useTabsRootContext } from '../root/TabsRootContext'
+import type { TabsTabRegistration } from '../root/TabsRootContext'
+import { TabsListContextProvider } from './TabsListContext'
+import type { TabsListContextValue } from './TabsListContext'
+
+export interface TabsListState extends TabsRootState {}
+
+export interface TabsListProps extends BaseUIComponentProps<'div', TabsListState> {
+  /**
+   * Whether to automatically change the active tab on arrow key focus.
+   * Otherwise, tabs will be activated using `<kbd>Enter</kbd>` or `<kbd>Space</kbd>` key press.
+   * @default false
+   */
+  activateOnFocus?: boolean | undefined
+  /**
+   * Whether to loop keyboard focus back to the first item
+   * when the end of the list is reached while using the arrow keys.
+   * @default true
+   */
+  loopFocus?: boolean | undefined
+}
+
+/**
+ * Groups the individual tab buttons.
+ * Renders a `<div>` element.
+ *
+ * Documentation: [Base UI Tabs](https://base-ui.com/react/components/tabs)
+ */
+export function TabsList(props: TabsListProps): JSX.Element {
+  const root = useTabsRootContext()
+  const direction = useDirection()
+
+  const activateOnFocus = (): boolean => Boolean(props.activateOnFocus)
+  const loopFocus = (): boolean => props.loopFocus ?? true
+
+  const [tabsListElement, setTabsListElement] = createSignal<HTMLDivElement | null>(null)
+
+  const indicatorUpdateListeners = new Set<() => void>()
+  const tabResizeObserverElements = new Set<HTMLElement>()
+  let resizeObserverRef: ResizeObserver | null = null
+
+  createEffect(
+    () => tabsListElement(),
+    (listEl) => {
+      if (typeof ResizeObserver === 'undefined') {
+        return
+      }
+
+      const resizeObserver = new ResizeObserver(() => {
+        indicatorUpdateListeners.forEach((listener) => {
+          listener()
+        })
+      })
+
+      resizeObserverRef = resizeObserver
+
+      if (listEl) {
+        resizeObserver.observe(listEl)
+      }
+
+      tabResizeObserverElements.forEach((element) => {
+        resizeObserver.observe(element)
+      })
+
+      return () => {
+        resizeObserver.disconnect()
+        if (resizeObserverRef === resizeObserver) {
+          resizeObserverRef = null
+        }
+      }
+    },
+  )
+
+  const registerIndicatorUpdateListener = (listener: () => void): (() => void) => {
+    indicatorUpdateListeners.add(listener)
+    return () => {
+      indicatorUpdateListeners.delete(listener)
+    }
+  }
+
+  const registerTabResizeObserverElement = (element: HTMLElement): (() => void) => {
+    tabResizeObserverElements.add(element)
+    resizeObserverRef?.observe(element)
+    return () => {
+      tabResizeObserverElements.delete(element)
+      resizeObserverRef?.unobserve(element)
+    }
+  }
+
+  const composite = createCompositeNavigation<TabsTabRegistration>({
+    orientation: root.orientation,
+    direction,
+    loop: loopFocus,
+    manageFocus: () => true,
+  })
+
+  const registerCompositeItem = (item: TabsTabRegistration): (() => void) => {
+    const unregisterComposite = composite.registerItem(item)
+    const unregisterRoot = root.registerTab(item)
+    return () => {
+      unregisterComposite()
+      unregisterRoot()
+    }
+  }
+
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented) {
+      return
+    }
+    composite.handleKeyDown(event)
+  }
+
+  const contextValue: TabsListContextValue = {
+    activateOnFocus,
+    registerIndicatorUpdateListener,
+    registerTabResizeObserverElement,
+    tabsListElement,
+    registerCompositeItem,
+    getItemTabIndex: composite.getItemTabIndex,
+    activeIndex: composite.activeIndex,
+    setActiveIndex: composite.setActiveIndex,
+    compositeItems: composite.items,
+  }
+
+  const state = (): TabsListState => ({
+    get orientation() {
+      return root.orientation()
+    },
+    get tabActivationDirection() {
+      return root.tabActivationDirection()
+    },
+  })
+
+  const rest = omit(
+    props,
+    'activateOnFocus',
+    'loopFocus',
+    'render',
+    'class',
+    'style',
+    'ref',
+    'onKeyDown',
+  )
+
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: TabsListState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
+
+  return (
+    <TabsListContextProvider value={contextValue}>
+      <Render
+        role="tablist"
+        aria-orientation={root.orientation() === 'vertical' ? 'vertical' : undefined}
+        data-orientation={root.orientation()}
+        data-activation-direction={root.tabActivationDirection()}
+        {...rest}
+        ref={[props.ref, (el) => setTabsListElement(el as HTMLDivElement)]}
+        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        onKeyDown={
+          composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'div'>['onKeyDown']
+        }
+      />
+    </TabsListContextProvider>
+  )
+}
+
+export namespace TabsList {
+  export type State = TabsListState
+  export type Props = TabsListProps
+}
