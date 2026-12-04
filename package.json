@@ -44,6 +44,11 @@
       "solid": "./dist/alert-dialog.jsx",
       "default": "./dist/alert-dialog.mjs"
     },
+    "./autocomplete": {
+      "types": "./dist/autocomplete.d.mts",
+      "solid": "./dist/autocomplete.jsx",
+      "default": "./dist/autocomplete.mjs"
+    },
     "./avatar": {
       "types": "./dist/avatar.d.mts",
       "solid": "./dist/avatar.jsx",
@@ -68,6 +73,16 @@
       "types": "./dist/collapsible.d.mts",
       "solid": "./dist/collapsible.jsx",
       "default": "./dist/collapsible.mjs"
+    },
+    "./combobox": {
+      "types": "./dist/combobox.d.mts",
+      "solid": "./dist/combobox.jsx",
+      "default": "./dist/combobox.mjs"
+    },
+    "./context-menu": {
+      "types": "./dist/context-menu.d.mts",
+      "solid": "./dist/context-menu.jsx",
+      "default": "./dist/context-menu.mjs"
     },
     "./csp-provider": {
       "types": "./dist/csp-provider.d.mts",
@@ -109,10 +124,40 @@
       "solid": "./dist/input.jsx",
       "default": "./dist/input.mjs"
     },
+    "./menu": {
+      "types": "./dist/menu.d.mts",
+      "solid": "./dist/menu.jsx",
+      "default": "./dist/menu.mjs"
+    },
+    "./menubar": {
+      "types": "./dist/menubar.d.mts",
+      "solid": "./dist/menubar.jsx",
+      "default": "./dist/menubar.mjs"
+    },
     "./meter": {
       "types": "./dist/meter.d.mts",
       "solid": "./dist/meter.jsx",
       "default": "./dist/meter.mjs"
+    },
+    "./navigation-menu": {
+      "types": "./dist/navigation-menu.d.mts",
+      "solid": "./dist/navigation-menu.jsx",
+      "default": "./dist/navigation-menu.mjs"
+    },
+    "./number-field": {
+      "types": "./dist/number-field.d.mts",
+      "solid": "./dist/number-field.jsx",
+      "default": "./dist/number-field.mjs"
+    },
+    "./otp-field": {
+      "types": "./dist/otp-field.d.mts",
+      "solid": "./dist/otp-field.jsx",
+      "default": "./dist/otp-field.mjs"
+    },
+    "./password-field": {
+      "types": "./dist/password-field.d.mts",
+      "solid": "./dist/password-field.jsx",
+      "default": "./dist/password-field.mjs"
     },
     "./popover": {
       "types": "./dist/popover.d.mts",
@@ -153,6 +198,11 @@
       "types": "./dist/separator.d.mts",
       "solid": "./dist/separator.jsx",
       "default": "./dist/separator.mjs"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.mts",
+      "solid": "./dist/slider.jsx",
+      "default": "./dist/slider.mjs"
     },
     "./switch": {
       "types": "./dist/switch.d.mts",

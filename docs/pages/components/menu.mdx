@@ -1,0 +1,247 @@
+---
+title: Menu
+description: A list of actions in a dropdown, enhanced with keyboard navigation, submenus, checkbox and radio items, detached triggers, and optional filtering.
+section: Components
+package: '@subf/ui/menu'
+baseUi: https://base-ui.com/react/components/menu
+---
+
+import { BasicMenuDemo } from '../../src/demos/menu/basic'
+
+<Demo preview={<BasicMenuDemo />} title="BasicMenu.tsx">
+
+```tsx title="BasicMenu.tsx"
+import { Menu } from '@subf/ui/menu'
+
+export function BasicMenuDemo() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium">
+        Song
+      </Menu.Trigger>
+
+      <Menu.Portal>
+        <Menu.Positioner sideOffset={8} class="z-50 outline-none">
+          <Menu.Popup class="min-w-44 rounded-xl border bg-white p-1 shadow-md">
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Add to Library
+            </Menu.Item>
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Add to Playlist
+            </Menu.Item>
+            <Menu.Separator class="my-1 h-px bg-gray-200" />
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Play Next
+            </Menu.Item>
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Play Last
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Menu } from '@subf/ui/menu'
+
+export default () => (
+  <Menu.Root>
+    <Menu.Trigger />
+    <Menu.Portal>
+      <Menu.Backdrop />
+      <Menu.Positioner>
+        <Menu.Popup>
+          <Menu.Arrow />
+          <Menu.Item />
+          <Menu.LinkItem />
+          <Menu.Separator />
+          <Menu.Group>
+            <Menu.GroupLabel />
+          </Menu.Group>
+          <Menu.RadioGroup>
+            <Menu.RadioItem>
+              <Menu.RadioItemIndicator />
+            </Menu.RadioItem>
+          </Menu.RadioGroup>
+          <Menu.CheckboxItem>
+            <Menu.CheckboxItemIndicator />
+          </Menu.CheckboxItem>
+          <Menu.SubmenuRoot>
+            <Menu.SubmenuTrigger />
+          </Menu.SubmenuRoot>
+        </Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  </Menu.Root>
+)
+```
+
+## API Reference
+
+### Root
+
+Groups all parts of the menu. Does not render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Whether the menu is currently open (controlled).',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the menu is initially open (uncontrolled).',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: MenuRootChangeEventDetails) => void',
+      description: 'Event handler called when the menu is opened or closed.',
+    },
+    {
+      name: 'onOpenChangeComplete',
+      type: '(open: boolean) => void',
+      description: 'Event handler called after enter or exit animations finish.',
+    },
+    {
+      name: 'modal',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Locks scroll and inerting when open. Ignored on nested menus and hover opens.',
+    },
+    {
+      name: 'loopFocus',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether arrow-key navigation loops from the last item back to the first.',
+    },
+    {
+      name: 'highlightItemOnHover',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether moving the pointer over items highlights them.',
+    },
+    {
+      name: 'orientation',
+      type: "'vertical' | 'horizontal'",
+      defaultValue: "'vertical'",
+      description: 'Visual orientation controlling arrow-key navigation axis.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the menu ignores user interaction.',
+    },
+    {
+      name: 'closeParentOnEsc',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'In a submenu, closes the entire menu tree on Escape when true.',
+    },
+    {
+      name: 'handle',
+      type: 'MenuHandle<Payload>',
+      description:
+        'Handle created via Menu.createHandle() for detached triggers and imperative control.',
+    },
+  ]}
+/>
+
+### Trigger
+
+A button that opens the menu. Renders a `<button>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'openOnHover',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the menu also opens when the trigger is hovered.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      defaultValue: '100',
+      description: 'Delay in milliseconds before opening on hover.',
+    },
+    {
+      name: 'closeDelay',
+      type: 'number',
+      defaultValue: '0',
+      description: 'Delay in milliseconds before closing after hover leave.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the trigger ignores user interaction.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Set to false when rendering a non-button element via the render prop.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-popup-open', description: 'Present when the corresponding menu is open.' },
+    { name: 'data-pressed', description: 'Present when the trigger is pressed.' },
+    { name: 'data-disabled', description: 'Present when the trigger is disabled.' },
+  ]}
+/>
+
+### Positioner
+
+Positions the menu popup against the trigger. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the menu popup is open.' },
+    { name: 'data-closed', description: 'Present when the menu popup is closed.' },
+    { name: 'data-nested', description: 'Present when the menu is a submenu.' },
+    { name: 'data-side', description: 'Resolved side relative to the anchor.' },
+    { name: 'data-align', description: 'Resolved alignment relative to the side.' },
+    { name: 'data-anchor-hidden', description: 'Present when the anchor is hidden.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--anchor-width', description: 'Width of the anchor element.' },
+    { name: '--anchor-height', description: 'Height of the anchor element.' },
+    { name: '--available-width', description: 'Available width between anchor and viewport edge.' },
+    {
+      name: '--available-height',
+      description: 'Available height between anchor and viewport edge.',
+    },
+    { name: '--transform-origin', description: 'Origin coordinates for scale/fade transitions.' },
+    { name: '--positioner-width', description: 'Width of the positioner element.' },
+    { name: '--positioner-height', description: 'Height of the positioner element.' },
+  ]}
+/>
+
+### Popup & Items
+
+- **`Menu.Popup`** — Renders a `<div>` container with `role="menu"` (or `role="dialog"` inside `Menu.FilterProvider`).
+- **`Menu.Item`** — Renders an interactive `role="menuitem"` item that closes the menu on click by default (`closeOnClick={true}`).
+- **`Menu.LinkItem`** — Renders an `<a>` element with `role="menuitem"` (`closeOnClick={false}` by default).
+- **`Menu.CheckboxItem` & `Menu.CheckboxItemIndicator`** — Toggles `aria-checked` and `data-checked` / `data-unchecked`.
+- **`Menu.RadioGroup`, `Menu.RadioItem` & `Menu.RadioItemIndicator`** — Manages single-selection radio items.
+- **`Menu.SubmenuRoot` & `Menu.SubmenuTrigger`** — Composes nested submenus with hover safe-polygon and arrow-key navigation.
+- **`Menu.FilterProvider`, `Menu.Input`, `Menu.List`, `Menu.Clear`, `Menu.Empty`, `Menu.useFilter`** — Enables searchable, virtually-focused filtering menus.

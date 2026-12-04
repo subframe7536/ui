@@ -1,0 +1,234 @@
+import { dynamic } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+
+import { createButtonBehavior } from '../../internals/button-behavior'
+import { composeHandlers } from '../../internals/events'
+import { REASONS } from '../../internals/reasons'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  IntrinsicElementTag,
+  RenderElementProps,
+} from '../../internals/types'
+import { createId } from '../../internals/utils'
+
+import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
+import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
+import { useMenuRootContext } from '../root/MenuRootContext'
+
+export interface MenuItemState extends Record<string, unknown> {
+  /**
+   * Whether the item should ignore user interaction.
+   */
+  disabled: boolean
+  /**
+   * Whether the item is highlighted.
+   */
+  highlighted: boolean
+}
+
+export interface MenuItemProps extends BaseUIComponentProps<'div', MenuItemState> {
+  /**
+   * Whether the component renders a native `<button>` element when replacing it
+   * via the `render` prop.
+   * @default false
+   */
+  nativeButton?: boolean | undefined
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Overrides the text used for keyboard text navigation and filtering.
+   * Falls back to the rendered text when not provided.
+   */
+  label?: string | undefined
+  /**
+   * Whether to close the menu when the item is clicked.
+   * @default true
+   */
+  closeOnClick?: boolean | undefined
+}
+
+/**
+ * An individual interactive item in the menu.
+ * Renders a `<div>` element.
+ *
+ * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
+ */
+export function MenuItem(props: MenuItemProps): JSX.Element {
+  const ctx = useMenuRootContext()
+  const filterCtx = useOptionalMenuFilterContext()
+  const groupCtx = useOptionalMenuGroupContext()
+  const id = createId(() => props.id, 'menu-item')
+  const [el, setEl] = createSignal<HTMLElement>()
+
+  const disabled = createMemo(() => Boolean(props.disabled) || ctx.disabled())
+  const nativeButton = createMemo(() => props.nativeButton ?? false)
+  const highlighted = createMemo(() => ctx.highlightedItemId() === id())
+
+  const getLabel = (): string => props.label ?? el()?.textContent?.trim() ?? ''
+
+  const isVisible = createMemo(() => {
+    if (!filterCtx || filterCtx.isFilteringDisabled()) {
+      return true
+    }
+    return filterCtx.matchesItem(getLabel())
+  })
+
+  createEffect(
+    () => ({ itemId: id() }),
+    ({ itemId }) => {
+      return ctx.registerItem({
+        id: itemId,
+        element: el,
+        disabled,
+        label: getLabel,
+        visible: isVisible,
+      })
+    },
+  )
+
+  createEffect(
+    () => ({ itemId: id() }),
+    ({ itemId }) => {
+      if (!filterCtx) {
+        return
+      }
+      return filterCtx.registerFilterItem({
+        id: itemId,
+        getText: getLabel,
+        groupId: groupCtx ? untrack(groupCtx.groupId) : undefined,
+      })
+    },
+  )
+
+  const button = createButtonBehavior({
+    disabled,
+    nativeButton,
+  })
+
+  function handleActivate(event: MouseEvent) {
+    if (untrack(disabled)) {
+      return
+    }
+    if (props.closeOnClick ?? true) {
+      ctx.closeTree(REASONS.itemPress, event)
+    }
+  }
+
+  function handlePointerMove(event: PointerEvent) {
+    if (event.pointerType === 'touch') {
+      return
+    }
+    if (!untrack(ctx.highlightItemOnHover) || untrack(disabled)) {
+      return
+    }
+    if (!untrack(highlighted)) {
+      ctx.highlightItemById(untrack(id), REASONS.pointer, event, !ctx.virtualFocus())
+    }
+    ctx.closeAllSubmenus(REASONS.siblingOpen, event)
+  }
+
+  function handlePointerLeave(event: PointerEvent) {
+    if (event.pointerType === 'touch') {
+      return
+    }
+    if (!untrack(ctx.highlightItemOnHover)) {
+      return
+    }
+    if (filterCtx && untrack(filterCtx.autoHighlight) === 'always') {
+      return
+    }
+    if (untrack(highlighted)) {
+      ctx.setHighlightedIndex(null, REASONS.pointer, event, false)
+    }
+  }
+
+  function handleFocus(event: FocusEvent) {
+    if (untrack(disabled)) {
+      return
+    }
+    if (!untrack(highlighted)) {
+      ctx.highlightItemById(untrack(id), REASONS.none, event, false)
+    }
+  }
+
+  const state = (): MenuItemState => ({
+    disabled: disabled(),
+    highlighted: highlighted(),
+  })
+
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'disabled',
+    'label',
+    'id',
+    'closeOnClick',
+    'class',
+    'style',
+    'ref',
+    'onClick',
+    'onKeyDown',
+    'onKeyUp',
+    'onPointerMove',
+    'onPointerLeave',
+    'onFocus',
+  )
+
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: MenuItemState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
+
+  return (
+    <Render
+      id={id()}
+      role="menuitem"
+      tabindex={highlighted() && !ctx.virtualFocus() ? 0 : -1}
+      hidden={!isVisible() ? true : undefined}
+      aria-disabled={disabled() ? 'true' : undefined}
+      data-highlighted={highlighted() ? '' : undefined}
+      data-disabled={disabled() ? '' : undefined}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onClick={(event: MouseEvent) => {
+        if (untrack(disabled)) {
+          event.preventDefault()
+          event.stopPropagation()
+          return
+        }
+        composeHandlers(props.onClick, (e: MouseEvent) => {
+          button.handleClick(e, handleActivate)
+        })(event as MouseEvent & { currentTarget: HTMLDivElement; target: Element })
+      }}
+      onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}
+      onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
+      onPointerMove={composeHandlers(props.onPointerMove, handlePointerMove)}
+      onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
+      onFocus={composeHandlers(props.onFocus, handleFocus)}
+    />
+  )
+}
+
+export namespace MenuItem {
+  export type State = MenuItemState
+  export type Props = MenuItemProps
+}
