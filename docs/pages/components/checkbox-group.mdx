@@ -28,33 +28,110 @@ export function CheckboxGroupBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import `CheckboxGroup` and wrap a set of `Checkbox.Root` components:
+
+```tsx title="Anatomy"
+import { Checkbox } from '@subf/ui/checkbox'
+import { CheckboxGroup } from '@subf/ui/checkbox-group'
+
+export default () => (
+  <CheckboxGroup>
+    <Checkbox.Root parent>
+      <Checkbox.Indicator />
+    </Checkbox.Root>
+    <Checkbox.Root value="a">
+      <Checkbox.Indicator />
+    </Checkbox.Root>
+    <Checkbox.Root value="b">
+      <Checkbox.Indicator />
+    </Checkbox.Root>
+  </CheckboxGroup>
+)
+```
+
 ## API Reference
 
 ### CheckboxGroup
 
+Provides a shared state to a series of checkboxes. Renders a `<div>` element with `role="group"`.
+
 <PropsTable
   rows={[
-    { name: 'value', type: 'string[]', description: 'Controlled list of checked values.' },
-    { name: 'defaultValue', type: 'string[]', description: 'Initial uncontrolled checked values.' },
+    {
+      name: 'value',
+      type: 'string[]',
+      description: 'Names of the checkboxes in the group that should be ticked (controlled).',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string[]',
+      description:
+        'Names of the checkboxes in the group that should be initially ticked (uncontrolled).',
+    },
     {
       name: 'onValueChange',
       type: '(value: string[], eventDetails: CheckboxGroup.ChangeEventDetails) => void',
-      description: 'Fired when the selected values change.',
+      description: 'Event handler called when a checkbox in the group is ticked or unticked.',
     },
     {
       name: 'allValues',
       type: 'string[]',
-      description: 'All child checkbox values, required when using a parent Checkbox.Root.',
+      description:
+        'Names of all checkboxes in the group. Required when using a parent `Checkbox.Root`.',
     },
     {
       name: 'disabled',
       type: 'boolean',
-      default: 'false',
-      description: 'Disables all checkboxes in the group.',
+      defaultValue: 'false',
+      description: 'Whether the component should ignore user interaction.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<CheckboxGroup.Props, CheckboxGroup.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: CheckboxGroup.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, valid, touched, dirty, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: CheckboxGroup.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
 
 <DataAttributesTable
-  rows={[{ name: 'data-disabled', description: 'Present when the checkbox group is disabled.' }]}
+  rows={[
+    { name: 'data-disabled', description: 'Present when the checkbox group is disabled.' },
+    {
+      name: 'data-valid',
+      description: 'Present when the group is in a valid state (inside Field.Root).',
+    },
+    {
+      name: 'data-invalid',
+      description: 'Present when the group is in an invalid state (inside Field.Root).',
+    },
+    {
+      name: 'data-touched',
+      description: 'Present when the group has been touched (inside Field.Root).',
+    },
+    {
+      name: 'data-dirty',
+      description: 'Present when the group value has changed (inside Field.Root).',
+    },
+    {
+      name: 'data-filled',
+      description: 'Present when at least one checkbox is checked (inside Field.Root).',
+    },
+    {
+      name: 'data-focused',
+      description: 'Present when a checkbox inside the group is focused (inside Field.Root).',
+    },
+  ]}
 />

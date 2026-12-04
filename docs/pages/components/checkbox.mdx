@@ -29,90 +29,238 @@ export function CheckboxBasicDemo() {
 
 ## Anatomy
 
-```tsx
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
 import { Checkbox } from '@subf/ui/checkbox'
 
-export default function Example() {
-  return (
-    <Checkbox.Root>
-      <Checkbox.Indicator />
-    </Checkbox.Root>
-  )
-}
+export default () => (
+  <Checkbox.Root>
+    <Checkbox.Indicator />
+  </Checkbox.Root>
+)
 ```
 
 ## API Reference
 
-### Checkbox.Root
+### Root
+
+Represents the checkbox itself. Renders a `<span>` element with `role="checkbox"` and a hidden `<input type="checkbox">` beside it.
 
 <PropsTable
   rows={[
-    { name: 'checked', type: 'boolean', description: 'Controlled checked state.' },
+    {
+      name: 'checked',
+      type: 'boolean',
+      description: 'Whether the checkbox is currently ticked (controlled).',
+    },
     {
       name: 'defaultChecked',
       type: 'boolean',
-      default: 'false',
-      description: 'Initial uncontrolled checked state.',
+      defaultValue: 'false',
+      description: 'Whether the checkbox is initially ticked (uncontrolled).',
+    },
+    {
+      name: 'onCheckedChange',
+      type: '(checked: boolean, eventDetails: CheckboxRoot.ChangeEventDetails) => void',
+      description: 'Event handler called when the checkbox is ticked or unticked.',
     },
     {
       name: 'indeterminate',
       type: 'boolean',
-      default: 'false',
-      description: 'Places the checkbox in a mixed state.',
+      defaultValue: 'false',
+      description: 'Whether the checkbox is in a mixed state: neither ticked nor unticked.',
     },
     {
       name: 'parent',
       type: 'boolean',
-      default: 'false',
-      description: 'Controls child checkboxes inside a CheckboxGroup.',
+      defaultValue: 'false',
+      description:
+        'Whether the checkbox controls a group of child checkboxes inside a CheckboxGroup.',
     },
     {
-      name: 'onCheckedChange',
-      type: '(checked: boolean, eventDetails: Checkbox.Root.ChangeEventDetails) => void',
-      description: 'Fired when the checkbox is ticked or unticked.',
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the component should ignore user interaction.',
     },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables interaction.' },
-    { name: 'readOnly', type: 'boolean', default: 'false', description: 'Prevents state changes.' },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the user should be unable to tick or untick the checkbox.',
+    },
     {
       name: 'required',
       type: 'boolean',
-      default: 'false',
-      description: 'Marks the checkbox required.',
+      defaultValue: 'false',
+      description: 'Whether the user must tick the checkbox before submitting a form.',
     },
-    { name: 'name', type: 'string', description: 'Form field name.' },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Identifies the field when a form is submitted.',
+    },
+    {
+      name: 'form',
+      type: 'string',
+      description: 'Identifies the form that owns the hidden input when rendered outside the form.',
+    },
     {
       name: 'value',
       type: 'string',
-      description: 'Value identifying the checkbox in a group or form.',
+      description:
+        'Identifies the checkbox within a CheckboxGroup (falls back to name) and sets the submitted value when checked.',
     },
     {
       name: 'uncheckedValue',
       type: 'string',
-      description: 'Submitted hidden value when unchecked.',
+      description: 'Hidden value submitted with the form when the checkbox is unchecked.',
+    },
+    {
+      name: 'id',
+      type: 'string',
+      description: 'The id of the input element (or root element when nativeButton is true).',
+    },
+    {
+      name: 'inputRef',
+      type: 'JSX.Ref<HTMLInputElement>',
+      description: 'A ref to access the hidden `<input>` element.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Set to `true` when rendering a native `<button>` via `render`. Automatically true for `render="button"`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<CheckboxRoot.Props, CheckboxRoot.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: CheckboxRoot.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ checked, disabled, readOnly, required, indeterminate, valid, touched, dirty, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: CheckboxRoot.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
 
 <DataAttributesTable
   rows={[
-    { name: 'data-checked', description: 'Present when checked.' },
-    { name: 'data-unchecked', description: 'Present when unchecked.' },
-    { name: 'data-indeterminate', description: 'Present when indeterminate.' },
-    { name: 'data-disabled', description: 'Present when disabled.' },
-    { name: 'data-readonly', description: 'Present when read-only.' },
-    { name: 'data-required', description: 'Present when required.' },
+    { name: 'data-checked', description: 'Present when the checkbox is checked.' },
+    { name: 'data-unchecked', description: 'Present when the checkbox is not checked.' },
+    {
+      name: 'data-indeterminate',
+      description: 'Present when the checkbox is in an indeterminate state.',
+    },
+    { name: 'data-disabled', description: 'Present when the checkbox is disabled.' },
+    { name: 'data-readonly', description: 'Present when the checkbox is read-only.' },
+    { name: 'data-required', description: 'Present when the checkbox is required.' },
+    {
+      name: 'data-parent',
+      description: 'Present when `parent` is true inside a CheckboxGroup.',
+    },
+    {
+      name: 'data-valid',
+      description: 'Present when the checkbox is in a valid state (inside Field.Root).',
+    },
+    {
+      name: 'data-invalid',
+      description: 'Present when the checkbox is in an invalid state (inside Field.Root).',
+    },
+    {
+      name: 'data-touched',
+      description: 'Present when the checkbox has been touched (inside Field.Root).',
+    },
+    {
+      name: 'data-dirty',
+      description: 'Present when the checkbox value has changed (inside Field.Root).',
+    },
+    {
+      name: 'data-filled',
+      description: 'Present when the checkbox is checked (inside Field.Root).',
+    },
+    {
+      name: 'data-focused',
+      description: 'Present when the checkbox is focused (inside Field.Root).',
+    },
   ]}
 />
 
-### Checkbox.Indicator
+### Indicator
+
+Indicates whether the checkbox is ticked. Renders a `<span>` element.
 
 <PropsTable
   rows={[
     {
       name: 'keepMounted',
       type: 'boolean',
-      default: 'false',
-      description: 'Keeps the indicator mounted in the DOM when unchecked.',
+      defaultValue: 'false',
+      description: 'Whether to keep the element in the DOM when the checkbox is not checked.',
     },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<CheckboxIndicator.Props, CheckboxIndicator.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: CheckboxIndicator.State) => ClassValue)',
+      description: 'CSS class value or function receiving root state plus `{ transitionStatus }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: CheckboxIndicator.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-checked', description: 'Present when the checkbox is checked.' },
+    { name: 'data-unchecked', description: 'Present when the checkbox is not checked.' },
+    {
+      name: 'data-indeterminate',
+      description: 'Present when the checkbox is in an indeterminate state.',
+    },
+    { name: 'data-disabled', description: 'Present when the checkbox is disabled.' },
+    { name: 'data-readonly', description: 'Present when the checkbox is read-only.' },
+    { name: 'data-required', description: 'Present when the checkbox is required.' },
+    {
+      name: 'data-valid',
+      description: 'Present when the checkbox is in a valid state (inside Field.Root).',
+    },
+    {
+      name: 'data-invalid',
+      description: 'Present when the checkbox is in an invalid state (inside Field.Root).',
+    },
+    {
+      name: 'data-touched',
+      description: 'Present when the checkbox has been touched (inside Field.Root).',
+    },
+    {
+      name: 'data-dirty',
+      description: 'Present when the checkbox value has changed (inside Field.Root).',
+    },
+    {
+      name: 'data-filled',
+      description: 'Present when the checkbox is checked (inside Field.Root).',
+    },
+    {
+      name: 'data-focused',
+      description: 'Present when the checkbox is focused (inside Field.Root).',
+    },
+    { name: 'data-starting-style', description: 'Present when the indicator is animating in.' },
+    { name: 'data-ending-style', description: 'Present when the indicator is animating out.' },
   ]}
 />

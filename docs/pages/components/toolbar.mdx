@@ -29,29 +29,65 @@ export function ToolbarBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Toolbar } from '@subf/ui/toolbar'
+
+export default () => (
+  <Toolbar.Root>
+    <Toolbar.Group>
+      <Toolbar.Button />
+    </Toolbar.Group>
+    <Toolbar.Separator />
+    <Toolbar.Link />
+    <Toolbar.Input />
+  </Toolbar.Root>
+)
+```
+
 ## API Reference
 
-### Toolbar.Root
+### Root
+
+A container for grouping a set of controls such as buttons, toggle groups, links, or inputs with roving keyboard focus. Renders a `<div>` element with `role="toolbar"`.
 
 <PropsTable
   rows={[
     {
       name: 'disabled',
       type: 'boolean',
-      default: 'false',
-      description: 'Disables all interactive items in the toolbar.',
+      defaultValue: 'false',
+      description: 'Whether the toolbar and all interactive items inside it are disabled.',
     },
     {
       name: 'orientation',
       type: "'horizontal' | 'vertical'",
-      default: "'horizontal'",
+      defaultValue: "'horizontal'",
       description: 'Layout and arrow-key navigation axis.',
     },
     {
       name: 'loopFocus',
       type: 'boolean',
-      default: 'true',
-      description: 'Loops keyboard focus from the last item back to the first.',
+      defaultValue: 'true',
+      description: 'Loops keyboard focus to the other end of the toolbar once the end is reached.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToolbarRoot.Props, ToolbarRoot.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToolbarRoot.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled, orientation }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToolbarRoot.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
@@ -59,6 +95,234 @@ export function ToolbarBasicDemo() {
 <DataAttributesTable
   rows={[
     { name: 'data-disabled', description: 'Present when the toolbar is disabled.' },
-    { name: 'data-orientation', description: 'Indicates horizontal or vertical orientation.' },
+    {
+      name: 'data-orientation',
+      description: "Indicates the orientation of the toolbar (`'horizontal' | 'vertical'`).",
+    },
+  ]}
+/>
+
+### Group
+
+Groups several toolbar items or toggles together. Renders a `<div>` element with `role="group"`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'When `true`, all toolbar items in the group are disabled.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToolbarGroup.Props, ToolbarGroup.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToolbarGroup.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled, orientation }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToolbarGroup.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the group is disabled.' },
+    {
+      name: 'data-orientation',
+      description: "Indicates the orientation of the toolbar (`'horizontal' | 'vertical'`).",
+    },
+  ]}
+/>
+
+### Button
+
+A button that can be used as-is or as a trigger for other components within a toolbar. Renders a `<button>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'When `true`, the button is disabled.',
+    },
+    {
+      name: 'focusableWhenDisabled',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'When `true`, the button remains focusable when disabled via roving focus.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description:
+        'Whether the rendered element is a native `<button>`. Automatically false for non-button tag strings.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToolbarButton.Props, ToolbarButton.State>',
+      description: 'Replaces the default `<button>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToolbarButton.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled, orientation, focusable }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToolbarButton.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the button is disabled.' },
+    {
+      name: 'data-orientation',
+      description: "Indicates the orientation of the toolbar (`'horizontal' | 'vertical'`).",
+    },
+    {
+      name: 'data-focusable',
+      description: 'Present when the button remains focusable when disabled.',
+    },
+  ]}
+/>
+
+### Link
+
+A link component participating in toolbar roving keyboard focus. Renders an `<a>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToolbarLink.Props, ToolbarLink.State>',
+      description: 'Replaces the default `<a>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToolbarLink.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ orientation }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToolbarLink.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-orientation',
+      description: "Indicates the orientation of the toolbar (`'horizontal' | 'vertical'`).",
+    },
+  ]}
+/>
+
+### Input
+
+A native input element that integrates with toolbar keyboard navigation. Renders an `<input>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'When `true`, the input is disabled.',
+    },
+    {
+      name: 'focusableWhenDisabled',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'When `true`, the input remains focusable when disabled via roving focus.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string | number | string[]',
+      description: 'The initial uncontrolled value of the input.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToolbarInput.Props, ToolbarInput.State>',
+      description: 'Replaces the default `<input>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToolbarInput.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled, orientation, focusable }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToolbarInput.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the input is disabled.' },
+    {
+      name: 'data-orientation',
+      description: "Indicates the orientation of the toolbar (`'horizontal' | 'vertical'`).",
+    },
+    {
+      name: 'data-focusable',
+      description: 'Present when the input remains focusable when disabled.',
+    },
+  ]}
+/>
+
+### Separator
+
+A separator element accessible to screen readers, oriented perpendicular to the toolbar by default. Renders a `<div>` element with `role="separator"`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'orientation',
+      type: "'horizontal' | 'vertical'",
+      description:
+        "Orientation of the separator. Defaults to the opposite of the toolbar's orientation.",
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToolbarSeparator.Props, ToolbarSeparator.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToolbarSeparator.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ orientation }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToolbarSeparator.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-orientation',
+      description:
+        "Indicates the orientation of the separator (`'horizontal' | 'vertical'`), perpendicular to the toolbar by default.",
+    },
   ]}
 />

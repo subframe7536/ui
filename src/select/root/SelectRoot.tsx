@@ -1,11 +1,12 @@
-import { useFieldRootContext } from '../../internals/field-root-context'
-import { useFormContext } from '../../internals/form-context'
-import { createFormResetListener } from '../../internals/form-reset'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, untrack, onCleanup } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
+import { useFieldRootContext } from '../../internals/field-root-context'
+import { getFilter } from '../../internals/filter'
+import { useFormContext } from '../../internals/form-context'
+import { createFormResetListener } from '../../internals/form-reset'
 import { HiddenInput } from '../../internals/hidden-input'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
@@ -16,6 +17,16 @@ import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 
+import {
+  SELECT_FILTER_POPUP_CLOSE_REASON,
+  SelectFilterContextProvider,
+  SelectFilterProviderContextProvider,
+  useOptionalSelectFilterProviderContext,
+} from '../filter-provider/SelectFilterProviderContext'
+import type {
+  SelectFilterContextValue,
+  SelectFilterProviderChangeEventDetails,
+} from '../filter-provider/SelectFilterProviderContext'
 import { SelectProvider } from './SelectRootContext'
 import type {
   SelectContextValue,
@@ -182,6 +193,7 @@ function sortItemsByDomOrder(list: Array<SelectRegisteredItem>): Array<SelectReg
 export function SelectRoot<Value = string, Multiple extends boolean | undefined = false>(
   props: SelectRootProps<Value, Multiple>,
 ): JSX.Element {
+  const filterProvider = useOptionalSelectFilterProviderContext() ?? null
   const multiple = createMemo(() => Boolean(props.multiple))
   const field = useFieldRootContext(true)
   const form = useFormContext()
@@ -258,6 +270,105 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     }
   }
 
+  // Filtering runtime state when wrapped in <Select.FilterProvider>.
+  let filterContextValue: SelectFilterContextValue | null = null
+  if (filterProvider) {
+    const [query, setQueryState] = createControllableValue<
+      string,
+      SelectFilterProviderChangeEventDetails
+    >({
+      value: () => filterProvider.value(),
+      defaultValue: () => filterProvider.defaultValue() ?? '',
+      onChange(nextQuery, eventDetails) {
+        filterProvider.onValueChange()?.(nextQuery, eventDetails)
+      },
+    })
+
+    const [inputElement, setInputElement] = createSignal<HTMLInputElement | undefined>(undefined)
+    const [inputFocusVisible, setInputFocusVisible] = createSignal(false)
+    const [keyboardModality, setKeyboardModality] = createSignal(false)
+
+    const effectiveQuery = createMemo(() => (transition.mounted() ? query() : ''))
+    const isManualFilter = createMemo(() => filterProvider.filter() === null)
+    const defaultFilter = createMemo(() => getFilter({ locale: filterProvider.locale() }))
+    const isEmpty = createMemo(() => items().length === 0)
+
+    function onQueryChange(
+      nextQuery: string,
+      eventDetails: SelectFilterProviderChangeEventDetails,
+    ) {
+      setQueryState(nextQuery, eventDetails)
+    }
+
+    function matchesQuery(text: string): boolean {
+      const customFilter = filterProvider!.filter()
+      if (customFilter === null) {
+        return true
+      }
+      const trimmed = effectiveQuery().trim()
+      if (trimmed === '') {
+        return true
+      }
+      if (typeof customFilter === 'function') {
+        return Boolean(customFilter(text, trimmed))
+      }
+      return defaultFilter().contains(text, trimmed)
+    }
+
+    // Reset the filter query once the popup finishes closing.
+    let wasMounted = untrack(transition.mounted)
+    createEffect(transition.mounted, (isMounted) => {
+      if (wasMounted && !isMounted && untrack(query) !== '') {
+        onQueryChange('', createChangeEventDetails(SELECT_FILTER_POPUP_CLOSE_REASON))
+      }
+      wasMounted = isMounted
+    })
+
+    // Sync highlight when filtering changes the visible list or autoHighlight is enabled.
+    createEffect(
+      () => ({
+        isOpen: open(),
+        list: items(),
+        trimmedQuery: effectiveQuery().trim(),
+        auto: filterProvider.autoHighlight(),
+      }),
+      ({ isOpen, list, trimmedQuery, auto }) => {
+        if (!isOpen) {
+          return
+        }
+        const shouldAuto = auto === 'always' || (auto === true && trimmedQuery !== '')
+        const currentId = untrack(highlightedId)
+        const stillPresent = currentId !== undefined && list.some((item) => item.id === currentId)
+        if (shouldAuto) {
+          const firstEnabled = list.find((item) => !item.disabled())
+          if (firstEnabled && (!stillPresent || trimmedQuery !== '')) {
+            setHighlightedId(firstEnabled.id)
+          } else if (!firstEnabled) {
+            setHighlightedId(undefined)
+          }
+        } else if (currentId !== undefined && !stillPresent) {
+          setHighlightedId(undefined)
+        }
+      },
+    )
+
+    filterContextValue = {
+      query,
+      effectiveQuery,
+      onQueryChange,
+      matchesQuery,
+      isManualFilter,
+      autoHighlight: filterProvider.autoHighlight,
+      isEmpty,
+      inputElement,
+      setInputElement,
+      inputFocusVisible,
+      setInputFocusVisible,
+      keyboardModality,
+      setKeyboardModality,
+    }
+  }
+
   const hasValue = createMemo(() => {
     const current = value()
     if (multiple()) {
@@ -300,6 +411,18 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
         current.push(itemValue)
       }
       setValueState(current, eventDetails)
+      if (
+        filterContextValue &&
+        !eventDetails.isCanceled &&
+        untrack(filterContextValue.query).trim() !== ''
+      ) {
+        filterContextValue.onQueryChange(
+          '',
+          createChangeEventDetails(REASONS.inputClear, eventDetails.event, undefined, {
+            isItemPress: true,
+          }),
+        )
+      }
       return
     }
     setValueState(itemValue, eventDetails)
@@ -530,17 +653,21 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   })
 
   return (
-    <SelectProvider value={contextValue}>
-      {props.children}
-      <Show when={effectiveName() !== undefined}>
-        <HiddenInput
-          name={effectiveName()}
-          value={serializedFormValue()}
-          disabled={disabled()}
-          required={required() && !hasValue()}
-        />
-      </Show>
-    </SelectProvider>
+    <SelectFilterProviderContextProvider value={null}>
+      <SelectFilterContextProvider value={filterContextValue}>
+        <SelectProvider value={contextValue}>
+          {props.children}
+          <Show when={effectiveName() !== undefined}>
+            <HiddenInput
+              name={effectiveName()}
+              value={serializedFormValue()}
+              disabled={disabled()}
+              required={required() && !hasValue()}
+            />
+          </Show>
+        </SelectProvider>
+      </SelectFilterContextProvider>
+    </SelectFilterProviderContextProvider>
   )
 }
 

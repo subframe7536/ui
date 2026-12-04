@@ -7,6 +7,7 @@ baseUi: https://base-ui.com/react/components/select
 ---
 
 import { BasicSelectDemo } from '../../src/demos/select/basic'
+import { FilterableSelectDemo } from '../../src/demos/select/filterable'
 import { GroupedSelectDemo } from '../../src/demos/select/grouped'
 import { MultipleSelectDemo } from '../../src/demos/select/multiple'
 import { ScrollableSelectDemo } from '../../src/demos/select/scrollable'
@@ -71,37 +72,107 @@ Import the `Select` namespace and compose the parts:
 import { Select } from '@subf/ui/select'
 
 export default () => (
-  <Select.Root>
-    <Select.Label />
-    <Select.Trigger>
-      <Select.Value />
-      <Select.Icon />
-    </Select.Trigger>
-    <Select.Portal>
-      <Select.Backdrop />
-      <Select.Positioner>
-        <Select.Popup>
-          <Select.Arrow />
-          <Select.ScrollUpArrow />
-          <Select.List>
-            <Select.Group>
-              <Select.GroupLabel />
-              <Select.Item>
-                <Select.ItemIndicator />
-                <Select.ItemText />
-              </Select.Item>
-            </Select.Group>
-            <Select.Separator />
-          </Select.List>
-          <Select.ScrollDownArrow />
-        </Select.Popup>
-      </Select.Positioner>
-    </Select.Portal>
-  </Select.Root>
+  <Select.FilterProvider>
+    <Select.Root>
+      <Select.Label />
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Backdrop />
+        <Select.Positioner>
+          <Select.Popup>
+            <Select.Arrow />
+            <Select.Input />
+            <Select.Clear />
+            <Select.Empty />
+            <Select.ScrollUpArrow />
+            <Select.List>
+              <Select.Group>
+                <Select.GroupLabel />
+                <Select.Item>
+                  <Select.ItemIndicator />
+                  <Select.ItemText />
+                </Select.Item>
+              </Select.Group>
+              <Select.Separator />
+            </Select.List>
+            <Select.ScrollDownArrow />
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  </Select.FilterProvider>
 )
 ```
 
 ## Examples
+
+### Filterable select
+
+Wrap `Select.Root` in `Select.FilterProvider` and add `Select.Input`, `Select.Clear`, and `Select.Empty` inside `Select.Popup` to enable locale-aware filtering.
+
+<Demo preview={<FilterableSelectDemo />} title="FilterableSelect.tsx">
+
+```tsx title="FilterableSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For } from 'solid-js'
+
+const FRAMEWORKS = [
+  { label: 'SolidJS', value: 'solid' },
+  { label: 'React', value: 'react' },
+  { label: 'Vue', value: 'vue' },
+  { label: 'Svelte', value: 'svelte' },
+  { label: 'Preact', value: 'preact' },
+  { label: 'Qwik', value: 'qwik' },
+  { label: 'Angular', value: 'angular' },
+  { label: 'Lit', value: 'lit' },
+] as const
+
+export function FilterableSelectDemo() {
+  return (
+    <Select.FilterProvider autoHighlight>
+      <Select.Root items={FRAMEWORKS} defaultValue="solid">
+        <Select.Label class="text-xs font-medium">Framework</Select.Label>
+        <Select.Trigger class="inline-flex h-9 min-w-56 items-center justify-between rounded-lg border px-3 text-sm">
+          <Select.Value placeholder="Choose a framework" />
+          <Select.Icon />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner sideOffset={6}>
+            <Select.Popup class="min-w-[var(--anchor-width)] overflow-hidden rounded-xl border bg-white shadow-lg">
+              <div class="flex items-center border-b px-2.5">
+                <Select.Input
+                  aria-label="Filter frameworks"
+                  placeholder="Search frameworks..."
+                  class="h-9 w-full bg-transparent px-2 text-sm outline-none"
+                />
+                <Select.Clear class="px-1 text-xs">Clear</Select.Clear>
+              </div>
+              <Select.Empty class="px-3 py-4 text-center text-sm">
+                No frameworks found.
+              </Select.Empty>
+              <Select.List class="max-h-52 overflow-y-auto p-1">
+                <For each={FRAMEWORKS}>
+                  {(item) => (
+                    <Select.Item value={item.value}>
+                      <Select.ItemIndicator>✓</Select.ItemIndicator>
+                      <Select.ItemText>{item.label}</Select.ItemText>
+                    </Select.Item>
+                  )}
+                </For>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </Select.FilterProvider>
+  )
+}
+```
+
+</Demo>
 
 ### Grouped & disabled items
 
@@ -572,6 +643,138 @@ Elements that smoothly scroll the select list up or down when hovered. Each rend
     { name: 'data-align', description: 'Resolved alignment of the popup relative to the trigger.' },
   ]}
 />
+
+### FilterProvider
+
+Enables filtering for the `<Select.Root>` it wraps. Does not render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'string',
+      description:
+        'Controlled filter query value (distinct from the selected value on Select.Root).',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string',
+      defaultValue: "''",
+      description: 'Uncontrolled initial filter query.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: string, eventDetails: SelectFilterProviderChangeEventDetails) => void',
+      description: 'Event handler called when the filter query changes.',
+    },
+    {
+      name: 'filter',
+      type: '((text: string, query: string) => boolean) | null',
+      description:
+        'Custom item matcher receiving item text and trimmed query. Pass null when filtering items manually.',
+    },
+    {
+      name: 'autoHighlight',
+      type: "boolean | 'always'",
+      defaultValue: 'false',
+      description:
+        "Whether filtering highlights the first matching item automatically (true while query is non-empty, or 'always' even when empty).",
+    },
+    {
+      name: 'locale',
+      type: 'Intl.LocalesArgument',
+      description: 'Locale used by the default Intl.Collator filter.',
+    },
+  ]}
+/>
+
+### Input
+
+A search field (`<input role="searchbox">`) that filters the select items. Must be placed inside a select wrapped in `Select.FilterProvider`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the input ignores user interaction.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp',
+      description: 'HTML tag string or render function (props, state) => JSX.Element.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: SelectInputState) => ClassValue)',
+      description: 'CSS class value or function receiving { highlighted }.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-highlighted',
+      description:
+        'Present while the input shows its focus ring; cleared when keyboard navigation highlights an item.',
+    },
+  ]}
+/>
+
+### Clear
+
+A button (`<button tabindex="-1" aria-hidden="true">`) that clears the filter query without changing the selected value. Renders only when the filter input has text and requires `Select.FilterProvider`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the clear button ignores user interaction.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether the rendered element is a native <button> element.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp',
+      description: 'HTML tag string or render function (props, state) => JSX.Element.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-disabled', description: 'Present when the clear button is disabled.' }]}
+/>
+
+### Empty
+
+A live status region (`<div role="status" aria-live="polite" aria-atomic="true">`) rendered only when no matching items are visible. Requires `Select.FilterProvider`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp',
+      description: 'HTML tag string or render function (props, state) => JSX.Element.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: SelectEmptyState) => ClassValue)',
+      description: 'CSS class value or function.',
+    },
+  ]}
+/>
+
+### useFilter
+
+`Select.useFilter(options?: SelectFilterOptions)` returns a cached locale-aware `SelectFilter` (`{ contains, startsWith, endsWith }`) backed by `Intl.Collator` for custom filtering logic.
 
 ### Additional parts
 

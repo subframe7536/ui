@@ -20,22 +20,54 @@ export function InputBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import the component and render it directly or inside `Field.Root`:
+
+```tsx title="Anatomy"
+import { Input } from '@subf/ui/input'
+
+export default () => <Input />
+```
+
 ## API Reference
 
 ### Input
 
+A native input element that automatically works with `Field` and `Form`. Renders an `<input>` element.
+
 <PropsTable
   rows={[
     {
+      name: 'value',
+      type: 'string | number | string[]',
+      description: 'Controlled value of the input.',
+    },
+    {
       name: 'defaultValue',
       type: 'string | number | string[]',
-      description: 'Initial uncontrolled value.',
+      description: 'Initial uncontrolled value of the input.',
     },
-    { name: 'value', type: 'string | number | string[]', description: 'Controlled value.' },
     {
       name: 'onValueChange',
       type: '(value: string, eventDetails: Input.ChangeEventDetails) => void',
-      description: 'Fired when the input value changes.',
+      description: 'Callback fired when the input value changes.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<Input.Props, Input.State>',
+      description: 'Replaces the default `<input>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: Input.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, touched, dirty, valid, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: Input.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
@@ -45,7 +77,7 @@ export function InputBasicDemo() {
     { name: 'data-disabled', description: 'Present when the input is disabled.' },
     { name: 'data-valid', description: 'Present when valid inside Field.Root.' },
     { name: 'data-invalid', description: 'Present when invalid inside Field.Root.' },
-    { name: 'data-dirty', description: 'Present when dirty inside Field.Root.' },
+    { name: 'data-dirty', description: 'Present when the value has changed inside Field.Root.' },
     { name: 'data-touched', description: 'Present when touched inside Field.Root.' },
     { name: 'data-filled', description: 'Present when non-empty inside Field.Root.' },
     { name: 'data-focused', description: 'Present when focused inside Field.Root.' },

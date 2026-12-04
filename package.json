@@ -207,7 +207,8 @@
     "qa": "pnpm run lint && pnpm run format && pnpm run typecheck",
     "docs:dev": "pnpm --filter @subf/ui-docs dev",
     "docs:build": "pnpm --filter @subf/ui-docs build",
-    "docs:preview": "pnpm --filter @subf/ui-docs preview"
+    "docs:preview": "pnpm --filter @subf/ui-docs preview",
+    "check:parity": "node scripts/check-parity.mjs"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0"

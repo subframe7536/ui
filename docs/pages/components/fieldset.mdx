@@ -24,9 +24,25 @@ export function FieldsetBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Fieldset } from '@subf/ui/fieldset'
+
+export default () => (
+  <Fieldset.Root>
+    <Fieldset.Legend />
+  </Fieldset.Root>
+)
+```
+
 ## API Reference
 
-### Fieldset.Root
+### Root
+
+Groups a shared legend with related form controls. Renders a `<fieldset>` element.
 
 <PropsTable
   rows={[
@@ -36,9 +52,53 @@ export function FieldsetBasicDemo() {
       defaultValue: 'false',
       description: 'Disables the fieldset and propagates to legend and nested fieldsets.',
     },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldsetRoot.Props, FieldsetRoot.State>',
+      description:
+        'Replaces the default `<fieldset>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldsetRoot.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldsetRoot.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
   ]}
 />
 
 <DataAttributesTable
   rows={[{ name: 'data-disabled', description: 'Present when the fieldset is disabled.' }]}
+/>
+
+### Legend
+
+An accessible label that is automatically associated with the fieldset via `aria-labelledby`. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldsetLegend.Props, FieldsetLegend.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldsetLegend.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldsetLegend.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-disabled', description: 'Present when the parent fieldset is disabled.' }]}
 />

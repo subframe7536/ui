@@ -29,50 +29,112 @@ export function SwitchBasicDemo() {
 
 ## Anatomy
 
-```tsx
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
 import { Switch } from '@subf/ui/switch'
 
-export default function Example() {
-  return (
-    <Switch.Root>
-      <Switch.Thumb />
-    </Switch.Root>
-  )
-}
+export default () => (
+  <Switch.Root>
+    <Switch.Thumb />
+  </Switch.Root>
+)
 ```
 
 ## API Reference
 
-### Switch.Root
+### Root
+
+Represents the switch itself. Renders a `<span>` element with `role="switch"` and a hidden `<input type="checkbox">` beside it.
 
 <PropsTable
   rows={[
-    { name: 'checked', type: 'boolean', description: 'Controlled checked state.' },
+    {
+      name: 'checked',
+      type: 'boolean',
+      description: 'Whether the switch is currently active (controlled).',
+    },
     {
       name: 'defaultChecked',
       type: 'boolean',
-      default: 'false',
-      description: 'Initial uncontrolled checked state.',
+      defaultValue: 'false',
+      description: 'Whether the switch is initially active (uncontrolled).',
     },
     {
       name: 'onCheckedChange',
-      type: '(checked: boolean, eventDetails: Switch.Root.ChangeEventDetails) => void',
-      description: 'Fired when the switch is toggled.',
+      type: '(checked: boolean, eventDetails: SwitchRoot.ChangeEventDetails) => void',
+      description: 'Event handler called when the switch is activated or deactivated.',
     },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables interaction.' },
-    { name: 'readOnly', type: 'boolean', default: 'false', description: 'Prevents state changes.' },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the component should ignore user interaction.',
+    },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the user should be unable to activate or deactivate the switch.',
+    },
     {
       name: 'required',
       type: 'boolean',
-      default: 'false',
-      description: 'Marks the switch required.',
+      defaultValue: 'false',
+      description: 'Whether the user must activate the switch before submitting a form.',
     },
-    { name: 'name', type: 'string', description: 'Form field name for the hidden input.' },
-    { name: 'value', type: 'string', description: 'Submitted value when checked.' },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Identifies the field when a form is submitted.',
+    },
+    {
+      name: 'form',
+      type: 'string',
+      description: 'Identifies the form that owns the hidden input when rendered outside the form.',
+    },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'The value submitted with the form when the switch is on (defaults to `"on"`).',
+    },
     {
       name: 'uncheckedValue',
       type: 'string',
-      description: 'Submitted hidden value when unchecked.',
+      description: 'Hidden value submitted with the form when the switch is off.',
+    },
+    {
+      name: 'id',
+      type: 'string',
+      description: 'The id of the hidden input (or root element when `nativeButton` is true).',
+    },
+    {
+      name: 'inputRef',
+      type: 'JSX.Ref<HTMLInputElement>',
+      description: 'A ref to access the hidden `<input>` element.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Set to `true` when rendering a native `<button>` via `render`. Automatically true for `render="button"`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<SwitchRoot.Props, SwitchRoot.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: SwitchRoot.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ checked, disabled, readOnly, required, valid, touched, dirty, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: SwitchRoot.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
@@ -80,13 +142,92 @@ export default function Example() {
 <DataAttributesTable
   rows={[
     { name: 'data-checked', description: 'Present when the switch is checked.' },
-    { name: 'data-unchecked', description: 'Present when the switch is unchecked.' },
-    { name: 'data-disabled', description: 'Present when disabled.' },
-    { name: 'data-readonly', description: 'Present when read-only.' },
-    { name: 'data-required', description: 'Present when required.' },
+    { name: 'data-unchecked', description: 'Present when the switch is not checked.' },
+    { name: 'data-disabled', description: 'Present when the switch is disabled.' },
+    { name: 'data-readonly', description: 'Present when the switch is read-only.' },
+    { name: 'data-required', description: 'Present when the switch is required.' },
+    {
+      name: 'data-valid',
+      description: 'Present when the switch is in a valid state (inside Field.Root).',
+    },
+    {
+      name: 'data-invalid',
+      description: 'Present when the switch is in an invalid state (inside Field.Root).',
+    },
+    {
+      name: 'data-touched',
+      description: 'Present when the switch has been touched (inside Field.Root).',
+    },
+    {
+      name: 'data-dirty',
+      description: 'Present when the switch value has changed (inside Field.Root).',
+    },
+    {
+      name: 'data-filled',
+      description: 'Present when the switch is active (inside Field.Root).',
+    },
+    {
+      name: 'data-focused',
+      description: 'Present when the switch is focused (inside Field.Root).',
+    },
   ]}
 />
 
-### Switch.Thumb
+### Thumb
 
-Renders a `<span>` mirroring the root's `data-checked`, `data-unchecked`, `data-disabled`, `data-readonly`, `data-required`, and `Field` state attributes.
+The movable part of the switch that indicates whether the switch is on or off. Renders a `<span>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<SwitchThumb.Props, SwitchThumb.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: SwitchThumb.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ checked, disabled, readOnly, required, valid, touched, dirty, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: SwitchThumb.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-checked', description: 'Present when the switch is checked.' },
+    { name: 'data-unchecked', description: 'Present when the switch is not checked.' },
+    { name: 'data-disabled', description: 'Present when the switch is disabled.' },
+    { name: 'data-readonly', description: 'Present when the switch is read-only.' },
+    { name: 'data-required', description: 'Present when the switch is required.' },
+    {
+      name: 'data-valid',
+      description: 'Present when the switch is in a valid state (inside Field.Root).',
+    },
+    {
+      name: 'data-invalid',
+      description: 'Present when the switch is in an invalid state (inside Field.Root).',
+    },
+    {
+      name: 'data-touched',
+      description: 'Present when the switch has been touched (inside Field.Root).',
+    },
+    {
+      name: 'data-dirty',
+      description: 'Present when the switch value has changed (inside Field.Root).',
+    },
+    {
+      name: 'data-filled',
+      description: 'Present when the switch is active (inside Field.Root).',
+    },
+    {
+      name: 'data-focused',
+      description: 'Present when the switch is focused (inside Field.Root).',
+    },
+  ]}
+/>

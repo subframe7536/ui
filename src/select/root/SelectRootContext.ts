@@ -94,6 +94,7 @@ export const [SelectItemProvider, useSelectItemContext] =
 export interface SelectGroupContextValue {
   labelId: Accessor<string | undefined>
   setLabelId: (id: string | undefined) => void
+  registerVisibleItem: () => () => void
 }
 
 export const [SelectGroupProvider, useSelectGroupContext, useOptionalSelectGroupContext] =

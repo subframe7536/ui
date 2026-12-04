@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
@@ -13,7 +13,12 @@ import type {
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
 
-import { SelectItemProvider, useSelectContext } from '../root/SelectRootContext'
+import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
+import {
+  SelectItemProvider,
+  useOptionalSelectGroupContext,
+  useSelectContext,
+} from '../root/SelectRootContext'
 
 export interface SelectItemState extends Record<string, unknown> {
   /**
@@ -55,13 +60,52 @@ export interface SelectItemProps<Value = unknown> extends BaseUIComponentProps<
  */
 export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.Element {
   const ctx = useSelectContext()
+  const filterCtx = useOptionalSelectFilterContext() ?? null
+  const groupCtx = useOptionalSelectGroupContext()
   const id = createId(() => props.id, 'select-item')
   const [el, setEl] = createSignal<HTMLElement>()
   const [textLabel, setTextLabel] = createSignal<string>('')
+  const [measuredLabel, setMeasuredLabel] = createSignal<string>('')
 
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
   const selected = createMemo(() => ctx.isValueSelected(props.value))
   const highlighted = createMemo(() => ctx.highlightedId() === id())
+
+  createEffect(el, (node) => {
+    if (!node) {
+      return
+    }
+    const text = node.textContent?.trim() ?? ''
+    if (text) {
+      setMeasuredLabel(text)
+    }
+  })
+
+  const knownFilterText = createMemo((): string | undefined => {
+    if (props.label !== undefined) {
+      return props.label
+    }
+    const text = textLabel()
+    if (text) {
+      return text
+    }
+    const measured = measuredLabel()
+    if (measured) {
+      return measured
+    }
+    return undefined
+  })
+
+  const visible = createMemo(() => {
+    if (!filterCtx || filterCtx.isManualFilter()) {
+      return true
+    }
+    const text = knownFilterText()
+    if (text === undefined) {
+      return true
+    }
+    return filterCtx.matchesQuery(text)
+  })
 
   function highlightSelf() {
     if (!ctx.open() || disabled()) {
@@ -80,13 +124,17 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     if (text) {
       return text
     }
+    const measured = measuredLabel()
+    if (measured) {
+      return measured
+    }
     return el()?.textContent?.trim() ?? String(props.value)
   }
 
   createEffect(
-    () => ({ itemId: id(), value: props.value, node: el() }),
-    ({ itemId, value, node }) => {
-      if (!node) {
+    () => ({ itemId: id(), value: props.value, node: el(), isVisible: visible() }),
+    ({ itemId, value, node, isVisible }) => {
+      if (!node || !isVisible) {
         return
       }
       return ctx.registerItem({
@@ -98,6 +146,15 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
       })
     },
   )
+
+  if (groupCtx) {
+    createEffect(visible, (isVisible) => {
+      if (!isVisible) {
+        return
+      }
+      return groupCtx.registerVisibleItem()
+    })
+  }
 
   const state = (): SelectItemState => ({
     selected: selected(),
@@ -116,6 +173,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'ref',
     'id',
     'onFocus',
+    'onMouseDown',
     'onPointerDown',
     'onPointerMove',
     'onPointerLeave',
@@ -147,68 +205,83 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         setTextLabel,
       }}
     >
-      <Render
-        role="option"
-        aria-selected={selected() ? 'true' : 'false'}
-        aria-disabled={disabled() ? 'true' : undefined}
-        tabindex={highlighted() ? 0 : -1}
-        data-selected={selected() ? '' : undefined}
-        data-highlighted={highlighted() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
-        {...rest}
-        id={id()}
-        ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
-        onFocus={composeHandlers(props.onFocus, () => {
-          highlightSelf()
-        })}
-        onPointerDown={composeHandlers(props.onPointerDown, () => {
-          highlightSelf()
-        })}
-        onPointerMove={composeHandlers(props.onPointerMove, (event) => {
-          if (event.pointerType === 'touch' || !ctx.highlightItemOnHover()) {
-            return
-          }
-          highlightSelf()
-        })}
-        onPointerLeave={composeHandlers(props.onPointerLeave, (event) => {
-          if (
-            !ctx.open() ||
-            !ctx.highlightItemOnHover() ||
-            event.pointerType === 'touch' ||
-            ctx.highlightedId() !== id()
-          ) {
-            return
-          }
-          const relatedTarget = event.relatedTarget
-          if (
-            relatedTarget instanceof Node &&
-            untrack(ctx.items).some((item) => item.element()?.contains(relatedTarget))
-          ) {
-            return
-          }
-          ctx.setHighlightedId(undefined)
-        })}
-        onClick={composeHandlers(props.onClick, (event) => {
-          if (disabled() || ctx.readOnly()) {
-            return
-          }
-          highlightSelf()
-          const details = createChangeEventDetails(
-            REASONS.itemPress,
-            event,
-            event.currentTarget as Element,
-          )
-          ctx.selectValue(props.value, details)
-          if (!details.isCanceled && !ctx.multiple()) {
-            ctx.setOpen(
-              false,
-              createChangeEventDetails(REASONS.itemPress, event, event.currentTarget as Element),
+      <Show when={visible()}>
+        <Render
+          role="option"
+          aria-selected={selected() ? 'true' : 'false'}
+          aria-disabled={disabled() ? 'true' : undefined}
+          tabindex={filterCtx ? -1 : highlighted() ? 0 : -1}
+          data-selected={selected() ? '' : undefined}
+          data-highlighted={highlighted() ? '' : undefined}
+          data-disabled={disabled() ? '' : undefined}
+          {...rest}
+          id={id()}
+          ref={[props.ref, (node) => setEl(node)]}
+          class={typeof props.class === 'function' ? props.class(state()) : props.class}
+          style={typeof props.style === 'function' ? props.style(state()) : props.style}
+          onMouseDown={composeHandlers(props.onMouseDown, (event) => {
+            if (filterCtx) {
+              // In a filterable select, the input holds real focus; prevent stealing it on click.
+              event.preventDefault()
+            }
+          })}
+          onFocus={composeHandlers(props.onFocus, () => {
+            highlightSelf()
+          })}
+          onPointerDown={composeHandlers(props.onPointerDown, () => {
+            if (filterCtx) {
+              filterCtx.setKeyboardModality(false)
+            }
+            highlightSelf()
+          })}
+          onPointerMove={composeHandlers(props.onPointerMove, (event) => {
+            if (event.pointerType === 'touch' || !ctx.highlightItemOnHover()) {
+              return
+            }
+            if (filterCtx) {
+              filterCtx.setKeyboardModality(false)
+            }
+            highlightSelf()
+          })}
+          onPointerLeave={composeHandlers(props.onPointerLeave, (event) => {
+            if (
+              !ctx.open() ||
+              !ctx.highlightItemOnHover() ||
+              event.pointerType === 'touch' ||
+              ctx.highlightedId() !== id() ||
+              filterCtx?.autoHighlight() === 'always'
+            ) {
+              return
+            }
+            const relatedTarget = event.relatedTarget
+            if (
+              relatedTarget instanceof Node &&
+              untrack(ctx.items).some((item) => item.element()?.contains(relatedTarget))
+            ) {
+              return
+            }
+            ctx.setHighlightedId(undefined)
+          })}
+          onClick={composeHandlers(props.onClick, (event) => {
+            if (disabled() || ctx.readOnly()) {
+              return
+            }
+            highlightSelf()
+            const details = createChangeEventDetails(
+              REASONS.itemPress,
+              event,
+              event.currentTarget as Element,
             )
-          }
-        })}
-      />
+            ctx.selectValue(props.value, details)
+            if (!details.isCanceled && !ctx.multiple()) {
+              ctx.setOpen(
+                false,
+                createChangeEventDetails(REASONS.itemPress, event, event.currentTarget as Element),
+              )
+            }
+          })}
+        />
+      </Show>
     </SelectItemProvider>
   )
 }

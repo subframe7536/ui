@@ -16,9 +16,16 @@ export const startingStyle = 'data-starting-style'
 export const endingStyle = 'data-ending-style'
 /**
  * Indicates which side the popup is positioned relative to the trigger.
+ * @type {'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start'}
  */
 export const side = 'data-side'
 /**
  * Indicates how the popup is aligned relative to specified side.
+ * @type {'start' | 'center' | 'end'}
  */
 export const align = 'data-align'
+/**
+ * Present if animations should be instant.
+ * @type {'click' | 'dismiss'}
+ */
+export const instant = 'data-instant'

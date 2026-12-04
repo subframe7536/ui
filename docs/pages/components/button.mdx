@@ -33,6 +33,8 @@ export function ButtonBasicDemo() {
 
 ## Anatomy
 
+Import the component and render it directly:
+
 ```tsx title="Anatomy"
 import { Button } from '@subf/ui/button'
 
@@ -42,6 +44,8 @@ export default () => <Button>Submit</Button>
 ## API Reference
 
 ### Button
+
+A button component that can be used to trigger actions. Renders a `<button>` element.
 
 <PropsTable
   rows={[
@@ -67,8 +71,17 @@ export default () => <Button>Submit</Button>
     {
       name: 'render',
       type: 'ComponentRenderProp<Button.Props, Button.State>',
-      description:
-        'Allows replacing the default `<button>` element with a custom tag or render callback.',
+      description: 'Replaces the default `<button>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: Button.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: Button.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
