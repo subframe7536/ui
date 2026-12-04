@@ -53,12 +53,19 @@ describe('<NavigationMenu.Positioner />', () => {
   })
 
   it('throws a descriptive error when rendered outside <NavigationMenu.Portal>', () => {
-    expect(() =>
-      render(() => (
-        <NavigationMenu.Root value="test">
-          <NavigationMenu.Positioner />
-        </NavigationMenu.Root>
-      )),
-    ).toThrow('Base UI: <NavigationMenu.Portal> is missing.')
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(() =>
+        render(() => (
+          <NavigationMenu.Root value="test">
+            <NavigationMenu.Positioner />
+          </NavigationMenu.Root>
+        )),
+      ).toThrow('Base UI: <NavigationMenu.Portal> is missing.')
+    } finally {
+      errorSpy.mockRestore()
+      warnSpy.mockRestore()
+    }
   })
 })

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { NavigationMenu } from '../index'
 
@@ -47,12 +47,19 @@ describe('<NavigationMenu.Icon />', () => {
   })
 
   it('throws a descriptive error when rendered outside <NavigationMenu.Item>', () => {
-    expect(() =>
-      render(() => (
-        <NavigationMenu.Root>
-          <NavigationMenu.Icon />
-        </NavigationMenu.Root>
-      )),
-    ).toThrow('Base UI: NavigationMenuItem parts must be used within a <NavigationMenu.Item>.')
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(() =>
+        render(() => (
+          <NavigationMenu.Root>
+            <NavigationMenu.Icon />
+          </NavigationMenu.Root>
+        )),
+      ).toThrow('Base UI: NavigationMenuItem parts must be used within a <NavigationMenu.Item>.')
+    } finally {
+      errorSpy.mockRestore()
+      warnSpy.mockRestore()
+    }
   })
 })
