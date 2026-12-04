@@ -164,6 +164,11 @@
       "solid": "./dist/tabs.jsx",
       "default": "./dist/tabs.mjs"
     },
+    "./toast": {
+      "types": "./dist/toast.d.mts",
+      "solid": "./dist/toast.jsx",
+      "default": "./dist/toast.mjs"
+    },
     "./toggle": {
       "types": "./dist/toggle.d.mts",
       "solid": "./dist/toggle.jsx",

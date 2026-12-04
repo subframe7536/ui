@@ -61,6 +61,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Separator', href: '/components/separator' },
       { title: 'Switch', href: '/components/switch' },
       { title: 'Tabs', href: '/components/tabs' },
+      { title: 'Toast', href: '/components/toast' },
       { title: 'Toggle', href: '/components/toggle' },
       { title: 'Toggle Group', href: '/components/toggle-group' },
       { title: 'Toolbar', href: '/components/toolbar' },

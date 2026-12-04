@@ -6,7 +6,7 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (30 / 41 — Wave 2 In Progress)
+## Shipped (31 / 41 — Wave 2 Complete)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
@@ -33,14 +33,11 @@ section: Components
 - **[Separator](/components/separator)** — Accessible horizontal/vertical ARIA separator.
 - **[Switch](/components/switch)** — `Root` and `Thumb` with `role="switch"`, hidden checkbox submission (`uncheckedValue`), `Field`/`Form` integration, and native form reset.
 - **[Tabs](/components/tabs)** — `Root`, `List`, `Tab`, `Indicator`, `Panel` with `activateOnFocus`, RTL roving focus, activation direction hooks, and `--active-tab-*` CSS variables.
+- **[Toast](/components/toast)** — `Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `Positioner`, `Arrow`, `createToastManager` / `useToastManager` with timer pause/resume queue, promise toasts, swipe-to-dismiss, and ARIA live regions.
 - **[Toggle](/components/toggle)** — Two-state press button with `aria-pressed`, cancelable `onPressedChange`, and `ToggleGroup` context integration.
 - **[Toggle Group](/components/toggle-group)** — Single/multiple selection, roving focus, RTL mirroring via `DirectionProvider`, and orientation hooks.
 - **[Toolbar](/components/toolbar)** — `Root`, `Button`, `Link`, `Separator`, `Group`, `Input` with composite roving focus, focusable-when-disabled controls, and RTL support.
 - **[Tooltip](/components/tooltip)** — `Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle` with delay group warmup/cooldown, `safe-polygon`, `trackCursorAxis`, and hoverable popups.
-
-## Wave 2 — Overlays & Feedback (1 remaining)
-
-- `Toast`
 
 ## Wave 3 — Menus, Pickers & Advanced Inputs (10)
 

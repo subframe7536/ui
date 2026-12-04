@@ -1,0 +1,421 @@
+---
+title: Toast
+description: Generates accessible toast notifications with queueing, limit handling, auto-dismiss timers that pause on hover, focus, or tab switches, swipe-to-dismiss, promise tracking, and optional anchor positioning.
+section: Components
+package: '@subf/ui/toast'
+baseUi: https://base-ui.com/react/components/toast
+---
+
+import { BasicToastDemo } from '../../src/demos/toast/basic'
+
+<Demo preview={<BasicToastDemo />} title="BasicToast.tsx">
+
+```tsx title="BasicToast.tsx"
+import { Toast } from '@subf/ui/toast'
+import { For } from 'solid-js'
+
+function ToastTrigger() {
+  const toastManager = Toast.useToastManager()
+  let count = 0
+
+  function createToast() {
+    count += 1
+    toastManager.add({
+      title: `Toast ${count} created`,
+      description: 'This is a toast notification.',
+    })
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={createToast}
+      class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium"
+    >
+      Create toast
+    </button>
+  )
+}
+
+function ToastList() {
+  const toastManager = Toast.useToastManager()
+
+  return (
+    <For each={toastManager.toasts}>
+      {(toast) => (
+        <Toast.Root
+          toast={toast}
+          class="relative w-72 rounded-xl border bg-white p-4 shadow-md transition-all duration-200 data-[starting-style]:(translate-y-2 opacity-0) data-[ending-style]:(translate-y-2 opacity-0)"
+        >
+          <Toast.Content class="flex items-start justify-between gap-3">
+            <div>
+              <Toast.Title class="text-sm font-semibold" />
+              <Toast.Description class="mt-0.5 text-sm text-gray-600" />
+            </div>
+            <Toast.Close aria-label="Close" class="h-6 w-6 rounded-md text-xs">
+              ×
+            </Toast.Close>
+          </Toast.Content>
+        </Toast.Root>
+      )}
+    </For>
+  )
+}
+
+export function BasicToastDemo() {
+  return (
+    <Toast.Provider>
+      <ToastTrigger />
+      <Toast.Portal>
+        <Toast.Viewport class="fixed right-4 bottom-4 z-50 flex flex-col gap-2 outline-none">
+          <ToastList />
+        </Toast.Viewport>
+      </Toast.Portal>
+    </Toast.Provider>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Toast } from '@subf/ui/toast'
+
+export default () => (
+  <Toast.Provider>
+    <Toast.Portal>
+      <Toast.Viewport>
+        {/* Stacked toasts */}
+        <Toast.Root toast={toast}>
+          <Toast.Content>
+            <Toast.Title />
+            <Toast.Description />
+            <Toast.Action />
+            <Toast.Close />
+          </Toast.Content>
+        </Toast.Root>
+
+        {/* Anchored toasts */}
+        <Toast.Positioner toast={toast}>
+          <Toast.Root toast={toast}>
+            <Toast.Arrow />
+            <Toast.Content>
+              <Toast.Title />
+              <Toast.Description />
+              <Toast.Action />
+              <Toast.Close />
+            </Toast.Content>
+          </Toast.Root>
+        </Toast.Positioner>
+      </Toast.Viewport>
+    </Toast.Portal>
+  </Toast.Provider>
+)
+```
+
+## API Reference
+
+### Provider
+
+Provides a context for creating and managing toasts. Does not render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'timeout',
+      type: 'number',
+      defaultValue: '5000',
+      description:
+        'Default duration in milliseconds before a toast auto-dismisses. Set to 0 to disable auto-dismiss.',
+    },
+    {
+      name: 'limit',
+      type: 'number',
+      defaultValue: '3',
+      description:
+        'Maximum number of active toasts shown at once. Older toasts beyond the limit receive data-limited and inert.',
+    },
+    {
+      name: 'toastManager',
+      type: 'ToastManager',
+      description:
+        'Global toast manager created via Toast.createToastManager() for triggering toasts outside components.',
+    },
+    {
+      name: 'children',
+      type: 'JSX.Element',
+      description: 'Application and viewport contents.',
+    },
+  ]}
+/>
+
+### Portal
+
+Moves the viewport to a different part of the DOM (defaults to `document.body`). Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'container',
+      type: 'HTMLElement | ShadowRoot | null',
+      description: 'Parent element to render the portal element into.',
+    },
+    {
+      name: 'render',
+      type: 'IntrinsicElementTag | ((props, state) => JSX.Element)',
+      description: 'Replaces the rendered element.',
+    },
+  ]}
+/>
+
+### Viewport
+
+A container viewport for toasts with ARIA live region semantics (`role="region"`, `aria-live="polite"`) and `F6` focus landmark navigation. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'IntrinsicElementTag | ((props, state) => JSX.Element)',
+      description: 'Replaces the rendered element.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-expanded', description: 'Present when toasts are expanded in the viewport.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    {
+      name: '--toast-frontmost-height',
+      description: 'The measured height of the frontmost toast in pixels.',
+    },
+  ]}
+/>
+
+### Root
+
+Groups all parts of an individual toast. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'toast',
+      type: 'ToastObject<Data>',
+      required: true,
+      description: 'The toast object to render.',
+    },
+    {
+      name: 'swipeDirection',
+      type: "'up' | 'down' | 'left' | 'right' | Array<'up' | 'down' | 'left' | 'right'>",
+      defaultValue: "['down', 'right']",
+      description: 'Direction(s) in which the toast can be swiped to dismiss.',
+    },
+    {
+      name: 'render',
+      type: 'IntrinsicElementTag | ((props, state) => JSX.Element)',
+      description: 'Replaces the rendered element.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-expanded', description: 'Present when the toast is expanded in the viewport.' },
+    {
+      name: 'data-limited',
+      description: 'Present when the toast exceeded the configured provider limit.',
+    },
+    { name: 'data-type', description: 'The type string of the toast, if set.' },
+    { name: 'data-swiping', description: 'Present while the toast is being swiped.' },
+    {
+      name: 'data-swipe-direction',
+      description: "The direction of the swipe ('up' | 'down' | 'left' | 'right').",
+    },
+    { name: 'data-starting-style', description: 'Present when the toast begins animating in.' },
+    { name: 'data-ending-style', description: 'Present while the toast is animating out.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--toast-index', description: 'The index of the toast in the stack.' },
+    {
+      name: '--toast-offset-y',
+      description: 'Vertical pixel offset of the toast when expanded.',
+    },
+    { name: '--toast-height', description: 'Measured natural height of the toast in pixels.' },
+    { name: '--toast-swipe-movement-x', description: 'Horizontal swipe displacement in pixels.' },
+    { name: '--toast-swipe-movement-y', description: 'Vertical swipe displacement in pixels.' },
+  ]}
+/>
+
+### Content
+
+A container for toast contents that observes height changes and tracks stack position. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-expanded', description: 'Present when the toast viewport is expanded.' },
+    {
+      name: 'data-behind',
+      description: 'Present when the toast is behind the frontmost toast in the stack.',
+    },
+  ]}
+/>
+
+### Title
+
+A heading that labels the toast and wires `aria-labelledby`. Renders an `<h2>` element when content is present.
+
+<DataAttributesTable
+  rows={[{ name: 'data-type', description: 'The type string of the toast, if set.' }]}
+/>
+
+### Description
+
+A description that describes the toast and wires `aria-describedby`. Renders a `<p>` element when content is present.
+
+<DataAttributesTable
+  rows={[{ name: 'data-type', description: 'The type string of the toast, if set.' }]}
+/>
+
+### Action
+
+Performs an action when clicked, merging `toast.actionProps`. Renders a `<button>` element when content is present.
+
+<PropsTable
+  rows={[
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Set to false when rendering a non-button element via render.',
+    },
+    {
+      name: 'render',
+      type: 'IntrinsicElementTag | ((props, state) => JSX.Element)',
+      description: 'Replaces the rendered element.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-type', description: 'The type string of the toast, if set.' }]}
+/>
+
+### Close
+
+Closes the toast when clicked. Renders a `<button>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Set to false when rendering a non-button element via render.',
+    },
+    {
+      name: 'render',
+      type: 'IntrinsicElementTag | ((props, state) => JSX.Element)',
+      description: 'Replaces the rendered element.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[{ name: 'data-type', description: 'The type string of the toast, if set.' }]}
+/>
+
+### Positioner
+
+Positions an anchored toast against a target element via Floating UI. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'toast',
+      type: 'ToastObject<Data>',
+      required: true,
+      description: 'The toast object associated with the positioner.',
+    },
+    {
+      name: 'anchor',
+      type: 'Element | null',
+      description:
+        'Element to position the toast against (defaults to toast.positionerProps.anchor).',
+    },
+    {
+      name: 'side',
+      type: "'top' | 'bottom' | 'left' | 'right'",
+      defaultValue: "'top'",
+      description: 'Which side of the anchor to align the toast against.',
+    },
+    {
+      name: 'align',
+      type: "'start' | 'center' | 'end'",
+      defaultValue: "'center'",
+      description: 'How to align the toast relative to the specified side.',
+    },
+    {
+      name: 'sideOffset',
+      type: 'number',
+      defaultValue: '0',
+      description: 'Distance between the anchor and the toast in pixels.',
+    },
+    {
+      name: 'alignOffset',
+      type: 'number',
+      defaultValue: '0',
+      description: 'Additional offset along the alignment axis in pixels.',
+    },
+    {
+      name: 'positionMethod',
+      type: "'absolute' | 'fixed'",
+      defaultValue: "'absolute'",
+      description: 'CSS position strategy for the positioner.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-side', description: 'The side of the anchor the toast is placed on.' },
+    { name: 'data-align', description: 'The alignment relative to the anchor.' },
+    { name: 'data-anchor-hidden', description: 'Present when the anchor is hidden.' },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    { name: '--available-width', description: 'Available width between the anchor and viewport.' },
+    {
+      name: '--available-height',
+      description: 'Available height between the anchor and viewport.',
+    },
+    { name: '--anchor-width', description: 'Width of the anchor element.' },
+    { name: '--anchor-height', description: 'Height of the anchor element.' },
+    { name: '--transform-origin', description: 'Transform origin anchored to the reference.' },
+  ]}
+/>
+
+### Arrow
+
+Displays an arrow element positioned against the toast anchor inside `<Toast.Positioner>`. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-side', description: 'The side of the anchor the toast is placed on.' },
+    { name: 'data-align', description: 'The alignment relative to the anchor.' },
+    { name: 'data-uncentered', description: 'Present when the arrow cannot be centered.' },
+  ]}
+/>
