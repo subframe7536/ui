@@ -1,12 +1,13 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { flush } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
+import { Menu } from '../../menu'
 import { Popover } from '../../popover'
 import { Tooltip } from '../../tooltip'
 import { Dialog } from '../index'
 
-describe('Dialog x Popover & Tooltip integration', () => {
+describe('Dialog x Popover, Tooltip & Menu integration', () => {
   it('dismisses a nested Popover on Escape without closing the parent Dialog', () => {
     render(() => (
       <Dialog.Root defaultOpen>
@@ -109,5 +110,113 @@ describe('Dialog x Popover & Tooltip integration', () => {
     flush()
     expect(screen.queryByTestId('tooltip-popup')).toBeNull()
     expect(screen.queryByTestId('dialog-popup')).not.toBeNull()
+  })
+
+  it('dismisses a nested Menu on Escape without closing the parent Dialog', () => {
+    render(() => (
+      <Dialog.Root defaultOpen>
+        <Dialog.Portal>
+          <Dialog.Popup data-testid="dialog-popup">
+            <Dialog.Title>Dialog With Menu</Dialog.Title>
+            <Menu.Root>
+              <Menu.Trigger>Open Menu</Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner>
+                  <Menu.Popup data-testid="menu-popup">
+                    <Menu.Item>Action</Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Menu' }))
+    flush()
+    expect(screen.getByTestId('menu-popup')).toBeTruthy()
+
+    // First Escape closes only the topmost Menu layer
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+    expect(screen.queryByTestId('menu-popup')).toBeNull()
+    expect(screen.queryByTestId('dialog-popup')).not.toBeNull()
+
+    // Second Escape closes the parent Dialog
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+    expect(screen.queryByTestId('dialog-popup')).toBeNull()
+  })
+
+  it('does not dismiss the parent Dialog when selecting an item in a nested Menu', () => {
+    let clicked = false
+    render(() => (
+      <Dialog.Root defaultOpen>
+        <Dialog.Portal>
+          <Dialog.Popup data-testid="dialog-popup">
+            <Dialog.Title>Dialog With Menu</Dialog.Title>
+            <Menu.Root>
+              <Menu.Trigger>Open Menu</Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner>
+                  <Menu.Popup data-testid="menu-popup">
+                    <Menu.Item onClick={() => (clicked = true)}>Run Action</Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Menu' }))
+    flush()
+
+    const item = screen.getByRole('menuitem', { name: 'Run Action' })
+    fireEvent.pointerDown(item, { button: 0 })
+    fireEvent.click(item)
+    flush()
+
+    expect(clicked).toBe(true)
+    expect(screen.queryByTestId('menu-popup')).toBeNull()
+    expect(screen.queryByTestId('dialog-popup')).not.toBeNull()
+  })
+
+  it('opens a Dialog triggered from a Menu.Item and closes the Menu cleanly', () => {
+    const [dialogOpen, setDialogOpen] = createSignal(false)
+
+    render(() => (
+      <>
+        <Menu.Root>
+          <Menu.Trigger>Actions</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup data-testid="menu-popup">
+                <Menu.Item onClick={() => setDialogOpen(true)}>Open Dialog</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+        <Dialog.Root open={dialogOpen()} onOpenChange={setDialogOpen}>
+          <Dialog.Portal>
+            <Dialog.Popup data-testid="dialog-popup">
+              <Dialog.Title>Opened From Menu</Dialog.Title>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+    flush()
+    expect(screen.getByTestId('menu-popup')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open Dialog' }))
+    flush()
+
+    expect(screen.queryByTestId('menu-popup')).toBeNull()
+    expect(screen.getByTestId('dialog-popup')).toBeTruthy()
   })
 })
