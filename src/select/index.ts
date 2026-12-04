@@ -38,5 +38,8 @@ export * as SelectItemIndicatorDataAttributes from './item-indicator/SelectItemI
 export * as SelectPopupDataAttributes from './popup/SelectPopupDataAttributes'
 export * as SelectPositionerCssVariables from './positioner/SelectPositionerCssVars'
 export * as SelectPositionerDataAttributes from './positioner/SelectPositionerDataAttributes'
+export * as SelectScrollDownArrowDataAttributes from './scroll-down-arrow/SelectScrollDownArrowDataAttributes'
+export * as SelectScrollUpArrowDataAttributes from './scroll-up-arrow/SelectScrollUpArrowDataAttributes'
+export * as SelectSeparatorDataAttributes from '../separator/SeparatorDataAttributes'
 export * as SelectTriggerDataAttributes from './trigger/SelectTriggerDataAttributes'
 export * as SelectValueDataAttributes from './value/SelectValueDataAttributes'

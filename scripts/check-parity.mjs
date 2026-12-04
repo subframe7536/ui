@@ -24,8 +24,8 @@ const DOC_PAGE_ALIASES = {
 /** Modules that do not require an interactive visual demo under docs/src/demos/. */
 const NO_DEMO_MODULES = new Set(['csp-provider', 'radio'])
 
-/** React-version-specific test suites that do not apply to SolidJS 2.0. */
-const IGNORED_TEST_PATTERNS = [/\.react17$/]
+/** React-specific or internal store test suites that do not apply to SolidJS 2.0. */
+const IGNORED_TEST_PATTERNS = [/\.react17$/, /^store$/]
 
 /**
  * Parse CLI arguments.
