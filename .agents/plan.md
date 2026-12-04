@@ -142,7 +142,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 
 ### Phase 2: Wave 2 — Overlays & Feedback (6 components)
 
-- [ ] **M2.1 Alert Dialog (1)**
+- [x] **M2.1 Alert Dialog (1)**
   - `AlertDialog` (reuses `Dialog` primitives and `overlay/handle` with `role="alertdialog"`, pointer dismissal disabled by default, nesting, and detached triggers)
 
 - [ ] **M2.2 Anchored Popups & Tooltips (2) + Unlock Deferred Tests**
