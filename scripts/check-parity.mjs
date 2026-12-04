@@ -4,6 +4,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { parseSync } from 'vite'
+
 const __dirname = import.meta.dirname
 const ROOT = path.resolve(__dirname, '..')
 const SRC_DIR = path.join(ROOT, 'src')
@@ -28,6 +30,70 @@ const NO_DEMO_MODULES = new Set(['csp-provider', 'radio'])
 const IGNORED_TEST_PATTERNS = [/\.react17$/, /^store$/]
 
 /**
+ * Base framework/HTML types skipped during recursive prop extraction so we
+ * compare component-specific public API props rather than hundreds of DOM attributes.
+ */
+const IGNORED_BASE_TYPES = new Set([
+  'BaseUIComponentProps',
+  'BaseUIComponentPropsWithState',
+  'HTMLProps',
+  'Record',
+  'React.HTMLAttributes',
+  'React.ButtonHTMLAttributes',
+  'React.InputHTMLAttributes',
+  'React.LabelHTMLAttributes',
+  'React.FormHTMLAttributes',
+  'React.FieldsetHTMLAttributes',
+  'React.AnchorHTMLAttributes',
+  'React.ImgHTMLAttributes',
+  'React.ComponentPropsWithoutRef',
+  'React.ComponentPropsWithRef',
+  'React.ComponentProps',
+  'JSX.HTMLAttributes',
+  'JSX.ButtonHTMLAttributes',
+  'JSX.InputHTMLAttributes',
+  'ElementPropsOf',
+  'ComponentProps',
+])
+
+/** Standard framework props that differ by design between React and SolidJS 2.0. */
+const IGNORED_PROP_NAMES = new Set([
+  'className',
+  'class',
+  'style',
+  'render',
+  'ref',
+  'children',
+  'key',
+])
+
+/**
+ * Universal HTML element attributes automatically inherited whenever a local
+ * component extends `BaseUIComponentProps<Tag, State>`. Base UI sometimes
+ * re-declares these on interfaces solely for JSDoc or narrower event typing.
+ */
+const UNIVERSAL_DOM_PROPS = new Set([
+  'id',
+  'onClick',
+  'onFocus',
+  'onBlur',
+  'onKeyDown',
+  'onKeyUp',
+  'onMouseDown',
+  'onMouseUp',
+  'onMouseEnter',
+  'onMouseLeave',
+  'onPointerDown',
+  'onPointerUp',
+  'tabIndex',
+  'role',
+  'title',
+  'dir',
+  'hidden',
+  'slot',
+])
+
+/**
  * Parse CLI arguments.
  */
 function parseArgs(argv) {
@@ -36,6 +102,7 @@ function parseArgs(argv) {
     json: false,
     strict: false,
     showClean: false,
+    verbose: false,
     help: false,
   }
 
@@ -47,6 +114,8 @@ function parseArgs(argv) {
       args.strict = true
     } else if (token === '--all' || token === '--show-clean') {
       args.showClean = true
+    } else if (token === '--verbose' || token === '-v') {
+      args.verbose = true
     } else if (token === '--help' || token === '-h') {
       args.help = true
     } else if (token === '--component' || token === '-c') {
@@ -88,133 +157,730 @@ function walkFiles(dir, prefix = '') {
   return results.sort()
 }
 
-/**
- * Strip single-line and block comments from TypeScript source for safer regex parsing.
- */
-function stripComments(source) {
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, '').replaceAll(/(^|[^:\\])\/\/.*$/gm, '$1')
-}
+// ---------------------------------------------------------------------------
+// AST Cache & Module Resolution (powered by Vite's `parseSync`)
+// ---------------------------------------------------------------------------
 
-/**
- * Parse public module directories re-exported from an index.ts file.
- */
-function parseIndexModules(indexPath) {
-  const text = readTextIfExists(indexPath)
-  if (!text) {
-    return []
+const fileInfoCache = new Map()
+
+function getFileInfo(filePath) {
+  if (fileInfoCache.has(filePath)) {
+    return fileInfoCache.get(filePath)
   }
-  const clean = stripComments(text)
-  const modules = new Set()
-  const regex = /export\s+\*\s+from\s+['"]\.\/([^'"]+)['"]/g
-  for (const match of clean.matchAll(regex)) {
-    const mod = match[1]
-    if (mod && mod !== 'types') {
-      modules.add(mod)
+  const code = readTextIfExists(filePath)
+  if (code === null) {
+    return null
+  }
+
+  const { program } = parseSync(filePath, code)
+  const imports = new Map() // localName -> { source, importedName }
+  const reExports = new Map() // exportedName -> { source, importedName, isType }
+  const exportAlls = [] // { source, isType, exportedAs }
+  const valueExports = new Set()
+  const typeExports = new Set()
+  const decls = new Map() // name -> ASTNode[]
+
+  const addDecl = (name, node) => {
+    if (!decls.has(name)) {
+      decls.set(name, [])
     }
+    decls.get(name).push(node)
   }
-  return [...modules].sort()
-}
 
-/**
- * Parse named value exports from an index.parts.ts (or index.ts) file.
- * Ignores `export type` declarations.
- */
-function parseExportedNames(filePath) {
-  const text = readTextIfExists(filePath)
-  if (!text) {
-    return []
-  }
-  const clean = stripComments(text)
-  const names = new Set()
-
-  // export { Foo as Bar, Baz } from '...'
-  const braceExportRegex = /export\s+(?!type\b)\{([^}]+)\}/g
-  for (const match of clean.matchAll(braceExportRegex)) {
-    const body = match[1] ?? ''
-    for (const rawItem of body.split(',')) {
-      const item = rawItem.trim()
-      if (!item || item.startsWith('type ')) {
-        continue
+  for (const stmt of program.body) {
+    if (stmt.type === 'ImportDeclaration') {
+      const source = stmt.source.value
+      for (const spec of stmt.specifiers) {
+        if (spec.type === 'ImportSpecifier') {
+          imports.set(spec.local.name, { source, importedName: spec.imported.name })
+        } else if (spec.type === 'ImportDefaultSpecifier') {
+          imports.set(spec.local.name, { source, importedName: 'default' })
+        } else if (spec.type === 'ImportNamespaceSpecifier') {
+          imports.set(spec.local.name, { source, importedName: '*' })
+        }
       }
-      const asMatch = item.match(/\bas\s+([A-Za-z0-9_$]+)$/)
-      if (asMatch) {
-        names.add(asMatch[1])
+    } else if (stmt.type === 'ExportAllDeclaration') {
+      const isType = stmt.exportKind === 'type'
+      const exportedAs = stmt.exported?.name ?? null
+      exportAlls.push({ source: stmt.source.value, isType, exportedAs })
+      if (exportedAs) {
+        if (isType) {
+          typeExports.add(exportedAs)
+        } else {
+          valueExports.add(exportedAs)
+        }
+      }
+    } else if (stmt.type === 'ExportNamedDeclaration') {
+      const stmtIsType = stmt.exportKind === 'type'
+      if (stmt.source) {
+        for (const spec of stmt.specifiers) {
+          const isType = stmtIsType || spec.exportKind === 'type'
+          const expName = spec.exported.name
+          reExports.set(expName, {
+            source: stmt.source.value,
+            importedName: spec.local.name,
+            isType,
+          })
+          if (isType) {
+            typeExports.add(expName)
+          } else {
+            valueExports.add(expName)
+          }
+        }
+      } else if (stmt.declaration) {
+        const d = stmt.declaration
+        const isTypeDecl =
+          stmtIsType || d.type === 'TSInterfaceDeclaration' || d.type === 'TSTypeAliasDeclaration'
+        if (d.id?.name) {
+          addDecl(d.id.name, d)
+          if (isTypeDecl) {
+            typeExports.add(d.id.name)
+          } else {
+            valueExports.add(d.id.name)
+          }
+        } else if (d.type === 'VariableDeclaration') {
+          for (const v of d.declarations) {
+            if (v.id?.name) {
+              addDecl(v.id.name, v)
+              valueExports.add(v.id.name)
+            }
+          }
+        }
       } else {
-        const plainMatch = item.match(/^([A-Za-z0-9_$]+)$/)
-        if (plainMatch) {
-          names.add(plainMatch[1])
+        for (const spec of stmt.specifiers) {
+          const isType = stmtIsType || spec.exportKind === 'type'
+          const expName = spec.exported.name
+          if (expName !== spec.local.name) {
+            reExports.set(expName, { source: null, importedName: spec.local.name, isType })
+          }
+          if (isType) {
+            typeExports.add(expName)
+          } else {
+            valueExports.add(expName)
+          }
+        }
+      }
+    } else if (stmt.id?.name) {
+      addDecl(stmt.id.name, stmt)
+    } else if (stmt.type === 'VariableDeclaration') {
+      for (const v of stmt.declarations) {
+        if (v.id?.name) {
+          addDecl(v.id.name, v)
         }
       }
     }
   }
 
-  // export * as Namespace from '...'
-  const nsExportRegex = /export\s+\*\s+as\s+([A-Za-z0-9_$]+)\s+from/g
-  for (const match of clean.matchAll(nsExportRegex)) {
-    names.add(match[1])
+  const info = {
+    filePath,
+    program,
+    imports,
+    reExports,
+    exportAlls,
+    valueExports,
+    typeExports,
+    decls,
   }
-
-  // export const / function / class / enum Name
-  const declExportRegex = /export\s+(?:const|let|var|function|class|enum)\s+([A-Za-z0-9_$]+)/g
-  for (const match of clean.matchAll(declExportRegex)) {
-    names.add(match[1])
-  }
-
-  return [...names].sort()
+  fileInfoCache.set(filePath, info)
+  return info
 }
 
-/**
- * Parse exported keys from a *DataAttributes.ts or *CssVars.ts file.
- * Supports both `export enum Foo { key = '...' }` and `export const key = ...`.
- */
-function parseAttributeKeys(filePath) {
-  const text = readTextIfExists(filePath)
-  if (!text) {
+function resolveRelativeFile(fromFile, specifier) {
+  if (!specifier || !specifier.startsWith('.')) {
+    return null
+  }
+  const base = path.resolve(path.dirname(fromFile), specifier)
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    path.join(base, 'index.ts'),
+    path.join(base, 'index.tsx'),
+  ]
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate
+    }
+  }
+  return null
+}
+
+function parseIndexModules(indexPath) {
+  const info = getFileInfo(indexPath)
+  if (!info) {
     return []
   }
-  const clean = stripComments(text)
-  const keys = new Set()
-
-  // Pattern 1: export enum Foo { key = '...', ... }
-  const enumRegex = /export\s+enum\s+[A-Za-z0-9_$]+\s*\{([\s\S]*?)\}/g
-  for (const match of clean.matchAll(enumRegex)) {
-    const body = match[1] ?? ''
-    for (const member of body.matchAll(/^\s*([A-Za-z0-9_$]+)\s*=/gm)) {
-      keys.add(member[1])
-    }
-  }
-
-  // Pattern 2: export const key = ...
-  const constRegex = /export\s+const\s+([A-Za-z0-9_$]+)\s*=/g
-  for (const match of clean.matchAll(constRegex)) {
-    keys.add(match[1])
-  }
-
-  // Pattern 3: export { a, b as c } from '...'
-  const reExportRegex = /export\s+(?!type\b)\{([^}]+)\}/g
-  for (const match of clean.matchAll(reExportRegex)) {
-    const body = match[1] ?? ''
-    for (const rawItem of body.split(',')) {
-      const item = rawItem.trim()
-      if (!item || item.startsWith('type ')) {
-        continue
+  const modules = new Set()
+  for (const exp of info.exportAlls) {
+    if (exp.source.startsWith('./')) {
+      const mod = exp.source.slice(2)
+      if (mod && mod !== 'types') {
+        modules.add(mod)
       }
-      const asMatch = item.match(/\bas\s+([A-Za-z0-9_$]+)$/)
-      keys.add(asMatch ? asMatch[1] : item)
     }
   }
+  return [...modules].sort()
+}
 
-  return [...keys].sort()
+function parseExportedNames(filePath) {
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return []
+  }
+  return [...info.valueExports].sort()
+}
+
+// ---------------------------------------------------------------------------
+// DataAttributes & CssVars AST Extraction (keys + string values)
+// ---------------------------------------------------------------------------
+
+function getMemberKey(node) {
+  if (!node) {
+    return null
+  }
+  if (node.type === 'Identifier') {
+    return node.name
+  }
+  if (node.type === 'Literal') {
+    return String(node.value)
+  }
+  return null
+}
+
+function getStringLiteralValue(node) {
+  if (!node) {
+    return null
+  }
+  if (node.type === 'Literal' && typeof node.value === 'string') {
+    return node.value
+  }
+  if (node.type === 'TSAsExpression' || node.type === 'TSSatisfiesExpression') {
+    return getStringLiteralValue(node.expression)
+  }
+  return null
 }
 
 /**
- * Normalize a relative file path by filename (e.g. `root/SelectRootDataAttributes.ts` -> `SelectRootDataAttributes.ts`).
+ * Parse exported keys (and their string literal values when statically known)
+ * from a *DataAttributes.ts or *CssVars.ts file via AST.
  */
+function parseAttributeEntries(filePath, visited = new Set()) {
+  if (visited.has(filePath)) {
+    return new Map()
+  }
+  visited.add(filePath)
+
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return new Map()
+  }
+
+  const entries = new Map() // key -> string | null
+
+  for (const stmt of info.program.body) {
+    if (stmt.type !== 'ExportNamedDeclaration') {
+      continue
+    }
+    if (stmt.exportKind === 'type') {
+      continue
+    }
+
+    if (stmt.declaration) {
+      const d = stmt.declaration
+      if (d.type === 'TSEnumDeclaration') {
+        const members = d.body?.members ?? d.members ?? []
+        for (const member of members) {
+          const key = getMemberKey(member.id)
+          if (key) {
+            entries.set(key, getStringLiteralValue(member.initializer))
+          }
+        }
+      } else if (d.type === 'VariableDeclaration') {
+        for (const decl of d.declarations) {
+          if (decl.id?.type === 'Identifier') {
+            entries.set(decl.id.name, getStringLiteralValue(decl.init))
+          }
+        }
+      }
+    } else if (stmt.source) {
+      const target = resolveRelativeFile(filePath, stmt.source.value)
+      const targetEntries = target ? parseAttributeEntries(target, visited) : new Map()
+      for (const spec of stmt.specifiers) {
+        if (spec.exportKind === 'type') {
+          continue
+        }
+        const exported = spec.exported.name
+        const local = spec.local.name
+        entries.set(exported, targetEntries.get(local) ?? null)
+      }
+    }
+  }
+
+  return entries
+}
+
+// ---------------------------------------------------------------------------
+// Deep Recursive Type Resolver for Component Props & State
+// ---------------------------------------------------------------------------
+
+function getQualifiedName(node) {
+  if (!node) {
+    return ''
+  }
+  if (node.type === 'Identifier') {
+    return node.name
+  }
+  if (node.type === 'TSQualifiedName') {
+    return `${getQualifiedName(node.left)}.${node.right.name}`
+  }
+  if (node.type === 'MemberExpression') {
+    return `${getQualifiedName(node.object)}.${node.property?.name ?? ''}`
+  }
+  return ''
+}
+
+function extractStringLiterals(node) {
+  const out = new Set()
+  if (!node) {
+    return out
+  }
+  if (node.type === 'TSLiteralType' && node.literal?.type === 'Literal') {
+    out.add(String(node.literal.value))
+  } else if (node.type === 'TSUnionType') {
+    for (const t of node.types) {
+      for (const s of extractStringLiterals(t)) {
+        out.add(s)
+      }
+    }
+  } else if (node.type === 'TSParenthesizedType') {
+    for (const s of extractStringLiterals(node.typeAnnotation)) {
+      out.add(s)
+    }
+  }
+  return out
+}
+
+function resolveSymbol(filePath, name, visited = new Set()) {
+  const visitKey = `${filePath}::${name}`
+  if (visited.has(visitKey)) {
+    return []
+  }
+  visited.add(visitKey)
+
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return []
+  }
+
+  const parts = name.split('.')
+  if (parts.length === 1) {
+    const localDecls = info.decls.get(name)
+    if (localDecls && localDecls.length > 0) {
+      return localDecls.map((node) => ({ filePath, node }))
+    }
+    if (info.reExports.has(name)) {
+      const re = info.reExports.get(name)
+      if (!re.source) {
+        return resolveSymbol(filePath, re.importedName, visited)
+      }
+      const target = resolveRelativeFile(filePath, re.source)
+      if (target) {
+        return resolveSymbol(target, re.importedName, visited)
+      }
+    }
+    if (info.imports.has(name)) {
+      const imp = info.imports.get(name)
+      const target = resolveRelativeFile(filePath, imp.source)
+      if (target) {
+        return resolveSymbol(target, imp.importedName, visited)
+      }
+    }
+    for (const expAll of info.exportAlls) {
+      if (expAll.exportedAs) {
+        continue
+      }
+      const target = resolveRelativeFile(filePath, expAll.source)
+      if (target) {
+        const found = resolveSymbol(target, name, visited)
+        if (found.length > 0) {
+          return found
+        }
+      }
+    }
+    return []
+  }
+
+  // Qualified name: Root.Member(.Sub...)
+  const [root, ...rest] = parts
+  const rootDecls = resolveSymbol(filePath, root, new Set(visited))
+  const results = []
+  for (const { filePath: rFile, node } of rootDecls) {
+    if (node.type === 'TSModuleDeclaration' && node.body?.body) {
+      const targetMember = rest[0]
+      for (const stmt of node.body.body) {
+        const d = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt
+        if (d?.id?.name === targetMember && rest.length === 1) {
+          results.push({ filePath: rFile, node: d })
+        }
+      }
+    }
+  }
+  if (results.length === 0 && info.imports.has(root)) {
+    const imp = info.imports.get(root)
+    if (imp.importedName === '*') {
+      const target = resolveRelativeFile(filePath, imp.source)
+      if (target) {
+        return resolveSymbol(target, rest.join('.'), visited)
+      }
+    }
+  }
+  return results
+}
+
+function extractTypeInfoFromNode(filePath, node, visited = new Set()) {
+  const keys = new Set()
+  let extendsBaseUI = false
+
+  if (!node) {
+    return { keys, extendsBaseUI }
+  }
+
+  const merge = (res) => {
+    for (const k of res.keys) {
+      keys.add(k)
+    }
+    if (res.extendsBaseUI) {
+      extendsBaseUI = true
+    }
+  }
+
+  if (node.type === 'TSTypeLiteral') {
+    for (const member of node.members) {
+      if (member.type === 'TSPropertySignature' || member.type === 'TSMethodSignature') {
+        const k = getMemberKey(member.key)
+        if (k) {
+          keys.add(k)
+        }
+      }
+    }
+    return { keys, extendsBaseUI }
+  }
+
+  if (node.type === 'TSInterfaceDeclaration') {
+    for (const member of node.body?.body ?? []) {
+      if (member.type === 'TSPropertySignature' || member.type === 'TSMethodSignature') {
+        const k = getMemberKey(member.key)
+        if (k) {
+          keys.add(k)
+        }
+      }
+    }
+    for (const ext of node.extends ?? []) {
+      const qname = getQualifiedName(ext.expression)
+      if (!qname) {
+        continue
+      }
+      if (qname === 'BaseUIComponentProps' || qname === 'BaseUIComponentPropsWithState') {
+        extendsBaseUI = true
+        continue
+      }
+      if (IGNORED_BASE_TYPES.has(qname)) {
+        continue
+      }
+      const typeArgs = ext.typeArguments?.params ?? []
+      if (qname === 'Omit' && typeArgs.length >= 2) {
+        const base = extractTypeInfoFromNode(filePath, typeArgs[0], visited)
+        const omitted = extractStringLiterals(typeArgs[1])
+        if (base.extendsBaseUI) {
+          extendsBaseUI = true
+        }
+        for (const k of base.keys) {
+          if (!omitted.has(k)) {
+            keys.add(k)
+          }
+        }
+      } else if (qname === 'Pick' && typeArgs.length >= 2) {
+        for (const k of extractStringLiterals(typeArgs[1])) {
+          keys.add(k)
+        }
+      } else if (['Partial', 'Required', 'Readonly'].includes(qname) && typeArgs.length >= 1) {
+        merge(extractTypeInfoFromNode(filePath, typeArgs[0], visited))
+      } else {
+        for (const r of resolveSymbol(filePath, qname)) {
+          const vKey = `${r.filePath}::${qname}`
+          if (visited.has(vKey)) {
+            continue
+          }
+          const nextVisited = new Set(visited)
+          nextVisited.add(vKey)
+          merge(extractTypeInfoFromNode(r.filePath, r.node, nextVisited))
+        }
+      }
+    }
+    return { keys, extendsBaseUI }
+  }
+
+  if (node.type === 'TSTypeAliasDeclaration') {
+    return extractTypeInfoFromNode(filePath, node.typeAnnotation, visited)
+  }
+
+  if (node.type === 'TSIntersectionType' || node.type === 'TSUnionType') {
+    for (const t of node.types) {
+      merge(extractTypeInfoFromNode(filePath, t, visited))
+    }
+    return { keys, extendsBaseUI }
+  }
+
+  if (node.type === 'TSParenthesizedType') {
+    return extractTypeInfoFromNode(filePath, node.typeAnnotation, visited)
+  }
+
+  if (node.type === 'TSTypeReference') {
+    const qname = getQualifiedName(node.typeName)
+    if (!qname) {
+      return { keys, extendsBaseUI }
+    }
+    if (qname === 'BaseUIComponentProps' || qname === 'BaseUIComponentPropsWithState') {
+      return { keys, extendsBaseUI: true }
+    }
+    if (IGNORED_BASE_TYPES.has(qname)) {
+      return { keys, extendsBaseUI }
+    }
+    const typeArgs = node.typeArguments?.params ?? []
+    if (qname === 'Omit' && typeArgs.length >= 2) {
+      const base = extractTypeInfoFromNode(filePath, typeArgs[0], visited)
+      const omitted = extractStringLiterals(typeArgs[1])
+      if (base.extendsBaseUI) {
+        extendsBaseUI = true
+      }
+      for (const k of base.keys) {
+        if (!omitted.has(k)) {
+          keys.add(k)
+        }
+      }
+      return { keys, extendsBaseUI }
+    }
+    if (qname === 'Pick' && typeArgs.length >= 2) {
+      for (const k of extractStringLiterals(typeArgs[1])) {
+        keys.add(k)
+      }
+      return { keys, extendsBaseUI }
+    }
+    if (
+      ['Partial', 'Required', 'Readonly', 'NonNullable'].includes(qname) &&
+      typeArgs.length >= 1
+    ) {
+      return extractTypeInfoFromNode(filePath, typeArgs[0], visited)
+    }
+    for (const r of resolveSymbol(filePath, qname)) {
+      const vKey = `${r.filePath}::${qname}`
+      if (visited.has(vKey)) {
+        continue
+      }
+      const nextVisited = new Set(visited)
+      nextVisited.add(vKey)
+      merge(extractTypeInfoFromNode(r.filePath, r.node, nextVisited))
+    }
+    return { keys, extendsBaseUI }
+  }
+
+  return { keys, extendsBaseUI }
+}
+
+function getComponentTypeInfo(filePath, localName, kind /* 'Props' | 'State' */) {
+  let nodes = resolveSymbol(filePath, `${localName}.${kind}`)
+  if (nodes.length === 0) {
+    nodes = resolveSymbol(filePath, `${localName}${kind}`)
+  }
+  const keys = new Set()
+  let extendsBaseUI = false
+  for (const r of nodes) {
+    const res = extractTypeInfoFromNode(r.filePath, r.node)
+    if (res.extendsBaseUI) {
+      extendsBaseUI = true
+    }
+    for (const k of res.keys) {
+      if (kind === 'Props' && IGNORED_PROP_NAMES.has(k)) {
+        continue
+      }
+      keys.add(k)
+    }
+  }
+  return { found: nodes.length > 0, keys: [...keys].sort(), extendsBaseUI }
+}
+
+function getModulePartSources(modDir) {
+  const partsFile = path.join(modDir, 'index.parts.ts')
+  const indexFile = path.join(modDir, 'index.ts')
+  const entryFile = fs.existsSync(partsFile) ? partsFile : indexFile
+  const info = getFileInfo(entryFile)
+  if (!info) {
+    return new Map()
+  }
+  const map = new Map()
+  for (const [expName, re] of info.reExports) {
+    if (re.isType) {
+      continue
+    }
+    if (expName.endsWith('DataAttributes') || expName.endsWith('CssVars')) {
+      continue
+    }
+    const target = resolveRelativeFile(entryFile, re.source)
+    if (target) {
+      map.set(expName, { file: target, localName: re.importedName })
+    }
+  }
+  return map
+}
+
+// ---------------------------------------------------------------------------
+// Test File AST Analysis (test cases, describe groups, prop: groups, skipped)
+// ---------------------------------------------------------------------------
+
+function getCalleeKind(callee) {
+  if (!callee) {
+    return ''
+  }
+  if (callee.type === 'Identifier') {
+    return callee.name
+  }
+  if (callee.type === 'MemberExpression') {
+    const obj = getCalleeKind(callee.object)
+    const prop = callee.property?.name ?? ''
+    return obj ? `${obj}.${prop}` : prop
+  }
+  if (callee.type === 'CallExpression') {
+    // e.g. it.each([...])('title', ...) or describe.skipIf(cond)('title', ...)
+    return `${getCalleeKind(callee.callee)}()`
+  }
+  return ''
+}
+
+function extractTitleArg(arg) {
+  if (!arg) {
+    return null
+  }
+  if (arg.type === 'Literal' && typeof arg.value === 'string') {
+    return arg.value
+  }
+  if (arg.type === 'TemplateLiteral') {
+    return arg.quasis.map((q) => q.value.raw).join('*')
+  }
+  return null
+}
+
+function analyzeTestFile(filePath) {
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return {
+      testCount: 0,
+      skippedCount: 0,
+      conformanceCount: 0,
+      describes: [],
+      propGroups: [],
+      testTitles: [],
+    }
+  }
+
+  let testCount = 0
+  let skippedCount = 0
+  let conformanceCount = 0
+  const describes = []
+  const propGroups = new Set()
+  const testTitles = []
+
+  function visit(node, stack, inSkippedDescribe) {
+    if (!node || typeof node !== 'object') {
+      return
+    }
+
+    if (node.type === 'CallExpression') {
+      const kind = getCalleeKind(node.callee)
+      const title = extractTitleArg(node.arguments?.[0])
+
+      if (kind === 'describeConformance') {
+        conformanceCount += 1
+        return
+      }
+
+      if (
+        /^describe(\.(only|concurrent|sequential|skip|todo|skipIf\(\)|runIf\(\)|each\(\)))?$/.test(
+          kind,
+        )
+      ) {
+        const isSkipped = inSkippedDescribe || kind === 'describe.skip' || kind === 'describe.todo'
+        const nextStack = title ? [...stack, title] : stack
+        if (title && stack.length > 0) {
+          describes.push(title)
+          const propMatch = title.match(/^prop:\s*([A-Za-z0-9_$]+)/)
+          if (propMatch) {
+            propGroups.add(propMatch[1])
+          }
+        }
+        for (const arg of node.arguments.slice(1)) {
+          visit(arg, nextStack, isSkipped)
+        }
+        return
+      }
+
+      if (
+        /^(it|test)(\.(only|concurrent|sequential|fails|skip|todo|skipIf\(\)|runIf\(\)|each\(\)))?$/.test(
+          kind,
+        )
+      ) {
+        const isSkipped =
+          inSkippedDescribe ||
+          kind === 'it.skip' ||
+          kind === 'test.skip' ||
+          kind === 'it.todo' ||
+          kind === 'test.todo'
+        if (isSkipped) {
+          skippedCount += 1
+        } else {
+          testCount += 1
+        }
+        if (title) {
+          testTitles.push([...stack, title].join(' > '))
+        }
+        return
+      }
+    }
+
+    for (const k of Object.keys(node)) {
+      if (k === 'start' || k === 'end') {
+        continue
+      }
+      const v = node[k]
+      if (Array.isArray(v)) {
+        for (const item of v) {
+          visit(item, stack, inSkippedDescribe)
+        }
+      } else if (v && typeof v === 'object' && v.type) {
+        visit(v, stack, inSkippedDescribe)
+      }
+    }
+  }
+
+  visit(info.program, [], false)
+
+  return {
+    testCount,
+    skippedCount,
+    conformanceCount,
+    describes,
+    propGroups: [...propGroups].sort(),
+    testTitles,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Module Parity Check
+// ---------------------------------------------------------------------------
+
 function indexByBasename(relPaths) {
   const map = new Map()
   for (const rel of relPaths) {
-    const base = path.basename(rel)
-    map.set(base, rel)
+    map.set(path.basename(rel), rel)
   }
   return map
 }
@@ -290,7 +956,56 @@ function checkModule(mod, context) {
     }
   }
 
-  // 3. Data Attributes (*DataAttributes.ts)
+  // 3. Component Props & State Parity (deep AST type resolution)
+  const basePartSources = getModulePartSources(baseDir)
+  const localPartSources = getModulePartSources(localDir)
+
+  const missingPropsByPart = {}
+  const missingStateByPart = {}
+  let totalBaseProps = 0
+  let totalMatchedProps = 0
+
+  for (const [partName, bInfo] of basePartSources.entries()) {
+    const lInfo = localPartSources.get(partName)
+    if (!lInfo) {
+      continue
+    }
+
+    const bProps = getComponentTypeInfo(bInfo.file, bInfo.localName, 'Props')
+    const lProps = getComponentTypeInfo(lInfo.file, lInfo.localName, 'Props')
+    if (bProps.found) {
+      const lSet = new Set(lProps.keys)
+      const effectiveBaseKeys = bProps.keys.filter(
+        (k) => !lProps.extendsBaseUI || !UNIVERSAL_DOM_PROPS.has(k),
+      )
+      totalBaseProps += effectiveBaseKeys.length
+      const missing = effectiveBaseKeys.filter((k) => !lSet.has(k))
+      totalMatchedProps += effectiveBaseKeys.length - missing.length
+      if (missing.length > 0) {
+        missingPropsByPart[partName] = missing
+        issues.push({
+          category: 'props',
+          message: `${partName} missing props (${missing.length}): ${missing.join(', ')}`,
+        })
+      }
+    }
+
+    const bState = getComponentTypeInfo(bInfo.file, bInfo.localName, 'State')
+    const lState = getComponentTypeInfo(lInfo.file, lInfo.localName, 'State')
+    if (bState.found) {
+      const lSet = new Set(lState.keys)
+      const missing = bState.keys.filter((k) => !lSet.has(k))
+      if (missing.length > 0) {
+        missingStateByPart[partName] = missing
+        issues.push({
+          category: 'state',
+          message: `${partName} missing state fields (${missing.length}): ${missing.join(', ')}`,
+        })
+      }
+    }
+  }
+
+  // 4. Data Attributes (*DataAttributes.ts — keys + values via AST)
   const baseFiles = walkFiles(baseDir)
   const localFiles = walkFiles(localDir)
 
@@ -303,6 +1018,7 @@ function checkModule(mod, context) {
 
   const missingDataAttrFiles = []
   const missingDataAttrKeys = {}
+  const mismatchedDataAttrValues = {}
 
   for (const [basename, baseRel] of baseDataAttrFiles.entries()) {
     const localRel = localDataAttrFiles.get(basename)
@@ -310,11 +1026,23 @@ function checkModule(mod, context) {
       missingDataAttrFiles.push(basename)
       continue
     }
-    const baseKeys = parseAttributeKeys(path.join(baseDir, baseRel))
-    const localKeys = parseAttributeKeys(path.join(localDir, localRel))
-    const keyDiff = diffSets(baseKeys, localKeys)
+    const baseEntries = parseAttributeEntries(path.join(baseDir, baseRel))
+    const localEntries = parseAttributeEntries(path.join(localDir, localRel))
+    const keyDiff = diffSets([...baseEntries.keys()].sort(), [...localEntries.keys()].sort())
     if (keyDiff.missing.length > 0) {
       missingDataAttrKeys[basename] = keyDiff.missing
+    }
+    const valDiffs = []
+    for (const [k, bVal] of baseEntries.entries()) {
+      if (bVal !== null && localEntries.has(k)) {
+        const lVal = localEntries.get(k)
+        if (lVal !== null && lVal !== bVal) {
+          valDiffs.push(`${k}: expected '${bVal}', got '${lVal}'`)
+        }
+      }
+    }
+    if (valDiffs.length > 0) {
+      mismatchedDataAttrValues[basename] = valDiffs
     }
   }
 
@@ -330,13 +1058,20 @@ function checkModule(mod, context) {
       message: `Missing keys in ${file}: ${keys.join(', ')}`,
     })
   }
+  for (const [file, diffs] of Object.entries(mismatchedDataAttrValues)) {
+    issues.push({
+      category: 'data-attributes',
+      message: `Mismatched values in ${file}: ${diffs.join('; ')}`,
+    })
+  }
 
-  // 4. CSS Variables (*CssVars.ts)
+  // 5. CSS Variables (*CssVars.ts — keys + values via AST)
   const baseCssVarFiles = indexByBasename(baseFiles.filter((f) => f.endsWith('CssVars.ts')))
   const localCssVarFiles = indexByBasename(localFiles.filter((f) => f.endsWith('CssVars.ts')))
 
   const missingCssVarFiles = []
   const missingCssVarKeys = {}
+  const mismatchedCssVarValues = {}
 
   for (const [basename, baseRel] of baseCssVarFiles.entries()) {
     const localRel = localCssVarFiles.get(basename)
@@ -344,11 +1079,23 @@ function checkModule(mod, context) {
       missingCssVarFiles.push(basename)
       continue
     }
-    const baseKeys = parseAttributeKeys(path.join(baseDir, baseRel))
-    const localKeys = parseAttributeKeys(path.join(localDir, localRel))
-    const keyDiff = diffSets(baseKeys, localKeys)
+    const baseEntries = parseAttributeEntries(path.join(baseDir, baseRel))
+    const localEntries = parseAttributeEntries(path.join(localDir, localRel))
+    const keyDiff = diffSets([...baseEntries.keys()].sort(), [...localEntries.keys()].sort())
     if (keyDiff.missing.length > 0) {
       missingCssVarKeys[basename] = keyDiff.missing
+    }
+    const valDiffs = []
+    for (const [k, bVal] of baseEntries.entries()) {
+      if (bVal !== null && localEntries.has(k)) {
+        const lVal = localEntries.get(k)
+        if (lVal !== null && lVal !== bVal) {
+          valDiffs.push(`${k}: expected '${bVal}', got '${lVal}'`)
+        }
+      }
+    }
+    if (valDiffs.length > 0) {
+      mismatchedCssVarValues[basename] = valDiffs
     }
   }
 
@@ -364,16 +1111,27 @@ function checkModule(mod, context) {
       message: `Missing keys in ${file}: ${keys.join(', ')}`,
     })
   }
+  for (const [file, diffs] of Object.entries(mismatchedCssVarValues)) {
+    issues.push({
+      category: 'css-vars',
+      message: `Mismatched values in ${file}: ${diffs.join('; ')}`,
+    })
+  }
 
-  // 5. Test Suites (*.test.ts / *.test.tsx)
+  // 6. Test Suites & Test Case Coverage (AST)
+  const baseTestMap = new Map()
+  for (const rel of baseFiles.filter(isTestFile)) {
+    const name = normalizeTestName(rel)
+    if (!isIgnoredTest(name)) {
+      baseTestMap.set(name, rel)
+    }
+  }
+  const localTestMap = new Map()
+  for (const rel of localFiles.filter(isTestFile)) {
+    localTestMap.set(normalizeTestName(rel), rel)
+  }
 
-  const baseTests = baseFiles
-    .filter(isTestFile)
-    .map(normalizeTestName)
-    .filter((name) => !isIgnoredTest(name))
-  const localTests = localFiles.filter(isTestFile).map(normalizeTestName)
-  const testDiff = diffSets([...new Set(baseTests)].sort(), [...new Set(localTests)].sort())
-
+  const testDiff = diffSets([...baseTestMap.keys()].sort(), [...localTestMap.keys()].sort())
   if (testDiff.missing.length > 0) {
     issues.push({
       category: 'tests',
@@ -381,7 +1139,66 @@ function checkModule(mod, context) {
     })
   }
 
-  // 6. Documentation & Demos
+  let baseTestCases = 0
+  let localTestCases = 0
+  let localSkippedCases = 0
+  let baseConformanceCount = 0
+  let localConformanceCount = 0
+  const testSuiteDetails = []
+
+  const allTestNames = [...new Set([...baseTestMap.keys(), ...localTestMap.keys()])].sort()
+  for (const name of allTestNames) {
+    const baseRel = baseTestMap.get(name)
+    const localRel = localTestMap.get(name)
+    const baseStats = baseRel ? analyzeTestFile(path.join(baseDir, baseRel)) : null
+    const localStats = localRel ? analyzeTestFile(path.join(localDir, localRel)) : null
+
+    const bCount = baseStats?.testCount ?? 0
+    const lCount = localStats?.testCount ?? 0
+    baseTestCases += bCount
+    localTestCases += lCount
+    localSkippedCases += localStats?.skippedCount ?? 0
+    baseConformanceCount += baseStats?.conformanceCount ?? 0
+    localConformanceCount += localStats?.conformanceCount ?? 0
+
+    const localPropSet = new Set(localStats?.propGroups ?? [])
+    const missingPropTestGroups = (baseStats?.propGroups ?? []).filter((p) => !localPropSet.has(p))
+
+    testSuiteDetails.push({
+      suite: name,
+      baseCases: bCount,
+      localCases: lCount,
+      localSkipped: localStats?.skippedCount ?? 0,
+      baseConformance: baseStats?.conformanceCount ?? 0,
+      localConformance: localStats?.conformanceCount ?? 0,
+      missingPropTestGroups,
+    })
+  }
+
+  const testCaseCoveragePct =
+    baseTestCases > 0 ? Math.round((localTestCases / baseTestCases) * 100) : 100
+
+  const suitesWithFewerCases = testSuiteDetails.filter((s) => s.localCases < s.baseCases)
+  if (baseTestCases > 0 && localTestCases < baseTestCases) {
+    const missingPropGroupsTotal = testSuiteDetails.reduce(
+      (sum, s) => sum + s.missingPropTestGroups.length,
+      0,
+    )
+    const propNote =
+      missingPropGroupsTotal > 0 ? `, ${missingPropGroupsTotal} missing 'prop:*' test groups` : ''
+    issues.push({
+      category: 'test-cases',
+      message: `Test case coverage: ${localTestCases}/${baseTestCases} (${testCaseCoveragePct}%) across ${suitesWithFewerCases.length} under-covered suites${propNote}`,
+    })
+  }
+  if (localSkippedCases > 0) {
+    issues.push({
+      category: 'test-cases',
+      message: `${localSkippedCases} skipped/todo test cases in local suites`,
+    })
+  }
+
+  // 7. Documentation & Demos
   const docSlug = DOC_PAGE_ALIASES[mod] ?? mod
   const docSubdir = UTILS_DOC_MODULES.has(docSlug) ? 'utils' : 'components'
   const docRelPath = `docs/pages/${docSubdir}/${docSlug}.mdx`
@@ -426,8 +1243,18 @@ function checkModule(mod, context) {
     module: mod,
     status: issues.length === 0 ? 'pass' : 'gaps',
     counts: {
-      baseTests: baseTests.length,
-      localTests: localTests.length,
+      baseTests: baseTestMap.size,
+      localTests: localTestMap.size,
+      baseTestCases,
+      localTestCases,
+      testCaseCoveragePct,
+      localSkippedCases,
+      baseConformanceCount,
+      localConformanceCount,
+      baseProps: totalBaseProps,
+      matchedProps: totalMatchedProps,
+      missingPropsCount: totalBaseProps - totalMatchedProps,
+      missingStateCount: Object.values(missingStateByPart).reduce((s, arr) => s + arr.length, 0),
       baseDataAttrFiles: baseDataAttrFiles.size,
       localDataAttrFiles: localDataAttrFiles.size,
       baseCssVarFiles: baseCssVarFiles.size,
@@ -435,11 +1262,16 @@ function checkModule(mod, context) {
     },
     parts: partsDiff,
     missingIndexExports: indexExportDiff.missing,
+    missingPropsByPart,
+    missingStateByPart,
     missingDataAttrFiles,
     missingDataAttrKeys,
+    mismatchedDataAttrValues,
     missingCssVarFiles,
     missingCssVarKeys,
+    mismatchedCssVarValues,
     missingTests: testDiff.missing,
+    testSuiteDetails,
     docMissing,
     issues,
   }
@@ -453,16 +1285,19 @@ function main() {
       [
         'Usage: node scripts/check-parity.mjs [options]',
         '',
-        'Mechanically checks @subf/ui against ref/base-ui for missing:',
+        'AST-based parity audit of @subf/ui against ref/base-ui (powered by vite parseSync):',
         '  - package/build exports (src/index.ts, package.json, tsdown.config.ts)',
         '  - sub-components / parts (index.parts.ts / index.ts)',
-        '  - data-* attributes (*DataAttributes.ts & index.ts re-exports)',
-        '  - CSS variables (*CssVars.ts & index.ts re-exports)',
-        '  - colocated test suites (*.test.ts / *.test.tsx)',
+        '  - component Props parity (deep recursive type & inheritance resolution)',
+        '  - component State parity (deep recursive state type resolution)',
+        '  - data-* attributes (*DataAttributes.ts keys & values)',
+        '  - CSS variables (*CssVars.ts keys & values)',
+        '  - colocated test suites, test case coverage (it/test counts), & prop:* test groups',
         '  - MDX docs, API tables, nav entries, and demos',
         '',
         'Options:',
         '  -c, --component <name>  Check a single module (e.g. select, toast)',
+        '  -v, --verbose           Show per-suite test case gaps and missing prop:* test groups',
         '  --all, --show-clean     Include modules with 0 gaps in text output',
         '  --json                  Print machine-readable JSON report',
         '  --strict                Exit with code 1 if any migrated module has gaps',
@@ -517,6 +1352,12 @@ function main() {
   const withGaps = migrated.filter((r) => r.issues.length > 0)
   const cleanCount = migrated.length - withGaps.length
   const totalIssues = withGaps.reduce((sum, r) => sum + r.issues.length, 0)
+  const totalMissingProps = migrated.reduce((sum, r) => sum + r.counts.missingPropsCount, 0)
+  const totalMissingState = migrated.reduce((sum, r) => sum + r.counts.missingStateCount, 0)
+  const totalBaseCases = migrated.reduce((sum, r) => sum + r.counts.baseTestCases, 0)
+  const totalLocalCases = migrated.reduce((sum, r) => sum + r.counts.localTestCases, 0)
+  const overallTestCoveragePct =
+    totalBaseCases > 0 ? Math.round((totalLocalCases / totalBaseCases) * 100) : 100
 
   if (args.json) {
     console.log(
@@ -529,6 +1370,11 @@ function main() {
             cleanCount,
             modulesWithGaps: withGaps.length,
             totalIssues,
+            totalMissingProps,
+            totalMissingState,
+            totalBaseTestCases: totalBaseCases,
+            totalLocalTestCases: totalLocalCases,
+            overallTestCoveragePct,
           },
           unmigrated,
           results: migrated,
@@ -539,22 +1385,37 @@ function main() {
     )
   } else {
     console.log(
-      `Base UI Parity Check — ${migrated.length}/${baseModules.length} modules migrated (${cleanCount} clean, ${withGaps.length} with gaps, ${unmigrated.length} not yet migrated)\n`,
+      `Base UI AST Parity Check — ${migrated.length}/${baseModules.length} modules migrated (${cleanCount} clean, ${withGaps.length} with gaps, ${unmigrated.length} not yet migrated)`,
+    )
+    console.log(
+      `Totals: missing props=${totalMissingProps}, missing state fields=${totalMissingState}, test cases=${totalLocalCases}/${totalBaseCases} (${overallTestCoveragePct}%)\n`,
     )
 
     const displayList = args.showClean || args.component ? migrated : withGaps
     for (const r of displayList) {
       const icon = r.issues.length === 0 ? 'PASS' : 'GAPS'
       console.log(
-        `[${icon}] ${r.module} (tests: ${r.counts.localTests}/${r.counts.baseTests}, data-attrs: ${r.counts.localDataAttrFiles}/${r.counts.baseDataAttrFiles}, css-vars: ${r.counts.localCssVarFiles}/${r.counts.baseCssVarFiles})`,
+        `[${icon}] ${r.module} (props: ${r.counts.matchedProps}/${r.counts.baseProps}, cases: ${r.counts.localTestCases}/${r.counts.baseTestCases} [${r.counts.testCaseCoveragePct}%], suites: ${r.counts.localTests}/${r.counts.baseTests})`,
       )
       for (const issue of r.issues) {
         console.log(`  - [${issue.category}] ${issue.message}`)
       }
+      if (args.verbose || args.component) {
+        const under = r.testSuiteDetails.filter(
+          (s) => s.localCases < s.baseCases || s.missingPropTestGroups.length > 0,
+        )
+        for (const s of under) {
+          const propInfo =
+            s.missingPropTestGroups.length > 0
+              ? ` | missing prop:* tests: ${s.missingPropTestGroups.join(', ')}`
+              : ''
+          console.log(`      * ${s.suite}: ${s.localCases}/${s.baseCases} cases${propInfo}`)
+        }
+      }
     }
 
     if (withGaps.length === 0 && !args.showClean && !args.component) {
-      console.log('All migrated modules passed mechanical parity checks with 0 gaps.')
+      console.log('All migrated modules passed AST parity checks with 0 gaps.')
     }
 
     if (unmigrated.length > 0) {
