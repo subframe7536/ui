@@ -32,6 +32,7 @@ export interface SelectRegisteredItem {
   label: () => string
   disabled: () => boolean
   element: () => HTMLElement | undefined
+  textElement?: () => HTMLElement | undefined
 }
 
 export interface SelectContextValue {
@@ -58,6 +59,8 @@ export interface SelectContextValue {
   rootId: Accessor<string | undefined>
   triggerElement: Accessor<HTMLElement | undefined>
   setTriggerElement: (el: HTMLElement | undefined) => void
+  valueElement: Accessor<HTMLElement | undefined>
+  setValueElement: (el: HTMLElement | undefined) => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
   listElement: Accessor<HTMLElement | undefined>
@@ -76,6 +79,8 @@ export interface SelectContextValue {
   setSide: (side: Side) => void
   align: Accessor<Align>
   setAlign: (align: Align) => void
+  alignItemWithTriggerActive: Accessor<boolean>
+  setAlignItemWithTriggerActive: (active: boolean) => void
   instant: Accessor<'click' | 'dismiss' | undefined>
   fieldState: Accessor<FieldRootState>
   layerEntry: OverlayStackEntry
@@ -89,6 +94,7 @@ export interface SelectItemContextValue {
   highlighted: Accessor<boolean>
   disabled: Accessor<boolean>
   setTextLabel: (label: string) => void
+  setTextElement: (el: HTMLElement | undefined) => void
 }
 
 export const [SelectItemProvider, useSelectItemContext] =

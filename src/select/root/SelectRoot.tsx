@@ -257,12 +257,14 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [highlightedId, setHighlightedIdState] = createSignal<string | undefined>(undefined)
   const [registeredItems, setRegisteredItems] = createSignal<Array<SelectRegisteredItem>>([])
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
+  const [valueElement, setValueElement] = createSignal<HTMLElement | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowElement, setArrowElement] = createSignal<HTMLElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
+  const [alignItemWithTriggerActive, setAlignItemWithTriggerActive] = createSignal(false)
 
   const items = createMemo(() => sortItemsByDomOrder(registeredItems()))
 
@@ -603,6 +605,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     rootId,
     triggerElement,
     setTriggerElement,
+    valueElement,
+    setValueElement,
     popupElement,
     setPopupElement,
     listElement,
@@ -621,6 +625,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     setSide,
     align,
     setAlign,
+    alignItemWithTriggerActive,
+    setAlignItemWithTriggerActive,
     instant: getSelectInstant,
     fieldState: field.state,
     layerEntry,

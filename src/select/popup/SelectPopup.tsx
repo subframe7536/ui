@@ -25,7 +25,7 @@ import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPopupState extends Record<string, unknown> {
   open: boolean
-  side: Side
+  side: Side | 'none'
   align: Align
   instant: 'click' | 'dismiss' | undefined
   transitionStatus: TransitionStatus
@@ -270,9 +270,11 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     },
   })
 
+  const renderedSide = (): Side | 'none' => (ctx.alignItemWithTriggerActive() ? 'none' : ctx.side())
+
   const state = (): SelectPopupState => ({
     open: ctx.open(),
-    side: ctx.side(),
+    side: renderedSide(),
     align: ctx.align(),
     instant: ctx.instant(),
     transitionStatus: ctx.transitionStatus(),
@@ -313,7 +315,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       }
       tabindex={-1}
       {...ctx.transition.dataAttrs}
-      data-side={ctx.side()}
+      data-side={renderedSide()}
       data-align={ctx.align()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}

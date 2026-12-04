@@ -24,12 +24,15 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(el, (node) => {
-    if (!node) {
-      return
+    itemCtx.setTextElement(node)
+    if (node) {
+      const text = node.textContent?.trim() ?? ''
+      if (text) {
+        itemCtx.setTextLabel(text)
+      }
     }
-    const text = node.textContent?.trim() ?? ''
-    if (text) {
-      itemCtx.setTextLabel(text)
+    return () => {
+      itemCtx.setTextElement(undefined)
     }
   })
 

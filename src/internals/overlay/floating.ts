@@ -49,6 +49,7 @@ export interface FloatingPositionOptions {
   positionMethod?: Accessor<PositionMethod | undefined>
   sameWidth?: Accessor<boolean>
   shift?: Accessor<number>
+  skipTransform?: Accessor<boolean>
   slide?: Accessor<boolean>
   sticky?: Accessor<boolean>
 }
@@ -178,6 +179,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 options.positionMethod?.(),
                 options.sameWidth?.(),
                 options.shift?.(),
+                options.skipTransform?.(),
                 options.slide?.(),
                 options.sticky?.(),
               ] as const,
@@ -198,6 +200,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               positionMethod,
               sameWidth,
               shiftValue,
+              skipTransform,
               slideValue,
               sticky,
             ]) => {
@@ -209,6 +212,9 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               const crossAxisOffset = shiftValue ?? 0
               const slide = avoidAlign === 'none' ? false : (slideValue ?? true)
               const strategy = positionMethod ?? 'absolute'
+              if (floating.style.position !== strategy) {
+                floating.style.position = strategy
+              }
               const boundary =
                 collisionBoundary === 'clipping-ancestors' ? 'clippingAncestors' : collisionBoundary
               const fallbackPlacements = Array.isArray(flipOption) ? flipOption : undefined
@@ -344,28 +350,30 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   position.middlewareData.subfTransformOrigin.value,
                 )
 
-                const transform = `translate3d(${round(position.x)}px, ${round(position.y)}px, 0)`
-                const initialPosition = !committed ? options.initialPosition?.() : undefined
-                if (initialPosition && initialPosition !== consumedInitialPosition) {
-                  const scale = await platform.getScale(floating)
-                  if (!isCurrent()) {
-                    return
+                if (!skipTransform) {
+                  const transform = `translate3d(${round(position.x)}px, ${round(position.y)}px, 0)`
+                  const initialPosition = !committed ? options.initialPosition?.() : undefined
+                  if (initialPosition && initialPosition !== consumedInitialPosition) {
+                    const scale = await platform.getScale(floating)
+                    if (!isCurrent()) {
+                      return
+                    }
+                    floating.style.transform = 'none'
+                    const rect = floating.getBoundingClientRect()
+                    const initialTransform = `translate3d(${round((initialPosition.x - rect.left) / scale.x)}px, ${round((initialPosition.y - rect.top) / scale.y)}px, 0)`
+                    if (floating.style.transform !== initialTransform) {
+                      floating.style.transform = initialTransform
+                    }
+                    consumedInitialPosition = initialPosition
+                    pendingTransform = transform
+                  } else if (pendingTransform !== undefined && !positioned) {
+                    pendingTransform = transform
+                  } else {
+                    if (floating.style.transform !== transform) {
+                      floating.style.transform = transform
+                    }
+                    pendingTransform = undefined
                   }
-                  floating.style.transform = 'none'
-                  const rect = floating.getBoundingClientRect()
-                  const initialTransform = `translate3d(${round((initialPosition.x - rect.left) / scale.x)}px, ${round((initialPosition.y - rect.top) / scale.y)}px, 0)`
-                  if (floating.style.transform !== initialTransform) {
-                    floating.style.transform = initialTransform
-                  }
-                  consumedInitialPosition = initialPosition
-                  pendingTransform = transform
-                } else if (pendingTransform !== undefined && !positioned) {
-                  pendingTransform = transform
-                } else {
-                  if (floating.style.transform !== transform) {
-                    floating.style.transform = transform
-                  }
-                  pendingTransform = undefined
                 }
                 const targetVisibility =
                   hideWhenDetached && position.middlewareData.hide?.referenceHidden

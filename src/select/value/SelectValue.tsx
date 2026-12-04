@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
@@ -35,6 +35,16 @@ export interface SelectValueProps extends Omit<
  */
 export function SelectValue(props: SelectValueProps): JSX.Element {
   const ctx = useSelectContext()
+  const [el, setEl] = createSignal<HTMLElement>()
+
+  createEffect(el, (node) => {
+    ctx.setValueElement(node)
+    return () => {
+      if (untrack(ctx.valueElement) === node) {
+        ctx.setValueElement(undefined)
+      }
+    }
+  })
 
   const nullItemLabel = createMemo(() => {
     const current = ctx.value()
@@ -91,7 +101,7 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     return ctx.getLabelForValue(current)
   })
 
-  const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style')
+  const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'span'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -113,6 +123,7 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     <Render
       data-placeholder={isPlaceholder() ? '' : undefined}
       {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
     >
