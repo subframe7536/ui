@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '../../direction-provider'
 import type { Orientation } from '../../internals/types'
+import { NumberField } from '../../number-field'
 import { Toolbar, ToolbarInputDataAttributes } from '../index'
 
 describe('<Toolbar.Input />', () => {
@@ -39,6 +40,34 @@ describe('<Toolbar.Input />', () => {
   })
 
   describe('pointer interactions', () => {
+    it('does not steal focus while disabled and becomes pointer-focusable when enabled', () => {
+      const [disabled, setDisabled] = createSignal(true)
+
+      render(() => (
+        <Toolbar.Root>
+          <Toolbar.Button data-testid="button">Action</Toolbar.Button>
+          <Toolbar.Input data-testid="input" disabled={disabled()} />
+        </Toolbar.Root>
+      ))
+
+      const button = screen.getByTestId('button')
+      const input = screen.getByTestId('input')
+
+      button.focus()
+      expect(document.activeElement).toBe(button)
+
+      // pointerDown is prevented while disabled so focus stays on button
+      expect(fireEvent.pointerDown(input)).toBe(false)
+      expect(document.activeElement).toBe(button)
+
+      setDisabled(false)
+      flush()
+
+      expect(fireEvent.pointerDown(input)).toBe(true)
+      input.focus()
+      expect(document.activeElement).toBe(input)
+    })
+
     it('prevents pointerDown and click default actions while disabled and allows them when enabled', () => {
       const [disabled, setDisabled] = createSignal(true)
 
@@ -165,6 +194,30 @@ describe('<Toolbar.Input />', () => {
   })
 
   describe('disabled', () => {
+    it('does not trap Tab focus when disabled', () => {
+      render(() => (
+        <div>
+          <Toolbar.Root>
+            <Toolbar.Button data-testid="button">One</Toolbar.Button>
+            <Toolbar.Input defaultValue="abcd" disabled />
+          </Toolbar.Root>
+          <button type="button" data-testid="after">
+            after
+          </button>
+        </div>
+      ))
+
+      const button = screen.getByTestId('button')
+      const input = screen.getByRole('textbox')
+
+      button.focus()
+      fireEvent.keyDown(button, { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(input)
+
+      // Tab keyDown must NOT be prevented
+      expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
+    })
+
     it('prevents non-Tab keydown actions while allowing Tab and vertical roving focus', () => {
       render(() => (
         <Toolbar.Root orientation="vertical">
@@ -195,6 +248,80 @@ describe('<Toolbar.Input />', () => {
 
       fireEvent.keyDown(input, { key: 'ArrowUp' })
       expect(document.activeElement).toBe(button1)
+    })
+  })
+
+  describe('rendering NumberField', () => {
+    it('renders NumberField.Input', () => {
+      render(() => (
+        <Toolbar.Root>
+          <NumberField.Root>
+            <NumberField.Group>
+              <Toolbar.Input render={(props) => <NumberField.Input {...(props as any)} />} />
+            </NumberField.Group>
+          </NumberField.Root>
+        </Toolbar.Root>
+      ))
+
+      expect(screen.getByRole('textbox').getAttribute('aria-roledescription')).toBe('Number field')
+    })
+
+    it('handles interactions', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Toolbar.Root>
+          <NumberField.Root min={1} max={10} defaultValue={5} onValueChange={onValueChange}>
+            <NumberField.Group>
+              <NumberField.Decrement />
+              <Toolbar.Input render={(props) => <NumberField.Input {...(props as any)} />} />
+              <NumberField.Increment />
+            </NumberField.Group>
+          </NumberField.Root>
+        </Toolbar.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      input.focus()
+      expect(input.getAttribute('tabindex')).toBe('0')
+
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(onValueChange.mock.calls[0]?.[0]).toBe(6)
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+      expect(onValueChange.mock.calls[1]?.[0]).toBe(5)
+    })
+
+    it('disabled state', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Toolbar.Root>
+          <NumberField.Root min={1} max={10} defaultValue={5} onValueChange={onValueChange}>
+            <NumberField.Group>
+              <NumberField.Decrement />
+              <Toolbar.Input
+                disabled
+                render={(props) => <NumberField.Input {...(props as any)} />}
+              />
+              <NumberField.Increment />
+            </NumberField.Group>
+          </NumberField.Root>
+        </Toolbar.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      expect(input.hasAttribute('disabled')).toBe(false)
+      expect(input.hasAttribute('data-disabled')).toBe(true)
+      expect(input.getAttribute('aria-disabled')).toBe('true')
+      expect(input.getAttribute('tabindex')).toBe('0')
+
+      input.focus()
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      expect(onValueChange).toHaveBeenCalledTimes(0)
     })
   })
 
