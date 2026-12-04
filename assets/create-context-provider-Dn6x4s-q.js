@@ -1,1 +1,0 @@
-import{H as e,Z as t}from"./base-ChxezXkn.js";function n(n,r){let i=e(r===void 0?void 0:r,{name:n});return[i,r===void 0?()=>{try{return t(i)}catch(e){throw e instanceof Error?TypeError(`use${n}Context must be used within <${n}Provider />`,{cause:e}):e}}:()=>t(i),()=>{try{return t(i)}catch{return}}]}export{n as t};
