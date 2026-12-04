@@ -1,0 +1,1 @@
+function e(e,t){if(t.contains(e))for(let n=e.parentElement;n&&t.contains(n);n=n.parentElement){if(n.scrollHeight>n.clientHeight){let t=e.getBoundingClientRect(),r=n.getBoundingClientRect().top+n.clientTop,i=r+n.clientHeight;t.top<r?n.scrollTop+=t.top-r:t.bottom>i&&(n.scrollTop+=t.bottom-i)}if(n===t)break}}export{e as t};
