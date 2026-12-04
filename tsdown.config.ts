@@ -4,10 +4,12 @@ import type { ExportsOptions } from 'tsdown'
 
 const entry = {
   index: './src/index.ts',
+  accordion: './src/accordion/index.ts',
   avatar: './src/avatar/index.ts',
   button: './src/button/index.ts',
   checkbox: './src/checkbox/index.ts',
   'checkbox-group': './src/checkbox-group/index.ts',
+  collapsible: './src/collapsible/index.ts',
   'csp-provider': './src/csp-provider/index.ts',
   dialog: './src/dialog/index.ts',
   'direction-provider': './src/direction-provider/index.ts',
@@ -22,8 +24,10 @@ const entry = {
   select: './src/select/index.ts',
   separator: './src/separator/index.ts',
   switch: './src/switch/index.ts',
+  tabs: './src/tabs/index.ts',
   toggle: './src/toggle/index.ts',
   'toggle-group': './src/toggle-group/index.ts',
+  toolbar: './src/toolbar/index.ts',
   types: './src/types/index.ts',
 }
 
@@ -75,10 +79,12 @@ export default defineConfig([
   {
     entry: {
       index: './src/index.ts',
+      accordion: './src/accordion/index.ts',
       avatar: './src/avatar/index.ts',
       button: './src/button/index.ts',
       checkbox: './src/checkbox/index.ts',
       'checkbox-group': './src/checkbox-group/index.ts',
+      collapsible: './src/collapsible/index.ts',
       'csp-provider': './src/csp-provider/index.ts',
       dialog: './src/dialog/index.ts',
       'direction-provider': './src/direction-provider/index.ts',
@@ -93,8 +99,10 @@ export default defineConfig([
       select: './src/select/index.ts',
       separator: './src/separator/index.ts',
       switch: './src/switch/index.ts',
+      tabs: './src/tabs/index.ts',
       toggle: './src/toggle/index.ts',
       'toggle-group': './src/toggle-group/index.ts',
+      toolbar: './src/toolbar/index.ts',
     },
     unbundle: true,
     clean: false,

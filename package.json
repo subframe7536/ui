@@ -34,6 +34,11 @@
       "solid": "./dist/index.jsx",
       "default": "./dist/index.mjs"
     },
+    "./accordion": {
+      "types": "./dist/accordion.d.mts",
+      "solid": "./dist/accordion.jsx",
+      "default": "./dist/accordion.mjs"
+    },
     "./avatar": {
       "types": "./dist/avatar.d.mts",
       "solid": "./dist/avatar.jsx",
@@ -53,6 +58,11 @@
       "types": "./dist/checkbox-group.d.mts",
       "solid": "./dist/checkbox-group.jsx",
       "default": "./dist/checkbox-group.mjs"
+    },
+    "./collapsible": {
+      "types": "./dist/collapsible.d.mts",
+      "solid": "./dist/collapsible.jsx",
+      "default": "./dist/collapsible.mjs"
     },
     "./csp-provider": {
       "types": "./dist/csp-provider.d.mts",
@@ -124,6 +134,11 @@
       "solid": "./dist/switch.jsx",
       "default": "./dist/switch.mjs"
     },
+    "./tabs": {
+      "types": "./dist/tabs.d.mts",
+      "solid": "./dist/tabs.jsx",
+      "default": "./dist/tabs.mjs"
+    },
     "./toggle": {
       "types": "./dist/toggle.d.mts",
       "solid": "./dist/toggle.jsx",
@@ -133,6 +148,11 @@
       "types": "./dist/toggle-group.d.mts",
       "solid": "./dist/toggle-group.jsx",
       "default": "./dist/toggle-group.mjs"
+    },
+    "./toolbar": {
+      "types": "./dist/toolbar.d.mts",
+      "solid": "./dist/toolbar.jsx",
+      "default": "./dist/toolbar.mjs"
     },
     "./types": {
       "types": "./dist/types.d.mts",
