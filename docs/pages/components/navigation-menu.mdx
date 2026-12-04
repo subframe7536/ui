@@ -384,6 +384,32 @@ Positions the navigation menu against the currently active trigger. Renders a `<
       description:
         'Whether to maintain the popup in the viewport when the anchor scrolls out of view.',
     },
+    {
+      name: 'collisionAvoidance',
+      type: 'CollisionAvoidance',
+      description: 'Determines how to handle collisions along the side and alignment axes.',
+    },
+    {
+      name: 'disableAnchorTracking',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Whether to disable the popup from tracking any layout shift of its positioning anchor.',
+    },
+    {
+      name: 'arrowPadding',
+      type: 'number',
+      defaultValue: '5',
+      description:
+        'Minimum distance to maintain between the arrow and the edges of the popup. Use it to prevent the arrow element from hanging out of the rounded corners of a popup.',
+    },
+    {
+      name: 'collisionBoundary',
+      type: 'Boundary',
+      defaultValue: "'clipping-ancestors'",
+      description:
+        'An element or a rectangle that delimits the area that the popup is confined to.',
+    },
   ]}
 />
 

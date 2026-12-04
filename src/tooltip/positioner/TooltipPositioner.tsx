@@ -8,6 +8,8 @@ import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internal
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
+  PositionMethod,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
@@ -95,6 +97,20 @@ export interface TooltipPositionerProps extends BaseUIComponentProps<
    * An element to position the popup against.
    */
   anchor?: ReferenceElement | (() => ReferenceElement | undefined) | undefined
+  /**
+   * Determines which CSS `position` property to use.
+   * @default 'absolute'
+   */
+  positionMethod?: PositionMethod | undefined
+  /**
+   * Whether to disable the popup tracking any layout shift of its positioning anchor.
+   * @default false
+   */
+  disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
 }
 
 const anchorHidden = (): boolean => false
@@ -171,6 +187,10 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
     overflowPadding: () => props.collisionPadding ?? 5,
+    positionMethod: () => props.positionMethod,
+    collisionBoundary: () => props.collisionBoundary,
+    collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),
@@ -231,14 +251,15 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   )
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
+    const pos = props.positionMethod ?? 'absolute'
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     const pointerEvents = isInert() ? 'none' : undefined
     if (typeof userStyle === 'string') {
       const pe = pointerEvents ? `pointer-events:${pointerEvents};` : ''
-      return `position:absolute;top:0;left:0;${pe}${userStyle}`
+      return `position:${pos};top:0;left:0;${pe}${userStyle}`
     }
     return {
-      position: 'absolute',
+      position: pos,
       top: '0',
       left: '0',
       ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),
@@ -262,6 +283,9 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     'class',
     'style',
     'ref',
+    'positionMethod',
+    'disableAnchorTracking',
+    'collisionAvoidance',
   )
 
   const reactiveState: TooltipPositionerState = {

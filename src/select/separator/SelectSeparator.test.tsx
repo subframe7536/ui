@@ -26,4 +26,25 @@ describe('select.Separator', () => {
     expect(sep.tagName).toBe('HR')
     expect(sep.className).toBe('sep-cls')
   })
+
+  it('supports orientation prop and passes orientation to state', () => {
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Separator
+                data-testid="sep-v"
+                orientation="vertical"
+                class={(state) => `sep-${state.orientation}`}
+              />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+    const sep = screen.getByTestId('sep-v')
+    expect(sep.getAttribute('aria-orientation')).toBe('vertical')
+    expect(sep.className).toBe('sep-vertical')
+  })
 })

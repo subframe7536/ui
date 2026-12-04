@@ -1,30 +1,74 @@
 ---
 title: Animation
-description: Animate enter and exit transitions using data-starting-style, data-ending-style, and automatic unmount deferral.
+description: Animate @subf/ui popups, dialogs, drawers, and disclosures with CSS transitions, CSS keyframe animations, data-starting-style, and data-ending-style.
 section: Handbook
+baseUi: https://base-ui.com/react/handbook/animation
 ---
 
-## Transition lifecycle
+`@subf/ui` keeps closing elements mounted until their CSS transitions or animations finish, so you can animate both enter and exit states with pure CSS.
 
-Overlays (`Dialog.Backdrop`, `Dialog.Viewport`, `Dialog.Popup`, `Select.Backdrop`, `Select.Positioner`, `Select.Popup`) are driven by `createTransitionStatus`.
+## CSS transitions
 
-When an overlay opens or closes, `@subf/ui` emits four attributes:
+Every animated part toggles `data-starting-style` on the first frame after mount and `data-ending-style` while closing. Pair them with a standard CSS `transition`:
 
-- `data-open` — Present while the overlay is open.
-- `data-closed` — Present while the overlay is closed or animating out.
-- `data-starting-style` — Present on the initial mount frame so CSS transitions can interpolate from an entering state.
-- `data-ending-style` — Present while the overlay is animating out before unmounting.
+```css title="popup.css"
+.Popup {
+  transform-origin: var(--transform-origin);
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
+}
 
-## UnoCSS transition example
-
-Combine `transition-*` utilities with `data-[starting-style]` and `data-[ending-style]`:
-
-```tsx title="AnimatedPopup.tsx"
-<Dialog.Popup class="rounded-xl bg-white p-6 shadow-xl transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-  ...
-</Dialog.Popup>
+.Popup[data-starting-style],
+.Popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.95);
+}
 ```
 
-## Automatic unmount deferral
+With UnoCSS or Tailwind CSS:
 
-You do not need an external animation wrapper to keep exiting popups in the DOM. `@subf/ui` inspects finite Web Animations (`element.getAnimations()`) on registered overlay elements and waits until they finish before unmounting the `Portal` and firing `onOpenChangeComplete(false)`.
+```tsx title="Transition classes"
+<Popover.Popup class="origin-[var(--transform-origin)] transition-all duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0">
+  Content
+</Popover.Popup>
+```
+
+## CSS keyframe animations
+
+Use `data-open` / `data-ending-style` (or `data-closed`) to trigger `@keyframes`:
+
+```css title="keyframes.css"
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.Popup[data-open] {
+  animation: fadeIn 150ms ease-out;
+}
+
+.Popup[data-ending-style] {
+  animation: fadeOut 120ms ease-in;
+}
+```
+
+## Manual lifecycle & `keepMounted`
+
+- Pass `keepMounted` on portals or panels (`Dialog.Portal`, `Popover.Portal`, `Collapsible.Panel`, `Accordion.Panel`, `Tabs.Panel`) to keep elements in the DOM while closed.
+- Use `onOpenChangeComplete={(open) => ...}` on overlay roots (`Dialog.Root`, `Popover.Root`, `Select.Root`, `Menu.Root`, `Drawer.Root`, etc.) to run side effects only after exit animations complete.

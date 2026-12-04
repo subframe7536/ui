@@ -204,6 +204,35 @@ Groups all parts of the drawer. Does not render its own HTML element.
 
 A button that opens the drawer. Renders a `<button>` element.
 
+<PropsTable
+  rows={[
+    {
+      name: 'handle',
+      type: 'Drawer.Handle<Payload>',
+      description:
+        'A handle to associate the trigger with a drawer. Can be created with the Drawer.createHandle() method.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description:
+        'Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).',
+    },
+    {
+      name: 'payload',
+      type: 'Payload',
+      description: 'A payload to pass to the drawer when it is opened.',
+    },
+    {
+      name: 'id',
+      type: 'string',
+      description:
+        'ID of the trigger. In addition to being forwarded to the rendered element, it is also used to specify the active trigger for drawers in controlled mode (with the Drawer.Root `triggerId` prop).',
+    },
+  ]}
+/>
+
 <DataAttributesTable
   rows={[
     {

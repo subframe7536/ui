@@ -1,0 +1,90 @@
+---
+title: Customization
+description: Customize @subf/ui component behavior using change event details, preventBaseUIHandler(), and controlled state in SolidJS 2.0.
+section: Handbook
+baseUi: https://base-ui.com/react/handbook/customization
+---
+
+## Base UI events
+
+Interactive components in `@subf/ui` pass an `eventDetails` object as the second argument to change callbacks such as `onOpenChange` and `onValueChange`. This object exposes why the change occurred and lets you cancel or adjust the update:
+
+```tsx title="Inspecting eventDetails"
+import { Dialog } from '@subf/ui/dialog'
+import { createSignal } from 'solid-js'
+
+export function ControlledDialog() {
+  const [open, setOpen] = createSignal(false)
+
+  return (
+    <Dialog.Root
+      open={open()}
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (eventDetails.reason === 'outside-press') {
+          eventDetails.cancel()
+          return
+        }
+        setOpen(nextOpen)
+      }}
+    >
+      <Dialog.Trigger>Open dialog</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Popup>
+          <Dialog.Title>Unsaved changes</Dialog.Title>
+          <Dialog.Close>Close</Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
+
+### Common `eventDetails` fields
+
+- `reason`: Identifies the interaction that triggered the change (for example `'trigger-press'`, `'escape-key'`, `'outside-press'`, `'item-press'`, `'keyboard'`, `'imperative-action'`, or `'none'`).
+- `event`: The underlying native DOM `Event` (if triggered by a user interaction).
+- `cancel()`: Cancels the state change so uncontrolled state does not update.
+- `allowPropagation()`: Allows the underlying event to propagate to parent overlays when a component would otherwise stop it.
+- `isCanceled` / `isPropagationAllowed`: Read-only flags reflecting whether `cancel()` or `allowPropagation()` was called.
+
+## Preventing `@subf/ui` from handling a DOM event
+
+Every DOM event handler on `@subf/ui` parts receives an augmented event with `event.preventBaseUIHandler()`. Call it inside your own handler to keep native browser behavior while opting out of the primitive's built-in handler:
+
+```tsx title="Preventing internal handler"
+import { Dialog } from '@subf/ui/dialog'
+
+export function GuardedTrigger(props: { canOpen: () => boolean }) {
+  return (
+    <Dialog.Trigger
+      onClick={(event) => {
+        if (!props.canOpen()) {
+          event.preventBaseUIHandler()
+        }
+      }}
+    >
+      Open
+    </Dialog.Trigger>
+  )
+}
+```
+
+## Controlling components with state
+
+All stateful components support both **uncontrolled** (`defaultValue`, `defaultOpen`, `defaultChecked`) and **controlled** (`value`, `open`, `checked` paired with `onValueChange`, `onOpenChange`, `onCheckedChange`) modes using standard SolidJS 2.0 signals:
+
+```tsx title="Controlled Switch with createSignal"
+import { Switch } from '@subf/ui/switch'
+import { createSignal } from 'solid-js'
+
+export function NotificationsSwitch() {
+  const [checked, setChecked] = createSignal(true)
+
+  return (
+    <Switch.Root checked={checked()} onCheckedChange={(next) => setChecked(next)}>
+      <Switch.Thumb />
+    </Switch.Root>
+  )
+}
+```

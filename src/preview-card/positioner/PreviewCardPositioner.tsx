@@ -9,6 +9,7 @@ import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internal
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
@@ -117,6 +118,10 @@ export interface PreviewCardPositionerProps extends BaseUIComponentProps<
    * @default false
    */
   disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
 }
 
 const anchorHidden = (): boolean => false
@@ -206,6 +211,10 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
     overflowPadding: resolvedCollisionPadding,
+    positionMethod: () => props.positionMethod,
+    collisionBoundary: () => props.collisionBoundary,
+    collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),
@@ -307,6 +316,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     'ref',
     'onMouseEnter',
     'onMouseLeave',
+    'collisionAvoidance',
   )
 
   const reactiveState: PreviewCardPositionerState = {

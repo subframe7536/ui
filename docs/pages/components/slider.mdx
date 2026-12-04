@@ -263,6 +263,27 @@ The draggable thumb element containing a visually-hidden `<input type="range">`.
       type: 'ComponentRenderProp<SliderThumb.Props, SliderThumb.State>',
       description: 'Replaces the default `<div>` element with a custom tag or render callback.',
     },
+    {
+      name: 'aria-valuetext',
+      type: 'string',
+      description:
+        'A string value forwarded to the `aria-valuetext` attribute of the `input`. Ignored when `getAriaValueText` is provided.',
+    },
+    {
+      name: 'onBlur',
+      type: 'JSX.EventHandlerUnion<HTMLInputElement, FocusEvent>',
+      description: 'A blur handler forwarded to the `input`.',
+    },
+    {
+      name: 'onFocus',
+      type: 'JSX.EventHandlerUnion<HTMLInputElement, FocusEvent>',
+      description: 'A focus handler forwarded to the `input`.',
+    },
+    {
+      name: 'onKeyDown',
+      type: 'JSX.EventHandlerUnion<HTMLInputElement, KeyboardEvent>',
+      description: 'A keydown handler forwarded to the `input`.',
+    },
   ]}
 />
 

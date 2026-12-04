@@ -158,6 +158,18 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
    */
   name?: string | undefined
   /**
+   * Hints at the type of data that might be entered by the user while editing the element or its contents.
+   */
+  autoComplete?: string | undefined
+  /**
+   * Identifies the form that owns the hidden input.
+   */
+  form?: string | undefined
+  /**
+   * A ref to the hidden `<input>` element.
+   */
+  inputRef?: JSX.Ref<HTMLInputElement> | undefined
+  /**
    * The id of the select.
    */
   id?: string | undefined
@@ -167,6 +179,8 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
   actionsRef?: ((actions: SelectRootActions) => void) | undefined
   children?: JSX.Element
 }
+
+const getSelectInstant = (): 'click' | 'dismiss' | undefined => undefined
 
 function sortItemsByDomOrder(list: Array<SelectRegisteredItem>): Array<SelectRegisteredItem> {
   return [...list].sort((a, b) => {
@@ -243,12 +257,14 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [highlightedId, setHighlightedIdState] = createSignal<string | undefined>(undefined)
   const [registeredItems, setRegisteredItems] = createSignal<Array<SelectRegisteredItem>>([])
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
+  const [valueElement, setValueElement] = createSignal<HTMLElement | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowElement, setArrowElement] = createSignal<HTMLElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
+  const [alignItemWithTriggerActive, setAlignItemWithTriggerActive] = createSignal(false)
 
   const items = createMemo(() => sortItemsByDomOrder(registeredItems()))
 
@@ -589,6 +605,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     rootId,
     triggerElement,
     setTriggerElement,
+    valueElement,
+    setValueElement,
     popupElement,
     setPopupElement,
     listElement,
@@ -607,6 +625,10 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     setSide,
     align,
     setAlign,
+    alignItemWithTriggerActive,
+    setAlignItemWithTriggerActive,
+    instant: getSelectInstant,
+    fieldState: field.state,
     layerEntry,
   }
 
@@ -679,6 +701,9 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
               value={serializedFormValue()}
               disabled={disabled()}
               required={required() && !hasValue()}
+              autocomplete={props.autoComplete}
+              form={props.form}
+              ref={props.inputRef}
             />
           </Show>
         </SelectProvider>

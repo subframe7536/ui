@@ -14,6 +14,7 @@ import type { Accessor } from 'solid-js'
 import { createEffect, createRoot, flush, getOwner, onCleanup, runWithOwner } from 'solid-js'
 
 import { useOptionalDirectionContext } from '../direction-context'
+import type { CollisionAvoidance, CollisionBoundary, PositionMethod } from '../types'
 
 import { resolveDirection } from './direction'
 import { getTransformOrigin } from './transform-origin'
@@ -25,7 +26,10 @@ function setStyleProperty(element: HTMLElement, property: string, value: string)
 }
 
 export interface FloatingPositionOptions {
+  collisionAvoidance?: Accessor<CollisionAvoidance | undefined>
+  collisionBoundary?: Accessor<CollisionBoundary | undefined>
   contentElement?: Accessor<HTMLElement | undefined>
+  disableAnchorTracking?: Accessor<boolean>
   detachedPadding?: Accessor<number>
   deferPositioned?: boolean
   fitViewport?: Accessor<boolean>
@@ -42,9 +46,12 @@ export interface FloatingPositionOptions {
   overlap?: Accessor<boolean>
   overflowPadding: Accessor<number>
   placement: Accessor<Placement>
+  positionMethod?: Accessor<PositionMethod | undefined>
   sameWidth?: Accessor<boolean>
   shift?: Accessor<number>
+  skipTransform?: Accessor<boolean>
   slide?: Accessor<boolean>
+  sticky?: Accessor<boolean>
 }
 
 export function useFloatingPosition(options: FloatingPositionOptions): void {
@@ -154,24 +161,34 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
           })
 
           createEffect(
-            () => [
-              options.contentElement?.(),
-              options.detachedPadding?.(),
-              options.fitViewport?.(),
-              options.flip?.(),
-              options.gutter(),
-              options.hideWhenDetached?.(),
-              options.inline?.(),
-              options.overflowPadding(),
-              options.overlap?.(),
-              options.placement(),
-              options.sameWidth?.(),
-              options.shift?.(),
-              options.slide?.(),
-            ],
+            () =>
+              [
+                options.collisionAvoidance?.(),
+                options.collisionBoundary?.(),
+                options.contentElement?.(),
+                options.detachedPadding?.(),
+                options.disableAnchorTracking?.(),
+                options.fitViewport?.(),
+                options.flip?.(),
+                options.gutter(),
+                options.hideWhenDetached?.(),
+                options.inline?.(),
+                options.overflowPadding(),
+                options.overlap?.(),
+                options.placement(),
+                options.positionMethod?.(),
+                options.sameWidth?.(),
+                options.shift?.(),
+                options.skipTransform?.(),
+                options.slide?.(),
+                options.sticky?.(),
+              ] as const,
             ([
+              collisionAvoidance,
+              collisionBoundary,
               contentElement,
               detachedPadding,
+              disableAnchorTracking,
               fitViewport,
               flipValue,
               gutter,
@@ -180,14 +197,26 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               overflowPadding,
               overlapValue,
               placement,
+              positionMethod,
               sameWidth,
               shiftValue,
+              skipTransform,
               slideValue,
+              sticky,
             ]) => {
-              const flipOption = flipValue ?? true
-              const overlap = overlapValue ?? true
+              const avoidSide = collisionAvoidance?.side
+              const avoidAlign = collisionAvoidance?.align
+              const flipOption =
+                avoidSide === 'none' && avoidAlign !== 'flip' ? false : (flipValue ?? true)
+              const overlap = sticky ?? overlapValue ?? true
               const crossAxisOffset = shiftValue ?? 0
-              const slide = slideValue ?? true
+              const slide = avoidAlign === 'none' ? false : (slideValue ?? true)
+              const strategy = positionMethod ?? 'absolute'
+              if (floating.style.position !== strategy) {
+                floating.style.position = strategy
+              }
+              const boundary =
+                collisionBoundary === 'clipping-ancestors' ? 'clippingAncestors' : collisionBoundary
               const fallbackPlacements = Array.isArray(flipOption) ? flipOption : undefined
               updatePosition = async () => {
                 if (!active) {
@@ -229,6 +258,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 if (flipOption !== false) {
                   middleware.push(
                     flip({
+                      boundary,
                       fallbackPlacements,
                       padding: overflowPadding,
                     }),
@@ -238,6 +268,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 if (slide || overlap) {
                   middleware.push(
                     shift({
+                      boundary,
                       crossAxis: overlap,
                       mainAxis: slide,
                       padding: overflowPadding,
@@ -262,6 +293,12 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                       setStyleProperty(styleElement, '--anchor-height', `${referenceHeight}px`)
                       setStyleProperty(styleElement, '--available-width', `${width}px`)
                       setStyleProperty(styleElement, '--available-height', `${height}px`)
+                      if (styleElement !== floating) {
+                        setStyleProperty(floating, '--anchor-width', `${referenceWidth}px`)
+                        setStyleProperty(floating, '--anchor-height', `${referenceHeight}px`)
+                        setStyleProperty(floating, '--available-width', `${width}px`)
+                        setStyleProperty(floating, '--available-height', `${height}px`)
+                      }
                       if (sameWidth) {
                         writeStyle(styleElement, 'width', `${referenceWidth}px`)
                       }
@@ -303,7 +340,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                     ...platform,
                     isRTL: () => textDirection === 'rtl',
                   },
-                  strategy: 'absolute',
+                  strategy,
                 })
                 if (!isCurrent()) {
                   return
@@ -319,28 +356,30 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   position.middlewareData.subfTransformOrigin.value,
                 )
 
-                const transform = `translate3d(${round(position.x)}px, ${round(position.y)}px, 0)`
-                const initialPosition = !committed ? options.initialPosition?.() : undefined
-                if (initialPosition && initialPosition !== consumedInitialPosition) {
-                  const scale = await platform.getScale(floating)
-                  if (!isCurrent()) {
-                    return
+                if (!skipTransform) {
+                  const transform = `translate3d(${round(position.x)}px, ${round(position.y)}px, 0)`
+                  const initialPosition = !committed ? options.initialPosition?.() : undefined
+                  if (initialPosition && initialPosition !== consumedInitialPosition) {
+                    const scale = await platform.getScale(floating)
+                    if (!isCurrent()) {
+                      return
+                    }
+                    floating.style.transform = 'none'
+                    const rect = floating.getBoundingClientRect()
+                    const initialTransform = `translate3d(${round((initialPosition.x - rect.left) / scale.x)}px, ${round((initialPosition.y - rect.top) / scale.y)}px, 0)`
+                    if (floating.style.transform !== initialTransform) {
+                      floating.style.transform = initialTransform
+                    }
+                    consumedInitialPosition = initialPosition
+                    pendingTransform = transform
+                  } else if (pendingTransform !== undefined && !positioned) {
+                    pendingTransform = transform
+                  } else {
+                    if (floating.style.transform !== transform) {
+                      floating.style.transform = transform
+                    }
+                    pendingTransform = undefined
                   }
-                  floating.style.transform = 'none'
-                  const rect = floating.getBoundingClientRect()
-                  const initialTransform = `translate3d(${round((initialPosition.x - rect.left) / scale.x)}px, ${round((initialPosition.y - rect.top) / scale.y)}px, 0)`
-                  if (floating.style.transform !== initialTransform) {
-                    floating.style.transform = initialTransform
-                  }
-                  consumedInitialPosition = initialPosition
-                  pendingTransform = transform
-                } else if (pendingTransform !== undefined && !positioned) {
-                  pendingTransform = transform
-                } else {
-                  if (floating.style.transform !== transform) {
-                    floating.style.transform = transform
-                  }
-                  pendingTransform = undefined
                 }
                 const targetVisibility =
                   hideWhenDetached && position.middlewareData.hide?.referenceHidden
@@ -362,7 +401,11 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 }
               }
 
-              if (cleanupAutoUpdate) {
+              if (disableAnchorTracking) {
+                cleanupAutoUpdate?.()
+                cleanupAutoUpdate = undefined
+                void updatePosition()
+              } else if (cleanupAutoUpdate) {
                 void updatePosition()
               } else if (
                 floating.isConnected &&

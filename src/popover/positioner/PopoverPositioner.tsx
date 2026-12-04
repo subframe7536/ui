@@ -8,6 +8,7 @@ import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internal
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
@@ -111,6 +112,10 @@ export interface PopoverPositionerProps extends BaseUIComponentProps<
    * @default false
    */
   disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
 }
 
 const anchorHidden = (): boolean => false
@@ -185,6 +190,10 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
     overflowPadding: resolvedCollisionPadding,
+    positionMethod: () => props.positionMethod,
+    collisionBoundary: () => props.collisionBoundary,
+    collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),
@@ -240,6 +249,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
     'class',
     'style',
     'ref',
+    'collisionAvoidance',
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {

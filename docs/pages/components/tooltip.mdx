@@ -270,9 +270,41 @@ Positions the tooltip against the trigger using Floating UI. Renders a `<div>` e
       description: 'Keeps the popup in the viewport when the anchor scrolls out.',
     },
     {
+      name: 'collisionAvoidance',
+      type: 'CollisionAvoidance',
+      description: 'Determines how to handle collisions along the side and alignment axes.',
+    },
+    {
       name: 'anchor',
       type: 'ReferenceElement | (() => ReferenceElement | undefined)',
       description: 'Custom anchor element to position against.',
+    },
+    {
+      name: 'disableAnchorTracking',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Whether to disable the popup from tracking any layout shift of its positioning anchor.',
+    },
+    {
+      name: 'arrowPadding',
+      type: 'number',
+      defaultValue: '5',
+      description:
+        'Minimum distance to maintain between the arrow and the edges of the popup. Use it to prevent the arrow element from hanging out of the rounded corners of a popup.',
+    },
+    {
+      name: 'collisionBoundary',
+      type: 'Boundary',
+      defaultValue: "'clipping-ancestors'",
+      description:
+        'An element or a rectangle that delimits the area that the popup is confined to.',
+    },
+    {
+      name: 'positionMethod',
+      type: "'absolute' | 'fixed'",
+      defaultValue: "'absolute'",
+      description: 'Determines which CSS `position` property to use.',
     },
   ]}
 />

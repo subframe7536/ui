@@ -25,12 +25,18 @@ import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPopupState extends Record<string, unknown> {
   open: boolean
-  side: Side
+  side: Side | 'none'
   align: Align
+  instant: 'click' | 'dismiss' | undefined
   transitionStatus: TransitionStatus
 }
 
-export interface SelectPopupProps extends BaseUIComponentProps<'div', SelectPopupState> {}
+export interface SelectPopupProps extends BaseUIComponentProps<'div', SelectPopupState> {
+  /**
+   * Determines the element to focus when the select popup is closed.
+   */
+  finalFocus?: boolean | HTMLElement | (() => HTMLElement | null | undefined) | undefined
+}
 
 /**
  * A container for the select list.
@@ -158,9 +164,18 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       return
     }
     return () => {
-      const trigger = untrack(ctx.triggerElement)
-      if (trigger) {
-        focusTrigger(trigger)
+      const finalFocus = props.finalFocus
+      if (finalFocus === false) {
+        return
+      }
+      const target =
+        typeof finalFocus === 'function'
+          ? finalFocus()
+          : finalFocus instanceof HTMLElement
+            ? finalFocus
+            : untrack(ctx.triggerElement)
+      if (target) {
+        focusTrigger(target)
       }
     }
   })
@@ -255,14 +270,17 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     },
   })
 
+  const renderedSide = (): Side | 'none' => (ctx.alignItemWithTriggerActive() ? 'none' : ctx.side())
+
   const state = (): SelectPopupState => ({
     open: ctx.open(),
-    side: ctx.side(),
+    side: renderedSide(),
     align: ctx.align(),
+    instant: ctx.instant(),
     transitionStatus: ctx.transitionStatus(),
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
+  const rest = omit(props, 'render', 'finalFocus', 'class', 'style', 'ref', 'onKeyDown')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -297,7 +315,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       }
       tabindex={-1}
       {...ctx.transition.dataAttrs}
-      data-side={ctx.side()}
+      data-side={renderedSide()}
       data-align={ctx.align()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}

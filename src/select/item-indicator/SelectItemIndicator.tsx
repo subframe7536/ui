@@ -2,6 +2,7 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit, untrack } from 'solid-js'
 
+import type { TransitionStatus } from '../../internals/transition-status'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
@@ -12,6 +13,7 @@ import { useSelectItemContext } from '../root/SelectRootContext'
 
 export interface SelectItemIndicatorState extends Record<string, unknown> {
   selected: boolean
+  transitionStatus: TransitionStatus
 }
 
 export interface SelectItemIndicatorProps extends BaseUIComponentProps<
@@ -35,6 +37,7 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
 
   const state = (): SelectItemIndicatorState => ({
     selected: itemCtx.selected(),
+    transitionStatus: 'idle',
   })
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')

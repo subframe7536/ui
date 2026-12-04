@@ -43,6 +43,10 @@ export interface ComboboxPopupState extends Record<string, unknown> {
    * Whether the items list is empty.
    */
   empty: boolean
+  /**
+   * Whether CSS transitions should be disabled.
+   */
+  instant: 'click' | 'dismiss' | undefined
 }
 
 export interface ComboboxPopupProps extends BaseUIComponentProps<'div', ComboboxPopupState> {
@@ -102,15 +106,41 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     }
   })
 
-  // Focus input inside popup when opened
+  // Focus input/initialFocus when opened and restore finalFocus when closed
   createEffect(
     () => ({ isOpen: ctx.open(), node: el(), inside: ctx.inputInsidePopup() }),
     ({ isOpen, node, inside }) => {
       if (!isOpen || !node) {
         return
       }
-      if (inside) {
-        untrack(ctx.inputElement)?.focus({ preventScroll: true })
+      const initialFocus = props.initialFocus
+      if (initialFocus !== false) {
+        if (typeof initialFocus === 'function') {
+          const target = initialFocus('pointer')
+          if (target instanceof HTMLElement) {
+            target.focus({ preventScroll: true })
+          } else if (target === true && inside) {
+            untrack(ctx.inputElement)?.focus({ preventScroll: true })
+          }
+        } else if (initialFocus && typeof initialFocus === 'object' && initialFocus.current) {
+          initialFocus.current.focus({ preventScroll: true })
+        } else if (inside) {
+          untrack(ctx.inputElement)?.focus({ preventScroll: true })
+        }
+      }
+      return () => {
+        const finalFocus = props.finalFocus
+        if (finalFocus === false) {
+          return
+        }
+        if (typeof finalFocus === 'function') {
+          const target = finalFocus('pointer')
+          if (target instanceof HTMLElement) {
+            target.focus({ preventScroll: true })
+          }
+        } else if (finalFocus && typeof finalFocus === 'object' && finalFocus.current) {
+          finalFocus.current.focus({ preventScroll: true })
+        }
       }
     },
   )
@@ -195,6 +225,7 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     transitionStatus: ctx.transitionStatus(),
     anchorHidden: ctx.anchorHidden(),
     empty: empty(),
+    instant: undefined,
   })
 
   const rest = omit(props, 'render', 'id', 'initialFocus', 'finalFocus', 'class', 'style', 'ref')

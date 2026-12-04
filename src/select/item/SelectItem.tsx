@@ -51,6 +51,11 @@ export interface SelectItemProps<Value = unknown> extends BaseUIComponentProps<
    * @default false
    */
   disabled?: boolean | undefined
+  /**
+   * Whether the component renders a native `<button>` element.
+   * @default false
+   */
+  nativeButton?: boolean | undefined
 }
 
 /**
@@ -63,6 +68,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
   const groupCtx = useOptionalSelectGroupContext()
   const id = createId(() => props.id, 'select-item')
   const [el, setEl] = createSignal<HTMLElement>()
+  const [textElement, setTextElement] = createSignal<HTMLElement | undefined>(undefined)
   const [textLabel, setTextLabel] = createSignal<string>('')
   const [measuredLabel, setMeasuredLabel] = createSignal<string>('')
 
@@ -142,6 +148,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         label: resolvedLabel,
         disabled,
         element: () => el(),
+        textElement: () => textElement(),
       })
     },
   )
@@ -167,6 +174,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'value',
     'label',
     'disabled',
+    'nativeButton',
     'class',
     'style',
     'ref',
@@ -202,6 +210,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         highlighted,
         disabled,
         setTextLabel,
+        setTextElement,
       }}
     >
       <Show when={visible()}>

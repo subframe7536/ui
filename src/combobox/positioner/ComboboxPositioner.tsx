@@ -8,6 +8,8 @@ import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internal
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
+  CollisionBoundary,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
@@ -39,6 +41,10 @@ export interface ComboboxPositionerState extends Record<string, unknown> {
    * Whether the items list is empty.
    */
   empty: boolean
+  /**
+   * Whether CSS transitions should be disabled.
+   */
+  instant: 'click' | 'dismiss' | undefined
 }
 
 export interface ComboboxPositionerProps extends BaseUIComponentProps<
@@ -93,6 +99,20 @@ export interface ComboboxPositionerProps extends BaseUIComponentProps<
    * @default 5
    */
   arrowPadding?: number | undefined
+  /**
+   * An element or a rectangle that delimits the area that the popup is confined to.
+   * @default 'clipping-ancestors'
+   */
+  collisionBoundary?: CollisionBoundary | undefined
+  /**
+   * Whether to disable the popup tracking any layout shift of its positioning anchor.
+   * @default false
+   */
+  disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
 }
 
 const arrowX = (): number | undefined => undefined
@@ -157,6 +177,11 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
     overflowPadding: () => props.collisionPadding ?? 5,
+    positionMethod: () => props.positionMethod,
+    collisionBoundary: () => props.collisionBoundary,
+    collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
+    sticky: () => Boolean(props.sticky),
     flip: () => true,
     slide: () => true,
     sameWidth: () => false,
@@ -174,10 +199,11 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     align: ctx.align(),
     anchorHidden: ctx.anchorHidden(),
     empty: empty(),
+    instant: undefined,
   })
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
-    const pos = props.positionMethod ?? 'fixed'
+    const pos = props.positionMethod ?? 'absolute'
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (typeof userStyle === 'string') {
       return `position:${pos};top:0;left:0;${userStyle}`
@@ -205,6 +231,9 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     'class',
     'style',
     'ref',
+    'collisionBoundary',
+    'disableAnchorTracking',
+    'collisionAvoidance',
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {

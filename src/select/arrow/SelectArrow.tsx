@@ -16,6 +16,7 @@ export interface SelectArrowState extends Record<string, unknown> {
   open: boolean
   side: Side
   align: Align
+  uncentered: boolean
 }
 
 export interface SelectArrowProps extends BaseUIComponentProps<'div', SelectArrowState> {}
@@ -39,6 +40,7 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
     open: ctx.open(),
     side: ctx.side(),
     align: ctx.align(),
+    uncentered: false,
   })
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
