@@ -1,0 +1,66 @@
+---
+title: Tabs
+description: A component for toggling between related panels on the same page with animated indicator measurements.
+section: Components
+package: '@subf/ui/tabs'
+baseUi: https://base-ui.com/react/components/tabs
+---
+
+import { TabsBasicDemo } from '../../src/demos/tabs/basic'
+
+<Demo preview={<TabsBasicDemo />} title="Tabs.tsx">
+
+```tsx title="Tabs.tsx"
+import { Tabs } from '@subf/ui/tabs'
+
+export function TabsBasicDemo() {
+  return (
+    <Tabs.Root defaultValue="overview">
+      <Tabs.List>
+        <Tabs.Tab value="overview">Overview</Tabs.Tab>
+        <Tabs.Tab value="projects">Projects</Tabs.Tab>
+        <Tabs.Indicator />
+      </Tabs.List>
+      <Tabs.Panel value="overview">Overview content</Tabs.Panel>
+      <Tabs.Panel value="projects">Projects content</Tabs.Panel>
+    </Tabs.Root>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Tabs.Root
+
+<PropsTable
+  rows={[
+    { name: 'value', type: 'any', description: 'Controlled active tab value.' },
+    { name: 'defaultValue', type: 'any', description: 'Initial uncontrolled active tab value.' },
+    {
+      name: 'onValueChange',
+      type: '(value: any, eventDetails: TabsRoot.ChangeEventDetails) => void',
+      description: 'Fired when the active tab changes.',
+    },
+    {
+      name: 'orientation',
+      type: "'horizontal' | 'vertical'",
+      default: "'horizontal'",
+      description: 'Tab list orientation and keyboard navigation axis.',
+    },
+  ]}
+/>
+
+### Tabs.Indicator
+
+<CssVarsTable
+  rows={[
+    { name: '--active-tab-left', description: 'Offset from the left edge of Tabs.List.' },
+    { name: '--active-tab-right', description: 'Offset from the right edge of Tabs.List.' },
+    { name: '--active-tab-top', description: 'Offset from the top edge of Tabs.List.' },
+    { name: '--active-tab-bottom', description: 'Offset from the bottom edge of Tabs.List.' },
+    { name: '--active-tab-width', description: 'Width of the active tab element.' },
+    { name: '--active-tab-height', description: 'Height of the active tab element.' },
+  ]}
+/>

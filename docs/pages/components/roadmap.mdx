@@ -6,14 +6,16 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (20 / 41)
+## Shipped (24 / 41)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
+- **[Accordion](/components/accordion)** — `Root`, `Item`, `Header`, `Trigger`, `Panel` with single/multiple expansion, composite keyboard navigation, RTL support, and panel size CSS variables.
 - **[Avatar](/components/avatar)** — `Root`, `Image` (preload + `keepMounted` state machine), `Fallback` (`delay`).
 - **[Button](/components/button)** — Native & custom-element keyboard/disabled parity (`nativeButton`, `focusableWhenDisabled`).
 - **[Checkbox](/components/checkbox)** — `Root` and `Indicator` with indeterminate state, parent/child group coordination, `Field`/`Form` integration, and exit transitions.
 - **[Checkbox Group](/components/checkbox-group)** — Shared selection state, `allValues` parent checkbox coordination, and form reset support.
+- **[Collapsible](/components/collapsible)** — `Root`, `Trigger`, and `Panel` with transition status hooks, `hiddenUntilFound`, and measured panel size CSS variables.
 - **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack (`--nested-dialogs`), detached triggers & payloads (`Dialog.createHandle`).
 - **[Field](/components/field)** — `Root`, `Label`, `Control`, `Description`, `Error`, `Validity`, `Item` with sync/async validation and ARIA description wiring.
 - **[Fieldset](/components/fieldset)** — `Root` and `Legend` with `aria-labelledby` linkage and cascading `disabled` state.
@@ -25,12 +27,14 @@ section: Components
 - **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering, hover scroll arrows, and `Field`/`Form` integration.
 - **[Separator](/components/separator)** — Accessible horizontal/vertical ARIA separator.
 - **[Switch](/components/switch)** — `Root` and `Thumb` with `role="switch"`, hidden checkbox submission (`uncheckedValue`), `Field`/`Form` integration, and native form reset.
+- **[Tabs](/components/tabs)** — `Root`, `List`, `Tab`, `Indicator`, `Panel` with `activateOnFocus`, RTL roving focus, activation direction hooks, and `--active-tab-*` CSS variables.
 - **[Toggle](/components/toggle)** — Two-state press button with `aria-pressed`, cancelable `onPressedChange`, and `ToggleGroup` context integration.
 - **[Toggle Group](/components/toggle-group)** — Single/multiple selection, roving focus, RTL mirroring via `DirectionProvider`, and orientation hooks.
+- **[Toolbar](/components/toolbar)** — `Root`, `Button`, `Link`, `Separator`, `Group`, `Input` with composite roving focus, focusable-when-disabled controls, and RTL support.
 
-## Wave 1 — Remaining Disclosure & Layout (5)
+## Wave 1 — Remaining Custom Scroll Container (1)
 
-- **Disclosure & Layout**: `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea`
+- **Scroll Container**: `ScrollArea`
 
 ## Wave 2 — Overlays & Feedback (6)
 

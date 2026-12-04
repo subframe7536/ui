@@ -129,7 +129,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Radio` (`Root`, `Indicator`)
   - `RadioGroup` (`HiddenInput`, `Field`, `form-reset`, `internals/composite` arrow selection & roving focus)
 
-- [ ] **M1.5 Disclosure & Navigation Layout (4)**
+- [x] **M1.5 Disclosure & Navigation Layout (4)**
   - `Collapsible` (`Root`, `Trigger`, `Panel`, `createTransitionStatus`, `onSettled` panel size CSS vars `--collapsible-panel-height` / `--collapsible-panel-width`, `hiddenUntilFound`)
   - `Accordion` (`Root`, `Item`, `Header`, `Trigger`, `Panel`, reusing `Collapsible` mechanics + `internals/composite` header navigation)
   - `Tabs` (`Root`, `List`, `Tab`, `Indicator`, `Panel`, `internals/composite`, `activateOnFocus`, `onSettled` + `ResizeObserver` for `--active-tab-*` CSS vars)

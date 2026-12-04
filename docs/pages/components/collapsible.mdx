@@ -1,0 +1,86 @@
+---
+title: Collapsible
+description: A collapsible panel controlled by a button with transition and hidden-until-found support.
+section: Components
+package: '@subf/ui/collapsible'
+baseUi: https://base-ui.com/react/components/collapsible
+---
+
+import { CollapsibleBasicDemo } from '../../src/demos/collapsible/basic'
+
+<Demo preview={<CollapsibleBasicDemo />} title="Collapsible.tsx">
+
+```tsx title="Collapsible.tsx"
+import { Collapsible } from '@subf/ui/collapsible'
+
+export function CollapsibleBasicDemo() {
+  return (
+    <Collapsible.Root>
+      <Collapsible.Trigger>Recovery keys</Collapsible.Trigger>
+      <Collapsible.Panel>Store these backup codes in a secure password manager.</Collapsible.Panel>
+    </Collapsible.Root>
+  )
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Collapsible.Root
+
+<PropsTable
+  rows={[
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Controlled open state of the collapsible panel.',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      default: 'false',
+      description: 'Initial uncontrolled open state.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: CollapsibleRoot.ChangeEventDetails) => void',
+      description: 'Fired when the panel opens or closes.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Prevents user interaction.',
+    },
+  ]}
+/>
+
+### Collapsible.Panel
+
+<PropsTable
+  rows={[
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the panel mounted in the DOM while closed.',
+    },
+    {
+      name: 'hiddenUntilFound',
+      type: 'boolean',
+      default: 'false',
+      description: 'Allows browser find-in-page to reveal closed panel contents.',
+    },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    {
+      name: '--collapsible-panel-height',
+      description: 'Measured height of the collapsible panel.',
+    },
+    { name: '--collapsible-panel-width', description: 'Measured width of the collapsible panel.' },
+  ]}
+/>
