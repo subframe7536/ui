@@ -38,7 +38,7 @@ export function BasicSelectDemo() {
 
       <Select.Portal>
         <Select.Positioner sideOffset={6} class="z-50 outline-none">
-          <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-xl border bg-white p-1 shadow-lg transition-all data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+          <Select.Popup class="min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] origin-[var(--transform-origin)] rounded-xl border bg-white p-1 shadow-lg transition-all data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100) data-[side=none]:transition-none">
             <Select.List class="outline-none">
               <For each={FONTS}>
                 {(item) => (
