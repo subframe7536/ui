@@ -1,0 +1,243 @@
+---
+title: Autocomplete
+description: An input that suggests options as you type with list filtering, inline completion, and full keyboard navigation.
+section: Components
+package: '@subf/ui/autocomplete'
+baseUi: https://base-ui.com/react/components/autocomplete
+---
+
+import { BasicAutocompleteDemo } from '../../src/demos/autocomplete/basic'
+
+<Demo preview={<BasicAutocompleteDemo />} title="BasicAutocomplete.tsx">
+
+```tsx title="BasicAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const FRAMEWORKS = ['SolidJS', 'TypeScript', 'Vite', 'Vitest', 'Floating UI']
+
+export function BasicAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={FRAMEWORKS}>
+      <Autocomplete.InputGroup>
+        <Autocomplete.Input placeholder="e.g. SolidJS" />
+        <Autocomplete.Clear aria-label="Clear search">×</Autocomplete.Clear>
+      </Autocomplete.InputGroup>
+
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.Empty>No matching suggestions.</Autocomplete.Empty>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the `Autocomplete` namespace and compose the parts:
+
+```tsx title="Anatomy"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+export default () => (
+  <Autocomplete.Root>
+    <Autocomplete.Value />
+    <Autocomplete.InputGroup>
+      <Autocomplete.Input />
+      <Autocomplete.Clear />
+      <Autocomplete.Trigger>
+        <Autocomplete.Icon />
+      </Autocomplete.Trigger>
+    </Autocomplete.InputGroup>
+    <Autocomplete.Portal>
+      <Autocomplete.Backdrop />
+      <Autocomplete.Positioner>
+        <Autocomplete.Popup>
+          <Autocomplete.Arrow />
+          <Autocomplete.Status />
+          <Autocomplete.Empty />
+          <Autocomplete.List>
+            <Autocomplete.Group>
+              <Autocomplete.GroupLabel />
+              <Autocomplete.Collection>
+                {(item) => <Autocomplete.Item value={item} />}
+              </Autocomplete.Collection>
+            </Autocomplete.Group>
+            <Autocomplete.Row>
+              <Autocomplete.Item />
+            </Autocomplete.Row>
+            <Autocomplete.Separator />
+          </Autocomplete.List>
+        </Autocomplete.Popup>
+      </Autocomplete.Positioner>
+    </Autocomplete.Portal>
+  </Autocomplete.Root>
+)
+```
+
+## API Reference
+
+### Root
+
+Groups all parts of the autocomplete. Doesn't render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'items',
+      type: 'readonly ItemValue[] | readonly Group<ItemValue>[]',
+      description: 'The items to be displayed and filtered in the suggestion list.',
+    },
+    {
+      name: 'filteredItems',
+      type: 'readonly ItemValue[] | readonly Group<ItemValue>[]',
+      description: 'Externally filtered items to display instead of internal filtering.',
+    },
+    {
+      name: 'mode',
+      type: "'list' | 'both' | 'inline' | 'none'",
+      defaultValue: "'list'",
+      description: 'Controls list filtering and temporary inline completion on keyboard highlight.',
+    },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'Controlled input value.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string',
+      description: 'Uncontrolled initial input value.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: string, eventDetails: AutocompleteRoot.ChangeEventDetails) => void',
+      description: 'Event handler called when the input value changes.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Controlled open state of the popup.',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Uncontrolled initial open state.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: AutocompleteRoot.OpenChangeEventDetails) => void',
+      description: 'Callback fired when the popup opens or closes.',
+    },
+    {
+      name: 'openOnInputClick',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether clicking the input opens the popup.',
+    },
+    {
+      name: 'autoHighlight',
+      type: "boolean | 'always'",
+      defaultValue: 'false',
+      description: 'Whether the first matching item is highlighted automatically.',
+    },
+    {
+      name: 'keepHighlight',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the highlighted item is preserved when the pointer leaves the list.',
+    },
+    {
+      name: 'submitOnItemClick',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether clicking an item submits the owning form.',
+    },
+    {
+      name: 'itemToStringValue',
+      type: '(itemValue: ItemValue) => string',
+      description: 'Converts an object item value to a string for display and form submission.',
+    },
+    {
+      name: 'inline',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the list is rendered inline without a popup.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the autocomplete ignores user interaction.',
+    },
+    {
+      name: 'readOnly',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the user is prevented from editing the value.',
+    },
+  ]}
+/>
+
+### Input & Trigger
+
+The autocomplete input and trigger expose popup, validation, and empty-list state attributes.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-popup-open', description: 'Present when the corresponding popup is open.' },
+    { name: 'data-pressed', description: 'Present when pressed.' },
+    { name: 'data-disabled', description: 'Present when disabled.' },
+    { name: 'data-readonly', description: 'Present when read-only.' },
+    { name: 'data-popup-side', description: 'Resolved side of the popup relative to its anchor.' },
+    { name: 'data-required', description: 'Present when required.' },
+    { name: 'data-list-empty', description: 'Present when the filtered items list is empty.' },
+    {
+      name: 'data-valid / data-invalid / data-touched / data-dirty / data-filled / data-focused',
+      description: 'Field states when wrapped in Field.Root.',
+    },
+  ]}
+/>
+
+### Positioner
+
+Positions the suggestion popup against the input or anchor element.
+
+<CssVarsTable
+  rows={[
+    { name: '--anchor-width', description: "The anchor element's width." },
+    { name: '--anchor-height', description: "The anchor element's height." },
+    {
+      name: '--available-width',
+      description: 'Available width between the anchor and viewport edge.',
+    },
+    {
+      name: '--available-height',
+      description: 'Available height between the anchor and viewport edge.',
+    },
+    {
+      name: '--transform-origin',
+      description: 'Computed transform origin pointing toward the anchor.',
+    },
+  ]}
+/>
+
+### Item
+
+An individual suggestion in the list.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-highlighted', description: 'Present when the item is highlighted.' },
+    { name: 'data-disabled', description: 'Present when the item is disabled.' },
+  ]}
+/>
