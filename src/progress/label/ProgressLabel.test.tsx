@@ -72,43 +72,52 @@ describe('<Progress.Label />', () => {
     expect(progressbar.hasAttribute('aria-labelledby')).toBe(false)
   })
 
-  it('supports string and function render props including custom or omitted ids', () => {
-    render(() => (
-      <>
+  it('throws when rendered outside Progress.Root', () => {
+    expect(() => render(() => <Progress.Label>Orphan</Progress.Label>)).toThrow(
+      /useProgressRootContext must be used/,
+    )
+  })
+
+  describe('prop: render', () => {
+    it('supports string tag render prop with functional class', () => {
+      render(() => (
         <Progress.Root value={30}>
           <Progress.Label render="div" id="tag-label" class={(s) => `lbl-${s.status}`}>
             Tag Label
           </Progress.Label>
         </Progress.Root>
+      ))
+
+      const tagLabel = screen.getByText('Tag Label')
+      expect(tagLabel.tagName).toBe('DIV')
+      expect(tagLabel.className).toBe('lbl-progressing')
+      expect(screen.getByRole('progressbar').getAttribute('aria-labelledby')).toBe('tag-label')
+    })
+
+    it('labels the progressbar with the id of the render element', () => {
+      render(() => (
         <Progress.Root value={30}>
           <Progress.Label render={(props) => <span {...props} id="custom" />}>
-            Custom ID
+            Upload
           </Progress.Label>
         </Progress.Root>
+      ))
+
+      expect(screen.getByText('Upload').getAttribute('id')).toBe('custom')
+      expect(screen.getByRole('progressbar').getAttribute('aria-labelledby')).toBe('custom')
+    })
+
+    it('does not reference a missing id when the render element removes it', () => {
+      render(() => (
         <Progress.Root value={30}>
           <Progress.Label render={(props) => <span {...props} id={undefined} />}>
-            No ID
+            Upload
           </Progress.Label>
         </Progress.Root>
-      </>
-    ))
+      ))
 
-    const bars = screen.getAllByRole('progressbar')
-    const tagLabel = screen.getByText('Tag Label')
-    expect(tagLabel.tagName).toBe('DIV')
-    expect(tagLabel.className).toBe('lbl-progressing')
-    expect(bars[0]!.getAttribute('aria-labelledby')).toBe('tag-label')
-
-    expect(screen.getByText('Custom ID').getAttribute('id')).toBe('custom')
-    expect(bars[1]!.getAttribute('aria-labelledby')).toBe('custom')
-
-    expect(screen.getByText('No ID').hasAttribute('id')).toBe(false)
-    expect(bars[2]!.hasAttribute('aria-labelledby')).toBe(false)
-  })
-
-  it('throws when rendered outside Progress.Root', () => {
-    expect(() => render(() => <Progress.Label>Orphan</Progress.Label>)).toThrow(
-      /useProgressRootContext must be used/,
-    )
+      expect(screen.getByText('Upload').hasAttribute('id')).toBe(false)
+      expect(screen.getByRole('progressbar').hasAttribute('aria-labelledby')).toBe(false)
+    })
   })
 })

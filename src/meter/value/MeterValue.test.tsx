@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Meter } from '../index'
 
 describe('<Meter.Value />', () => {
-  it('renders a span with aria-hidden="true", default formatted percentage, and forwards ref', () => {
+  it('renders a span with aria-hidden="true" and forwards ref', () => {
     let capturedRef: HTMLSpanElement | undefined
 
     render(() => (
@@ -23,47 +23,60 @@ describe('<Meter.Value />', () => {
     expect(value.tagName).toBe('SPAN')
     expect(capturedRef).toBe(value)
     expect(value.getAttribute('aria-hidden')).toBe('true')
-    expect(value.textContent).toBe((0.3).toLocaleString(undefined, { style: 'percent' }))
   })
 
-  it('renders a formatted value when format and locale are provided', () => {
-    const format: Intl.NumberFormatOptions = {
-      style: 'currency',
-      currency: 'USD',
-    }
-    const expected = new Intl.NumberFormat('en-US', format).format(30)
+  describe('prop: children', () => {
+    it('renders the default formatted percentage when children is not provided', () => {
+      render(() => (
+        <Meter.Root value={30}>
+          <Meter.Value data-testid="value" />
+        </Meter.Root>
+      ))
 
-    render(() => (
-      <Meter.Root value={30} format={format} locale="en-US">
-        <Meter.Value data-testid="value" />
-      </Meter.Root>
-    ))
+      expect(screen.getByTestId('value').textContent).toBe(
+        (0.3).toLocaleString(undefined, { style: 'percent' }),
+      )
+    })
 
-    expect(screen.getByTestId('value').textContent).toBe(expected)
-  })
+    it('renders a formatted value when format and locale are provided', () => {
+      const format: Intl.NumberFormatOptions = {
+        style: 'currency',
+        currency: 'USD',
+      }
+      const expected = new Intl.NumberFormat('en-US', format).format(30)
 
-  it('accepts a children render function and updates reactively when value changes', () => {
-    const [val, setVal] = createSignal(30)
-    const renderSpy = vi.fn<(...args: Array<any>) => any>(
-      (formatted: string, raw: number) => `${formatted} (${raw})`,
-    )
+      render(() => (
+        <Meter.Root value={30} format={format} locale="en-US">
+          <Meter.Value data-testid="value" />
+        </Meter.Root>
+      ))
 
-    render(() => (
-      <Meter.Root value={val()}>
-        <Meter.Value data-testid="value">{renderSpy}</Meter.Value>
-      </Meter.Root>
-    ))
+      expect(screen.getByTestId('value').textContent).toBe(expected)
+    })
 
-    const pct30 = (0.3).toLocaleString(undefined, { style: 'percent' })
-    expect(renderSpy).toHaveBeenLastCalledWith(pct30, 30)
-    expect(screen.getByTestId('value').textContent).toBe(`${pct30} (30)`)
+    it('accepts a children render function and updates reactively when value changes', () => {
+      const [val, setVal] = createSignal(30)
+      const renderSpy = vi.fn<(...args: Array<any>) => any>(
+        (formatted: string, raw: number) => `${formatted} (${raw})`,
+      )
 
-    setVal(60)
-    flush()
+      render(() => (
+        <Meter.Root value={val()}>
+          <Meter.Value data-testid="value">{renderSpy}</Meter.Value>
+        </Meter.Root>
+      ))
 
-    const pct60 = (0.6).toLocaleString(undefined, { style: 'percent' })
-    expect(renderSpy).toHaveBeenLastCalledWith(pct60, 60)
-    expect(screen.getByTestId('value').textContent).toBe(`${pct60} (60)`)
+      const pct30 = (0.3).toLocaleString(undefined, { style: 'percent' })
+      expect(renderSpy).toHaveBeenLastCalledWith(pct30, 30)
+      expect(screen.getByTestId('value').textContent).toBe(`${pct30} (30)`)
+
+      setVal(60)
+      flush()
+
+      const pct60 = (0.6).toLocaleString(undefined, { style: 'percent' })
+      expect(renderSpy).toHaveBeenLastCalledWith(pct60, 60)
+      expect(screen.getByTestId('value').textContent).toBe(`${pct60} (60)`)
+    })
   })
 
   it('supports string and function render props with functional class and style', () => {
