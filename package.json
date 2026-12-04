@@ -34,6 +34,16 @@
       "solid": "./dist/index.jsx",
       "default": "./dist/index.mjs"
     },
+    "./avatar": {
+      "types": "./dist/avatar.d.mts",
+      "solid": "./dist/avatar.jsx",
+      "default": "./dist/avatar.mjs"
+    },
+    "./button": {
+      "types": "./dist/button.d.mts",
+      "solid": "./dist/button.jsx",
+      "default": "./dist/button.mjs"
+    },
     "./csp-provider": {
       "types": "./dist/csp-provider.d.mts",
       "solid": "./dist/csp-provider.jsx",
@@ -49,10 +59,25 @@
       "solid": "./dist/direction-provider.jsx",
       "default": "./dist/direction-provider.mjs"
     },
+    "./meter": {
+      "types": "./dist/meter.d.mts",
+      "solid": "./dist/meter.jsx",
+      "default": "./dist/meter.mjs"
+    },
+    "./progress": {
+      "types": "./dist/progress.d.mts",
+      "solid": "./dist/progress.jsx",
+      "default": "./dist/progress.mjs"
+    },
     "./select": {
       "types": "./dist/select.d.mts",
       "solid": "./dist/select.jsx",
       "default": "./dist/select.mjs"
+    },
+    "./separator": {
+      "types": "./dist/separator.d.mts",
+      "solid": "./dist/separator.jsx",
+      "default": "./dist/separator.mjs"
     },
     "./types": {
       "types": "./dist/types.d.mts",

@@ -38,8 +38,13 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
   {
     title: 'Components',
     items: [
+      { title: 'Avatar', href: '/components/avatar' },
+      { title: 'Button', href: '/components/button' },
       { title: 'Dialog', href: '/components/dialog' },
+      { title: 'Meter', href: '/components/meter' },
+      { title: 'Progress', href: '/components/progress' },
       { title: 'Select', href: '/components/select' },
+      { title: 'Separator', href: '/components/separator' },
       { title: 'Roadmap', href: '/components/roadmap', badge: 'Pre-1.0' },
     ],
   },

@@ -1,0 +1,83 @@
+---
+title: Button
+description: A button component that can be used to trigger actions with native and custom-element keyboard parity.
+section: Components
+package: '@subf/ui/button'
+baseUi: https://base-ui.com/react/components/button
+---
+
+import { ButtonBasicDemo } from '../../src/demos/button/basic'
+
+<Demo preview={<ButtonBasicDemo />} title="Button.tsx">
+
+```tsx title="Button.tsx"
+import { Button } from '@subf/ui/button'
+import { createSignal } from 'solid-js'
+
+export function ButtonBasicDemo() {
+  const [count, setCount] = createSignal(0)
+  const [disabled, setDisabled] = createSignal(false)
+
+  return (
+    <div class="flex items-center gap-3">
+      <Button disabled={disabled()} focusableWhenDisabled onClick={() => setCount((c) => c + 1)}>
+        Clicked {count()} times
+      </Button>
+      <Button onClick={() => setDisabled((d) => !d)}>{disabled() ? 'Enable' : 'Disable'}</Button>
+    </div>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+```tsx title="Anatomy"
+import { Button } from '@subf/ui/button'
+
+export default () => <Button>Submit</Button>
+```
+
+## API Reference
+
+### Button
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the button should ignore user interaction.',
+    },
+    {
+      name: 'focusableWhenDisabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the button remains focusable when disabled (uses `aria-disabled`).',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description:
+        'Whether the rendered element is a native `<button>`. Automatically defaults to `false` for non-button string `render` tags.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<Button.Props, Button.State>',
+      description:
+        'Allows replacing the default `<button>` element with a custom tag or render callback.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-disabled',
+      description: 'Present when the button is disabled.',
+    },
+  ]}
+/>

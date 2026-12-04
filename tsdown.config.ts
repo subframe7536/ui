@@ -4,10 +4,15 @@ import type { ExportsOptions } from 'tsdown'
 
 const entry = {
   index: './src/index.ts',
+  avatar: './src/avatar/index.ts',
+  button: './src/button/index.ts',
   'csp-provider': './src/csp-provider/index.ts',
   dialog: './src/dialog/index.ts',
   'direction-provider': './src/direction-provider/index.ts',
+  meter: './src/meter/index.ts',
+  progress: './src/progress/index.ts',
   select: './src/select/index.ts',
+  separator: './src/separator/index.ts',
   types: './src/types/index.ts',
 }
 
@@ -59,10 +64,15 @@ export default defineConfig([
   {
     entry: {
       index: './src/index.ts',
+      avatar: './src/avatar/index.ts',
+      button: './src/button/index.ts',
       'csp-provider': './src/csp-provider/index.ts',
       dialog: './src/dialog/index.ts',
       'direction-provider': './src/direction-provider/index.ts',
+      meter: './src/meter/index.ts',
+      progress: './src/progress/index.ts',
       select: './src/select/index.ts',
+      separator: './src/separator/index.ts',
     },
     unbundle: true,
     clean: false,
