@@ -1,0 +1,166 @@
+import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { describe, expect, it } from 'vitest'
+
+import { Popover } from '../index'
+
+describe('Popover.Popup, Portal, Backdrop & Close', () => {
+  it('supports Portal keepMounted and custom container', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger>Toggle</Popover.Trigger>
+        <Popover.Portal container={container} keepMounted>
+          <Popover.Backdrop data-testid="backdrop" />
+          <Popover.Positioner data-testid="positioner">
+            <Popover.Popup data-testid="popup">Kept mounted</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const popup = screen.getByTestId('popup')
+    const backdrop = screen.getByTestId('backdrop')
+    expect(container.contains(popup)).toBe(true)
+    expect(popup.hasAttribute('hidden')).toBe(true)
+    expect(popup.hasAttribute('data-closed')).toBe(true)
+    expect(backdrop.hasAttribute('hidden')).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle' }))
+    expect(popup.hasAttribute('hidden')).toBe(false)
+    expect(popup.hasAttribute('data-open')).toBe(true)
+    expect(backdrop.hasAttribute('hidden')).toBe(false)
+
+    container.remove()
+  })
+
+  it('traps Tab focus inside popup when modal="trap-focus"', () => {
+    render(() => (
+      <Popover.Root defaultOpen modal="trap-focus">
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>
+              <button>First</button>
+              <Popover.Close>Last</Popover.Close>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const first = screen.getByRole('button', { name: 'First' })
+    const last = screen.getByRole('button', { name: 'Last' })
+
+    expect(document.activeElement).toBe(first)
+
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(first)
+
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(last)
+  })
+
+  it('supports initialFocus and finalFocus targets', () => {
+    let secondInput: HTMLInputElement | undefined
+    let outsideTarget: HTMLButtonElement | undefined
+
+    render(() => (
+      <div>
+        <button
+          ref={(el) => {
+            outsideTarget = el
+          }}
+        >
+          Return Target
+        </button>
+        <Popover.Root>
+          <Popover.Trigger>Open</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup initialFocus={() => secondInput} finalFocus={() => outsideTarget}>
+                <input aria-label="First" />
+                <input
+                  aria-label="Second"
+                  ref={(el) => {
+                    secondInput = el
+                  }}
+                />
+                <Popover.Close>Close</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      </div>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(document.activeElement).toBe(secondInput)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(document.activeElement).toBe(outsideTarget)
+  })
+
+  it('supports Popover.Close disabled and non-native button props', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>
+              <Popover.Close disabled>Disabled Close</Popover.Close>
+              <Popover.Close render="span" nativeButton={false}>
+                Span Close
+              </Popover.Close>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const disabledClose = screen.getByRole('button', { name: 'Disabled Close' })
+    fireEvent.click(disabledClose)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    const spanClose = screen.getByRole('button', { name: 'Span Close' })
+    expect(spanClose.tagName).toBe('SPAN')
+    fireEvent.keyDown(spanClose, { key: 'Enter' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('supports render prop and transition data attributes on Popup and Backdrop', () => {
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Backdrop
+            data-testid="backdrop"
+            class={(s) => (s.open ? 'bd-open' : 'bd-closed')}
+          />
+          <Popover.Positioner>
+            <Popover.Popup
+              class={(s) => (s.open ? 'pop-open' : 'pop-closed')}
+              render={(props, state) => (
+                <section {...props} data-side-state={state.side}>
+                  Custom Section Popup
+                </section>
+              )}
+            />
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const popup = screen.getByRole('dialog')
+    expect(popup.tagName).toBe('SECTION')
+    expect(popup.classList.contains('pop-open')).toBe(true)
+    expect(popup.getAttribute('data-side-state')).toBe('bottom')
+    expect(popup.hasAttribute('data-open')).toBe(true)
+
+    const backdrop = screen.getByTestId('backdrop')
+    expect(backdrop.classList.contains('bd-open')).toBe(true)
+    expect(backdrop.hasAttribute('data-open')).toBe(true)
+  })
+})
