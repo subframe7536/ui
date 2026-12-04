@@ -29,6 +29,8 @@ export function FieldBasicDemo() {
 
 ## Anatomy
 
+Import the component namespace and assemble the parts you need:
+
 ```tsx title="Anatomy"
 import { Field } from '@subf/ui/field'
 
@@ -38,6 +40,7 @@ export default () => (
     <Field.Control />
     <Field.Description />
     <Field.Error />
+    <Field.Item />
     <Field.Validity>{(state) => null}</Field.Validity>
   </Field.Root>
 )
@@ -45,7 +48,9 @@ export default () => (
 
 ## API Reference
 
-### Field.Root
+### Root
+
+Groups all parts of the field. Renders a `<div>` element.
 
 <PropsTable
   rows={[
@@ -58,24 +63,62 @@ export default () => (
       name: 'disabled',
       type: 'boolean',
       defaultValue: 'false',
-      description: 'Disables the field and its control.',
+      description: 'Whether the component and its control should ignore user interaction.',
     },
-    { name: 'invalid', type: 'boolean', description: 'Forcefully marks the field as invalid.' },
+    {
+      name: 'invalid',
+      type: 'boolean',
+      description: 'Whether the field is forcefully marked as invalid.',
+    },
+    {
+      name: 'dirty',
+      type: 'boolean',
+      description: 'Controlled state for whether the field value differs from its initial value.',
+    },
+    {
+      name: 'touched',
+      type: 'boolean',
+      description: 'Controlled state for whether the field has been touched.',
+    },
     {
       name: 'validate',
-      type: '(value, formValues) => string | string[] | null | Promise<...>',
-      description: 'Custom sync or async validation function.',
+      type: '(value: unknown, formValues: Record<string, unknown>) => string | string[] | null | void | Promise<string | string[] | null | void>',
+      description:
+        'Custom sync or async validation function. Return error string(s) if invalid, or `null` if valid.',
     },
     {
       name: 'validationMode',
       type: "'onSubmit' | 'onBlur' | 'onChange'",
-      description: 'Overrides Form validationMode.',
+      description:
+        'Determines when the field validates. Takes precedence over `<Form validationMode>`.',
     },
     {
       name: 'validationDebounceTime',
       type: 'number',
       defaultValue: '0',
-      description: 'Debounce delay in ms for onChange validation.',
+      description:
+        'Delay in milliseconds between `validate` callbacks when `validationMode="onChange"` is used.',
+    },
+    {
+      name: 'actionsRef',
+      type: '((actions: FieldRoot.Actions) => void) | { current: FieldRoot.Actions | null }',
+      description: 'Imperative actions ref exposing `{ validate() }`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldRoot.Props, FieldRoot.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldRoot.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, touched, dirty, valid, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldRoot.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
@@ -83,11 +126,261 @@ export default () => (
 <DataAttributesTable
   rows={[
     { name: 'data-disabled', description: 'Present when the field is disabled.' },
-    { name: 'data-valid', description: 'Present when the field is valid.' },
-    { name: 'data-invalid', description: 'Present when the field is invalid.' },
+    { name: 'data-valid', description: 'Present when the field is in a valid state.' },
+    { name: 'data-invalid', description: 'Present when the field is in an invalid state.' },
     { name: 'data-dirty', description: 'Present when the value differs from its initial value.' },
     { name: 'data-touched', description: 'Present after the control loses focus.' },
     { name: 'data-filled', description: 'Present when the control has a non-empty value.' },
     { name: 'data-focused', description: 'Present while the control has focus.' },
+  ]}
+/>
+
+### Label
+
+An accessible label automatically associated with the field control. Renders a `<label>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'nativeLabel',
+      type: 'boolean',
+      defaultValue: 'true',
+      description:
+        'Set to `false` when replacing the `<label>` via `render` with a non-label element such as `<div>`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldLabel.Props, FieldLabel.State>',
+      description: 'Replaces the default `<label>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldLabel.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, touched, dirty, valid, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldLabel.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the field is disabled.' },
+    { name: 'data-valid', description: 'Present when the field is in a valid state.' },
+    { name: 'data-invalid', description: 'Present when the field is in an invalid state.' },
+    { name: 'data-dirty', description: 'Present when the field value has changed.' },
+    { name: 'data-touched', description: 'Present when the field has been touched.' },
+    { name: 'data-filled', description: 'Present when the field is filled.' },
+    { name: 'data-focused', description: 'Present when the field control is focused.' },
+  ]}
+/>
+
+### Control
+
+The form control to label and validate. Renders an `<input>` element (delegates to `Input`).
+
+<PropsTable
+  rows={[
+    {
+      name: 'value',
+      type: 'string | number | string[]',
+      description: 'Controlled value of the input.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string | number | string[]',
+      description: 'Initial uncontrolled value of the input.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: string, eventDetails: FieldControl.ChangeEventDetails) => void',
+      description: 'Callback fired when the input value changes.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldControl.Props, FieldControl.State>',
+      description: 'Replaces the default `<input>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldControl.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, touched, dirty, valid, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldControl.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the field is disabled.' },
+    { name: 'data-valid', description: 'Present when the field is in a valid state.' },
+    { name: 'data-invalid', description: 'Present when the field is in an invalid state.' },
+    { name: 'data-dirty', description: 'Present when the field value has changed.' },
+    { name: 'data-touched', description: 'Present when the field has been touched.' },
+    { name: 'data-filled', description: 'Present when the field is filled.' },
+    { name: 'data-focused', description: 'Present when the field control is focused.' },
+  ]}
+/>
+
+### Description
+
+A paragraph with additional information about the field, linked via `aria-describedby`. Renders a `<p>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldDescription.Props, FieldDescription.State>',
+      description: 'Replaces the default `<p>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldDescription.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, touched, dirty, valid, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldDescription.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the field is disabled.' },
+    { name: 'data-valid', description: 'Present when the field is in a valid state.' },
+    { name: 'data-invalid', description: 'Present when the field is in an invalid state.' },
+    { name: 'data-dirty', description: 'Present when the field value has changed.' },
+    { name: 'data-touched', description: 'Present when the field has been touched.' },
+    { name: 'data-filled', description: 'Present when the field is filled.' },
+    { name: 'data-focused', description: 'Present when the field control is focused.' },
+  ]}
+/>
+
+### Error
+
+An error message displayed when the field control fails validation. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'match',
+      type: 'boolean | keyof ValidityState',
+      description:
+        'Determines whether to show the error message according to a ValidityState key, or `true` to always show.',
+    },
+    {
+      name: 'forceShow',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Whether to force showing the error message regardless of field validity or disabled state.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldError.Props, FieldError.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldError.State) => ClassValue)',
+      description: 'CSS class value or function receiving field state plus `{ transitionStatus }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldError.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the field is disabled.' },
+    { name: 'data-valid', description: 'Present when the field is in a valid state.' },
+    { name: 'data-invalid', description: 'Present when the field is in an invalid state.' },
+    { name: 'data-dirty', description: 'Present when the field value has changed.' },
+    { name: 'data-touched', description: 'Present when the field has been touched.' },
+    { name: 'data-filled', description: 'Present when the field is filled.' },
+    { name: 'data-focused', description: 'Present when the field control is focused.' },
+    {
+      name: 'data-starting-style',
+      description: 'Present when the error message begins animating in.',
+    },
+    {
+      name: 'data-ending-style',
+      description: 'Present when the error message is animating out.',
+    },
+  ]}
+/>
+
+### Item
+
+Groups individual items in a checkbox group or radio group with their own label and description. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Whether the wrapped control ignores user interaction. `<Field.Root disabled>` takes precedence.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<FieldItem.Props, FieldItem.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: FieldItem.State) => ClassValue)',
+      description:
+        'CSS class value or function receiving `{ disabled, touched, dirty, valid, filled, focused }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: FieldItem.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-disabled', description: 'Present when the field or item is disabled.' },
+    { name: 'data-valid', description: 'Present when the field is in a valid state.' },
+    { name: 'data-invalid', description: 'Present when the field is in an invalid state.' },
+    { name: 'data-dirty', description: 'Present when the field value has changed.' },
+    { name: 'data-touched', description: 'Present when the field has been touched.' },
+    { name: 'data-filled', description: 'Present when the field is filled.' },
+    { name: 'data-focused', description: 'Present when the field control is focused.' },
+  ]}
+/>
+
+### Validity
+
+Displays custom content based on the field's full validity state. Does not render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'children',
+      type: '(state: FieldValidity.State) => JSX.Element',
+      required: true,
+      description:
+        'Render function receiving `{ validity, error, errors, value, initialValue, transitionStatus }`.',
+    },
   ]}
 />

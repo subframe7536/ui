@@ -31,9 +31,30 @@ export function FormBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import `Form` and compose it with `Field` components:
+
+```tsx title="Anatomy"
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+
+export default () => (
+  <Form>
+    <Field.Root name="email">
+      <Field.Label />
+      <Field.Control />
+      <Field.Error />
+    </Field.Root>
+  </Form>
+)
+```
+
 ## API Reference
 
 ### Form
+
+A native form element with consolidated validation and error handling. Renders a `<form>` element.
 
 <PropsTable
   rows={[
@@ -41,27 +62,51 @@ export function FormBasicDemo() {
       name: 'validationMode',
       type: "'onSubmit' | 'onBlur' | 'onChange'",
       defaultValue: "'onSubmit'",
-      description: 'Determines when fields validate.',
+      description:
+        'Determines when fields validate. Can be overridden per field via `<Field.Root validationMode>`.',
     },
     {
       name: 'errors',
       type: 'Record<string, string | string[]>',
-      description: 'External validation errors keyed by field name.',
+      description: 'External validation errors keyed by `<Field.Root name>`.',
     },
     {
       name: 'onClearErrors',
       type: '(errors: FormErrors) => void',
-      description: 'Called when field errors are cleared on edit.',
+      description: 'Event handler called when field errors are cleared on edit.',
     },
     {
       name: 'onFormSubmit',
       type: '(formValues: FormValues, eventDetails: Form.SubmitEventDetails) => void',
-      description: 'Called with collected field values when validation passes.',
+      description:
+        'Called with collected field values when validation passes. Calls `preventDefault()` on the native submit event.',
+    },
+    {
+      name: 'noValidate',
+      type: 'boolean',
+      defaultValue: 'true',
+      description:
+        'Disables native browser constraint validation when `true`. Alias for the native `novalidate` attribute.',
     },
     {
       name: 'actionsRef',
       type: '((actions: Form.Actions) => void) | { current: Form.Actions | null }',
-      description: 'Imperative actions exposing `validate(fieldName?)`.',
+      description: 'Imperative actions ref exposing `{ validate(fieldName?) }`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<Form.Props<FormValues>, Form.State>',
+      description: 'Replaces the default `<form>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: Form.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: Form.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
