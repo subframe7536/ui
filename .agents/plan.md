@@ -154,7 +154,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `PreviewCard` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle`; hover/focus delay + `safe-polygon`)
   - `Drawer` (reuses `Dialog` stack/focus/scroll-lock/handle mechanics + pointer swipe velocity, multi-directional `swipeDirection`, and `snapPoints`)
 
-- [ ] **M2.4 Imperative Toast Queue (1)**
+- [x] **M2.4 Imperative Toast Queue (1)**
   - `Toast` (`Provider`, `Portal`, `Viewport`, `Root`, `Content`, `Title`, `Description`, `Action`, `Close`, `createToastManager` / `useToastManager`; timer pause/resume queue inspired by `ref/kobalte/packages/core/src/toast/`, swipe-to-dismiss, `createTransitionStatus`, and ARIA live region)
 
 ---
