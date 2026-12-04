@@ -1,0 +1,799 @@
+import { dynamic } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, createSignal, omit, onCleanup, Show, untrack } from 'solid-js'
+
+import { createDomCollection } from '../../internals/composite'
+import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
+import type {
+  BaseUIChangeEventDetails,
+  BaseUIGenericEventDetails,
+} from '../../internals/event-details'
+import { useFieldRootContext } from '../../internals/field-root-context'
+import type { FieldRootState } from '../../internals/field-root-context'
+import { useFormContext } from '../../internals/form-context'
+import { createFormResetListener } from '../../internals/form-reset'
+import {
+  useAriaLabelledBy,
+  useLabelableContext,
+  useLabelableId,
+} from '../../internals/labelable-provider'
+import { REASONS } from '../../internals/reasons'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  IntrinsicElementTag,
+  RenderElementProps,
+} from '../../internals/types'
+
+import {
+  getOTPValidationConfig,
+  normalizeOTPValue,
+  normalizeOTPValueWithDetails,
+} from '../utils/otp'
+import type { OTPValidationType } from '../utils/otp'
+import { OTPFieldRootContextProvider } from './OTPFieldRootContext'
+import type { OTPFieldRootContextValue, OTPFieldSlotItem } from './OTPFieldRootContext'
+
+export const OTP_INPUT_PASTE_REASON = 'input-paste' as const
+
+const VISUALLY_HIDDEN_INPUT_STYLE: JSX.CSSProperties = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  margin: '-1px',
+  padding: 0,
+  overflow: 'hidden',
+  'clip-path': 'inset(50%)',
+  'white-space': 'nowrap',
+  border: 0,
+}
+
+const VISUALLY_HIDDEN_INPUT_PINNED_STYLE: JSX.CSSProperties = {
+  ...VISUALLY_HIDDEN_INPUT_STYLE,
+  top: 0,
+  left: 0,
+  'pointer-events': 'none',
+}
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.min(Math.max(val, min), max)
+}
+
+function getActiveElement(doc: Document): Element | null {
+  let active = doc.activeElement
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement
+  }
+  return active
+}
+
+function containsNode(parent: Element | null, child: EventTarget | null): boolean {
+  if (!parent || !(child instanceof Node)) {
+    return false
+  }
+  return parent.contains(child)
+}
+
+export interface OTPFieldRootState extends FieldRootState, Record<string, unknown> {
+  /**
+   * Whether all slots are filled.
+   */
+  complete: boolean
+  /**
+   * Whether the component should ignore user interaction.
+   */
+  disabled: boolean
+  /**
+   * The number of OTP input slots.
+   */
+  length: number
+  /**
+   * Whether the user should be unable to change the field value.
+   */
+  readOnly: boolean
+  /**
+   * Whether the user must enter a value before submitting a form.
+   */
+  required: boolean
+  /**
+   * The OTP value.
+   */
+  value: string
+}
+
+export type OTPFieldRootChangeEventReason =
+  | typeof REASONS.inputChange
+  | typeof REASONS.inputClear
+  | typeof OTP_INPUT_PASTE_REASON
+  | typeof REASONS.keyboard
+
+export type OTPFieldRootChangeEventDetails =
+  BaseUIChangeEventDetails<OTPFieldRoot.ChangeEventReason>
+
+export type OTPFieldRootInvalidEventReason =
+  | typeof REASONS.inputChange
+  | typeof OTP_INPUT_PASTE_REASON
+
+export type OTPFieldRootInvalidEventDetails =
+  BaseUIGenericEventDetails<OTPFieldRoot.InvalidEventReason>
+
+export type OTPFieldRootCompleteEventReason =
+  | typeof REASONS.inputChange
+  | typeof OTP_INPUT_PASTE_REASON
+
+export type OTPFieldRootCompleteEventDetails =
+  BaseUIGenericEventDetails<OTPFieldRoot.CompleteEventReason>
+
+export interface OTPFieldRootProps extends Omit<
+  BaseUIComponentProps<'div', OTPFieldRootState>,
+  'onChange'
+> {
+  /**
+   * The id of the first input element.
+   * Subsequent inputs derive their ids from it (`{id}-2`, `{id}-3`, and so on).
+   */
+  id?: string | undefined
+  /**
+   * The input autocomplete attribute. Applied to the first slot and hidden validation input.
+   * @default 'one-time-code'
+   */
+  autoComplete?: string | undefined
+  /**
+   * A string specifying the `form` element with which the hidden input is associated.
+   * This string's value must match the id of a `form` element in the same document.
+   */
+  form?: string | undefined
+  /**
+   * The number of OTP input slots.
+   * Required so the root can clamp values, detect completion, and generate
+   * consistent validation markup before all slots hydrate.
+   */
+  length: number
+  /**
+   * Whether to submit the owning form when the OTP becomes complete.
+   * @default false
+   */
+  autoSubmit?: boolean | undefined
+  /**
+   * Whether the slot inputs should mask entered characters.
+   * Pass `type` directly to individual `<OTPField.Input>` parts to use a custom
+   * input type.
+   * @default false
+   */
+  mask?: boolean | undefined
+  /**
+   * The virtual keyboard hint applied to the slot inputs and hidden validation input.
+   *
+   * Built-in validation modes provide sensible defaults, but you can override them when needed.
+   */
+  inputMode?: JSX.InputHTMLAttributes<HTMLInputElement>['inputmode'] | undefined
+  /**
+   * The type of input validation to apply to the OTP value.
+   * @default 'numeric'
+   */
+  validationType?: OTPFieldRoot.ValidationType | undefined
+  /**
+   * Function that normalizes the OTP value after whitespace and `validationType` filtering.
+   * It runs whenever OTP Field normalizes a value, including initial/default values, controlled
+   * values, and user edits.
+   *
+   * The returned value is filtered by `validationType` again, then clamped to `length`.
+   * It should be idempotent because OTP Field may normalize the same value more than once while
+   * handling edits, storing state, and rendering controlled or uncontrolled values. Non-idempotent
+   * normalizers can compound across those normalization passes. Characters rejected while
+   * normalizing typed or pasted text are reported through `onValueInvalid`.
+   */
+  normalizeValue?: ((value: string) => string) | undefined
+  /**
+   * Whether the user must enter a value before submitting a form.
+   * @default false
+   */
+  required?: boolean | undefined
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Whether the user should be unable to change the field value.
+   * @default false
+   */
+  readOnly?: boolean | undefined
+  /**
+   * Identifies the field when a form is submitted.
+   */
+  name?: string | undefined
+  /**
+   * The OTP value.
+   */
+  value?: string | undefined
+  /**
+   * The uncontrolled OTP value when the component is initially rendered.
+   */
+  defaultValue?: string | undefined
+  /**
+   * Callback fired when the OTP value changes.
+   *
+   * The `eventDetails.reason` indicates what triggered the change:
+   * - `'input-change'` for typing or autofill
+   * - `'input-clear'` when a character is removed by text input
+   * - `'input-paste'` for paste interactions
+   * - `'keyboard'` for keyboard interactions that change the value
+   */
+  onValueChange?:
+    | ((value: string, eventDetails: OTPFieldRoot.ChangeEventDetails) => void)
+    | undefined
+  /**
+   * Callback fired when entered text contains characters that are rejected by validation or
+   * normalization before the OTP value updates.
+   *
+   * The `value` argument is the attempted user-entered string before normalization.
+   */
+  onValueInvalid?:
+    | ((value: string, eventDetails: OTPFieldRoot.InvalidEventDetails) => void)
+    | undefined
+  /**
+   * Callback function that is fired when the OTP value becomes complete, or when a complete value
+   * is pasted while the OTP is already complete.
+   *
+   * When the value changes, it runs later than `onValueChange`, after the internal value update is
+   * applied. If a complete pasted value matches the current value, `onValueChange` does not fire.
+   *
+   * If `autoSubmit` is enabled, it runs immediately before the owning form is submitted.
+   */
+  onValueComplete?:
+    | ((value: string, eventDetails: OTPFieldRoot.CompleteEventDetails) => void)
+    | undefined
+}
+
+/**
+ * Groups all OTP field parts and manages their state.
+ * Renders a `<div>` element.
+ *
+ * Documentation: [Base UI OTP Field](https://base-ui.com/react/components/otp-field)
+ */
+export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
+  const field = useFieldRootContext(true)
+  const formContext = useFormContext()
+  const labelable = useLabelableContext()
+
+  const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
+  const readOnly = (): boolean => Boolean(props.readOnly)
+  const required = (): boolean => Boolean(props.required)
+  const mask = (): boolean => Boolean(props.mask)
+  const autoSubmit = (): boolean => Boolean(props.autoSubmit)
+  const autoComplete = (): string | undefined => props.autoComplete ?? 'one-time-code'
+  const validationType = (): OTPValidationType => props.validationType ?? 'numeric'
+  const length = (): number => props.length
+  const name = (): string | undefined => field.name() ?? props.name
+  const form = (): string | undefined => props.form
+  const normalizeValue = (): ((value: string) => string) | undefined => props.normalizeValue
+
+  const isControlled = (): boolean => props.value !== undefined
+  const [uncontrolledValue, setUncontrolledValue] = createSignal<string>(
+    untrack(() => props.defaultValue ?? ''),
+  )
+
+  const rawValue = (): string => (isControlled() ? (props.value ?? '') : uncontrolledValue())
+
+  const value = createMemo<string>(() =>
+    normalizeOTPValue(rawValue(), length(), validationType(), normalizeValue()),
+  )
+  const filled = (): boolean => value() !== ''
+  const complete = (): boolean => hasValidLength() && value().length === length()
+
+  const hasValidLength = (): boolean => Number.isInteger(length()) && length() > 0
+  const validationConfig = (): ReturnType<typeof getOTPValidationConfig> =>
+    getOTPValidationConfig(validationType())
+  const pattern = (): string | undefined => validationConfig()?.slotPattern
+  const hiddenInputPattern = (): string | undefined => validationConfig()?.getRootPattern(length())
+  const inputMode = (): JSX.InputHTMLAttributes<HTMLInputElement>['inputmode'] =>
+    props.inputMode ?? validationConfig()?.inputMode
+
+  const [rootElement, setRootElement] = createSignal<HTMLDivElement | null>(null)
+  const [hiddenInputElement, setHiddenInputElement] = createSignal<HTMLInputElement | null>(null)
+
+  const collection = createDomCollection<OTPFieldSlotItem>()
+
+  const getInputElements = (): Array<HTMLInputElement> =>
+    untrack(collection.items)
+      .map((item) => untrack(item.element))
+      .filter((el): el is HTMLInputElement => Boolean(el))
+
+  const firstInputElement = (): HTMLInputElement | null => {
+    const firstItem = collection.items()[0]
+    return firstItem ? (firstItem.element() ?? null) : null
+  }
+
+  const firstInputRefObj: { current: HTMLInputElement | null } = {
+    get current() {
+      return untrack(firstInputElement)
+    },
+  }
+
+  let pendingFocus: { index: number; value: string } | null = null
+  let pendingCompleteValue: {
+    value: string
+    eventDetails: OTPFieldRoot.CompleteEventDetails
+  } | null = null
+
+  const id = useLabelableId({ id: () => props.id })
+  const ariaLabelledBy = useAriaLabelledBy(
+    () => (typeof props['aria-labelledby'] === 'string' ? props['aria-labelledby'] : undefined),
+    labelable.labelId,
+    firstInputElement,
+    true,
+    id,
+  )
+  const inputAriaLabelledBy = (): string | undefined =>
+    props['aria-labelledby'] == null ? ariaLabelledBy() : undefined
+  const ariaDescribedBy = (): string | undefined =>
+    labelable.getAriaDescribedBy(
+      typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined,
+    )
+
+  const [focusedIndex, setFocusedIndex] = createSignal<number>(
+    Math.min(untrack(value).length, Math.max(untrack(() => props.length) - 1, 0)),
+  )
+  const [focused, setFocused] = createSignal<boolean>(false)
+
+  const activeIndex = (): number => {
+    const maxIndex = Math.max(length() - 1, 0)
+    return focused() ? Math.min(focusedIndex(), maxIndex) : Math.min(value().length, maxIndex)
+  }
+
+  const controlSource = Symbol('otp-field-control')
+
+  createEffect(
+    () => ({
+      enabled: !disabled(),
+      id: id(),
+      name: props.name,
+      value: value(),
+    }),
+    ({ enabled, id: currentId, name: currentPropName, value: currentValue }) => {
+      if (!enabled) {
+        field.registerFieldControl(controlSource, undefined)
+        return
+      }
+
+      field.registerFieldControl(controlSource, {
+        controlRef: firstInputRefObj,
+        id: currentId,
+        name: currentPropName,
+        getValue: () => untrack(value),
+        value: currentValue,
+      })
+    },
+  )
+
+  onCleanup(() => {
+    field.registerFieldControl(controlSource, undefined)
+    const hiddenEl = untrack(hiddenInputElement)
+    if (hiddenEl && field.validation.inputRef.current === hiddenEl) {
+      field.validation.inputRef.current = null
+    }
+  })
+
+  createEffect(
+    () => filled(),
+    (isFilled) => {
+      field.setFilled(isFilled)
+    },
+  )
+
+  // Sync hidden input DOM value with normalized value.
+  createEffect(
+    () => [value(), hiddenInputElement()] as const,
+    ([currentVal, hiddenEl]) => {
+      if (hiddenEl && hiddenEl.value !== currentVal) {
+        hiddenEl.value = currentVal
+      }
+    },
+  )
+
+  const focusInput = (index: number): void => {
+    const inputs = getInputElements()
+    if (inputs.length === 0) {
+      return
+    }
+    const targetIndex = clamp(index, 0, Math.max(inputs.length - 1, 0))
+    const target = inputs[targetIndex]
+    target?.focus()
+    target?.select()
+  }
+
+  const queueFocusInput = (index: number, nextValue: string): void => {
+    pendingFocus = { index, value: nextValue }
+  }
+
+  const requestSubmit = (): void => {
+    const hiddenEl = untrack(hiddenInputElement)
+    const firstEl = untrack(firstInputElement)
+    const rootEl = untrack(rootElement)
+    const formAttr = untrack(form)
+
+    let formElement: HTMLFormElement | null = hiddenEl?.form ?? firstEl?.form ?? null
+
+    if (formAttr) {
+      const ownerDoc = rootEl?.ownerDocument ?? document
+      const associatedElement = ownerDoc.getElementById(formAttr)
+      if (associatedElement?.tagName === 'FORM') {
+        formElement = associatedElement as HTMLFormElement
+      }
+    }
+
+    if (formElement && typeof formElement.requestSubmit === 'function') {
+      formElement.requestSubmit()
+    }
+  }
+
+  const completeValue = (
+    completedValue: string,
+    eventDetails: OTPFieldRoot.CompleteEventDetails,
+  ): void => {
+    props.onValueComplete?.(completedValue, eventDetails)
+
+    if (untrack(autoSubmit)) {
+      requestSubmit()
+    }
+  }
+
+  let hasValueEffectInitialized = false
+  createEffect(
+    () => value(),
+    (nextValue) => {
+      if (!hasValueEffectInitialized) {
+        hasValueEffectInitialized = true
+        return
+      }
+
+      formContext.clearErrors(untrack(name))
+      field.setDirty(nextValue !== (untrack(field.validityData).initialValue ?? ''))
+      field.validation.change(nextValue)
+
+      const currentPendingFocus = pendingFocus
+      if (currentPendingFocus != null) {
+        pendingFocus = null
+        if (currentPendingFocus.value === nextValue) {
+          focusInput(currentPendingFocus.index)
+        }
+      }
+
+      // When the value shrinks externally, move focus off slots past the first empty one so typing
+      // and Backspace keep working.
+      const rootEl = untrack(rootElement)
+      const ownerDoc = rootEl?.ownerDocument ?? document
+      const focusedElement = getActiveElement(ownerDoc)
+      const inputs = getInputElements()
+
+      if (focusedElement && inputs.indexOf(focusedElement as HTMLInputElement) > nextValue.length) {
+        focusInput(nextValue.length)
+        setFocusedIndex(nextValue.length)
+      }
+
+      const currentPendingComplete = pendingCompleteValue
+      if (currentPendingComplete != null) {
+        pendingCompleteValue = null
+        if (currentPendingComplete.value === nextValue) {
+          completeValue(nextValue, currentPendingComplete.eventDetails)
+        }
+      }
+    },
+  )
+
+  createFormResetListener(
+    () => hiddenInputElement() ?? firstInputElement() ?? rootElement(),
+    (event) => {
+      if (untrack(isControlled)) {
+        return
+      }
+
+      const resetValue = normalizeOTPValue(
+        untrack(() => props.defaultValue ?? ''),
+        untrack(length),
+        untrack(validationType),
+        untrack(normalizeValue),
+      )
+      const currentVal = untrack(value)
+
+      if (resetValue !== currentVal) {
+        const details = createChangeEventDetails(REASONS.inputClear, event)
+        props.onValueChange?.(resetValue, details)
+        if (details.isCanceled) {
+          event.preventDefault()
+          return
+        }
+      }
+
+      setUncontrolledValue(resetValue)
+      field.setDirty(resetValue !== (untrack(field.validityData).initialValue ?? ''))
+      field.setFilled(resetValue !== '')
+      formContext.clearErrors(untrack(name))
+    },
+  )
+
+  const setValue = (nextValue: string, details: OTPFieldRoot.ChangeEventDetails): string | null => {
+    const currentLength = untrack(length)
+    const currentValue = untrack(value)
+    const normalizedValue = normalizeOTPValue(
+      nextValue,
+      currentLength,
+      untrack(validationType),
+      untrack(normalizeValue),
+    )
+
+    const canComplete =
+      details.reason === REASONS.inputChange || details.reason === OTP_INPUT_PASTE_REASON
+    const completeEventDetails =
+      canComplete &&
+      normalizedValue.length === currentLength &&
+      (currentValue.length !== currentLength || details.reason === OTP_INPUT_PASTE_REASON)
+        ? createGenericEventDetails(details.reason, details.event)
+        : null
+
+    if (normalizedValue === currentValue) {
+      if (completeEventDetails != null) {
+        completeValue(normalizedValue, completeEventDetails)
+      }
+      return null
+    }
+
+    props.onValueChange?.(normalizedValue, details)
+
+    if (details.isCanceled) {
+      return null
+    }
+
+    if (completeEventDetails != null) {
+      pendingCompleteValue = {
+        value: normalizedValue,
+        eventDetails: completeEventDetails,
+      }
+    } else if (normalizedValue.length !== currentLength) {
+      pendingCompleteValue = null
+    }
+
+    if (!untrack(isControlled)) {
+      setUncontrolledValue(normalizedValue)
+    }
+
+    return normalizedValue
+  }
+
+  const reportValueInvalid = (
+    invalidValue: string,
+    details: OTPFieldRoot.InvalidEventDetails,
+  ): void => {
+    props.onValueInvalid?.(invalidValue, details)
+  }
+
+  const handleInputFocus = (
+    index: number,
+    event: FocusEvent & { currentTarget: HTMLInputElement },
+  ): void => {
+    const currentValue = untrack(value)
+    const currentLength = untrack(length)
+    if (index > currentValue.length) {
+      focusInput(Math.min(currentValue.length, Math.max(currentLength - 1, 0)))
+      return
+    }
+
+    setFocusedIndex(index)
+    event.currentTarget.select()
+  }
+
+  const handleInputBlur = (event: FocusEvent): void => {
+    if (containsNode(untrack(rootElement), event.relatedTarget)) {
+      return
+    }
+
+    field.setTouched(true)
+    setFocused(false)
+    field.setFocused(false)
+
+    if (untrack(field.validationMode) === 'onBlur') {
+      void field.validation.commit(untrack(value))
+    }
+  }
+
+  const getInputId = (index: number): string | undefined => {
+    const currentId = id()
+    if (!currentId) {
+      return undefined
+    }
+    return index === 0 ? currentId : `${currentId}-${index + 1}`
+  }
+
+  const state = (): OTPFieldRootState => ({
+    ...field.state(),
+    complete: complete(),
+    disabled: disabled(),
+    filled: filled(),
+    focused: focused(),
+    length: length(),
+    readOnly: readOnly(),
+    required: required(),
+    value: value(),
+  })
+
+  const contextValue: OTPFieldRootContextValue = {
+    activeIndex,
+    autoComplete,
+    disabled,
+    form,
+    focusInput,
+    queueFocusInput,
+    getInputId,
+    handleInputBlur,
+    handleInputFocus,
+    inputMode,
+    inputAriaLabelledBy,
+    invalid: field.invalid,
+    length,
+    mask,
+    pattern,
+    reportValueInvalid,
+    readOnly,
+    required,
+    normalizeValue,
+    setFocused,
+    setValue,
+    state,
+    validationType,
+    value,
+    registerInput: collection.registerItem,
+    getInputIndex: (item) => collection.items().indexOf(item),
+  }
+
+  const handleHiddenInputValueChange = (
+    event: Event & { currentTarget: HTMLInputElement },
+  ): void => {
+    if (event.defaultPrevented || untrack(disabled) || untrack(readOnly)) {
+      return
+    }
+
+    const raw = event.currentTarget.value
+    const [normalizedValue, didRejectCharacters] = normalizeOTPValueWithDetails(
+      raw,
+      untrack(length),
+      untrack(validationType),
+      untrack(normalizeValue),
+    )
+
+    if (didRejectCharacters) {
+      reportValueInvalid(raw, createGenericEventDetails(REASONS.inputChange, event))
+    }
+
+    const committedValue = setValue(
+      normalizedValue,
+      createChangeEventDetails(REASONS.inputChange, event),
+    )
+
+    if (committedValue != null && committedValue !== '') {
+      queueFocusInput(committedValue.length - 1, committedValue)
+    } else {
+      const currentVal = untrack(value)
+      if (event.currentTarget.value !== currentVal) {
+        event.currentTarget.value = currentVal
+      }
+    }
+  }
+
+  const handleHiddenInputInvalid = (event: Event & { currentTarget: HTMLInputElement }): void => {
+    if (event.defaultPrevented) {
+      return
+    }
+    const firstInput = untrack(firstInputElement)
+    firstInput?.focus()
+  }
+
+  const rest = omit(
+    props,
+    'render',
+    'class',
+    'style',
+    'ref',
+    'id',
+    'autoComplete',
+    'defaultValue',
+    'value',
+    'onValueChange',
+    'onValueComplete',
+    'form',
+    'length',
+    'autoSubmit',
+    'mask',
+    'inputMode',
+    'validationType',
+    'normalizeValue',
+    'disabled',
+    'readOnly',
+    'required',
+    'name',
+    'onValueInvalid',
+    'aria-describedby',
+    'aria-labelledby',
+  )
+
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: OTPFieldRootState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
+
+  return (
+    <OTPFieldRootContextProvider value={contextValue}>
+      <Render
+        role="group"
+        aria-describedby={ariaDescribedBy()}
+        aria-labelledby={ariaLabelledBy()}
+        data-complete={complete() ? '' : undefined}
+        data-disabled={disabled() ? '' : undefined}
+        data-readonly={readOnly() ? '' : undefined}
+        data-required={required() ? '' : undefined}
+        data-valid={state().valid === true ? '' : undefined}
+        data-invalid={state().valid === false ? '' : undefined}
+        data-touched={state().touched ? '' : undefined}
+        data-dirty={state().dirty ? '' : undefined}
+        data-filled={filled() ? '' : undefined}
+        data-focused={focused() ? '' : undefined}
+        {...rest}
+        ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
+        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      />
+      <Show when={hasValidLength()}>
+        <input
+          ref={(el) => {
+            field.validation.inputRef.current = el
+            setHiddenInputElement(el)
+            el.value = untrack(value)
+          }}
+          type="text"
+          id={id() && name() == null ? `${id()}-hidden-input` : undefined}
+          form={form()}
+          name={name()}
+          value={value()}
+          autocomplete={autoComplete()}
+          inputmode={inputMode()}
+          minlength={length()}
+          maxlength={length()}
+          pattern={hiddenInputPattern()}
+          disabled={disabled()}
+          readonly={readOnly()}
+          required={required()}
+          aria-hidden="true"
+          tabindex={-1}
+          style={name() ? VISUALLY_HIDDEN_INPUT_STYLE : VISUALLY_HIDDEN_INPUT_PINNED_STYLE}
+          onFocus={() => focusInput(0)}
+          onInput={handleHiddenInputValueChange}
+          onChange={handleHiddenInputValueChange}
+          onInvalid={handleHiddenInputInvalid}
+        />
+      </Show>
+    </OTPFieldRootContextProvider>
+  )
+}
+
+export namespace OTPFieldRoot {
+  export type State = OTPFieldRootState
+  export type Props = OTPFieldRootProps
+  export type ValidationType = OTPValidationType
+  export type ChangeEventReason = OTPFieldRootChangeEventReason
+  export type ChangeEventDetails = OTPFieldRootChangeEventDetails
+  export type InvalidEventReason = OTPFieldRootInvalidEventReason
+  export type InvalidEventDetails = OTPFieldRootInvalidEventDetails
+  export type CompleteEventReason = OTPFieldRootCompleteEventReason
+  export type CompleteEventDetails = OTPFieldRootCompleteEventDetails
+}
