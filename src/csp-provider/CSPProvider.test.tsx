@@ -3,6 +3,8 @@ import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { useCSPContext } from '../internals/csp-context'
+import { PasswordField } from '../password-field'
+import { ScrollArea } from '../scroll-area'
 import { Select } from '../select'
 import { CSPProvider } from './index'
 
@@ -21,6 +23,13 @@ function queryDisableScrollbarStyle() {
   const styles = Array.from(document.querySelectorAll('style'))
   return (
     styles.find((element) => element.textContent?.includes('.base-ui-disable-scrollbar')) ?? null
+  )
+}
+
+function queryHideNativeRevealStyle() {
+  const styles = Array.from(document.querySelectorAll('style'))
+  return (
+    styles.find((element) => element.textContent?.includes('.base-ui-hide-native-reveal')) ?? null
   )
 }
 
@@ -90,5 +99,48 @@ describe('<CSPProvider />', () => {
     ))
 
     expect(queryDisableScrollbarStyle()).toBeNull()
+  })
+
+  it('does not render PasswordField inline style tags when disableStyleElements is true', () => {
+    render(() => (
+      <CSPProvider disableStyleElements>
+        <PasswordField.Root>
+          <PasswordField.Input />
+        </PasswordField.Root>
+      </CSPProvider>
+    ))
+
+    expect(document.querySelector('input')?.classList.contains('base-ui-hide-native-reveal')).toBe(
+      true,
+    )
+    expect(queryHideNativeRevealStyle()).toBeNull()
+  })
+
+  it('applies nonce to the PasswordField inline style tag', () => {
+    render(() => (
+      <CSPProvider nonce="test-nonce">
+        <PasswordField.Root>
+          <PasswordField.Input />
+        </PasswordField.Root>
+      </CSPProvider>
+    ))
+
+    const style = queryHideNativeRevealStyle()
+    expect(style).not.toBeNull()
+    expect(style?.getAttribute('nonce')).toBe('test-nonce')
+  })
+
+  it('applies nonce to ScrollArea inline style tags', () => {
+    render(() => (
+      <CSPProvider nonce="scroll-nonce">
+        <ScrollArea.Root>
+          <ScrollArea.Viewport />
+        </ScrollArea.Root>
+      </CSPProvider>
+    ))
+
+    const style = queryDisableScrollbarStyle()
+    expect(style).not.toBeNull()
+    expect(style?.getAttribute('nonce')).toBe('scroll-nonce')
   })
 })

@@ -187,11 +187,11 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
 
 ### Phase 4: Pre-1.0 Hardening & Release Readiness
 
-- [ ] **M4.1 Full Cross-Component & SSR / Hydration Verification**
+- [x] **M4.1 Full Cross-Component & SSR / Hydration Verification**
   - Confirm all 41 / 41 modules reach Base UI 1:1 parity with zero remaining deferred items in `.agents/status.md`.
   - Verify SSR prerendering and client hydration produce zero warnings/mismatches across all 41 modules and `docs:build` routes.
 
-- [ ] **M4.2 Package Exports & Release Checklist**
+- [x] **M4.2 Package Exports & Release Checklist**
   - Audit `tsdown` output across all 41 subpaths (`.mjs`, `.jsx`, `.d.mts`, `sideEffects: false`, zero `internals` leaks).
   - Verify `docs/src/nav.ts`, `docs/pages/components/roadmap.mdx`, `README.md`, and `.agents/status.md` are fully aligned for `0.1.0` / `1.0.0` release.
 
