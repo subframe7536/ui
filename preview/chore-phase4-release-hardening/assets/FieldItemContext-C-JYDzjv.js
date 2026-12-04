@@ -1,0 +1,1 @@
+import{t as e}from"./create-context-provider-9yrboYNV.js";var[t,n]=e(`FieldItem`,{disabled:()=>!1});export{n as t};
