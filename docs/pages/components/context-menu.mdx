@@ -1,0 +1,155 @@
+---
+title: Context Menu
+description: A menu that appears at the pointer on right click or long press, supporting submenus, checkbox and radio items, and keyboard navigation.
+section: Components
+package: '@subf/ui/context-menu'
+baseUi: https://base-ui.com/react/components/context-menu
+---
+
+import { BasicContextMenuDemo } from '../../src/demos/context-menu/basic'
+
+<Demo preview={<BasicContextMenuDemo />} title="BasicContextMenu.tsx">
+
+```tsx title="BasicContextMenu.tsx"
+import { ContextMenu } from '@subf/ui/context-menu'
+
+export function BasicContextMenuDemo() {
+  return (
+    <ContextMenu.Root>
+      <ContextMenu.Trigger class="flex h-36 w-64 select-none items-center justify-center rounded-xl border border-dashed">
+        Right click here
+      </ContextMenu.Trigger>
+
+      <ContextMenu.Portal>
+        <ContextMenu.Positioner class="z-50 outline-none">
+          <ContextMenu.Popup class="min-w-44 rounded-xl border bg-white p-1 shadow-md">
+            <ContextMenu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Add to Library
+            </ContextMenu.Item>
+            <ContextMenu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Add to Playlist
+            </ContextMenu.Item>
+            <ContextMenu.Separator class="my-1 h-px bg-gray-200" />
+            <ContextMenu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Share
+            </ContextMenu.Item>
+          </ContextMenu.Popup>
+        </ContextMenu.Positioner>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { ContextMenu } from '@subf/ui/context-menu'
+
+export default () => (
+  <ContextMenu.Root>
+    <ContextMenu.Trigger />
+    <ContextMenu.Portal>
+      <ContextMenu.Backdrop />
+      <ContextMenu.Positioner>
+        <ContextMenu.Popup>
+          <ContextMenu.Arrow />
+          <ContextMenu.Item />
+          <ContextMenu.LinkItem />
+          <ContextMenu.Separator />
+          <ContextMenu.Group>
+            <ContextMenu.GroupLabel />
+          </ContextMenu.Group>
+          <ContextMenu.RadioGroup>
+            <ContextMenu.RadioItem>
+              <ContextMenu.RadioItemIndicator />
+            </ContextMenu.RadioItem>
+          </ContextMenu.RadioGroup>
+          <ContextMenu.CheckboxItem>
+            <ContextMenu.CheckboxItemIndicator />
+          </ContextMenu.CheckboxItem>
+          <ContextMenu.SubmenuRoot>
+            <ContextMenu.SubmenuTrigger />
+          </ContextMenu.SubmenuRoot>
+        </ContextMenu.Popup>
+      </ContextMenu.Positioner>
+    </ContextMenu.Portal>
+  </ContextMenu.Root>
+)
+```
+
+## API Reference
+
+### Root
+
+Groups all parts of the context menu. Does not render its own HTML element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Whether the context menu is currently open (controlled).',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the context menu is initially open (uncontrolled).',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: ContextMenuRootChangeEventDetails) => void',
+      description: 'Event handler called when the context menu is opened or closed.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the context menu ignores right-click and long-press interactions.',
+    },
+    {
+      name: 'loopFocus',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Whether arrow-key navigation loops from the last item back to the first.',
+    },
+  ]}
+/>
+
+### Trigger
+
+An area that opens the menu on right click or touch long press (500ms). Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-popup-open',
+      description: 'Present when the corresponding context menu is open.',
+    },
+    { name: 'data-pressed', description: 'Present when the corresponding context menu is open.' },
+  ]}
+/>
+
+### Positioner
+
+Positions the context menu popup against the pointer coordinates or a custom anchor.
+
+<CssVarsTable
+  rows={[
+    { name: '--anchor-width', description: 'Width of the anchor element.' },
+    { name: '--anchor-height', description: 'Height of the anchor element.' },
+    { name: '--available-width', description: 'Available width between anchor and viewport edge.' },
+    {
+      name: '--available-height',
+      description: 'Available height between anchor and viewport edge.',
+    },
+    { name: '--transform-origin', description: 'Origin coordinates for scale/fade transitions.' },
+    { name: '--positioner-width', description: 'Width of the positioner element.' },
+    { name: '--positioner-height', description: 'Height of the positioner element.' },
+  ]}
+/>
