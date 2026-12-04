@@ -51,6 +51,11 @@ export interface SelectItemProps<Value = unknown> extends BaseUIComponentProps<
    * @default false
    */
   disabled?: boolean | undefined
+  /**
+   * Whether the component renders a native `<button>` element.
+   * @default false
+   */
+  nativeButton?: boolean | undefined
 }
 
 /**
@@ -167,6 +172,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'value',
     'label',
     'disabled',
+    'nativeButton',
     'class',
     'style',
     'ref',

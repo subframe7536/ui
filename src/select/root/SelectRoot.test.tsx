@@ -357,4 +357,27 @@ describe('select.Root', () => {
     const hidden = document.querySelector('input[name="user"]') as HTMLInputElement | null
     expect(hidden?.value).toBe('2')
   })
+
+  it('forwards autoComplete, form, and inputRef to the hidden input', () => {
+    let hiddenEl: HTMLInputElement | undefined
+    render(() => (
+      <Select.Root
+        name="country"
+        defaultValue="us"
+        autoComplete="country"
+        form="checkout-form"
+        inputRef={(el) => {
+          hiddenEl = el
+        }}
+      >
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+      </Select.Root>
+    ))
+    expect(hiddenEl).toBeInstanceOf(HTMLInputElement)
+    expect(hiddenEl?.getAttribute('autocomplete')).toBe('country')
+    expect(hiddenEl?.getAttribute('form')).toBe('checkout-form')
+    expect(hiddenEl?.value).toBe('us')
+  })
 })

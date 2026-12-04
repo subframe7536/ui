@@ -192,4 +192,31 @@ describe('select.Popup', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('listbox')).toBeNull()
   })
+
+  it('respects finalFocus={false} when closing', () => {
+    render(() => (
+      <div>
+        <button type="button" data-testid="outside">
+          Outside
+        </button>
+        <Select.Root defaultOpen>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value placeholder="Pick" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup finalFocus={false}>
+                <Select.Item value="a">A</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </div>
+    ))
+    const trigger = screen.getByTestId('trigger')
+    const outside = screen.getByTestId('outside')
+    outside.focus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(document.activeElement).not.toBe(trigger)
+  })
 })
