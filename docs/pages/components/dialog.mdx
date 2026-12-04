@@ -10,6 +10,9 @@ import { BasicDialogDemo } from '../../src/demos/dialog/basic'
 import { NestedDialogDemo } from '../../src/demos/dialog/nested'
 import { ControlledDialogDemo } from '../../src/demos/dialog/controlled'
 import { DetachedTriggersDialogDemo } from '../../src/demos/dialog/detached-triggers'
+import { FocusManagementDialogDemo } from '../../src/demos/dialog/focus-management'
+import { OutsideScrollDialogDemo } from '../../src/demos/dialog/outside-scroll'
+import { UncontainedDialogDemo } from '../../src/demos/dialog/uncontained'
 
 <Demo preview={<BasicDialogDemo />} title="BasicDialog.tsx">
 
@@ -235,6 +238,104 @@ export function DetachedTriggersDialogDemo() {
         )}
       </Dialog.Root>
     </div>
+  )
+}
+```
+
+</Demo>
+
+### Custom focus management
+
+Use `initialFocus` and `finalFocus` on `Dialog.Popup` to move focus directly to a specific control when opening or closing.
+
+<Demo preview={<FocusManagementDialogDemo />} title="FocusManagementDialog.tsx">
+
+```tsx title="FocusManagementDialog.tsx"
+import { Dialog } from '@subf/ui/dialog'
+
+export function FocusManagementDialogDemo() {
+  let inputRef: HTMLInputElement | undefined
+  let returnFocusRef: HTMLButtonElement | undefined
+
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Rename project</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Viewport>
+          <Dialog.Popup
+            initialFocus={() => inputRef ?? null}
+            finalFocus={() => returnFocusRef ?? null}
+          >
+            <Dialog.Title>Rename project</Dialog.Title>
+            <input ref={inputRef} type="text" value="subf-ui" />
+            <Dialog.Close>Done</Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
+
+</Demo>
+
+### Outside scroll dialog
+
+Make `Dialog.Viewport` scrollable (`overflow-y-auto`) when dialog content can exceed the viewport height.
+
+<Demo preview={<OutsideScrollDialogDemo />} title="OutsideScrollDialog.tsx">
+
+```tsx title="OutsideScrollDialog.tsx"
+import { Dialog } from '@subf/ui/dialog'
+
+export function OutsideScrollDialogDemo() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Read terms</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Viewport class="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-8">
+          <div class="flex min-h-full items-start justify-center py-8">
+            <Dialog.Popup>
+              <Dialog.Title>Terms of Service</Dialog.Title>
+              <Dialog.Close>Close</Dialog.Close>
+            </Dialog.Popup>
+          </div>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
+
+</Demo>
+
+### Placing elements outside the popup
+
+Render controls like floating close buttons inside `Dialog.Viewport` alongside `Dialog.Popup` so they remain interactive while the rest of the page is inert.
+
+<Demo preview={<UncontainedDialogDemo />} title="UncontainedDialog.tsx">
+
+```tsx title="UncontainedDialog.tsx"
+import { Dialog } from '@subf/ui/dialog'
+
+export function UncontainedDialogDemo() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Open media preview</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Viewport>
+          <Dialog.Close aria-label="Close preview" class="fixed top-4 right-4">
+            ×
+          </Dialog.Close>
+          <Dialog.Popup>
+            <Dialog.Title>Uncontained controls</Dialog.Title>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 ```
