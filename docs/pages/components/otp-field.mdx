@@ -156,6 +156,12 @@ Groups all OTP field parts and manages their state. Renders a `<div>` element wi
       type: 'ComponentRenderProp<OTPField.Root.Props, OTPField.Root.State>',
       description: 'Replaces the default `<div>` element with a custom tag or render callback.',
     },
+    {
+      name: 'id',
+      type: 'string',
+      description:
+        'The id of the first input element. Subsequent inputs derive their ids from it (`{id}-2`, `{id}-3`, and so on).',
+    },
   ]}
 />
 
@@ -219,3 +225,14 @@ An individual OTP character slot. Renders an `<input>` element.
 ### Separator
 
 A visual separator between groups of OTP inputs. Re-exported from `Separator`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'orientation',
+      type: 'Orientation',
+      defaultValue: "'horizontal'",
+      description: 'The orientation of the separator.',
+    },
+  ]}
+/>
