@@ -1,0 +1,1 @@
+import{t as e}from"./create-context-provider-BznrOIJe.js";var[t,,n]=e(`ToolbarGroup`),[r,,i]=e(`ToolbarRoot`);function a(e){let t=i();if(t===void 0&&!e)throw Error(`Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.`);return t}export{n as i,a as n,t as r,r as t};
