@@ -90,12 +90,14 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
   const allValues = (): string[] | undefined => props.allValues
 
-  const [value, setValueState] = createControllableValue<string[], CheckboxGroupChangeEventDetails>({
-    value: () => props.value,
-    defaultValue: () => props.defaultValue ?? EMPTY_ARRAY,
-    onChange: (next, details) => props.onValueChange?.(next, details),
-    equals: areArraysEqual,
-  })
+  const [value, setValueState] = createControllableValue<string[], CheckboxGroupChangeEventDetails>(
+    {
+      value: () => props.value,
+      defaultValue: () => props.defaultValue ?? EMPTY_ARRAY,
+      onChange: (next, details) => props.onValueChange?.(next, details),
+      equals: areArraysEqual,
+    },
+  )
 
   const setValue = (v: string[], eventDetails: CheckboxGroupChangeEventDetails): void => {
     setValueState(v, eventDetails)
@@ -190,7 +192,9 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
       }
 
       const rawInitial = untrack(field.validityData).initialValue
-      const initialValue = Array.isArray(rawInitial) ? (rawInitial as readonly string[]) : EMPTY_ARRAY
+      const initialValue = Array.isArray(rawInitial)
+        ? (rawInitial as readonly string[])
+        : EMPTY_ARRAY
       field.setDirty(!areArraysEqual(nextValue, initialValue))
       field.validation.change(nextValue)
     },
