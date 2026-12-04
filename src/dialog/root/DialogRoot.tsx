@@ -177,7 +177,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
       if (!isOpen || !popup) {
         return
       }
-      return pushOverlayLayer(layerEntry)
+      return untrack(() => pushOverlayLayer(layerEntry))
     },
   )
 
@@ -207,11 +207,11 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
       if (!entry) {
         return
       }
-      const el = entry.element()
+      const el = untrack(entry.element)
       if (el) {
         setTriggerElement(el)
       }
-      const triggerPayload = entry.payload()
+      const triggerPayload = untrack(entry.payload)
       if (triggerPayload !== undefined) {
         setPayload(() => triggerPayload)
       }

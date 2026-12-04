@@ -39,6 +39,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
     title: 'Components',
     items: [
       { title: 'Accordion', href: '/components/accordion' },
+      { title: 'Alert Dialog', href: '/components/alert-dialog' },
       { title: 'Avatar', href: '/components/avatar' },
       { title: 'Button', href: '/components/button' },
       { title: 'Checkbox', href: '/components/checkbox' },

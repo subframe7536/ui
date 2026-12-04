@@ -1,0 +1,369 @@
+---
+title: Alert Dialog
+description: A dialog that requires a user response to proceed, always modal with outside pointer dismissal disabled and role="alertdialog".
+section: Components
+package: '@subf/ui/alert-dialog'
+baseUi: https://base-ui.com/react/components/alert-dialog
+---
+
+import { BasicAlertDialogDemo } from '../../src/demos/alert-dialog/basic'
+
+<Demo preview={<BasicAlertDialogDemo />} title="BasicAlertDialog.tsx">
+
+```tsx title="BasicAlertDialog.tsx"
+import { AlertDialog } from '@subf/ui/alert-dialog'
+
+export function BasicAlertDialogDemo() {
+  return (
+    <AlertDialog.Root>
+      <AlertDialog.Trigger class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium text-red-600">
+        Discard draft
+      </AlertDialog.Trigger>
+
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+        <AlertDialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <AlertDialog.Popup class="w-full max-w-md rounded-xl border bg-white p-6 shadow-xl transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+            <AlertDialog.Title class="text-base font-semibold">Discard draft?</AlertDialog.Title>
+            <AlertDialog.Description class="mt-2 text-sm text-gray-600">
+              You can’t undo this action. Clicking outside this dialog will not dismiss it—choose an
+              action or press Escape.
+            </AlertDialog.Description>
+            <div class="mt-6 flex justify-end gap-2">
+              <AlertDialog.Close class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium">
+                Cancel
+              </AlertDialog.Close>
+              <AlertDialog.Close class="inline-flex h-9 items-center rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white">
+                Discard
+              </AlertDialog.Close>
+            </div>
+          </AlertDialog.Popup>
+        </AlertDialog.Viewport>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { AlertDialog } from '@subf/ui/alert-dialog'
+
+export default () => (
+  <AlertDialog.Root>
+    <AlertDialog.Trigger />
+    <AlertDialog.Portal>
+      <AlertDialog.Backdrop />
+      <AlertDialog.Viewport>
+        <AlertDialog.Popup>
+          <AlertDialog.Title />
+          <AlertDialog.Description />
+          <AlertDialog.Close />
+        </AlertDialog.Popup>
+      </AlertDialog.Viewport>
+    </AlertDialog.Portal>
+  </AlertDialog.Root>
+)
+```
+
+## Detached triggers & payloads
+
+Create a shared handle with `AlertDialog.createHandle<Payload>()` to place `AlertDialog.Trigger` elements outside `AlertDialog.Root`, pass typed payloads per trigger, or open and close the alert dialog imperatively.
+
+```tsx title="DetachedTriggersAlertDialog.tsx"
+import { AlertDialog } from '@subf/ui/alert-dialog'
+
+const confirmHandle = AlertDialog.createHandle<{ item: string }>()
+
+export function DetachedAlertDialogExample() {
+  return (
+    <>
+      <AlertDialog.Trigger handle={confirmHandle} payload={{ item: 'Draft 1' }}>
+        Delete Draft 1
+      </AlertDialog.Trigger>
+
+      <AlertDialog.Root handle={confirmHandle}>
+        {({ payload }) => (
+          <AlertDialog.Portal>
+            <AlertDialog.Backdrop />
+            <AlertDialog.Viewport>
+              <AlertDialog.Popup>
+                <AlertDialog.Title>Delete {payload?.item}?</AlertDialog.Title>
+                <AlertDialog.Description>You can’t undo this action.</AlertDialog.Description>
+                <AlertDialog.Close>Cancel</AlertDialog.Close>
+                <AlertDialog.Close>Delete</AlertDialog.Close>
+              </AlertDialog.Popup>
+            </AlertDialog.Viewport>
+          </AlertDialog.Portal>
+        )}
+      </AlertDialog.Root>
+    </>
+  )
+}
+```
+
+## API Reference
+
+### Root
+
+Groups all parts of the alert dialog. Does not render its own HTML element. Always enforces `modal={true}`, `disablePointerDismissal={true}`, and `role="alertdialog"`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Whether the alert dialog is currently open (controlled).',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the alert dialog is initially open (uncontrolled).',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean, eventDetails: AlertDialogRootChangeEventDetails) => void',
+      description: 'Event handler called when the alert dialog is opened or closed.',
+    },
+    {
+      name: 'onOpenChangeComplete',
+      type: '(open: boolean) => void',
+      description: 'Event handler called after enter or exit animations finish.',
+    },
+    {
+      name: 'handle',
+      type: 'AlertDialogHandle<Payload>',
+      description:
+        'Handle created via AlertDialog.createHandle() for detached triggers and imperative control.',
+    },
+    {
+      name: 'triggerId',
+      type: 'string | null',
+      description: 'Controlled ID of the trigger currently paired with the alert dialog.',
+    },
+    {
+      name: 'defaultTriggerId',
+      type: 'string | null',
+      description: 'Initial ID of the trigger paired with the alert dialog (uncontrolled).',
+    },
+    {
+      name: 'actionsRef',
+      type: '(actions: AlertDialogRootActions) => void',
+      description: 'Callback ref exposing imperative actions (close).',
+    },
+    {
+      name: 'children',
+      type: 'JSX.Element | (({ payload }) => JSX.Element)',
+      description:
+        'Alert dialog content or a render function receiving the active trigger payload.',
+    },
+  ]}
+/>
+
+### Trigger
+
+A button that opens the alert dialog. Renders a `<button>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the trigger ignores user interaction.',
+    },
+    {
+      name: 'handle',
+      type: 'AlertDialogHandle<Payload>',
+      description:
+        'Associates this trigger with a detached AlertDialog.Root sharing the same handle.',
+    },
+    {
+      name: 'payload',
+      type: 'Payload',
+      description: 'Reactive payload passed to AlertDialog.Root when this trigger opens it.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      defaultValue: 'true',
+      description:
+        'Whether the rendered element is a native button. Automatically false for non-button tag strings.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp',
+      description: 'HTML tag string or render function (props, state) => JSX.Element.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state) => ClassValue)',
+      description: 'CSS class value or function receiving { open, disabled }.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    {
+      name: 'data-popup-open',
+      description: 'Present when the corresponding alert dialog is open.',
+    },
+    { name: 'data-disabled', description: 'Present when the trigger is disabled.' },
+  ]}
+/>
+
+### Portal
+
+Renders alert dialog content into a portal container (defaults to `document.body`).
+
+<PropsTable
+  rows={[
+    {
+      name: 'container',
+      type: 'Element | ShadowRoot | null',
+      description: 'Parent element to render the portal into.',
+    },
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether to keep the portal mounted in the DOM while closed.',
+    },
+  ]}
+/>
+
+### Backdrop
+
+An overlay displayed beneath the popup. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the alert dialog is open.' },
+    { name: 'data-closed', description: 'Present when the alert dialog is closed.' },
+    { name: 'data-starting-style', description: 'Present when the alert dialog is animating in.' },
+    { name: 'data-ending-style', description: 'Present when the alert dialog is animating out.' },
+  ]}
+/>
+
+### Viewport
+
+A positioning container for the alert dialog popup that can be made scrollable. Renders a `<div>` element.
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the alert dialog is open.' },
+    { name: 'data-closed', description: 'Present when the alert dialog is closed.' },
+    { name: 'data-starting-style', description: 'Present when the alert dialog is animating in.' },
+    { name: 'data-ending-style', description: 'Present when the alert dialog is animating out.' },
+    {
+      name: 'data-nested',
+      description: 'Present when the alert dialog is nested inside a parent dialog.',
+    },
+    {
+      name: 'data-nested-dialog-open',
+      description: 'Present when the alert dialog has nested dialogs open.',
+    },
+  ]}
+/>
+
+### Popup
+
+A container for the alert dialog contents. Renders a `<div>` element with `role="alertdialog"` and `aria-modal="true"`.
+
+<PropsTable
+  rows={[
+    {
+      name: 'initialFocus',
+      type: 'boolean | HTMLElement | null | (() => HTMLElement | null | undefined)',
+      defaultValue: 'true',
+      description: 'Determines the element to focus when the alert dialog opens.',
+    },
+    {
+      name: 'finalFocus',
+      type: 'boolean | HTMLElement | null | (() => HTMLElement | null | undefined)',
+      defaultValue: 'true',
+      description: 'Determines the element to focus when the alert dialog closes.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp',
+      description: 'HTML tag string or render function (props, state) => JSX.Element.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state) => ClassValue)',
+      description:
+        'CSS class value or function receiving { open, transitionStatus, nested, nestedDialogOpen }.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-open', description: 'Present when the alert dialog is open.' },
+    { name: 'data-closed', description: 'Present when the alert dialog is closed.' },
+    { name: 'data-starting-style', description: 'Present when the alert dialog is animating in.' },
+    { name: 'data-ending-style', description: 'Present when the alert dialog is animating out.' },
+    {
+      name: 'data-nested',
+      description: 'Present when the alert dialog is nested within a parent dialog.',
+    },
+    {
+      name: 'data-nested-dialog-open',
+      description: 'Present when the alert dialog has nested dialogs open.',
+    },
+  ]}
+/>
+
+<CssVarsTable
+  rows={[
+    {
+      name: '--nested-dialogs',
+      description: 'The number of nested dialogs that are currently open.',
+    },
+  ]}
+/>
+
+### Title, Description & Close
+
+- **`AlertDialog.Title`** — Renders an `<h2>` element automatically linked to `AlertDialog.Popup` via `aria-labelledby`.
+- **`AlertDialog.Description`** — Renders a `<p>` element automatically linked to `AlertDialog.Popup` via `aria-describedby`.
+- **`AlertDialog.Close`** — Renders a `<button>` element that closes the alert dialog on click (supports `disabled`, `nativeButton`, and `data-disabled`).
+
+### Handle & createHandle
+
+Call `AlertDialog.createHandle<Payload>()` to construct an `AlertDialog.Handle<Payload>` instance for imperative control and detached trigger coordination.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open(triggerId)',
+      type: '(triggerId: string | null) => void',
+      description:
+        'Opens the alert dialog, optionally associating it with a registered trigger ID.',
+    },
+    {
+      name: 'openWithPayload(payload)',
+      type: '(payload: Payload) => void',
+      description:
+        'Opens the alert dialog directly with the provided payload without pairing a trigger.',
+    },
+    {
+      name: 'close()',
+      type: '() => void',
+      description: 'Closes the currently attached alert dialog.',
+    },
+    {
+      name: 'isOpen',
+      type: 'boolean (readonly)',
+      description: 'Reactive getter returning whether the attached alert dialog is currently open.',
+    },
+  ]}
+/>

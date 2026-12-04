@@ -6,11 +6,12 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (25 / 41 — Wave 1 Complete)
+## Shipped (26 / 41 — Wave 2 In Progress)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
 - **[Accordion](/components/accordion)** — `Root`, `Item`, `Header`, `Trigger`, `Panel` with single/multiple expansion, composite keyboard navigation, RTL support, and panel size CSS variables.
+- **[Alert Dialog](/components/alert-dialog)** — Modal confirmation dialog with `role="alertdialog"`, pointer dismissal disabled by default, nesting, and detached triggers (`AlertDialog.createHandle`).
 - **[Avatar](/components/avatar)** — `Root`, `Image` (preload + `keepMounted` state machine), `Fallback` (`delay`).
 - **[Button](/components/button)** — Native & custom-element keyboard/disabled parity (`nativeButton`, `focusableWhenDisabled`).
 - **[Checkbox](/components/checkbox)** — `Root` and `Indicator` with indeterminate state, parent/child group coordination, `Field`/`Form` integration, and exit transitions.
@@ -33,9 +34,9 @@ section: Components
 - **[Toggle Group](/components/toggle-group)** — Single/multiple selection, roving focus, RTL mirroring via `DirectionProvider`, and orientation hooks.
 - **[Toolbar](/components/toolbar)** — `Root`, `Button`, `Link`, `Separator`, `Group`, `Input` with composite roving focus, focusable-when-disabled controls, and RTL support.
 
-## Wave 2 — Overlays & Feedback (6)
+## Wave 2 — Overlays & Feedback (5 remaining)
 
-- `AlertDialog`, `Popover`, `Tooltip`, `PreviewCard`, `Drawer`, `Toast`
+- `Popover`, `Tooltip`, `PreviewCard`, `Drawer`, `Toast`
 
 ## Wave 3 — Menus, Pickers & Advanced Inputs (10)
 

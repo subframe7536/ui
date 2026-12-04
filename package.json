@@ -39,6 +39,11 @@
       "solid": "./dist/accordion.jsx",
       "default": "./dist/accordion.mjs"
     },
+    "./alert-dialog": {
+      "types": "./dist/alert-dialog.d.mts",
+      "solid": "./dist/alert-dialog.jsx",
+      "default": "./dist/alert-dialog.mjs"
+    },
     "./avatar": {
       "types": "./dist/avatar.d.mts",
       "solid": "./dist/avatar.jsx",
