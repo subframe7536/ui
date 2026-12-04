@@ -277,6 +277,20 @@ Positions the popup against the trigger or custom anchor. Renders a `<div>` elem
       type: 'ReferenceElement | (() => ReferenceElement | undefined) | null',
       description: 'Custom anchor element to position against instead of the trigger.',
     },
+    {
+      name: 'disableAnchorTracking',
+      type: 'boolean',
+      defaultValue: 'false',
+      description:
+        'Whether to disable the popup from tracking any layout shift of its positioning anchor.',
+    },
+    {
+      name: 'arrowPadding',
+      type: 'number',
+      defaultValue: '5',
+      description:
+        'Minimum distance to maintain between the arrow and the edges of the popup. Use it to prevent the arrow element from hanging out of the rounded corners of a popup.',
+    },
   ]}
 />
 
