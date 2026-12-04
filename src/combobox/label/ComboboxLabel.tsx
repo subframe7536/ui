@@ -3,16 +3,24 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { useFieldRootContext } from '../../internals/field-root-context'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-import { createId, EMPTY_STATE } from '../../internals/utils'
+import { createId } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
-export interface ComboboxLabelState extends Record<string, unknown> {}
+export interface ComboboxLabelState extends Record<string, unknown> {
+  disabled: boolean
+  valid: boolean | null
+  touched: boolean
+  dirty: boolean
+  filled: boolean
+  focused: boolean
+}
 
 export interface ComboboxLabelProps extends BaseUIComponentProps<'label', ComboboxLabelState> {}
 
@@ -24,7 +32,12 @@ export interface ComboboxLabelProps extends BaseUIComponentProps<'label', Combob
  */
 export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
   const ctx = useComboboxRootContext()
+  const field = useFieldRootContext(true)
   const id = createId(() => props.id, 'combobox-label')
+  const state = (): ComboboxLabelState => ({
+    ...field.state(),
+    disabled: ctx.disabled(),
+  })
 
   createEffect(id, (labelId) => {
     ctx.setLabelId(labelId)
@@ -42,7 +55,7 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: ComboboxLabelState) => JSX.Element)(
           p as Record<string, unknown>,
-          EMPTY_STATE,
+          state(),
         ),
       )
     }
@@ -58,8 +71,8 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
       id={id()}
       for={ctx.id()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, () => {
         if (!untrack(ctx.disabled)) {
           const input = untrack(ctx.inputElement)

@@ -21,4 +21,28 @@ describe('<Combobox.Positioner />', () => {
     expect(pos.getAttribute('data-align')).toBe('end')
     expect(pos.hasAttribute('data-open')).toBe(true)
   })
+
+  it('accepts collisionAvoidance, collisionBoundary, and disableAnchorTracking without leaking to DOM', () => {
+    render(() => (
+      <Combobox.Root defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner
+            data-testid="cb-pos"
+            collisionBoundary="clipping-ancestors"
+            collisionAvoidance={{ side: 'none', align: 'shift' }}
+            disableAnchorTracking
+          >
+            <Combobox.Popup>
+              <Combobox.Item value="a">A</Combobox.Item>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    const pos = screen.getByTestId('cb-pos')
+    expect(pos.hasAttribute('collisionAvoidance')).toBe(false)
+    expect(pos.hasAttribute('collisionBoundary')).toBe(false)
+    expect(pos.hasAttribute('disableAnchorTracking')).toBe(false)
+  })
 })

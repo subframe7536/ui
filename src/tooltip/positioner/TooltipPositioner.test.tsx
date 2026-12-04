@@ -81,4 +81,26 @@ describe('<Tooltip.Positioner />', () => {
     expect(positioner.classList.contains('pos-right-center')).toBe(true)
     expect(positioner.getAttribute('data-rendered-open')).toBe('true')
   })
+
+  it('accepts positionMethod, disableAnchorTracking, and collisionAvoidance without leaking to DOM', () => {
+    render(() => (
+      <Tooltip.Root defaultOpen>
+        <Tooltip.Trigger>Info</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner
+            data-testid="tt-pos"
+            positionMethod="fixed"
+            disableAnchorTracking
+            collisionAvoidance={{ side: 'flip', align: 'none' }}
+          >
+            <Tooltip.Popup>Hint</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+    const pos = screen.getByTestId('tt-pos')
+    expect(pos.hasAttribute('positionMethod')).toBe(false)
+    expect(pos.hasAttribute('disableAnchorTracking')).toBe(false)
+    expect(pos.hasAttribute('collisionAvoidance')).toBe(false)
+  })
 })

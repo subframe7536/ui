@@ -43,6 +43,10 @@ export interface ComboboxPopupState extends Record<string, unknown> {
    * Whether the items list is empty.
    */
   empty: boolean
+  /**
+   * Whether CSS transitions should be disabled.
+   */
+  instant: 'click' | 'dismiss' | undefined
 }
 
 export interface ComboboxPopupProps extends BaseUIComponentProps<'div', ComboboxPopupState> {
@@ -195,6 +199,7 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     transitionStatus: ctx.transitionStatus(),
     anchorHidden: ctx.anchorHidden(),
     empty: empty(),
+    instant: undefined,
   })
 
   const rest = omit(props, 'render', 'id', 'initialFocus', 'finalFocus', 'class', 'style', 'ref')

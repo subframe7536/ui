@@ -8,6 +8,7 @@ import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internal
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
@@ -54,6 +55,10 @@ export interface MenuPositionerState extends Record<string, unknown> {
    * Whether the menu is nested inside another menu.
    */
   nested: boolean
+  /**
+   * Whether CSS transitions should be disabled.
+   */
+  instant: 'click' | 'dismiss' | undefined
 }
 
 export interface MenuPositionerProps extends BaseUIComponentProps<'div', MenuPositionerState> {
@@ -116,6 +121,10 @@ export interface MenuPositionerProps extends BaseUIComponentProps<'div', MenuPos
    * @default false
    */
   disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
 }
 
 const anchorHidden = (): boolean => false
@@ -226,6 +235,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
       return resolveOffset(props.alignOffset, defaultAlignOffset)
     },
     overflowPadding: resolvedCollisionPadding,
+    collisionAvoidance: () => props.collisionAvoidance,
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),
@@ -266,6 +276,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     align: ctx.align(),
     anchorHidden: anchorHidden(),
     nested: ctx.nested(),
+    instant: undefined,
   })
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
@@ -299,6 +310,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     'class',
     'style',
     'ref',
+    'collisionAvoidance',
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {

@@ -8,6 +8,8 @@ import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internal
 import type {
   Align,
   BaseUIComponentProps,
+  CollisionAvoidance,
+  PositionMethod,
   ElementPropsOf,
   IntrinsicElementTag,
   RenderElementProps,
@@ -95,6 +97,20 @@ export interface TooltipPositionerProps extends BaseUIComponentProps<
    * An element to position the popup against.
    */
   anchor?: ReferenceElement | (() => ReferenceElement | undefined) | undefined
+  /**
+   * Determines which CSS `position` property to use.
+   * @default 'absolute'
+   */
+  positionMethod?: PositionMethod | undefined
+  /**
+   * Whether to disable the popup tracking any layout shift of its positioning anchor.
+   * @default false
+   */
+  disableAnchorTracking?: boolean | undefined
+  /**
+   * Determines how to handle collisions when positioning the popup.
+   */
+  collisionAvoidance?: CollisionAvoidance | undefined
 }
 
 const anchorHidden = (): boolean => false
@@ -171,6 +187,9 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
     overflowPadding: () => props.collisionPadding ?? 5,
+    positionMethod: () => props.positionMethod,
+    collisionAvoidance: () => props.collisionAvoidance,
+    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),
@@ -262,6 +281,9 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     'class',
     'style',
     'ref',
+    'positionMethod',
+    'disableAnchorTracking',
+    'collisionAvoidance',
   )
 
   const reactiveState: TooltipPositionerState = {
