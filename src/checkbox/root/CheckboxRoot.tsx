@@ -93,8 +93,7 @@ export interface CheckboxRootState extends FieldRootState, Record<string, unknow
 
 export type CheckboxRootChangeEventReason = typeof REASONS.none
 
-export type CheckboxRootChangeEventDetails =
-  BaseUIChangeEventDetails<CheckboxRootChangeEventReason>
+export type CheckboxRootChangeEventDetails = BaseUIChangeEventDetails<CheckboxRootChangeEventReason>
 
 export interface CheckboxRootProps extends Omit<
   BaseUIComponentProps<'span', CheckboxRootState>,
