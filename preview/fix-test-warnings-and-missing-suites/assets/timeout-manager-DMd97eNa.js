@@ -1,0 +1,1 @@
+import{at as e,wn as t}from"./base-C_MIYqqC.js";function n(){let n;function r(){n!==void 0&&(clearTimeout(n),n=void 0)}function i(e,t){r(),n=setTimeout(()=>{n=void 0,t()},e)}function a(){return n!==void 0}return t()&&e(r),{start:i,clear:r,isStarted:a}}export{n as t};
