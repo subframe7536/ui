@@ -188,6 +188,7 @@ export function createToastProviderState(
   const expanded = createMemo(() => hovering() || focused())
 
   const timers = new Map<string, TimerInfo>()
+  const endingIds = new Set<string>()
   let areTimersPaused = false
   let areTimersSuspended = false
 
@@ -335,6 +336,7 @@ export function createToastProviderState(
       }
 
       toastElements.delete(toastId)
+      endingIds.delete(toastId)
 
       let remainingCount = 0
       setStore((draft) => {
@@ -541,17 +543,23 @@ export function createToastProviderState(
       let toastsToClose: Array<{ onClose?: (() => void) | undefined; wasEnding: boolean }>
 
       if (closeAll) {
-        toastsToClose = store.toasts.map((t) => ({
-          onClose: t.onClose,
-          wasEnding: t.transitionStatus === 'ending',
-        }))
+        toastsToClose = store.toasts.map((t) => {
+          const wasEnding = t.transitionStatus === 'ending' || endingIds.has(t.id)
+          endingIds.add(t.id)
+          return {
+            onClose: t.onClose,
+            wasEnding,
+          }
+        })
         clearTimers()
       } else {
         const toast = store.toasts.find((t) => t.id === toastId)
         if (!toast) {
           return
         }
-        toastsToClose = [{ onClose: toast.onClose, wasEnding: toast.transitionStatus === 'ending' }]
+        const wasEnding = toast.transitionStatus === 'ending' || endingIds.has(toastId)
+        endingIds.add(toastId)
+        toastsToClose = [{ onClose: toast.onClose, wasEnding }]
         clearTimer(toastId)
       }
 
