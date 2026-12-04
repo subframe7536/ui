@@ -1,0 +1,397 @@
+import { dynamic } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+
+import { createButtonBehavior } from '../../internals/button-behavior'
+import { composeHandlers } from '../../internals/events'
+import { REASONS } from '../../internals/reasons'
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  IntrinsicElementTag,
+  RenderElementProps,
+} from '../../internals/types'
+import { createId } from '../../internals/utils'
+
+import { useOptionalMenubarContext } from '../../menubar/MenubarContext'
+import { useOptionalMenuRootContext } from '../root/MenuRootContext'
+import type { MenuRootContextValue } from '../root/MenuRootContext'
+import type { MenuHandle } from '../store/MenuHandle'
+
+export interface MenuTriggerState extends Record<string, unknown> {
+  /**
+   * Whether the menu is currently open.
+   */
+  open: boolean
+  /**
+   * Whether the trigger is disabled.
+   */
+  disabled: boolean
+}
+
+export interface MenuTriggerProps<Payload = unknown> extends BaseUIComponentProps<
+  'button',
+  MenuTriggerState
+> {
+  /**
+   * Whether the component renders a native `<button>` element when replacing it
+   * via the `render` prop.
+   * Set to `false` if the rendered element is not a button (e.g. `<div>`).
+   * @default true
+   */
+  nativeButton?: boolean | undefined
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Whether the menu should also open when the trigger is hovered.
+   * @default false
+   */
+  openOnHover?: boolean | undefined
+  /**
+   * How long to wait before the menu may be opened on hover. Specified in milliseconds.
+   * Requires the `openOnHover` prop.
+   * @default 100
+   */
+  delay?: number | undefined
+  /**
+   * How long to wait before closing the menu that was opened on hover.
+   * Specified in milliseconds.
+   * Requires the `openOnHover` prop.
+   * @default 0
+   */
+  closeDelay?: number | undefined
+  /**
+   * A handle to associate the trigger with a menu.
+   */
+  handle?: MenuHandle<Payload> | undefined
+  /**
+   * A payload to pass to the menu when it is opened.
+   */
+  payload?: Payload | undefined
+}
+
+/**
+ * A button that opens the menu.
+ * Renders a `<button>` element.
+ *
+ * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
+ */
+export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>): JSX.Element {
+  const localCtx = useOptionalMenuRootContext() as MenuRootContextValue<Payload> | undefined
+  const menubarCtx = useOptionalMenubarContext()
+
+  const getCtx = (): MenuRootContextValue<Payload> | undefined => {
+    if (props.handle) {
+      return props.handle.activeRoot()?.context
+    }
+    return localCtx
+  }
+
+  if (!props.handle && !localCtx) {
+    throw new Error(
+      'Base UI: <Menu.Trigger> must be either used within a <Menu.Root> component or provided with a handle.',
+    )
+  }
+
+  const triggerId = createId(() => props.id, 'menu-trigger')
+  const [el, setEl] = createSignal<HTMLElement>()
+
+  const isInMenubar = Boolean(menubarCtx)
+  const disabled = createMemo(
+    () =>
+      Boolean(props.disabled) || Boolean(getCtx()?.disabled()) || Boolean(menubarCtx?.disabled()),
+  )
+  const nativeButton = createMemo(() => props.nativeButton ?? true)
+
+  const openOnHover = (): boolean => {
+    if (props.openOnHover !== undefined) {
+      return props.openOnHover
+    }
+    return Boolean(menubarCtx?.hasSubmenuOpen())
+  }
+
+  const isOpenedByThisTrigger = createMemo(() => {
+    const ctx = getCtx()
+    if (!ctx || !ctx.open()) {
+      return false
+    }
+    const activeId = ctx.activeTriggerId()
+    if (activeId === null) {
+      return true
+    }
+    return activeId === triggerId()
+  })
+
+  // Register trigger with Root or Handle
+  createEffect(
+    () => ({ handle: props.handle, id: triggerId() }),
+    ({ handle, id }) => {
+      const entry = {
+        id,
+        element: el,
+        payload: () => props.payload,
+        openOnHover,
+        delay: () => props.delay ?? 100,
+        closeDelay: () => props.closeDelay ?? 0,
+      }
+      if (handle) {
+        return handle.registerTrigger(entry)
+      }
+      if (localCtx) {
+        return localCtx.registerTrigger(entry)
+      }
+    },
+  )
+
+  // Register trigger with Menubar if inside one
+  createEffect(
+    () => ({ id: triggerId(), node: el() }),
+    ({ id, node }) => {
+      if (!menubarCtx || !node) {
+        return
+      }
+      const menuCtx = untrack(getCtx)
+      if (!menuCtx) {
+        return
+      }
+      return menubarCtx.registerTrigger({
+        id,
+        menuKey: menuCtx,
+        element: () => node,
+        disabled,
+        openMenu(reason, event) {
+          const ctx = untrack(getCtx)
+          ctx?.setOpen(true, reason, event, node, {
+            triggerId: id,
+            payload: props.payload,
+          })
+        },
+        closeMenu(reason, event) {
+          const ctx = untrack(getCtx)
+          ctx?.setOpen(false, reason, event, node)
+        },
+      })
+    },
+  )
+
+  // Keep Root's triggerElement synced when this trigger is active or default
+  createEffect(el, (node) => {
+    const ctx = untrack(getCtx)
+    if (!ctx || !node) {
+      return
+    }
+    const activeId = untrack(ctx.activeTriggerId)
+    if (activeId === null || activeId === untrack(triggerId)) {
+      ctx.setTriggerElement(node)
+    }
+  })
+
+  const button = createButtonBehavior({
+    disabled,
+    nativeButton,
+  })
+
+  function handleActivate(event: MouseEvent) {
+    const ctx = getCtx()
+    if (!ctx || untrack(disabled)) {
+      return
+    }
+    const isOpen = untrack(isOpenedByThisTrigger)
+    if (isOpen && untrack(ctx.stickIfOpen)) {
+      ctx.setStickIfOpen(false)
+      return
+    }
+    ctx.setOpen(!isOpen, REASONS.triggerPress, event, untrack(el), {
+      triggerId: untrack(triggerId),
+      payload: props.payload,
+    })
+  }
+
+  function handlePointerEnter(event: PointerEvent) {
+    const ctx = getCtx()
+    if (!ctx || untrack(disabled)) {
+      return
+    }
+    if (event.pointerType === 'touch') {
+      return
+    }
+    ctx.cancelHoverClose()
+    if (!untrack(openOnHover)) {
+      return
+    }
+    if (isInMenubar && untrack(isOpenedByThisTrigger)) {
+      return
+    }
+    const delay = isInMenubar ? 0 : (props.delay ?? 100)
+    ctx.scheduleHoverOpen(
+      delay,
+      event,
+      untrack(el),
+      untrack(triggerId),
+      props.payload,
+      props.closeDelay ?? 0,
+    )
+  }
+
+  function handlePointerLeave(event: PointerEvent) {
+    const ctx = getCtx()
+    if (!ctx || untrack(disabled)) {
+      return
+    }
+    if (event.pointerType === 'touch') {
+      return
+    }
+    if (!untrack(openOnHover) || isInMenubar) {
+      return
+    }
+    if (untrack(isOpenedByThisTrigger)) {
+      ctx.scheduleHoverClose(props.closeDelay ?? 0, event)
+    } else {
+      ctx.cancelHoverTimers()
+    }
+  }
+
+  function handleFocus(event: FocusEvent) {
+    const ctx = getCtx()
+    if (!ctx || untrack(disabled)) {
+      return
+    }
+    if (isInMenubar && menubarCtx?.hasSubmenuOpen() && !untrack(isOpenedByThisTrigger)) {
+      ctx.setOpen(true, REASONS.triggerFocus, event, untrack(el), {
+        triggerId: untrack(triggerId),
+        payload: props.payload,
+      })
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    const ctx = getCtx()
+    if (!ctx || untrack(disabled)) {
+      return
+    }
+    const orient = untrack(ctx.orientation)
+    const openFirstKey = orient === 'vertical' ? 'ArrowDown' : 'ArrowRight'
+    const openLastKey = orient === 'vertical' ? 'ArrowUp' : 'ArrowLeft'
+
+    if (event.key === openFirstKey || event.key === openLastKey) {
+      event.preventDefault()
+      if (!untrack(isOpenedByThisTrigger)) {
+        ctx.setOpen(true, REASONS.listNavigation, event, untrack(el), {
+          triggerId: untrack(triggerId),
+          payload: props.payload,
+        })
+      }
+      queueMicrotask(() => {
+        const items = untrack(ctx.items)
+        if (items.length === 0) {
+          return
+        }
+        const targetIdx =
+          event.key === openLastKey
+            ? items.reduce((acc, item, i) => (!untrack(item.disabled) ? i : acc), -1)
+            : items.findIndex((item) => !untrack(item.disabled))
+        if (targetIdx >= 0) {
+          ctx.setHighlightedIndex(targetIdx, REASONS.keyboard, event, true)
+        }
+      })
+    }
+  }
+
+  const controlsId = createMemo(() => {
+    const ctx = getCtx()
+    if (!ctx || !isOpenedByThisTrigger()) {
+      return undefined
+    }
+    return ctx.listId() ?? ctx.popupId()
+  })
+
+  const state = (): MenuTriggerState => ({
+    open: isOpenedByThisTrigger(),
+    disabled: disabled(),
+  })
+
+  const rest = omit(
+    props,
+    'render',
+    'nativeButton',
+    'disabled',
+    'openOnHover',
+    'delay',
+    'closeDelay',
+    'handle',
+    'payload',
+    'id',
+    'class',
+    'style',
+    'ref',
+    'onClick',
+    'onKeyDown',
+    'onKeyUp',
+    'onPointerEnter',
+    'onPointerLeave',
+    'onFocus',
+  )
+
+  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: MenuTriggerState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <button {...(p as ElementPropsOf<'button'>)} />
+  }
+
+  return (
+    <Render
+      id={triggerId()}
+      type={nativeButton() ? (props.type ?? 'button') : undefined}
+      role={isInMenubar ? 'menuitem' : button.role()}
+      tabindex={button.tabIndex()}
+      disabled={button.disabled()}
+      aria-disabled={button.ariaDisabled()}
+      aria-haspopup="menu"
+      aria-expanded={isOpenedByThisTrigger() ? 'true' : 'false'}
+      aria-controls={controlsId()}
+      data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
+      data-pressed={isOpenedByThisTrigger() ? '' : undefined}
+      data-disabled={disabled() ? '' : undefined}
+      {...rest}
+      ref={[props.ref, (node) => setEl(node)]}
+      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onClick={(event: MouseEvent) => {
+        if (untrack(disabled)) {
+          event.preventDefault()
+          event.stopPropagation()
+          return
+        }
+        composeHandlers(props.onClick, (e: MouseEvent) => {
+          button.handleClick(e, handleActivate)
+        })(event as MouseEvent & { currentTarget: HTMLButtonElement; target: Element })
+      }}
+      onKeyDown={composeHandlers(
+        props.onKeyDown,
+        composeHandlers(handleKeyDown, button.handleKeyDown),
+      )}
+      onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
+      onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
+      onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
+      onFocus={composeHandlers(props.onFocus, handleFocus)}
+    />
+  )
+}
+
+export namespace MenuTrigger {
+  export type Props<Payload = unknown> = MenuTriggerProps<Payload>
+  export type State = MenuTriggerState
+}
