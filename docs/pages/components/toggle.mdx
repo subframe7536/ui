@@ -20,42 +20,79 @@ export function ToggleBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import the component and render it standalone or inside a `ToggleGroup`:
+
+```tsx title="Anatomy"
+import { Toggle } from '@subf/ui/toggle'
+
+export default () => <Toggle aria-label="Favorite" />
+```
+
 ## API Reference
 
 ### Toggle
 
+A two-state button that can be pressed or unpressed. Renders a `<button>` element.
+
 <PropsTable
   rows={[
-    { name: 'pressed', type: 'boolean', description: 'Controlled pressed state.' },
+    {
+      name: 'pressed',
+      type: 'boolean',
+      description: 'Whether the toggle button is currently pressed (controlled).',
+    },
     {
       name: 'defaultPressed',
       type: 'boolean',
-      default: 'false',
-      description: 'Initial uncontrolled pressed state.',
+      defaultValue: 'false',
+      description: 'Whether the toggle button is initially pressed (uncontrolled).',
     },
     {
       name: 'onPressedChange',
       type: '(pressed: boolean, eventDetails: Toggle.ChangeEventDetails) => void',
-      description: 'Fired when the pressed state changes.',
+      description: 'Callback fired when the pressed state changes.',
     },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables interaction.' },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      defaultValue: 'false',
+      description: 'Whether the component should ignore user interaction.',
+    },
     {
       name: 'value',
-      type: 'string',
-      description: 'Unique identifier when used inside a ToggleGroup.',
+      type: 'Value',
+      description: 'A unique string identifying this toggle when used inside a `ToggleGroup`.',
     },
     {
       name: 'nativeButton',
       type: 'boolean',
-      default: 'true',
-      description: 'Set to false when rendering a non-button element via render.',
+      defaultValue: 'true',
+      description:
+        'Whether the rendered element is a native `<button>`. Automatically false for non-button tag strings.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<Toggle.Props<Value>, Toggle.State>',
+      description: 'Replaces the default `<button>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: Toggle.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ pressed, disabled }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: Toggle.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
 
 <DataAttributesTable
   rows={[
-    { name: 'data-pressed', description: 'Present when the toggle is pressed.' },
-    { name: 'data-disabled', description: 'Present when the toggle is disabled.' },
+    { name: 'data-pressed', description: 'Present when the toggle button is pressed.' },
+    { name: 'data-disabled', description: 'Present when the toggle button is disabled.' },
   ]}
 />

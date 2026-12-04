@@ -27,50 +27,85 @@ export function ToggleGroupBasicDemo() {
 
 </Demo>
 
+## Anatomy
+
+Import `ToggleGroup` and wrap a set of `Toggle` buttons:
+
+```tsx title="Anatomy"
+import { Toggle } from '@subf/ui/toggle'
+import { ToggleGroup } from '@subf/ui/toggle-group'
+
+export default () => (
+  <ToggleGroup>
+    <Toggle value="left" />
+    <Toggle value="center" />
+    <Toggle value="right" />
+  </ToggleGroup>
+)
+```
+
 ## API Reference
 
 ### ToggleGroup
+
+Provides shared selection state and roving keyboard focus to a series of toggle buttons. Renders a `<div>` element with `role="group"`.
 
 <PropsTable
   rows={[
     {
       name: 'value',
-      type: 'readonly string[]',
-      description: 'Controlled list of pressed toggle values.',
+      type: 'readonly Value[]',
+      description: 'Controlled array of values of all pressed toggle buttons.',
     },
     {
       name: 'defaultValue',
-      type: 'readonly string[]',
-      description: 'Initial uncontrolled pressed values.',
+      type: 'readonly Value[]',
+      description: 'Initial uncontrolled array of pressed toggle values.',
     },
     {
       name: 'onValueChange',
-      type: '(groupValue: string[], eventDetails: ToggleGroup.ChangeEventDetails) => void',
-      description: 'Fired when the pressed states change.',
+      type: '(groupValue: Value[], eventDetails: ToggleGroup.ChangeEventDetails) => void',
+      description: 'Callback fired when the pressed states of the toggle group change.',
     },
     {
       name: 'multiple',
       type: 'boolean',
-      default: 'false',
-      description: 'Allows multiple toggles to be pressed simultaneously.',
+      defaultValue: 'false',
+      description:
+        'When `true`, multiple toggles can be pressed simultaneously. When `false`, only one can be pressed.',
     },
     {
       name: 'disabled',
       type: 'boolean',
-      default: 'false',
-      description: 'Disables all toggles in the group.',
+      defaultValue: 'false',
+      description: 'Whether the toggle group and all child toggles ignore user interaction.',
     },
     {
       name: 'orientation',
       type: "'horizontal' | 'vertical'",
-      default: "'horizontal'",
+      defaultValue: "'horizontal'",
       description: 'Layout and arrow-key navigation axis.',
     },
     {
       name: 'loopFocus',
       type: 'boolean',
-      default: 'true',
-      description: 'Loops keyboard focus from the last item back to the first.',
+      defaultValue: 'true',
+      description: 'Loops keyboard focus back to the first item when reaching the end of the list.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<ToggleGroup.Props<Value>, ToggleGroup.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: ToggleGroup.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ disabled, multiple, orientation }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: ToggleGroup.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
@@ -78,7 +113,13 @@ export function ToggleGroupBasicDemo() {
 <DataAttributesTable
   rows={[
     { name: 'data-disabled', description: 'Present when the toggle group is disabled.' },
-    { name: 'data-multiple', description: 'Present when multiple selection is enabled.' },
-    { name: 'data-orientation', description: 'Indicates horizontal or vertical orientation.' },
+    {
+      name: 'data-multiple',
+      description: 'Present when multiple buttons can be pressed at the same time.',
+    },
+    {
+      name: 'data-orientation',
+      description: "Indicates the orientation of the toggle group (`'horizontal' | 'vertical'`).",
+    },
   ]}
 />

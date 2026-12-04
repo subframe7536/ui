@@ -30,6 +30,8 @@ export function MeterBasicDemo() {
 
 ## Anatomy
 
+Import the component namespace and assemble the parts you need:
+
 ```tsx title="Anatomy"
 import { Meter } from '@subf/ui/meter'
 
@@ -46,27 +48,168 @@ export default () => (
 
 ## API Reference
 
-### Meter.Root
+### Root
+
+Groups all parts of the meter and provides the value for screen readers. Renders a `<div>` element with `role="meter"`.
 
 <PropsTable
   rows={[
-    { name: 'value', type: 'number', required: true, description: 'The current value.' },
-    { name: 'min', type: 'number', defaultValue: '0', description: 'The minimum value.' },
-    { name: 'max', type: 'number', defaultValue: '100', description: 'The maximum value.' },
+    {
+      name: 'value',
+      type: 'number',
+      required: true,
+      description: 'The current value of the meter.',
+    },
+    {
+      name: 'min',
+      type: 'number',
+      defaultValue: '0',
+      description: 'The minimum value.',
+    },
+    {
+      name: 'max',
+      type: 'number',
+      defaultValue: '100',
+      description: 'The maximum value.',
+    },
     {
       name: 'format',
       type: 'Intl.NumberFormatOptions',
-      description: 'Options to format the value.',
+      description: 'Options passed to `Intl.NumberFormat` to format the value.',
     },
     {
       name: 'locale',
       type: 'Intl.LocalesArgument',
-      description: 'Locale used by `Intl.NumberFormat`.',
+      description:
+        "Locale used by `Intl.NumberFormat`. Defaults to runtime locale (`'en-US'` during SSR).",
     },
     {
       name: 'getAriaValueText',
       type: '(formattedValue: string, value: number) => string',
-      description: 'Returns a custom human-readable `aria-valuetext`.',
+      description: 'Returns a custom human-readable text alternative for `aria-valuetext`.',
+    },
+    {
+      name: 'aria-valuetext',
+      type: "JSX.AriaAttributes['aria-valuetext']",
+      description: 'Provides a static user-friendly string for `aria-valuetext`.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<MeterRoot.Props, MeterRoot.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: MeterRoot.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: MeterRoot.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+### Label
+
+An accessible label automatically linked to `Meter.Root` via `aria-labelledby`. Renders a `<span>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<MeterLabel.Props, MeterLabel.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: MeterLabel.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: MeterLabel.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+### Track
+
+Contains the meter indicator and represents the entire range of the meter. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<MeterTrack.Props, MeterTrack.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: MeterTrack.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: MeterTrack.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
+    },
+  ]}
+/>
+
+### Indicator
+
+Visualizes the position of the value along the range by applying inline `width` percentage styling. Renders a `<div>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<MeterIndicator.Props, MeterIndicator.State>',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: MeterIndicator.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: MeterIndicator.State) => JSX.CSSProperties | string)',
+      description:
+        'Inline style object, string, or function merged with the computed width percentage.',
+    },
+  ]}
+/>
+
+### Value
+
+A text element displaying the formatted current value (`aria-hidden="true"`). Renders a `<span>` element.
+
+<PropsTable
+  rows={[
+    {
+      name: 'children',
+      type: 'null | ((formattedValue: string, value: number) => JSX.Element)',
+      description:
+        'Optional render function receiving `(formattedValue, value)` to customize the displayed text.',
+    },
+    {
+      name: 'render',
+      type: 'ComponentRenderProp<MeterValue.Props, MeterValue.State>',
+      description: 'Replaces the default `<span>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: MeterValue.State) => ClassValue)',
+      description: 'CSS class value or function receiving component state.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: MeterValue.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />

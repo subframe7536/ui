@@ -30,6 +30,8 @@ export function SeparatorBasicDemo() {
 
 ## Anatomy
 
+Import the component and render it directly:
+
 ```tsx title="Anatomy"
 import { Separator } from '@subf/ui/separator'
 
@@ -40,6 +42,8 @@ export default () => <Separator orientation="horizontal" />
 
 ### Separator
 
+A separator element accessible to screen readers. Renders a `<div>` element with `role="separator"`.
+
 <PropsTable
   rows={[
     {
@@ -49,15 +53,19 @@ export default () => <Separator orientation="horizontal" />
       description: 'The orientation of the separator.',
     },
     {
-      name: 'class',
-      type: 'JSX.ClassValue | ((state: Separator.State) => JSX.ClassValue)',
-      description: 'CSS class or functional class receiving component state.',
-    },
-    {
       name: 'render',
       type: 'ComponentRenderProp<Separator.Props, Separator.State>',
-      description:
-        'Allows replacing the default `<div>` element with a custom tag or render callback.',
+      description: 'Replaces the default `<div>` element with a custom tag or render callback.',
+    },
+    {
+      name: 'class',
+      type: 'ClassValue | ((state: Separator.State) => ClassValue)',
+      description: 'CSS class value or function receiving `{ orientation }`.',
+    },
+    {
+      name: 'style',
+      type: 'JSX.CSSProperties | string | ((state: Separator.State) => JSX.CSSProperties | string)',
+      description: 'Inline style object, string, or function receiving component state.',
     },
   ]}
 />
