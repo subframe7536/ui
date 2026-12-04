@@ -19,10 +19,20 @@ export type * from './scroll-down-arrow/SelectScrollDownArrow'
 export type * from './group/SelectGroup'
 export type * from './group-label/SelectGroupLabel'
 export type * from './separator/SelectSeparator'
+export type * from './filter-provider/SelectFilterProvider'
+export type * from './input/SelectInput'
+export type * from './clear/SelectClear'
+export type * from './empty/SelectEmpty'
+export type {
+  Filter as SelectFilter,
+  GetFilterParameters as SelectFilterOptions,
+} from '../internals/filter'
 
 export * as SelectArrowDataAttributes from './arrow/SelectArrowDataAttributes'
 export * as SelectBackdropDataAttributes from './backdrop/SelectBackdropDataAttributes'
+export * as SelectClearDataAttributes from './clear/SelectClearDataAttributes'
 export * as SelectIconDataAttributes from './icon/SelectIconDataAttributes'
+export * as SelectInputDataAttributes from './input/SelectInputDataAttributes'
 export * as SelectItemDataAttributes from './item/SelectItemDataAttributes'
 export * as SelectItemIndicatorDataAttributes from './item-indicator/SelectItemIndicatorDataAttributes'
 export * as SelectPopupDataAttributes from './popup/SelectPopupDataAttributes'

@@ -21,6 +21,7 @@ import type {
   Side,
 } from '../../internals/types'
 
+import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPopupState extends Record<string, unknown> {
@@ -38,6 +39,7 @@ export interface SelectPopupProps extends BaseUIComponentProps<'div', SelectPopu
  */
 export function SelectPopup(props: SelectPopupProps): JSX.Element {
   const ctx = useSelectContext()
+  const filterCtx = useOptionalSelectFilterContext() ?? null
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(
@@ -85,18 +87,39 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     ctx.setHighlightedId(item.id)
     const itemEl = item.element()
     if (itemEl) {
-      focusWithoutScrolling(itemEl)
-      const popup = untrack(el)
-      if (popup) {
-        scrollIntoViewWithin(itemEl, popup)
+      if (!filterCtx) {
+        focusWithoutScrolling(itemEl)
+      }
+      const container = untrack(ctx.listElement) ?? untrack(el)
+      if (container) {
+        scrollIntoViewWithin(itemEl, container)
       }
     }
   }
 
+  let focusedInputForOpen = false
   createEffect(
-    () => ({ isOpen: ctx.open(), node: el(), count: ctx.items().length }),
-    ({ isOpen, node }) => {
-      if (!isOpen || !node) {
+    () => ({
+      isOpen: ctx.open(),
+      node: el(),
+      count: ctx.items().length,
+      input: filterCtx?.inputElement(),
+    }),
+    ({ isOpen, node, input }) => {
+      if (!isOpen) {
+        focusedInputForOpen = false
+        return
+      }
+      if (!node) {
+        return
+      }
+      if (filterCtx) {
+        if (input && !focusedInputForOpen) {
+          focusedInputForOpen = true
+          focusWithoutScrolling(input)
+        } else if (!input && !focusedInputForOpen) {
+          focusWithoutScrolling(node)
+        }
         return
       }
       const list = untrack(ctx.items)
@@ -246,12 +269,18 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
   return (
     <Render
-      id={ctx.hasExplicitList() ? props.id : (props.id ?? ctx.listId())}
-      role={ctx.hasExplicitList() ? 'presentation' : 'listbox'}
-      aria-multiselectable={!ctx.hasExplicitList() && ctx.multiple() ? 'true' : undefined}
-      aria-readonly={!ctx.hasExplicitList() && ctx.readOnly() ? 'true' : undefined}
+      id={filterCtx || ctx.hasExplicitList() ? props.id : (props.id ?? ctx.listId())}
+      role={filterCtx ? 'dialog' : ctx.hasExplicitList() ? 'presentation' : 'listbox'}
+      aria-multiselectable={
+        !filterCtx && !ctx.hasExplicitList() && ctx.multiple() ? 'true' : undefined
+      }
+      aria-readonly={!filterCtx && !ctx.hasExplicitList() && ctx.readOnly() ? 'true' : undefined}
       aria-labelledby={
-        !ctx.hasExplicitList() ? (props['aria-labelledby'] ?? ctx.labelId()) : undefined
+        filterCtx
+          ? (props['aria-labelledby'] ?? ctx.labelId() ?? ctx.triggerElement()?.id)
+          : !ctx.hasExplicitList()
+            ? (props['aria-labelledby'] ?? ctx.labelId())
+            : undefined
       }
       tabindex={-1}
       {...ctx.transition.dataAttrs}
@@ -328,7 +357,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           return
         }
 
-        if (openTypeahead.handleKeyDown(event)) {
+        if (!filterCtx && openTypeahead.handleKeyDown(event)) {
           event.preventDefault()
         }
       })}
