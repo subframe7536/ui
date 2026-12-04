@@ -237,7 +237,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   })
 
   const defaultListId = createId(() => (props.id ? `${props.id}-list` : undefined), 'select-list')
-  const [listId, setListId] = createSignal(defaultListId())
+  const [listId, setListId] = createSignal(() => defaultListId())
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const [hasExplicitList, setHasExplicitList] = createSignal(false)
   const [highlightedId, setHighlightedIdState] = createSignal<string | undefined>(undefined)
@@ -326,13 +326,21 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 
     // Sync highlight when filtering changes the visible list or autoHighlight is enabled.
     createEffect(
-      () => ({
-        isOpen: open(),
-        list: items(),
-        trimmedQuery: effectiveQuery().trim(),
-        auto: filterProvider.autoHighlight(),
-      }),
-      ({ isOpen, list, trimmedQuery, auto }) => {
+      () => {
+        const isOpen = open()
+        const list = items()
+        const trimmedQuery = effectiveQuery().trim()
+        const auto = filterProvider.autoHighlight()
+        const firstEnabledId = isOpen ? list.find((item) => !item.disabled())?.id : undefined
+        return {
+          isOpen,
+          list,
+          trimmedQuery,
+          auto,
+          firstEnabledId,
+        }
+      },
+      ({ isOpen, list, trimmedQuery, auto, firstEnabledId }) => {
         if (!isOpen) {
           return
         }
@@ -340,10 +348,9 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
         const currentId = untrack(highlightedId)
         const stillPresent = currentId !== undefined && list.some((item) => item.id === currentId)
         if (shouldAuto) {
-          const firstEnabled = list.find((item) => !item.disabled())
-          if (firstEnabled && (!stillPresent || trimmedQuery !== '')) {
-            setHighlightedId(firstEnabled.id)
-          } else if (!firstEnabled) {
+          if (firstEnabledId !== undefined && (!stillPresent || trimmedQuery !== '')) {
+            setHighlightedId(firstEnabledId)
+          } else if (firstEnabledId === undefined) {
             setHighlightedId(undefined)
           }
         } else if (currentId !== undefined && !stillPresent) {

@@ -1,5 +1,5 @@
 import { render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { NavigationMenu } from '../index'
 
@@ -34,14 +34,21 @@ describe('<NavigationMenu.Arrow />', () => {
   })
 
   it('throws a descriptive error when rendered outside <NavigationMenu.Positioner>', () => {
-    expect(() =>
-      render(() => (
-        <NavigationMenu.Root>
-          <NavigationMenu.Arrow />
-        </NavigationMenu.Root>
-      )),
-    ).toThrow(
-      'Base UI: NavigationMenuPositionerContext is missing. NavigationMenuPositioner parts must be placed within <NavigationMenu.Positioner>.',
-    )
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(() =>
+        render(() => (
+          <NavigationMenu.Root>
+            <NavigationMenu.Arrow />
+          </NavigationMenu.Root>
+        )),
+      ).toThrow(
+        'Base UI: NavigationMenuPositionerContext is missing. NavigationMenuPositioner parts must be placed within <NavigationMenu.Positioner>.',
+      )
+    } finally {
+      errorSpy.mockRestore()
+      warnSpy.mockRestore()
+    }
   })
 })

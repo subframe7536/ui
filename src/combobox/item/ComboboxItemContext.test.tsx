@@ -1,16 +1,23 @@
 import { render } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Combobox } from '../index'
 
 describe('comboboxItemContext', () => {
   it('throws when Combobox.ItemIndicator is rendered outside Combobox.Item', () => {
-    expect(() =>
-      render(() => (
-        <Combobox.Root>
-          <Combobox.ItemIndicator />
-        </Combobox.Root>
-      )),
-    ).toThrow(/ComboboxItemContext/)
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(() =>
+        render(() => (
+          <Combobox.Root>
+            <Combobox.ItemIndicator />
+          </Combobox.Root>
+        )),
+      ).toThrow(/ComboboxItemContext/)
+    } finally {
+      errorSpy.mockRestore()
+      warnSpy.mockRestore()
+    }
   })
 })

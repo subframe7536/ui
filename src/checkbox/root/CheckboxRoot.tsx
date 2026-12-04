@@ -429,7 +429,9 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
   const assignInputRef = (el: HTMLInputElement): void => {
     inputRefObj.current = el
-    el.defaultChecked = Boolean(untrack(() => props.defaultChecked))
+    el.defaultChecked = groupContext
+      ? untrack(computedChecked)
+      : Boolean(untrack(() => props.defaultChecked))
     el.checked = untrack(computedChecked)
     el.indeterminate = untrack(computedIndeterminate)
     setInputElement(el)

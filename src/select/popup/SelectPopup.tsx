@@ -42,9 +42,9 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(
-    () => props.id,
-    (id) => {
-      if (typeof id === 'string' && id && !ctx.hasExplicitList()) {
+    () => ({ id: props.id, hasExplicitList: ctx.hasExplicitList() }),
+    ({ id, hasExplicitList }) => {
+      if (typeof id === 'string' && id && !hasExplicitList) {
         ctx.setListId(id)
       }
     },
@@ -77,14 +77,8 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     return -1
   }
 
-  function highlightByIndex(index: number) {
-    const list = untrack(ctx.items)
-    const item = list[index]
-    if (!item || item.disabled()) {
-      return
-    }
-    ctx.setHighlightedId(item.id)
-    const itemEl = item.element()
+  function highlightItem(itemId: string, itemEl: HTMLElement | undefined) {
+    ctx.setHighlightedId(itemId)
     if (itemEl) {
       if (!filterCtx) {
         focusWithoutScrolling(itemEl)
@@ -96,15 +90,41 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     }
   }
 
+  function highlightByIndex(index: number) {
+    const list = untrack(ctx.items)
+    const item = list[index]
+    if (!item || untrack(item.disabled)) {
+      return
+    }
+    highlightItem(item.id, untrack(item.element))
+  }
+
   let focusedInputForOpen = false
   createEffect(
-    () => ({
-      isOpen: ctx.open(),
-      node: el(),
-      count: ctx.items().length,
-      input: filterCtx?.inputElement(),
-    }),
-    ({ isOpen, node, input }) => {
+    () => {
+      const isOpen = ctx.open()
+      const node = el()
+      const list = ctx.items()
+      const input = filterCtx?.inputElement()
+      let initialTarget: { id: string; element: HTMLElement | undefined } | null = null
+      if (isOpen && node && !filterCtx && list.length > 0 && !untrack(ctx.highlightedId)) {
+        const selectedItem = list.find(
+          (item) => !item.disabled() && ctx.isValueSelected(item.value),
+        )
+        const target = selectedItem ?? list.find((item) => !item.disabled())
+        if (target) {
+          initialTarget = { id: target.id, element: target.element() }
+        }
+      }
+      return {
+        isOpen,
+        node,
+        count: list.length,
+        input,
+        initialTarget,
+      }
+    },
+    ({ isOpen, node, count, input, initialTarget }) => {
       if (!isOpen) {
         focusedInputForOpen = false
         return
@@ -121,19 +141,13 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
         }
         return
       }
-      const list = untrack(ctx.items)
-      if (list.length > 0 && !untrack(ctx.highlightedId)) {
-        const selectedIndex = list.findIndex(
-          (item) => !item.disabled() && ctx.isValueSelected(item.value),
-        )
-        const targetIndex =
-          selectedIndex >= 0 ? selectedIndex : list.findIndex((item) => !item.disabled())
-        if (targetIndex >= 0) {
-          highlightByIndex(targetIndex)
+      if (count > 0 && !untrack(ctx.highlightedId)) {
+        if (initialTarget) {
+          highlightItem(initialTarget.id, initialTarget.element)
         } else {
           focusWithoutScrolling(node)
         }
-      } else if (list.length === 0) {
+      } else if (count === 0) {
         focusWithoutScrolling(node)
       }
     },
