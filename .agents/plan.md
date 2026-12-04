@@ -150,7 +150,7 @@ pnpm run qa && pnpm run test && pnpm run build && pnpm run docs:build
   - `Tooltip` (`Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle`; `timeout-manager` delay group warmup/cooldown, `safe-polygon`, hoverable popup)
   - **Unlock deferred tests**: Migrate deferred `Dialog` x `Popover` and `Dialog` x `Tooltip` cross-overlay nesting and focus-restoration tests.
 
-- [ ] **M2.3 Hover Preview & Swipe Drawer (2)**
+- [x] **M2.3 Hover Preview & Swipe Drawer (2)**
   - `PreviewCard` (`Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle`; hover/focus delay + `safe-polygon`)
   - `Drawer` (reuses `Dialog` stack/focus/scroll-lock/handle mechanics + pointer swipe velocity, multi-directional `swipeDirection`, and `snapPoints`)
 

@@ -6,7 +6,7 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (28 / 41 — Wave 2 In Progress)
+## Shipped (30 / 41 — Wave 2 In Progress)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
@@ -18,12 +18,14 @@ section: Components
 - **[Checkbox Group](/components/checkbox-group)** — Shared selection state, `allValues` parent checkbox coordination, and form reset support.
 - **[Collapsible](/components/collapsible)** — `Root`, `Trigger`, and `Panel` with transition status hooks, `hiddenUntilFound`, and measured panel size CSS variables.
 - **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack (`--nested-dialogs`), detached triggers & payloads (`Dialog.createHandle`).
+- **[Drawer](/components/drawer)** — `Provider`, `Root`, `Trigger`, `Portal`, `Backdrop`, `Viewport`, `Popup`, `Content`, `Title`, `Description`, `Close`, `SwipeArea`, `Indent`, `IndentBackground`, `createHandle` with multi-directional swipe dismissal, velocity snapping, `snapPoints`, and nesting.
 - **[Field](/components/field)** — `Root`, `Label`, `Control`, `Description`, `Error`, `Validity`, `Item` with sync/async validation and ARIA description wiring.
 - **[Fieldset](/components/fieldset)** — `Root` and `Legend` with `aria-labelledby` linkage and cascading `disabled` state.
 - **[Form](/components/form)** — Consolidated constraint validation, external `errors`, `onClearErrors`, `onFormSubmit`, and imperative `actionsRef.validate()`.
 - **[Input](/components/input)** — Native input with controlled/uncontrolled `onValueChange`, cancelable event details, `Field` state hooks, and form reset.
 - **[Meter](/components/meter)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with range clamping and `Intl.NumberFormat`.
 - **[Popover](/components/popover)** — `Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Title`, `Description`, `Close`, `Viewport`, `createHandle` with click/hover triggers, `safe-polygon`, `modal`/`trap-focus`, and Floating UI positioning.
+- **[Preview Card](/components/preview-card)** — `Root`, `Trigger`, `Portal`, `Backdrop`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle` with hover/focus delay, `safe-polygon`, inline link positioning, and detached triggers.
 - **[Progress](/components/progress)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with determinate/indeterminate status hooks and `Intl.NumberFormat`.
 - **[Radio & Radio Group](/components/radio-group)** — `Radio.Root`, `Radio.Indicator`, and `RadioGroup` with roving focus, RTL arrow selection, `Field`/`Form` integration, and native reset.
 - **[Scroll Area](/components/scroll-area)** — `Root`, `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` with overflow edge data attributes/CSS vars, thumb drag, RTL, and `CSPProvider` nonce support.
@@ -36,9 +38,9 @@ section: Components
 - **[Toolbar](/components/toolbar)** — `Root`, `Button`, `Link`, `Separator`, `Group`, `Input` with composite roving focus, focusable-when-disabled controls, and RTL support.
 - **[Tooltip](/components/tooltip)** — `Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`, `Viewport`, `createHandle` with delay group warmup/cooldown, `safe-polygon`, `trackCursorAxis`, and hoverable popups.
 
-## Wave 2 — Overlays & Feedback (3 remaining)
+## Wave 2 — Overlays & Feedback (1 remaining)
 
-- `PreviewCard`, `Drawer`, `Toast`
+- `Toast`
 
 ## Wave 3 — Menus, Pickers & Advanced Inputs (10)
 

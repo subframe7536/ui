@@ -84,6 +84,11 @@
       "solid": "./dist/direction-provider.jsx",
       "default": "./dist/direction-provider.mjs"
     },
+    "./drawer": {
+      "types": "./dist/drawer.d.mts",
+      "solid": "./dist/drawer.jsx",
+      "default": "./dist/drawer.mjs"
+    },
     "./field": {
       "types": "./dist/field.d.mts",
       "solid": "./dist/field.jsx",
@@ -113,6 +118,11 @@
       "types": "./dist/popover.d.mts",
       "solid": "./dist/popover.jsx",
       "default": "./dist/popover.mjs"
+    },
+    "./preview-card": {
+      "types": "./dist/preview-card.d.mts",
+      "solid": "./dist/preview-card.jsx",
+      "default": "./dist/preview-card.mjs"
     },
     "./progress": {
       "types": "./dist/progress.d.mts",
