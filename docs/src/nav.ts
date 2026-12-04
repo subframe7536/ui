@@ -40,6 +40,8 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
     items: [
       { title: 'Avatar', href: '/components/avatar' },
       { title: 'Button', href: '/components/button' },
+      { title: 'Checkbox', href: '/components/checkbox' },
+      { title: 'Checkbox Group', href: '/components/checkbox-group' },
       { title: 'Dialog', href: '/components/dialog' },
       { title: 'Field', href: '/components/field' },
       { title: 'Fieldset', href: '/components/fieldset' },
@@ -49,6 +51,8 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Progress', href: '/components/progress' },
       { title: 'Select', href: '/components/select' },
       { title: 'Separator', href: '/components/separator' },
+      { title: 'Switch', href: '/components/switch' },
+      { title: 'Toggle', href: '/components/toggle' },
       { title: 'Roadmap', href: '/components/roadmap', badge: 'Pre-1.0' },
     ],
   },

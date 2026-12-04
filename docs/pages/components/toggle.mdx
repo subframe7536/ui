@@ -1,0 +1,61 @@
+---
+title: Toggle
+description: A two-state button that can be pressed or unpressed.
+section: Components
+package: '@subf/ui/toggle'
+baseUi: https://base-ui.com/react/components/toggle
+---
+
+import { ToggleBasicDemo } from '../../src/demos/toggle/basic'
+
+<Demo preview={<ToggleBasicDemo />} title="Toggle.tsx">
+
+```tsx title="Toggle.tsx"
+import { Toggle } from '@subf/ui/toggle'
+
+export function ToggleBasicDemo() {
+  return <Toggle aria-label="Favorite">Favorite</Toggle>
+}
+```
+
+</Demo>
+
+## API Reference
+
+### Toggle
+
+<PropsTable
+  rows={[
+    { name: 'pressed', type: 'boolean', description: 'Controlled pressed state.' },
+    {
+      name: 'defaultPressed',
+      type: 'boolean',
+      default: 'false',
+      description: 'Initial uncontrolled pressed state.',
+    },
+    {
+      name: 'onPressedChange',
+      type: '(pressed: boolean, eventDetails: Toggle.ChangeEventDetails) => void',
+      description: 'Fired when the pressed state changes.',
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables interaction.' },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'Unique identifier when used inside a ToggleGroup.',
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      default: 'true',
+      description: 'Set to false when rendering a non-button element via render.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-pressed', description: 'Present when the toggle is pressed.' },
+    { name: 'data-disabled', description: 'Present when the toggle is disabled.' },
+  ]}
+/>

@@ -6,12 +6,14 @@ section: Components
 
 `@subf/ui` is built in dependency-driven waves, maintaining strict 1:1 API, keyboard, ARIA, and directory parity with [Base UI](https://base-ui.com) across all 41 public modules (39 components + 2 providers).
 
-## Shipped (13 / 41)
+## Shipped (17 / 41)
 
 - **[DirectionProvider](/utils/direction-provider)** — Global reactive LTR/RTL text direction context (`useDirection`) integrated with floating overlay positioning.
 - **[CSPProvider](/utils/csp-provider)** — Content Security Policy `nonce` and `disableStyleElements` configuration context.
 - **[Avatar](/components/avatar)** — `Root`, `Image` (preload + `keepMounted` state machine), `Fallback` (`delay`).
 - **[Button](/components/button)** — Native & custom-element keyboard/disabled parity (`nativeButton`, `focusableWhenDisabled`).
+- **[Checkbox](/components/checkbox)** — `Root` and `Indicator` with indeterminate state, parent/child group coordination, `Field`/`Form` integration, and exit transitions.
+- **[Checkbox Group](/components/checkbox-group)** — Shared selection state, `allValues` parent checkbox coordination, and form reset support.
 - **[Dialog](/components/dialog)** — Modal & non-modal dialogs, focus trap, scroll lock, nested dialog stack (`--nested-dialogs`), detached triggers & payloads (`Dialog.createHandle`).
 - **[Field](/components/field)** — `Root`, `Label`, `Control`, `Description`, `Error`, `Validity`, `Item` with sync/async validation and ARIA description wiring.
 - **[Fieldset](/components/fieldset)** — `Root` and `Legend` with `aria-labelledby` linkage and cascading `disabled` state.
@@ -21,10 +23,12 @@ section: Components
 - **[Progress](/components/progress)** — `Root`, `Label`, `Track`, `Indicator`, `Value` with determinate/indeterminate status hooks and `Intl.NumberFormat`.
 - **[Select](/components/select)** — Single & multi-select, Floating UI positioning, groups, typeahead, custom value rendering, hover scroll arrows, and `Field`/`Form` integration.
 - **[Separator](/components/separator)** — Accessible horizontal/vertical ARIA separator.
+- **[Switch](/components/switch)** — `Root` and `Thumb` with `role="switch"`, hidden checkbox submission (`uncheckedValue`), `Field`/`Form` integration, and native form reset.
+- **[Toggle](/components/toggle)** — Two-state press button with `aria-pressed`, cancelable `onPressedChange`, and `ToggleGroup` context integration.
 
-## Wave 1 — Remaining Forms & Disclosure (12)
+## Wave 1 — Remaining Forms & Disclosure (8)
 
-- **Form & Inputs**: `Switch`, `Checkbox`, `CheckboxGroup`, `Toggle`, `ToggleGroup`, `Radio`, `RadioGroup`
+- **Form & Inputs**: `ToggleGroup`, `Radio`, `RadioGroup`
 - **Disclosure & Layout**: `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea`
 
 ## Wave 2 — Overlays & Feedback (6)

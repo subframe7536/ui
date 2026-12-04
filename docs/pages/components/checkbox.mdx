@@ -1,0 +1,118 @@
+---
+title: Checkbox
+description: An easily stylable checkbox component with indeterminate state and form integration.
+section: Components
+package: '@subf/ui/checkbox'
+baseUi: https://base-ui.com/react/components/checkbox
+---
+
+import { CheckboxBasicDemo } from '../../src/demos/checkbox/basic'
+
+<Demo preview={<CheckboxBasicDemo />} title="Checkbox.tsx">
+
+```tsx title="Checkbox.tsx"
+import { Checkbox } from '@subf/ui/checkbox'
+
+export function CheckboxBasicDemo() {
+  return (
+    <label class="inline-flex items-center gap-2.5">
+      <Checkbox.Root defaultChecked>
+        <Checkbox.Indicator>✓</Checkbox.Indicator>
+      </Checkbox.Root>
+      Enable notifications
+    </label>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+```tsx
+import { Checkbox } from '@subf/ui/checkbox'
+
+export default function Example() {
+  return (
+    <Checkbox.Root>
+      <Checkbox.Indicator />
+    </Checkbox.Root>
+  )
+}
+```
+
+## API Reference
+
+### Checkbox.Root
+
+<PropsTable
+  rows={[
+    { name: 'checked', type: 'boolean', description: 'Controlled checked state.' },
+    {
+      name: 'defaultChecked',
+      type: 'boolean',
+      default: 'false',
+      description: 'Initial uncontrolled checked state.',
+    },
+    {
+      name: 'indeterminate',
+      type: 'boolean',
+      default: 'false',
+      description: 'Places the checkbox in a mixed state.',
+    },
+    {
+      name: 'parent',
+      type: 'boolean',
+      default: 'false',
+      description: 'Controls child checkboxes inside a CheckboxGroup.',
+    },
+    {
+      name: 'onCheckedChange',
+      type: '(checked: boolean, eventDetails: Checkbox.Root.ChangeEventDetails) => void',
+      description: 'Fired when the checkbox is ticked or unticked.',
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables interaction.' },
+    { name: 'readOnly', type: 'boolean', default: 'false', description: 'Prevents state changes.' },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Marks the checkbox required.',
+    },
+    { name: 'name', type: 'string', description: 'Form field name.' },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'Value identifying the checkbox in a group or form.',
+    },
+    {
+      name: 'uncheckedValue',
+      type: 'string',
+      description: 'Submitted hidden value when unchecked.',
+    },
+  ]}
+/>
+
+<DataAttributesTable
+  rows={[
+    { name: 'data-checked', description: 'Present when checked.' },
+    { name: 'data-unchecked', description: 'Present when unchecked.' },
+    { name: 'data-indeterminate', description: 'Present when indeterminate.' },
+    { name: 'data-disabled', description: 'Present when disabled.' },
+    { name: 'data-readonly', description: 'Present when read-only.' },
+    { name: 'data-required', description: 'Present when required.' },
+  ]}
+/>
+
+### Checkbox.Indicator
+
+<PropsTable
+  rows={[
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the indicator mounted in the DOM when unchecked.',
+    },
+  ]}
+/>
