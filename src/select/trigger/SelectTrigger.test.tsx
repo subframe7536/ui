@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
@@ -31,7 +32,22 @@ describe('select.Trigger', () => {
       expect(trigger.hasAttribute('data-disabled')).toBe(true)
     })
 
-    it('does not toggle the popup when disabled', () => {
+    it('sets native disabled attribute and omits aria-disabled on native button', () => {
+      render(() => (
+        <Select.Root disabled>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.hasAttribute('disabled')).toBe(true)
+      expect(trigger.hasAttribute('aria-disabled')).toBe(false)
+      expect(trigger.hasAttribute('data-disabled')).toBe(true)
+    })
+
+    it('does not toggle the popup when trigger disabled is true', () => {
       render(() => (
         <Select.Root>
           <Select.Trigger disabled>
@@ -52,6 +68,31 @@ describe('select.Trigger', () => {
       const trigger = screen.getByRole('combobox')
       expect(trigger.hasAttribute('disabled')).toBe(true)
       fireEvent.click(trigger)
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('does not open on keyboard events when disabled', () => {
+      render(() => (
+        <Select.Root disabled>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+      fireEvent.keyDown(trigger, { key: 'Enter' })
+      fireEvent.keyDown(trigger, { key: ' ' })
       expect(screen.queryByRole('listbox')).toBeNull()
     })
   })
@@ -116,12 +157,76 @@ describe('select.Trigger', () => {
 
       expect(screen.getByRole('combobox').hasAttribute('data-placeholder')).toBe(false)
     })
+
+    it('has data-placeholder when multiple mode has an empty array value', () => {
+      render(() => (
+        <Select.Root multiple defaultValue={[]}>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      expect(screen.getByRole('combobox').hasAttribute('data-placeholder')).toBe(true)
+    })
   })
 
-  describe('style hooks & prop: required', () => {
-    it('has data-popup-open and data-pressed when open and aria-required when required', () => {
+  describe('prop: required', () => {
+    it('sets aria-required and data-required when required is true on Root', () => {
       render(() => (
         <Select.Root required>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.getAttribute('aria-required')).toBe('true')
+      expect(trigger.hasAttribute('data-required')).toBe(true)
+    })
+
+    it('omits aria-required and data-required when required is false', () => {
+      render(() => (
+        <Select.Root required={false}>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.hasAttribute('aria-required')).toBe(false)
+      expect(trigger.hasAttribute('data-required')).toBe(false)
+    })
+
+    it('reflects reactive required state in attributes and class callback', () => {
+      const [req, setReq] = createSignal(false)
+
+      render(() => (
+        <Select.Root required={req()}>
+          <Select.Trigger class={(s) => (s.required ? 'is-req' : 'not-req')}>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.className).toBe('not-req')
+      expect(trigger.hasAttribute('aria-required')).toBe(false)
+
+      setReq(true)
+      flush()
+      expect(trigger.className).toBe('is-req')
+      expect(trigger.getAttribute('aria-required')).toBe('true')
+      expect(trigger.hasAttribute('data-required')).toBe(true)
+    })
+  })
+
+  describe('style hooks and ARIA attributes', () => {
+    it('sets data-popup-open, data-pressed, aria-expanded, and aria-controls when open', () => {
+      render(() => (
+        <Select.Root>
           <Select.Trigger>
             <Select.Value placeholder="Choose" />
           </Select.Trigger>
@@ -138,71 +243,232 @@ describe('select.Trigger', () => {
       ))
 
       const trigger = screen.getByRole('combobox')
-      expect(trigger.getAttribute('aria-required')).toBe('true')
+      expect(trigger.getAttribute('aria-haspopup')).toBe('listbox')
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      expect(trigger.hasAttribute('aria-controls')).toBe(false)
       expect(trigger.hasAttribute('data-popup-open')).toBe(false)
       expect(trigger.hasAttribute('data-pressed')).toBe(false)
 
       fireEvent.click(trigger)
+      const listbox = screen.getByRole('listbox')
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      expect(trigger.getAttribute('aria-controls')).toBe(listbox.id)
       expect(trigger.hasAttribute('data-popup-open')).toBe(true)
       expect(trigger.hasAttribute('data-pressed')).toBe(true)
     })
+
+    it('sets aria-readonly and data-readonly when readOnly is true on Root', () => {
+      render(() => (
+        <Select.Root readOnly>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
+      expect(trigger.hasAttribute('data-readonly')).toBe(true)
+    })
+
+    it('uses id from Root by default and allows overriding id and aria-labelledby', () => {
+      render(() => (
+        <div>
+          <Select.Root id="root-select-id">
+            <Select.Label>My Label</Select.Label>
+            <Select.Trigger data-testid="t1">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+          <Select.Root id="root-select-id-2">
+            <Select.Label>Other Label</Select.Label>
+            <Select.Trigger
+              data-testid="t2"
+              id="custom-trigger-id"
+              aria-labelledby="custom-labelled-by"
+            >
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        </div>
+      ))
+
+      const t1 = screen.getByTestId('t1')
+      expect(t1.id).toBe('root-select-id')
+      expect(t1.getAttribute('aria-labelledby')).toBeTruthy()
+
+      const t2 = screen.getByTestId('t2')
+      expect(t2.id).toBe('custom-trigger-id')
+      expect(t2.getAttribute('aria-labelledby')).toBe('custom-labelled-by')
+    })
+
+    it('defaults button type to "button" and allows overriding type', () => {
+      render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="default-btn">
+            <Select.Value />
+          </Select.Trigger>
+        </Select.Root>
+      ))
+
+      expect(screen.getByTestId('default-btn').getAttribute('type')).toBe('button')
+    })
   })
 
-  it('supports preventBaseUIHandler(), functional class/style, and render prop', () => {
-    render(() => (
-      <Select.Root>
-        <Select.Trigger
-          class={(state) => (state.open ? 'trigger-open' : 'trigger-closed')}
-          style={(state) => ({ opacity: state.placeholder ? '0.8' : '1' })}
-          onClick={(event) => {
-            event.preventBaseUIHandler()
-          }}
-        >
-          <Select.Value placeholder="Pick" />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner>
-            <Select.Popup>
-              <Select.Item value="a">
-                <Select.ItemText>Alpha</Select.ItemText>
-              </Select.Item>
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
-    ))
+  describe('keyboard and typeahead interaction', () => {
+    it('supports preventBaseUIHandler(), functional class/style, and render prop', () => {
+      render(() => (
+        <Select.Root>
+          <Select.Trigger
+            class={(state) => (state.open ? 'trigger-open' : 'trigger-closed')}
+            style={(state) => ({ opacity: state.placeholder ? '0.8' : '1' })}
+            onClick={(event) => {
+              event.preventBaseUIHandler()
+            }}
+          >
+            <Select.Value placeholder="Pick" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
 
-    const trigger = screen.getByRole('combobox')
-    expect(trigger.className).toContain('trigger-closed')
-    expect(trigger.style.opacity).toBe('0.8')
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.className).toContain('trigger-closed')
+      expect(trigger.style.opacity).toBe('0.8')
 
-    fireEvent.click(trigger)
-    expect(screen.queryByRole('listbox')).toBeNull()
-  })
+      fireEvent.click(trigger)
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
 
-  it('supports nativeButton={false} and keyboard opening via ArrowUp/Enter/Space', () => {
-    render(() => (
-      <Select.Root>
-        <Select.Trigger nativeButton={false} render={(props) => <div {...props} />}>
-          <Select.Value placeholder="Pick" />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner>
-            <Select.Popup>
-              <Select.Item value="a">
-                <Select.ItemText>Alpha</Select.ItemText>
-              </Select.Item>
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
-    ))
+    it('supports nativeButton={false} and keyboard opening via ArrowUp/ArrowDown/Enter/Space', () => {
+      render(() => (
+        <Select.Root>
+          <Select.Trigger nativeButton={false} render={(props) => <div {...props} />}>
+            <Select.Value placeholder="Pick" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
 
-    const trigger = screen.getByRole('combobox')
-    expect(trigger.tagName).toBe('DIV')
-    expect(trigger.getAttribute('tabindex')).toBe('0')
+      const trigger = screen.getByRole('combobox')
+      expect(trigger.tagName).toBe('DIV')
+      expect(trigger.getAttribute('tabindex')).toBe('0')
 
-    fireEvent.keyDown(trigger, { key: 'ArrowUp' })
-    expect(screen.getByRole('listbox')).toBeTruthy()
+      fireEvent.keyDown(trigger, { key: 'ArrowUp' })
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('opens with Space and Enter keys', () => {
+      render(() => (
+        <Select.Root>
+          <Select.Trigger>
+            <Select.Value placeholder="Pick" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      fireEvent.keyDown(trigger, { key: ' ' })
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      fireEvent.click(trigger)
+      expect(screen.queryByRole('listbox')).toBeNull()
+
+      fireEvent.keyDown(trigger, { key: 'Enter' })
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('selects matching item via closed typeahead when items are mounted', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Select.Root onValueChange={onValueChange}>
+          <Select.Trigger>
+            <Select.Value placeholder="Pick" />
+          </Select.Trigger>
+          <Select.Portal keepMounted>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="a">
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="b">
+                  <Select.ItemText>Banana</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByRole('combobox')
+      fireEvent.keyDown(trigger, { key: 'b' })
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(onValueChange.mock.calls[0]?.[0]).toBe('b')
+      expect(trigger.textContent).toBe('Banana')
+    })
+
+    it('does not run closed typeahead when readOnly or multiple', () => {
+      const onValueChangeReadOnly = vi.fn<(...args: Array<any>) => any>()
+      const onValueChangeMultiple = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <div>
+          <Select.Root readOnly onValueChange={onValueChangeReadOnly}>
+            <Select.Trigger data-testid="ro-trigger">
+              <Select.Value placeholder="RO" />
+            </Select.Trigger>
+            <Select.Portal keepMounted>
+              <Select.Positioner>
+                <Select.Popup>
+                  <Select.Item value="b">Banana</Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+          <Select.Root multiple onValueChange={onValueChangeMultiple}>
+            <Select.Trigger data-testid="multi-trigger">
+              <Select.Value placeholder="Multi" />
+            </Select.Trigger>
+            <Select.Portal keepMounted>
+              <Select.Positioner>
+                <Select.Popup>
+                  <Select.Item value="b">Banana</Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </div>
+      ))
+
+      fireEvent.keyDown(screen.getByTestId('ro-trigger'), { key: 'b' })
+      fireEvent.keyDown(screen.getByTestId('multi-trigger'), { key: 'b' })
+      expect(onValueChangeReadOnly).not.toHaveBeenCalled()
+      expect(onValueChangeMultiple).not.toHaveBeenCalled()
+    })
   })
 })

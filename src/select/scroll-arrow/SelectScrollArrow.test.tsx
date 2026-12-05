@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { flush } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Select } from '../index'
@@ -106,6 +106,45 @@ describe('select.ScrollArrow', () => {
     expect(upArrow.hasAttribute('data-visible')).toBe(false)
   })
 
+  it('snaps to the exact bottom edge and hides down arrow when scrolling down reaches the end', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 196 })
+                }
+              >
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.List>
+              <Select.ScrollDownArrow keepMounted data-testid="down-arrow" />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const list = screen.getByTestId('list')
+    const downArrow = screen.getByTestId('down-arrow')
+    expect(downArrow.hasAttribute('data-visible')).toBe(true)
+
+    fireEvent.mouseMove(downArrow, { clientX: 5, clientY: 5, movementX: 2, movementY: 0 })
+    vi.advanceTimersByTime(45)
+    flush()
+    expect(list.scrollTop).toBe(200)
+    expect(downArrow.hasAttribute('data-visible')).toBe(false)
+  })
+
   it('scrolls the popup itself when no Select.List is rendered and hides when at edge', () => {
     vi.useFakeTimers()
 
@@ -166,6 +205,198 @@ describe('select.ScrollArrow', () => {
     expect(downArrow.hasAttribute('data-visible')).toBe(false)
     fireEvent.mouseMove(downArrow, { clientX: 10, clientY: 10, movementX: 1, movementY: 0 })
     vi.advanceTimersByTime(100)
+    expect(downArrow.hasAttribute('data-visible')).toBe(false)
+  })
+
+  it('updates arrow visibility when the scroll container fires scroll events', () => {
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.ScrollUpArrow data-testid="up-arrow" />
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 0 })
+                }
+              >
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+              </Select.List>
+              <Select.ScrollDownArrow data-testid="down-arrow" />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const list = screen.getByTestId('list')
+    expect(screen.queryByTestId('up-arrow')).toBeNull()
+    expect(screen.queryByTestId('down-arrow')).not.toBeNull()
+
+    list.scrollTop = 100
+    fireEvent.scroll(list)
+    flush()
+    expect(screen.queryByTestId('up-arrow')).not.toBeNull()
+    expect(screen.queryByTestId('down-arrow')).not.toBeNull()
+
+    list.scrollTop = 200
+    fireEvent.scroll(list)
+    flush()
+    expect(screen.queryByTestId('up-arrow')).not.toBeNull()
+    expect(screen.queryByTestId('down-arrow')).toBeNull()
+  })
+
+  it('does not mount arrows when keepMounted is false and content does not overflow', () => {
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.ScrollUpArrow data-testid="up-arrow" />
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 100, clientHeight: 100, scrollTop: 0 })
+                }
+              >
+                <Select.Item value="a">Alpha</Select.Item>
+              </Select.List>
+              <Select.ScrollDownArrow data-testid="down-arrow" />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    expect(screen.queryByTestId('up-arrow')).toBeNull()
+    expect(screen.queryByTestId('down-arrow')).toBeNull()
+  })
+
+  it('passes direction, visible, side, and align state to class, style, and render callbacks', () => {
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner side="top" align="end">
+            <Select.Popup>
+              <Select.ScrollUpArrow
+                keepMounted
+                data-testid="up-arrow"
+                class={(s) => `${s.direction}-${s.visible ? 'vis' : 'hid'}-${s.side}-${s.align}`}
+                style={(s) => ({ opacity: s.visible ? '1' : '0.2' })}
+                render={(props, s) => <span {...props} data-render-dir={s.direction} />}
+              >
+                Up
+              </Select.ScrollUpArrow>
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 50 })
+                }
+              >
+                <Select.Item value="a">Alpha</Select.Item>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const upArrow = screen.getByTestId('up-arrow')
+    expect(upArrow.tagName).toBe('SPAN')
+    expect(upArrow.textContent).toBe('Up')
+    expect(upArrow.getAttribute('data-render-dir')).toBe('up')
+    expect(upArrow.className).toBe('up-vis-top-end')
+    expect(upArrow.style.opacity).toBe('1')
+  })
+
+  it('composes user onMouseMove and onPointerLeave handlers', () => {
+    vi.useFakeTimers()
+    const onMouseMove = vi.fn<() => void>()
+    const onPointerLeave = vi.fn<() => void>()
+
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 0 })
+                }
+              >
+                <Select.Item value="a">Alpha</Select.Item>
+              </Select.List>
+              <Select.ScrollDownArrow
+                keepMounted
+                data-testid="down-arrow"
+                onMouseMove={onMouseMove}
+                onPointerLeave={onPointerLeave}
+              />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const downArrow = screen.getByTestId('down-arrow')
+    fireEvent.mouseMove(downArrow, { clientX: 12, clientY: 12, movementX: 1, movementY: 0 })
+    fireEvent.pointerLeave(downArrow)
+
+    expect(onMouseMove).toHaveBeenCalledTimes(1)
+    expect(onPointerLeave).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops auto-scrolling and resets visibility when the select closes', () => {
+    vi.useFakeTimers()
+    const [open, setOpen] = createSignal(true)
+
+    render(() => (
+      <Select.Root open={open()} onOpenChange={setOpen}>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal keepMounted>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 0 })
+                }
+              >
+                <Select.Item value="a">Alpha</Select.Item>
+              </Select.List>
+              <Select.ScrollDownArrow keepMounted data-testid="down-arrow" />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const list = screen.getByTestId('list')
+    const downArrow = screen.getByTestId('down-arrow')
+    fireEvent.mouseMove(downArrow, { clientX: 10, clientY: 10, movementX: 1, movementY: 0 })
+
+    setOpen(false)
+    flush()
+    vi.advanceTimersByTime(100)
+    expect(list.scrollTop).toBe(0)
     expect(downArrow.hasAttribute('data-visible')).toBe(false)
   })
 })
