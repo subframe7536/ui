@@ -238,4 +238,41 @@ describe('<Checkbox.Indicator />', () => {
     expect(fnInd.getAttribute('data-state-checked')).toBe('true')
     expect(fnInd.textContent).toBe('OK')
   })
+
+  it('renders empty without default icon when no children are provided', () => {
+    render(() => (
+      <Checkbox.Root aria-label="Empty indicator" defaultChecked>
+        <Checkbox.Indicator data-testid="empty-indicator" />
+      </Checkbox.Root>
+    ))
+
+    const ind = screen.getByTestId('empty-indicator')
+    expect(ind.textContent).toBe('')
+    expect(ind.childNodes.length).toBe(0)
+  })
+
+  it('updates function render state reactively when transitioning from indeterminate to checked', () => {
+    const [indeterminate, setIndeterminate] = createSignal(true)
+    const [checked, setChecked] = createSignal(false)
+
+    render(() => (
+      <Checkbox.Root aria-label="Parent" checked={checked()} indeterminate={indeterminate()}>
+        <Checkbox.Indicator
+          data-testid="reactive-indicator"
+          render={(props, state) => (
+            <span {...props}>{state.indeterminate ? 'minus' : 'check'}</span>
+          )}
+        />
+      </Checkbox.Root>
+    ))
+
+    const ind = screen.getByTestId('reactive-indicator')
+    expect(ind.textContent).toBe('minus')
+
+    setIndeterminate(false)
+    setChecked(true)
+    flush()
+
+    expect(ind.textContent).toBe('check')
+  })
 })

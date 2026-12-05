@@ -56,6 +56,42 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps): JSX.Element {
     transitionStatus: transition.transitionStatus(),
   })
 
+  const renderState: CheckboxIndicatorState = {
+    get checked() {
+      return rootState().checked
+    },
+    get indeterminate() {
+      return rootState().indeterminate
+    },
+    get disabled() {
+      return rootState().disabled
+    },
+    get readOnly() {
+      return rootState().readOnly
+    },
+    get required() {
+      return rootState().required
+    },
+    get valid() {
+      return rootState().valid
+    },
+    get dirty() {
+      return rootState().dirty
+    },
+    get touched() {
+      return rootState().touched
+    },
+    get filled() {
+      return rootState().filled
+    },
+    get focused() {
+      return rootState().focused
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
+  }
+
   const rest = omit(props, 'render', 'class', 'style', 'keepMounted', 'ref')
 
   const Render = (p: RenderElementProps<'span'>): JSX.Element => {
@@ -63,7 +99,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps): JSX.Element {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: CheckboxIndicatorState) => JSX.Element)(
           p as Record<string, unknown>,
-          state(),
+          renderState,
         ),
       )
     }
