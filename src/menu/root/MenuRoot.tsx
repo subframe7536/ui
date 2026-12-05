@@ -250,6 +250,17 @@ export function MenuRootInternal<Payload = unknown>(
 
   const [unmountPrevented, setUnmountPrevented] = createSignal(false)
 
+  // Keep Menubar's hasSubmenuOpen in sync when menu open is controlled externally.
+  // Registered early so hasSubmenuOpen clears before focus-restoration effects run on close.
+  createEffect(
+    () => ({ isOpen: open(), p: parent() }),
+    ({ isOpen, p }) => {
+      if (p.type === 'menubar') {
+        p.context.onSubmenuOpenChange(contextValue, isOpen, REASONS.none)
+      }
+    },
+  )
+
   // Filter state (only active when wrapped in Menu.FilterProvider)
   const hasFilter = Boolean(filterProviderCtx)
   const filterOptions = createMemo(() => filterProviderCtx?.options() ?? {})

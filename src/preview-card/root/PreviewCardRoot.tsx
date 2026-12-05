@@ -416,9 +416,6 @@ export function PreviewCardRoot<Payload = unknown>(
     () => ({ id: activeTriggerId(), isOpen: open(), handle: props.handle }),
     ({ id, isOpen }) => {
       if (id === undefined || id === null) {
-        if (isOpen) {
-          setPayloadState(undefined)
-        }
         return
       }
       const entry = findTrigger(id)
