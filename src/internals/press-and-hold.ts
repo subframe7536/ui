@@ -47,8 +47,8 @@ export function createPressAndHold(options: CreatePressAndHoldOptions): PressAnd
     if (!attachedWindow) {
       return
     }
-    attachedWindow.removeEventListener('pointerup', handleGlobalRelease)
-    attachedWindow.removeEventListener('pointercancel', handleGlobalRelease)
+    attachedWindow.removeEventListener('pointerup', handleGlobalRelease, true)
+    attachedWindow.removeEventListener('pointercancel', handleGlobalRelease, true)
     attachedWindow.removeEventListener('blur', handleGlobalRelease)
     attachedWindow = undefined
   }
@@ -82,8 +82,8 @@ export function createPressAndHold(options: CreatePressAndHoldOptions): PressAnd
       (typeof window !== 'undefined' ? window : undefined)
     if (win) {
       attachedWindow = win
-      win.addEventListener('pointerup', handleGlobalRelease)
-      win.addEventListener('pointercancel', handleGlobalRelease)
+      win.addEventListener('pointerup', handleGlobalRelease, true)
+      win.addEventListener('pointercancel', handleGlobalRelease, true)
       win.addEventListener('blur', handleGlobalRelease)
     }
 

@@ -1132,7 +1132,7 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
     },
     onPointerCancel: (e) => {
       if (enabled()) {
-        handleEnd(e)
+        cancelSwipeInteraction(e)
       }
     },
     onTouchStart: (e) => {
@@ -1152,7 +1152,7 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
     },
     onTouchCancel: (e) => {
       if (enabled()) {
-        handleEnd(e)
+        cancelSwipeInteraction(e)
       }
     },
     moveNative,

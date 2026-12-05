@@ -164,7 +164,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       return
     }
     return () => {
-      const finalFocus = props.finalFocus
+      const finalFocus = untrack(() => props.finalFocus)
       if (finalFocus === false) {
         return
       }
