@@ -590,7 +590,9 @@ export function AriaCombobox<
       }
     } else {
       setCloseQuery(null)
-      setQueryChangedAfterOpen(false)
+      setQueryChangedAfterOpen(
+        eventDetails.reason === 'input-change' || eventDetails.reason === 'input-clear',
+      )
     }
     setOpenInternal(nextOpen)
   }

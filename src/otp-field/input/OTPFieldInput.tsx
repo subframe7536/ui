@@ -435,7 +435,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       inputmode={root.inputMode()}
       autocomplete={index() === 0 ? root.autoComplete() : 'off'}
       autocorrect="off"
-      spellcheck={false}
+      spellcheck="false"
       enterkeyhint={index() === root.length() - 1 ? 'done' : 'next'}
       maxlength={index() === 0 ? root.length() : undefined}
       tabindex={root.activeIndex() === index() ? 0 : -1}

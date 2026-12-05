@@ -103,7 +103,7 @@ export function AutocompleteRoot<ItemValue = any>(
       fillInputOnItemPress
       filter={resolvedFilter()}
       filterQuery={mode() === 'both' ? resolvedQuery() : undefined}
-      autoComplete={mode()}
+      autoComplete={props.readOnly ? 'none' : mode()}
       inputValue={resolvedInputValue()}
       defaultInputValue={props.defaultValue}
       onInputValueChange={handleValueChange}
