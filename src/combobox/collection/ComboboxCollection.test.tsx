@@ -1,4 +1,5 @@
-import { render } from '@solidjs/testing-library'
+import { render, screen } from '@solidjs/testing-library'
+import { flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Combobox } from '../index'
@@ -9,7 +10,7 @@ describe('<Combobox.Collection />', () => {
       { value: 'Fruits', items: ['Apple', 'Apricot'] },
       { value: 'Vegetables', items: ['Carrot'] },
     ]
-    const { getAllByRole, getByText } = render(() => (
+    render(() => (
       <Combobox.Root items={groups} inline open>
         <Combobox.List>
           {(group: { value: string; items: Array<string> }) => (
@@ -23,9 +24,31 @@ describe('<Combobox.Collection />', () => {
         </Combobox.List>
       </Combobox.Root>
     ))
+    flush()
 
-    expect(getByText('Fruits')).toBeTruthy()
-    expect(getByText('Vegetables')).toBeTruthy()
-    expect(getAllByRole('option')).toHaveLength(3)
+    expect(screen.getByText('Fruits')).toBeTruthy()
+    expect(screen.getByText('Vegetables')).toBeTruthy()
+    expect(screen.getAllByRole('option')).toHaveLength(3)
+  })
+
+  it('renders nothing when a nested group does not provide items', () => {
+    render(() => (
+      <Combobox.Root defaultOpen>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                <Combobox.Group data-testid="group">
+                  <Combobox.Collection>{(item: string) => <span>{item}</span>}</Combobox.Collection>
+                </Combobox.Group>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('group').innerHTML).toBe('')
   })
 })

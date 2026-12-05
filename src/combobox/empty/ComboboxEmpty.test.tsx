@@ -1,17 +1,18 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Combobox } from '../index'
 
 describe('<Combobox.Empty />', () => {
-  it('renders children only when filtered items are empty', () => {
+  it('renders children when there are no filtered items', () => {
     render(() => (
-      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+      <Combobox.Root items={[]} defaultOpen>
         <Combobox.Input />
         <Combobox.Portal>
           <Combobox.Positioner>
             <Combobox.Popup>
-              <Combobox.Empty>No matches</Combobox.Empty>
+              <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
               <Combobox.List>
                 {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
               </Combobox.List>
@@ -20,11 +21,158 @@ describe('<Combobox.Empty />', () => {
         </Combobox.Portal>
       </Combobox.Root>
     ))
+    flush()
 
-    const status = screen.getByRole('status')
-    expect(status.textContent).toBe('')
+    const empty = screen.getByTestId('empty')
+    expect(empty.textContent).toBe('No results')
+    expect(empty.getAttribute('role')).toBe('status')
+    expect(empty.getAttribute('aria-live')).toBe('polite')
+    expect(empty.getAttribute('aria-atomic')).toBe('true')
+  })
 
-    fireEvent.input(screen.getByRole('combobox'), { target: { value: 'xyz' } })
-    expect(status.textContent).toBe('No matches')
+  it('does not render children when there are items', () => {
+    render(() => (
+      <Combobox.Root items={['a']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('empty').textContent).toBe('')
+    expect(screen.queryByText(/No results/)).toBeNull()
+  })
+
+  it('renders when the search query matches no items', () => {
+    render(() => (
+      <Combobox.Root items={['a', 'b', 'c']} defaultInputValue="d" defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('empty').textContent).toBe('No results')
+  })
+
+  it('does not render when the search query matches an item', () => {
+    render(() => (
+      <Combobox.Root items={['a', 'b', 'c']} defaultInputValue="c" defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.queryByText(/No results/)).toBeNull()
+  })
+
+  it('updates live region content when items become empty dynamically', () => {
+    const [items, setItems] = createSignal(['a'])
+    render(() => (
+      <Combobox.Root items={items()} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('empty').textContent).toBe('')
+    expect(screen.getByRole('status')).toBe(screen.getByTestId('empty'))
+
+    setItems([])
+    flush()
+
+    expect(screen.getByTestId('empty').textContent).toBe('No results')
+  })
+
+  it('toggles empty message as user types a non-matching and matching query', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.Empty data-testid="empty">Nothing found</Combobox.Empty>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const input = screen.getByRole('combobox')
+    expect(screen.getByTestId('empty').textContent).toBe('')
+
+    fireEvent.input(input, { target: { value: 'zzz' } })
+    flush()
+    expect(screen.getByTestId('empty').textContent).toBe('Nothing found')
+
+    fireEvent.input(input, { target: { value: 'App' } })
+    flush()
+    expect(screen.getByTestId('empty').textContent).toBe('')
+  })
+
+  it('preserves a custom render prop on the element', () => {
+    render(() => (
+      <Combobox.Root items={[]} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.Empty render={(props) => <p {...props} data-testid="custom-empty" />}>
+                No results
+              </Combobox.Empty>
+              <Combobox.List />
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const empty = screen.getByTestId('custom-empty')
+    expect(empty.tagName).toBe('P')
+    expect(screen.getByRole('status')).toBe(empty)
+    expect(empty.textContent).toBe('No results')
   })
 })

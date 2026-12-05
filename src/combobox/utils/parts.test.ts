@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { getChipNavigationKeys, getIndexAfterChipRemoval } from './parts'
+import type { ComboboxRootContextValue } from '../root/ComboboxRootContext'
+
+import { clickHighlightedItem, getChipNavigationKeys, getIndexAfterChipRemoval } from './parts'
 
 describe('combobox part utils', () => {
   it('returns direction-aware chip navigation keys', () => {
@@ -12,5 +14,36 @@ describe('combobox part utils', () => {
     expect(getIndexAfterChipRemoval(0, 1)).toBeUndefined()
     expect(getIndexAfterChipRemoval(0, 3)).toBe(0)
     expect(getIndexAfterChipRemoval(2, 3)).toBe(1)
+  })
+
+  it('does nothing when the highlighted item is not rendered', () => {
+    const nativeEvent = new KeyboardEvent('keydown', { key: 'Enter' })
+    const ctx = {
+      items: () => [],
+      selectionEventRef: { current: null },
+    } as unknown as ComboboxRootContextValue
+
+    clickHighlightedItem(ctx, 1, nativeEvent)
+
+    expect(ctx.selectionEventRef.current).toBeNull()
+  })
+
+  it('clicks the rendered highlighted item with the originating event', () => {
+    const click = vi.fn<() => void>()
+    const nativeEvent = new KeyboardEvent('keydown', { key: 'Enter' })
+    let selectionEventAtClick: Event | null = null
+    const ctx = {
+      items: () => [{ element: () => ({ click }) }],
+      selectionEventRef: { current: null },
+    } as unknown as ComboboxRootContextValue
+    click.mockImplementation(() => {
+      selectionEventAtClick = ctx.selectionEventRef.current
+    })
+
+    clickHighlightedItem(ctx, 0, nativeEvent)
+
+    expect(click).toHaveBeenCalledOnce()
+    expect(selectionEventAtClick).toBe(nativeEvent)
+    expect(ctx.selectionEventRef.current).toBeNull()
   })
 })
