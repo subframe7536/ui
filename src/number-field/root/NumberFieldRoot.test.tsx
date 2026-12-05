@@ -1,197 +1,2480 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Field } from '../../field'
 import { Form } from '../../form'
 import { NumberField } from '../index'
 
+function pasteInto(input: HTMLInputElement, text: string) {
+  const pasteEvent = new Event('paste', { bubbles: true, cancelable: true })
+  Object.defineProperty(pasteEvent, 'clipboardData', {
+    value: {
+      getData: (type: string) => (type === 'text/plain' ? text : ''),
+    },
+  })
+  input.dispatchEvent(pasteEvent)
+  flush()
+}
+
 describe('<NumberField.Root />', () => {
-  it('renders uncontrolled defaultValue and updates via steppers and input', () => {
-    render(() => (
-      <NumberField.Root defaultValue={5}>
-        <NumberField.Group>
-          <NumberField.Decrement>-</NumberField.Decrement>
+  describe('prop: defaultValue', () => {
+    it('renders empty input when defaultValue is undefined', () => {
+      render(() => (
+        <NumberField.Root>
           <NumberField.Input />
-          <NumberField.Increment>+</NumberField.Increment>
-        </NumberField.Group>
-      </NumberField.Root>
-    ))
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('')
+    })
 
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    expect(input.value).toBe('5')
+    it('renders initial defaultValue', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('5')
+    })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
-    expect(input.value).toBe('6')
+    it('renders defaultValue={0}', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('0')
+    })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
-    expect(input.value).toBe('5')
+    it('renders negative defaultValue', () => {
+      render(() => (
+        <NumberField.Root defaultValue={-42}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('-42')
+    })
+
+    it('renders decimal defaultValue formatted for locale', () => {
+      render(() => (
+        <NumberField.Root defaultValue={12.5} locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('12.5')
+    })
+
+    it('updates uncontrolled defaultValue via steppers and input', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5}>
+          <NumberField.Group>
+            <NumberField.Decrement>-</NumberField.Decrement>
+            <NumberField.Input />
+            <NumberField.Increment>+</NumberField.Increment>
+          </NumberField.Group>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe('5')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('6')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      expect(input.value).toBe('5')
+    })
   })
 
-  it('supports controlled value and cancelable onValueChange', () => {
-    const onValueChange = vi.fn<(...args: Array<any>) => any>()
-    const [val, setVal] = createSignal<number | null>(10)
+  describe('prop: value', () => {
+    it('renders controlled value', () => {
+      render(() => (
+        <NumberField.Root value={10}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('10')
+    })
 
-    render(() => (
-      <NumberField.Root
-        value={val()}
-        onValueChange={(next, details) => {
-          onValueChange(next, details)
-          if (next === 11) {
-            details.cancel()
-            return
-          }
-          setVal(next)
-        }}
-      >
-        <NumberField.Input />
-        <NumberField.Increment>+</NumberField.Increment>
-        <NumberField.Decrement>-</NumberField.Decrement>
-      </NumberField.Root>
-    ))
+    it('renders empty string when controlled value is null', () => {
+      render(() => (
+        <NumberField.Root value={null}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('')
+    })
 
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    expect(input.value).toBe('10')
+    it('updates displayed value when controlled value signal changes', () => {
+      const [value, setValue] = createSignal<number | null>(5)
+      render(() => (
+        <NumberField.Root value={value()}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
 
-    // Canceled increment
-    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
-    expect(input.value).toBe('10')
-    expect(onValueChange).toHaveBeenCalledWith(11, expect.objectContaining({ isCanceled: true }))
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe('5')
 
-    // Allowed decrement
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
-    expect(input.value).toBe('9')
-  })
+      setValue(99)
+      flush()
+      expect(input.value).toBe('99')
 
-  it('formats with Intl.NumberFormat options and locale', () => {
-    render(() => (
-      <NumberField.Root
-        defaultValue={1234.5}
-        locale="de-DE"
-        format={{ style: 'currency', currency: 'EUR' }}
-      >
-        <NumberField.Input />
-      </NumberField.Root>
-    ))
+      setValue(null)
+      flush()
+      expect(input.value).toBe('')
+    })
 
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    expect(input.value).toContain('1.234,50')
-    expect(input.value).toContain('€')
-  })
-
-  it('supports step="any", smallStep, largeStep, and snapOnStep', () => {
-    render(() => (
-      <NumberField.Root defaultValue={2.3} step={1} smallStep={0.1} largeStep={10} snapOnStep>
-        <NumberField.Input />
-      </NumberField.Root>
-    ))
-
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    fireEvent.keyDown(input, { key: 'ArrowUp' })
-    expect(input.value).toBe('3')
-
-    fireEvent.keyDown(input, { key: 'ArrowUp', shiftKey: true })
-    expect(input.value).toBe('10')
-
-    fireEvent.keyDown(input, { key: 'ArrowUp', altKey: true })
-    expect(input.value).toBe('10.1')
-  })
-
-  it('supports allowWheelScrub while focused', () => {
-    const onValueChange = vi.fn<(...args: Array<any>) => any>()
-    const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
-
-    render(() => (
-      <NumberField.Root
-        defaultValue={5}
-        allowWheelScrub
-        onValueChange={onValueChange}
-        onValueCommitted={onValueCommitted}
-      >
-        <NumberField.Input />
-      </NumberField.Root>
-    ))
-
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    input.focus()
-
-    fireEvent.wheel(input, { deltaY: -100 })
-    expect(input.value).toBe('6')
-    expect(onValueChange).toHaveBeenCalledWith(
-      6,
-      expect.objectContaining({ reason: 'wheel', direction: 1 }),
-    )
-    expect(onValueCommitted).toHaveBeenCalledWith(6, expect.objectContaining({ reason: 'wheel' }))
-
-    fireEvent.wheel(input, { deltaY: 100 })
-    expect(input.value).toBe('5')
-  })
-
-  it('resets uncontrolled value on native form reset', () => {
-    const onValueChange = vi.fn<(...args: Array<any>) => any>()
-
-    render(() => (
-      <form data-testid="form">
-        <NumberField.Root defaultValue={4} name="count" onValueChange={onValueChange}>
+    it('keeps controlled value unchanged when onValueChange does not update signal', () => {
+      render(() => (
+        <NumberField.Root value={10}>
           <NumberField.Input />
           <NumberField.Increment>+</NumberField.Increment>
         </NumberField.Root>
-      </form>
-    ))
+      ))
 
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
-    expect(input.value).toBe('5')
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('10')
+    })
 
-    const form = screen.getByTestId('form') as HTMLFormElement
-    form.reset()
-    fireEvent(form, new Event('reset'))
+    it('updates controlled value when onValueChange updates signal', () => {
+      const [value, setValue] = createSignal<number | null>(10)
+      render(() => (
+        <NumberField.Root value={value()} onValueChange={setValue}>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
 
-    expect(input.value).toBe('4')
-    expect(onValueChange).toHaveBeenLastCalledWith(4, expect.objectContaining({ reason: 'none' }))
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      flush()
+      expect(input.value).toBe('11')
+    })
+
+    it('supports value={0} as a valid controlled number', () => {
+      render(() => (
+        <NumberField.Root value={0}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('0')
+    })
+
+    it('formats large controlled values with grouping', () => {
+      render(() => (
+        <NumberField.Root value={1_234_567} locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('1,234,567')
+    })
+
+    it('updates hidden input value when controlled value changes', () => {
+      const [value, setValue] = createSignal<number | null>(7)
+      const { container } = render(() => (
+        <NumberField.Root value={value()} name="qty">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.value).toBe('7')
+
+      setValue(42)
+      flush()
+      expect(hidden.value).toBe('42')
+
+      setValue(null)
+      flush()
+      expect(hidden.value).toBe('')
+    })
+
+    it('takes precedence over defaultValue when both are provided', () => {
+      render(() => (
+        <NumberField.Root value={20} defaultValue={5}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('20')
+    })
+
+    it('supports canceling controlled value updates via details.cancel()', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      const [val, setVal] = createSignal<number | null>(10)
+
+      render(() => (
+        <NumberField.Root
+          value={val()}
+          onValueChange={(next, details) => {
+            onValueChange(next, details)
+            if (next === 11) {
+              details.cancel()
+              return
+            }
+            setVal(next)
+          }}
+        >
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+          <NumberField.Decrement>-</NumberField.Decrement>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      flush()
+      expect(input.value).toBe('10')
+      expect(onValueChange).toHaveBeenCalledWith(11, expect.objectContaining({ isCanceled: true }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      flush()
+      expect(input.value).toBe('9')
+    })
   })
 
-  it('integrates with Field.Root and Form', () => {
-    render(() => (
-      <Form>
+  describe('prop: onValueChange', () => {
+    it('fires with reason "input-change" when typing a parseable number', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '42' } })
+      expect(onValueChange).toHaveBeenCalledWith(
+        42,
+        expect.objectContaining({ reason: 'input-change' }),
+      )
+    })
+
+    it('fires with reason "input-clear" and null when input is cleared', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '' } })
+      expect(onValueChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: 'input-clear' }),
+      )
+    })
+
+    it('fires with reason "input-paste" when pasting a number', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      pasteInto(screen.getByRole('textbox') as HTMLInputElement, '123')
+      expect(onValueChange).toHaveBeenCalledWith(
+        123,
+        expect.objectContaining({ reason: 'input-paste' }),
+      )
+    })
+
+    it('fires with reason "keyboard" and direction 1 on ArrowUp', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowUp' })
+      expect(onValueChange).toHaveBeenCalledWith(
+        6,
+        expect.objectContaining({ reason: 'keyboard', direction: 1 }),
+      )
+    })
+
+    it('fires with reason "keyboard" and direction -1 on ArrowDown', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowDown' })
+      expect(onValueChange).toHaveBeenCalledWith(
+        4,
+        expect.objectContaining({ reason: 'keyboard', direction: -1 }),
+      )
+    })
+
+    it('fires with reason "keyboard" on Home and End', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} min={0} max={10} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.keyDown(input, { key: 'Home' })
+      expect(onValueChange).toHaveBeenCalledWith(0, expect.objectContaining({ reason: 'keyboard' }))
+
+      fireEvent.keyDown(input, { key: 'End' })
+      expect(onValueChange).toHaveBeenCalledWith(
+        10,
+        expect.objectContaining({ reason: 'keyboard' }),
+      )
+    })
+
+    it('fires with reason "increment-press" and direction 1 on increment click', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(onValueChange).toHaveBeenCalledWith(
+        6,
+        expect.objectContaining({ reason: 'increment-press', direction: 1 }),
+      )
+    })
+
+    it('fires with reason "decrement-press" and direction -1 on decrement click', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input />
+          <NumberField.Decrement>-</NumberField.Decrement>
+        </NumberField.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      expect(onValueChange).toHaveBeenCalledWith(
+        4,
+        expect.objectContaining({ reason: 'decrement-press', direction: -1 }),
+      )
+    })
+
+    it('fires with reason "wheel" on wheel scrub', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(onValueChange).toHaveBeenCalledWith(
+        6,
+        expect.objectContaining({ reason: 'wheel', direction: 1 }),
+      )
+    })
+
+    it('fires with reason "scrub" on scrub area drag', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.ScrubArea data-testid="scrub" />
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.pointerDown(screen.getByTestId('scrub'), {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 10,
+      })
+      const moveEvent = new Event('pointermove', { bubbles: true, cancelable: true })
+      Object.defineProperty(moveEvent, 'movementX', { value: 2 })
+      Object.defineProperty(moveEvent, 'movementY', { value: 0 })
+      window.dispatchEvent(moveEvent)
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith(
+        7,
+        expect.objectContaining({ reason: 'scrub', direction: 1 }),
+      )
+      fireEvent.pointerUp(window, { button: 0, pointerType: 'mouse' })
+    })
+
+    it('cancels uncontrolled state update when details.cancel() is called', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          onValueChange={(_val, details) => {
+            details.cancel()
+          }}
+        >
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('5')
+    })
+
+    it('does not fire when stepping at max boundary', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={10} max={10} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowUp' })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('does not fire when stepping at min boundary', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={0} min={0} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowDown' })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('fires with 0 when stepping an empty field', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowUp' })
+      expect(onValueChange).toHaveBeenCalledWith(0, expect.objectContaining({ reason: 'keyboard' }))
+    })
+  })
+
+  describe('typing behavior (parseable changes)', () => {
+    it('accepts typing a bare minus sign without firing onValueChange yet', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '-' } })
+      expect(input.value).toBe('-')
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('accepts typing a bare decimal point without firing onValueChange yet', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '.' } })
+      expect(input.value).toBe('.')
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('parses decimal after leading dot', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root locale="en-US" onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '.5' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(0.5)
+    })
+
+    it('parses negative decimals', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root locale="en-US" onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '-3.14' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(-3.14)
+    })
+
+    it('parses Arabic-Indic digits typed into input', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '١٢٣' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(123)
+    })
+
+    it('parses Persian digits typed into input', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '۴۵۶' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(456)
+    })
+
+    it('parses Han numerals typed into input', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '一二三' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(123)
+    })
+
+    it('parses fullwidth digits typed into input', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root locale="en-US" onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '７８９．５' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(789.5)
+    })
+
+    it('parses trailing minus sign typed into input', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root locale="en-US" onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '42-' } })
+      expect(onValueChange.mock.lastCall?.[0]).toBe(-42)
+    })
+
+    it('reverts invalid characters pasted or injected via input event', () => {
+      render(() => (
+        <NumberField.Root defaultValue={10}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '10xyz' } })
+      expect(input.value).toBe('10')
+    })
+
+    it('treats whitespace-only input as clearing the field', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={10} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '   ' } })
+      expect(onValueChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: 'input-clear' }),
+      )
+    })
+
+    it('preserves trailing zeros while typing until blur', () => {
+      render(() => (
+        <NumberField.Root locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '1.500' } })
+      expect(input.value).toBe('1.500')
+
+      fireEvent.blur(input)
+      expect(input.value).toBe('1.5')
+    })
+  })
+
+  describe('prop: onValueCommitted', () => {
+    it('does not fire while typing, only on blur', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.input(input, { target: { value: '123' } })
+      expect(onValueCommitted).not.toHaveBeenCalled()
+
+      fireEvent.blur(input)
+      expect(onValueCommitted).toHaveBeenCalledTimes(1)
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        123,
+        expect.objectContaining({ reason: 'input-blur' }),
+      )
+    })
+
+    it('does not fire on blur when value was not edited', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      expect(onValueCommitted).not.toHaveBeenCalled()
+    })
+
+    it('fires with reason "input-clear" on blur after clearing input', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.input(input, { target: { value: '' } })
+      fireEvent.blur(input)
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: 'input-clear' }),
+      )
+    })
+
+    it('fires immediately on ArrowUp and ArrowDown with reason "keyboard"', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        6,
+        expect.objectContaining({ reason: 'keyboard' }),
+      )
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({ reason: 'keyboard' }),
+      )
+    })
+
+    it('fires immediately on Home and End with reason "keyboard"', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} min={0} max={10} onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.keyDown(input, { key: 'Home' })
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({ reason: 'keyboard' }),
+      )
+
+      fireEvent.keyDown(input, { key: 'End' })
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        10,
+        expect.objectContaining({ reason: 'keyboard' }),
+      )
+    })
+
+    it('fires on increment/decrement button click', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueCommitted={onValueCommitted}>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        6,
+        expect.objectContaining({ reason: 'increment-press' }),
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({ reason: 'decrement-press' }),
+      )
+    })
+
+    it('fires on wheel scrub with reason "wheel"', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(onValueCommitted).toHaveBeenCalledWith(6, expect.objectContaining({ reason: 'wheel' }))
+    })
+
+    it('fires on scrub release with reason "scrub"', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} onValueCommitted={onValueCommitted}>
+          <NumberField.ScrubArea data-testid="scrub" />
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.pointerDown(screen.getByTestId('scrub'), {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 10,
+      })
+      const moveEvent = new Event('pointermove', { bubbles: true, cancelable: true })
+      Object.defineProperty(moveEvent, 'movementX', { value: 3 })
+      Object.defineProperty(moveEvent, 'movementY', { value: 0 })
+      window.dispatchEvent(moveEvent)
+      flush()
+      expect(onValueCommitted).not.toHaveBeenCalled()
+
+      fireEvent.pointerUp(window, { button: 0, pointerType: 'mouse' })
+      expect(onValueCommitted).toHaveBeenCalledWith(8, expect.objectContaining({ reason: 'scrub' }))
+    })
+
+    it('does not fire when keyboard step is canceled', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          onValueChange={(_val, details) => details.cancel()}
+          onValueCommitted={onValueCommitted}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowUp' })
+      expect(onValueCommitted).not.toHaveBeenCalled()
+    })
+
+    it('does not fire when wheel step is canceled', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          allowWheelScrub
+          onValueChange={(_val, details) => details.cancel()}
+          onValueCommitted={onValueCommitted}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(onValueCommitted).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('prop: disabled', () => {
+    it('disables input and stepper buttons and sets data-disabled', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} disabled data-testid="root">
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByTestId('root').getAttribute('data-disabled')).toBe('')
+      expect((screen.getByRole('textbox') as HTMLInputElement).disabled).toBe(true)
+      expect((screen.getByRole('button', { name: 'Increase' }) as HTMLButtonElement).disabled).toBe(
+        true,
+      )
+      expect((screen.getByRole('button', { name: 'Decrease' }) as HTMLButtonElement).disabled).toBe(
+        true,
+      )
+    })
+
+    it('blocks keyboard stepping when disabled', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} disabled onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowUp' })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('blocks wheel scrubbing when disabled', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} disabled allowWheelScrub onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.wheel(screen.getByRole('textbox'), { deltaY: -100 })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('disables hidden input when disabled', () => {
+      const { container } = render(() => (
+        <NumberField.Root defaultValue={5} disabled name="count">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.disabled).toBe(true)
+    })
+
+    it('inherits disabled state from Field.Root', () => {
+      render(() => (
+        <Field.Root disabled>
+          <NumberField.Root defaultValue={5} data-testid="root">
+            <NumberField.Input />
+          </NumberField.Root>
+        </Field.Root>
+      ))
+
+      expect(screen.getByTestId('root').getAttribute('data-disabled')).toBe('')
+      expect((screen.getByRole('textbox') as HTMLInputElement).disabled).toBe(true)
+    })
+  })
+
+  describe('prop: readOnly', () => {
+    it('sets readonly attribute on input and data-readonly on root', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} readOnly data-testid="root">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByTestId('root').getAttribute('data-readonly')).toBe('')
+      expect((screen.getByRole('textbox') as HTMLInputElement).readOnly).toBe(true)
+    })
+
+    it('blocks keyboard stepping when readOnly', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} readOnly onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'ArrowUp' })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('blocks stepper button clicks when readOnly', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} readOnly onValueChange={onValueChange}>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('blocks wheel scrubbing when readOnly', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} readOnly allowWheelScrub onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('does not commit on blur when readOnly', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} readOnly onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      expect(onValueCommitted).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('prop: required', () => {
+    it('sets required attribute on visible and hidden inputs and data-required on root', () => {
+      const { container } = render(() => (
+        <NumberField.Root required data-testid="root" name="amount">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByTestId('root').getAttribute('data-required')).toBe('')
+      expect((screen.getByRole('textbox') as HTMLInputElement).required).toBe(true)
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.required).toBe(true)
+    })
+
+    it('omits data-required when required is false', () => {
+      render(() => (
+        <NumberField.Root data-testid="root">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByTestId('root').hasAttribute('data-required')).toBe(false)
+      expect((screen.getByRole('textbox') as HTMLInputElement).required).toBe(false)
+    })
+
+    it('marks hidden input invalid when required and empty', () => {
+      const { container } = render(() => (
+        <NumberField.Root required name="amount">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.validity.valueMissing).toBe(true)
+    })
+  })
+
+  describe('prop: name', () => {
+    it('applies name only to the hidden input, not the visible textbox', () => {
+      const { container } = render(() => (
+        <NumberField.Root name="quantity" defaultValue={3}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const visible = screen.getByRole('textbox') as HTMLInputElement
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(visible.getAttribute('name')).toBeNull()
+      expect(hidden.getAttribute('name')).toBe('quantity')
+    })
+
+    it('submits numeric value under name in FormData', () => {
+      render(() => (
+        <form data-testid="form">
+          <NumberField.Root name="price" defaultValue={1234.5} locale="en-US">
+            <NumberField.Input />
+          </NumberField.Root>
+        </form>
+      ))
+
+      const formData = new FormData(screen.getByTestId('form') as HTMLFormElement)
+      expect(formData.get('price')).toBe('1234.5')
+    })
+
+    it('inherits name from Field.Root', () => {
+      const { container } = render(() => (
+        <Field.Root name="field-qty">
+          <NumberField.Root defaultValue={2}>
+            <NumberField.Input />
+          </NumberField.Root>
+        </Field.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.getAttribute('name')).toBe('field-qty')
+    })
+  })
+
+  describe('prop: min', () => {
+    it('clamps typed value below min on blur', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} min={2}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '0' } })
+      fireEvent.blur(input)
+      expect(input.value).toBe('2')
+    })
+
+    it('clamps ArrowDown at min', () => {
+      render(() => (
+        <NumberField.Root defaultValue={2} min={2}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      expect(input.value).toBe('2')
+    })
+
+    it('sets value to min on Home key', () => {
+      render(() => (
+        <NumberField.Root defaultValue={8} min={3}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'Home' })
+      expect(input.value).toBe('3')
+    })
+
+    it('disables Decrement button when value equals min', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1} min={0}>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const dec = screen.getByRole('button', { name: 'Decrease' }) as HTMLButtonElement
+      expect(dec.disabled).toBe(false)
+      fireEvent.click(dec)
+      expect(dec.disabled).toBe(true)
+    })
+
+    it('forwards min attribute to the hidden input', () => {
+      const { container } = render(() => (
+        <NumberField.Root min={-10}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.getAttribute('min')).toBe('-10')
+    })
+
+    it('blocks typing minus sign on keydown when min >= 0 and allowOutOfRange is false', () => {
+      render(() => (
+        <NumberField.Root min={0}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      const ev = new KeyboardEvent('keydown', { key: '-', bubbles: true, cancelable: true })
+      input.dispatchEvent(ev)
+      expect(ev.defaultPrevented).toBe(true)
+    })
+  })
+
+  describe('prop: max', () => {
+    it('clamps typed value above max on blur', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} max={10}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '50' } })
+      fireEvent.blur(input)
+      expect(input.value).toBe('10')
+    })
+
+    it('clamps ArrowUp at max', () => {
+      render(() => (
+        <NumberField.Root defaultValue={10} max={10}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      expect(input.value).toBe('10')
+    })
+
+    it('sets value to max on End key', () => {
+      render(() => (
+        <NumberField.Root defaultValue={2} max={15}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'End' })
+      expect(input.value).toBe('15')
+    })
+
+    it('disables Increment button when value equals max', () => {
+      render(() => (
+        <NumberField.Root defaultValue={9} max={10}>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const inc = screen.getByRole('button', { name: 'Increase' }) as HTMLButtonElement
+      expect(inc.disabled).toBe(false)
+      fireEvent.click(inc)
+      expect(inc.disabled).toBe(true)
+    })
+
+    it('forwards max attribute to the hidden input', () => {
+      const { container } = render(() => (
+        <NumberField.Root max={99}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.getAttribute('max')).toBe('99')
+    })
+
+    it('supports negative max bounds', () => {
+      render(() => (
+        <NumberField.Root defaultValue={-6} max={-5}>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('-5')
+      expect((screen.getByRole('button', { name: 'Increase' }) as HTMLButtonElement).disabled).toBe(
+        true,
+      )
+    })
+  })
+
+  describe('prop: allowOutOfRange', () => {
+    it('allows typing values above max without clamping on blur', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          min={0}
+          max={10}
+          allowOutOfRange
+          onValueCommitted={onValueCommitted}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '25' } })
+      fireEvent.blur(input)
+      expect(input.value).toBe('25')
+      expect(onValueCommitted.mock.lastCall?.[0]).toBe(25)
+    })
+
+    it('allows typing values below min without clamping on blur', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          min={0}
+          max={10}
+          allowOutOfRange
+          onValueCommitted={onValueCommitted}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '-5' } })
+      fireEvent.blur(input)
+      expect(input.value).toBe('-5')
+      expect(onValueCommitted.mock.lastCall?.[0]).toBe(-5)
+    })
+
+    it('allows typing minus sign on keydown even when min >= 0', () => {
+      render(() => (
+        <NumberField.Root min={0} allowOutOfRange>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      const ev = new KeyboardEvent('keydown', { key: '-', bubbles: true, cancelable: true })
+      input.dispatchEvent(ev)
+      expect(ev.defaultPrevented).toBe(false)
+    })
+
+    it('still clamps keyboard stepping back into range', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} min={0} max={10} allowOutOfRange>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '25' } })
+      fireEvent.blur(input)
+      expect(input.value).toBe('25')
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      expect(input.value).toBe('10')
+    })
+
+    it('still clamps stepper button clicks back into range', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} min={0} max={10} allowOutOfRange>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '50' } })
+      fireEvent.blur(input)
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      expect(input.value).toBe('10')
+    })
+
+    it('allows pasting out-of-range values without clamping', () => {
+      render(() => (
+        <NumberField.Root min={0} max={10} allowOutOfRange>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      pasteInto(input, '99')
+      expect(input.value).toBe('99')
+    })
+  })
+
+  describe('prop: step', () => {
+    it('defaults to step 1', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0}>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('1')
+    })
+
+    it('increments and decrements by custom integer step', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0} step={5}>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('5')
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      expect(input.value).toBe('0')
+    })
+
+    it('increments cleanly by fractional step without floating point drift', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root
+          defaultValue={0.1}
+          step={0.2}
+          locale="en-US"
+          onValueChange={onValueChange}
+        >
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(onValueChange.mock.lastCall?.[0]).toBe(0.3)
+    })
+
+    it('supports step="any" and uses base interactive step of 1', () => {
+      const { container } = render(() => (
+        <NumberField.Root defaultValue={2.5} step="any" locale="en-US">
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.getAttribute('step')).toBe('any')
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('3.5')
+    })
+
+    it('forwards numeric step attribute to the hidden input', () => {
+      const { container } = render(() => (
+        <NumberField.Root step={0.25}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.getAttribute('step')).toBe('0.25')
+    })
+
+    it('snaps to step multiples when snapOnStep is true', () => {
+      render(() => (
+        <NumberField.Root defaultValue={2.3} step={1} smallStep={0.1} largeStep={10} snapOnStep>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      expect(input.value).toBe('3')
+    })
+  })
+
+  describe('prop: largeStep', () => {
+    it('steps by largeStep on Shift+ArrowUp and Shift+ArrowDown', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0} largeStep={25}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', shiftKey: true })
+      expect(input.value).toBe('25')
+      fireEvent.keyDown(input, { key: 'ArrowDown', shiftKey: true })
+      expect(input.value).toBe('0')
+    })
+
+    it('defaults largeStep to 10', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', shiftKey: true })
+      expect(input.value).toBe('10')
+    })
+
+    it('uses largeStep when Shift is held during stepper button click', () => {
+      render(() => (
+        <NumberField.Root defaultValue={10} largeStep={5}>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }), { shiftKey: true })
+      expect(input.value).toBe('15')
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }), { shiftKey: true })
+      expect(input.value).toBe('10')
+    })
+
+    it('uses largeStep when Shift is held during wheel scrub', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0} largeStep={20} allowWheelScrub>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100, shiftKey: true })
+      expect(input.value).toBe('20')
+    })
+
+    it('snaps to largeStep multiples when snapOnStep is true', () => {
+      render(() => (
+        <NumberField.Root defaultValue={3} largeStep={10} snapOnStep>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', shiftKey: true })
+      expect(input.value).toBe('10')
+    })
+  })
+
+  describe('prop: smallStep', () => {
+    it('steps by smallStep on Alt+ArrowUp and Alt+ArrowDown', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1} smallStep={0.25} locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', altKey: true })
+      expect(input.value).toBe('1.25')
+      fireEvent.keyDown(input, { key: 'ArrowDown', altKey: true })
+      expect(input.value).toBe('1')
+    })
+
+    it('defaults smallStep to 0.1', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0} locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', altKey: true })
+      expect(input.value).toBe('0.1')
+    })
+
+    it('uses smallStep when Alt is held during stepper button click', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1} smallStep={0.5} locale="en-US">
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }), { altKey: true })
+      expect(input.value).toBe('1.5')
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }), { altKey: true })
+      expect(input.value).toBe('1')
+    })
+
+    it('uses smallStep when Alt is held during wheel scrub', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1} smallStep={0.2} allowWheelScrub locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100, altKey: true })
+      expect(input.value).toBe('1.2')
+    })
+
+    it('snaps to nearest smallStep multiple when snapOnStep is true', () => {
+      render(() => (
+        <NumberField.Root defaultValue={10} smallStep={0.1} snapOnStep locale="en-US">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', altKey: true })
+      expect(input.value).toBe('10.1')
+    })
+  })
+
+  describe('prop: format', () => {
+    it('formats currency values in en-US USD', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={1234.5}
+          locale="en-US"
+          format={{ style: 'currency', currency: 'USD' }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('$1,234.50')
+    })
+
+    it('formats currency values in de-DE EUR', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={1234.5}
+          locale="de-DE"
+          format={{ style: 'currency', currency: 'EUR' }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toContain('1.234,50')
+      expect(input.value).toContain('€')
+    })
+
+    it('formats percentage values', () => {
+      render(() => (
+        <NumberField.Root defaultValue={0.5} locale="en-US" format={{ style: 'percent' }}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('50%')
+    })
+
+    it('formats unit values', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={12}
+          locale="en-US"
+          format={{ style: 'unit', unit: 'kilogram' }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('12 kg')
+    })
+
+    it('formats accounting negative currency values', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={-42}
+          locale="en-US"
+          format={{ style: 'currency', currency: 'USD', currencySign: 'accounting' }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('($42.00)')
+    })
+
+    it('respects useGrouping: false', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1_000_000} locale="en-US" format={{ useGrouping: false }}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('1000000')
+    })
+
+    it('respects minimumFractionDigits and maximumFractionDigits', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          locale="en-US"
+          format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('5.00')
+    })
+
+    it('re-formats visible input reactively when format prop changes', () => {
+      const [fmt, setFmt] = createSignal<Intl.NumberFormatOptions>({
+        style: 'currency',
+        currency: 'USD',
+      })
+      render(() => (
+        <NumberField.Root defaultValue={50} locale="en-US" format={fmt()}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe('$50.00')
+
+      setFmt({ style: 'unit', unit: 'meter' })
+      flush()
+      expect(input.value).toBe('50 m')
+    })
+  })
+
+  describe('prop: allowWheelScrub', () => {
+    it('does not scrub on wheel by default', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(input.value).toBe('5')
+    })
+
+    it('increments on wheel up and decrements on wheel down when focused', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(input.value).toBe('6')
+
+      fireEvent.wheel(input, { deltaY: 100 })
+      expect(input.value).toBe('5')
+    })
+
+    it('ignores wheel events when input is not focused', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.wheel(input, { deltaY: -100 })
+      expect(input.value).toBe('5')
+    })
+
+    it('ignores wheel events when ctrlKey is held (pinch-to-zoom)', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaY: -100, ctrlKey: true })
+      expect(input.value).toBe('5')
+    })
+
+    it('ignores horizontal wheel events when shiftKey is not held', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaX: 100, deltaY: 0 })
+      expect(input.value).toBe('5')
+    })
+
+    it('uses horizontal deltaX when shiftKey is held', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub largeStep={10}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaX: -100, deltaY: 0, shiftKey: true })
+      expect(input.value).toBe('15')
+    })
+
+    it('ignores zero-delta wheel events', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      fireEvent.wheel(input, { deltaY: 0 })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('prevents default scroll on active wheel scrub', () => {
+      render(() => (
+        <NumberField.Root defaultValue={5} allowWheelScrub>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.focus()
+      const wheelEvent = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })
+      input.dispatchEvent(wheelEvent)
+      expect(wheelEvent.defaultPrevented).toBe(true)
+    })
+  })
+
+  describe('form', () => {
+    it('submits empty string in FormData when value is null', () => {
+      render(() => (
+        <form data-testid="form">
+          <NumberField.Root name="amount">
+            <NumberField.Input />
+          </NumberField.Root>
+        </form>
+      ))
+
+      const formData = new FormData(screen.getByTestId('form') as HTMLFormElement)
+      expect(formData.get('amount')).toBe('')
+    })
+
+    it('resets uncontrolled value on native form reset', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <form data-testid="form">
+          <NumberField.Root defaultValue={4} name="count" onValueChange={onValueChange}>
+            <NumberField.Input />
+            <NumberField.Increment>+</NumberField.Increment>
+          </NumberField.Root>
+        </form>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('5')
+
+      const form = screen.getByTestId('form') as HTMLFormElement
+      form.reset()
+      fireEvent(form, new Event('reset'))
+
+      expect(input.value).toBe('4')
+      expect(onValueChange).toHaveBeenLastCalledWith(4, expect.objectContaining({ reason: 'none' }))
+    })
+
+    it('resets uncontrolled value to empty when no defaultValue was set', () => {
+      render(() => (
+        <form data-testid="form">
+          <NumberField.Root name="count">
+            <NumberField.Input />
+          </NumberField.Root>
+        </form>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: '12' } })
+      expect(input.value).toBe('12')
+
+      const form = screen.getByTestId('form') as HTMLFormElement
+      form.reset()
+      fireEvent(form, new Event('reset'))
+      expect(input.value).toBe('')
+    })
+
+    it('allows canceling form reset via details.cancel()', () => {
+      render(() => (
+        <form data-testid="form">
+          <NumberField.Root
+            defaultValue={4}
+            name="count"
+            onValueChange={(_val, details) => {
+              if (details.reason === 'none') {
+                details.cancel()
+              }
+            }}
+          >
+            <NumberField.Input />
+            <NumberField.Increment>+</NumberField.Increment>
+          </NumberField.Root>
+        </form>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      expect(input.value).toBe('5')
+
+      const form = screen.getByTestId('form') as HTMLFormElement
+      fireEvent(form, new Event('reset', { cancelable: true }))
+      expect(input.value).toBe('5')
+    })
+
+    it('does not reset controlled value on form reset', () => {
+      render(() => (
+        <form data-testid="form">
+          <NumberField.Root value={10} name="count">
+            <NumberField.Input />
+          </NumberField.Root>
+        </form>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      const form = screen.getByTestId('form') as HTMLFormElement
+      form.reset()
+      fireEvent(form, new Event('reset'))
+      expect(input.value).toBe('10')
+    })
+
+    it('associates hidden input with external form via form prop', () => {
+      const { container } = render(() => (
+        <div>
+          <form id="ext-form" />
+          <NumberField.Root form="ext-form" name="ext-qty" defaultValue={8}>
+            <NumberField.Input />
+          </NumberField.Root>
+        </div>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden.getAttribute('form')).toBe('ext-form')
+    })
+
+    it('clears Form external errors when value changes', () => {
+      const [errors, setErrors] = createSignal<Record<string, string | Array<string>>>({
+        amount: 'Server error',
+      })
+      render(() => (
+        <Form errors={errors()} onClearErrors={setErrors}>
+          <Field.Root name="amount">
+            <NumberField.Root defaultValue={5}>
+              <NumberField.Input />
+              <NumberField.Increment>+</NumberField.Increment>
+            </NumberField.Root>
+            <Field.Error />
+          </Field.Root>
+        </Form>
+      ))
+
+      expect(screen.getByText('Server error')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+      flush()
+      expect(screen.queryByText('Server error')).toBeNull()
+    })
+  })
+
+  describe('field', () => {
+    it('sets data-filled, data-focused, data-dirty, and data-touched with Field.Root', () => {
+      render(() => (
+        <Form>
+          <Field.Root name="amount">
+            <Field.Label>Amount</Field.Label>
+            <NumberField.Root defaultValue={10} data-testid="root">
+              <NumberField.Input />
+            </NumberField.Root>
+          </Field.Root>
+        </Form>
+      ))
+
+      const input = screen.getByRole('textbox')
+      const root = screen.getByTestId('root')
+      expect(root.getAttribute('data-filled')).toBe('')
+
+      fireEvent.focus(input)
+      expect(root.getAttribute('data-focused')).toBe('')
+
+      fireEvent.input(input, { target: { value: '20' } })
+      expect(root.getAttribute('data-dirty')).toBe('')
+
+      fireEvent.blur(input)
+      expect(root.getAttribute('data-touched')).toBe('')
+      expect(root.hasAttribute('data-focused')).toBe(false)
+    })
+
+    it('associates Field.Label and Field.Description with NumberField.Input', () => {
+      render(() => (
+        <Field.Root name="age">
+          <Field.Label>Age</Field.Label>
+          <NumberField.Root>
+            <NumberField.Input />
+          </NumberField.Root>
+          <Field.Description>Enter your age in years</Field.Description>
+        </Field.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      expect(input.getAttribute('aria-labelledby')).toBeTruthy()
+      expect(input.getAttribute('aria-describedby')).toBeTruthy()
+    })
+
+    it('removes data-filled when value is cleared to null', () => {
+      render(() => (
         <Field.Root name="amount">
-          <Field.Label>Amount</Field.Label>
           <NumberField.Root defaultValue={10} data-testid="root">
             <NumberField.Input />
           </NumberField.Root>
         </Field.Root>
-      </Form>
-    ))
+      ))
 
-    const input = screen.getByRole('textbox')
-    const root = screen.getByTestId('root')
-    expect(root.getAttribute('data-filled')).toBe('')
+      const root = screen.getByTestId('root')
+      expect(root.getAttribute('data-filled')).toBe('')
 
-    fireEvent.focus(input)
-    expect(root.getAttribute('data-focused')).toBe('')
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '' } })
+      expect(root.hasAttribute('data-filled')).toBe(false)
+    })
 
-    fireEvent.input(input, { target: { value: '20' } })
-    expect(root.getAttribute('data-dirty')).toBe('')
+    it('sets data-filled when value becomes 0', () => {
+      render(() => (
+        <Field.Root name="amount">
+          <NumberField.Root data-testid="root">
+            <NumberField.Input />
+          </NumberField.Root>
+        </Field.Root>
+      ))
 
-    fireEvent.blur(input)
-    expect(root.getAttribute('data-touched')).toBe('')
-    expect(root.hasAttribute('data-focused')).toBe(false)
+      const root = screen.getByTestId('root')
+      expect(root.hasAttribute('data-filled')).toBe(false)
+
+      fireEvent.input(screen.getByRole('textbox'), { target: { value: '0' } })
+      expect(root.getAttribute('data-filled')).toBe('')
+    })
   })
 
-  it('allows out-of-range typing when allowOutOfRange is true while clamping steps', () => {
-    render(() => (
-      <NumberField.Root defaultValue={5} min={0} max={10} allowOutOfRange>
-        <NumberField.Input />
-        <NumberField.Increment>+</NumberField.Increment>
-      </NumberField.Root>
-    ))
+  describe('prop: validationMode', () => {
+    it('validates on blur when validationMode="onBlur"', () => {
+      render(() => (
+        <Field.Root
+          validationMode="onBlur"
+          validate={(val) => (val === null ? 'Required number' : null)}
+        >
+          <NumberField.Root data-testid="root">
+            <NumberField.Input />
+          </NumberField.Root>
+          <Field.Error />
+        </Field.Root>
+      ))
 
-    const input = screen.getByRole('textbox') as HTMLInputElement
-    fireEvent.input(input, { target: { value: '25' } })
-    fireEvent.blur(input)
-    expect(input.value).toBe('25')
+      const input = screen.getByRole('textbox')
+      expect(screen.queryByText('Required number')).toBeNull()
 
-    fireEvent.keyDown(input, { key: 'ArrowDown' })
-    expect(input.value).toBe('10')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      flush()
+      expect(screen.getByText('Required number')).toBeTruthy()
+      expect(screen.getByTestId('root').getAttribute('data-invalid')).toBe('')
+    })
+
+    it('validates on change when validationMode="onChange"', () => {
+      render(() => (
+        <Field.Root
+          validationMode="onChange"
+          validate={(val) => (typeof val === 'number' && val < 5 ? 'Must be at least 5' : null)}
+        >
+          <NumberField.Root defaultValue={10} data-testid="root">
+            <NumberField.Input />
+          </NumberField.Root>
+          <Field.Error />
+        </Field.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.input(input, { target: { value: '2' } })
+      flush()
+      expect(screen.getByText('Must be at least 5')).toBeTruthy()
+      expect(screen.getByTestId('root').getAttribute('data-invalid')).toBe('')
+
+      fireEvent.input(input, { target: { value: '8' } })
+      flush()
+      expect(screen.queryByText('Must be at least 5')).toBeNull()
+      expect(screen.getByTestId('root').getAttribute('data-valid')).toBe('')
+    })
+
+    it('defers validation until submit when validationMode="onSubmit"', () => {
+      render(() => (
+        <Form>
+          <Field.Root
+            name="score"
+            validationMode="onSubmit"
+            validate={(val) => (val === null ? 'Score is required' : null)}
+          >
+            <NumberField.Root>
+              <NumberField.Input />
+            </NumberField.Root>
+            <Field.Error />
+          </Field.Root>
+          <button type="submit">Submit</button>
+        </Form>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      flush()
+      expect(screen.queryByText('Score is required')).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+      flush()
+      expect(screen.getByText('Score is required')).toBeTruthy()
+    })
+
+    it('revalidates on change after an invalid onBlur submission', () => {
+      render(() => (
+        <Field.Root
+          validationMode="onBlur"
+          validate={(val) => (typeof val === 'number' && val >= 10 ? null : 'Min 10')}
+        >
+          <NumberField.Root defaultValue={5}>
+            <NumberField.Input />
+          </NumberField.Root>
+          <Field.Error />
+        </Field.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      flush()
+      expect(screen.getByText('Min 10')).toBeTruthy()
+
+      fireEvent.input(input, { target: { value: '12' } })
+      flush()
+      expect(screen.queryByText('Min 10')).toBeNull()
+    })
+
+    it('exposes aria-invalid on input when field is invalid', () => {
+      render(() => (
+        <Field.Root validationMode="onBlur" validate={() => 'Invalid value'}>
+          <NumberField.Root defaultValue={5}>
+            <NumberField.Input />
+          </NumberField.Root>
+        </Field.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      flush()
+      expect(input.getAttribute('aria-invalid')).toBe('true')
+    })
+  })
+
+  describe('prop: inputMode', () => {
+    it('sets inputmode="numeric" by default on non-iOS platforms', () => {
+      render(() => (
+        <NumberField.Root>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByRole('textbox').getAttribute('inputmode')).toBe('numeric')
+    })
+
+    it('allows overriding inputmode directly on NumberField.Input', () => {
+      render(() => (
+        <NumberField.Root>
+          <NumberField.Input inputmode="decimal" />
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByRole('textbox').getAttribute('inputmode')).toBe('decimal')
+    })
+  })
+
+  describe('hidden input', () => {
+    it('renders a visually hidden type="number" input with aria-hidden and tabindex="-1"', () => {
+      const { container } = render(() => (
+        <NumberField.Root defaultValue={7}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      expect(hidden).toBeTruthy()
+      expect(hidden.getAttribute('aria-hidden')).toBe('true')
+      expect(hidden.getAttribute('tabindex')).toBe('-1')
+      expect(hidden.value).toBe('7')
+    })
+
+    it('redirects focus from the hidden input to the visible input', () => {
+      const { container } = render(() => (
+        <NumberField.Root defaultValue={7}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      const visible = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.focus(hidden)
+      expect(document.activeElement).toBe(visible)
+    })
+
+    it('handles browser autofill change events on the hidden input', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      const { container } = render(() => (
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      const visible = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.change(hidden, { target: { value: '77' } })
+      flush()
+      expect(visible.value).toBe('77')
+      expect(onValueChange).toHaveBeenCalledWith(77, expect.objectContaining({ reason: 'none' }))
+    })
+
+    it('attaches inputRef to the hidden input element', () => {
+      let capturedRef: HTMLInputElement | undefined
+      render(() => (
+        <NumberField.Root
+          inputRef={(el) => {
+            capturedRef = el
+          }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect(capturedRef).toBeInstanceOf(HTMLInputElement)
+      expect(capturedRef?.type).toBe('number')
+    })
+  })
+
+  describe('pasting at the caret', () => {
+    it('inserts pasted text at the beginning of the input', () => {
+      render(() => (
+        <NumberField.Root defaultValue={23}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.setSelectionRange(0, 0)
+      pasteInto(input, '1')
+      expect(input.value).toBe('123')
+    })
+
+    it('inserts pasted text in the middle of the input', () => {
+      render(() => (
+        <NumberField.Root defaultValue={13}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.setSelectionRange(1, 1)
+      pasteInto(input, '2')
+      expect(input.value).toBe('123')
+    })
+
+    it('inserts pasted text at the end of the input', () => {
+      render(() => (
+        <NumberField.Root defaultValue={12}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.setSelectionRange(2, 2)
+      pasteInto(input, '3')
+      expect(input.value).toBe('123')
+    })
+
+    it('replaces a partial selection on paste', () => {
+      render(() => (
+        <NumberField.Root defaultValue={199}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      input.setSelectionRange(1, 3)
+      pasteInto(input, '23')
+      expect(input.value).toBe('123')
+    })
+  })
+
+  describe('prop: locale', () => {
+    it('formats and parses de-DE numbers', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={1234.5} locale="de-DE" onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe('1.234,5')
+
+      fireEvent.input(input, { target: { value: '2.500,75' } })
+      fireEvent.blur(input)
+      expect(onValueCommitted.mock.lastCall?.[0]).toBe(2500.75)
+    })
+
+    it('formats and parses fr-FR numbers', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root defaultValue={1234.5} locale="fr-FR" onValueCommitted={onValueCommitted}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe(new Intl.NumberFormat('fr-FR').format(1234.5))
+
+      fireEvent.input(input, { target: { value: '3 456,25' } })
+      fireEvent.blur(input)
+      expect(onValueCommitted.mock.lastCall?.[0]).toBe(3456.25)
+    })
+
+    it('formats and parses de-CH numbers', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1234.5} locale="de-CH">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe(new Intl.NumberFormat('de-CH').format(1234.5))
+    })
+
+    it('formats and parses ar-EG numbers', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1234.5} locale="ar-EG">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe(new Intl.NumberFormat('ar-EG').format(1234.5))
+    })
+
+    it('formats and parses fa-IR numbers', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1234.5} locale="fa-IR">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe(new Intl.NumberFormat('fa-IR').format(1234.5))
+    })
+
+    it('re-formats visible input reactively when locale prop changes', () => {
+      const [locale, setLocale] = createSignal<string>('en-US')
+      render(() => (
+        <NumberField.Root defaultValue={1234.5} locale={locale()}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toBe('1,234.5')
+
+      setLocale('de-DE')
+      flush()
+      expect(input.value).toBe('1.234,5')
+    })
+
+    it('supports custom class and style callbacks receiving NumberFieldRootState', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={5}
+          data-testid="root"
+          class={(state) => (state.value === 5 ? 'is-filled' : 'is-empty')}
+          style={(state) => ({ opacity: state.disabled ? '0.5' : '1' })}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const root = screen.getByTestId('root')
+      expect(root.className).toBe('is-filled')
+      expect(root.style.opacity).toBe('1')
+    })
+
+    it('supports render prop as string tag or function', () => {
+      render(() => (
+        <NumberField.Root render="section" data-testid="root">
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByTestId('root').tagName).toBe('SECTION')
+    })
+
+    it('formats and parses pt-BR currency numbers', () => {
+      const onValueCommitted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <NumberField.Root
+          defaultValue={1234.5}
+          locale="pt-BR"
+          format={{ style: 'currency', currency: 'BRL' }}
+          onValueCommitted={onValueCommitted}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toContain('1.234,50')
+      fireEvent.input(input, { target: { value: '-R$ 50,25' } })
+      fireEvent.blur(input)
+      expect(onValueCommitted.mock.lastCall?.[0]).toBe(-50.25)
+    })
+
+    it('formats and parses ja-JP JPY currency without fractional digits', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={1500}
+          locale="ja-JP"
+          format={{ style: 'currency', currency: 'JPY' }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      expect(input.value).toContain('1,500')
+    })
+
+    it('formats scientific notation values', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={12_345}
+          locale="en-US"
+          format={{ notation: 'scientific', maximumFractionDigits: 2 }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('1.23E4')
+    })
+
+    it('formats compact notation values', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1500} locale="en-US" format={{ notation: 'compact' }}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('1.5K')
+    })
+
+    it('supports step="any" with Shift (largeStep) and Alt (smallStep)', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={1}
+          step="any"
+          smallStep={0.25}
+          largeStep={10}
+          locale="en-US"
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowUp', shiftKey: true })
+      expect(input.value).toBe('11')
+      fireEvent.keyDown(input, { key: 'ArrowDown', altKey: true })
+      expect(input.value).toBe('10.75')
+    })
+
+    it('forwards custom id prop to NumberField.Input and stepper aria-controls', () => {
+      render(() => (
+        <NumberField.Root id="custom-number-id">
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+          <NumberField.Increment>+</NumberField.Increment>
+        </NumberField.Root>
+      ))
+
+      expect(screen.getByRole('textbox').id).toBe('custom-number-id')
+      expect(screen.getByRole('button', { name: 'Increase' }).getAttribute('aria-controls')).toBe(
+        'custom-number-id',
+      )
+      expect(screen.getByRole('button', { name: 'Decrease' }).getAttribute('aria-controls')).toBe(
+        'custom-number-id',
+      )
+    })
+
+    it('supports render prop as a function receiving props and state', () => {
+      render(() => (
+        <NumberField.Root
+          defaultValue={7}
+          render={(props, state) => (
+            <article {...props} data-testid="custom-root" data-val={String(state.value)} />
+          )}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const root = screen.getByTestId('custom-root')
+      expect(root.tagName).toBe('ARTICLE')
+      expect(root.getAttribute('data-val')).toBe('7')
+    })
+
+    it('ignores hidden input autofill change when disabled or readOnly', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      const { container } = render(() => (
+        <NumberField.Root defaultValue={5} readOnly onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      fireEvent.change(hidden, { target: { value: '99' } })
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('handles clearing hidden input autofill to empty string as null', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      const { container } = render(() => (
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const hidden = container.querySelector('input[type="number"]') as HTMLInputElement
+      fireEvent.change(hidden, { target: { value: '' } })
+      expect(onValueChange).toHaveBeenCalledWith(null, expect.objectContaining({ reason: 'none' }))
+    })
+
+    it('exposes Field.Validity state accurately on validation', () => {
+      render(() => (
+        <Field.Root
+          validationMode="onChange"
+          validate={(val) => (typeof val === 'number' && val > 10 ? 'Too high' : null)}
+        >
+          <NumberField.Root defaultValue={5}>
+            <NumberField.Input />
+          </NumberField.Root>
+          <Field.Validity>
+            {(state) => <span data-testid="validity">{state.validity.valid ? 'ok' : 'bad'}</span>}
+          </Field.Validity>
+        </Field.Root>
+      ))
+
+      const input = screen.getByRole('textbox')
+      fireEvent.input(input, { target: { value: '20' } })
+      flush()
+      expect(screen.getByTestId('validity').textContent).toBe('bad')
+
+      fireEvent.input(input, { target: { value: '5' } })
+      flush()
+      expect(screen.getByTestId('validity').textContent).toBe('ok')
+    })
   })
 })
