@@ -665,7 +665,7 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
     return true
   }
 
-  function cancelSwipeInteraction(event: PointerEvent) {
+  function cancelSwipeInteraction(event: PointerEvent | TouchEvent) {
     resetPendingSwipeState()
 
     if (!isSwipingRef) {
@@ -680,7 +680,7 @@ export function createSwipeDismiss(options: CreateSwipeDismissOptions): SwipeDis
     syncDragStyles(false)
 
     const element = getElement()
-    if (element) {
+    if (element && 'pointerId' in event) {
       safelyChangePointerCapture(element, event.pointerId, 'releasePointerCapture')
     }
 

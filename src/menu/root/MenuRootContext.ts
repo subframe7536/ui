@@ -13,6 +13,7 @@ import type {
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import type { MenubarContextValue } from '../../menubar/MenubarContext'
+import type { MenuFilterContextValue } from '../filter-root/MenuFilterContext'
 import type { MenuTreeEvents } from '../utils/menuTreeEvents'
 
 export type MenuRootOrientation = 'horizontal' | 'vertical'
