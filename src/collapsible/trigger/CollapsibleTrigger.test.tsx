@@ -4,6 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { Collapsible, CollapsibleTriggerDataAttributes } from '../index'
 
 describe('<Collapsible.Trigger />', () => {
+  it('throws when rendered outside a Collapsible.Root', () => {
+    expect(() => render(() => <Collapsible.Trigger>Orphan</Collapsible.Trigger>)).toThrow(
+      /useCollapsibleRootContext must be used/,
+    )
+  })
+
   it('sets aria-expanded, aria-controls, and data-panel-open reactively', () => {
     render(() => (
       <Collapsible.Root>
@@ -13,20 +19,18 @@ describe('<Collapsible.Trigger />', () => {
     ))
 
     const trigger = screen.getByRole('button', { name: 'Toggle' })
-
     expect(trigger.getAttribute('type')).toBe('button')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(trigger.getAttribute('aria-controls')).toBeNull()
     expect(trigger.hasAttribute(CollapsibleTriggerDataAttributes.panelOpen)).toBe(false)
 
     fireEvent.click(trigger)
-
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(trigger.getAttribute('aria-controls')).toBe('my-panel')
     expect(trigger.hasAttribute(CollapsibleTriggerDataAttributes.panelOpen)).toBe(true)
   })
 
-  it('supports trigger-level disabled prop independently of root', () => {
+  it('renders the disabled attribute and data-disabled when only the trigger is disabled', () => {
     render(() => (
       <Collapsible.Root>
         <Collapsible.Trigger disabled>Toggle</Collapsible.Trigger>
@@ -42,27 +46,65 @@ describe('<Collapsible.Trigger />', () => {
     expect(screen.queryByText('Content')).toBeNull()
   })
 
-  it('supports non-native button via render and nativeButton={false}', () => {
+  it('stays disabled when the root is disabled even if trigger disabled is false', () => {
+    render(() => (
+      <Collapsible.Root disabled>
+        <Collapsible.Trigger disabled={false}>Toggle</Collapsible.Trigger>
+        <Collapsible.Panel>Content</Collapsible.Panel>
+      </Collapsible.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Toggle' }) as HTMLButtonElement
+    expect(trigger.disabled).toBe(true)
+    expect(trigger.hasAttribute(CollapsibleTriggerDataAttributes.disabled)).toBe(true)
+  })
+
+  it('supports non-native button via render and removes disabled non-native trigger from tab order', () => {
+    render(() => (
+      <div>
+        <Collapsible.Root>
+          <Collapsible.Trigger render="span" nativeButton={false}>
+            Custom Toggle
+          </Collapsible.Trigger>
+          <Collapsible.Panel>Content</Collapsible.Panel>
+        </Collapsible.Root>
+        <Collapsible.Root disabled>
+          <Collapsible.Trigger render="span" nativeButton={false}>
+            Disabled Custom
+          </Collapsible.Trigger>
+          <Collapsible.Panel>Hidden</Collapsible.Panel>
+        </Collapsible.Root>
+      </div>
+    ))
+
+    const active = screen.getByRole('button', { name: 'Custom Toggle' })
+    expect(active.tagName).toBe('SPAN')
+    expect(active.getAttribute('tabindex')).toBe('0')
+    fireEvent.keyDown(active, { key: 'Enter' })
+    expect(screen.getByText('Content')).not.toBeNull()
+
+    const disabledCustom = screen.getByRole('button', { name: 'Disabled Custom' })
+    expect(disabledCustom.getAttribute('tabindex')).toBeNull()
+    expect(disabledCustom.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('forwards the id prop and class/style callbacks', () => {
     render(() => (
       <Collapsible.Root>
-        <Collapsible.Trigger render="span" nativeButton={false}>
-          Custom Toggle
+        <Collapsible.Trigger
+          id="custom-trigger-id"
+          class={(state) => (state.open ? 'trig-open' : 'trig-closed')}
+        >
+          Toggle
         </Collapsible.Trigger>
         <Collapsible.Panel>Content</Collapsible.Panel>
       </Collapsible.Root>
     ))
 
-    const trigger = screen.getByRole('button', { name: 'Custom Toggle' })
-    expect(trigger.tagName).toBe('SPAN')
-    expect(trigger.getAttribute('tabindex')).toBe('0')
-
-    fireEvent.keyDown(trigger, { key: 'Enter' })
-    expect(screen.getByText('Content')).not.toBeNull()
-  })
-
-  it('throws when rendered outside Collapsible.Root', () => {
-    expect(() => render(() => <Collapsible.Trigger>Orphan</Collapsible.Trigger>)).toThrow(
-      /useCollapsibleRootContext must be used/,
-    )
+    const trigger = screen.getByRole('button', { name: 'Toggle' })
+    expect(trigger.id).toBe('custom-trigger-id')
+    expect(trigger.classList.contains('trig-closed')).toBe(true)
+    fireEvent.click(trigger)
+    expect(trigger.classList.contains('trig-open')).toBe(true)
   })
 })
