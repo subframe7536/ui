@@ -27,78 +27,120 @@ describe('<Popover.Title />', () => {
     expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(heading.id)
   })
 
-  it('supports a custom id and keeps generated id when id is undefined', () => {
-    render(() => (
-      <Popover.Root open>
-        <Popover.Portal>
-          <Popover.Positioner>
-            <Popover.Popup>
-              <Popover.Title id="custom-title">Custom Title</Popover.Title>
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
-    ))
+  describe('prop: id', () => {
+    it('supports a custom id and links aria-labelledby', () => {
+      render(() => (
+        <Popover.Root open>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <Popover.Title id="custom-title">Custom Title</Popover.Title>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
 
-    expect(screen.getByRole('heading').id).toBe('custom-title')
-    expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe('custom-title')
+      expect(screen.getByRole('heading').id).toBe('custom-title')
+      expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe('custom-title')
+    })
 
-    cleanup()
+    it('keeps a generated id when id prop is undefined', () => {
+      render(() => (
+        <Popover.Root open>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <Popover.Title id={undefined}>Generated Title</Popover.Title>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
 
-    render(() => (
-      <Popover.Root open>
-        <Popover.Portal>
-          <Popover.Positioner>
-            <Popover.Popup>
-              <Popover.Title id={undefined}>Generated Title</Popover.Title>
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
-    ))
+      const title = screen.getByRole('heading')
+      expect(title.id).not.toBe('')
+      expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(title.id)
+    })
 
-    const title = screen.getByRole('heading')
-    expect(title.id).not.toBe('')
-    expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(title.id)
+    it('updates aria-labelledby reactively when id changes', () => {
+      const [titleId, setTitleId] = createSignal('title-1')
+
+      render(() => (
+        <Popover.Root open>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <Popover.Title id={titleId()}>Reactive Title</Popover.Title>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      const popup = screen.getByRole('dialog')
+      expect(popup.getAttribute('aria-labelledby')).toBe('title-1')
+
+      setTitleId('title-2')
+      flush()
+      expect(screen.getByRole('heading').id).toBe('title-2')
+      expect(popup.getAttribute('aria-labelledby')).toBe('title-2')
+    })
   })
 
-  it('supports render prop (string tag + function)', () => {
-    render(() => (
-      <Popover.Root open>
-        <Popover.Portal>
-          <Popover.Positioner>
-            <Popover.Popup>
-              <Popover.Title render="h3">H3 Title</Popover.Title>
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
-    ))
+  describe('prop: render', () => {
+    it('supports render string tag and forwards ref/class/style', () => {
+      let capturedRef: HTMLElement | undefined
 
-    const h3 = screen.getByRole('heading', { name: 'H3 Title' })
-    expect(h3.tagName).toBe('H3')
-    expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(h3.id)
+      render(() => (
+        <Popover.Root open>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <Popover.Title
+                  render="h3"
+                  ref={(el) => {
+                    capturedRef = el
+                  }}
+                  class={() => 'title-class'}
+                  style={() => ({ 'letter-spacing': '1px' })}
+                >
+                  H3 Title
+                </Popover.Title>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
 
-    cleanup()
+      const h3 = screen.getByRole('heading', { name: 'H3 Title' })
+      expect(h3.tagName).toBe('H3')
+      expect(capturedRef).toBe(h3)
+      expect(h3.classList.contains('title-class')).toBe(true)
+      expect(h3.style.letterSpacing).toBe('1px')
+      expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(h3.id)
+    })
 
-    render(() => (
-      <Popover.Root open>
-        <Popover.Portal>
-          <Popover.Positioner>
-            <Popover.Popup>
-              <Popover.Title render={(props) => <h4 {...props} id="render-title" />}>
-                H4 Title
-              </Popover.Title>
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
-    ))
+    it('supports render function with custom id override', () => {
+      render(() => (
+        <Popover.Root open>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <Popover.Title render={(props) => <h4 {...props} id="render-title" />}>
+                  H4 Title
+                </Popover.Title>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
 
-    const h4 = screen.getByRole('heading', { name: 'H4 Title' })
-    expect(h4.tagName).toBe('H4')
-    expect(h4.id).toBe('render-title')
-    expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe('render-title')
+      const h4 = screen.getByRole('heading', { name: 'H4 Title' })
+      expect(h4.tagName).toBe('H4')
+      expect(h4.id).toBe('render-title')
+      expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe('render-title')
+    })
   })
 
   it('does not let an older title that unmounts clear a newer title id', () => {

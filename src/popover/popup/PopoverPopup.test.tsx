@@ -1,9 +1,57 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { Popover } from '../index'
 
-describe('popover.Popup, Portal, Backdrop & Close', () => {
+afterEach(cleanup)
+
+describe('<Popover.Popup />', () => {
+  describe('prop: id', () => {
+    it('generates a default id and connects trigger aria-controls', () => {
+      render(() => (
+        <Popover.Root defaultOpen>
+          <Popover.Trigger>Toggle</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>Body</Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      const popup = screen.getByRole('dialog')
+      const trigger = screen.getByRole('button', { name: 'Toggle' })
+      expect(popup.id).not.toBe('')
+      expect(trigger.getAttribute('aria-controls')).toBe(popup.id)
+    })
+
+    it('uses a custom id and updates trigger aria-controls reactively', () => {
+      const [popupId, setPopupId] = createSignal('custom-popup-1')
+
+      render(() => (
+        <Popover.Root defaultOpen>
+          <Popover.Trigger>Toggle</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup id={popupId()}>Body</Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      const popup = screen.getByRole('dialog')
+      const trigger = screen.getByRole('button', { name: 'Toggle' })
+      expect(popup.id).toBe('custom-popup-1')
+      expect(trigger.getAttribute('aria-controls')).toBe('custom-popup-1')
+
+      setPopupId('custom-popup-2')
+      flush()
+      expect(popup.id).toBe('custom-popup-2')
+      expect(trigger.getAttribute('aria-controls')).toBe('custom-popup-2')
+    })
+  })
+
   it('supports Portal keepMounted and custom container', () => {
     const container = document.createElement('div')
     document.body.append(container)
@@ -101,6 +149,55 @@ describe('popover.Popup, Portal, Backdrop & Close', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(document.activeElement).toBe(outsideTarget)
+  })
+
+  it('does not move focus when initialFocus={false} and finalFocus={false}', () => {
+    render(() => (
+      <div>
+        <button>External Focus</button>
+        <Popover.Root>
+          <Popover.Trigger>Open</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup initialFocus={false} finalFocus={false}>
+                <input aria-label="Inside" />
+                <Popover.Close>Close</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      </div>
+    ))
+
+    const external = screen.getByRole('button', { name: 'External Focus' })
+    external.focus()
+    expect(document.activeElement).toBe(external)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(document.activeElement).toBe(external)
+
+    const inside = screen.getByLabelText('Inside')
+    inside.focus()
+    expect(document.activeElement).toBe(inside)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Open' }))
+  })
+
+  it('sets --popup-width and --popup-height CSS variables when mounted', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup data-testid="popup">Sized content</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const popup = screen.getByTestId('popup')
+    expect(popup.style.getPropertyValue('--popup-width')).toMatch(/px$/)
+    expect(popup.style.getPropertyValue('--popup-height')).toMatch(/px$/)
   })
 
   it('supports Popover.Close disabled and non-native button props', () => {
