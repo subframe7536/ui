@@ -1,0 +1,185 @@
+---
+title: Scroll Area
+description: A native scroll container with custom scrollbars, overflow hooks, and CSP-aware style injection.
+section: Components
+package: '@subf/ui/scroll-area'
+baseUi: https://base-ui.com/react/components/scroll-area
+---
+
+import { ScrollAreaBasicDemo } from './demos/basic'
+import { ScrollAreaBothDemo } from './demos/both'
+import { ScrollAreaScrollFadeDemo } from './demos/scroll-fade'
+
+<Demo preview={<ScrollAreaBasicDemo />} title="ScrollArea.tsx">
+
+```tsx title="ScrollArea.tsx"
+import { ScrollArea } from '@subf/ui/scroll-area'
+
+export function ScrollAreaBasicDemo() {
+  return (
+    <ScrollArea.Root class="h-44 w-80">
+      <ScrollArea.Viewport class="h-full w-full">
+        <ScrollArea.Content>Scrollable content...</ScrollArea.Content>
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar>
+        <ScrollArea.Thumb />
+      </ScrollArea.Scrollbar>
+    </ScrollArea.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { ScrollArea } from '@subf/ui/scroll-area'
+
+export default () => (
+  <ScrollArea.Root>
+    <ScrollArea.Viewport>
+      <ScrollArea.Content />
+    </ScrollArea.Viewport>
+    <ScrollArea.Scrollbar orientation="vertical">
+      <ScrollArea.Thumb />
+    </ScrollArea.Scrollbar>
+    <ScrollArea.Scrollbar orientation="horizontal">
+      <ScrollArea.Thumb />
+    </ScrollArea.Scrollbar>
+    <ScrollArea.Corner />
+  </ScrollArea.Root>
+)
+```
+
+## Usage guidelines
+
+- **Wrap the content in `<ScrollArea.Content>`**: This part keeps scrollbars synchronized when content resizes and keeps scrolling smooth across browsers.
+
+## Examples
+
+### Both scrollbars
+
+Render vertical and horizontal `<ScrollArea.Scrollbar>` parts alongside `<ScrollArea.Corner>` to prevent the scrollbars from intersecting.
+
+<Demo preview={<ScrollAreaBothDemo />} title="ScrollAreaBoth.tsx">
+
+```tsx title="ScrollAreaBoth.tsx"
+import { ScrollArea } from '@subf/ui/scroll-area'
+import { For } from 'solid-js'
+
+const ROWS = Array.from({ length: 12 }, (_, r) => r + 1)
+const COLS = Array.from({ length: 8 }, (_, c) => c + 1)
+
+export function ScrollAreaBothDemo() {
+  return (
+    <ScrollArea.Root class="relative h-56 w-72 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+      <ScrollArea.Viewport class="size-full overflow-scroll">
+        <ScrollArea.Content class="w-max p-3">
+          <div class="grid grid-cols-8 gap-2">
+            <For each={ROWS}>
+              {(row) => (
+                <For each={COLS}>
+                  {(col) => (
+                    <div class="flex h-10 w-16 items-center justify-center rounded border border-neutral-200 bg-neutral-50 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+                      {row},{col}
+                    </div>
+                  )}
+                </For>
+              )}
+            </For>
+          </div>
+        </ScrollArea.Content>
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar
+        orientation="vertical"
+        class="flex w-2.5 touch-none select-none p-0.5 transition-opacity"
+      >
+        <ScrollArea.Thumb class="flex-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+      </ScrollArea.Scrollbar>
+      <ScrollArea.Scrollbar
+        orientation="horizontal"
+        class="flex h-2.5 touch-none select-none flex-col p-0.5 transition-opacity"
+      >
+        <ScrollArea.Thumb class="flex-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+      </ScrollArea.Scrollbar>
+      <ScrollArea.Corner class="bg-neutral-100 dark:bg-neutral-900" />
+    </ScrollArea.Root>
+  )
+}
+```
+
+</Demo>
+
+### Gradient scroll fade
+
+Use the `--scroll-area-overflow-y-start` and `--scroll-area-overflow-y-end` CSS variables with `mask-image` (including SSR fallbacks) to fade edges as content overflows.
+
+<Demo preview={<ScrollAreaScrollFadeDemo />} title="ScrollAreaScrollFade.tsx">
+
+```tsx title="ScrollAreaScrollFade.tsx"
+import { ScrollArea } from '@subf/ui/scroll-area'
+import { For } from 'solid-js'
+
+const PARAGRAPHS = [
+  'ScrollArea exposes --scroll-area-overflow-y-start and --scroll-area-overflow-y-end CSS variables on the viewport.',
+  'These variables track how many pixels of content remain scrolled past the top and bottom edges.',
+  'By combining them with CSS mask-image, you can smoothly fade in edge gradients only when content actually overflows.',
+  'Always provide fallback values such as 0px and 40px so server-rendered HTML displays the mask cleanly before hydration.',
+  'Keep scrolling down to see the top fade appear and the bottom fade disappear once you reach the end.',
+]
+
+export function ScrollAreaScrollFadeDemo() {
+  return (
+    <ScrollArea.Root class="relative h-48 w-full max-w-sm overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+      <ScrollArea.Viewport
+        class="size-full overflow-y-scroll"
+        style={{
+          'mask-image':
+            'linear-gradient(to bottom, transparent 0, black min(40px, var(--scroll-area-overflow-y-start, 0px)), black calc(100% - min(40px, var(--scroll-area-overflow-y-end, 40px))), transparent 100%)',
+          'mask-repeat': 'no-repeat',
+        }}
+      >
+        <ScrollArea.Content class="flex flex-col gap-3 p-4 text-sm text-neutral-700 dark:text-neutral-300">
+          <For each={PARAGRAPHS}>{(text) => <p>{text}</p>}</For>
+        </ScrollArea.Content>
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar orientation="vertical" class="flex w-2.5 touch-none select-none p-0.5">
+        <ScrollArea.Thumb class="flex-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+      </ScrollArea.Scrollbar>
+    </ScrollArea.Root>
+  )
+}
+```
+
+</Demo>
+
+## API reference
+
+import { TypesScrollArea } from './types'
+
+### Root
+
+<TypesScrollArea.Root />
+
+### Viewport
+
+<TypesScrollArea.Viewport />
+
+### Content
+
+<TypesScrollArea.Content />
+
+### Scrollbar
+
+<TypesScrollArea.Scrollbar />
+
+### Thumb
+
+<TypesScrollArea.Thumb />
+
+### Corner
+
+<TypesScrollArea.Corner />

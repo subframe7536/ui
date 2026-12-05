@@ -1,0 +1,168 @@
+---
+title: Password Field
+description: An accessible password input with a built-in visibility toggle, form lifecycle handling, and Field integration.
+section: Components
+package: '@subf/ui/password-field'
+baseUi: https://base-ui.com/react/components/password-field
+---
+
+import { PasswordFieldBasicDemo } from './demos/basic'
+import { PasswordFieldAnimateIconPathDemo } from './demos/animate-icon-path'
+import { PasswordFieldAnimateBetweenIconsDemo } from './demos/animate-between-icons'
+
+<Demo preview={<PasswordFieldBasicDemo />} title="PasswordField.tsx">
+
+```tsx title="PasswordField.tsx"
+import { PasswordField } from '@subf/ui/password-field'
+
+export function PasswordFieldBasicDemo() {
+  return (
+    <PasswordField.Root>
+      <PasswordField.Group>
+        <PasswordField.Input placeholder="Enter password..." />
+        <PasswordField.Toggle aria-label="Show password">
+          <PasswordField.ToggleIndicator match="off">Show</PasswordField.ToggleIndicator>
+          <PasswordField.ToggleIndicator match="on">Hide</PasswordField.ToggleIndicator>
+        </PasswordField.Toggle>
+      </PasswordField.Group>
+    </PasswordField.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component parts and assemble them inside `PasswordField.Root`:
+
+```tsx title="Anatomy"
+import { PasswordField } from '@subf/ui/password-field'
+
+export default () => (
+  <PasswordField.Root>
+    <PasswordField.Group>
+      <PasswordField.Input />
+      <PasswordField.Toggle aria-label="Show password">
+        <PasswordField.ToggleIndicator match="off" />
+        <PasswordField.ToggleIndicator match="on" />
+      </PasswordField.Toggle>
+    </PasswordField.Group>
+  </PasswordField.Root>
+)
+```
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: Label the input with `<label>` or `<Field.Root>` + `<Field.Label>`.
+- **Form events**: Submitting the owning form hides the password and resetting restores initial visibility. Cancel the change in `onRevealedChange` if you need custom behavior.
+
+## Examples
+
+### Animate icon path
+
+Without `match`, `<PasswordField.ToggleIndicator>` stays mounted and exposes `data-revealed` so you can transition parts of a single SVG icon (such as the eye slash).
+
+<Demo preview={<PasswordFieldAnimateIconPathDemo />} title="PasswordFieldAnimateIconPath.tsx">
+
+```tsx title="PasswordFieldAnimateIconPath.tsx"
+import { PasswordField } from '@subf/ui/password-field'
+
+export function PasswordFieldAnimateIconPathDemo() {
+  return (
+    <PasswordField.Root class="w-full max-w-xs">
+      <PasswordField.Group class="flex h-10 items-center rounded-lg border border-neutral-300 bg-white px-3 focus-within:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-within:border-neutral-300">
+        <PasswordField.Input
+          placeholder="Enter password"
+          defaultValue="s3cr3t-pass"
+          class="flex-1 bg-transparent text-sm text-neutral-900 outline-none dark:text-neutral-100"
+        />
+        <PasswordField.Toggle
+          aria-label="Toggle password visibility"
+          class="flex size-7 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
+        >
+          <PasswordField.ToggleIndicator class="group flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M3 3l18 18"
+                class="transition-opacity duration-200 group-data-[revealed]:opacity-0"
+              />
+            </svg>
+          </PasswordField.ToggleIndicator>
+        </PasswordField.Toggle>
+      </PasswordField.Group>
+    </PasswordField.Root>
+  )
+}
+```
+
+</Demo>
+
+### Animate between icons
+
+With `match="hidden"` and `match="revealed"`, each indicator mounts and unmounts as visibility changes and supports `data-starting-style` / `data-ending-style` transitions.
+
+<Demo preview={<PasswordFieldAnimateBetweenIconsDemo />} title="PasswordFieldAnimateBetweenIcons.tsx">
+
+```tsx title="PasswordFieldAnimateBetweenIcons.tsx"
+import { PasswordField } from '@subf/ui/password-field'
+
+export function PasswordFieldAnimateBetweenIconsDemo() {
+  return (
+    <PasswordField.Root class="w-full max-w-xs">
+      <PasswordField.Group class="flex h-10 items-center rounded-lg border border-neutral-300 bg-white px-3 focus-within:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-within:border-neutral-300">
+        <PasswordField.Input
+          placeholder="Enter password"
+          defaultValue="solidjs-2.0"
+          class="flex-1 bg-transparent text-sm text-neutral-900 outline-none dark:text-neutral-100"
+        />
+        <PasswordField.Toggle
+          aria-label="Toggle password visibility"
+          class="relative flex size-7 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
+        >
+          <PasswordField.ToggleIndicator
+            match="hidden"
+            class="transition-all duration-150 data-[starting-style]:(scale-75 opacity-0) data-[ending-style]:(scale-75 opacity-0)"
+          >
+            <span class="i-lucide:eye-off block size-4" />
+          </PasswordField.ToggleIndicator>
+          <PasswordField.ToggleIndicator
+            match="revealed"
+            class="transition-all duration-150 data-[starting-style]:(scale-75 opacity-0) data-[ending-style]:(scale-75 opacity-0)"
+          >
+            <span class="i-lucide:eye block size-4" />
+          </PasswordField.ToggleIndicator>
+        </PasswordField.Toggle>
+      </PasswordField.Group>
+    </PasswordField.Root>
+  )
+}
+```
+
+</Demo>
+
+## API reference
+
+import { TypesPasswordField } from './types'
+
+### Root
+
+<TypesPasswordField.Root />
+
+### Group
+
+<TypesPasswordField.Group />
+
+### Input
+
+<TypesPasswordField.Input />
+
+### Toggle
+
+<TypesPasswordField.Toggle />
+
+### ToggleIndicator
+
+<TypesPasswordField.ToggleIndicator />

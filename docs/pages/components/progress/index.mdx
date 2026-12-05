@@ -1,0 +1,74 @@
+---
+title: Progress
+description: Displays the status of a task that takes a long time.
+section: Components
+package: '@subf/ui/progress'
+baseUi: https://base-ui.com/react/components/progress
+---
+
+import { ProgressBasicDemo } from './demos/basic'
+
+<Demo preview={<ProgressBasicDemo />} title="Progress.tsx">
+
+```tsx title="Progress.tsx"
+import { Progress } from '@subf/ui/progress'
+import { createSignal } from 'solid-js'
+
+export function ProgressBasicDemo() {
+  const [value, setValue] = createSignal<number | null>(45)
+
+  return (
+    <Progress.Root value={value()} class="grid grid-cols-2 gap-y-2">
+      <Progress.Label>Exporting data</Progress.Label>
+      <Progress.Value />
+      <Progress.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200">
+        <Progress.Indicator class="bg-zinc-900 transition-all" />
+      </Progress.Track>
+    </Progress.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Progress } from '@subf/ui/progress'
+
+export default () => (
+  <Progress.Root value={50}>
+    <Progress.Label />
+    <Progress.Track>
+      <Progress.Indicator />
+    </Progress.Track>
+    <Progress.Value />
+  </Progress.Root>
+)
+```
+
+## API reference
+
+import { TypesProgress } from './types'
+
+### Root
+
+<TypesProgress.Root />
+
+### Track
+
+<TypesProgress.Track />
+
+### Indicator
+
+<TypesProgress.Indicator />
+
+### Value
+
+<TypesProgress.Value />
+
+### Label
+
+<TypesProgress.Label />

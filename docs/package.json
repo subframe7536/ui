@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node ../scripts/generate-docs-api.mjs",
     "dev": "vite serve",
+    "prebuild": "node ../scripts/generate-docs-api.mjs",
     "build": "vite build",
     "preview": "pnpm run build && vite preview --outDir dist/client",
     "typecheck": "tsrs --noEmit --fast"

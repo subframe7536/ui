@@ -1,0 +1,312 @@
+---
+title: Navigation Menu
+description: A collection of links and menus for website navigation with hover intent, composite keyboard navigation, animated viewport transitions, and nested submenus.
+section: Components
+package: '@subf/ui/navigation-menu'
+baseUi: https://base-ui.com/react/components/navigation-menu
+---
+
+import { BasicNavigationMenuDemo } from './demos/basic'
+import { NavigationMenuNestedDemo } from './demos/nested'
+import { NavigationMenuNestedInlineDemo } from './demos/nested-inline'
+
+<Demo preview={<BasicNavigationMenuDemo />} title="BasicNavigationMenu.tsx">
+
+```tsx title="BasicNavigationMenu.tsx"
+import { NavigationMenu } from '@subf/ui/navigation-menu'
+
+export function BasicNavigationMenuDemo() {
+  return (
+    <NavigationMenu.Root class="relative flex w-max items-center rounded-lg border p-1">
+      <NavigationMenu.List class="flex list-none items-center gap-1 p-0 m-0">
+        <NavigationMenu.Item value="overview">
+          <NavigationMenu.Trigger class="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium">
+            Overview
+            <NavigationMenu.Icon class="text-[10px] data-[popup-open]:rotate-180">
+              ▾
+            </NavigationMenu.Icon>
+          </NavigationMenu.Trigger>
+          <NavigationMenu.Content class="w-[360px] p-3">
+            <NavigationMenu.Link href="#quick-start" closeOnClick>
+              Quick Start
+            </NavigationMenu.Link>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+
+      <NavigationMenu.Portal>
+        <NavigationMenu.Positioner sideOffset={10} class="z-50 outline-none">
+          <NavigationMenu.Popup class="rounded-xl border bg-white shadow-md">
+            <NavigationMenu.Arrow />
+            <NavigationMenu.Viewport class="relative overflow-hidden" />
+          </NavigationMenu.Popup>
+        </NavigationMenu.Positioner>
+      </NavigationMenu.Portal>
+    </NavigationMenu.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { NavigationMenu } from '@subf/ui/navigation-menu'
+
+export default () => (
+  <NavigationMenu.Root>
+    <NavigationMenu.List>
+      <NavigationMenu.Item>
+        <NavigationMenu.Trigger>
+          <NavigationMenu.Icon />
+        </NavigationMenu.Trigger>
+        <NavigationMenu.Content>
+          <NavigationMenu.Link />
+        </NavigationMenu.Content>
+      </NavigationMenu.Item>
+    </NavigationMenu.List>
+
+    <NavigationMenu.Portal>
+      <NavigationMenu.Backdrop />
+      <NavigationMenu.Positioner>
+        <NavigationMenu.Popup>
+          <NavigationMenu.Arrow />
+          <NavigationMenu.Viewport />
+        </NavigationMenu.Popup>
+      </NavigationMenu.Positioner>
+    </NavigationMenu.Portal>
+  </NavigationMenu.Root>
+)
+```
+
+## Examples
+
+### Nested submenus
+
+Nest a `<NavigationMenu.Root>` inside `<NavigationMenu.Content>` to build multi-level navigation flyouts.
+
+<Demo preview={<NavigationMenuNestedDemo />} title="NavigationMenuNested.tsx">
+
+```tsx title="NavigationMenuNested.tsx"
+import { NavigationMenu } from '@subf/ui/navigation-menu'
+
+export function NavigationMenuNestedDemo() {
+  return (
+    <NavigationMenu.Root class="relative w-max rounded-lg border border-neutral-200 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-950">
+      <NavigationMenu.List class="flex items-center gap-1">
+        <NavigationMenu.Item value="products">
+          <NavigationMenu.Trigger class="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 data-[popup-open]:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-900 dark:data-[popup-open]:bg-neutral-900">
+            Products
+            <NavigationMenu.Icon class="transition-transform data-[popup-open]:rotate-180">
+              <span class="i-lucide:chevron-down size-3.5" />
+            </NavigationMenu.Icon>
+          </NavigationMenu.Trigger>
+          <NavigationMenu.Content class="w-64 p-3">
+            <NavigationMenu.Root orientation="vertical" defaultValue="primitives">
+              <NavigationMenu.List class="flex flex-col gap-1">
+                <NavigationMenu.Item value="primitives">
+                  <NavigationMenu.Trigger class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-900">
+                    <span>Primitives</span>
+                    <span class="i-lucide:chevron-right size-3.5" />
+                  </NavigationMenu.Trigger>
+                  <NavigationMenu.Content class="w-52 p-2">
+                    <NavigationMenu.Link
+                      href="#dialog"
+                      class="block rounded-md px-2.5 py-1.5 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    >
+                      Dialog
+                    </NavigationMenu.Link>
+                    <NavigationMenu.Link
+                      href="#select"
+                      class="block rounded-md px-2.5 py-1.5 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    >
+                      Select
+                    </NavigationMenu.Link>
+                  </NavigationMenu.Content>
+                </NavigationMenu.Item>
+              </NavigationMenu.List>
+              <NavigationMenu.Portal>
+                <NavigationMenu.Positioner side="right" sideOffset={8} class="z-50 outline-none">
+                  <NavigationMenu.Popup class="rounded-lg border border-neutral-200 bg-white shadow-lg dark:border-neutral-800 dark:bg-neutral-950">
+                    <NavigationMenu.Viewport />
+                  </NavigationMenu.Popup>
+                </NavigationMenu.Positioner>
+              </NavigationMenu.Portal>
+            </NavigationMenu.Root>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+
+        <NavigationMenu.Item>
+          <NavigationMenu.Link
+            href="#docs"
+            class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-900"
+          >
+            Docs
+          </NavigationMenu.Link>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+
+      <NavigationMenu.Portal>
+        <NavigationMenu.Positioner sideOffset={8} class="z-50 outline-none">
+          <NavigationMenu.Popup class="rounded-lg border border-neutral-200 bg-white shadow-lg dark:border-neutral-800 dark:bg-neutral-950">
+            <NavigationMenu.Viewport />
+          </NavigationMenu.Popup>
+        </NavigationMenu.Positioner>
+      </NavigationMenu.Portal>
+    </NavigationMenu.Root>
+  )
+}
+```
+
+</Demo>
+
+### Nested inline submenus
+
+For second-level navigation that stays inside the same popup panel, omit the nested `<NavigationMenu.Portal>` and render only `List` + `Viewport` with a `defaultValue`.
+
+<Demo preview={<NavigationMenuNestedInlineDemo />} title="NavigationMenuNestedInline.tsx">
+
+```tsx title="NavigationMenuNestedInline.tsx"
+import { NavigationMenu } from '@subf/ui/navigation-menu'
+
+export function NavigationMenuNestedInlineDemo() {
+  return (
+    <NavigationMenu.Root class="relative w-max rounded-lg border border-neutral-200 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-950">
+      <NavigationMenu.List class="flex items-center gap-1">
+        <NavigationMenu.Item value="handbook">
+          <NavigationMenu.Trigger class="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 data-[popup-open]:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-900 dark:data-[popup-open]:bg-neutral-900">
+            Handbook
+            <NavigationMenu.Icon class="transition-transform data-[popup-open]:rotate-180">
+              <span class="i-lucide:chevron-down size-3.5" />
+            </NavigationMenu.Icon>
+          </NavigationMenu.Trigger>
+          <NavigationMenu.Content class="w-80 p-3">
+            <NavigationMenu.Root
+              orientation="vertical"
+              defaultValue="styling"
+              class="grid grid-cols-[7rem_1fr] gap-3"
+            >
+              <NavigationMenu.List class="flex flex-col gap-1 border-r border-neutral-200 pr-2 dark:border-neutral-800">
+                <NavigationMenu.Item value="styling">
+                  <NavigationMenu.Trigger class="w-full rounded-md px-2 py-1.5 text-left text-xs font-medium text-neutral-700 hover:bg-neutral-100 data-[popup-open]:(bg-neutral-900 text-white) dark:text-neutral-300 dark:hover:bg-neutral-900 dark:data-[popup-open]:(bg-neutral-100 text-neutral-900)">
+                    Styling
+                  </NavigationMenu.Trigger>
+                  <NavigationMenu.Content class="flex flex-col gap-1">
+                    <NavigationMenu.Link
+                      href="#unocss"
+                      class="rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    >
+                      UnoCSS & Tailwind
+                    </NavigationMenu.Link>
+                    <NavigationMenu.Link
+                      href="#css-vars"
+                      class="rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    >
+                      CSS Variables
+                    </NavigationMenu.Link>
+                  </NavigationMenu.Content>
+                </NavigationMenu.Item>
+                <NavigationMenu.Item value="animation">
+                  <NavigationMenu.Trigger class="w-full rounded-md px-2 py-1.5 text-left text-xs font-medium text-neutral-700 hover:bg-neutral-100 data-[popup-open]:(bg-neutral-900 text-white) dark:text-neutral-300 dark:hover:bg-neutral-900 dark:data-[popup-open]:(bg-neutral-100 text-neutral-900)">
+                    Animation
+                  </NavigationMenu.Trigger>
+                  <NavigationMenu.Content class="flex flex-col gap-1">
+                    <NavigationMenu.Link
+                      href="#starting-style"
+                      class="rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    >
+                      data-starting-style
+                    </NavigationMenu.Link>
+                    <NavigationMenu.Link
+                      href="#ending-style"
+                      class="rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    >
+                      data-ending-style
+                    </NavigationMenu.Link>
+                  </NavigationMenu.Content>
+                </NavigationMenu.Item>
+              </NavigationMenu.List>
+              <NavigationMenu.Viewport />
+            </NavigationMenu.Root>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+
+      <NavigationMenu.Portal>
+        <NavigationMenu.Positioner sideOffset={8} class="z-50 outline-none">
+          <NavigationMenu.Popup class="rounded-lg border border-neutral-200 bg-white shadow-lg dark:border-neutral-800 dark:bg-neutral-950">
+            <NavigationMenu.Viewport />
+          </NavigationMenu.Popup>
+        </NavigationMenu.Positioner>
+      </NavigationMenu.Portal>
+    </NavigationMenu.Root>
+  )
+}
+```
+
+</Demo>
+
+## Closing animations
+
+The popup stays rendered until its closing animation finishes.
+See [JavaScript animations](/handbook/animation#javascript-animations) for animating it with Motion and for manual control.
+For Navigation Menu, call `eventDetails.preventUnmountOnClose()` in `onValueChange` when the value becomes `null`, and use `actionsRef.current.close()` instead of setting `value` to `null` directly.
+
+## API reference
+
+import { TypesNavigationMenu } from './types'
+
+### Root
+
+<TypesNavigationMenu.Root />
+
+### List
+
+<TypesNavigationMenu.List />
+
+### Item
+
+<TypesNavigationMenu.Item />
+
+### Trigger
+
+<TypesNavigationMenu.Trigger />
+
+### Icon
+
+<TypesNavigationMenu.Icon />
+
+### Content
+
+<TypesNavigationMenu.Content />
+
+### Link
+
+<TypesNavigationMenu.Link />
+
+### Backdrop
+
+<TypesNavigationMenu.Backdrop />
+
+### Portal
+
+<TypesNavigationMenu.Portal />
+
+### Positioner
+
+<TypesNavigationMenu.Positioner />
+
+### Popup
+
+<TypesNavigationMenu.Popup />
+
+### Viewport
+
+<TypesNavigationMenu.Viewport />
+
+### Arrow
+
+<TypesNavigationMenu.Arrow />

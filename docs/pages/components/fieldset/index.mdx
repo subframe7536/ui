@@ -1,0 +1,51 @@
+---
+title: Fieldset
+description: A native fieldset element with an easily stylable legend.
+section: Components
+package: '@subf/ui/fieldset'
+baseUi: https://base-ui.com/react/components/fieldset
+---
+
+import { FieldsetBasicDemo } from './demos/basic'
+
+<Demo preview={<FieldsetBasicDemo />} title="Fieldset.tsx">
+
+```tsx title="Fieldset.tsx"
+import { Fieldset } from '@subf/ui/fieldset'
+
+export function FieldsetBasicDemo() {
+  return (
+    <Fieldset.Root>
+      <Fieldset.Legend>Billing details</Fieldset.Legend>
+    </Fieldset.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Fieldset } from '@subf/ui/fieldset'
+
+export default () => (
+  <Fieldset.Root>
+    <Fieldset.Legend />
+  </Fieldset.Root>
+)
+```
+
+## API reference
+
+import { TypesFieldset } from './types'
+
+### Root
+
+<TypesFieldset.Root />
+
+### Legend
+
+<TypesFieldset.Legend />

@@ -1,0 +1,472 @@
+---
+title: Select
+description: A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
+section: Components
+package: '@subf/ui/select'
+baseUi: https://base-ui.com/react/components/select
+---
+
+import { BasicSelectDemo } from './demos/basic'
+import { FilterableSelectDemo } from './demos/filterable'
+import { GroupedSelectDemo } from './demos/grouped'
+import { MultipleSelectDemo } from './demos/multiple'
+import { ScrollableSelectDemo } from './demos/scrollable'
+
+<Demo preview={<BasicSelectDemo />} title="BasicSelect.tsx">
+
+```tsx title="BasicSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For } from 'solid-js'
+
+const FONTS = [
+  { label: 'Sans-serif', value: 'sans' },
+  { label: 'Serif', value: 'serif' },
+  { label: 'Monospace', value: 'mono' },
+  { label: 'Cursive', value: 'cursive' },
+] as const
+
+export function BasicSelectDemo() {
+  return (
+    <Select.Root items={FONTS} defaultValue="sans">
+      <Select.Label class="text-xs font-medium">Font family</Select.Label>
+      <Select.Trigger class="inline-flex h-9 min-w-44 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Choose a font" />
+        <Select.Icon class="transition-transform data-[popup-open]:rotate-180">
+          <span class="i-lucide:chevron-down size-4" />
+        </Select.Icon>
+      </Select.Trigger>
+
+      <Select.Portal>
+        <Select.Positioner sideOffset={6} class="z-50 outline-none">
+          <Select.Popup class="min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] origin-[var(--transform-origin)] rounded-xl border bg-white p-1 shadow-lg transition-all data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100) data-[side=none]:transition-none">
+            <Select.List class="outline-none">
+              <For each={FONTS}>
+                {(item) => (
+                  <Select.Item
+                    value={item.value}
+                    class="grid cursor-pointer grid-cols-[1rem_1fr] items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none data-[highlighted]:(bg-black text-white)"
+                  >
+                    <Select.ItemIndicator class="col-start-1">
+                      <span class="i-lucide:check size-3.5" />
+                    </Select.ItemIndicator>
+                    <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the `Select` namespace and compose the parts:
+
+```tsx title="Anatomy"
+import { Select } from '@subf/ui/select'
+
+export default () => (
+  <Select.FilterProvider>
+    <Select.Root>
+      <Select.Label />
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Backdrop />
+        <Select.Positioner>
+          <Select.Popup>
+            <Select.Arrow />
+            <Select.Input />
+            <Select.Clear />
+            <Select.Empty />
+            <Select.ScrollUpArrow />
+            <Select.List>
+              <Select.Group>
+                <Select.GroupLabel />
+                <Select.Item>
+                  <Select.ItemIndicator />
+                  <Select.ItemText />
+                </Select.Item>
+              </Select.Group>
+              <Select.Separator />
+            </Select.List>
+            <Select.ScrollDownArrow />
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  </Select.FilterProvider>
+)
+```
+
+## Usage guidelines
+
+- **Input-triggered popups**: Use [Combobox](/components/combobox) when you want an input to trigger the popup.
+- **Special positioning behavior**: The select popup by default overlaps its trigger so the selected item's text is aligned with the trigger's value text (`alignItemWithTrigger={true}`). Set `alignItemWithTrigger={false}` to position the popup below or above the trigger instead.
+- **Form controls must have an accessible name**: Prefer `<Select.Label>`, or provide an `aria-label` on `<Select.Trigger>` when no visible label is rendered. See the [Forms handbook](/handbook/forms).
+- **Closing animations**: The popup stays mounted until its closing CSS transition or animation completes. See [Animation](/handbook/animation).
+
+## Positioning
+
+`<Select.Positioner>` has a special prop called `alignItemWithTrigger` (default `true`) which makes the select popup overlap the trigger so the selected item's text is aligned with the trigger's value text.
+
+For styling, `data-side` is `"none"` on both `Select.Popup` and `Select.Positioner` when this mode is active.
+
+To prevent the select popup from overlapping its trigger, set `alignItemWithTrigger={false}` (or wrap `Select.Root` in `Select.FilterProvider`). When `alignItemWithTrigger` is `true`:
+
+- **Viewport space dependent**: There must be enough space in the viewport to align the selected item's text with the trigger's value text without making the popup too short; otherwise it falls back to standard directional positioning. You can customize the threshold by setting `min-height` on `<Select.Positioner>` (and the trigger must stay at least `20px` from the top and bottom viewport edges).
+- **Other positioning props are ignored**: Props like `side` or `align` have no effect unless `alignItemWithTrigger={false}` or the positioner enters fallback mode.
+
+## Examples
+
+### Filterable select
+
+Wrap `Select.Root` in `Select.FilterProvider` and add `Select.Input`, `Select.Clear`, and `Select.Empty` inside `Select.Popup` to enable locale-aware filtering.
+
+<Demo preview={<FilterableSelectDemo />} title="FilterableSelect.tsx">
+
+```tsx title="FilterableSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For } from 'solid-js'
+
+const FRAMEWORKS = [
+  { label: 'SolidJS', value: 'solid' },
+  { label: 'React', value: 'react' },
+  { label: 'Vue', value: 'vue' },
+  { label: 'Svelte', value: 'svelte' },
+  { label: 'Preact', value: 'preact' },
+  { label: 'Qwik', value: 'qwik' },
+  { label: 'Angular', value: 'angular' },
+  { label: 'Lit', value: 'lit' },
+] as const
+
+export function FilterableSelectDemo() {
+  return (
+    <Select.FilterProvider autoHighlight>
+      <Select.Root items={FRAMEWORKS} defaultValue="solid">
+        <Select.Label class="text-xs font-medium">Framework</Select.Label>
+        <Select.Trigger class="inline-flex h-9 min-w-56 items-center justify-between rounded-lg border px-3 text-sm">
+          <Select.Value placeholder="Choose a framework" />
+          <Select.Icon />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner sideOffset={6}>
+            <Select.Popup class="min-w-[var(--anchor-width)] overflow-hidden rounded-xl border bg-white shadow-lg">
+              <div class="flex items-center border-b px-2.5">
+                <Select.Input
+                  aria-label="Filter frameworks"
+                  placeholder="Search frameworks..."
+                  class="h-9 w-full bg-transparent px-2 text-sm outline-none"
+                />
+                <Select.Clear class="px-1 text-xs">Clear</Select.Clear>
+              </div>
+              <Select.Empty class="px-3 py-4 text-center text-sm">
+                No frameworks found.
+              </Select.Empty>
+              <Select.List class="max-h-52 overflow-y-auto p-1">
+                <For each={FRAMEWORKS}>
+                  {(item) => (
+                    <Select.Item value={item.value}>
+                      <Select.ItemIndicator>✓</Select.ItemIndicator>
+                      <Select.ItemText>{item.label}</Select.ItemText>
+                    </Select.Item>
+                  )}
+                </For>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </Select.FilterProvider>
+  )
+}
+```
+
+</Demo>
+
+### Grouped & disabled items
+
+Organize related options using `Select.Group`, `Select.GroupLabel`, and `Select.Separator`. Disabled items are automatically skipped during keyboard navigation.
+
+<Demo preview={<GroupedSelectDemo />} title="GroupedSelect.tsx">
+
+```tsx title="GroupedSelect.tsx"
+import { Select } from '@subf/ui/select'
+
+const FRAMEWORKS = {
+  solid: 'SolidJS 2.0',
+  svelte: 'Svelte 5',
+  react: 'React',
+  legacy: 'Legacy (Disabled)',
+} as const
+
+export function GroupedSelectDemo() {
+  return (
+    <Select.Root items={FRAMEWORKS} defaultValue="solid">
+      <Select.Trigger class="inline-flex h-9 min-w-52 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Select a framework" />
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={6}>
+          <Select.Popup class="min-w-[var(--anchor-width)] rounded-xl border bg-white p-1 shadow-lg">
+            <Select.List>
+              <Select.Group>
+                <Select.GroupLabel class="px-2.5 py-1.5 text-xs font-semibold uppercase">
+                  Fine-grained
+                </Select.GroupLabel>
+                <Select.Item value="solid">
+                  <Select.ItemIndicator>✓</Select.ItemIndicator>
+                  <Select.ItemText>SolidJS 2.0</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="svelte">
+                  <Select.ItemIndicator>✓</Select.ItemIndicator>
+                  <Select.ItemText>Svelte 5</Select.ItemText>
+                </Select.Item>
+              </Select.Group>
+              <Select.Separator class="my-1 h-px bg-gray-200" />
+              <Select.Group>
+                <Select.GroupLabel class="px-2.5 py-1.5 text-xs font-semibold uppercase">
+                  Virtual DOM
+                </Select.GroupLabel>
+                <Select.Item value="react">
+                  <Select.ItemIndicator>✓</Select.ItemIndicator>
+                  <Select.ItemText>React</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="legacy" disabled>
+                  <Select.ItemText>Legacy (Disabled)</Select.ItemText>
+                </Select.Item>
+              </Select.Group>
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+### Multiple selection
+
+Pass `multiple` to `Select.Root` to allow choosing multiple values, and provide a function child to `Select.Value` to format the selected summary.
+
+<Demo preview={<MultipleSelectDemo />} title="MultipleSelect.tsx">
+
+```tsx title="MultipleSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For, createSignal } from 'solid-js'
+
+const LANGUAGES = [
+  { label: 'TypeScript', value: 'ts' },
+  { label: 'Rust', value: 'rs' },
+  { label: 'Go', value: 'go' },
+  { label: 'Zig', value: 'zig' },
+] as const
+
+export function MultipleSelectDemo() {
+  const [selected, setSelected] = createSignal<Array<string>>(['ts', 'rs'])
+
+  return (
+    <Select.Root
+      multiple
+      items={LANGUAGES}
+      value={selected()}
+      onValueChange={(next) => setSelected(next)}
+    >
+      <Select.Trigger class="inline-flex h-9 min-w-56 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Select languages">
+          {(value) => {
+            const list = Array.isArray(value) ? value : []
+            return list.length > 0 ? list.join(', ') : 'Select languages'
+          }}
+        </Select.Value>
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={6}>
+          <Select.Popup class="min-w-[var(--anchor-width)] rounded-xl border bg-white p-1 shadow-lg">
+            <Select.List>
+              <For each={LANGUAGES}>
+                {(item) => (
+                  <Select.Item value={item.value}>
+                    <Select.ItemIndicator>✓</Select.ItemIndicator>
+                    <Select.ItemText>{item.label}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+### Scrollable list with scroll arrows
+
+For long option lists, place `Select.ScrollUpArrow` and `Select.ScrollDownArrow` around a scrollable `Select.List`. Arrows appear automatically when additional items are available in that direction and smoothly auto-scroll while hovered.
+
+<Demo preview={<ScrollableSelectDemo />} title="ScrollableSelect.tsx">
+
+```tsx title="ScrollableSelect.tsx"
+import { Select } from '@subf/ui/select'
+import { For } from 'solid-js'
+
+const TIMEZONES = [
+  { label: 'UTC-08:00 — Los Angeles', value: 'America/Los_Angeles' },
+  { label: 'UTC-05:00 — New York', value: 'America/New_York' },
+  { label: 'UTC+00:00 — London', value: 'Europe/London' },
+  { label: 'UTC+08:00 — Shanghai', value: 'Asia/Shanghai' },
+  { label: 'UTC+09:00 — Tokyo', value: 'Asia/Tokyo' },
+  // ...additional time zones
+] as const
+
+export function ScrollableSelectDemo() {
+  return (
+    <Select.Root items={TIMEZONES} defaultValue="Asia/Shanghai">
+      <Select.Label class="text-xs font-medium">Time zone</Select.Label>
+      <Select.Trigger class="inline-flex h-9 min-w-60 items-center justify-between rounded-lg border px-3 text-sm">
+        <Select.Value placeholder="Choose a time zone" />
+        <Select.Icon />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={6}>
+          <Select.Popup class="min-w-[var(--anchor-width)] overflow-hidden rounded-xl border bg-white shadow-lg">
+            <Select.ScrollUpArrow class="flex h-6 items-center justify-center border-b text-xs">
+              ▲
+            </Select.ScrollUpArrow>
+            <Select.List class="max-h-52 overflow-y-auto p-1">
+              <For each={TIMEZONES}>
+                {(item) => (
+                  <Select.Item value={item.value}>
+                    <Select.ItemIndicator>✓</Select.ItemIndicator>
+                    <Select.ItemText>{item.label}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
+            </Select.List>
+            <Select.ScrollDownArrow class="flex h-6 items-center justify-center border-t text-xs">
+              ▼
+            </Select.ScrollDownArrow>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+```
+
+</Demo>
+
+## API reference
+
+import { TypesSelect } from './types'
+
+### FilterProvider
+
+<TypesSelect.FilterProvider />
+
+### Root
+
+<TypesSelect.Root />
+
+### Label
+
+<TypesSelect.Label />
+
+### Trigger
+
+<TypesSelect.Trigger />
+
+### Value
+
+<TypesSelect.Value />
+
+### Icon
+
+<TypesSelect.Icon />
+
+### Backdrop
+
+<TypesSelect.Backdrop />
+
+### Portal
+
+<TypesSelect.Portal />
+
+### Positioner
+
+<TypesSelect.Positioner />
+
+### Popup
+
+<TypesSelect.Popup />
+
+### Input
+
+<TypesSelect.Input />
+
+### Clear
+
+<TypesSelect.Clear />
+
+### Empty
+
+<TypesSelect.Empty />
+
+### List
+
+<TypesSelect.List />
+
+### Arrow
+
+<TypesSelect.Arrow />
+
+### Item
+
+<TypesSelect.Item />
+
+### ItemText
+
+<TypesSelect.ItemText />
+
+### ItemIndicator
+
+<TypesSelect.ItemIndicator />
+
+### Group
+
+<TypesSelect.Group />
+
+### GroupLabel
+
+<TypesSelect.GroupLabel />
+
+### ScrollUpArrow
+
+<TypesSelect.ScrollUpArrow />
+
+### ScrollDownArrow
+
+<TypesSelect.ScrollDownArrow />
+
+### Separator
+
+<TypesSelect.Separator />
+
+## useFilter
+
+<TypesSelect.useFilter />

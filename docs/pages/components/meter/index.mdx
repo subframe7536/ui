@@ -1,0 +1,71 @@
+---
+title: Meter
+description: A graphical display of a numeric value or a measurement within a known range.
+section: Components
+package: '@subf/ui/meter'
+baseUi: https://base-ui.com/react/components/meter
+---
+
+import { MeterBasicDemo } from './demos/basic'
+
+<Demo preview={<MeterBasicDemo />} title="Meter.tsx">
+
+```tsx title="Meter.tsx"
+import { Meter } from '@subf/ui/meter'
+
+export function MeterBasicDemo() {
+  return (
+    <Meter.Root value={64} class="w-full max-w-xs grid grid-cols-2 gap-y-2">
+      <Meter.Label>Storage used</Meter.Label>
+      <Meter.Value />
+      <Meter.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200">
+        <Meter.Indicator class="bg-zinc-900" />
+      </Meter.Track>
+    </Meter.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Meter } from '@subf/ui/meter'
+
+export default () => (
+  <Meter.Root value={50}>
+    <Meter.Label />
+    <Meter.Track>
+      <Meter.Indicator />
+    </Meter.Track>
+    <Meter.Value />
+  </Meter.Root>
+)
+```
+
+## API reference
+
+import { TypesMeter } from './types'
+
+### Root
+
+<TypesMeter.Root />
+
+### Track
+
+<TypesMeter.Track />
+
+### Indicator
+
+<TypesMeter.Indicator />
+
+### Value
+
+<TypesMeter.Value />
+
+### Label
+
+<TypesMeter.Label />

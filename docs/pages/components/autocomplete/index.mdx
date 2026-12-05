@@ -1,0 +1,342 @@
+---
+title: Autocomplete
+description: An input that suggests options as you type with list filtering, inline completion, and full keyboard navigation.
+section: Components
+package: '@subf/ui/autocomplete'
+baseUi: https://base-ui.com/react/components/autocomplete
+---
+
+import { BasicAutocompleteDemo } from './demos/basic'
+import { AutoHighlightAutocompleteDemo } from './demos/auto-highlight'
+import { InlineAutocompleteDemo } from './demos/inline'
+import { GroupedAutocompleteDemo } from './demos/grouped'
+import { LimitAutocompleteDemo } from './demos/limit'
+
+<Demo preview={<BasicAutocompleteDemo />} title="BasicAutocomplete.tsx">
+
+```tsx title="BasicAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const FRAMEWORKS = ['SolidJS', 'TypeScript', 'Vite', 'Vitest', 'Floating UI']
+
+export function BasicAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={FRAMEWORKS}>
+      <Autocomplete.InputGroup>
+        <Autocomplete.Input placeholder="e.g. SolidJS" />
+        <Autocomplete.Clear aria-label="Clear search">×</Autocomplete.Clear>
+      </Autocomplete.InputGroup>
+
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.Empty>No matching suggestions.</Autocomplete.Empty>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Avoid when selection state is needed**: Use [Combobox](/components/combobox) instead of Autocomplete if the selection should be remembered and the input value cannot be custom. Unlike Combobox, Autocomplete's input can contain free-form text, as its suggestions only _optionally_ autocomplete the text.
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See the [forms guide](/handbook/forms).
+- **Closing animations**: The popup stays rendered until its closing animation finishes. See [JavaScript animations](/handbook/animation#javascript-animations) for animating it with Motion and for manual control.
+
+## Anatomy
+
+Import the `Autocomplete` namespace and compose the parts:
+
+```tsx title="Anatomy"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+export default () => (
+  <Autocomplete.Root>
+    <Autocomplete.Value />
+    <Autocomplete.InputGroup>
+      <Autocomplete.Input />
+      <Autocomplete.Clear />
+      <Autocomplete.Trigger>
+        <Autocomplete.Icon />
+      </Autocomplete.Trigger>
+    </Autocomplete.InputGroup>
+    <Autocomplete.Portal>
+      <Autocomplete.Backdrop />
+      <Autocomplete.Positioner>
+        <Autocomplete.Popup>
+          <Autocomplete.Arrow />
+          <Autocomplete.Status />
+          <Autocomplete.Empty />
+          <Autocomplete.List>
+            <Autocomplete.Group>
+              <Autocomplete.GroupLabel />
+              <Autocomplete.Collection>
+                {(item) => <Autocomplete.Item value={item} />}
+              </Autocomplete.Collection>
+            </Autocomplete.Group>
+            <Autocomplete.Row>
+              <Autocomplete.Item />
+            </Autocomplete.Row>
+            <Autocomplete.Separator />
+          </Autocomplete.List>
+        </Autocomplete.Popup>
+      </Autocomplete.Positioner>
+    </Autocomplete.Portal>
+  </Autocomplete.Root>
+)
+```
+
+## Item values
+
+Each `<Autocomplete.Item>` takes a `value` prop identifying it. Pass the item being rendered, so that props like `itemToStringValue` receive it.
+
+## Examples
+
+### Auto highlight
+
+Set `autoHighlight` on `Autocomplete.Root` to keep the first matching suggestion highlighted as the user types so pressing Enter selects it immediately.
+
+<Demo preview={<AutoHighlightAutocompleteDemo />} title="AutoHighlightAutocomplete.tsx">
+
+```tsx title="AutoHighlightAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const COMMANDS = [
+  'Create pull request',
+  'Run unit tests',
+  'Build documentation',
+  'Format workspace',
+]
+
+export function AutoHighlightAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={COMMANDS} autoHighlight>
+      <Autocomplete.Input placeholder="Type a command..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+### Inline autocomplete
+
+Use `mode="both"` to pair list filtering with inline text completion as you navigate suggestions.
+
+<Demo preview={<InlineAutocompleteDemo />} title="InlineAutocomplete.tsx">
+
+```tsx title="InlineAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const CITIES = [
+  'Austin',
+  'Berlin',
+  'Kyoto',
+  'London',
+  'San Francisco',
+  'Seattle',
+  'Tokyo',
+  'Zurich',
+]
+
+export function InlineAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={CITIES} mode="both">
+      <Autocomplete.Input placeholder="Try typing To..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+### Grouped
+
+Organize suggestions into labeled sections with `Autocomplete.Group`, `Autocomplete.GroupLabel`, and `Autocomplete.Collection`.
+
+<Demo preview={<GroupedAutocompleteDemo />} title="GroupedAutocomplete.tsx">
+
+```tsx title="GroupedAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const GROUPS = [
+  { value: 'Overlays', items: ['Dialog', 'Drawer', 'Popover', 'Tooltip'] },
+  { value: 'Inputs', items: ['Autocomplete', 'Combobox', 'OTP Field', 'Slider'] },
+]
+
+export function GroupedAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={GROUPS}>
+      <Autocomplete.Input placeholder="Search components..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(group: (typeof GROUPS)[number]) => (
+                <Autocomplete.Group items={group.items}>
+                  <Autocomplete.GroupLabel>{group.value}</Autocomplete.GroupLabel>
+                  <Autocomplete.Collection>
+                    {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+                  </Autocomplete.Collection>
+                </Autocomplete.Group>
+              )}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+### Limit results
+
+Cap the number of displayed suggestions using the `limit` prop on `Autocomplete.Root`.
+
+<Demo preview={<LimitAutocompleteDemo />} title="LimitAutocomplete.tsx">
+
+```tsx title="LimitAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+export function LimitAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={TAGS} limit={5}>
+      <Autocomplete.Input placeholder="Filter tags..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>#{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+## API reference
+
+import { TypesAutocomplete } from './types'
+
+### Root
+
+<TypesAutocomplete.Root />
+
+### Value
+
+<TypesAutocomplete.Value />
+
+### Input
+
+<TypesAutocomplete.Input />
+
+### InputGroup
+
+<TypesAutocomplete.InputGroup />
+
+### Trigger
+
+<TypesAutocomplete.Trigger />
+
+### Icon
+
+<TypesAutocomplete.Icon />
+
+### Clear
+
+<TypesAutocomplete.Clear />
+
+### List
+
+<TypesAutocomplete.List />
+
+### Portal
+
+<TypesAutocomplete.Portal />
+
+### Backdrop
+
+<TypesAutocomplete.Backdrop />
+
+### Positioner
+
+<TypesAutocomplete.Positioner />
+
+### Popup
+
+<TypesAutocomplete.Popup />
+
+### Arrow
+
+<TypesAutocomplete.Arrow />
+
+### Status
+
+<TypesAutocomplete.Status />
+
+### Empty
+
+<TypesAutocomplete.Empty />
+
+### Collection
+
+<TypesAutocomplete.Collection />
+
+### Row
+
+<TypesAutocomplete.Row />
+
+### Item
+
+<TypesAutocomplete.Item />
+
+### Group
+
+<TypesAutocomplete.Group />
+
+### GroupLabel
+
+<TypesAutocomplete.GroupLabel />
+
+### Separator
+
+<TypesAutocomplete.Separator />
+
+## useFilter
+
+<TypesAutocomplete.useFilter />
+
+## useFilteredItems
+
+<TypesAutocomplete.useFilteredItems />

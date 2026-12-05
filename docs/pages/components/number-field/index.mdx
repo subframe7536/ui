@@ -1,0 +1,90 @@
+---
+title: Number Field
+description: A numeric input with increment and decrement buttons, scrub area, wheel support, and locale-aware formatting.
+section: Components
+package: '@subf/ui/number-field'
+baseUi: https://base-ui.com/react/components/number-field
+---
+
+import { NumberFieldBasicDemo } from './demos/basic'
+
+<Demo preview={<NumberFieldBasicDemo />} title="NumberField.tsx">
+
+```tsx title="NumberField.tsx"
+import { NumberField } from '@subf/ui/number-field'
+
+export function NumberFieldBasicDemo() {
+  return (
+    <NumberField.Root defaultValue={100}>
+      <NumberField.ScrubArea>
+        <label>Amount</label>
+        <NumberField.ScrubAreaCursor>↔</NumberField.ScrubAreaCursor>
+      </NumberField.ScrubArea>
+      <NumberField.Group>
+        <NumberField.Decrement>-</NumberField.Decrement>
+        <NumberField.Input />
+        <NumberField.Increment>+</NumberField.Increment>
+      </NumberField.Group>
+    </NumberField.Root>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See the [forms guide](/handbook/forms).
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { NumberField } from '@subf/ui/number-field'
+
+export default () => (
+  <NumberField.Root>
+    <NumberField.ScrubArea>
+      <NumberField.ScrubAreaCursor />
+    </NumberField.ScrubArea>
+    <NumberField.Group>
+      <NumberField.Decrement />
+      <NumberField.Input />
+      <NumberField.Increment />
+    </NumberField.Group>
+  </NumberField.Root>
+)
+```
+
+## API reference
+
+import { TypesNumberField } from './types'
+
+### Root
+
+<TypesNumberField.Root />
+
+### ScrubArea
+
+<TypesNumberField.ScrubArea />
+
+### ScrubAreaCursor
+
+<TypesNumberField.ScrubAreaCursor />
+
+### Group
+
+<TypesNumberField.Group />
+
+### Decrement
+
+<TypesNumberField.Decrement />
+
+### Input
+
+<TypesNumberField.Input />
+
+### Increment
+
+<TypesNumberField.Increment />

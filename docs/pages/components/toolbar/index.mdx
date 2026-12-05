@@ -1,0 +1,83 @@
+---
+title: Toolbar
+description: A container for grouping a set of buttons, links, separators, and inputs with roving keyboard focus.
+section: Components
+package: '@subf/ui/toolbar'
+baseUi: https://base-ui.com/react/components/toolbar
+---
+
+import { ToolbarBasicDemo } from './demos/basic'
+
+<Demo preview={<ToolbarBasicDemo />} title="Toolbar.tsx">
+
+```tsx title="Toolbar.tsx"
+import { Toolbar } from '@subf/ui/toolbar'
+
+export function ToolbarBasicDemo() {
+  return (
+    <Toolbar.Root aria-label="Formatting options">
+      <Toolbar.Group>
+        <Toolbar.Button>B</Toolbar.Button>
+        <Toolbar.Button>I</Toolbar.Button>
+      </Toolbar.Group>
+      <Toolbar.Separator />
+      <Toolbar.Link href="#docs">Docs</Toolbar.Link>
+    </Toolbar.Root>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+To ensure that toolbars are accessible and helpful, follow these guidelines:
+
+- **Use inputs sparingly**: Left and right arrow keys are used to both move the text insertion cursor in an input, and to navigate among controls in horizontal toolbars. When using an input in a horizontal toolbar, use only one and place it as the last element of the toolbar.
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Toolbar } from '@subf/ui/toolbar'
+
+export default () => (
+  <Toolbar.Root>
+    <Toolbar.Group>
+      <Toolbar.Button />
+    </Toolbar.Group>
+    <Toolbar.Separator />
+    <Toolbar.Link />
+    <Toolbar.Input />
+  </Toolbar.Root>
+)
+```
+
+## API reference
+
+import { TypesToolbar } from './types'
+
+### Root
+
+<TypesToolbar.Root />
+
+### Button
+
+<TypesToolbar.Button />
+
+### Link
+
+<TypesToolbar.Link />
+
+### Input
+
+<TypesToolbar.Input />
+
+### Group
+
+<TypesToolbar.Group />
+
+### Separator
+
+<TypesToolbar.Separator />

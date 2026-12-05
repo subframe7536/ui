@@ -258,7 +258,9 @@
     "docs:dev": "pnpm --filter @subf/ui-docs dev",
     "docs:build": "pnpm --filter @subf/ui-docs build",
     "docs:preview": "pnpm --filter @subf/ui-docs preview",
-    "check:parity": "node scripts/check-parity.mjs"
+    "check:parity": "node scripts/check-parity.mjs",
+    "docs:generate": "node scripts/generate-docs-api.mjs",
+    "docs:validate": "node scripts/generate-docs-api.mjs --check"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0"

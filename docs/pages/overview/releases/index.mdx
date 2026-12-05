@@ -1,0 +1,23 @@
+---
+title: Releases
+description: Changelogs and release history for @subf/ui.
+section: Overview
+baseUi: https://base-ui.com/react/overview/releases
+---
+
+Track releases, API parity milestones, and breaking changes across `@subf/ui` versions.
+
+## Canary and pre-1.0 releases
+
+`@subf/ui` is currently in pre-1.0 development with all **41 Base UI modules** (39 components + `DirectionProvider` + `CSPProvider`) implemented and audited for 1:1 props, state, data attributes, CSS variables, keyboard interaction, and ARIA parity.
+
+## Full release notes
+
+Full release notes and commit histories are published on [GitHub Releases](https://github.com/subframe7536/ui/releases).
+
+### 0.0.1 (Pre-1.0 Parity Milestone)
+
+- Shipped all 41 public modules mirroring `@base-ui/react` (`Accordion` through `Tooltip`, plus `DirectionProvider` and `CSPProvider`).
+- Achieved 100% AST-verified props and state parity across all 41 modules with zero missing props or state fields.
+- Built native SolidJS 2.0 headless overlay engine (`@floating-ui/dom`, LIFO overlay stack, focus containment, scroll locking, `aria-hidden` isolation, and Web Animations transition lifecycle).
+- Added auto-generated API reference documentation extracted directly from component TypeScript props, `*DataAttributes.ts`, and `*CssVars.ts` files.

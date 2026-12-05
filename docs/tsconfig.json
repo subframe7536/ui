@@ -4,9 +4,7 @@
     "types": ["vite/client", "node", "solid-file-router/client"],
     "paths": {
       "@subf/ui": ["../src/index.ts"],
-      "@subf/ui/dialog": ["../src/dialog/index.ts"],
-      "@subf/ui/select": ["../src/select/index.ts"],
-      "@subf/ui/types": ["../src/types/index.ts"]
+      "@subf/ui/*": ["../src/*/index.ts"]
     }
   },
   "include": [
@@ -17,6 +15,8 @@
     "routes.d.ts",
     "*.config.ts",
     "build/**/*.ts",
+    "pages/**/*.ts",
+    "pages/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
     "routes/**/*.ts",

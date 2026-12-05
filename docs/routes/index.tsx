@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web'
 import { defineRoute } from 'solid-file-router'
 
+import { BasicDialogDemo } from '../pages/components/dialog/demos/basic'
+import { BasicSelectDemo } from '../pages/components/select/demos/basic'
 import { withBase } from '../src/base'
-import { BasicDialogDemo } from '../src/demos/dialog/basic'
-import { BasicSelectDemo } from '../src/demos/select/basic'
 
 export const route = defineRoute({
   metadata: {

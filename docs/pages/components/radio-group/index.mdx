@@ -1,0 +1,71 @@
+---
+title: Radio Group
+description: Provides shared single-selection state, roving focus, and form integration for a series of radio buttons.
+section: Components
+package: '@subf/ui/radio-group'
+baseUi: https://base-ui.com/react/components/radio
+---
+
+import { RadioGroupBasicDemo } from './demos/basic'
+
+<Demo preview={<RadioGroupBasicDemo />} title="RadioGroup.tsx">
+
+```tsx title="RadioGroup.tsx"
+import { Radio } from '@subf/ui/radio'
+import { RadioGroup } from '@subf/ui/radio-group'
+
+export function RadioGroupBasicDemo() {
+  return (
+    <RadioGroup aria-label="Subscription plan" defaultValue="pro">
+      <Radio.Root value="starter">
+        <Radio.Indicator />
+      </Radio.Root>
+      <Radio.Root value="pro">
+        <Radio.Indicator />
+      </Radio.Root>
+    </RadioGroup>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using `<label>` elements, or the `Field` and `Fieldset` components. See [Labeling a radio group](#labeling-a-radio-group) and the [forms guide](/handbook/forms).
+
+## Anatomy
+
+Import `RadioGroup` from `@subf/ui/radio-group` and `Radio` from `@subf/ui/radio`:
+
+```tsx title="Anatomy"
+import { Radio } from '@subf/ui/radio'
+import { RadioGroup } from '@subf/ui/radio-group'
+
+export default () => (
+  <RadioGroup>
+    <Radio.Root value="a">
+      <Radio.Indicator />
+    </Radio.Root>
+    <Radio.Root value="b">
+      <Radio.Indicator />
+    </Radio.Root>
+  </RadioGroup>
+)
+```
+
+## API reference
+
+import { TypesRadioGroup } from './types'
+
+### RadioGroup
+
+<TypesRadioGroup.RadioGroup />
+
+### Root
+
+<TypesRadioGroup.Root />
+
+### Indicator
+
+<TypesRadioGroup.Indicator />

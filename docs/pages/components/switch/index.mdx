@@ -1,0 +1,58 @@
+---
+title: Switch
+description: A control that indicates whether a setting is on or off.
+section: Components
+package: '@subf/ui/switch'
+baseUi: https://base-ui.com/react/components/switch
+---
+
+import { SwitchBasicDemo } from './demos/basic'
+
+<Demo preview={<SwitchBasicDemo />} title="Switch.tsx">
+
+```tsx title="Switch.tsx"
+import { Switch } from '@subf/ui/switch'
+
+export function SwitchBasicDemo() {
+  return (
+    <label class="inline-flex items-center gap-3">
+      <Switch.Root defaultChecked>
+        <Switch.Thumb />
+      </Switch.Root>
+      Notifications
+    </label>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See [Labeling a switch](#labeling-a-switch) and the [forms guide](/handbook/forms).
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Switch } from '@subf/ui/switch'
+
+export default () => (
+  <Switch.Root>
+    <Switch.Thumb />
+  </Switch.Root>
+)
+```
+
+## API reference
+
+import { TypesSwitch } from './types'
+
+### Root
+
+<TypesSwitch.Root />
+
+### Thumb
+
+<TypesSwitch.Thumb />

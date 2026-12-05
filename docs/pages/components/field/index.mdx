@@ -1,0 +1,79 @@
+---
+title: Field
+description: A component that provides labeling and validation for form controls.
+section: Components
+package: '@subf/ui/field'
+baseUi: https://base-ui.com/react/components/field
+---
+
+import { FieldBasicDemo } from './demos/basic'
+
+<Demo preview={<FieldBasicDemo />} title="Field.tsx">
+
+```tsx title="Field.tsx"
+import { Field } from '@subf/ui/field'
+
+export function FieldBasicDemo() {
+  return (
+    <Field.Root name="name">
+      <Field.Label>Name</Field.Label>
+      <Field.Control required />
+      <Field.Error match="valueMissing">Please enter your name.</Field.Error>
+      <Field.Description>Visible on your profile.</Field.Description>
+    </Field.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Field } from '@subf/ui/field'
+
+export default () => (
+  <Field.Root>
+    <Field.Label />
+    <Field.Control />
+    <Field.Description />
+    <Field.Error />
+    <Field.Item />
+    <Field.Validity>{(state) => null}</Field.Validity>
+  </Field.Root>
+)
+```
+
+## API reference
+
+import { TypesField } from './types'
+
+### Root
+
+<TypesField.Root />
+
+### Label
+
+<TypesField.Label />
+
+### Control
+
+<TypesField.Control />
+
+### Description
+
+<TypesField.Description />
+
+### Item
+
+<TypesField.Item />
+
+### Error
+
+<TypesField.Error />
+
+### Validity
+
+<TypesField.Validity />

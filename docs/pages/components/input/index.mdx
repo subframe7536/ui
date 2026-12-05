@@ -1,0 +1,41 @@
+---
+title: Input
+description: A native input element that automatically works with Field and Form.
+section: Components
+package: '@subf/ui/input'
+baseUi: https://base-ui.com/react/components/input
+---
+
+import { InputBasicDemo } from './demos/basic'
+
+<Demo preview={<InputBasicDemo />} title="Input.tsx">
+
+```tsx title="Input.tsx"
+import { Input } from '@subf/ui/input'
+
+export function InputBasicDemo() {
+  return <Input placeholder="Type something..." />
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See the [forms guide](/handbook/forms).
+
+## Anatomy
+
+Import the component and render it directly or inside `Field.Root`:
+
+```tsx title="Anatomy"
+import { Input } from '@subf/ui/input'
+
+export default () => <Input />
+```
+
+## API reference
+
+import { TypesInput } from './types'
+
+<TypesInput />

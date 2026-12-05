@@ -1,0 +1,381 @@
+---
+title: Combobox
+description: An input combined with a filterable list of predefined items supporting single and multiple selection, chips, groups, and keyboard navigation.
+section: Components
+package: '@subf/ui/combobox'
+baseUi: https://base-ui.com/react/components/combobox
+---
+
+import { BasicComboboxDemo } from './demos/basic'
+import { MultipleComboboxDemo } from './demos/multiple'
+import { GroupedComboboxDemo } from './demos/grouped'
+import { AsyncSingleComboboxDemo } from './demos/async-single'
+
+<Demo preview={<BasicComboboxDemo />} title="BasicCombobox.tsx">
+
+```tsx title="BasicCombobox.tsx"
+import { Combobox } from '@subf/ui/combobox'
+
+const FRUITS = ['Apple', 'Banana', 'Blueberry', 'Cherry', 'Grape', 'Mango', 'Orange', 'Peach']
+
+export function BasicComboboxDemo() {
+  return (
+    <Combobox.Root items={FRUITS}>
+      <Combobox.Label>Choose a fruit</Combobox.Label>
+      <Combobox.InputGroup>
+        <Combobox.Input placeholder="e.g. Apple" />
+        <Combobox.Clear aria-label="Clear selection">×</Combobox.Clear>
+        <Combobox.Trigger aria-label="Open popup">
+          <Combobox.Icon />
+        </Combobox.Trigger>
+      </Combobox.InputGroup>
+
+      <Combobox.Portal>
+        <Combobox.Positioner sideOffset={6}>
+          <Combobox.Popup>
+            <Combobox.Empty>No fruits found.</Combobox.Empty>
+            <Combobox.List>
+              {(item: string) => (
+                <Combobox.Item value={item}>
+                  <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
+                  {item}
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Button-triggered popups**: Use a [filterable Select](/components/select#filtering) when you want a button to trigger the popup with an input inside the popup.
+- **Avoid for simple search widgets**: Combobox does not allow free-form text input. For search widgets, consider using [Autocomplete](/components/autocomplete) instead.
+- **Form controls must have an accessible name**: If `<Combobox.Input>` is the form control, label it with a native `<label>` or `<Field.Label>`, or provide an `aria-label` when no visible label is rendered. See the [forms guide](/handbook/forms).
+- **Closing animations**: The popup stays rendered until its closing animation finishes. See [JavaScript animations](/handbook/animation#javascript-animations) for animating it with Motion and for manual control.
+
+## Anatomy
+
+Import the `Combobox` namespace and compose the parts:
+
+```tsx title="Anatomy"
+import { Combobox } from '@subf/ui/combobox'
+
+export default () => (
+  <Combobox.Root>
+    <Combobox.Label />
+    <Combobox.InputGroup>
+      <Combobox.Chips>
+        <Combobox.Value />
+        <Combobox.Chip>
+          <Combobox.ChipRemove />
+        </Combobox.Chip>
+        <Combobox.Input />
+      </Combobox.Chips>
+      <Combobox.Clear />
+      <Combobox.Trigger>
+        <Combobox.Icon />
+      </Combobox.Trigger>
+    </Combobox.InputGroup>
+    <Combobox.Portal>
+      <Combobox.Backdrop />
+      <Combobox.Positioner>
+        <Combobox.Popup>
+          <Combobox.Arrow />
+          <Combobox.Status />
+          <Combobox.Empty />
+          <Combobox.List>
+            <Combobox.Group>
+              <Combobox.GroupLabel />
+              <Combobox.Collection>{(item) => <Combobox.Item value={item} />}</Combobox.Collection>
+            </Combobox.Group>
+            <Combobox.Row>
+              <Combobox.Item>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.Row>
+            <Combobox.Separator />
+          </Combobox.List>
+        </Combobox.Popup>
+      </Combobox.Positioner>
+    </Combobox.Portal>
+  </Combobox.Root>
+)
+```
+
+## Item values
+
+Each `<Combobox.Item>` takes a `value` prop identifying it. Pass the item being rendered:
+
+```tsx title="Using item objects as values"
+<Combobox.List>
+  {(item) => (
+    <Combobox.Item key={item.id} value={item}>
+      {item.label}
+    </Combobox.Item>
+  )}
+</Combobox.List>
+```
+
+That item is what `value`, `defaultValue`, and `onValueChange` receive. To store IDs instead, see [Value selection with IDs](#value-selection-with-ids).
+
+## Examples
+
+### Multiple select
+
+Enable `multiple` on `Combobox.Root` and compose `Combobox.Chips`, `Combobox.Chip`, and `Combobox.ChipRemove` to render removable tags.
+
+<Demo preview={<MultipleComboboxDemo />} title="MultipleCombobox.tsx">
+
+```tsx title="MultipleCombobox.tsx"
+import { Combobox } from '@subf/ui/combobox'
+import { For } from 'solid-js'
+
+const LANGUAGES = ['TypeScript', 'JavaScript', 'Rust', 'Go', 'Python', 'Swift', 'Kotlin', 'Zig']
+
+export function MultipleComboboxDemo() {
+  return (
+    <Combobox.Root items={LANGUAGES} multiple defaultValue={['TypeScript', 'Rust']}>
+      <Combobox.Label>Programming languages</Combobox.Label>
+      <Combobox.Chips>
+        <Combobox.Value>
+          {(selected: string[]) => (
+            <For each={selected}>
+              {(lang) => (
+                <Combobox.Chip>
+                  {lang}
+                  <Combobox.ChipRemove aria-label={`Remove ${lang}`}>×</Combobox.ChipRemove>
+                </Combobox.Chip>
+              )}
+            </For>
+          )}
+        </Combobox.Value>
+        <Combobox.Input placeholder="Add language..." />
+      </Combobox.Chips>
+      <Combobox.Portal>
+        <Combobox.Positioner sideOffset={6}>
+          <Combobox.Popup>
+            <Combobox.Empty>No languages found.</Combobox.Empty>
+            <Combobox.List>
+              {(item: string) => (
+                <Combobox.Item value={item}>
+                  <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
+                  {item}
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  )
+}
+```
+
+</Demo>
+
+### Grouped
+
+Pass grouped objects (`{ value, items }`) to `Combobox.Root` and render each section with `Combobox.Group`, `Combobox.GroupLabel`, and `Combobox.Collection`.
+
+<Demo preview={<GroupedComboboxDemo />} title="GroupedCombobox.tsx">
+
+```tsx title="GroupedCombobox.tsx"
+import { Combobox } from '@subf/ui/combobox'
+
+const PRODUCE_GROUPS = [
+  { value: 'Fruits', items: ['Apple', 'Banana', 'Mango', 'Strawberry'] },
+  { value: 'Vegetables', items: ['Broccoli', 'Carrot', 'Spinach', 'Tomato'] },
+]
+
+export function GroupedComboboxDemo() {
+  return (
+    <Combobox.Root items={PRODUCE_GROUPS}>
+      <Combobox.Input placeholder="Search produce..." />
+      <Combobox.Portal>
+        <Combobox.Positioner sideOffset={6}>
+          <Combobox.Popup>
+            <Combobox.List>
+              {(group: (typeof PRODUCE_GROUPS)[number]) => (
+                <Combobox.Group items={group.items}>
+                  <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
+                  <Combobox.Collection>
+                    {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                  </Combobox.Collection>
+                </Combobox.Group>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  )
+}
+```
+
+</Demo>
+
+### Async search
+
+Set `filter={null}` to disable client-side filtering and update `items` asynchronously from `onInputValueChange`, announcing status updates through `Combobox.Status`.
+
+<Demo preview={<AsyncSingleComboboxDemo />} title="AsyncSingleCombobox.tsx">
+
+```tsx title="AsyncSingleCombobox.tsx"
+import { Combobox } from '@subf/ui/combobox'
+import { createSignal } from 'solid-js'
+
+export function AsyncSingleComboboxDemo() {
+  const [results, setResults] = createSignal<string[]>([])
+  const [loading, setLoading] = createSignal(false)
+
+  return (
+    <Combobox.Root
+      items={results()}
+      filter={null}
+      onInputValueChange={(q) => {
+        /* fetch */
+      }}
+    >
+      <Combobox.Input placeholder="Type to search..." />
+      <Combobox.Portal>
+        <Combobox.Positioner sideOffset={6}>
+          <Combobox.Popup>
+            <Combobox.Status>{loading() ? 'Searching...' : ''}</Combobox.Status>
+            <Combobox.List>
+              {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  )
+}
+```
+
+</Demo>
+
+## API reference
+
+import { TypesCombobox } from './types'
+
+### Root
+
+<TypesCombobox.Root />
+
+### Value
+
+<TypesCombobox.Value />
+
+### Icon
+
+<TypesCombobox.Icon />
+
+### Input
+
+<TypesCombobox.Input />
+
+### InputGroup
+
+<TypesCombobox.InputGroup />
+
+### Clear
+
+<TypesCombobox.Clear />
+
+### Trigger
+
+<TypesCombobox.Trigger />
+
+### Chips
+
+<TypesCombobox.Chips />
+
+### Chip
+
+<TypesCombobox.Chip />
+
+### ChipRemove
+
+<TypesCombobox.ChipRemove />
+
+### List
+
+<TypesCombobox.List />
+
+### Portal
+
+<TypesCombobox.Portal />
+
+### Backdrop
+
+<TypesCombobox.Backdrop />
+
+### Positioner
+
+<TypesCombobox.Positioner />
+
+### Popup
+
+<TypesCombobox.Popup />
+
+### Arrow
+
+<TypesCombobox.Arrow />
+
+### Status
+
+<TypesCombobox.Status />
+
+### Empty
+
+<TypesCombobox.Empty />
+
+### Collection
+
+<TypesCombobox.Collection />
+
+### Row
+
+<TypesCombobox.Row />
+
+### Item
+
+<TypesCombobox.Item />
+
+### ItemIndicator
+
+<TypesCombobox.ItemIndicator />
+
+### Group
+
+<TypesCombobox.Group />
+
+### GroupLabel
+
+<TypesCombobox.GroupLabel />
+
+### Separator
+
+<TypesCombobox.Separator />
+
+### Label
+
+<TypesCombobox.Label />
+
+## useFilter
+
+<TypesCombobox.useFilter />
+
+## createItems
+
+<TypesCombobox.createItems />
+
+## useFilteredItems
+
+<TypesCombobox.useFilteredItems />

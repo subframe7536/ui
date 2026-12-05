@@ -1198,13 +1198,18 @@ function checkModule(mod, context) {
     })
   }
 
-  // 7. Documentation & Demos
+  // 7. Documentation & Demos (Base UI directory structure + auto-generated types.md / types.ts)
   const docSlug = DOC_PAGE_ALIASES[mod] ?? mod
   const docSubdir = UTILS_DOC_MODULES.has(docSlug) ? 'utils' : 'components'
-  const docRelPath = `docs/pages/${docSubdir}/${docSlug}.mdx`
+  const docDirRel = `docs/pages/${docSubdir}/${docSlug}`
+  const docRelPath = `${docDirRel}/index.mdx`
   const docFullPath = path.join(ROOT, docRelPath)
   const docContent = readTextIfExists(docFullPath)
   const docHref = `/${docSubdir}/${docSlug}`
+
+  const modTypesDirRel = `docs/pages/${UTILS_DOC_MODULES.has(mod) ? 'utils' : 'components'}/${mod}`
+  const typesMdContent = readTextIfExists(path.join(ROOT, modTypesDirRel, 'types.md'))
+  const typesTsContent = readTextIfExists(path.join(ROOT, modTypesDirRel, 'types.ts'))
 
   const docMissing = []
   if (!docContent) {
@@ -1213,21 +1218,30 @@ function checkModule(mod, context) {
     if (!context.navText.includes(`'${docHref}'`) && !context.navText.includes(`"${docHref}"`)) {
       docMissing.push(`not linked in docs/src/nav.ts (${docHref})`)
     }
-    if (!docContent.includes('<PropsTable')) {
-      docMissing.push('missing <PropsTable>')
+    if (!docContent.includes('<Types')) {
+      docMissing.push('missing auto-generated <Types...> reference in index.mdx')
     }
-    if (baseDataAttrFiles.size > 0 && !docContent.includes('<DataAttributesTable')) {
-      docMissing.push('missing <DataAttributesTable>')
+    if (!typesTsContent) {
+      docMissing.push(`missing ${modTypesDirRel}/types.ts`)
     }
-    if (baseCssVarFiles.size > 0 && !docContent.includes('<CssVarsTable')) {
-      docMissing.push('missing <CssVarsTable>')
+    if (!typesMdContent) {
+      docMissing.push(`missing ${modTypesDirRel}/types.md`)
+    } else {
+      if (!typesMdContent.includes('Props:**')) {
+        docMissing.push(`missing Props table in ${modTypesDirRel}/types.md`)
+      }
+      if (baseDataAttrFiles.size > 0 && !typesMdContent.includes('Data Attributes:**')) {
+        docMissing.push(`missing Data Attributes table in ${modTypesDirRel}/types.md`)
+      }
+      if (baseCssVarFiles.size > 0 && !typesMdContent.includes('CSS Variables:**')) {
+        docMissing.push(`missing CSS Variables table in ${modTypesDirRel}/types.md`)
+      }
     }
     if (!NO_DEMO_MODULES.has(mod)) {
-      const demoDir = path.join(DOCS_DIR, 'src', 'demos', docSlug)
-      const utilDemoFile = path.join(DOCS_DIR, 'src', 'demos', 'utils', `${docSlug}.tsx`)
+      const demoDir = path.join(DOCS_DIR, 'pages', docSubdir, docSlug, 'demos')
       const demos = walkFiles(demoDir).filter((f) => /\.tsx?$/.test(f))
-      if (demos.length === 0 && !fs.existsSync(utilDemoFile)) {
-        docMissing.push(`missing demos in docs/src/demos/${docSlug}/`)
+      if (demos.length === 0) {
+        docMissing.push(`missing demos in ${docDirRel}/demos/`)
       }
     }
   }

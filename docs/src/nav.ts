@@ -14,9 +14,10 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
     title: 'Overview',
     items: [
       { title: 'Quick Start', href: '/overview/quick-start' },
-      { title: 'About', href: '/overview/about' },
       { title: 'Accessibility', href: '/overview/accessibility' },
-      { title: 'Architecture', href: '/overview/architecture' },
+      { title: 'Releases', href: '/overview/releases' },
+      { title: 'Community', href: '/overview/community' },
+      { title: 'About', href: '/overview/about' },
     ],
   },
   {
@@ -33,8 +34,8 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
   {
     title: 'Utils',
     items: [
-      { title: 'DirectionProvider', href: '/utils/direction-provider' },
       { title: 'CSPProvider', href: '/utils/csp-provider' },
+      { title: 'DirectionProvider', href: '/utils/direction-provider' },
     ],
   },
   {
@@ -62,7 +63,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Navigation Menu', href: '/components/navigation-menu' },
       { title: 'Number Field', href: '/components/number-field' },
       { title: 'OTP Field', href: '/components/otp-field' },
-      { title: 'Password Field', href: '/components/password-field' },
+      { title: 'Password Field', href: '/components/password-field', badge: 'Preview' },
       { title: 'Popover', href: '/components/popover' },
       { title: 'Preview Card', href: '/components/preview-card' },
       { title: 'Progress', href: '/components/progress' },
@@ -78,7 +79,6 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Toggle Group', href: '/components/toggle-group' },
       { title: 'Toolbar', href: '/components/toolbar' },
       { title: 'Tooltip', href: '/components/tooltip' },
-      { title: 'Roadmap', href: '/components/roadmap', badge: 'Pre-1.0' },
     ],
   },
 ]

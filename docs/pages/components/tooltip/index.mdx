@@ -1,0 +1,201 @@
+---
+title: Tooltip
+description: A popup that appears when an element is hovered or focused, showing a hint for sighted users.
+section: Components
+package: '@subf/ui/tooltip'
+baseUi: https://base-ui.com/react/components/tooltip
+---
+
+import { BasicTooltipDemo } from './demos/basic'
+import { TooltipDetachedTriggersDemo } from './demos/detached-triggers'
+
+<Demo preview={<BasicTooltipDemo />} title="BasicTooltip.tsx">
+
+```tsx title="BasicTooltip.tsx"
+import { Tooltip } from '@subf/ui/tooltip'
+
+export function BasicTooltipDemo() {
+  return (
+    <Tooltip.Provider>
+      <div class="inline-flex items-center gap-1 rounded-lg border p-1">
+        <Tooltip.Root>
+          <Tooltip.Trigger
+            aria-label="Bold"
+            class="inline-flex size-8 items-center justify-center rounded-md font-bold"
+          >
+            B
+          </Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Positioner sideOffset={8}>
+              <Tooltip.Popup class="rounded-md border bg-white px-2.5 py-1 text-xs font-medium shadow-md transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[instant]:duration-0">
+                <Tooltip.Arrow />
+                Bold
+              </Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </div>
+    </Tooltip.Provider>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Prefer using tooltips as visual labels only**: Tooltips should act as supplementary visual labels for sighted mouse and keyboard users. Tooltips alone are not accessible to touch or screen reader users. See [Alternatives to tooltips](#alternatives-to-tooltips) for more details.
+- **Provide an accessible name for the trigger**: Tooltips are visual-only elements and are not a replacement for labeling the trigger. The tooltip's trigger must have an `aria-label` attribute that closely matches the tooltip's content to ensure consistency for screen reader users.
+
+## Anatomy
+
+Import the component namespace and assemble its parts:
+
+```tsx title="Anatomy"
+import { Tooltip } from '@subf/ui/tooltip'
+
+export default () => (
+  <Tooltip.Provider>
+    <Tooltip.Root>
+      <Tooltip.Trigger />
+      <Tooltip.Portal>
+        <Tooltip.Positioner>
+          <Tooltip.Popup>
+            <Tooltip.Arrow />
+            <Tooltip.Viewport />
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  </Tooltip.Provider>
+)
+```
+
+## Alternatives to tooltips
+
+Tooltips should be supplementary popups that provide non-essential clarity in high-density UIs. A user should not miss critical information if they never see a tooltip.
+
+Tooltips don't work well with touch input. Unlike mouse pointers with hover capability, there's no easily discoverable way to reveal a tooltip before tapping its trigger on a touch device.
+
+iOS doesn't provide a system-standard, touch-friendly tooltip affordance, while Android may show a tooltip on long press. However, on the web, long press is often used to trigger contextual menus in the browser, which can lead to potential conflicts. For this reason, tooltips are disabled on touch devices.
+
+### Infotips
+
+Popups that open when hovering an info icon should use [Popover](/components/popover) with the `openOnHover` prop on the trigger instead of a tooltip. This way, touch users and screen reader users can access the content.
+
+To know when to reach for a popover instead of a tooltip, consider the **purpose** of the trigger element:
+If the trigger's purpose is to open the popup itself, it's a popover. If the trigger's purpose is unrelated to opening the popup, it's a tooltip.
+
+### Description text
+
+Tooltips are designed for sighted users and are not a reliable way to deliver important information to touch users or assistive technologies. If the description is important to understanding the element, don't hide it behind a tooltip — use inline text or [Popover](/components/popover) if space is limited, so the information is accessible to everyone.
+
+Since tooltips serve sighted mouse and keyboard users, iconography should clearly communicate the purpose of icon-only triggers, especially on mobile where the text label may not be visible.
+
+If the description is not critical, a tooltip can still be used to provide extra clarity for sighted mouse or keyboard users.
+
+### Contextual feedback messages
+
+Use the Toast component's [anchoring ability](/components/toast#anchored-toasts) for more ergonomic DX, to ensure the message is announced to screen readers, and to support complex content.
+
+## Examples
+
+### Detached triggers
+
+Use `Tooltip.createHandle()` to reuse a single tooltip popup across multiple buttons while passing each trigger's label via `payload`.
+
+<Demo preview={<TooltipDetachedTriggersDemo />} title="TooltipDetachedTriggers.tsx">
+
+```tsx title="TooltipDetachedTriggers.tsx"
+import { Tooltip } from '@subf/ui/tooltip'
+
+const tipHandle = Tooltip.createHandle<string>()
+
+export function TooltipDetachedTriggersDemo() {
+  return (
+    <Tooltip.Provider>
+      <div class="flex items-center gap-2">
+        <Tooltip.Trigger
+          handle={tipHandle}
+          payload="Bold (Ctrl+B)"
+          class="flex size-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+        >
+          B
+        </Tooltip.Trigger>
+        <Tooltip.Trigger
+          handle={tipHandle}
+          payload="Italic (Ctrl+I)"
+          class="flex size-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm italic text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+        >
+          I
+        </Tooltip.Trigger>
+        <Tooltip.Trigger
+          handle={tipHandle}
+          payload="Underline (Ctrl+U)"
+          class="flex size-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm underline text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+        >
+          U
+        </Tooltip.Trigger>
+
+        <Tooltip.Root handle={tipHandle}>
+          {({ payload }) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner sideOffset={8} class="z-50 outline-none">
+                <Tooltip.Popup class="rounded-md bg-neutral-900 px-2.5 py-1 text-xs text-white shadow-md dark:bg-neutral-100 dark:text-neutral-900">
+                  {payload}
+                </Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </div>
+    </Tooltip.Provider>
+  )
+}
+```
+
+</Demo>
+
+## API reference
+
+import { TypesTooltip } from './types'
+
+### Provider
+
+<TypesTooltip.Provider />
+
+### Root
+
+<TypesTooltip.Root />
+
+### Trigger
+
+<TypesTooltip.Trigger />
+
+### Portal
+
+<TypesTooltip.Portal />
+
+### Positioner
+
+<TypesTooltip.Positioner />
+
+### Popup
+
+<TypesTooltip.Popup />
+
+### Arrow
+
+<TypesTooltip.Arrow />
+
+### Viewport
+
+<TypesTooltip.Viewport />
+
+## createHandle
+
+<TypesTooltip.createHandle />
+
+### Handle
+
+<TypesTooltip.Handle />

@@ -1,0 +1,37 @@
+---
+title: Toggle
+description: A two-state button that can be pressed or unpressed.
+section: Components
+package: '@subf/ui/toggle'
+baseUi: https://base-ui.com/react/components/toggle
+---
+
+import { ToggleBasicDemo } from './demos/basic'
+
+<Demo preview={<ToggleBasicDemo />} title="Toggle.tsx">
+
+```tsx title="Toggle.tsx"
+import { Toggle } from '@subf/ui/toggle'
+
+export function ToggleBasicDemo() {
+  return <Toggle aria-label="Favorite">Favorite</Toggle>
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component and render it standalone or inside a `ToggleGroup`:
+
+```tsx title="Anatomy"
+import { Toggle } from '@subf/ui/toggle'
+
+export default () => <Toggle aria-label="Favorite" />
+```
+
+## API reference
+
+import { TypesToggle } from './types'
+
+<TypesToggle />

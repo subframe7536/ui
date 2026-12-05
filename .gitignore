@@ -4,3 +4,4 @@ dist
 *.log
 coverage
 docs/routes.d.ts
+docs/pages/**/types.md

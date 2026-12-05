@@ -1,0 +1,58 @@
+---
+title: Checkbox
+description: An easily stylable checkbox component with indeterminate state and form integration.
+section: Components
+package: '@subf/ui/checkbox'
+baseUi: https://base-ui.com/react/components/checkbox
+---
+
+import { CheckboxBasicDemo } from './demos/basic'
+
+<Demo preview={<CheckboxBasicDemo />} title="Checkbox.tsx">
+
+```tsx title="Checkbox.tsx"
+import { Checkbox } from '@subf/ui/checkbox'
+
+export function CheckboxBasicDemo() {
+  return (
+    <label class="inline-flex items-center gap-2.5">
+      <Checkbox.Root defaultChecked>
+        <Checkbox.Indicator>✓</Checkbox.Indicator>
+      </Checkbox.Root>
+      Enable notifications
+    </label>
+  )
+}
+```
+
+</Demo>
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See [Labeling a checkbox](#labeling-a-checkbox) and the [forms guide](/handbook/forms).
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Checkbox } from '@subf/ui/checkbox'
+
+export default () => (
+  <Checkbox.Root>
+    <Checkbox.Indicator />
+  </Checkbox.Root>
+)
+```
+
+## API reference
+
+import { TypesCheckbox } from './types'
+
+### Root
+
+<TypesCheckbox.Root />
+
+### Indicator
+
+<TypesCheckbox.Indicator />

@@ -1,0 +1,333 @@
+---
+title: Menu
+description: A list of actions in a dropdown, enhanced with keyboard navigation, submenus, checkbox and radio items, detached triggers, and optional filtering.
+section: Components
+package: '@subf/ui/menu'
+baseUi: https://base-ui.com/react/components/menu
+---
+
+import { BasicMenuDemo } from './demos/basic'
+import { SubmenuDemo } from './demos/submenu'
+import { OpenOnHoverMenuDemo } from './demos/open-on-hover'
+import { CheckboxItemsMenuDemo } from './demos/checkbox-items'
+import { RadioItemsMenuDemo } from './demos/radio-items'
+import { GroupLabelsMenuDemo } from './demos/group-labels'
+import { DetachedTriggersMenuDemo } from './demos/detached-triggers'
+
+<Demo preview={<BasicMenuDemo />} title="BasicMenu.tsx">
+
+```tsx title="BasicMenu.tsx"
+import { Menu } from '@subf/ui/menu'
+
+export function BasicMenuDemo() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium">
+        Song
+      </Menu.Trigger>
+
+      <Menu.Portal>
+        <Menu.Positioner sideOffset={8} class="z-50 outline-none">
+          <Menu.Popup class="min-w-44 rounded-xl border bg-white p-1 shadow-md">
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Add to Library
+            </Menu.Item>
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Add to Playlist
+            </Menu.Item>
+            <Menu.Separator class="my-1 h-px bg-gray-200" />
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Play Next
+            </Menu.Item>
+            <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm data-[highlighted]:bg-gray-100">
+              Play Last
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
+```
+
+</Demo>
+
+## Anatomy
+
+Import the component namespace and assemble the parts you need:
+
+```tsx title="Anatomy"
+import { Menu } from '@subf/ui/menu'
+
+export default () => (
+  <Menu.Root>
+    <Menu.Trigger />
+    <Menu.Portal>
+      <Menu.Backdrop />
+      <Menu.Positioner>
+        <Menu.Popup>
+          <Menu.Arrow />
+          <Menu.Item />
+          <Menu.LinkItem />
+          <Menu.Separator />
+          <Menu.Group>
+            <Menu.GroupLabel />
+          </Menu.Group>
+          <Menu.RadioGroup>
+            <Menu.RadioItem>
+              <Menu.RadioItemIndicator />
+            </Menu.RadioItem>
+          </Menu.RadioGroup>
+          <Menu.CheckboxItem>
+            <Menu.CheckboxItemIndicator />
+          </Menu.CheckboxItem>
+          <Menu.SubmenuRoot>
+            <Menu.SubmenuTrigger />
+          </Menu.SubmenuRoot>
+        </Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  </Menu.Root>
+)
+```
+
+## Examples
+
+### Open on hover
+
+Add `openOnHover` (with optional `delay`) to `Menu.Trigger` to open the dropdown on pointer hover as well as click.
+
+<Demo preview={<OpenOnHoverMenuDemo />} title="OpenOnHoverMenu.tsx">
+
+```tsx title="OpenOnHoverMenu.tsx"
+<Menu.Root>
+  <Menu.Trigger openOnHover delay={120}>
+    Hover to open
+  </Menu.Trigger>
+  <Menu.Portal>
+    <Menu.Positioner sideOffset={8}>
+      <Menu.Popup>
+        <Menu.Item>Overview</Menu.Item>
+        <Menu.Item>Releases</Menu.Item>
+      </Menu.Popup>
+    </Menu.Positioner>
+  </Menu.Portal>
+</Menu.Root>
+```
+
+</Demo>
+
+### Checkbox items
+
+Use `Menu.CheckboxItem` and `Menu.CheckboxItemIndicator` for independent boolean toggles inside a menu.
+
+<Demo preview={<CheckboxItemsMenuDemo />} title="CheckboxItemsMenu.tsx">
+
+```tsx title="CheckboxItemsMenu.tsx"
+<Menu.CheckboxItem checked={showMinimap()} onCheckedChange={setShowMinimap}>
+  <Menu.CheckboxItemIndicator>✓</Menu.CheckboxItemIndicator>
+  Show Minimap
+</Menu.CheckboxItem>
+```
+
+</Demo>
+
+### Radio items
+
+Wrap `Menu.RadioItem` entries in `Menu.RadioGroup` for mutually exclusive choices.
+
+<Demo preview={<RadioItemsMenuDemo />} title="RadioItemsMenu.tsx">
+
+```tsx title="RadioItemsMenu.tsx"
+<Menu.RadioGroup value={sortBy()} onValueChange={setSortBy}>
+  <Menu.RadioItem value="date">
+    <Menu.RadioItemIndicator>•</Menu.RadioItemIndicator>
+    Date modified
+  </Menu.RadioItem>
+  <Menu.RadioItem value="name">
+    <Menu.RadioItemIndicator>•</Menu.RadioItemIndicator>
+    Name
+  </Menu.RadioItem>
+</Menu.RadioGroup>
+```
+
+</Demo>
+
+### Group labels
+
+Group related menu items with `Menu.Group` and label each section using `Menu.GroupLabel`.
+
+<Demo preview={<GroupLabelsMenuDemo />} title="GroupLabelsMenu.tsx">
+
+```tsx title="GroupLabelsMenu.tsx"
+<Menu.Group>
+  <Menu.GroupLabel>Queue</Menu.GroupLabel>
+  <Menu.Item>Play Next</Menu.Item>
+  <Menu.Item>Play Last</Menu.Item>
+</Menu.Group>
+```
+
+</Demo>
+
+### Nested menu
+
+Compose `Menu.SubmenuRoot` and `Menu.SubmenuTrigger` for cascading submenus with safe-polygon pointer intent.
+
+<Demo preview={<SubmenuDemo />} title="Submenu.tsx">
+
+```tsx title="Submenu.tsx"
+<Menu.SubmenuRoot>
+  <Menu.SubmenuTrigger>Export as</Menu.SubmenuTrigger>
+  <Menu.Portal>
+    <Menu.Positioner sideOffset={4} alignOffset={-4}>
+      <Menu.Popup>
+        <Menu.Item>PDF</Menu.Item>
+        <Menu.Item>Markdown</Menu.Item>
+      </Menu.Popup>
+    </Menu.Positioner>
+  </Menu.Portal>
+</Menu.SubmenuRoot>
+```
+
+</Demo>
+
+### Detached triggers
+
+Share a single `Menu.Root` across multiple triggers with `Menu.createHandle()` and per-trigger `payload` data.
+
+<Demo preview={<DetachedTriggersMenuDemo />} title="DetachedTriggersMenu.tsx">
+
+```tsx title="DetachedTriggersMenu.tsx"
+const menuHandle = Menu.createHandle<{ title: string; actions: string[] }>()
+
+<Menu.Trigger handle={menuHandle} payload={{ title: 'Document', actions: ['Rename', 'Delete'] }}>
+  Document actions
+</Menu.Trigger>
+<Menu.Root handle={menuHandle}>
+  {({ payload }) => (
+    <Menu.Portal>
+      <Menu.Positioner sideOffset={8}>
+        <Menu.Popup>{payload?.title}</Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  )}
+</Menu.Root>
+```
+
+</Demo>
+
+## API reference
+
+import { TypesMenu } from './types'
+
+### FilterProvider
+
+<TypesMenu.FilterProvider />
+
+### Root
+
+<TypesMenu.Root />
+
+### Trigger
+
+<TypesMenu.Trigger />
+
+### Portal
+
+<TypesMenu.Portal />
+
+### Backdrop
+
+<TypesMenu.Backdrop />
+
+### Positioner
+
+<TypesMenu.Positioner />
+
+### Popup
+
+<TypesMenu.Popup />
+
+### Viewport
+
+<TypesMenu.Viewport />
+
+### Arrow
+
+<TypesMenu.Arrow />
+
+### Input
+
+<TypesMenu.Input />
+
+### Clear
+
+<TypesMenu.Clear />
+
+### Empty
+
+<TypesMenu.Empty />
+
+### List
+
+<TypesMenu.List />
+
+### Item
+
+<TypesMenu.Item />
+
+### LinkItem
+
+<TypesMenu.LinkItem />
+
+### SubmenuRoot
+
+<TypesMenu.SubmenuRoot />
+
+### SubmenuTrigger
+
+<TypesMenu.SubmenuTrigger />
+
+### Group
+
+<TypesMenu.Group />
+
+### GroupLabel
+
+<TypesMenu.GroupLabel />
+
+### RadioGroup
+
+<TypesMenu.RadioGroup />
+
+### RadioItem
+
+<TypesMenu.RadioItem />
+
+### RadioItemIndicator
+
+<TypesMenu.RadioItemIndicator />
+
+### CheckboxItem
+
+<TypesMenu.CheckboxItem />
+
+### CheckboxItemIndicator
+
+<TypesMenu.CheckboxItemIndicator />
+
+### Separator
+
+<TypesMenu.Separator />
+
+## useFilter
+
+<TypesMenu.useFilter />
+
+## createHandle
+
+<TypesMenu.createHandle />
+
+### Handle
+
+<TypesMenu.Handle />

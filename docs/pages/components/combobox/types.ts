@@ -1,0 +1,35 @@
+import { createMultipleTypes } from '../../../src/utils/createTypes'
+
+import typesMd from './types.md?raw'
+
+export const TypesCombobox = createMultipleTypes(typesMd, [
+  'Root',
+  'Label',
+  'Value',
+  'Input',
+  'InputGroup',
+  'Trigger',
+  'List',
+  'Status',
+  'Portal',
+  'Backdrop',
+  'Positioner',
+  'Popup',
+  'Arrow',
+  'Icon',
+  'Group',
+  'GroupLabel',
+  'Item',
+  'ItemIndicator',
+  'Chips',
+  'Chip',
+  'ChipRemove',
+  'Row',
+  'Collection',
+  'Empty',
+  'Clear',
+  'Separator',
+  'useFilter',
+  'useFilteredItems',
+  'createItems',
+] as const)

@@ -39,7 +39,8 @@ export default defineConfig({
         },
         {
           dir: 'pages',
-          extensions: ['md', 'mdx'],
+          extensions: ['mdx'],
+          ignore: ['**/demos/**'],
         },
       ],
       eager: ['/'],
