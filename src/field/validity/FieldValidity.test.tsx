@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Form } from '../../form'
 import { Field } from '../index'
 import type { FieldValidityState } from '../index'
+
+afterEach(cleanup)
 
 describe('<Field.Validity />', () => {
   it('passes validity data in validationMode="onSubmit" and updates when corrected', () => {
@@ -70,6 +72,35 @@ describe('<Field.Validity />', () => {
     expect(latestState?.validity.valueMissing).toBe(false)
   })
 
+  it('passes validity data in validationMode="onChange"', () => {
+    let latestState: FieldValidityState | undefined
+
+    render(() => (
+      <Field.Root
+        validationMode="onChange"
+        validate={(v) => (String(v).length < 3 ? 'Too short' : null)}
+      >
+        <Field.Control />
+        <Field.Validity>
+          {(state) => {
+            latestState = state
+            return <span data-testid="err">{state.error}</span>
+          }}
+        </Field.Validity>
+      </Field.Root>
+    ))
+
+    const input = screen.getByRole('textbox')
+    fireEvent.input(input, { target: { value: 'ab' } })
+    expect(latestState?.validity.valid).toBe(false)
+    expect(latestState?.validity.customError).toBe(true)
+    expect(screen.getByTestId('err').textContent).toBe('Too short')
+
+    fireEvent.input(input, { target: { value: 'abc' } })
+    expect(latestState?.validity.valid).toBe(true)
+    expect(screen.getByTestId('err').textContent).toBe('')
+  })
+
   it('passes error and errors when validate returns a string or an array of strings', () => {
     let singleState: FieldValidityState | undefined
     render(() => (
@@ -132,5 +163,26 @@ describe('<Field.Validity />', () => {
     flush()
     expect(latestState?.validity.valid).toBe(false)
     expect(screen.getByTestId('invalid-state').textContent).toBe('false')
+  })
+
+  it('tracks initialValue alongside current value', () => {
+    let latestState: FieldValidityState | undefined
+
+    render(() => (
+      <Field.Root validationMode="onChange">
+        <Field.Control defaultValue="start" />
+        <Field.Validity>
+          {(state) => {
+            latestState = state
+            return <span data-testid="val">{String(state.value)}</span>
+          }}
+        </Field.Validity>
+      </Field.Root>
+    ))
+
+    expect(latestState?.initialValue).toBe('start')
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'changed' } })
+    expect(latestState?.initialValue).toBe('start')
+    expect(latestState?.value).toBe('changed')
   })
 })
