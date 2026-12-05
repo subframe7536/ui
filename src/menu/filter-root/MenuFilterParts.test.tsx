@@ -1,29 +1,54 @@
 import { render } from '@solidjs/testing-library'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { Menu } from '../index'
 
 describe('menu filter parts outside FilterProvider', () => {
   it('throws a helpful error when Menu.Input is used without Menu.FilterProvider', () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      expect(() =>
-        render(() => (
-          <Menu.Root defaultOpen>
-            <Menu.Portal>
-              <Menu.Positioner>
-                <Menu.Popup>
-                  <Menu.Input />
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
-        )),
-      ).toThrow(/FilterProvider/)
-    } finally {
-      errorSpy.mockRestore()
-      warnSpy.mockRestore()
-    }
+    expect(() => {
+      render(() => (
+        <Menu.Root defaultOpen>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Input />
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+    }).toThrow(/Menu\.FilterProvider/)
+  })
+
+  it('throws a helpful error when Menu.Clear is used without Menu.FilterProvider', () => {
+    expect(() => {
+      render(() => (
+        <Menu.Root defaultOpen>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Clear>Clear</Menu.Clear>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+    }).toThrow(/Menu\.FilterProvider/)
+  })
+
+  it('throws a helpful error when Menu.Empty is used without Menu.FilterProvider', () => {
+    expect(() => {
+      render(() => (
+        <Menu.Root defaultOpen>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Empty>Nothing here</Menu.Empty>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+    }).toThrow(/Menu\.FilterProvider/)
   })
 })
