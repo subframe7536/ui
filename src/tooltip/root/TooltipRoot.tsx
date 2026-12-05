@@ -162,6 +162,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   const closeTimer = createTimeout()
 
   const localTriggers = new Map<string, TooltipTriggerRegistration<Payload>>()
+  const [triggersVersion, setTriggersVersion] = createSignal(0)
 
   const activeTriggerId = createMemo<string | null>(() =>
     props.triggerId !== undefined ? props.triggerId : activeTriggerIdState(),
@@ -315,9 +316,11 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
 
   function registerTrigger(entry: TooltipTriggerRegistration<Payload>): () => void {
     localTriggers.set(entry.id, entry)
+    setTriggersVersion((v) => v + 1)
     return () => {
       if (localTriggers.get(entry.id) === entry) {
         localTriggers.delete(entry.id)
+        setTriggersVersion((v) => v + 1)
       }
       // Cancel pending open or close if the active trigger unmounts.
       if (untrack(activeTriggerId) === entry.id) {
@@ -394,12 +397,20 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     },
   )
 
-  // Sync triggerElement and payload when activeTriggerId changes.
+  // Sync triggerElement and payload when activeTriggerId changes or triggers register.
+  let prevSyncedTriggerId: string | null = untrack(activeTriggerId)
   createEffect(
-    () => ({ id: activeTriggerId(), isOpen: open(), handle: props.handle }),
+    () => ({
+      id: activeTriggerId(),
+      isOpen: open(),
+      handle: props.handle,
+      _version: triggersVersion(),
+    }),
     ({ id, isOpen }) => {
+      const prevId = prevSyncedTriggerId
+      prevSyncedTriggerId = id
       if (id === undefined || id === null) {
-        if (isOpen) {
+        if (isOpen && prevId !== null) {
           setPayload(undefined)
         }
         return

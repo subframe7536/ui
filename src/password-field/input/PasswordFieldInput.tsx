@@ -10,6 +10,7 @@ import type {
 } from '../../input/Input'
 import { useCSPContext } from '../../internals/csp-context'
 import { useFieldRootContext } from '../../internals/field-root-context'
+import { useLabelableContext } from '../../internals/labelable-provider'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { PASSWORD_FORM_RESET_REASON, PASSWORD_FORM_SUBMIT_REASON } from '../root/PasswordFieldRoot'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
@@ -64,6 +65,7 @@ export type PasswordFieldInputChangeEventDetails = InputChangeEventDetails
 export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element {
   const root = usePasswordFieldRootContext()
   const field = useFieldRootContext(true)
+  const labelable = useLabelableContext()
   const csp = useCSPContext()
 
   const revealed = (): boolean => root.state().revealed
@@ -149,17 +151,17 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
     root.setRenderedInputId(undefined)
   })
 
-  // Keep renderedInputId synced when `props.id` changes reactively.
+  const resolvedId = (): string | undefined => props.id ?? root.fallbackInputId()
+
+  // Keep renderedInputId synced when `props.id`, `Root` id, or Field `controlId` changes reactively.
   createEffect(
-    () => [props.id, inputElement()] as const,
-    ([, input]) => {
+    () => [resolvedId(), labelable.controlId(), inputElement()] as const,
+    ([, , input]) => {
       if (input) {
         root.setRenderedInputId(input.id || undefined)
       }
     },
   )
-
-  const resolvedId = (): string | undefined => props.id ?? root.fallbackInputId()
 
   const rest = omit(
     props,
@@ -198,7 +200,11 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
         }
         autocapitalize={props.autocapitalize ?? 'off'}
         autocorrect={props.autocorrect ?? 'off'}
-        spellcheck={props.spellcheck ?? ('false' as unknown as boolean)}
+        spellcheck={
+          (props.spellcheck === undefined
+            ? 'false'
+            : String(props.spellcheck)) as unknown as boolean
+        }
         data-revealed={revealed() ? '' : undefined}
         ref={[props.ref, (el) => setInputElement(el as HTMLInputElement)]}
         render={resolvedRender()}
