@@ -1,44 +1,416 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { flush } from 'solid-js'
-import { describe, expect, it, vi } from 'vitest'
+import { createSignal, flush } from 'solid-js'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Menu } from '../index'
 
 describe('<Menu.Trigger />', () => {
-  it('sets ARIA attributes and data-popup-open/data-pressed/data-disabled', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('throws when rendered outside Menu.Root without a handle', () => {
+    expect(() => {
+      render(() => <Menu.Trigger>Orphan</Menu.Trigger>)
+    }).toThrow(/must be either used within a <Menu\.Root>/)
+  })
+
+  it('renders a button with aria-haspopup="menu" and aria-expanded="false" initially', () => {
     render(() => (
       <Menu.Root>
-        <Menu.Trigger class={(s) => (s.open ? 'open' : 'closed')}>Actions</Menu.Trigger>
+        <Menu.Trigger>Open</Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner>
             <Menu.Popup>
-              <Menu.Item>Edit</Menu.Item>
+              <Menu.Item>One</Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
     ))
 
-    const trigger = screen.getByRole('button', { name: 'Actions' })
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    expect(trigger.tagName).toBe('BUTTON')
+    expect(trigger.getAttribute('type')).toBe('button')
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(trigger.classList.contains('closed')).toBe(true)
+    expect(trigger.hasAttribute('data-popup-open')).toBe(false)
+  })
 
+  it('opens and closes the menu on click and toggles aria-expanded and data-popup-open', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
     fireEvent.click(trigger)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(trigger.getAttribute('data-popup-open')).toBe('')
-    expect(trigger.getAttribute('data-pressed')).toBe('')
-    expect(trigger.getAttribute('aria-controls')).toBe(screen.getByRole('menu').id)
-    expect(trigger.classList.contains('open')).toBe(true)
+    expect(screen.getByRole('menu')).toBeTruthy()
+
+    fireEvent.click(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.hasAttribute('data-popup-open')).toBe(false)
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
-  it('opens on hover when openOnHover is enabled', () => {
+  it('sets aria-controls to the popup id while open', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup id="menu-pop-1">
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    expect(trigger.hasAttribute('aria-controls')).toBe(false)
+    fireEvent.click(trigger)
+    expect(trigger.getAttribute('aria-controls')).toBe('menu-pop-1')
+  })
+
+  it('opens the menu and highlights first item on ArrowDown', async () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>First</Menu.Item>
+              <Menu.Item>Second</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    await Promise.resolve()
+    flush()
+
+    expect(screen.getByRole('menu')).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'First' }).getAttribute('data-highlighted')).toBe(
+      '',
+    )
+  })
+
+  it('opens the menu and highlights last item on ArrowUp', async () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>First</Menu.Item>
+              <Menu.Item>Last</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: 'ArrowUp' })
+    await Promise.resolve()
+    flush()
+
+    expect(screen.getByRole('menu')).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Last' }).getAttribute('data-highlighted')).toBe('')
+  })
+
+  it('opens on Enter key when nativeButton is false', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger nativeButton={false} render="div">
+          Custom Trigger
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Custom Trigger' })
+    expect(trigger.tagName).toBe('DIV')
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+    expect(screen.getByRole('menu')).toBeTruthy()
+  })
+
+  it('opens on Space key when nativeButton is false', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger nativeButton={false} render="span">
+          Span Trigger
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Span Trigger' })
+    expect(trigger.tagName).toBe('SPAN')
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: ' ' })
+    fireEvent.keyUp(trigger, { key: ' ' })
+    expect(screen.getByRole('menu')).toBeTruthy()
+  })
+
+  it('opens on hover after delay when openOnHover is true', () => {
     vi.useFakeTimers()
-    try {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger openOnHover delay={120}>
+          Hover me
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Hover me' })
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+    vi.advanceTimersByTime(100)
+    expect(screen.queryByRole('menu')).toBeNull()
+
+    vi.advanceTimersByTime(30)
+    flush()
+    expect(screen.getByRole('menu')).toBeTruthy()
+  })
+
+  it('opens immediately on hover when delay is 0', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger openOnHover delay={0}>
+          Instant Hover
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Instant Hover' }), {
+      pointerType: 'mouse',
+    })
+    flush()
+    expect(screen.getByRole('menu')).toBeTruthy()
+  })
+
+  it('cancels pending hover open if pointer leaves before delay elapses', () => {
+    vi.useFakeTimers()
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger openOnHover delay={150}>
+          Hover Cancel
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Hover Cancel' })
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+    vi.advanceTimersByTime(50)
+    fireEvent.pointerLeave(trigger, { pointerType: 'mouse' })
+    vi.advanceTimersByTime(200)
+    flush()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('does not open on touch pointerEnter even when openOnHover is true', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger openOnHover delay={0}>
+          Touch Trigger
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Touch Trigger' }), {
+      pointerType: 'touch',
+    })
+    flush()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('closes after closeDelay when pointer leaves hover-opened trigger', () => {
+    vi.useFakeTimers()
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger openOnHover delay={0} closeDelay={80}>
+          Hover Close
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Hover Close' })
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+    flush()
+    expect(screen.getByRole('menu')).toBeTruthy()
+
+    fireEvent.pointerLeave(trigger, { pointerType: 'mouse', relatedTarget: document.body })
+    vi.advanceTimersByTime(40)
+    expect(screen.getByRole('menu')).toBeTruthy()
+
+    vi.advanceTimersByTime(50)
+    flush()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('invokes user onClick handler alongside toggling menu', () => {
+    const onClick = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger onClick={onClick}>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('menu')).toBeTruthy()
+  })
+
+  it('supports function class and style callbacks reflecting open state', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger
+          class={(s) => (s.open ? 'trig-open' : 'trig-closed')}
+          style={(s) => ({ opacity: s.open ? '0.8' : '1' })}
+        >
+          Styled
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Styled' })
+    expect(trigger.className).toBe('trig-closed')
+    expect(trigger.style.opacity).toBe('1')
+
+    fireEvent.click(trigger)
+    expect(trigger.className).toBe('trig-open')
+    expect(trigger.style.opacity).toBe('0.8')
+  })
+
+  it('supports custom render callback receiving trigger props and state', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger render={(p) => <button {...p} data-custom-render="yes" />}>
+          Custom
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Custom' })
+    expect(trigger.getAttribute('data-custom-render')).toBe('yes')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  describe('prop: disabled', () => {
+    it('prevents opening on click and sets disabled attribute on native button', () => {
       render(() => (
         <Menu.Root>
-          <Menu.Trigger openOnHover delay={50}>
-            Hover me
+          <Menu.Trigger disabled>Disabled</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Item>One</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Disabled' }) as HTMLButtonElement
+      expect(trigger.disabled).toBe(true)
+      expect(trigger.getAttribute('data-disabled')).toBe('')
+
+      fireEvent.click(trigger)
+      expect(screen.queryByRole('menu')).toBeNull()
+    })
+
+    it('prevents opening on hover when disabled and openOnHover are both true', () => {
+      render(() => (
+        <Menu.Root>
+          <Menu.Trigger disabled openOnHover delay={0}>
+            Disabled Hover
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner>
@@ -50,36 +422,36 @@ describe('<Menu.Trigger />', () => {
         </Menu.Root>
       ))
 
-      const trigger = screen.getByRole('button', { name: 'Hover me' })
-      fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
-      vi.advanceTimersByTime(50)
+      fireEvent.pointerEnter(screen.getByRole('button', { name: 'Disabled Hover' }), {
+        pointerType: 'mouse',
+      })
       flush()
+      expect(screen.queryByRole('menu')).toBeNull()
+    })
+
+    it('updates disabled state reactively', () => {
+      const [isDisabled, setIsDisabled] = createSignal(true)
+      render(() => (
+        <Menu.Root>
+          <Menu.Trigger disabled={isDisabled()}>Toggle</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Item>One</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Toggle' }) as HTMLButtonElement
+      expect(trigger.disabled).toBe(true)
+
+      setIsDisabled(false)
+      flush()
+      expect(trigger.disabled).toBe(false)
+      fireEvent.click(trigger)
       expect(screen.getByRole('menu')).toBeTruthy()
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('respects disabled prop and non-native render', () => {
-    render(() => (
-      <Menu.Root>
-        <Menu.Trigger disabled nativeButton={false} render={(props) => <div {...props} />}>
-          Disabled Trigger
-        </Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Positioner>
-            <Menu.Popup>
-              <Menu.Item>Item</Menu.Item>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
-    ))
-
-    const trigger = screen.getByRole('button', { name: 'Disabled Trigger' })
-    expect(trigger.getAttribute('aria-disabled')).toBe('true')
-    expect(trigger.getAttribute('data-disabled')).toBe('')
-    fireEvent.click(trigger)
-    expect(screen.queryByRole('menu')).toBeNull()
+    })
   })
 })
