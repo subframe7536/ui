@@ -1,40 +1,619 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
+import { Autocomplete } from '../../autocomplete'
 import { Combobox } from '../index'
 
 describe('<Combobox.Item />', () => {
-  it('exposes data-selected, data-highlighted, and data-disabled', () => {
+  it('selects item and closes in single mode', () => {
     const onValueChange = vi.fn<(...args: Array<any>) => any>()
-    const { getByRole } = render(() => (
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen onValueChange={onValueChange}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+    flush()
+
+    expect(onValueChange).toHaveBeenCalledWith(
+      'Banana',
+      expect.objectContaining({ reason: 'item-press' }),
+    )
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  describe('prop: onClick', () => {
+    it('calls onClick when clicked with a pointer', () => {
+      const onClick = vi.fn<() => void>()
+      render(() => (
+        <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Item value="Apple" onClick={onClick}>
+                    Apple
+                  </Combobox.Item>
+                  <Combobox.Item value="Banana">Banana</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('calls onClick when selected with Enter key via input navigation', () => {
+      const onClick = vi.fn<() => void>()
+      render(() => (
+        <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Item value="Apple" onClick={onClick}>
+                    Apple
+                  </Combobox.Item>
+                  <Combobox.Item value="Banana">Banana</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+
+      expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not select the item when onClick calls preventBaseUIHandler', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root items={['Apple', 'Banana']} defaultOpen onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Item
+                    value="Apple"
+                    onClick={(e) => {
+                      e.preventBaseUIHandler()
+                    }}
+                  >
+                    Apple
+                  </Combobox.Item>
+                  <Combobox.Item value="Banana">Banana</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+  })
+
+  it('does not select disabled item and sets aria-disabled and data-disabled', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen onValueChange={onValueChange}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                <Combobox.Item value="Apple" disabled>
+                  Apple
+                </Combobox.Item>
+                <Combobox.Item value="Banana">Banana</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const apple = screen.getByRole('option', { name: 'Apple' })
+    expect(apple.getAttribute('aria-disabled')).toBe('true')
+    expect(apple.hasAttribute('data-disabled')).toBe(true)
+
+    fireEvent.click(apple)
+    flush()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('inherits the disabled state from the root', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root items={['Apple']} disabled inline open onValueChange={onValueChange}>
+        <Combobox.List>
+          <Combobox.Item value="Apple">Apple</Combobox.Item>
+        </Combobox.List>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const apple = screen.getByRole('option', { name: 'Apple' })
+    expect(apple.getAttribute('aria-disabled')).toBe('true')
+    expect(apple.hasAttribute('data-disabled')).toBe(true)
+
+    fireEvent.click(apple)
+    flush()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('does not select item when root is readOnly', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root items={['Apple']} readOnly inline open onValueChange={onValueChange}>
+        <Combobox.List>
+          <Combobox.Item value="Apple">Apple</Combobox.Item>
+        </Combobox.List>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+    flush()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('selects highlighted item on Enter', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen onValueChange={onValueChange}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const input = screen.getByRole('combobox')
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    flush()
+
+    expect(onValueChange).toHaveBeenCalledWith(
+      'Banana',
+      expect.objectContaining({ reason: 'item-press' }),
+    )
+  })
+
+  it('prevents default on mousedown so pointer selection does not steal input focus', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const option = screen.getByRole('option', { name: 'Apple' })
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    option.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('multiple mode toggles selection and stays open', () => {
+    render(() => (
+      <Combobox.Root multiple items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const apple = screen.getByRole('option', { name: 'Apple' })
+    fireEvent.click(apple)
+    flush()
+
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    expect(apple.getAttribute('aria-selected')).toBe('true')
+    expect(apple.hasAttribute('data-selected')).toBe(true)
+
+    fireEvent.click(apple)
+    flush()
+    expect(apple.getAttribute('aria-selected')).toBe('false')
+    expect(apple.hasAttribute('data-selected')).toBe(false)
+  })
+
+  it('reflects selected value with aria-selected when reopening', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const input = screen.getByRole('combobox')
+    fireEvent.click(input)
+    flush()
+    fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+    flush()
+
+    expect(screen.queryByRole('listbox')).toBeNull()
+
+    fireEvent.click(input)
+    flush()
+    expect(screen.getByRole('option', { name: 'Banana' }).getAttribute('aria-selected')).toBe(
+      'true',
+    )
+    expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+      'false',
+    )
+  })
+
+  it('omits aria-selected and data-selected in no-selection (Autocomplete) mode', () => {
+    render(() => (
+      <Autocomplete.Root items={['Apple']} defaultValue="Apple" inline open>
+        <Autocomplete.List>
+          <Autocomplete.Item value="Apple">Apple</Autocomplete.Item>
+        </Autocomplete.List>
+      </Autocomplete.Root>
+    ))
+    flush()
+
+    const option = screen.getByRole('option', { name: 'Apple' })
+    expect(option.hasAttribute('aria-selected')).toBe(false)
+    expect(option.hasAttribute('data-selected')).toBe(false)
+  })
+
+  it('renders role="gridcell" when placed inside Combobox.Row', () => {
+    render(() => (
+      <Combobox.Root items={['A', 'B']} grid inline open>
+        <Combobox.List>
+          <Combobox.Row>
+            <Combobox.Item value="A">A</Combobox.Item>
+            <Combobox.Item value="B">B</Combobox.Item>
+          </Combobox.Row>
+        </Combobox.List>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getAllByRole('gridcell')).toHaveLength(2)
+  })
+
+  it('highlights on mouseMove when highlightItemOnHover is true', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const banana = screen.getByRole('option', { name: 'Banana' })
+    expect(banana.hasAttribute('data-highlighted')).toBe(false)
+
+    fireEvent.mouseMove(banana)
+    flush()
+
+    expect(banana.hasAttribute('data-highlighted')).toBe(true)
+    expect(banana.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('does not highlight on mouseMove when highlightItemOnHover is false', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen highlightItemOnHover={false}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const banana = screen.getByRole('option', { name: 'Banana' })
+    fireEvent.mouseMove(banana)
+    flush()
+
+    expect(banana.hasAttribute('data-highlighted')).toBe(false)
+  })
+
+  it('does not highlight disabled item on mouseMove', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                <Combobox.Item value="Apple" disabled>
+                  Apple
+                </Combobox.Item>
+                <Combobox.Item value="Banana">Banana</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const apple = screen.getByRole('option', { name: 'Apple' })
+    fireEvent.mouseMove(apple)
+    flush()
+    expect(apple.hasAttribute('data-highlighted')).toBe(false)
+  })
+
+  it('selects the highlighted filtered item with keyboard after filtering', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
       <Combobox.Root
-        items={['One', 'Two']}
-        defaultValue="One"
-        inline
-        open
+        items={['Apple', 'Apricot', 'Banana']}
+        defaultOpen
         onValueChange={onValueChange}
       >
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const input = screen.getByRole('combobox')
+    fireEvent.input(input, { target: { value: 'Ban' } })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    flush()
+
+    expect(onValueChange).toHaveBeenCalledWith('Banana', expect.any(Object))
+  })
+
+  it('selects the clicked filtered item after filtering', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root
+        items={['Apple', 'Apricot', 'Banana']}
+        defaultOpen
+        onValueChange={onValueChange}
+      >
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const input = screen.getByRole('combobox')
+    fireEvent.input(input, { target: { value: 'Apr' } })
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Apricot' }))
+    flush()
+
+    expect(onValueChange).toHaveBeenCalledWith('Apricot', expect.any(Object))
+  })
+
+  it('defaults undefined value prop to null', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root defaultOpen defaultValue="Apple" onValueChange={onValueChange}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup>
+              <Combobox.List>
+                <Combobox.Item>None</Combobox.Item>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'None' }))
+    flush()
+    expect(onValueChange).toHaveBeenCalledWith(null, expect.any(Object))
+  })
+
+  it('supports custom render function, class function, and style function', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} defaultValue="Apple" inline open>
         <Combobox.List>
-          <Combobox.Item value="One">One</Combobox.Item>
-          <Combobox.Item value="Two" disabled>
-            Two
+          <Combobox.Item
+            value="Apple"
+            class={(s) => (s.selected ? 'item-selected' : 'item-unselected')}
+            style={(s) => ({ 'font-weight': s.selected ? '700' : '400' })}
+            render={(props, s) => <li {...props} data-sel-state={String(s.selected)} />}
+          >
+            Apple
           </Combobox.Item>
         </Combobox.List>
       </Combobox.Root>
     ))
+    flush()
 
-    const one = getByRole('option', { name: 'One' })
-    const two = getByRole('option', { name: 'Two' })
+    const item = screen.getByRole('option', { name: 'Apple' })
+    expect(item.tagName).toBe('LI')
+    expect(item.className).toBe('item-selected')
+    expect(item.style.fontWeight).toBe('700')
+    expect(item.getAttribute('data-sel-state')).toBe('true')
+  })
 
-    expect(one.hasAttribute('data-selected')).toBe(true)
-    expect(one.getAttribute('aria-selected')).toBe('true')
-    expect(two.hasAttribute('data-disabled')).toBe(true)
-    expect(two.getAttribute('aria-disabled')).toBe('true')
+  describe('prop: index', () => {
+    it('updates highlight on hover when explicit index is provided', () => {
+      render(() => (
+        <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string, index: number) => (
+                    <Combobox.Item value={item} index={index}>
+                      {item}
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
 
-    fireEvent.mouseMove(one)
-    expect(one.hasAttribute('data-highlighted')).toBe(true)
+      const banana = screen.getByRole('option', { name: 'Banana' })
+      fireEvent.mouseMove(banana)
+      flush()
+      expect(banana.hasAttribute('data-highlighted')).toBe(true)
+    })
 
-    fireEvent.click(two)
-    expect(onValueChange).not.toHaveBeenCalled()
+    it('orders items by explicit index for keyboard navigation', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root defaultOpen onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Item value="Second" index={1}>
+                    Second
+                  </Combobox.Item>
+                  <Combobox.Item value="First" index={0}>
+                    First
+                  </Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith('First', expect.any(Object))
+    })
+
+    it('updates registration when item value changes reactively', () => {
+      const [itemVal, setItemVal] = createSignal('Apple')
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root defaultOpen onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Item value={itemVal()} index={0}>
+                    {itemVal()}
+                  </Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      setItemVal('Mango')
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Mango' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Mango', expect.any(Object))
+    })
   })
 })
