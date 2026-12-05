@@ -74,7 +74,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     if (hasSpecificMatch()) {
       return Boolean(validityData().state[props.match as keyof ValidityState])
     }
-    return hasFormError() || validityData().state.valid === false
+    return hasFormError() || fieldState().valid === false
   })
 
   const transition = createTransitionStatus({ open: rendered })

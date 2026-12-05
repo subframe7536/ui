@@ -107,7 +107,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
 
       function handleWindowBlur(event: FocusEvent) {
         const target = event.composedPath()[0] ?? event.target
-        if (target !== win) {
+        if (target !== win && target !== event.currentTarget) {
           return
         }
 

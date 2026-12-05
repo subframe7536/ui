@@ -325,7 +325,10 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
   }
 
   function setOpen(nextOpen: boolean, eventDetails: PopoverRootChangeEventDetails) {
-    setOpenState(nextOpen, eventDetails)
+    const didChange = setOpenState(nextOpen, eventDetails)
+    if (!didChange && nextOpen && untrack(open) && untrack(() => props.open) !== undefined) {
+      untrack(() => props.onOpenChange?.(nextOpen, eventDetails))
+    }
     if (!eventDetails.isCanceled) {
       setOpenReason(eventDetails.reason)
       if (!nextOpen && preventUnmountFlag.has(eventDetails)) {
