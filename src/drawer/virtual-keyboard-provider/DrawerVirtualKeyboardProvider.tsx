@@ -146,10 +146,15 @@ export function DrawerVirtualKeyboardProvider(
         )
       }
 
-      const active = getActiveElement(doc)
-      if (isKeyboardInput(active) && containsComposed(rootElement, active)) {
-        focusedKeyboardTarget = active
-        updateKeyboardInset()
+      if (nestedOpen) {
+        focusedKeyboardTarget = null
+        setDrawerKeyboardInset(0)
+      } else {
+        const active = getActiveElement(doc)
+        if (isKeyboardInput(active) && containsComposed(rootElement, active)) {
+          focusedKeyboardTarget = active
+          updateKeyboardInset()
+        }
       }
 
       return () => {

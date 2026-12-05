@@ -278,19 +278,8 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     direction,
     loop: () => true,
     manageFocus: () => true,
+    defaultActiveIndex: (items) => items.findIndex((item) => item.checked()),
   })
-
-  createEffect(
-    () => {
-      const items = composite.items()
-      return items.findIndex((item) => item.checked())
-    },
-    (checkedIndex) => {
-      if (checkedIndex >= 0) {
-        composite.setActiveIndex(checkedIndex)
-      }
-    },
-  )
 
   const setActiveItem = (item: RadioCompositeItem): void => {
     const idx = untrack(composite.items).indexOf(item)

@@ -884,10 +884,9 @@ export function MenuRootInternal<Payload = unknown>(
     },
   }
 
-  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
-  if (props.handle) {
-    // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
-    props.handle.registerRootSync(handleAdapter)
+  const initialHandle = untrack(() => props.handle)
+  if (initialHandle) {
+    initialHandle.registerRootSync(handleAdapter)
   }
 
   createEffect(
@@ -1262,7 +1261,7 @@ export function MenuRootInternal<Payload = unknown>(
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuRoot<Payload = unknown>(props: MenuRootProps<Payload>): JSX.Element {
-  return <MenuRootInternal {...props} />
+  return MenuRootInternal(props)
 }
 
 export namespace MenuRoot {

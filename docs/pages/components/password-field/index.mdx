@@ -10,7 +10,14 @@ import { PasswordFieldBasicDemo } from './demos/basic'
 import { PasswordFieldAnimateIconPathDemo } from './demos/animate-icon-path'
 import { PasswordFieldAnimateBetweenIconsDemo } from './demos/animate-between-icons'
 
+> **Note:** Password Field is currently in preview. Its API may change before it becomes stable.
+
 <Demo preview={<PasswordFieldBasicDemo />} title="PasswordField.tsx" />
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See the [forms guide](/handbook/forms).
+- **Form events**: Submitting the owning form hides the password, and resetting it restores the initial visibility. `preventDefault()` on the form's events doesn't stop this. [Cancel the change](/handbook/customization#canceling-a-base-ui-event) in `onRevealedChange` instead.
 
 ## Anatomy
 
@@ -32,24 +39,24 @@ export default () => (
 )
 ```
 
-## Usage guidelines
-
-- **Form controls must have an accessible name**: Label the input with `<label>` or `<Field.Root>` + `<Field.Label>`.
-- **Form events**: Submitting the owning form hides the password and resetting restores initial visibility. Cancel the change in `onRevealedChange` if you need custom behavior.
-
 ## Examples
 
 ### Animate icon path
 
-Without `match`, `<PasswordField.ToggleIndicator>` stays mounted and exposes `data-revealed` so you can transition parts of a single SVG icon (such as the eye slash).
+Without `match`, the indicator stays mounted and reflects the visibility through `data-revealed`.
+Wrap an icon in it and use `data-revealed` to transition parts of the icon, such as the eye's slash.
 
 <Demo preview={<PasswordFieldAnimateIconPathDemo />} title="PasswordFieldAnimateIconPath.tsx" />
 
 ### Animate between icons
 
-With `match="hidden"` and `match="revealed"`, each indicator mounts and unmounts as visibility changes and supports `data-starting-style` / `data-ending-style` transitions.
+With `match`, each indicator mounts and unmounts as the visibility changes.
+Use `data-starting-style` and `data-ending-style` to animate one icon out while the other animates in.
 
-<Demo preview={<PasswordFieldAnimateBetweenIconsDemo />} title="PasswordFieldAnimateBetweenIcons.tsx" />
+<Demo
+  preview={<PasswordFieldAnimateBetweenIconsDemo />}
+  title="PasswordFieldAnimateBetweenIcons.tsx"
+/>
 
 ## API reference
 

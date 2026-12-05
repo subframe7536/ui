@@ -438,14 +438,21 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   }
 
   // Pass a render function to DialogRoot so DialogRoot never double-evaluates JSX children getters.
-  const renderChildren = (payloadProps: { payload: Payload | undefined }): JSX.Element => (
-    <>
-      <DrawerProviderReporter parentDrawerCtx={parentDrawerRootContext} />
-      {typeof props.children === 'function'
-        ? (props.children as (p: { payload: Payload | undefined }) => JSX.Element)(payloadProps)
-        : props.children}
-    </>
-  )
+  const renderChildren = (payloadProps: { payload: Payload | undefined }): JSX.Element => {
+    const resolveChildren = (): JSX.Element => {
+      const ch = props.children
+      if (typeof ch === 'function') {
+        return (ch as (p: { payload: Payload | undefined }) => JSX.Element)(payloadProps)
+      }
+      return ch
+    }
+    return (
+      <>
+        <DrawerProviderReporter parentDrawerCtx={parentDrawerRootContext} />
+        {resolveChildren()}
+      </>
+    )
+  }
 
   return (
     <DrawerRootProvider value={contextValue}>

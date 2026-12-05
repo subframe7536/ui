@@ -69,29 +69,89 @@ Each `<Autocomplete.Item>` takes a `value` prop identifying it. Pass the item be
 
 ## Examples
 
-### Auto highlight
+### Async search
 
-Set `autoHighlight` on `Autocomplete.Root` to keep the first matching suggestion highlighted as the user types so pressing Enter selects it immediately.
-
-<Demo preview={<AutoHighlightAutocompleteDemo />} title="AutoHighlightAutocomplete.tsx" />
+Load items asynchronously while typing and render custom status content.
 
 ### Inline autocomplete
 
-Use `mode="both"` to pair list filtering with inline text completion as you navigate suggestions.
+Autofill the input with the highlighted item while navigating with arrow keys using the `mode` prop. Accepts `aria-autocomplete` values `list`, `both`, `inline`, or `none`.
 
 <Demo preview={<InlineAutocompleteDemo />} title="InlineAutocomplete.tsx" />
 
 ### Grouped
 
-Organize suggestions into labeled sections with `Autocomplete.Group`, `Autocomplete.GroupLabel`, and `Autocomplete.Collection`.
+Organize related options with `<Autocomplete.Group>` and `<Autocomplete.GroupLabel>` to add section headings inside the popup.
+
+Groups are represented by an array of objects with an `items` property, which itself is an array of individual items for each group. An extra property, such as `value`, can be provided for the heading text when rendering the group label.
+
+```tsx title="Example"
+interface ProduceGroupItem {
+  value: string
+  // @highlight
+  items: string[]
+}
+
+const groups: ProduceGroupItem[] = [
+  {
+    value: 'Fruits',
+    // @highlight
+    items: ['Apple', 'Banana', 'Orange'],
+  },
+  {
+    value: 'Vegetables',
+    // @highlight
+    items: ['Carrot', 'Lettuce', 'Spinach'],
+  },
+]
+```
 
 <Demo preview={<GroupedAutocompleteDemo />} title="GroupedAutocomplete.tsx" />
 
+### Fuzzy matching
+
+Use fuzzy matching to find relevant results even when the query doesn't exactly match the item text.
+
 ### Limit results
 
-Cap the number of displayed suggestions using the `limit` prop on `Autocomplete.Root`.
+Limit the number of visible items using the `limit` prop and guide users to refine their query using `<Autocomplete.Status>`.
 
 <Demo preview={<LimitAutocompleteDemo />} title="LimitAutocomplete.tsx" />
+
+### Auto highlight
+
+The first matching item can be automatically highlighted as the user types by specifying the `autoHighlight` prop on `<Autocomplete.Root>`. Set the prop's value to `"always"` if the highlight should always be present, such as when the list is rendered inline within a dialog.
+
+The prop can be combined with the `keepHighlight` and `highlightItemOnHover` props to configure how the highlight behaves during mouse interactions.
+
+<Demo preview={<AutoHighlightAutocompleteDemo />} title="AutoHighlightAutocomplete.tsx" />
+
+### Virtualized
+
+Efficiently handle large datasets using a virtualization library like `@tanstack/solid-virtual`.
+
+#### Memoizing items
+
+In SolidJS, fine-grained reactivity ensures unchanged item components skip re-rendering as you type, making a dedicated item component a simpler alternative to virtualization for datasets up to roughly 1,000 items. However, with a large enough number of items, the mount cost dominates, and virtualization becomes necessary to keep the open interaction fast on low-end devices.
+
+```tsx title="Memoizing list items"
+interface Suggestion {
+  id: string
+  label: string
+  description: string
+}
+
+function SuggestionItem(props: { item: Suggestion }) {
+  return (
+    <Autocomplete.Item value={props.item}>
+      <span>{props.item.label}</span>
+      <span>{props.item.description}</span>
+    </Autocomplete.Item>
+  )
+}
+
+;<Autocomplete.List>{(item: Suggestion) => <SuggestionItem item={item} />}</Autocomplete.List>
+```
 
 ## API reference
 

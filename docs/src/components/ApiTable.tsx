@@ -48,17 +48,25 @@ function splitTopLevelUnion(type: string): Array<string> {
       current += ch
       continue
     }
-    if (ch === '(') {depthParen += 1}
-    else if (ch === ')') {depthParen = Math.max(0, depthParen - 1)}
-    else if (ch === '<') {depthAngle += 1}
-    else if (ch === '>') {
+    if (ch === '(') {
+      depthParen += 1
+    } else if (ch === ')') {
+      depthParen = Math.max(0, depthParen - 1)
+    } else if (ch === '<') {
+      depthAngle += 1
+    } else if (ch === '>') {
       if (type[i - 1] !== '=') {
         depthAngle = Math.max(0, depthAngle - 1)
       }
-    } else if (ch === '{') {depthBrace += 1}
-    else if (ch === '}') {depthBrace = Math.max(0, depthBrace - 1)}
-    else if (ch === '[') {depthBracket += 1}
-    else if (ch === ']') {depthBracket = Math.max(0, depthBracket - 1)}
+    } else if (ch === '{') {
+      depthBrace += 1
+    } else if (ch === '}') {
+      depthBrace = Math.max(0, depthBrace - 1)
+    } else if (ch === '[') {
+      depthBracket += 1
+    } else if (ch === ']') {
+      depthBracket = Math.max(0, depthBracket - 1)
+    }
 
     if (
       ch === '|' &&

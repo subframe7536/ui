@@ -70,6 +70,13 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
     <blockquote {...props} class="docs-blockquote" />
   ),
   strong: (props: JSX.HTMLAttributes<HTMLElement>) => <strong {...props} class="docs-strong" />,
+  em: (props: JSX.HTMLAttributes<HTMLElement>) => <em {...props} />,
+  kbd: (props: JSX.HTMLAttributes<HTMLElement>) => (
+    <kbd
+      {...props}
+      class="inline-flex items-center rounded-[4px] border border-[var(--color-border)] bg-[var(--gray-s2)] px-1.5 py-0.5 font-mono text-[0.75rem] leading-none text-[var(--color-foreground)]"
+    />
+  ),
   hr: (props: JSX.HTMLAttributes<HTMLHRElement>) => <hr {...props} class="docs-hr" />,
   code: (props: JSX.HTMLAttributes<HTMLElement>) => <code {...props} class="docs-inline-code" />,
   table: (props: JSX.HTMLAttributes<HTMLTableElement>) => (

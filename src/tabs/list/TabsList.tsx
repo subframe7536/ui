@@ -107,6 +107,10 @@ export function TabsList(props: TabsListProps): JSX.Element {
     direction,
     loop: loopFocus,
     manageFocus: () => true,
+    defaultActiveIndex: (items) => {
+      const activeValue = root.value()
+      return items.findIndex((item) => Object.is(item.value(), activeValue) && !item.disabled?.())
+    },
   })
 
   const registerCompositeItem = (item: TabsTabRegistration): (() => void) => {

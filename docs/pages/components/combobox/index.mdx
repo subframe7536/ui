@@ -87,23 +87,211 @@ That item is what `value`, `defaultValue`, and `onValueChange` receive. To store
 
 ## Examples
 
+### Typed wrapper component
+
+The following example shows a typed wrapper around the Combobox component with correct type inference and type safety:
+
+```tsx title="Specifying generic type parameters"
+import type { JSX } from 'solid-js'
+import { Combobox } from '@subf/ui/combobox'
+
+export function MyCombobox<Value, Multiple extends boolean | undefined = false, Item = Value>(
+  props: Combobox.Root.Props<Value, Multiple, Item>,
+): JSX.Element {
+  return <Combobox.Root {...props}>{/* ... */}</Combobox.Root>
+}
+```
+
+The third `Item` type parameter is what lets the wrapper accept a `Combobox.createItems()` collection, whose rendered item type differs from its selection value. Omit it and a collection infers `Value` as the source item type, surfacing an error on `defaultValue` rather than on `items`.
+
+### Value selection with IDs
+
+When your app stores IDs rather than item objects, use `Combobox.createItems` with `getValue` and `getLabel` to derive each item's selection value and display label.
+
+With static data, create the collection at module scope. The accessor parameters are inferred from `users`. Pass the derived ID to the `value` prop of `<Combobox.Item>`, not the item being rendered:
+
+```tsx title="Using item IDs as values"
+const items = Combobox.createItems(users, {
+  getValue: (user) => user.id,
+  getLabel: (user) => user.name,
+})
+
+<Combobox.Root items={items}>
+  <Combobox.List>
+    {(user) => (
+      <Combobox.Item value={user.id}>
+        {user.name}
+      </Combobox.Item>
+    )}
+  </Combobox.List>
+</Combobox.Root>
+```
+
+Selection props and events use the derived IDs, while list rendering continues to receive the original items. The derived label is also used for filtering and typeahead.
+
+When the data is loaded or replaced at runtime, memoize the collection on it so that it is rebuilt only when the data changes:
+
+```tsx title="Creating a collection from dynamic data"
+const items = createMemo(() =>
+  Combobox.createItems(users(), {
+    getValue: (user) => user.id,
+    getLabel: (user) => user.name,
+  }),
+)
+```
+
+As a rule of thumb, use primitive items for simple lists, object values when the selected record is useful application state, and `createItems()` when selection should use a stable primitive ID while rendering and filtering still use object records.
+
+Stable IDs preserve item matching when an async data library replaces row objects during a refetch. With object values, use `isItemEqualToValue` to compare their IDs instead.
+
+When results are filtered externally (for example, by a server-side search), `items` represents records known to the app, while `filteredItems` represents the current result window displayed in the popup. Pass source items rather than derived values to `filteredItems`, preserving the flat or grouped structure of `items`:
+
+```tsx title="Displaying a window of async results"
+const items = createMemo(() =>
+  Combobox.createItems(knownUsers(), {
+    getValue: (user) => user.id,
+    getLabel: (user) => user.name,
+  }),
+)
+
+<Combobox.Root
+  items={items()}
+  filteredItems={searchResults()}
+  value={selectedUserId()}
+  onValueChange={setSelectedUserId}
+/>
+```
+
+Include the selected user's record in `knownUsers` so its label remains available when it is outside `searchResults`. Alternatively, provide `itemToStringLabel` when the label can be derived from the selected value alone.
+
 ### Multiple select
 
-Enable `multiple` on `Combobox.Root` and compose `Combobox.Chips`, `Combobox.Chip`, and `Combobox.ChipRemove` to render removable tags.
+The combobox can allow multiple selections by adding the `multiple` prop to `<Combobox.Root>`.
+Selection chips are rendered with `<Combobox.Chip>` inside the input that can be removed.
 
 <Demo preview={<MultipleComboboxDemo />} title="MultipleCombobox.tsx" />
 
+In order for screen readers to announce how to reach and remove the chips, add `aria-description` to `<Combobox.Chip>` and `<Combobox.Input>`, alongside the `aria-label` on `<Combobox.Chips>` and `<Combobox.ChipRemove>`.
+Base UI does not ship these strings. Translate them together with the rest of your interface.
+
+Visible chips can be limited by slicing the selected values rendered in `<Combobox.Value>`:
+
+```tsx title="Limiting visible chips"
+const CHIP_LIMIT = 3
+
+<Combobox.Value>
+  {(selectedValue: string[]) => {
+    // @highlight-start
+    const visibleValue = selectedValue.slice(0, CHIP_LIMIT)
+    const hiddenCount = selectedValue.length - visibleValue.length
+    // @highlight-end
+    return (
+      <>
+        {visibleValue.map((item) => (
+          <Combobox.Chip aria-description="Press Backspace or Delete to remove">
+            {item}
+            <Combobox.ChipRemove aria-label={`Remove ${item}`} />
+          </Combobox.Chip>
+        ))}
+        {/* @highlight-start */}
+        {hiddenCount > 0 && <span>{`+${hiddenCount} more`}</span>}
+        {/* @highlight-end */}
+        <Combobox.Input
+          aria-description={
+            selectedValue.length > 0
+              ? `${selectedValue.length} selected. From the start of the input, press Left Arrow to focus the selected items`
+              : undefined
+          }
+        />
+      </>
+    )
+  }}
+</Combobox.Value>
+```
+
+#### Keeping the filter after selection
+
+In `multiple` mode, selecting an item clears the typed filter and closes the popup. To let users pick several results from one query, cancel the `item-press` close request in `onOpenChange`.
+
+```tsx title="Keeping the filter after selection"
+<Combobox.Root
+  multiple
+  onOpenChange={(open, eventDetails) => {
+    if (!open && eventDetails.reason === 'item-press') {
+      eventDetails.cancel()
+    }
+  }}
+>
+  {/* ... */}
+</Combobox.Root>
+```
+
+The typed filter still resets once the popup closes.
+
 ### Grouped
 
-Pass grouped objects (`{ value, items }`) to `Combobox.Root` and render each section with `Combobox.Group`, `Combobox.GroupLabel`, and `Combobox.Collection`.
+Organize related options with `<Combobox.Group>` and `<Combobox.GroupLabel>` to add section headings inside the popup.
+
+Groups are represented by an array of objects with an `items` property, which itself is an array of individual items for each group. An extra property, such as `value`, can be provided for the heading text when rendering the group label.
+
+```tsx title="Example"
+interface ProduceGroupItem {
+  value: string
+  // @highlight
+  items: string[]
+}
+
+const groups: ProduceGroupItem[] = [
+  {
+    value: 'Fruits',
+    // @highlight
+    items: ['Apple', 'Banana', 'Orange'],
+  },
+  {
+    value: 'Vegetables',
+    // @highlight
+    items: ['Carrot', 'Lettuce', 'Spinach'],
+  },
+]
+```
 
 <Demo preview={<GroupedComboboxDemo />} title="GroupedCombobox.tsx" />
 
-### Async search
+### Async search (single)
 
-Set `filter={null}` to disable client-side filtering and update `items` asynchronously from `onInputValueChange`, announcing status updates through `Combobox.Status`.
+Load items from a remote source by fetching on input changes. Keep the selected item in the `items` list so it remains available while new results stream in. This pattern avoids needing to load items upfront. Set `filter={null}` to disable client-side filtering and announce status updates through `Combobox.Status`.
 
 <Demo preview={<AsyncSingleComboboxDemo />} title="AsyncSingleCombobox.tsx" />
+
+### Async search (multiple)
+
+Load items from a remote source by fetching on input changes while supporting multiple selections. Selected items remain available in the list while new matches stream in. This pattern avoids needing to load items upfront.
+
+### Virtualized
+
+Efficiently handle large datasets using a virtualization library like `@tanstack/solid-virtual`.
+
+#### Memoizing items
+
+In SolidJS, fine-grained reactivity ensures unchanged item components skip re-rendering as you type, making a dedicated item component a simpler alternative to virtualization for datasets up to roughly 1,000 items. However, with a large enough number of items, the mount cost dominates, and virtualization becomes necessary to keep the open interaction fast on low-end devices.
+
+```tsx title="Memoizing list items"
+interface Fruit {
+  id: string
+  label: string
+}
+
+function FruitItem(props: { item: Fruit }) {
+  return (
+    <Combobox.Item value={props.item}>
+      <Combobox.ItemIndicator />
+      <span>{props.item.label}</span>
+    </Combobox.Item>
+  )
+}
+
+;<Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>
+```
 
 ## API reference
 

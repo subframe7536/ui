@@ -140,6 +140,8 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
     'value',
     'name',
     'form',
+    'aria-invalid',
+    'aria-describedby',
     'onInput',
     'onChange',
     'onCompositionStart',
@@ -168,7 +170,19 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
     return <input {...(p as ElementPropsOf<'input'>)} />
   }
 
-  const validationProps = () => fieldCtx.validation.getValidationProps(disabled())
+  const ariaInvalid = () => {
+    const vp = fieldCtx.validation.getValidationProps(disabled(), {
+      'aria-invalid': props['aria-invalid'],
+    })
+    return vp['aria-invalid'] as JSX.InputHTMLAttributes<HTMLInputElement>['aria-invalid']
+  }
+
+  const ariaDescribedBy = () => {
+    const vp = fieldCtx.validation.getValidationProps(disabled(), {
+      'aria-describedby': props['aria-describedby'],
+    })
+    return vp['aria-describedby'] as string | undefined
+  }
 
   return (
     <Render
@@ -187,6 +201,8 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
       aria-labelledby={ctx.labelId()}
       aria-readonly={readOnly() ? 'true' : undefined}
       aria-required={required() ? 'true' : undefined}
+      aria-invalid={ariaInvalid()}
+      aria-describedby={ariaDescribedBy()}
       disabled={disabled()}
       readonly={readOnly()}
       required={required()}
@@ -206,7 +222,6 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
       data-filled={fieldCtx.filled() ? '' : undefined}
       data-focused={ctx.inputFocused() || fieldCtx.focused() ? '' : undefined}
       data-list-empty={listEmpty() ? '' : undefined}
-      {...validationProps()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}

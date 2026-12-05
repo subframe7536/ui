@@ -114,7 +114,7 @@ export function AsyncSingleComboboxDemo(): JSX.Element {
     >
       <div class="relative flex flex-col gap-1 text-sm leading-5 font-bold text-neutral-950 dark:text-white">
         <label for={id}>Assign reviewer</label>
-        <Combobox.InputGroup class="relative h-8 w-64 border border-neutral-950 bg-white dark:bg-neutral-950 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-neutral-950 dark:focus-within:outline-white dark:border-white md:w-80 [&>input]:pr-[calc(0.5rem+2rem)] has-[.combobox-clear]:[&>input]:pr-[calc(0.5rem+2rem*2)]">
+        <Combobox.InputGroup class="relative h-8 w-64 border border-neutral-950 bg-white dark:bg-neutral-950 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-neutral-950 dark:focus-within:outline-white dark:border-white md:w-80 [&>input]:pr-[calc(0.5rem+2rem)] [&:has(.combobox-clear)>input]:pr-[calc(0.5rem+2rem*2)]">
           <Combobox.Input
             id={id}
             placeholder="e.g. Michael"
@@ -166,7 +166,7 @@ export function AsyncSingleComboboxDemo(): JSX.Element {
                 {(user: DirectoryUser) => (
                   <Combobox.Item
                     value={user}
-                    class="grid cursor-default grid-cols-[1rem_1fr] items-start gap-2 px-2 py-2 text-sm leading-[1.2rem] outline-none select-none [@media(hover:hover)]:data-[highlighted]:relative [@media(hover:hover)]:data-[highlighted]:z-0 [@media(hover:hover)]:data-[highlighted]:text-neutral-950 [@media(hover:hover)]:data-[highlighted]:before:absolute [@media(hover:hover)]:data-[highlighted]:before:inset-0 [@media(hover:hover)]:data-[highlighted]:before:z-[-1] [@media(hover:hover)]:data-[highlighted]:before:bg-neutral-100 dark:[@media(hover:hover)]:data-[highlighted]:text-white dark:[@media(hover:hover)]:data-[highlighted]:before:bg-neutral-800"
+                    class="grid cursor-default grid-cols-[1rem_1fr] items-start gap-2 px-2 py-2 text-sm leading-[1.2rem] outline-none select-none [@media(hover:hover)]:data-[highlighted]:relative [@media(hover:hover)]:data-[highlighted]:z-0 [@media(hover:hover)]:data-[highlighted]:text-neutral-950 [@media(hover:hover)]:data-[highlighted]:before:content-[''] [@media(hover:hover)]:data-[highlighted]:before:absolute [@media(hover:hover)]:data-[highlighted]:before:inset-0 [@media(hover:hover)]:data-[highlighted]:before:z-[-1] [@media(hover:hover)]:data-[highlighted]:before:bg-neutral-100 dark:[@media(hover:hover)]:data-[highlighted]:text-white dark:[@media(hover:hover)]:data-[highlighted]:before:bg-neutral-800"
                   >
                     <Combobox.ItemIndicator class="col-start-1 mt-1">
                       <CheckIcon />

@@ -317,17 +317,19 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     },
   )
 
-  return (
-    <DialogProvider value={contextValue}>
-      {typeof props.children === 'function'
-        ? (props.children as (p: { payload: Payload | undefined }) => JSX.Element)({
-            get payload() {
-              return payload()
-            },
-          })
-        : props.children}
-    </DialogProvider>
-  )
+  const renderChildren = (): JSX.Element => {
+    const ch = props.children
+    if (typeof ch === 'function') {
+      return (ch as (p: { payload: Payload | undefined }) => JSX.Element)({
+        get payload() {
+          return payload()
+        },
+      })
+    }
+    return ch
+  }
+
+  return <DialogProvider value={contextValue}>{renderChildren()}</DialogProvider>
 }
 
 export namespace DialogRoot {

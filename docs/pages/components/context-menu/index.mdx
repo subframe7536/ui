@@ -52,13 +52,15 @@ export default () => (
 
 ## Usage guidelines
 
-- **Use context menus as an enhancement**: Do not make a context menu the only way to perform actions—always provide visible controls as well so touch and assistive-technology users can reach them.
+- **Use context menus as an enhancement**: Don't make a context menu the only way to perform actions. Users may not discover or be able to open a context menu, especially on touch devices or with assistive technology. Always provide visible controls for the actions that are available in the context menu.
 
 ## Examples
 
+[Menu](/components/menu#examples) displays additional demos, many of which apply to the context menu as well.
+
 ### Nested menu
 
-Place a `<ContextMenu.SubmenuRoot>` inside the parent popup and use `<ContextMenu.SubmenuTrigger>` for the item that opens the submenu.
+To create a submenu, create a `<ContextMenu.SubmenuRoot>` inside the parent context menu. Use the `<ContextMenu.SubmenuTrigger>` part for the menu item that opens the nested menu.
 
 <Demo preview={<ContextMenuSubmenuDemo />} title="ContextMenuSubmenu.tsx" />
 

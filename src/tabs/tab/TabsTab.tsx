@@ -78,14 +78,6 @@ export interface TabsTabProps
   disabled?: boolean | undefined
 }
 
-function getDeepActiveElement(doc: Document): Element | null {
-  let active = doc.activeElement
-  while (active && active.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement
-  }
-  return active
-}
-
 /**
  * An individual interactive tab button that toggles the corresponding panel.
  * Renders a `<button>` element.
@@ -125,7 +117,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     },
   )
 
-  let isNavigating = false
   let isPressing = false
   let isMainButton = false
   let cleanupPointerListeners: (() => void) | undefined
@@ -134,40 +125,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     cleanupPointerListeners?.()
     cleanupPointerListeners = undefined
   })
-
-  // Keep the roving-focus highlighted item in sync with the active tab
-  // when the value prop changes externally.
-  createEffect(
-    () => ({
-      isActive: active(),
-      isDisabled: disabled(),
-      items: list.compositeItems(),
-      highlightedIndex: list.activeIndex(),
-      listElement: list.tabsListElement(),
-    }),
-    ({ isActive, isDisabled, items, highlightedIndex, listElement }) => {
-      if (isNavigating) {
-        isNavigating = false
-        return
-      }
-
-      const index = items.indexOf(tabItem)
-      if (!isActive || !(index > -1) || highlightedIndex === index) {
-        return
-      }
-
-      if (listElement !== undefined && listElement !== null) {
-        const activeEl = getDeepActiveElement(listElement.ownerDocument)
-        if (activeEl && listElement.contains(activeEl)) {
-          return
-        }
-      }
-
-      if (!isDisabled) {
-        list.setActiveIndex(index)
-      }
-    },
-  )
 
   const button = createButtonBehavior({
     disabled,
@@ -248,7 +205,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
   }
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    isNavigating = true
     button.handleKeyDown(event)
   }
 

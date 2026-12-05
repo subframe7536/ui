@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js'
 
 export type TransitionStatus = 'starting' | 'idle' | 'ending'
 
@@ -33,13 +33,47 @@ function getFiniteAnimations(element: HTMLElement): Array<Animation> {
 export function createTransitionStatus(
   options: CreateTransitionStatusOptions,
 ): TransitionStatusController {
-  const initialOpen = untrack(options.open)
-  const [mounted, setMounted] = createSignal(initialOpen)
-  const [transitionStatus, setTransitionStatus] = createSignal<TransitionStatus>('idle')
-
   const elements = new Set<HTMLElement>()
   let rafId: number | undefined
   let version = 0
+
+  const hasWebAnimations = (): boolean =>
+    Array.from(elements).some((el) => typeof el.getAnimations === 'function')
+
+  const openState = createMemo<{ isOpen: boolean; gen: number }>((prev) => {
+    const isOpen = options.open()
+    if (!prev) {
+      return { isOpen, gen: 0 }
+    }
+    if (isOpen === prev.isOpen) {
+      return prev
+    }
+    return { isOpen, gen: prev.gen + 1 }
+  })
+
+  const [settledGen, setSettledGen] = createSignal(0)
+
+  const transitionStatus = createMemo<TransitionStatus>(() => {
+    const { isOpen, gen } = openState()
+    if (gen === 0 || settledGen() >= gen) {
+      return 'idle'
+    }
+    if (isOpen) {
+      return typeof requestAnimationFrame === 'function' ? 'starting' : 'idle'
+    }
+    return hasWebAnimations() ? 'ending' : 'idle'
+  })
+
+  const mounted = createMemo<boolean>(() => {
+    const { isOpen, gen } = openState()
+    if (isOpen) {
+      return true
+    }
+    if (gen === 0 || settledGen() >= gen) {
+      return false
+    }
+    return hasWebAnimations()
+  })
 
   function cancelPendingFrame() {
     if (rafId !== undefined && typeof cancelAnimationFrame === 'function') {
@@ -54,12 +88,8 @@ export function createTransitionStatus(
     elements.clear()
   })
 
-  let hasRun = false
-  createEffect(options.open, (isOpen) => {
-    if (!hasRun) {
-      hasRun = true
-      setMounted(isOpen)
-      setTransitionStatus('idle')
+  createEffect(openState, ({ isOpen, gen }) => {
+    if (gen === 0) {
       return
     }
 
@@ -68,46 +98,31 @@ export function createTransitionStatus(
     cancelPendingFrame()
 
     if (isOpen) {
-      setMounted(true)
-      setTransitionStatus('starting')
       if (typeof requestAnimationFrame === 'function') {
         rafId = requestAnimationFrame(() => {
           rafId = undefined
           if (currentVersion !== version) {
             return
           }
-          setTransitionStatus('idle')
+          setSettledGen(gen)
           options.onOpenChangeComplete?.(true)
         })
       } else {
-        setTransitionStatus('idle')
         options.onOpenChangeComplete?.(true)
       }
       return
     }
 
-    if (!untrack(mounted)) {
-      setTransitionStatus('idle')
-      return
-    }
-
-    setTransitionStatus('ending')
-
     const finishClose = () => {
       if (currentVersion !== version) {
         return
       }
-      setMounted(false)
-      setTransitionStatus('idle')
+      setSettledGen(gen)
       options.onOpenChangeComplete?.(false)
     }
 
-    const supportsWebAnimations = Array.from(elements).some(
-      (el) => typeof el.getAnimations === 'function',
-    )
-
-    if (!supportsWebAnimations) {
-      finishClose()
+    if (!hasWebAnimations()) {
+      options.onOpenChangeComplete?.(false)
       return
     }
 

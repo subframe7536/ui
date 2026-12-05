@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { createSignal, latest, untrack } from 'solid-js'
+import { createMemo, createSignal, latest, untrack } from 'solid-js'
 
 import type { TextDirection } from './direction-context'
 import type { Orientation } from './types'
@@ -253,6 +253,11 @@ export interface CreateCompositeNavigationOptions<T extends CompositeItem> {
    * Set to `false` for `aria-activedescendant` widgets.
    */
   manageFocus?: Accessor<boolean>
+  /**
+   * Optional reactive default active index (e.g., checked radio or selected tab).
+   * Used when no explicit keyboard/pointer override is active for the current default value.
+   */
+  defaultActiveIndex?: (items: ReadonlyArray<T>) => number
   onActiveIndexChange?: (index: number, item: T | undefined) => void
 }
 
@@ -274,10 +279,23 @@ export function createCompositeNavigation<T extends CompositeItem>(
   options: CreateCompositeNavigationOptions<T> = {},
 ): CompositeNavigation<T> {
   const collection = createDomCollection<T>()
-  const [activeIndex, setActiveIndexState] = createSignal(-1)
+  const defaultIndex = createMemo(() => options.defaultActiveIndex?.(collection.items()) ?? -1)
+  const [overrideState, setOverrideState] = createSignal<{
+    index: number
+    forDefault: number
+  } | null>(null)
+
+  const activeIndex = createMemo(() => {
+    const def = defaultIndex()
+    const override = overrideState()
+    if (override !== null && override.forDefault === def) {
+      return override.index
+    }
+    return def
+  })
 
   const setActiveIndex = (index: number): void => {
-    setActiveIndexState(index)
+    setOverrideState({ index, forDefault: untrack(defaultIndex) })
     const currentItems = untrack(collection.items)
     untrack(() => options.onActiveIndexChange?.(index, currentItems[index]))
   }

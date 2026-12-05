@@ -237,7 +237,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     () =>
       typeof props['aria-label'] === 'string'
         ? props['aria-label']
-        : (radioElement()?.getAttribute('aria-label') ?? undefined),
+        : (radioRefObj.current?.getAttribute('aria-label') ?? undefined),
   )
 
   const state = (): RadioRootState => ({

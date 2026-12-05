@@ -551,17 +551,19 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     },
   )
 
-  return (
-    <PopoverProvider value={contextValue}>
-      {typeof props.children === 'function'
-        ? (props.children as (p: { payload: Payload | undefined }) => JSX.Element)({
-            get payload() {
-              return payload()
-            },
-          })
-        : props.children}
-    </PopoverProvider>
-  )
+  const renderChildren = (): JSX.Element => {
+    const ch = props.children
+    if (typeof ch === 'function') {
+      return (ch as (p: { payload: Payload | undefined }) => JSX.Element)({
+        get payload() {
+          return payload()
+        },
+      })
+    }
+    return ch
+  }
+
+  return <PopoverProvider value={contextValue}>{renderChildren()}</PopoverProvider>
 }
 
 export namespace PopoverRoot {

@@ -1,7 +1,7 @@
-import { useLocation } from '@solidjs/router'
+import { useIsRouting, useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { Dialog } from '@subf/ui/dialog'
-import { For, Show, createSignal } from 'solid-js'
+import { For, Show, children, createMemo, createSignal, isPending, latest } from 'solid-js'
 
 import { stripBase, withBase } from '../base'
 import { useTheme } from '../hooks/use-theme'
@@ -9,7 +9,8 @@ import { DOCS_NAV } from '../nav'
 
 function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
   const location = useLocation()
-  const isCurrent = (href: string) => stripBase(location.pathname).replace(/\/+$/, '') === href
+  const isCurrent = (href: string) =>
+    stripBase(latest(() => location.pathname)).replace(/\/+$/, '') === href
 
   return (
     <nav aria-label="Documentation" class="text-[0.875rem] leading-[1.375rem]">
@@ -57,6 +58,14 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
   const [mobileOpen, setMobileOpen] = createSignal(false)
 
   const isLanding = () => stripBase(location.pathname) === '/'
+  const isRouting = useIsRouting()
+  const resolvedChildren = children(() => props.children)
+  const isChildrenPending = createMemo(() => isPending(resolvedChildren))
+  const isNavigating = createMemo(() => {
+    const routing = isRouting()
+    const pending = isChildrenPending()
+    return routing || pending
+  })
 
   return (
     <div class="relative z-0 flex min-h-dvh flex-col bg-[var(--color-content)] text-[var(--color-foreground)]">
@@ -143,7 +152,17 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
 
       <Show
         when={!isLanding()}
-        fallback={<main class="flex-1 pt-[var(--header-height)]">{props.children}</main>}
+        fallback={
+          <main
+            aria-busy={isNavigating() ? 'true' : undefined}
+            class={[
+              'flex-1 pt-[var(--header-height)] transition-opacity duration-150',
+              { 'opacity-60': isNavigating() },
+            ]}
+          >
+            {resolvedChildren()}
+          </main>
+        }
       >
         <div class="mx-auto flex w-full max-w-[var(--breakpoint-max-layout-width)] flex-1 pt-[var(--header-height)] lg:px-12">
           <aside class="hidden w-[var(--sidebar-width)] shrink-0 lg:block">
@@ -152,7 +171,15 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
             </div>
           </aside>
 
-          <main class="min-w-0 flex-1">{props.children}</main>
+          <main
+            aria-busy={isNavigating() ? 'true' : undefined}
+            class={[
+              'min-w-0 flex-1 transition-opacity duration-150',
+              { 'opacity-60': isNavigating() },
+            ]}
+          >
+            {resolvedChildren()}
+          </main>
         </div>
       </Show>
     </div>

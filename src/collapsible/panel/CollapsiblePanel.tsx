@@ -39,6 +39,49 @@ export interface CollapsiblePanelController {
   setPanelEl: (el: HTMLElement | null) => void
 }
 
+function getDimensions(element: HTMLElement): CollapsiblePanelDimensions {
+  return {
+    height: element.scrollHeight,
+    width: element.scrollWidth,
+  }
+}
+
+/**
+ * Temporarily resets inline alignment styles that can distort scroll-based
+ * size measurements (e.g. `justify-content: flex-end` when height is 0),
+ * then restores them on the next animation frame.
+ */
+function resetLayoutStyles(element: HTMLElement): () => void {
+  const originalLayoutStyles = {
+    'justify-content': element.style.justifyContent,
+    'align-items': element.style.alignItems,
+    'align-content': element.style.alignContent,
+    'justify-items': element.style.justifyItems,
+  }
+
+  for (const key of Object.keys(originalLayoutStyles)) {
+    element.style.setProperty(key, 'initial', 'important')
+  }
+
+  const restoreLayoutStyles = (): void => {
+    for (const [key, value] of Object.entries(originalLayoutStyles)) {
+      element.style.setProperty(key, value)
+    }
+  }
+
+  if (typeof requestAnimationFrame !== 'function') {
+    restoreLayoutStyles()
+    return () => {}
+  }
+
+  const frame = requestAnimationFrame(restoreLayoutStyles)
+
+  return () => {
+    cancelAnimationFrame(frame)
+    restoreLayoutStyles()
+  }
+}
+
 /**
  * Shared panel behavior for `Collapsible.Panel` and `Accordion.Panel`:
  * panel ID registration, exit-animation element registration, scroll dimensions measurement,
@@ -89,11 +132,13 @@ export function createCollapsiblePanel(
       if (!el) {
         return
       }
+      if (open && status === 'starting') {
+        const restoreLayoutStyles = resetLayoutStyles(el)
+        setDimensions(getDimensions(el))
+        return restoreLayoutStyles
+      }
       if (open || mounted || status !== 'idle') {
-        setDimensions({
-          height: el.scrollHeight,
-          width: el.scrollWidth,
-        })
+        setDimensions(getDimensions(el))
       }
     },
   )

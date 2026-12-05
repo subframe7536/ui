@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import { NavigationMenu } from '@subf/ui/navigation-menu'
-import { createEffect, createSignal, For, onCleanup } from 'solid-js'
+import { createEffect, createSignal, For } from 'solid-js'
 
 function createMediaQuery(query: string, defaultMatches = true) {
   const [matches, setMatches] = createSignal(
@@ -17,7 +17,7 @@ function createMediaQuery(query: string, defaultMatches = true) {
       setMatches(mql.matches)
       const listener = (event: MediaQueryListEvent) => setMatches(event.matches)
       mql.addEventListener('change', listener)
-      onCleanup(() => mql.removeEventListener('change', listener))
+      return () => mql.removeEventListener('change', listener)
     },
   )
 

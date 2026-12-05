@@ -121,15 +121,16 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   })
 
   // Expose --popup-width and --popup-height CSS variables when mounted.
+  // Use offsetWidth/offsetHeight so CSS transforms (e.g. data-starting-style scale)
+  // do not shrink the measured layout dimensions.
   createEffect(
     () => ({ node: el(), mounted: ctx.mounted() }),
     ({ node, mounted }) => {
       if (!node || !mounted) {
         return
       }
-      const rect = node.getBoundingClientRect()
-      node.style.setProperty('--popup-width', `${rect.width}px`)
-      node.style.setProperty('--popup-height', `${rect.height}px`)
+      node.style.setProperty('--popup-width', `${node.offsetWidth}px`)
+      node.style.setProperty('--popup-height', `${node.offsetHeight}px`)
     },
   )
 

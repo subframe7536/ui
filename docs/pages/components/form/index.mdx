@@ -14,7 +14,7 @@ import { FormSchemaValidationDemo } from './demos/schema-validation'
 
 ## Anatomy
 
-Import `Form` and compose it with `Field` components:
+Form is composed together with [Field](/components/field). Import the components and place them together:
 
 ```tsx title="Anatomy"
 import { Field } from '@subf/ui/field'
@@ -38,6 +38,29 @@ export default () => (
 Use `onFormSubmit` with reactive `errors` and `onClearErrors` to run async validation and map server errors directly back to fields by `name`.
 
 <Demo preview={<FormActionDemo />} title="FormAction.tsx" />
+
+### Submit form values as a JavaScript object
+
+You can use `onFormSubmit` instead of the native `onSubmit` to access form values as a JavaScript object. This is useful when you need to transform the values before submission, or integrate with 3rd party APIs.
+
+```tsx title="Submission using onFormSubmit"
+<Form
+  onFormSubmit={async (formValues: { id: string; quantity: number }) => {
+    const payload = {
+      product_id: formValues.id,
+      order_quantity: formValues.quantity,
+    }
+
+    const response = await fetch('https://api.example.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }}
+/>
+```
+
+When used, `preventDefault` is called on the native submit event.
 
 ### Schema validation
 

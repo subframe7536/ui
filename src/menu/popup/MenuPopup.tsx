@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -96,6 +96,52 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
 
   // Focus popup (or filter input) on open, and restore focus on close
   let wasOpen = false
+  const restoreFinalFocus = (): void => {
+    wasOpen = false
+    const finalFocus = props.finalFocus
+    if (finalFocus === false) {
+      return
+    }
+    const reason = untrack(ctx.openReason)
+    const closeType: MenuFinalFocusInteractionType =
+      reason === REASONS.escapeKey || reason === REASONS.listNavigation
+        ? 'keyboard'
+        : reason === REASONS.outsidePress || reason === REASONS.itemPress
+          ? 'mouse'
+          : ''
+
+    let target: HTMLElement | null | undefined
+    if (finalFocus instanceof HTMLElement) {
+      target = finalFocus
+    } else if (typeof finalFocus === 'function') {
+      const result = (
+        finalFocus as (t: MenuFinalFocusInteractionType) => boolean | HTMLElement | null | void
+      )(closeType)
+      if (result === false || result === null) {
+        return
+      }
+      if (result instanceof HTMLElement) {
+        target = result
+      } else {
+        target = untrack(ctx.triggerElement)
+      }
+    } else {
+      // Default: return focus to trigger when closed via Escape or item press
+      if (
+        reason !== REASONS.outsidePress &&
+        reason !== REASONS.focusOut &&
+        reason !== REASONS.siblingOpen &&
+        (untrack(ctx.parent).type !== 'menubar' ||
+          (reason !== undefined && reason !== REASONS.none))
+      ) {
+        target = untrack(ctx.triggerElement)
+      }
+    }
+    if (target && document.contains(target)) {
+      target.focus({ preventScroll: true })
+    }
+  }
+
   createEffect(
     () => ({ isOpen: ctx.open(), mounted: ctx.mounted(), node: el() }),
     ({ isOpen, mounted, node }) => {
@@ -109,50 +155,16 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
           focusTarget.focus({ preventScroll: true })
         }
       } else if (!isOpen && wasOpen) {
-        wasOpen = false
-        const finalFocus = props.finalFocus
-        if (finalFocus === false) {
-          return
-        }
-        const reason = untrack(ctx.openReason)
-        const closeType: MenuFinalFocusInteractionType =
-          reason === REASONS.escapeKey || reason === REASONS.listNavigation
-            ? 'keyboard'
-            : reason === REASONS.outsidePress || reason === REASONS.itemPress
-              ? 'mouse'
-              : ''
-
-        let target: HTMLElement | null | undefined
-        if (finalFocus instanceof HTMLElement) {
-          target = finalFocus
-        } else if (typeof finalFocus === 'function') {
-          const result = (
-            finalFocus as (t: MenuFinalFocusInteractionType) => boolean | HTMLElement | null | void
-          )(closeType)
-          if (result === false || result === null) {
-            return
-          }
-          if (result instanceof HTMLElement) {
-            target = result
-          } else {
-            target = untrack(ctx.triggerElement)
-          }
-        } else {
-          // Default: return focus to trigger when closed via Escape or item press
-          if (
-            reason !== REASONS.outsidePress &&
-            reason !== REASONS.focusOut &&
-            reason !== REASONS.siblingOpen
-          ) {
-            target = untrack(ctx.triggerElement)
-          }
-        }
-        if (target && document.contains(target)) {
-          target.focus({ preventScroll: true })
-        }
+        restoreFinalFocus()
       }
     },
   )
+
+  onCleanup(() => {
+    if (wasOpen && !untrack(ctx.open)) {
+      restoreFinalFocus()
+    }
+  })
 
   const hasList = createMemo(() => Boolean(ctx.listElement()))
 
