@@ -3,9 +3,11 @@ import { Show, createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '../../direction-provider'
+import { SCROLL_TIMEOUT } from '../constants'
 import {
   ScrollArea,
   ScrollAreaContentDataAttributes,
+  ScrollAreaScrollbarCssVars,
   ScrollAreaViewportCssVars,
   ScrollAreaViewportDataAttributes,
 } from '../index'
@@ -17,6 +19,8 @@ function mockScrollMetrics(
     clientHeight?: number
     scrollWidth?: number
     scrollHeight?: number
+    offsetWidth?: number
+    offsetHeight?: number
   },
 ): void {
   for (const [key, value] of Object.entries(metrics)) {
@@ -31,10 +35,11 @@ function mockScrollMetrics(
 
 describe('<ScrollArea.Viewport />', () => {
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
-  it('renders without role="presentation", applies disable-scrollbar class, and manages tabindex', () => {
+  it('renders without role="presentation", applies disable-scrollbar class, and sets overflow: scroll', () => {
     render(() => (
       <ScrollArea.Root>
         <ScrollArea.Viewport data-testid="viewport" class="custom-vp" />
@@ -47,6 +52,16 @@ describe('<ScrollArea.Viewport />', () => {
     expect(viewport.classList.contains('base-ui-disable-scrollbar')).toBe(true)
     expect(viewport.classList.contains('custom-vp')).toBe(true)
     expect(viewport.style.overflow).toBe('scroll')
+  })
+
+  it('sets tabindex="-1" when not scrollable and switches to "0" when vertical overflow exists', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
     expect(viewport.getAttribute('tabindex')).toBe('-1')
 
     mockScrollMetrics(viewport, {
@@ -54,6 +69,26 @@ describe('<ScrollArea.Viewport />', () => {
       clientHeight: 200,
       scrollWidth: 200,
       scrollHeight: 600,
+    })
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(viewport.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('sets tabindex="0" when only horizontal overflow exists', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 500,
+      scrollHeight: 200,
     })
     fireEvent.scroll(viewport)
     flush()
@@ -69,6 +104,34 @@ describe('<ScrollArea.Viewport />', () => {
     ))
 
     expect(screen.getByTestId('viewport').getAttribute('tabindex')).toBe('0')
+  })
+
+  it('forwards ref callback to the viewport DOM element', () => {
+    let capturedRef: HTMLDivElement | undefined
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport
+          data-testid="viewport"
+          ref={(el) => {
+            capturedRef = el
+          }}
+        />
+      </ScrollArea.Root>
+    ))
+
+    expect(capturedRef).toBe(screen.getByTestId('viewport'))
+  })
+
+  it('assigns a unique data-id ending in -viewport', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const dataId = screen.getByTestId('viewport').getAttribute('data-id')
+    expect(dataId).toBeTruthy()
+    expect(dataId?.endsWith('-viewport')).toBe(true)
   })
 
   it('updates overflow CSS variables and data attributes on scroll and ResizeObserver', () => {
@@ -110,11 +173,6 @@ describe('<ScrollArea.Viewport />', () => {
       const viewport = screen.getByTestId('viewport')
       const content = screen.getByTestId('content')
 
-      expect(content.getAttribute('role')).toBe('presentation')
-      expect(content.classList.contains('base-ui-scroll-area-content')).toBe(true)
-      expect(content.style.minWidth).toBe('100%')
-      expect(content.style.display).toBe('table')
-
       mockScrollMetrics(viewport, {
         clientWidth: 200,
         clientHeight: 200,
@@ -151,6 +209,37 @@ describe('<ScrollArea.Viewport />', () => {
     }
   })
 
+  it('computes overflow CSS variables as 0px when content does not overflow', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 200,
+    })
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(
+      viewport.style.getPropertyValue(ScrollAreaViewportCssVars.scrollAreaOverflowXStart),
+    ).toBe('0px')
+    expect(viewport.style.getPropertyValue(ScrollAreaViewportCssVars.scrollAreaOverflowXEnd)).toBe(
+      '0px',
+    )
+    expect(
+      viewport.style.getPropertyValue(ScrollAreaViewportCssVars.scrollAreaOverflowYStart),
+    ).toBe('0px')
+    expect(viewport.style.getPropertyValue(ScrollAreaViewportCssVars.scrollAreaOverflowYEnd)).toBe(
+      '0px',
+    )
+  })
+
   it('computes horizontal overflow edges correctly in RTL via DirectionProvider', () => {
     render(() => (
       <DirectionProvider direction="rtl">
@@ -183,6 +272,321 @@ describe('<ScrollArea.Viewport />', () => {
     expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.overflowXEnd)).toBe(true)
   })
 
+  it('positions horizontal thumb negatively in RTL when scrolled', () => {
+    render(() => (
+      <DirectionProvider direction="rtl">
+        <ScrollArea.Root>
+          <ScrollArea.Viewport data-testid="viewport" />
+          <ScrollArea.Scrollbar orientation="horizontal" keepMounted data-testid="scrollbar-x">
+            <ScrollArea.Thumb data-testid="thumb-x" />
+          </ScrollArea.Scrollbar>
+        </ScrollArea.Root>
+      </DirectionProvider>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollbarX = screen.getByTestId('scrollbar-x')
+    const thumbX = screen.getByTestId('thumb-x')
+
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 1000,
+      scrollHeight: 200,
+    })
+    mockScrollMetrics(scrollbarX, { offsetWidth: 200, offsetHeight: 10 })
+    mockScrollMetrics(thumbX, { offsetWidth: 40, offsetHeight: 10 })
+
+    viewport.scrollLeft = -400
+    fireEvent.scroll(viewport)
+    flush()
+
+    // maxScrollLeft = 800, scrollFromStart = 400 -> ratio 0.5 -> offsetX = 80 -> RTL: -80px
+    expect(thumbX.style.transform).toBe('translate3d(-80px, 0px, 0px)')
+  })
+
+  it('shrinks thumb during overscroll and resets inline size var when back in bounds', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted data-testid="scrollbar-y">
+          <ScrollArea.Thumb data-testid="thumb-y" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollbarY = screen.getByTestId('scrollbar-y')
+    const thumbY = screen.getByTestId('thumb-y')
+
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 1000,
+    })
+    mockScrollMetrics(scrollbarY, { offsetWidth: 10, offsetHeight: 200 })
+    mockScrollMetrics(thumbY, { offsetWidth: 10, offsetHeight: 40 })
+
+    // Overscroll past top (negative scrollTop)
+    viewport.scrollTop = -100
+    fireEvent.scroll(viewport)
+    flush()
+
+    const overscrollHeight = thumbY.style.getPropertyValue(
+      ScrollAreaScrollbarCssVars.scrollAreaThumbHeight,
+    )
+    expect(overscrollHeight).not.toBe('')
+    expect(Number.parseFloat(overscrollHeight)).toBeLessThan(40)
+
+    // Back within bounds
+    viewport.scrollTop = 0
+    fireEvent.scroll(viewport)
+    flush()
+    expect(thumbY.style.getPropertyValue(ScrollAreaScrollbarCssVars.scrollAreaThumbHeight)).toBe('')
+  })
+
+  it('does not set data-scrolling on programmatic scroll without prior user interaction', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 800,
+    })
+
+    viewport.scrollTop = 100
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('sets data-scrolling after wheel interaction and clears after SCROLL_TIMEOUT', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 800,
+    })
+
+    fireEvent.wheel(viewport)
+    viewport.scrollTop = 50
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(true)
+
+    vi.advanceTimersByTime(SCROLL_TIMEOUT)
+    flush()
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('sets data-scrolling after keyDown interaction on viewport', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 800,
+    })
+
+    fireEvent.keyDown(viewport, { key: 'ArrowDown' })
+    viewport.scrollTop = 40
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(true)
+  })
+
+  it('sets data-scrolling after pointerMove interaction on viewport', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 800,
+    })
+
+    fireEvent.pointerMove(viewport)
+    viewport.scrollTop = 60
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(true)
+  })
+
+  it('resets programmaticScroll flag 100ms after scrolling stops', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 800,
+    })
+
+    fireEvent.wheel(viewport)
+    viewport.scrollTop = 40
+    fireEvent.scroll(viewport)
+    flush()
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(true)
+
+    vi.advanceTimersByTime(SCROLL_TIMEOUT)
+    flush()
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(false)
+
+    // Subsequent programmatic scroll without interaction should not set data-scrolling
+    viewport.scrollTop = 120
+    fireEvent.scroll(viewport)
+    flush()
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('composes user onScroll, onWheel, onPointerMove, onPointerEnter, and onKeyDown handlers', () => {
+    const onScroll = vi.fn<(...args: Array<any>) => any>()
+    const onWheel = vi.fn<(...args: Array<any>) => any>()
+    const onPointerMove = vi.fn<(...args: Array<any>) => any>()
+    const onPointerEnter = vi.fn<(...args: Array<any>) => any>()
+    const onKeyDown = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport
+          data-testid="viewport"
+          onScroll={onScroll}
+          onWheel={onWheel}
+          onPointerMove={onPointerMove}
+          onPointerEnter={onPointerEnter}
+          onKeyDown={onKeyDown}
+        />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    fireEvent.scroll(viewport)
+    fireEvent.wheel(viewport)
+    fireEvent.pointerMove(viewport)
+    fireEvent.pointerEnter(viewport)
+    fireEvent.keyDown(viewport, { key: 'PageDown' })
+
+    expect(onScroll).toHaveBeenCalledTimes(1)
+    expect(onWheel).toHaveBeenCalledTimes(1)
+    expect(onPointerMove).toHaveBeenCalledTimes(1)
+    expect(onPointerEnter).toHaveBeenCalledTimes(1)
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+  })
+
+  it('supports function class and style props receiving ScrollAreaViewportState', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport
+          data-testid="viewport"
+          class={(state) => (state.hasOverflowY ? 'vp-overflow' : 'vp-fit')}
+          style={(state) => ({ padding: state.hasOverflowY ? '10px' : '2px' })}
+        />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    expect(viewport.classList.contains('vp-fit')).toBe(true)
+    expect(viewport.classList.contains('base-ui-disable-scrollbar')).toBe(true)
+    expect(viewport.style.padding).toBe('2px')
+    expect(viewport.style.overflow).toBe('scroll')
+
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 600,
+    })
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(viewport.classList.contains('vp-overflow')).toBe(true)
+    expect(viewport.style.padding).toBe('10px')
+  })
+
+  it('supports string and function render props', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport render="section" data-testid="tag-vp" />
+      </ScrollArea.Root>
+    ))
+
+    expect(screen.getByTestId('tag-vp').tagName).toBe('SECTION')
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport
+          render={(props, state) => (
+            <main {...props} data-testid="fn-vp" data-overflow-y={String(state.hasOverflowY)} />
+          )}
+        />
+      </ScrollArea.Root>
+    ))
+
+    const fnVp = screen.getByTestId('fn-vp')
+    expect(fnVp.tagName).toBe('MAIN')
+    expect(fnVp.getAttribute('data-overflow-y')).toBe('false')
+  })
+
+  it('skips thumb calculation safely when scrollHeight or scrollWidth is 0', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 0,
+      clientHeight: 0,
+      scrollWidth: 0,
+      scrollHeight: 0,
+    })
+    expect(() => fireEvent.scroll(viewport)).not.toThrow()
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.hasOverflowY)).toBe(false)
+  })
+
   it('handles user onScroll callback unmounting the viewport without throwing', () => {
     const [mounted, setMounted] = createSignal(true)
 
@@ -202,6 +606,46 @@ describe('<ScrollArea.Viewport />', () => {
 
     expect(() => fireEvent.scroll(screen.getByTestId('viewport'))).not.toThrow()
     expect(screen.queryByTestId('viewport')).toBeNull()
+  })
+
+  it('handles finite animations finishing inside viewport by recomputing thumb position', async () => {
+    vi.useFakeTimers()
+
+    let resolveAnimation!: () => void
+    const finished = new Promise<void>((resolve) => {
+      resolveAnimation = resolve
+    })
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    viewport.getAnimations = vi.fn<() => Array<Animation>>(() => [
+      {
+        effect: {
+          getTiming: () => ({ duration: 200, iterations: 1 }),
+        },
+        finished,
+      } as unknown as Animation,
+    ])
+
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 600,
+    })
+
+    vi.advanceTimersByTime(10)
+    resolveAnimation()
+    await Promise.resolve()
+    await Promise.resolve()
+    flush()
+
+    expect(viewport.hasAttribute(ScrollAreaViewportDataAttributes.hasOverflowY)).toBe(true)
   })
 
   it('throws when Viewport or Content is rendered outside its required context', () => {

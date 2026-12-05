@@ -216,7 +216,8 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     }
     activeSource = source
     reg = next
-    if (!props.name) {
+    const propName = untrack(() => props.name)
+    if (!propName) {
       setRegName(next.name)
     }
     registeredFieldIdRef.current = next.id
@@ -228,7 +229,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
       const init = getRegValue(next)
       setValidityData((p) => (p.initialValue === init ? p : { ...p, initialValue: init }))
     }
-    syncFormField(props.name, untrack(validityData), untrack(invalid))
+    syncFormField(propName, untrack(validityData), untrack(invalid))
   }
 
   createEffect(

@@ -12,7 +12,6 @@ import type {
   RenderElementProps,
 } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import { useMenuSubmenuRootContext } from '../submenu-root/MenuSubmenuRootContext'
@@ -81,7 +80,6 @@ export interface MenuSubmenuTriggerProps extends BaseUIComponentProps<
 export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element {
   useMenuSubmenuRootContext()
   const ctx = useMenuRootContext()
-  const filterCtx = useOptionalMenuFilterContext()
   const groupCtx = useOptionalMenuGroupContext()
   const id = createId(() => props.id, 'menu-submenu-trigger')
   const [el, setEl] = createSignal<HTMLElement>()
@@ -90,6 +88,7 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
     const p = ctx.parent()
     return p.type === 'menu' ? p.context : undefined
   })
+  const filterCtx = untrack(parentMenu)?.filterContext ?? null
 
   const disabled = createMemo(
     () => Boolean(props.disabled) || ctx.disabled() || Boolean(parentMenu()?.disabled()),

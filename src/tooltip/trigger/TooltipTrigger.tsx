@@ -118,12 +118,18 @@ export function TooltipTrigger<Payload = unknown>(
       return activeId === triggerId()
     }
     // Single-trigger fallback when opened via defaultOpen / open={true} without triggerId.
-    return ctx.triggerElement() === triggerEl() || ctx.triggerElement() === undefined
+    return (
+      ctx.triggerElement() === triggerEl() || (!props.handle && ctx.triggerElement() === undefined)
+    )
   })
 
   // Register trigger with handle or root context.
   createEffect(
-    () => ({ id: triggerId(), handle: props.handle, ctx: resolvedCtx() }),
+    () => ({
+      id: triggerId(),
+      handle: props.handle,
+      ctx: props.handle ? undefined : resolvedCtx(),
+    }),
     ({ id, handle, ctx }) => {
       const entry = {
         id,

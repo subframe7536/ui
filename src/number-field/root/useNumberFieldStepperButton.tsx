@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
@@ -73,6 +73,26 @@ export function useNumberFieldStepperButton(
   let lastTriggerEvent: PointerEvent | MouseEvent | undefined
   let skipNextClick = false
   let attachedReleaseWindow: Window | undefined
+  let isHolding = false
+  let isPaused = false
+  let resumeTimer: ReturnType<typeof setInterval> | undefined
+
+  const clearResumeTimer = (): void => {
+    if (resumeTimer !== undefined) {
+      clearInterval(resumeTimer)
+      resumeTimer = undefined
+    }
+  }
+
+  const performStep = (): void => {
+    const triggerEvent = lastTriggerEvent
+    const amount = root.getStepAmount(triggerEvent as EventWithOptionalKeyState)
+    root.incrementValue(amount, {
+      direction: isIncrement ? 1 : -1,
+      event: triggerEvent,
+      reason: pressReason,
+    })
+  }
 
   function commitValue(nativeEvent: MouseEvent): void {
     const shouldCommitInputValue = !root.allowInputSyncRef.current
@@ -103,37 +123,42 @@ export function useNumberFieldStepperButton(
     initialDelayMs: START_AUTO_CHANGE_DELAY,
     repeatIntervalMs: CHANGE_VALUE_TICK_DELAY,
     isDisabled: () => untrack(disabled) || untrack(readOnly),
-    onStep: () => {
-      const triggerEvent = lastTriggerEvent
-      const amount = root.getStepAmount(triggerEvent as EventWithOptionalKeyState)
-      root.incrementValue(amount, {
-        direction: isIncrement ? 1 : -1,
-        event: triggerEvent,
-        reason: pressReason,
-      })
-    },
+    onStep: performStep,
   })
 
   const detachReleaseListeners = (): void => {
     if (!attachedReleaseWindow) {
       return
     }
-    attachedReleaseWindow.removeEventListener('pointerup', handlePointerRelease)
-    attachedReleaseWindow.removeEventListener('pointercancel', handlePointerRelease)
+    attachedReleaseWindow.removeEventListener('pointerup', handlePointerRelease, true)
+    attachedReleaseWindow.removeEventListener('pointercancel', handlePointerRelease, true)
     attachedReleaseWindow = undefined
   }
 
-  const handlePointerRelease = (nativeEvent: PointerEvent): void => {
+  const cancelHold = (): void => {
+    isHolding = false
+    isPaused = false
+    clearResumeTimer()
     detachReleaseListeners()
     pressAndHold.stop()
+  }
+
+  const handlePointerRelease = (nativeEvent: PointerEvent): void => {
+    cancelHold()
     const committed = root.lastChangedValueRef.current ?? root.valueRef.current
     root.onValueCommitted(committed, createGenericEventDetails(pressReason, nativeEvent as never))
   }
 
-  onCleanup(() => {
-    detachReleaseListeners()
-    pressAndHold.stop()
-  })
+  createEffect(
+    () => Boolean(props.disabled || root.state().disabled || readOnly()),
+    (isInactive) => {
+      if (isInactive && isHolding) {
+        cancelHold()
+      }
+    },
+  )
+
+  onCleanup(cancelHold)
 
   const handlePointerDown = (
     event: PointerEvent & { currentTarget: HTMLButtonElement; target: Element },
@@ -154,14 +179,41 @@ export function useNumberFieldStepperButton(
 
     lastTriggerEvent = event
     skipNextClick = true
+    isHolding = true
+    isPaused = false
+    clearResumeTimer()
 
     const win = event.currentTarget.ownerDocument?.defaultView ?? window
     detachReleaseListeners()
     attachedReleaseWindow = win
-    win.addEventListener('pointerup', handlePointerRelease)
-    win.addEventListener('pointercancel', handlePointerRelease)
+    win.addEventListener('pointerup', handlePointerRelease, true)
+    win.addEventListener('pointercancel', handlePointerRelease, true)
 
     pressAndHold.start(event)
+  }
+
+  const handleMouseLeave = (): void => {
+    if (!isHolding) {
+      return
+    }
+    isPaused = true
+    clearResumeTimer()
+    pressAndHold.stop()
+  }
+
+  const handleMouseEnter = (): void => {
+    if (!isHolding || !isPaused || untrack(disabled) || untrack(readOnly)) {
+      return
+    }
+    isPaused = false
+    clearResumeTimer()
+    resumeTimer = setInterval(() => {
+      if (!isHolding || isPaused || untrack(disabled) || untrack(readOnly)) {
+        clearResumeTimer()
+        return
+      }
+      performStep()
+    }, CHANGE_VALUE_TICK_DELAY)
   }
 
   const handleClick = (
@@ -219,6 +271,8 @@ export function useNumberFieldStepperButton(
     'type',
     'onClick',
     'onPointerDown',
+    'onMouseLeave',
+    'onMouseEnter',
     'onKeyDown',
     'onKeyUp',
   )
@@ -262,6 +316,8 @@ export function useNumberFieldStepperButton(
       class={typeof props.class === 'function' ? props.class(buttonState()) : props.class}
       style={resolvedStyle()}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
+      onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
+      onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
       onClick={composeHandlers(props.onClick, handleClick)}
       onKeyDown={composeHandlers(props.onKeyDown, buttonBehavior.handleKeyDown)}
       onKeyUp={composeHandlers(props.onKeyUp, buttonBehavior.handleKeyUp)}

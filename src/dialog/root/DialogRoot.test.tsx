@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { Show, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
+import { AlertDialog } from '../../alert-dialog'
 import { REASONS } from '../../internals/reasons'
+import { Popover } from '../../popover'
 import { Select } from '../../select'
 import { Dialog } from '../index'
 import type { DialogRootActions } from '../index'
@@ -113,7 +115,224 @@ describe('dialog.Root', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('keeps trigger ownership when another trigger mounts while open', () => {
+    const [showSecondTrigger, setShowSecondTrigger] = createSignal(false)
+
+    render(() => (
+      <Dialog.Root modal={false}>
+        <Dialog.Trigger id="trigger-1">Trigger 1</Dialog.Trigger>
+        <Show when={showSecondTrigger()}>
+          <Dialog.Trigger id="trigger-2">Trigger 2</Dialog.Trigger>
+        </Show>
+        <Dialog.Portal>
+          <Dialog.Popup>
+            <button onClick={() => setShowSecondTrigger(true)}>Mount trigger 2</button>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    const trigger1 = screen.getByRole('button', { name: 'Trigger 1' })
+    fireEvent.click(trigger1)
+
+    const popup = screen.getByRole('dialog')
+    const trigger1Controls = trigger1.getAttribute('aria-controls')
+    expect(trigger1Controls).toBe(popup.id)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mount trigger 2' }))
+    flush()
+
+    const trigger2 = screen.getByRole('button', { name: 'Trigger 2' })
+    expect(trigger1.getAttribute('aria-expanded')).toBe('true')
+    expect(trigger1.getAttribute('aria-controls')).toBe(trigger1Controls)
+    expect(trigger2.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger2.hasAttribute('aria-controls')).toBe(false)
+  })
+
+  it('is closed by default when neither open nor defaultOpen is provided', () => {
+    render(() => (
+      <Dialog.Root>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup>Content</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('opens immediately when defaultOpen={true}', () => {
+    render(() => (
+      <Dialog.Root defaultOpen modal={false}>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup>Initially Open</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    expect(screen.getByRole('dialog').textContent).toBe('Initially Open')
+    expect(screen.getByRole('button', { name: 'Open' }).getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('supports controlled open state and updates when open prop changes', () => {
+    const [open, setOpen] = createSignal(false)
+
+    render(() => (
+      <Dialog.Root open={open()} onOpenChange={(next) => setOpen(next)} modal={false}>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup>Controlled Content</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    setOpen(true)
+    flush()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    setOpen(false)
+    flush()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('does not close when controlled open remains true despite close request', () => {
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <Dialog.Root open onOpenChange={handleOpenChange} modal={false}>
+        <Dialog.Portal>
+          <Dialog.Popup>
+            <Dialog.Close>Close</Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(handleOpenChange).toHaveBeenCalledTimes(1)
+    expect(handleOpenChange.mock.calls[0]?.[0]).toBe(false)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
+  it('does not open when controlled open remains false despite trigger click', () => {
+    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <Dialog.Root open={false} onOpenChange={handleOpenChange} modal={false}>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup>Content</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(handleOpenChange).toHaveBeenCalledTimes(1)
+    expect(handleOpenChange.mock.calls[0]?.[0]).toBe(true)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('supports role="alertdialog" on the popup', () => {
+    render(() => (
+      <Dialog.Root defaultOpen role="alertdialog" modal={false}>
+        <Dialog.Portal>
+          <Dialog.Popup>Alert Body</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    ))
+
+    expect(screen.getByRole('alertdialog').textContent).toBe('Alert Body')
+  })
+
   describe('prop: onOpenChange', () => {
+    it('emits trigger-press with trigger element when opening via Dialog.Trigger', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root modal={false} onOpenChange={handleOpenChange}>
+          <Dialog.Trigger>Open</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Open' })
+      fireEvent.click(trigger)
+
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(handleOpenChange.mock.calls[0]?.[0]).toBe(true)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.trigger).toBe(trigger)
+    })
+
+    it('emits close-press when closing via Dialog.Close', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Popup>
+              <Dialog.Close>Dismiss</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(handleOpenChange.mock.calls[0]?.[0]).toBe(false)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.closePress)
+    })
+
+    it('cancels opening when eventDetails.cancel() is called on trigger press', () => {
+      render(() => (
+        <Dialog.Root
+          modal={false}
+          onOpenChange={(nextOpen, details) => {
+            if (nextOpen) {
+              details.cancel()
+            }
+          }}
+        >
+          <Dialog.Trigger>Open</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('cancels closing when eventDetails.cancel() is called on close button press', () => {
+      render(() => (
+        <Dialog.Root
+          defaultOpen
+          modal={false}
+          onOpenChange={(nextOpen, details) => {
+            if (!nextOpen) {
+              details.cancel()
+            }
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>
+              <Dialog.Close>Close</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
     it('closes on Escape and emits Base UI eventDetails with cancel support', () => {
       const reasons: Array<string> = []
       let shouldCancel = true
@@ -145,6 +364,54 @@ describe('dialog.Root', () => {
       fireEvent.keyDown(document, { key: 'Escape' })
       expect(reasons).toEqual([REASONS.escapeKey, REASONS.escapeKey])
       expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('ignores Escape when defaultPrevented is true', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      event.preventDefault()
+      document.dispatchEvent(event)
+
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('reports no trigger when closing with an initial trigger id that is not mounted', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+      let actions: DialogRootActions | undefined
+
+      render(() => (
+        <Dialog.Root
+          actionsRef={(a) => {
+            actions = a
+          }}
+          defaultOpen
+          defaultTriggerId="missing-trigger"
+          modal={false}
+          onOpenChange={handleOpenChange}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>Dialog</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      actions?.close()
+      flush()
+
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(handleOpenChange.mock.calls[0]?.[0]).toBe(false)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.imperativeAction)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.trigger).toBeUndefined()
     })
 
     it('calls onOpenChange with outside-press when user clicks backdrop while modal dialog is open', () => {
@@ -185,7 +452,31 @@ describe('dialog.Root', () => {
       expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
     })
 
-    it('does not change open state on non-main button clicks', () => {
+    it('cancels outside-press dismissal when eventDetails.cancel() is called', () => {
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root
+            defaultOpen
+            modal={false}
+            onOpenChange={(_open, details) => {
+              if (details.reason === REASONS.outsidePress) {
+                details.cancel()
+              }
+            }}
+          >
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('does not change open state on non-main button clicks on trigger', () => {
       const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
@@ -220,9 +511,320 @@ describe('dialog.Root', () => {
       expect(handleOpenChange).not.toHaveBeenCalled()
       expect(screen.getByRole('dialog')).toBeTruthy()
     })
+
+    it('supports details.allowPropagation() on Escape dismissal', () => {
+      const outerKeyDown = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <div onKeyDown={outerKeyDown}>
+          <Dialog.Root
+            defaultOpen
+            modal={false}
+            onOpenChange={(_open, details) => {
+              details.allowPropagation()
+            }}
+          >
+            <Dialog.Portal>
+              <Dialog.Popup>Propagate</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      const popup = screen.getByRole('dialog')
+      fireEvent.keyDown(popup, { key: 'Escape', bubbles: true })
+      expect(outerKeyDown).toHaveBeenCalledTimes(1)
+    })
   })
 
-  describe('prop: modal & aria-hidden', () => {
+  describe('prop: disablePointerDismissal', () => {
+    it('does not close the dialog when clicking outside if disablePointerDismissal={true}', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <div data-testid="outside">
+          <Dialog.Root
+            defaultOpen
+            modal={false}
+            disablePointerDismissal
+            onOpenChange={handleOpenChange}
+          >
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByTestId('outside'), { button: 0 })
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('does not close a modal dialog when clicking the backdrop if disablePointerDismissal={true}', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen disablePointerDismissal onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Backdrop data-testid="backdrop" />
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.pointerDown(screen.getByTestId('backdrop'), { button: 0 })
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('closes the dialog when clicking outside if disablePointerDismissal={false}', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <div data-testid="outside">
+          <Dialog.Root
+            defaultOpen
+            modal={false}
+            disablePointerDismissal={false}
+            onOpenChange={handleOpenChange}
+          >
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByTestId('outside'), { button: 0 })
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('closes the dialog when clicking outside if disablePointerDismissal is undefined', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <div data-testid="outside">
+          <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByTestId('outside'), { button: 0 })
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('still allows Escape dismissal when disablePointerDismissal={true}', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal={false} disablePointerDismissal>
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('respects reactive updates to disablePointerDismissal', () => {
+      const [disabled, setDisabled] = createSignal(true)
+
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root defaultOpen modal={false} disablePointerDismissal={disabled()}>
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      expect(screen.getByRole('dialog')).toBeTruthy()
+
+      setDisabled(false)
+      flush()
+      fireEvent.pointerDown(outside, { button: 0 })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+  })
+
+  describe('prop: onOpenChangeComplete', () => {
+    it('calls onOpenChangeComplete with true when opening and false when closing', async () => {
+      const completeCalls: Array<boolean> = []
+
+      render(() => (
+        <Dialog.Root
+          modal={false}
+          onOpenChangeComplete={(next) => {
+            completeCalls.push(next)
+          }}
+        >
+          <Dialog.Trigger>Open</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Popup>
+              <Dialog.Close>Close</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+      flush()
+      await waitFor(() => {
+        expect(completeCalls).toEqual([true])
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      flush()
+      expect(completeCalls).toEqual([true, false])
+    })
+
+    it('calls onOpenChangeComplete with false when closed via actionsRef.close()', () => {
+      let actions: DialogRootActions | undefined
+      const reasons: Array<string> = []
+      const completeCalls: Array<boolean> = []
+
+      render(() => (
+        <Dialog.Root
+          defaultOpen
+          modal={false}
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onOpenChange={(_open, details) => {
+            reasons.push(details.reason)
+          }}
+          onOpenChangeComplete={(next) => {
+            completeCalls.push(next)
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>Imperative Dialog</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      expect(screen.getByRole('dialog')).toBeTruthy()
+      actions?.close()
+      flush()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(reasons).toEqual([REASONS.imperativeAction])
+      expect(completeCalls).toEqual([false])
+    })
+
+    it('calls onOpenChangeComplete when dismissed via Escape key', () => {
+      const completeCalls: Array<boolean> = []
+
+      render(() => (
+        <Dialog.Root
+          defaultOpen
+          modal={false}
+          onOpenChangeComplete={(next) => {
+            completeCalls.push(next)
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      flush()
+      expect(completeCalls).toEqual([false])
+    })
+
+    it('calls onOpenChangeComplete when dismissed via outside press', () => {
+      const completeCalls: Array<boolean> = []
+
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root
+            defaultOpen
+            modal={false}
+            onOpenChangeComplete={(next) => {
+              completeCalls.push(next)
+            }}
+          >
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      flush()
+      expect(completeCalls).toEqual([false])
+    })
+
+    it('does not call onOpenChangeComplete when onOpenChange cancels the change', () => {
+      const completeCalls: Array<boolean> = []
+
+      render(() => (
+        <Dialog.Root
+          defaultOpen
+          modal={false}
+          onOpenChange={(_open, details) => details.cancel()}
+          onOpenChangeComplete={(next) => {
+            completeCalls.push(next)
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>
+              <Dialog.Close>Close</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      flush()
+      expect(completeCalls).toEqual([])
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('calls onOpenChangeComplete when controlled open prop toggles', async () => {
+      const [open, setOpen] = createSignal(false)
+      const completeCalls: Array<boolean> = []
+
+      render(() => (
+        <Dialog.Root
+          open={open()}
+          modal={false}
+          onOpenChangeComplete={(next) => {
+            completeCalls.push(next)
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      setOpen(true)
+      flush()
+      await waitFor(() => {
+        expect(completeCalls).toEqual([true])
+      })
+
+      setOpen(false)
+      flush()
+      expect(completeCalls).toEqual([true, false])
+    })
+  })
+
+  describe('prop: modal', () => {
     it('makes other interactive elements on the page aria-hidden when a modal dialog is open', () => {
       render(() => (
         <div>
@@ -237,6 +839,28 @@ describe('dialog.Root', () => {
 
       expect(screen.getByRole('dialog').getAttribute('aria-modal')).toBe('true')
       expect(screen.getByTestId('outside-btn').closest('[aria-hidden="true"]')).not.toBeNull()
+    })
+
+    it('restores aria-hidden on outside elements after a modal dialog closes', () => {
+      render(() => (
+        <div>
+          <button data-testid="outside-btn">Outside</button>
+          <Dialog.Root defaultOpen modal>
+            <Dialog.Portal>
+              <Dialog.Popup>
+                <Dialog.Close>Close</Dialog.Close>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      expect(screen.getByTestId('outside-btn').closest('[aria-hidden="true"]')).not.toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      flush()
+
+      expect(screen.getByTestId('outside-btn').closest('[aria-hidden="true"]')).toBeNull()
     })
 
     it('does not make other interactive elements aria-hidden when a non-modal dialog is open', () => {
@@ -255,10 +879,10 @@ describe('dialog.Root', () => {
       expect(screen.getByTestId('outside-btn').closest('[aria-hidden="true"]')).toBeNull()
     })
 
-    it('supports non-modal, trap-focus, alertdialog role, and disablePointerDismissal', () => {
+    it('supports trap-focus without aria-modal or aria-hidden on outside elements', () => {
       render(() => (
         <div>
-          <button>Outside</button>
+          <button data-testid="outside-btn">Outside</button>
           <Dialog.Root defaultOpen modal="trap-focus" role="alertdialog" disablePointerDismissal>
             <Dialog.Portal>
               <Dialog.Popup>Alert Body</Dialog.Popup>
@@ -269,8 +893,9 @@ describe('dialog.Root', () => {
 
       const alertDialog = screen.getByRole('alertdialog')
       expect(alertDialog.getAttribute('aria-modal')).toBeNull()
+      expect(screen.getByTestId('outside-btn').closest('[aria-hidden="true"]')).toBeNull()
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      fireEvent.pointerDown(screen.getByTestId('outside-btn'), { button: 0 })
       expect(screen.getByRole('alertdialog')).toBeTruthy()
     })
 
@@ -288,6 +913,114 @@ describe('dialog.Root', () => {
 
       fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
       expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('closes a non-modal dialog without a backdrop on outside press', () => {
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root defaultOpen modal={false}>
+            <Dialog.Portal>
+              <Dialog.Popup>Non-Modal Dialog</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+  })
+
+  describe('outside press and shadow DOM', () => {
+    it('does not dismiss when pressing inside the popup', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Popup>
+              <button>Inside Button</button>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Inside Button' }), { button: 0 })
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('closes when the outside press targets document.body', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.pointerDown(document.body, { button: 0 })
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('closes via outside press when portaled into a shadow root and clicking backdrop', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const host = document.createElement('div')
+      document.body.append(host)
+      const shadowRoot = host.attachShadow({ mode: 'open' })
+
+      try {
+        render(() => (
+          <Dialog.Root defaultOpen modal onOpenChange={handleOpenChange}>
+            <Dialog.Portal container={shadowRoot}>
+              <Dialog.Backdrop data-testid="backdrop" />
+              <Dialog.Popup>Shadow Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        ))
+        flush()
+
+        const backdrop = shadowRoot.querySelector('[data-testid="backdrop"]') as HTMLElement
+        expect(backdrop).not.toBeNull()
+
+        fireEvent.pointerDown(backdrop, { button: 0 })
+        flush()
+        expect(shadowRoot.querySelector('[role="dialog"]')).toBeNull()
+        expect(handleOpenChange).toHaveBeenCalledTimes(1)
+        expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
+      } finally {
+        host.remove()
+      }
+    })
+
+    it('closes via outside press when portaled into a shadow root and pressing outside host', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const host = document.createElement('div')
+      document.body.append(host)
+      const shadowRoot = host.attachShadow({ mode: 'open' })
+
+      try {
+        render(() => (
+          <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+            <Dialog.Portal container={shadowRoot}>
+              <Dialog.Popup>Shadow Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        ))
+        flush()
+
+        fireEvent.pointerDown(document.body, { button: 0 })
+        flush()
+        expect(shadowRoot.querySelector('[role="dialog"]')).toBeNull()
+        expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      } finally {
+        host.remove()
+      }
     })
   })
 
@@ -328,6 +1061,92 @@ describe('dialog.Root', () => {
       expect(outerPopup.hasAttribute('data-nested-dialog-open')).toBe(false)
     })
 
+    it('tracks 3 levels of nested dialogs in --nested-dialogs', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal={false}>
+          <Dialog.Portal>
+            <Dialog.Popup data-testid="level-0">
+              <Dialog.Root defaultOpen modal={false}>
+                <Dialog.Portal>
+                  <Dialog.Popup data-testid="level-1">
+                    <Dialog.Root defaultOpen modal={false}>
+                      <Dialog.Portal>
+                        <Dialog.Popup data-testid="level-2">Level 2</Dialog.Popup>
+                      </Dialog.Portal>
+                    </Dialog.Root>
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      expect(screen.getByTestId('level-0').style.getPropertyValue('--nested-dialogs')).toBe('1')
+      expect(screen.getByTestId('level-1').style.getPropertyValue('--nested-dialogs')).toBe('1')
+      expect(screen.getByTestId('level-2').style.getPropertyValue('--nested-dialogs')).toBe('')
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByTestId('level-2')).toBeNull()
+      expect(screen.getByTestId('level-1')).toBeTruthy()
+      expect(screen.getByTestId('level-1').style.getPropertyValue('--nested-dialogs')).toBe('')
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByTestId('level-1')).toBeNull()
+      expect(screen.getByTestId('level-0')).toBeTruthy()
+      expect(screen.getByTestId('level-0').style.getPropertyValue('--nested-dialogs')).toBe('')
+    })
+
+    it('does not dismiss outer modal dialog when pressing inside inner modal dialog', () => {
+      const outerChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen onOpenChange={outerChange}>
+          <Dialog.Portal>
+            <Dialog.Popup data-testid="outer">
+              <Dialog.Root>
+                <Dialog.Trigger>Open Inner</Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Popup data-testid="inner">
+                    <button>Inner Action</button>
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open Inner' }))
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Inner Action' }), { button: 0 })
+      expect(outerChange).not.toHaveBeenCalled()
+      expect(screen.getByTestId('outer')).toBeTruthy()
+      expect(screen.getByTestId('inner')).toBeTruthy()
+    })
+
+    it('closes only the inner dialog when pressing outside while nested dialogs are open', () => {
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root defaultOpen modal={false}>
+            <Dialog.Portal>
+              <Dialog.Popup data-testid="outer">
+                <Dialog.Root defaultOpen modal={false}>
+                  <Dialog.Portal>
+                    <Dialog.Popup data-testid="inner">Inner</Dialog.Popup>
+                  </Dialog.Portal>
+                </Dialog.Root>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      expect(screen.queryByTestId('inner')).toBeNull()
+      expect(screen.getByTestId('outer')).toBeTruthy()
+    })
+
     it('closes one sibling dialog per Escape press when several open together', () => {
       render(() => (
         <div>
@@ -355,7 +1174,33 @@ describe('dialog.Root', () => {
       expect(screen.queryByTestId('dialog-1')).toBeNull()
     })
 
-    it('should not dismiss the dialog when dismissing outside a nested select popup', () => {
+    it('dismisses non-nested sibling dialogs one by one on outside press', () => {
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root defaultOpen modal={false}>
+            <Dialog.Portal>
+              <Dialog.Popup data-testid="dialog-1">First</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+          <Dialog.Root defaultOpen modal={false}>
+            <Dialog.Portal>
+              <Dialog.Popup data-testid="dialog-2">Second</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      expect(screen.queryByTestId('dialog-2')).toBeNull()
+      expect(screen.getByTestId('dialog-1')).toBeTruthy()
+
+      fireEvent.pointerDown(outside, { button: 0 })
+      expect(screen.queryByTestId('dialog-1')).toBeNull()
+    })
+
+    it('does not dismiss the dialog when dismissing outside a nested select popup', () => {
       render(() => (
         <Dialog.Root defaultOpen modal={false}>
           <Dialog.Portal>
@@ -385,9 +1230,84 @@ describe('dialog.Root', () => {
       expect(screen.queryByRole('listbox')).toBeNull()
       expect(screen.getByTestId('parent-dialog')).toBeTruthy()
     })
+
+    it('closes a nested popover on Escape without closing the parent dialog', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal={false}>
+          <Dialog.Portal>
+            <Dialog.Popup data-testid="parent-dialog">
+              <Popover.Root defaultOpen>
+                <Popover.Trigger>Open Popover</Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Positioner>
+                    <Popover.Popup data-testid="nested-popover">Popover Body</Popover.Popup>
+                  </Popover.Positioner>
+                </Popover.Portal>
+              </Popover.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      expect(screen.getByTestId('nested-popover')).toBeTruthy()
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByTestId('nested-popover')).toBeNull()
+      expect(screen.getByTestId('parent-dialog')).toBeTruthy()
+    })
+
+    it('supports nesting an AlertDialog inside a Dialog and closing inner first on Escape', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal={false}>
+          <Dialog.Portal>
+            <Dialog.Popup data-testid="parent-dialog">
+              <AlertDialog.Root defaultOpen>
+                <AlertDialog.Portal>
+                  <AlertDialog.Popup data-testid="inner-alert">Confirm?</AlertDialog.Popup>
+                </AlertDialog.Portal>
+              </AlertDialog.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      expect(screen.getByTestId('parent-dialog').hasAttribute('data-nested-dialog-open')).toBe(true)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByTestId('inner-alert')).toBeNull()
+      expect(screen.getByTestId('parent-dialog')).toBeTruthy()
+    })
   })
 
   describe('touch outside press', () => {
+    it('closes on a single touch pointerdown and pointerup outside', () => {
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root defaultOpen modal={false}>
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      const down = new Event('pointerdown', { bubbles: true })
+      Object.assign(down, {
+        button: 0,
+        pointerType: 'touch',
+        pointerId: 1,
+        clientX: 0,
+        clientY: 0,
+      })
+      const up = new Event('pointerup', { bubbles: true })
+      Object.assign(up, { button: 0, pointerType: 'touch', pointerId: 1 })
+
+      fireEvent(outside, down)
+      fireEvent(outside, up)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
     it('does not close when another touch is still active on pointerup', () => {
       render(() => (
         <div>
@@ -430,93 +1350,110 @@ describe('dialog.Root', () => {
       fireEvent(outside, up2)
       expect(screen.getByRole('dialog')).toBeTruthy()
     })
+
+    it('does not close when a touch is canceled before pointerup', () => {
+      render(() => (
+        <div>
+          <button>Outside</button>
+          <Dialog.Root defaultOpen modal={false}>
+            <Dialog.Portal>
+              <Dialog.Popup>Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      const down = new Event('pointerdown', { bubbles: true })
+      Object.assign(down, {
+        button: 0,
+        pointerType: 'touch',
+        pointerId: 1,
+        clientX: 0,
+        clientY: 0,
+      })
+      const cancel = new Event('pointercancel', { bubbles: true })
+      Object.assign(cancel, { pointerType: 'touch', pointerId: 1 })
+
+      fireEvent(outside, down)
+      fireEvent(outside, cancel)
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
   })
 
-  it('supports controlled open, function class/style, ref composition, and render prop', () => {
-    const [open, setOpen] = createSignal(false)
-    let popupNode: HTMLElement | undefined
+  describe('prop: actionsRef and render customization', () => {
+    it('supports controlled open, function class/style, ref composition, and render prop', () => {
+      const [open, setOpen] = createSignal(false)
+      let popupNode: HTMLElement | undefined
 
-    render(() => (
-      <Dialog.Root open={open()} onOpenChange={(next) => setOpen(next)} modal={false}>
-        <Dialog.Trigger>Open</Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Popup
-            ref={(el) => {
-              popupNode = el
-            }}
-            class={(state) => (state.open ? 'dialog-open' : 'dialog-closed')}
-            style={(state) => ({ opacity: state.open ? '1' : '0' })}
-            render={(props, state) => <section {...props} data-custom-open={String(state.open)} />}
-          >
-            Controlled Content
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
-    ))
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    const dialog = screen.getByRole('dialog')
-    expect(dialog.tagName).toBe('SECTION')
-    expect(dialog).toBe(popupNode)
-    expect(dialog.className).toContain('dialog-open')
-    expect(dialog.style.opacity).toBe('1')
-    expect(dialog.getAttribute('data-custom-open')).toBe('true')
-  })
-
-  it('supports actionsRef.close() with imperative-action reason and onOpenChangeComplete', () => {
-    let actions: DialogRootActions | undefined
-    const reasons: Array<string> = []
-    const completeCalls: Array<boolean> = []
-
-    render(() => (
-      <Dialog.Root
-        defaultOpen
-        modal={false}
-        actionsRef={(a) => {
-          actions = a
-        }}
-        onOpenChange={(_open, details) => {
-          reasons.push(details.reason)
-        }}
-        onOpenChangeComplete={(next) => {
-          completeCalls.push(next)
-        }}
-      >
-        <Dialog.Portal>
-          <Dialog.Popup>Imperative Dialog</Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
-    ))
-
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    actions?.close()
-    flush()
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(reasons).toEqual([REASONS.imperativeAction])
-    expect(completeCalls).toEqual([false])
-  })
-
-  it('supports details.allowPropagation() on Escape dismissal', () => {
-    const outerKeyDown = vi.fn<(...args: Array<any>) => any>()
-
-    render(() => (
-      <div onKeyDown={outerKeyDown}>
-        <Dialog.Root
-          defaultOpen
-          modal={false}
-          onOpenChange={(_open, details) => {
-            details.allowPropagation()
-          }}
-        >
+      render(() => (
+        <Dialog.Root open={open()} onOpenChange={(next) => setOpen(next)} modal={false}>
+          <Dialog.Trigger>Open</Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Popup>Propagate</Dialog.Popup>
+            <Dialog.Popup
+              ref={(el) => {
+                popupNode = el
+              }}
+              class={(state) => (state.open ? 'dialog-open' : 'dialog-closed')}
+              style={(state) => ({ opacity: state.open ? '1' : '0' })}
+              render={(props, state) => (
+                <section {...props} data-custom-open={String(state.open)} />
+              )}
+            >
+              Controlled Content
+            </Dialog.Popup>
           </Dialog.Portal>
         </Dialog.Root>
-      </div>
-    ))
+      ))
 
-    const popup = screen.getByRole('dialog')
-    fireEvent.keyDown(popup, { key: 'Escape', bubbles: true })
-    expect(outerKeyDown).toHaveBeenCalledTimes(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+      const dialog = screen.getByRole('dialog')
+      expect(dialog.tagName).toBe('SECTION')
+      expect(dialog).toBe(popupNode)
+      expect(dialog.className).toContain('dialog-open')
+      expect(dialog.style.opacity).toBe('1')
+      expect(dialog.getAttribute('data-custom-open')).toBe('true')
+    })
+
+    it('calling actionsRef.close() when already closed is a safe no-op', () => {
+      let actions: DialogRootActions | undefined
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root
+          modal={false}
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onOpenChange={handleOpenChange}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      actions?.close()
+      flush()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('renders children render function with payload=undefined when no handle is used', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal={false}>
+          {({ payload }) => (
+            <Dialog.Portal>
+              <Dialog.Popup>
+                <span data-testid="payload">
+                  {payload === undefined ? 'none' : String(payload)}
+                </span>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          )}
+        </Dialog.Root>
+      ))
+
+      expect(screen.getByTestId('payload').textContent).toBe('none')
+    })
   })
 })

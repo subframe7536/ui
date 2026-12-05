@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { flush } from 'solid-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Tooltip } from '../index'
@@ -99,6 +100,59 @@ describe('<Tooltip.Trigger />', () => {
     const trigger = screen.getByRole('button', { name: 'Blocked' })
     fireEvent.mouseEnter(trigger)
     expect(screen.queryByText('Content')).toBeNull()
+  })
+
+  it('renders a native button with type="button" by default and omits type when render is specified', () => {
+    render(() => (
+      <Tooltip.Root>
+        <Tooltip.Trigger data-testid="default-btn">Default</Tooltip.Trigger>
+        <Tooltip.Trigger render="span" data-testid="span-trigger">
+          Span
+        </Tooltip.Trigger>
+      </Tooltip.Root>
+    ))
+
+    const defaultBtn = screen.getByTestId('default-btn')
+    expect(defaultBtn.tagName).toBe('BUTTON')
+    expect(defaultBtn.getAttribute('type')).toBe('button')
+
+    const spanTrigger = screen.getByTestId('span-trigger')
+    expect(spanTrigger.tagName).toBe('SPAN')
+    expect(spanTrigger.hasAttribute('type')).toBe(false)
+  })
+
+  it('respects per-trigger delay and closeDelay props', () => {
+    render(() => (
+      <Tooltip.Root>
+        <Tooltip.Trigger delay={200} closeDelay={150}>
+          Delayed
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner>
+            <Tooltip.Popup>Delayed Content</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Delayed' })
+    fireEvent.mouseEnter(trigger)
+    vi.advanceTimersByTime(199)
+    flush()
+    expect(screen.queryByText('Delayed Content')).toBeNull()
+
+    vi.advanceTimersByTime(1)
+    flush()
+    expect(screen.getByText('Delayed Content')).not.toBeNull()
+
+    fireEvent.mouseLeave(trigger)
+    vi.advanceTimersByTime(149)
+    flush()
+    expect(screen.getByText('Delayed Content')).not.toBeNull()
+
+    vi.advanceTimersByTime(1)
+    flush()
+    expect(screen.queryByText('Delayed Content')).toBeNull()
   })
 
   it('supports function class, style, ref composition, and render prop', () => {

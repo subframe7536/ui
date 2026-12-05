@@ -7,6 +7,10 @@ baseUi: https://base-ui.com/react/components/drawer
 ---
 
 import { BasicDrawerDemo } from '../../src/demos/drawer/basic'
+import { PositionDrawerDemo } from '../../src/demos/drawer/position'
+import { NonModalDrawerDemo } from '../../src/demos/drawer/non-modal'
+import { NestedDrawerDemo } from '../../src/demos/drawer/nested'
+import { SnapPointsDrawerDemo } from '../../src/demos/drawer/snap-points'
 
 <Demo preview={<BasicDrawerDemo />} title="BasicDrawer.tsx">
 
@@ -78,6 +82,142 @@ export default () => (
   </Drawer.Provider>
 )
 ```
+
+## Examples
+
+### Position
+
+Set `swipeDirection="right"` (or `"left"` / `"up"` / `"down"`) on `Drawer.Root` to anchor the drawer to any edge of the screen.
+
+<Demo preview={<PositionDrawerDemo />} title="PositionDrawer.tsx">
+
+```tsx title="PositionDrawer.tsx"
+import { Drawer } from '@subf/ui/drawer'
+
+export function PositionDrawerDemo() {
+  return (
+    <Drawer.Root swipeDirection="right">
+      <Drawer.Trigger>Open side drawer</Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Backdrop />
+        <Drawer.Viewport class="fixed inset-0 z-50 flex justify-end">
+          <Drawer.Popup>
+            <Drawer.Content>
+              <Drawer.Title>Inspector</Drawer.Title>
+              <Drawer.Close>Close</Drawer.Close>
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}
+```
+
+</Demo>
+
+### Non-modal
+
+Set `modal={false}` to allow interacting with the underlying page while the drawer stays open.
+
+<Demo preview={<NonModalDrawerDemo />} title="NonModalDrawer.tsx">
+
+```tsx title="NonModalDrawer.tsx"
+import { Drawer } from '@subf/ui/drawer'
+
+export function NonModalDrawerDemo() {
+  return (
+    <Drawer.Root modal={false} swipeDirection="right">
+      <Drawer.Trigger>Open non-modal drawer</Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Viewport class="pointer-events-none fixed inset-0 z-50 flex justify-end p-4">
+          <Drawer.Popup class="pointer-events-auto">
+            <Drawer.Content>
+              <Drawer.Title>Live notes</Drawer.Title>
+              <Drawer.Close>Done</Drawer.Close>
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}
+```
+
+</Demo>
+
+### Nested drawers
+
+Nest a `Drawer.Root` inside another drawer; `data-nested-drawer-open` lets you scale or dim the parent panel while the child drawer is open.
+
+<Demo preview={<NestedDrawerDemo />} title="NestedDrawer.tsx">
+
+```tsx title="NestedDrawer.tsx"
+import { Drawer } from '@subf/ui/drawer'
+
+export function NestedDrawerDemo() {
+  return (
+    <Drawer.Root>
+      <Drawer.Trigger>Open parent drawer</Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Backdrop />
+        <Drawer.Viewport>
+          <Drawer.Popup class="data-[nested-drawer-open]:scale-95">
+            <Drawer.Content>
+              <Drawer.Title>Account settings</Drawer.Title>
+              <Drawer.Root>
+                <Drawer.Trigger>Security details</Drawer.Trigger>
+                <Drawer.Portal>
+                  <Drawer.Viewport>
+                    <Drawer.Popup>
+                      <Drawer.Title>Two-factor authentication</Drawer.Title>
+                      <Drawer.Close>Back</Drawer.Close>
+                    </Drawer.Popup>
+                  </Drawer.Viewport>
+                </Drawer.Portal>
+              </Drawer.Root>
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}
+```
+
+</Demo>
+
+### Snap points
+
+Pass `snapPoints` to `Drawer.Root` and apply `var(--drawer-snap-point-offset)` in the popup transform to snap between heights.
+
+<Demo preview={<SnapPointsDrawerDemo />} title="SnapPointsDrawer.tsx">
+
+```tsx title="SnapPointsDrawer.tsx"
+import { Drawer } from '@subf/ui/drawer'
+import { createSignal } from 'solid-js'
+
+export function SnapPointsDrawerDemo() {
+  const [snapPoint, setSnapPoint] = createSignal<number | string | null>('220px')
+
+  return (
+    <Drawer.Root snapPoints={['220px', 1]} snapPoint={snapPoint()} onSnapPointChange={setSnapPoint}>
+      <Drawer.Trigger>Open snap drawer</Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Backdrop />
+        <Drawer.Viewport>
+          <Drawer.Popup>
+            <Drawer.Title>Snap points</Drawer.Title>
+            <Drawer.Close>Close</Drawer.Close>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}
+```
+
+</Demo>
 
 ## API Reference
 

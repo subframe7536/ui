@@ -266,7 +266,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [align, setAlign] = createSignal<Align>('center')
   const [alignItemWithTriggerActive, setAlignItemWithTriggerActive] = createSignal(false)
 
-  const items = createMemo(() => sortItemsByDomOrder(registeredItems()))
+  const items = () => sortItemsByDomOrder(registeredItems())
 
   function setHighlightedId(nextId: string | undefined) {
     const prevId = untrack(highlightedId)

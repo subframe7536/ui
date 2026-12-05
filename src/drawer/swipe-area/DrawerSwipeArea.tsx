@@ -283,6 +283,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
 
   function openDrawer(event?: PointerEvent | TouchEvent) {
     openedBySwipe = true
+    drawerCtx.swipeAreaActiveRef.current = true
     const details = createChangeEventDetails(DRAWER_SWIPE_REASON, event, untrack(el))
     ctx.setOpen(true, details as unknown as Parameters<typeof ctx.setOpen>[1])
   }
@@ -374,7 +375,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
   createEffect(
     () => ({ active: swipeActive(), popup: ctx.popupElement(), isOpen: ctx.open() }),
     ({ active }) => {
-      if (active && appliedSwipeStyles) {
+      if (active && (appliedSwipeStyles || openedBySwipe)) {
         applySwipeMovement()
       }
     },

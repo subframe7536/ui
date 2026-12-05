@@ -480,7 +480,8 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     lastChangedValueRef.current = validatedValue
 
     if (allowInputSyncRef.current) {
-      setInputValue(formatNumber(validatedValue, untrack(locale), untrack(format)))
+      const nextValue = untrack(isControlled) ? untrack(value) : validatedValue
+      setInputValue(formatNumber(nextValue, untrack(locale), untrack(format)))
     }
 
     return shouldFireChange
@@ -522,6 +523,23 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   // Native <form> reset handling for uncontrolled number fields.
   createFormResetListener(hiddenInputElement, (event) => {
     if (untrack(isControlled)) {
+      const expectedText = untrack(inputValue)
+      const expectedHidden = untrack(value) === null ? '' : String(untrack(value))
+      if (inputRef.current) {
+        inputRef.current.value = expectedText
+      }
+      if (hiddenInputRefObj.current) {
+        hiddenInputRefObj.current.value = expectedHidden
+      }
+      queueMicrotask(() => {
+        if (inputRef.current) {
+          inputRef.current.value = untrack(inputValue)
+        }
+        if (hiddenInputRefObj.current) {
+          const v = untrack(value)
+          hiddenInputRefObj.current.value = v === null ? '' : String(v)
+        }
+      })
       return
     }
     const resetValue = untrack(() => props.defaultValue ?? null)

@@ -81,6 +81,7 @@ export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.El
     <Show when={props.keepMounted || transition.mounted()}>
       <Render
         aria-hidden="true"
+        data-selected={itemCtx.selected() ? '' : undefined}
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}

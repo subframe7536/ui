@@ -1,10 +1,36 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
+import { afterEach, describe, expect, it } from 'vitest'
 
+import type { Align, Side } from '../../internals/types'
 import { Popover } from '../index'
 
-describe('popover.Positioner, Arrow & Viewport', () => {
-  it('applies side, align, positionMethod, and data attributes on Positioner and Arrow', () => {
+afterEach(cleanup)
+
+describe('<Popover.Positioner />', () => {
+  it('renders a presentation div with default side="bottom", align="center", and absolute positioning', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="positioner">
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const positioner = screen.getByTestId('positioner')
+    expect(positioner.tagName).toBe('DIV')
+    expect(positioner.getAttribute('role')).toBe('presentation')
+    expect(positioner.getAttribute('data-side')).toBe('bottom')
+    expect(positioner.getAttribute('data-align')).toBe('center')
+    expect(positioner.hasAttribute('data-open')).toBe(true)
+    expect(positioner.hasAttribute('data-closed')).toBe(false)
+    expect(positioner.style.position).toBe('absolute')
+  })
+
+  it('applies side, align, positionMethod, and data attributes on Positioner, Arrow, and Viewport', () => {
     render(() => (
       <Popover.Root defaultOpen>
         <Popover.Trigger>Anchor</Popover.Trigger>
@@ -47,6 +73,115 @@ describe('popover.Positioner, Arrow & Viewport', () => {
     expect(currentChild?.textContent).toBe('Viewport body')
   })
 
+  it('supports side="top"', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" side="top">
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('top')
+  })
+
+  it('supports side="bottom"', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" side="bottom">
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('bottom')
+  })
+
+  it('supports side="left"', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" side="left">
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('left')
+  })
+
+  it('supports side="right"', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" side="right">
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('right')
+  })
+
+  it('supports align="start", align="center", and align="end"', () => {
+    const [align, setAlign] = createSignal<Align>('start')
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" align={align()}>
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.getAttribute('data-align')).toBe('start')
+
+    setAlign('center')
+    flush()
+    expect(pos.getAttribute('data-align')).toBe('center')
+
+    setAlign('end')
+    flush()
+    expect(pos.getAttribute('data-align')).toBe('end')
+  })
+
+  it('updates side reactively and propagates to Popover.Popup', () => {
+    const [side, setSide] = createSignal<Side>('bottom')
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Anchor</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" side={side()}>
+            <Popover.Popup data-testid="popup">Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('bottom')
+    expect(screen.getByTestId('popup').getAttribute('data-side')).toBe('bottom')
+
+    setSide('left')
+    flush()
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('left')
+    expect(screen.getByTestId('popup').getAttribute('data-side')).toBe('left')
+  })
+
   it('supports custom anchor element', () => {
     const customAnchor = document.createElement('div')
     document.body.append(customAnchor)
@@ -65,6 +200,335 @@ describe('popover.Positioner, Arrow & Viewport', () => {
     expect(pos.getAttribute('data-side')).toBe('right')
     expect(pos.getAttribute('data-align')).toBe('end')
     customAnchor.remove()
+  })
+
+  it('supports anchor getter function', () => {
+    const customAnchor = document.createElement('div')
+    document.body.append(customAnchor)
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" anchor={() => customAnchor} side="top">
+            <Popover.Popup>Anchored via getter</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').getAttribute('data-side')).toBe('top')
+    customAnchor.remove()
+  })
+
+  it('supports virtual ReferenceElement as anchor', () => {
+    const virtualEl = {
+      getBoundingClientRect: () => ({
+        x: 50,
+        y: 60,
+        top: 60,
+        left: 50,
+        bottom: 80,
+        right: 150,
+        width: 100,
+        height: 20,
+        toJSON: () => ({}),
+      }),
+    }
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" anchor={virtualEl}>
+            <Popover.Popup>Virtual anchor</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos')).toBeTruthy()
+  })
+
+  it('handles null anchor gracefully', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" anchor={null}>
+            <Popover.Popup>Null anchor</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos')).toBeTruthy()
+  })
+
+  it('supports positionMethod="absolute" and positionMethod="fixed"', () => {
+    const [method, setMethod] = createSignal<'absolute' | 'fixed'>('absolute')
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" positionMethod={method()}>
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.style.position).toBe('absolute')
+
+    setMethod('fixed')
+    flush()
+    expect(pos.style.position).toBe('fixed')
+  })
+
+  it('sets --positioner-width and --positioner-height CSS variables when mounted', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos">
+            <Popover.Popup>Sized</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.style.getPropertyValue('--positioner-width')).toMatch(/px$/)
+    expect(pos.style.getPropertyValue('--positioner-height')).toMatch(/px$/)
+  })
+
+  it('supports collisionPadding as number and as directional object', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos-num" collisionPadding={16}>
+            <Popover.Popup>Num padding</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    expect(screen.getByTestId('pos-num')).toBeTruthy()
+    cleanup()
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos-obj"
+            collisionPadding={{ top: 8, right: 12, bottom: 16, left: 4 }}
+          >
+            <Popover.Popup>Obj padding</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    expect(screen.getByTestId('pos-obj')).toBeTruthy()
+  })
+
+  it('supports collisionBoundary as clipping-ancestors, element, array, and rect', () => {
+    const boundaryEl = document.createElement('div')
+    document.body.append(boundaryEl)
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos-el" collisionBoundary={boundaryEl}>
+            <Popover.Popup>El boundary</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    expect(screen.getByTestId('pos-el')).toBeTruthy()
+    cleanup()
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos-rect"
+            collisionBoundary={{ x: 0, y: 0, width: 800, height: 600 }}
+          >
+            <Popover.Popup>Rect boundary</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    expect(screen.getByTestId('pos-rect')).toBeTruthy()
+    boundaryEl.remove()
+  })
+
+  it('supports collisionAvoidance, sticky, disableAnchorTracking, and arrowPadding props', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos"
+            collisionAvoidance={{ side: 'flip', align: 'shift' }}
+            sticky
+            disableAnchorTracking
+            arrowPadding={12}
+          >
+            <Popover.Popup>
+              <Popover.Arrow data-testid="arrow" />
+              Body
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos')).toBeTruthy()
+    expect(screen.getByTestId('arrow')).toBeTruthy()
+  })
+
+  it('sets hidden and data-closed when Portal has keepMounted and popover is closed', () => {
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Portal keepMounted>
+          <Popover.Positioner data-testid="pos">
+            <Popover.Popup>Kept</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.hasAttribute('hidden')).toBe(true)
+    expect(pos.hasAttribute('data-closed')).toBe(true)
+    expect(pos.hasAttribute('data-open')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(pos.hasAttribute('hidden')).toBe(false)
+    expect(pos.hasAttribute('data-open')).toBe(true)
+    expect(pos.hasAttribute('data-closed')).toBe(false)
+  })
+
+  it('supports functional class prop receiving positioner state', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos"
+            side="left"
+            align="end"
+            class={(state) => `side-${state.side} align-${state.align} open-${state.open}`}
+          >
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.classList.contains('side-left')).toBe(true)
+    expect(pos.classList.contains('align-end')).toBe(true)
+    expect(pos.classList.contains('open-true')).toBe(true)
+  })
+
+  it('merges object style prop with positioning styles', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" style={{ 'z-index': '42' }}>
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.style.position).toBe('absolute')
+    expect(pos.style.zIndex).toBe('42')
+  })
+
+  it('merges string style prop with positioning styles', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos" style="z-index: 99;">
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    expect(pos.style.position).toBe('absolute')
+    expect(pos.style.zIndex).toBe('99')
+  })
+
+  it('supports functional style prop receiving positioner state', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos"
+            style={(state) => ({ opacity: state.open ? '1' : '0' })}
+          >
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos').style.opacity).toBe('1')
+  })
+
+  it('supports render prop as string tag and function', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="pos-tag" render="section">
+            <Popover.Popup>Tag</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByTestId('pos-tag').tagName).toBe('SECTION')
+    cleanup()
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos-fn"
+            side="right"
+            render={(props, state) => <aside {...props} data-custom-side={state.side} />}
+          >
+            <Popover.Popup>Fn</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const aside = screen.getByTestId('pos-fn')
+    expect(aside.tagName).toBe('ASIDE')
+    expect(aside.getAttribute('data-custom-side')).toBe('right')
+  })
+
+  it('forwards ref to the rendered positioner element', () => {
+    let captured: HTMLElement | undefined
+
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Portal>
+          <Popover.Positioner
+            data-testid="pos"
+            ref={(el) => {
+              captured = el
+            }}
+          >
+            <Popover.Popup>Ref</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    expect(captured).toBe(screen.getByTestId('pos'))
   })
 
   it('updates Popover.Viewport activation direction when switching triggers', () => {
@@ -122,5 +586,9 @@ describe('popover.Positioner, Arrow & Viewport', () => {
 
     fireEvent.click(rightBtn)
     expect(screen.getByTestId('vp').getAttribute('data-activation-direction')).toBe('right')
+  })
+
+  it('throws when rendered outside Popover.Root', () => {
+    expect(() => render(() => <Popover.Positioner />)).toThrow(/usePopoverContext must be used/)
   })
 })

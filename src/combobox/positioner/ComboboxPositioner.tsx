@@ -164,7 +164,10 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
       return anchorProp
     }
     return (
-      ctx.inputGroupElement() ?? ctx.chipsElement() ?? ctx.inputElement() ?? ctx.triggerElement()
+      ctx.inputGroupElement() ??
+      ctx.chipsElement() ??
+      (ctx.inputInsidePopup() ? undefined : ctx.inputElement()) ??
+      ctx.triggerElement()
     )
   }
 

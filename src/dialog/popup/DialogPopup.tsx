@@ -237,6 +237,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
 
   const rest = omit(
     props,
+    'id',
     'render',
     'initialFocus',
     'finalFocus',

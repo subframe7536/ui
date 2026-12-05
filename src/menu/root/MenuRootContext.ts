@@ -13,6 +13,7 @@ import type {
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import type { MenubarContextValue } from '../../menubar/MenubarContext'
+import type { MenuFilterContextValue } from '../filter-root/MenuFilterContext'
 import type { MenuTreeEvents } from '../utils/menuTreeEvents'
 
 export type MenuRootOrientation = 'horizontal' | 'vertical'
@@ -134,6 +135,7 @@ export interface MenuRootContextValue<Payload = unknown> {
   allowMouseUpTrigger: { current: boolean }
   treeEvents: MenuTreeEvents
   virtualFocus: Accessor<boolean>
+  filterContext: MenuFilterContextValue | null
   highlightedIndex: Accessor<number | null>
   highlightedItemId: Accessor<string | undefined>
   setHighlightedIndex: (

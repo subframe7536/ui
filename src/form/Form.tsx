@@ -171,22 +171,26 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   })
 
   const clearErrors = (name: string | undefined) => {
-    const previousErrors = untrack(errors)
-    if (!name) {
-      if (Object.keys(previousErrors).length === 0) {
-        return
+    let updatedErrors: FormErrors | undefined
+    setErrors((previousErrors) => {
+      if (!name) {
+        if (Object.keys(previousErrors).length === 0) {
+          return previousErrors
+        }
+        updatedErrors = {}
+        return EMPTY_ERRORS
       }
-      setErrors(EMPTY_ERRORS)
-      props.onClearErrors?.({})
-      return
+      if (!Object.hasOwn(previousErrors, name)) {
+        return previousErrors
+      }
+      const nextErrors = { ...previousErrors }
+      delete nextErrors[name]
+      updatedErrors = nextErrors
+      return nextErrors
+    })
+    if (updatedErrors !== undefined) {
+      props.onClearErrors?.(updatedErrors)
     }
-    if (!Object.hasOwn(previousErrors, name)) {
-      return
-    }
-    const nextErrors = { ...previousErrors }
-    delete nextErrors[name]
-    setErrors(nextErrors)
-    props.onClearErrors?.(nextErrors)
   }
 
   const contextValue: FormContextValue = {

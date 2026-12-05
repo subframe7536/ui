@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { Show, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
+import { AlertDialog } from '../../alert-dialog'
 import { Dialog } from '../index'
 
 describe('dialog.Popup', () => {
@@ -41,6 +42,27 @@ describe('dialog.Popup', () => {
       expect(popup.hasAttribute('hidden')).toBe(true)
       expect(popup.hasAttribute('data-closed')).toBe(true)
     })
+
+    it('does not keep the dialog mounted when keepMounted=false or undefined', () => {
+      const { unmount } = render(() => (
+        <Dialog.Root open={false} modal={false}>
+          <Dialog.Portal keepMounted={false}>
+            <Dialog.Popup data-testid="popup">Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+      expect(screen.queryByTestId('popup')).toBeNull()
+      unmount()
+
+      render(() => (
+        <Dialog.Root open={false} modal={false}>
+          <Dialog.Portal>
+            <Dialog.Popup data-testid="popup">Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+      expect(screen.queryByTestId('popup')).toBeNull()
+    })
   })
 
   describe('prop: id', () => {
@@ -59,28 +81,43 @@ describe('dialog.Popup', () => {
       expect(dialog.id).toBe('custom-popup-id')
       expect(trigger.getAttribute('aria-controls')).toBe('custom-popup-id')
     })
+
+    it('keeps the generated id when id is undefined', () => {
+      render(() => (
+        <Dialog.Root modal={false}>
+          <Dialog.Trigger>Open</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Popup id={undefined}>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Open' })
+      fireEvent.click(trigger)
+
+      const dialog = screen.getByRole('dialog')
+      expect(dialog.id).not.toBe('')
+      expect(trigger.getAttribute('aria-controls')).toBe(dialog.id)
+    })
   })
 
-  describe('prop: initialFocus & finalFocus', () => {
-    it('supports custom initialFocus, finalFocus, and custom title/description IDs', () => {
+  describe('prop: initialFocus', () => {
+    it('focuses the custom initialFocus target and wires custom title/description IDs', () => {
       let inputRef: HTMLInputElement | undefined
-      let returnRef: HTMLButtonElement | undefined
 
       render(() => (
-        <div>
-          <button ref={(el) => (returnRef = el)}>Return Target</button>
-          <Dialog.Root modal={false}>
-            <Dialog.Trigger>Open</Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Popup initialFocus={() => inputRef} finalFocus={() => returnRef}>
-                <Dialog.Title id="my-title">Custom Title</Dialog.Title>
-                <Dialog.Description id="my-desc">Custom Desc</Dialog.Description>
-                <input ref={(el) => (inputRef = el)} aria-label="First Input" />
-                <Dialog.Close>Done</Dialog.Close>
-              </Dialog.Popup>
-            </Dialog.Portal>
-          </Dialog.Root>
-        </div>
+        <Dialog.Root modal={false}>
+          <Dialog.Trigger>Open</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Popup initialFocus={() => inputRef}>
+              <Dialog.Title id="my-title">Custom Title</Dialog.Title>
+              <Dialog.Description id="my-desc">Custom Desc</Dialog.Description>
+              <button>First Button</button>
+              <input ref={(el) => (inputRef = el)} aria-label="First Input" />
+              <Dialog.Close>Done</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
       ))
 
       fireEvent.click(screen.getByRole('button', { name: 'Open' }))
@@ -88,19 +125,16 @@ describe('dialog.Popup', () => {
       expect(dialog.getAttribute('aria-labelledby')).toBe('my-title')
       expect(dialog.getAttribute('aria-describedby')).toBe('my-desc')
       expect(document.activeElement).toBe(inputRef)
-
-      fireEvent.click(screen.getByRole('button', { name: 'Done' }))
-      expect(document.activeElement).toBe(returnRef)
     })
 
-    it('respects initialFocus={false} and finalFocus={false}', () => {
+    it('does not move focus when initialFocus={false}', () => {
       render(() => (
         <div>
           <button>Before</button>
           <Dialog.Root modal={false}>
             <Dialog.Trigger>Open</Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Popup initialFocus={false} finalFocus={false}>
+              <Dialog.Popup initialFocus={false}>
                 <input aria-label="Inside" />
                 <Dialog.Close>Close</Dialog.Close>
               </Dialog.Popup>
@@ -113,7 +147,75 @@ describe('dialog.Popup', () => {
       before.focus()
       fireEvent.click(screen.getByRole('button', { name: 'Open' }))
       expect(document.activeElement).toBe(before)
+    })
 
+    it('keeps initial focus and trap-focus tab cycling inside the popup when wrapped by a display: contents ancestor', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal="trap-focus">
+          <Dialog.Portal>
+            <div style={{ display: 'contents' }}>
+              <Dialog.Popup>
+                <button>First</button>
+                <button>Second</button>
+              </Dialog.Popup>
+            </div>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const first = screen.getByRole('button', { name: 'First' })
+      const second = screen.getByRole('button', { name: 'Second' })
+      expect(document.activeElement).toBe(first)
+
+      second.focus()
+      fireEvent.keyDown(second, { key: 'Tab' })
+      expect(document.activeElement).toBe(first)
+
+      fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+      expect(document.activeElement).toBe(second)
+    })
+  })
+
+  describe('prop: finalFocus', () => {
+    it('moves focus to the custom finalFocus getter target on close', () => {
+      let returnRef: HTMLButtonElement | undefined
+
+      render(() => (
+        <div>
+          <button ref={(el) => (returnRef = el)}>Return Target</button>
+          <Dialog.Root modal={false}>
+            <Dialog.Trigger>Open</Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Popup finalFocus={() => returnRef}>
+                <Dialog.Close>Done</Dialog.Close>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+      expect(document.activeElement).toBe(returnRef)
+    })
+
+    it('does not return focus to the trigger when finalFocus={false}', () => {
+      render(() => (
+        <div>
+          <button>Before</button>
+          <Dialog.Root modal={false}>
+            <Dialog.Trigger>Open</Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Popup finalFocus={false}>
+                <input aria-label="Inside" />
+                <Dialog.Close>Close</Dialog.Close>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
       const inside = screen.getByLabelText('Inside')
       inside.focus()
       fireEvent.click(screen.getByRole('button', { name: 'Close' }))
@@ -169,32 +271,6 @@ describe('dialog.Popup', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Close' }))
       expect(document.activeElement).toBe(trigger)
-    })
-
-    it('keeps initial focus and trap-focus tab cycling inside the popup when wrapped by a display: contents ancestor', () => {
-      render(() => (
-        <Dialog.Root defaultOpen modal="trap-focus">
-          <Dialog.Portal>
-            <div style={{ display: 'contents' }}>
-              <Dialog.Popup>
-                <button>First</button>
-                <button>Second</button>
-              </Dialog.Popup>
-            </div>
-          </Dialog.Portal>
-        </Dialog.Root>
-      ))
-
-      const first = screen.getByRole('button', { name: 'First' })
-      const second = screen.getByRole('button', { name: 'Second' })
-      expect(document.activeElement).toBe(first)
-
-      second.focus()
-      fireEvent.keyDown(second, { key: 'Tab' })
-      expect(document.activeElement).toBe(first)
-
-      fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
-      expect(document.activeElement).toBe(second)
     })
   })
 
@@ -325,7 +401,7 @@ describe('dialog.Popup', () => {
       expect(parentPopup.style.getPropertyValue('--nested-dialogs')).toBe('1')
     })
 
-    it('adds the `nested` and `nested-dialog-open` style hooks if a dialog has a parent dialog', () => {
+    it('adds the nested and nested-dialog-open style hooks if a dialog has a parent dialog', () => {
       render(() => (
         <Dialog.Root defaultOpen modal={false}>
           <Dialog.Portal>
@@ -348,6 +424,31 @@ describe('dialog.Popup', () => {
       expect(parentPopup.hasAttribute('data-nested-dialog-open')).toBe(true)
       expect(childPopup.hasAttribute('data-nested')).toBe(true)
       expect(childPopup.hasAttribute('data-nested-dialog-open')).toBe(false)
+    })
+
+    it('adds the nested and nested-dialog-open style hooks if a dialog has a parent AlertDialog', () => {
+      render(() => (
+        <AlertDialog.Root defaultOpen>
+          <AlertDialog.Portal>
+            <AlertDialog.Popup data-testid="parent-alert">
+              Parent Alert
+              <Dialog.Root defaultOpen modal={false}>
+                <Dialog.Portal>
+                  <Dialog.Popup data-testid="child-dialog">Child Dialog</Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      ))
+
+      const parentAlert = screen.getByTestId('parent-alert')
+      const childDialog = screen.getByTestId('child-dialog')
+
+      expect(parentAlert.hasAttribute('data-nested')).toBe(false)
+      expect(parentAlert.hasAttribute('data-nested-dialog-open')).toBe(true)
+      expect(childDialog.hasAttribute('data-nested')).toBe(true)
+      expect(childDialog.hasAttribute('data-nested-dialog-open')).toBe(false)
     })
 
     it('increments for nested alertdialog and decrements on close', () => {
@@ -382,6 +483,38 @@ describe('dialog.Popup', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
       expect(parentPopup.style.getPropertyValue('--nested-dialogs')).toBe('')
       expect(parentPopup.hasAttribute('data-nested-dialog-open')).toBe(false)
+    })
+
+    it('passes open, nested, and nestedDialogOpen to class and style state callbacks', () => {
+      render(() => (
+        <Dialog.Root defaultOpen modal={false}>
+          <Dialog.Portal>
+            <Dialog.Popup
+              data-testid="parent-popup"
+              class={(s) => (s.nestedDialogOpen ? 'has-nested' : 'no-nested')}
+              style={(s) => ({ opacity: s.nestedDialogOpen ? '0.8' : '1' })}
+            >
+              <Dialog.Root defaultOpen modal={false}>
+                <Dialog.Portal>
+                  <Dialog.Popup
+                    data-testid="child-popup"
+                    class={(s) => (s.nested ? 'is-nested' : 'not-nested')}
+                  >
+                    Child
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const parentPopup = screen.getByTestId('parent-popup')
+      const childPopup = screen.getByTestId('child-popup')
+
+      expect(parentPopup.classList.contains('has-nested')).toBe(true)
+      expect(parentPopup.style.opacity).toBe('0.8')
+      expect(childPopup.classList.contains('is-nested')).toBe(true)
     })
   })
 })

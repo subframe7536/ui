@@ -260,6 +260,14 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
       return
     }
     if (isInMenubar && menubarCtx?.hasSubmenuOpen() && !untrack(isOpenedByThisTrigger)) {
+      const popupEl = untrack(ctx.popupElement)
+      const related = event.relatedTarget as Node | null
+      if (popupEl && related && popupEl.contains(related)) {
+        return
+      }
+      if (!untrack(ctx.open) && !untrack(menubarCtx.hasSubmenuOpen)) {
+        return
+      }
       ctx.setOpen(true, REASONS.triggerFocus, event, untrack(el), {
         triggerId: untrack(triggerId),
         payload: props.payload,
@@ -272,9 +280,20 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
     if (!ctx || untrack(disabled)) {
       return
     }
+    const isVerticalMenubar = Boolean(
+      isInMenubar && menubarCtx && untrack(menubarCtx.orientation) === 'vertical',
+    )
     const orient = untrack(ctx.orientation)
-    const openFirstKey = orient === 'vertical' ? 'ArrowDown' : 'ArrowRight'
-    const openLastKey = orient === 'vertical' ? 'ArrowUp' : 'ArrowLeft'
+    const openFirstKey = isVerticalMenubar
+      ? 'ArrowRight'
+      : orient === 'vertical'
+        ? 'ArrowDown'
+        : 'ArrowRight'
+    const openLastKey = isVerticalMenubar
+      ? 'ArrowRight'
+      : orient === 'vertical'
+        ? 'ArrowUp'
+        : 'ArrowLeft'
 
     if (event.key === openFirstKey || event.key === openLastKey) {
       event.preventDefault()

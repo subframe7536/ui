@@ -479,6 +479,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     'onKeyDown',
     'onPointerDown',
     'tabIndex',
+    'tabindex',
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
@@ -527,7 +528,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
         step={root.step()}
         value={thumbValue()}
         disabled={disabled()}
-        tabindex={props.tabindex}
+        tabindex={props.tabIndex ?? props.tabindex}
         aria-label={ariaLabel()}
         aria-labelledby={
           props['aria-labelledby'] ??

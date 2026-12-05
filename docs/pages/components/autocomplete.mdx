@@ -7,6 +7,10 @@ baseUi: https://base-ui.com/react/components/autocomplete
 ---
 
 import { BasicAutocompleteDemo } from '../../src/demos/autocomplete/basic'
+import { AutoHighlightAutocompleteDemo } from '../../src/demos/autocomplete/auto-highlight'
+import { InlineAutocompleteDemo } from '../../src/demos/autocomplete/inline'
+import { GroupedAutocompleteDemo } from '../../src/demos/autocomplete/grouped'
+import { LimitAutocompleteDemo } from '../../src/demos/autocomplete/limit'
 
 <Demo preview={<BasicAutocompleteDemo />} title="BasicAutocomplete.tsx">
 
@@ -82,6 +86,154 @@ export default () => (
   </Autocomplete.Root>
 )
 ```
+
+## Examples
+
+### Auto highlight
+
+Set `autoHighlight` on `Autocomplete.Root` to keep the first matching suggestion highlighted as the user types so pressing Enter selects it immediately.
+
+<Demo preview={<AutoHighlightAutocompleteDemo />} title="AutoHighlightAutocomplete.tsx">
+
+```tsx title="AutoHighlightAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const COMMANDS = [
+  'Create pull request',
+  'Run unit tests',
+  'Build documentation',
+  'Format workspace',
+]
+
+export function AutoHighlightAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={COMMANDS} autoHighlight>
+      <Autocomplete.Input placeholder="Type a command..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+### Inline autocomplete
+
+Use `mode="both"` to pair list filtering with inline text completion as you navigate suggestions.
+
+<Demo preview={<InlineAutocompleteDemo />} title="InlineAutocomplete.tsx">
+
+```tsx title="InlineAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const CITIES = [
+  'Austin',
+  'Berlin',
+  'Kyoto',
+  'London',
+  'San Francisco',
+  'Seattle',
+  'Tokyo',
+  'Zurich',
+]
+
+export function InlineAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={CITIES} mode="both">
+      <Autocomplete.Input placeholder="Try typing To..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+### Grouped
+
+Organize suggestions into labeled sections with `Autocomplete.Group`, `Autocomplete.GroupLabel`, and `Autocomplete.Collection`.
+
+<Demo preview={<GroupedAutocompleteDemo />} title="GroupedAutocomplete.tsx">
+
+```tsx title="GroupedAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+const GROUPS = [
+  { value: 'Overlays', items: ['Dialog', 'Drawer', 'Popover', 'Tooltip'] },
+  { value: 'Inputs', items: ['Autocomplete', 'Combobox', 'OTP Field', 'Slider'] },
+]
+
+export function GroupedAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={GROUPS}>
+      <Autocomplete.Input placeholder="Search components..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(group: (typeof GROUPS)[number]) => (
+                <Autocomplete.Group items={group.items}>
+                  <Autocomplete.GroupLabel>{group.value}</Autocomplete.GroupLabel>
+                  <Autocomplete.Collection>
+                    {(item: string) => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}
+                  </Autocomplete.Collection>
+                </Autocomplete.Group>
+              )}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
+
+### Limit results
+
+Cap the number of displayed suggestions using the `limit` prop on `Autocomplete.Root`.
+
+<Demo preview={<LimitAutocompleteDemo />} title="LimitAutocomplete.tsx">
+
+```tsx title="LimitAutocomplete.tsx"
+import { Autocomplete } from '@subf/ui/autocomplete'
+
+export function LimitAutocompleteDemo() {
+  return (
+    <Autocomplete.Root items={TAGS} limit={5}>
+      <Autocomplete.Input placeholder="Filter tags..." />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6}>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {(item: string) => <Autocomplete.Item value={item}>#{item}</Autocomplete.Item>}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+```
+
+</Demo>
 
 ## API Reference
 

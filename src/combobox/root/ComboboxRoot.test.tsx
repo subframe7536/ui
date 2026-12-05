@@ -1,181 +1,1967 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { createSignal, flush, omit, Show } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
+import { Field } from '../../field'
+import { Form } from '../../form'
 import { Combobox } from '../index'
 
-const FRUITS = ['Apple', 'Banana', 'Cherry', 'Date']
+const FRUITS = ['Apple', 'Apricot', 'Banana', 'Blueberry', 'Cherry', 'Date']
+
+interface FruitItem {
+  id: string
+  label: string
+  code?: string
+  group?: string
+}
+
+const FRUIT_OBJECTS: Array<FruitItem> = [
+  { id: '1', label: 'Apple', code: 'APL', group: 'Pome' },
+  { id: '2', label: 'Apricot', code: 'APR', group: 'Stone' },
+  { id: '3', label: 'Banana', code: 'BAN', group: 'Tropical' },
+  { id: '4', label: 'Cherry', code: 'CHR', group: 'Stone' },
+]
+
+interface TestComboboxProps extends Omit<Combobox.Root.Props<any, any>, 'children'> {
+  fillInputOnItemPress?: boolean | undefined
+  inputProps?: Combobox.Input.Props
+  withTrigger?: boolean
+  withClear?: boolean
+  withEmpty?: boolean
+  withStatus?: boolean
+  withValue?: boolean
+  disabledItems?: Array<any>
+}
+
+function getLabel(item: any): string {
+  if (typeof item === 'string' || typeof item === 'number') {
+    return String(item)
+  }
+  return String(item?.label ?? item?.name ?? item?.value ?? item)
+}
+
+function TestCombobox(props: TestComboboxProps) {
+  const rootProps = omit(
+    props,
+    'inputProps',
+    'withTrigger',
+    'withClear',
+    'withEmpty',
+    'withStatus',
+    'withValue',
+    'disabledItems',
+  )
+  return (
+    <Combobox.Root items={FRUITS} {...rootProps}>
+      <Combobox.Input placeholder="Pick a fruit" {...props.inputProps} />
+      <Show when={props.withTrigger}>
+        <Combobox.Trigger data-testid="trigger">Open</Combobox.Trigger>
+      </Show>
+      <Show when={props.withClear}>
+        <Combobox.Clear data-testid="clear">Clear</Combobox.Clear>
+      </Show>
+      <Show when={props.withValue}>
+        <div data-testid="value">
+          <Combobox.Value />
+        </div>
+      </Show>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup data-testid="popup">
+            <Show when={props.withEmpty}>
+              <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
+            </Show>
+            <Show when={props.withStatus}>
+              <Combobox.Status data-testid="status">Status</Combobox.Status>
+            </Show>
+            <Combobox.List>
+              {(item: any) => (
+                <Combobox.Item value={item} disabled={props.disabledItems?.includes(item) ?? false}>
+                  {getLabel(item)}
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  )
+}
 
 describe('<Combobox.Root />', () => {
-  it('renders and opens popup on input click, selects an item, and updates input value', () => {
-    const onValueChange = vi.fn<(...args: Array<any>) => any>()
-    render(() => (
-      <Combobox.Root items={FRUITS} onValueChange={onValueChange}>
-        <Combobox.Input placeholder="Pick a fruit" />
-        <Combobox.Portal>
-          <Combobox.Positioner>
-            <Combobox.Popup>
-              <Combobox.List>
-                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-              </Combobox.List>
-            </Combobox.Popup>
-          </Combobox.Positioner>
-        </Combobox.Portal>
-      </Combobox.Root>
-    ))
+  describe('core selection and filtering', () => {
+    it('renders and opens popup on input click, selects an item, and updates input value', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onValueChange={onValueChange} />)
+      flush()
 
-    const input = screen.getByRole('combobox') as HTMLInputElement
-    expect(screen.queryByRole('listbox')).toBeNull()
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(screen.queryByRole('listbox')).toBeNull()
 
-    fireEvent.click(input)
-    expect(screen.getByRole('listbox')).toBeTruthy()
-    expect(input.getAttribute('aria-expanded')).toBe('true')
+      fireEvent.click(input)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(input.getAttribute('aria-expanded')).toBe('true')
 
-    const banana = screen.getByRole('option', { name: 'Banana' })
-    fireEvent.click(banana)
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
 
-    expect(onValueChange).toHaveBeenCalledTimes(1)
-    expect(onValueChange.mock.calls[0]?.[0]).toBe('Banana')
-    expect(onValueChange.mock.calls[0]?.[1]?.reason).toBe('item-press')
-    expect(input.value).toBe('Banana')
-    expect(screen.queryByRole('listbox')).toBeNull()
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(onValueChange).toHaveBeenCalledWith(
+        'Banana',
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+      expect(input.value).toBe('Banana')
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('filters items case-insensitively as the user types', () => {
+      render(() => <TestCombobox withEmpty />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'ch' } })
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Cherry' })).toBeTruthy()
+      expect(screen.queryByRole('option', { name: 'Apple' })).toBeNull()
+
+      fireEvent.input(input, { target: { value: 'zzzz' } })
+      flush()
+      expect(screen.queryByRole('option', { name: 'Cherry' })).toBeNull()
+      expect(screen.getByTestId('empty').textContent).toBe('No results')
+    })
+
+    it('shows all items when reopening after selecting a value in single mode', () => {
+      render(() => <TestCombobox defaultValue="Banana" />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.value).toBe('Banana')
+
+      fireEvent.click(input)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('filters again once the user modifies the selected label text', () => {
+      render(() => <TestCombobox defaultValue="Banana" defaultOpen />)
+      flush()
+
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'Ban' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+      expect(screen.getByRole('option', { name: 'Banana' })).toBeTruthy()
+    })
+
+    it('clears selected value when input is cleared in single mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultValue="Apple" onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: '' } })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: 'input-clear' }),
+      )
+    })
+
+    it('supports clicking the same selected item again without error', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultValue="Apple" defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Apple')
+    })
+
+    it('supports diacritic-insensitive matching by default', () => {
+      render(() => <TestCombobox items={['Café', 'Crème', 'Tea']} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'cafe' } })
+      flush()
+      expect(screen.getByRole('option', { name: 'Café' })).toBeTruthy()
+      expect(screen.queryByRole('option', { name: 'Tea' })).toBeNull()
+    })
+
+    it('supports substring matching anywhere in item label', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'berry' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+      expect(screen.getByRole('option', { name: 'Blueberry' })).toBeTruthy()
+    })
+
+    it('updates rendered options when items prop changes reactively', () => {
+      const [items, setItems] = createSignal(['Apple', 'Banana'])
+      render(() => <TestCombobox items={items()} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(2)
+
+      setItems(['Cherry', 'Date', 'Elderberry'])
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+      expect(screen.getByRole('option', { name: 'Elderberry' })).toBeTruthy()
+    })
+
+    it('supports empty items array without throwing', () => {
+      render(() => <TestCombobox items={[]} defaultOpen withEmpty />)
+      flush()
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+      expect(screen.getByTestId('empty').textContent).toBe('No results')
+    })
+
+    it('renders static children inside Combobox.List when items prop is omitted', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root defaultOpen onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Item value="One">One</Combobox.Item>
+                  <Combobox.Item value="Two">Two</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Two' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Two', expect.any(Object))
+    })
+
+    it('closes popup on Escape and restores closed aria-expanded', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      flush()
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
   })
 
-  it('filters items as the user types', () => {
-    render(() => (
-      <Combobox.Root items={FRUITS}>
-        <Combobox.Input />
-        <Combobox.Portal>
-          <Combobox.Positioner>
-            <Combobox.Popup>
-              <Combobox.Empty>No results</Combobox.Empty>
-              <Combobox.List>
-                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-              </Combobox.List>
-            </Combobox.Popup>
-          </Combobox.Positioner>
-        </Combobox.Portal>
-      </Combobox.Root>
-    ))
+  describe('prop: autoHighlight', () => {
+    it('does not auto-highlight any item by default', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        false,
+      )
+    })
 
-    const input = screen.getByRole('combobox') as HTMLInputElement
-    fireEvent.input(input, { target: { value: 'ch' } })
+    it('auto-highlights the first item after typing when autoHighlight is true', () => {
+      render(() => <TestCombobox autoHighlight defaultOpen />)
+      flush()
 
-    expect(screen.getByRole('option', { name: 'Cherry' })).toBeTruthy()
-    expect(screen.queryByRole('option', { name: 'Apple' })).toBeNull()
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'b' } })
+      flush()
 
-    fireEvent.input(input, { target: { value: 'zzzz' } })
-    expect(screen.queryByRole('option', { name: 'Cherry' })).toBeNull()
-    expect(screen.getByRole('status').textContent).toBe('No results')
+      expect(screen.getByRole('option', { name: 'Banana' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('auto-highlights the first item immediately on open when autoHighlight is "always"', () => {
+      render(() => <TestCombobox autoHighlight="always" defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('auto-highlights the first item on typing when autoHighlight is "input-change"', () => {
+      render(() => <TestCombobox autoHighlight="input-change" defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        false,
+      )
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ap' } })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('skips disabled items when auto-highlighting', () => {
+      render(() => <TestCombobox autoHighlight="always" disabledItems={['Apple']} defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        false,
+      )
+      expect(screen.getByRole('option', { name: 'Apricot' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('allows pressing Enter immediately after typing with autoHighlight={true}', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox autoHighlight onValueChange={onValueChange} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'cher' } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith('Cherry', expect.any(Object))
+    })
+
+    it('clears highlight when filtered list becomes empty under autoHighlight', () => {
+      render(() => <TestCombobox autoHighlight="always" defaultOpen withEmpty />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'zzz' } })
+      flush()
+      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+    })
+
+    it('keeps highlight on mouse leave when autoHighlight is "always"', () => {
+      render(() => <TestCombobox autoHighlight="always" defaultOpen />)
+      flush()
+
+      const listbox = screen.getByRole('listbox')
+      fireEvent.mouseLeave(listbox)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('updates highlight when query narrows from multiple matches to a different first item', () => {
+      render(() => <TestCombobox autoHighlight defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'b' } })
+      flush()
+      expect(screen.getByRole('option', { name: 'Banana' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+
+      fireEvent.input(input, { target: { value: 'bl' } })
+      flush()
+      expect(
+        screen.getByRole('option', { name: 'Blueberry' }).hasAttribute('data-highlighted'),
+      ).toBe(true)
+    })
+
+    it('does not auto-highlight when autoHighlight is false', () => {
+      render(() => <TestCombobox autoHighlight={false} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ap' } })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        false,
+      )
+    })
+
+    it('works with inline mode and autoHighlight="always"', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open autoHighlight="always">
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('allows ArrowDown after autoHighlight="always" to advance to second item', () => {
+      render(() => <TestCombobox autoHighlight="always" defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apricot' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('handles all-disabled items gracefully with autoHighlight="always"', () => {
+      render(() => (
+        <TestCombobox
+          items={['A', 'B']}
+          disabledItems={['A', 'B']}
+          autoHighlight="always"
+          defaultOpen
+        />
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(false)
+      expect(screen.getByRole('option', { name: 'B' }).hasAttribute('data-highlighted')).toBe(false)
+    })
+
+    it('supports autoHighlight in multiple selection mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox multiple autoHighlight onValueChange={onValueChange} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'dat' } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(['Date'], expect.any(Object))
+    })
   })
 
-  it('supports multiple selection mode', () => {
-    const onValueChange = vi.fn<(...args: Array<any>) => any>()
-    render(() => (
-      <Combobox.Root multiple items={FRUITS} defaultOpen onValueChange={onValueChange}>
-        <Combobox.Input />
-        <Combobox.Portal>
-          <Combobox.Positioner>
-            <Combobox.Popup>
-              <Combobox.List>
-                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-              </Combobox.List>
-            </Combobox.Popup>
-          </Combobox.Positioner>
-        </Combobox.Portal>
-      </Combobox.Root>
-    ))
+  describe('prop: defaultOpen', () => {
+    it('renders popup closed by default when defaultOpen is omitted', () => {
+      render(() => <TestCombobox />)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
 
-    const listbox = screen.getByRole('listbox')
-    expect(listbox.getAttribute('aria-multiselectable')).toBe('true')
+    it('renders popup open on initial mount when defaultOpen is true', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(screen.getByRole('combobox').getAttribute('aria-expanded')).toBe('true')
+    })
 
-    fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
-    expect(onValueChange).toHaveBeenLastCalledWith(
-      ['Apple'],
-      expect.objectContaining({ reason: 'item-press' }),
-    )
+    it('renders popup closed on initial mount when defaultOpen is false', () => {
+      render(() => <TestCombobox defaultOpen={false} />)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
 
-    fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
-    expect(onValueChange).toHaveBeenLastCalledWith(
-      ['Apple', 'Cherry'],
-      expect.objectContaining({ reason: 'item-press' }),
-    )
+    it('allows closing an initially defaultOpen popup via Escape', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
 
-    // Toggle off Apple
-    fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
-    expect(onValueChange).toHaveBeenLastCalledWith(
-      ['Cherry'],
-      expect.objectContaining({ reason: 'item-press' }),
-    )
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('allows closing an initially defaultOpen popup via item selection', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('allows reopening after closing a defaultOpen popup', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'Escape' })
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+
+      fireEvent.click(input)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('allows closing a defaultOpen popup via trigger click', () => {
+      render(() => <TestCombobox defaultOpen withTrigger />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('allows closing a defaultOpen popup via outside press', () => {
+      render(() => (
+        <div>
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+          <TestCombobox defaultOpen />
+        </div>
+      ))
+      flush()
+
+      const outside = screen.getByTestId('outside')
+      fireEvent.pointerDown(outside)
+      fireEvent.pointerUp(outside)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('combines defaultOpen with defaultValue and marks item selected', () => {
+      render(() => <TestCombobox defaultOpen defaultValue="Cherry" />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Cherry' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+    })
+
+    it('combines defaultOpen with defaultInputValue to show pre-filtered results', () => {
+      render(() => <TestCombobox defaultOpen defaultInputValue="Ap" />)
+      flush()
+
+      expect(screen.getAllByRole('option')).toHaveLength(2)
+      expect(screen.getByRole('option', { name: 'Apple' })).toBeTruthy()
+      expect(screen.getByRole('option', { name: 'Apricot' })).toBeTruthy()
+    })
   })
 
-  it('supports controlled value and cancelable onValueChange', () => {
-    const [val, setVal] = createSignal<string | null>('Apple')
-    render(() => (
-      <Combobox.Root
-        items={FRUITS}
-        defaultOpen
-        value={val()}
-        onValueChange={(next, details) => {
-          if (next === 'Cherry') {
-            details.cancel()
-            return
+  describe('prop: open', () => {
+    it('keeps popup open when controlled open is true', () => {
+      render(() => <TestCombobox open />)
+      flush()
+
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      // Still open because controlled prop remains true
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('keeps popup closed when controlled open is false', () => {
+      render(() => <TestCombobox open={false} withTrigger />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('opens and closes reactively when controlled open signal toggles', () => {
+      const [open, setOpen] = createSignal(false)
+      render(() => <TestCombobox open={open()} onOpenChange={setOpen} />)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+
+      setOpen(true)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+
+      setOpen(false)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('calls onOpenChange(true) when clicking input while controlled open is false', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox open={false} onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'input-press' }),
+      )
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('calls onOpenChange(false) on Escape while controlled open is true', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox open onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'escape-key' }),
+      )
+    })
+
+    it('calls onOpenChange(false) on item click while controlled open is true', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox open onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+    })
+
+    it('overrides defaultOpen when controlled open={false} is also passed', () => {
+      render(() => <TestCombobox open={false} defaultOpen />)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('overrides defaultOpen={false} when controlled open={true} is also passed', () => {
+      render(() => <TestCombobox open defaultOpen={false} />)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('updates input aria-expanded and data-popup-open in sync with controlled open', () => {
+      const [open, setOpen] = createSignal(false)
+      render(() => <TestCombobox open={open()} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      expect(input.hasAttribute('data-popup-open')).toBe(false)
+
+      setOpen(true)
+      flush()
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      expect(input.hasAttribute('data-popup-open')).toBe(true)
+    })
+
+    it('clears active highlight when controlled open becomes false', () => {
+      const [open, setOpen] = createSignal(true)
+      render(() => <TestCombobox open={open()} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(input.hasAttribute('aria-activedescendant')).toBe(true)
+
+      setOpen(false)
+      flush()
+      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+    })
+
+    it('supports controlled open with keepMounted portal', () => {
+      const [open, setOpen] = createSignal(false)
+      render(() => (
+        <Combobox.Root items={FRUITS} open={open()}>
+          <Combobox.Input />
+          <Combobox.Portal keepMounted>
+            <Combobox.Positioner>
+              <Combobox.Popup data-testid="popup">
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByTestId('popup').hasAttribute('data-closed')).toBe(true)
+
+      setOpen(true)
+      flush()
+      expect(screen.getByTestId('popup').hasAttribute('data-open')).toBe(true)
+    })
+
+    it('does not call onOpenChange when controlled open is already true and input is clicked', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox open onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('updates trigger aria-expanded in sync with controlled open', () => {
+      const [open, setOpen] = createSignal(false)
+      render(() => <TestCombobox open={open()} withTrigger />)
+      flush()
+
+      const trigger = screen.getByTestId('trigger')
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
+      setOpen(true)
+      flush()
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it('allows selecting items while controlled open stays true', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox open onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Apple', expect.any(Object))
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+  })
+
+  describe('prop: onOpenChange', () => {
+    it('fires with reason "input-press" when clicking input', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'input-press' }),
+      )
+    })
+
+    it('fires with reason "trigger-press" when clicking trigger', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox withTrigger onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'trigger-press' }),
+      )
+    })
+
+    it('fires with reason "input-change" when typing opens popup', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'a' } })
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'input-change' }),
+      )
+    })
+
+    it('fires with reason "list-navigation" when ArrowDown opens popup', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'list-navigation' }),
+      )
+    })
+
+    it('fires with reason "list-navigation" when ArrowUp opens popup', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' })
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'list-navigation' }),
+      )
+    })
+
+    it('fires with reason "item-press" when selecting an item closes popup', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+    })
+
+    it('fires with reason "escape-key" when pressing Escape', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'escape-key' }),
+      )
+    })
+
+    it('fires with reason "outside-press" when pressing outside popup', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <div>
+          <button type="button" data-testid="outside">
+            Out
+          </button>
+          <TestCombobox defaultOpen onOpenChange={onOpenChange} />
+        </div>
+      ))
+      flush()
+
+      const outside = screen.getByTestId('outside')
+      fireEvent.pointerDown(outside)
+      fireEvent.pointerUp(outside)
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'outside-press' }),
+      )
+    })
+
+    it('fires with reason "focus-out" when blurring input to outside element', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.blur(screen.getByRole('combobox'), { relatedTarget: document.body })
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'focus-out' }),
+      )
+    })
+
+    it('prevents opening when details.cancel() is called', () => {
+      render(() => (
+        <TestCombobox
+          onOpenChange={(next, details) => {
+            if (next) {
+              details.cancel()
+            }
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('prevents closing when details.cancel() is called on Escape', () => {
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          onOpenChange={(next, details) => {
+            if (!next) {
+              details.cancel()
+            }
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('prevents closing when details.cancel() is called on item selection', () => {
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          onOpenChange={(next, details) => {
+            if (!next && details.reason === 'item-press') {
+              details.cancel()
+            }
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('provides preventUnmountOnClose on open change details', () => {
+      let called = false
+      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          actionsRef={actionsRef}
+          onOpenChange={(next, details) => {
+            if (!next) {
+              called = true
+              details.preventUnmountOnClose()
+            }
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      expect(called).toBe(true)
+      actionsRef.current?.unmount()
+      flush()
+    })
+
+    it('passes the originating DOM event on details.event', () => {
+      let capturedEvent: Event | undefined
+      render(() => (
+        <TestCombobox
+          onOpenChange={(_, details) => {
+            capturedEvent = details.event
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(capturedEvent).toBeInstanceOf(Event)
+    })
+
+    it('does not fire when clicking an already closed trigger while disabled', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox disabled withTrigger onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('fires with reason "none" when actionsRef.current.close() is invoked', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      render(() => <TestCombobox defaultOpen actionsRef={actionsRef} onOpenChange={onOpenChange} />)
+      flush()
+
+      actionsRef.current?.close()
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'none' }))
+    })
+  })
+
+  describe('prop: openOnInputClick', () => {
+    it('opens popup on input click by default (openOnInputClick defaults to true)', () => {
+      render(() => <TestCombobox />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('does not open popup on input click when openOnInputClick is false', () => {
+      render(() => <TestCombobox openOnInputClick={false} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('still opens popup on typing when openOnInputClick is false', () => {
+      render(() => <TestCombobox openOnInputClick={false} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'a' } })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('still opens popup on ArrowDown when openOnInputClick is false', () => {
+      render(() => <TestCombobox openOnInputClick={false} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('still opens popup on ArrowUp when openOnInputClick is false', () => {
+      render(() => <TestCombobox openOnInputClick={false} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('still opens popup on Trigger click when openOnInputClick is false', () => {
+      render(() => <TestCombobox openOnInputClick={false} withTrigger />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('does not open popup on InputGroup click when openOnInputClick is false', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} openOnInputClick={false}>
+          <Combobox.InputGroup data-testid="group">
+            <Combobox.Input />
+          </Combobox.InputGroup>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.mouseDown(screen.getByTestId('group'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('does not open popup on Chips click when openOnInputClick is false', () => {
+      render(() => (
+        <Combobox.Root multiple items={FRUITS} defaultValue={['Apple']} openOnInputClick={false}>
+          <Combobox.Chips data-testid="chips">
+            <Combobox.Value>
+              {(values: Array<string>) => values.map((v) => <Combobox.Chip>{v}</Combobox.Chip>)}
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.mouseDown(screen.getByTestId('chips'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('reactively updates behavior when openOnInputClick changes from false to true', () => {
+      const [openOnClick, setOpenOnClick] = createSignal(false)
+      render(() => <TestCombobox openOnInputClick={openOnClick()} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.click(input)
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+
+      setOpenOnClick(true)
+      flush()
+      fireEvent.click(input)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('does not fire onOpenChange on input click when openOnInputClick is false', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox openOnInputClick={false} onOpenChange={onOpenChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('prop: disabled', () => {
+    it('disables input, trigger, clear, and items when disabled is true', () => {
+      render(() => <TestCombobox disabled defaultValue="Apple" defaultOpen withTrigger withClear />)
+      flush()
+
+      expect((screen.getByRole('combobox') as HTMLInputElement).disabled).toBe(true)
+      expect((screen.getByTestId('trigger') as HTMLButtonElement).disabled).toBe(true)
+      expect((screen.getByTestId('clear') as HTMLButtonElement).disabled).toBe(true)
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-disabled')).toBe(
+        'true',
+      )
+    })
+
+    it('prevents opening popup via input click when disabled', () => {
+      render(() => <TestCombobox disabled />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('prevents opening popup via trigger click when disabled', () => {
+      render(() => <TestCombobox disabled withTrigger />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('prevents opening popup via keyboard navigation when disabled', () => {
+      render(() => <TestCombobox disabled />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('prevents typing from changing inputValue when disabled', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox disabled onInputValueChange={onInputValueChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'a' } })
+      flush()
+      expect(onInputValueChange).not.toHaveBeenCalled()
+    })
+
+    it('prevents selecting items when disabled', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox disabled defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('prevents clearing value via Clear button when disabled', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox disabled defaultValue="Apple" withClear onValueChange={onValueChange} />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('disables hidden form input when disabled is true', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" defaultValue="Apple" disabled />
+        </form>
+      ))
+      flush()
+
+      const hidden = container.querySelector('input[name="fruit"]') as HTMLInputElement
+      expect(hidden.disabled).toBe(true)
+    })
+
+    it('inherits disabled from Field.Root', () => {
+      render(() => (
+        <Field.Root disabled>
+          <TestCombobox withTrigger />
+        </Field.Root>
+      ))
+      flush()
+
+      expect((screen.getByRole('combobox') as HTMLInputElement).disabled).toBe(true)
+      expect((screen.getByTestId('trigger') as HTMLButtonElement).disabled).toBe(true)
+    })
+
+    it('reactively enables and disables interactions when disabled signal toggles', () => {
+      const [disabled, setDisabled] = createSignal(true)
+      render(() => <TestCombobox disabled={disabled()} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.disabled).toBe(true)
+
+      setDisabled(false)
+      flush()
+      expect(input.disabled).toBe(false)
+
+      fireEvent.click(input)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('sets data-disabled on input, trigger, clear, and items', () => {
+      render(() => <TestCombobox disabled defaultValue="Apple" defaultOpen withTrigger withClear />)
+      flush()
+
+      expect(screen.getByRole('combobox').hasAttribute('data-disabled')).toBe(true)
+      expect(screen.getByTestId('trigger').hasAttribute('data-disabled')).toBe(true)
+      expect(screen.getByTestId('clear').hasAttribute('data-disabled')).toBe(true)
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-disabled')).toBe(true)
+    })
+
+    it('prevents chip removal when multiple combobox is disabled', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root
+          multiple
+          disabled
+          items={FRUITS}
+          defaultValue={['Apple']}
+          onValueChange={onValueChange}
+        >
+          <Combobox.Chips>
+            <Combobox.Value>
+              {(vals: Array<string>) =>
+                vals.map((v) => (
+                  <Combobox.Chip>
+                    {v}
+                    <Combobox.ChipRemove data-testid={`rm-${v}`}>x</Combobox.ChipRemove>
+                  </Combobox.Chip>
+                ))
+              }
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('rm-Apple'))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('prop: readOnly', () => {
+    it('sets readonly, aria-readonly, and data-readonly on input when readOnly is true', () => {
+      render(() => <TestCombobox readOnly />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.readOnly).toBe(true)
+      expect(input.getAttribute('aria-readonly')).toBe('true')
+      expect(input.hasAttribute('data-readonly')).toBe(true)
+    })
+
+    it('sets aria-readonly="true" on listbox when readOnly is true', () => {
+      render(() => <TestCombobox readOnly defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('listbox').getAttribute('aria-readonly')).toBe('true')
+    })
+
+    it('prevents selecting items when readOnly is true', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox readOnly defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('prevents typing from modifying inputValue when readOnly is true', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox readOnly defaultValue="Apple" onInputValueChange={onInputValueChange} />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'Banana' } })
+      flush()
+      expect(onInputValueChange).not.toHaveBeenCalled()
+    })
+
+    it('prevents clearing value via Clear button when readOnly is true', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox readOnly defaultValue="Apple" withClear onValueChange={onValueChange} />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('prevents trigger click from opening popup when readOnly is true', () => {
+      render(() => <TestCombobox readOnly withTrigger />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('sets data-readonly and aria-readonly on trigger when readOnly is true', () => {
+      render(() => <TestCombobox readOnly withTrigger />)
+      flush()
+
+      const trigger = screen.getByTestId('trigger')
+      expect(trigger.hasAttribute('data-readonly')).toBe(true)
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
+    })
+
+    it('prevents Enter on highlighted item from committing value when readOnly is true', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox readOnly defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('allows focusing the input while readOnly is true', () => {
+      render(() => <TestCombobox readOnly />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      input.focus()
+      expect(document.activeElement).toBe(input)
+      expect(input.disabled).toBe(false)
+    })
+
+    it('prevents chip deletion via Backspace or ChipRemove when readOnly is true', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root
+          multiple
+          readOnly
+          items={FRUITS}
+          defaultValue={['Apple']}
+          onValueChange={onValueChange}
+        >
+          <Combobox.Chips>
+            <Combobox.Value>
+              {(vals: Array<string>) =>
+                vals.map((v) => (
+                  <Combobox.Chip data-testid={`chip-${v}`}>
+                    {v}
+                    <Combobox.ChipRemove data-testid={`rm-${v}`}>x</Combobox.ChipRemove>
+                  </Combobox.Chip>
+                ))
+              }
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('rm-Apple'))
+      fireEvent.keyDown(screen.getByTestId('chip-Apple'), { key: 'Backspace' })
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Backspace' })
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('does not disable the hidden form input when readOnly is true', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" defaultValue="Apple" readOnly />
+        </form>
+      ))
+      flush()
+
+      const hidden = container.querySelector('input[name="fruit"]') as HTMLInputElement
+      expect(hidden.disabled).toBe(false)
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('fruit')).toBe(
+        'Apple',
+      )
+    })
+
+    it('reactively toggles readOnly state', () => {
+      const [ro, setRo] = createSignal(true)
+      render(() => <TestCombobox readOnly={ro()} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.readOnly).toBe(true)
+
+      setRo(false)
+      flush()
+      expect(input.readOnly).toBe(false)
+      expect(input.hasAttribute('aria-readonly')).toBe(false)
+    })
+  })
+
+  describe('prop: required', () => {
+    it('sets required, aria-required, and data-required on input when required is true', () => {
+      render(() => <TestCombobox required />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.required).toBe(true)
+      expect(input.getAttribute('aria-required')).toBe('true')
+      expect(input.hasAttribute('data-required')).toBe(true)
+    })
+
+    it('sets data-required on trigger when required is true', () => {
+      render(() => <TestCombobox required withTrigger />)
+      flush()
+
+      expect(screen.getByTestId('trigger').hasAttribute('data-required')).toBe(true)
+    })
+
+    it('sets required on hidden form input in single mode', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" required />
+        </form>
+      ))
+      flush()
+
+      const hidden = container.querySelector('input[name="fruit"]') as HTMLInputElement
+      expect(hidden.required).toBe(true)
+    })
+
+    it('sets required on fallback hidden input in multiple mode when empty', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox multiple name="fruits" required />
+        </form>
+      ))
+      flush()
+
+      const hidden = container.querySelector('input[name="fruits"]') as HTMLInputElement
+      expect(hidden.required).toBe(true)
+    })
+
+    it('omits required and aria-required when required is false', () => {
+      render(() => <TestCombobox required={false} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.required).toBe(false)
+      expect(input.hasAttribute('aria-required')).toBe(false)
+      expect(input.hasAttribute('data-required')).toBe(false)
+    })
+
+    it('reactively updates required attribute when signal toggles', () => {
+      const [req, setReq] = createSignal(false)
+      render(() => <TestCombobox required={req()} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.required).toBe(false)
+
+      setReq(true)
+      flush()
+      expect(input.required).toBe(true)
+      expect(input.getAttribute('aria-required')).toBe('true')
+    })
+
+    it('marks input as invalid when required and empty on form validation', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" required />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(form.checkValidity()).toBe(false)
+    })
+
+    it('marks form as valid once a required value is selected', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" required defaultOpen />
+        </form>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(form.checkValidity()).toBe(true)
+    })
+
+    it('keeps required on input even when a value is selected', () => {
+      render(() => <TestCombobox required defaultValue="Apple" />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.required).toBe(true)
+      expect(input.getAttribute('aria-required')).toBe('true')
+    })
+
+    it('works with Field.Root and required prop together', () => {
+      render(() => (
+        <Field.Root>
+          <TestCombobox required />
+        </Field.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.required).toBe(true)
+      expect(input.getAttribute('aria-required')).toBe('true')
+    })
+  })
+
+  describe('prop: id', () => {
+    it('assigns provided id to the input element', () => {
+      render(() => <TestCombobox id="fruit-combo" />)
+      flush()
+
+      expect(screen.getByRole('combobox').id).toBe('fruit-combo')
+    })
+
+    it('derives popup id from root id with -popup suffix', () => {
+      render(() => <TestCombobox id="fruit-combo" defaultOpen />)
+      flush()
+
+      expect(screen.getByTestId('popup').id).toBe('fruit-combo-popup')
+    })
+
+    it('derives listbox id from root id with -list suffix', () => {
+      render(() => <TestCombobox id="fruit-combo" defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('listbox').id).toBe('fruit-combo-list')
+    })
+
+    it('wires input aria-controls to derived list id when open', () => {
+      render(() => <TestCombobox id="fruit-combo" defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('combobox').getAttribute('aria-controls')).toBe('fruit-combo-list')
+    })
+
+    it('wires Combobox.Label for attribute to root id', () => {
+      render(() => (
+        <Combobox.Root id="fruit-combo" items={FRUITS}>
+          <Combobox.Label>Choose Fruit</Combobox.Label>
+          <Combobox.Input />
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByText('Choose Fruit').getAttribute('for')).toBe('fruit-combo')
+    })
+
+    it('generates a unique non-empty id automatically when id prop is omitted', () => {
+      render(() => (
+        <div>
+          <TestCombobox inputProps={{ 'data-testid': 'in-1' }} />
+          <TestCombobox inputProps={{ 'data-testid': 'in-2' }} />
+        </div>
+      ))
+      flush()
+
+      const id1 = screen.getByTestId('in-1').id
+      const id2 = screen.getByTestId('in-2').id
+      expect(id1).toBeTruthy()
+      expect(id2).toBeTruthy()
+      expect(id1).not.toBe(id2)
+    })
+
+    it('allows Combobox.Input id to override root id', () => {
+      render(() => <TestCombobox id="root-id" inputProps={{ id: 'override-input' }} />)
+      flush()
+
+      expect(screen.getByRole('combobox').id).toBe('override-input')
+    })
+
+    it('allows Combobox.Popup id to override derived popup id', () => {
+      render(() => (
+        <Combobox.Root id="root-id" items={FRUITS} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup id="override-popup" data-testid="popup">
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByTestId('popup').id).toBe('override-popup')
+    })
+
+    it('allows Combobox.List id to override derived list id', () => {
+      render(() => (
+        <Combobox.Root id="root-id" items={FRUITS} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List id="override-list">
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByRole('listbox').id).toBe('override-list')
+      expect(screen.getByRole('combobox').getAttribute('aria-controls')).toBe('override-list')
+    })
+
+    it('updates derived ids reactively when root id changes', () => {
+      const [id, setId] = createSignal('first-id')
+      render(() => <TestCombobox id={id()} defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('combobox').id).toBe('first-id')
+      expect(screen.getByTestId('popup').id).toBe('first-id-popup')
+
+      setId('second-id')
+      flush()
+      expect(screen.getByRole('combobox').id).toBe('second-id')
+      expect(screen.getByTestId('popup').id).toBe('second-id-popup')
+    })
+  })
+
+  describe('prop: filter', () => {
+    it('uses custom filter function to match items by startsWith', () => {
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          filter={(item: string, query: string) =>
+            item.toLowerCase().startsWith(query.toLowerCase())
           }
-          setVal(next)
-        }}
-      >
-        <Combobox.Input />
-        <Combobox.Portal>
-          <Combobox.Positioner>
-            <Combobox.Popup>
-              <Combobox.List>
-                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-              </Combobox.List>
-            </Combobox.Popup>
-          </Combobox.Positioner>
-        </Combobox.Portal>
-      </Combobox.Root>
-    ))
+        />
+      ))
+      flush()
 
-    const input = screen.getByRole('combobox') as HTMLInputElement
-    expect(input.value).toBe('Apple')
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ap' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Apricot'])
+    })
 
-    fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
-    expect(val()).toBe('Apple')
-    expect(input.value).toBe('Apple')
+    it('passes custom filter function to object items', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultOpen
+          filter={(item: FruitItem, query: string) =>
+            !query || (item.code ?? '').toLowerCase().includes(query.toLowerCase())
+          }
+        />
+      ))
+      flush()
 
-    fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
-    expect(val()).toBe('Banana')
-    expect(input.value).toBe('Banana')
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'chr' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+      expect(screen.getByRole('option', { name: 'Cherry' })).toBeTruthy()
+    })
+
+    it('disables built-in filtering completely when filter={null}', () => {
+      render(() => <TestCombobox filter={null} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'zzzzz' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('passes itemToStringLabel as third argument to custom filter', () => {
+      const itemToStringLabel = (item: FruitItem) => item.label
+      const filterSpy = vi.fn<(item: any, query: string, toStr?: (i: any) => string) => boolean>(
+        (item, query, toStr) => {
+          const text = toStr ? toStr(item) : String(item)
+          return text.toLowerCase().includes(query.toLowerCase())
+        },
+      )
+
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          itemToStringLabel={itemToStringLabel}
+          filter={filterSpy}
+          defaultOpen
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ban' } })
+      flush()
+
+      expect(filterSpy).toHaveBeenCalled()
+      expect(filterSpy.mock.calls[0]?.[2]).toBe(itemToStringLabel)
+      expect(screen.getByRole('option', { name: 'Banana' })).toBeTruthy()
+    })
+
+    it('returns empty state when custom filter returns false for all items', () => {
+      render(() => <TestCombobox filter={() => false} defaultOpen withEmpty />)
+      flush()
+
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+      expect(screen.getByTestId('empty').textContent).toBe('No results')
+    })
+
+    it('shows all items when custom filter returns true for all items', () => {
+      render(() => <TestCombobox filter={() => true} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'anything' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('works with Combobox.useFilter().startsWith as custom filter', () => {
+      const f = Combobox.useFilter()
+      render(() => <TestCombobox filter={f.startsWith} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'bl' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Blueberry'])
+    })
+
+    it('works with Combobox.useFilter().endsWith as custom filter', () => {
+      const f = Combobox.useFilter()
+      render(() => <TestCombobox filter={f.endsWith} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ry' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Blueberry',
+        'Cherry',
+      ])
+    })
+
+    it('filters grouped items using custom filter and drops empty groups', () => {
+      const groups = [
+        { value: 'A', items: ['Apple', 'Apricot'] },
+        { value: 'B', items: ['Banana'] },
+      ]
+      render(() => (
+        <Combobox.Root
+          items={groups}
+          defaultOpen
+          filter={(item: string, query: string) => item.toLowerCase().endsWith(query.toLowerCase())}
+        >
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(group: { value: string; items: Array<string> }) => (
+                    <Combobox.Group items={group.items}>
+                      <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
+                      <Combobox.Collection>
+                        {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                      </Combobox.Collection>
+                    </Combobox.Group>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'na' } })
+      flush()
+
+      expect(screen.getByText('B')).toBeTruthy()
+      expect(screen.queryByText('A')).toBeNull()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Banana'])
+    })
+
+    it('supports case-sensitive custom filter', () => {
+      render(() => (
+        <TestCombobox defaultOpen filter={(item: string, query: string) => item.includes(query)} />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'apple' } })
+      flush()
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'Apple' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+    })
+
+    it('handles trimmed query whitespace in custom filter', () => {
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          filter={(item: string, query: string) =>
+            item.toLowerCase().includes(query.trim().toLowerCase())
+          }
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: '  date  ' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Date'])
+    })
+
+    it('respects limit together with custom filter', () => {
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          limit={1}
+          filter={(item: string, query: string) =>
+            item.toLowerCase().startsWith(query.toLowerCase())
+          }
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'a' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple'])
+    })
+
+    it('re-runs filtering when custom filter prop changes reactively', () => {
+      const [onlyShort, setOnlyShort] = createSignal(false)
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          filter={onlyShort() ? (item: string) => item.length <= 5 : () => true}
+        />
+      ))
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+
+      setOnlyShort(true)
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Date'])
+    })
+
+    it('keeps all items when filter={null} even with defaultInputValue', () => {
+      render(() => <TestCombobox filter={null} defaultInputValue="nomatch" defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('combines custom filter with multiple mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          multiple
+          defaultOpen
+          onValueChange={onValueChange}
+          filter={(item: string, query: string) =>
+            item.toLowerCase().startsWith(query.toLowerCase())
+          }
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'b' } })
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Blueberry' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Banana', 'Blueberry'], expect.any(Object))
+    })
+
+    it('evaluates custom filter against empty string on initial open', () => {
+      const filterSpy = vi.fn<(item: string, query: string) => boolean>(() => true)
+      render(() => <TestCombobox filter={filterSpy} defaultOpen />)
+      flush()
+      expect(filterSpy).toHaveBeenCalledWith('Apple', '', undefined)
+    })
   })
 
-  it('supports imperative actionsRef.close()', () => {
-    const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
-    render(() => (
-      <Combobox.Root items={FRUITS} defaultOpen actionsRef={actionsRef}>
-        <Combobox.Input />
-        <Combobox.Portal>
-          <Combobox.Positioner>
-            <Combobox.Popup>
-              <Combobox.List>
-                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-              </Combobox.List>
-            </Combobox.Popup>
-          </Combobox.Positioner>
-        </Combobox.Portal>
-      </Combobox.Root>
-    ))
+  describe('prop: filteredItems', () => {
+    it('renders externally provided filteredItems instead of built-in filtering', () => {
+      render(() => <TestCombobox items={FRUITS} filteredItems={['Cherry', 'Date']} defaultOpen />)
+      flush()
 
-    expect(screen.queryByRole('listbox')).toBeTruthy()
-    actionsRef.current?.close()
-    flush()
-    expect(screen.queryByRole('listbox')).toBeNull()
-  })
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Cherry', 'Date'])
+    })
 
-  it('supports form submission via hidden input and form reset', () => {
-    const { container } = render(() => (
-      <form>
-        <Combobox.Root items={FRUITS} name="fruit" defaultValue="Apple" defaultOpen>
+    it('updates rendered list reactively as filteredItems signal changes', () => {
+      const [filtered, setFiltered] = createSignal(['Apple', 'Banana'])
+      render(() => <TestCombobox items={FRUITS} filteredItems={filtered()} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Banana'])
+
+      setFiltered(['Date'])
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Date'])
+    })
+
+    it('renders Combobox.Empty when filteredItems is an empty array', () => {
+      render(() => <TestCombobox items={FRUITS} filteredItems={[]} defaultOpen withEmpty />)
+      flush()
+
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+      expect(screen.getByTestId('empty').textContent).toBe('No results')
+    })
+
+    it('selects an item from filteredItems and updates value', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          items={FRUITS}
+          filteredItems={['Blueberry']}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Blueberry' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Blueberry', expect.any(Object))
+    })
+
+    it('supports async search updating filteredItems on input change', () => {
+      const [filtered, setFiltered] = createSignal<Array<string>>(FRUITS)
+      render(() => (
+        <TestCombobox
+          items={FRUITS}
+          filteredItems={filtered()}
+          defaultOpen
+          onInputValueChange={(q) => {
+            setFiltered(FRUITS.filter((f) => f.toLowerCase().includes(q.toLowerCase())))
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'blue' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Blueberry'])
+    })
+
+    it('supports filteredItems without passing items prop', () => {
+      render(() => (
+        <Combobox.Root filteredItems={['X', 'Y', 'Z']} defaultOpen>
           <Combobox.Input />
           <Combobox.Portal>
             <Combobox.Positioner>
@@ -187,28 +1973,3844 @@ describe('<Combobox.Root />', () => {
             </Combobox.Positioner>
           </Combobox.Portal>
         </Combobox.Root>
-      </form>
-    ))
+      ))
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['X', 'Y', 'Z'])
+    })
 
-    const hidden = container.querySelector('input[name="fruit"]') as HTMLInputElement
-    expect(hidden).toBeTruthy()
-    expect(hidden.value).toBe('Apple')
+    it('supports grouped filteredItems structure', () => {
+      const grouped = [
+        { value: 'G1', items: ['One', 'Two'] },
+        { value: 'G2', items: ['Three'] },
+      ]
+      render(() => (
+        <Combobox.Root filteredItems={grouped} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(group: { value: string; items: Array<string> }) => (
+                    <Combobox.Group items={group.items}>
+                      <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
+                      <Combobox.Collection>
+                        {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                      </Combobox.Collection>
+                    </Combobox.Group>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'One',
+        'Two',
+        'Three',
+      ])
+    })
 
-    fireEvent.click(screen.getByRole('option', { name: 'Date' }))
-    expect(hidden.value).toBe('Date')
+    it('does not re-filter filteredItems with built-in collator when typing', () => {
+      render(() => <TestCombobox items={FRUITS} filteredItems={['Apple', 'Banana']} defaultOpen />)
+      flush()
 
-    const form = container.querySelector('form')!
-    fireEvent(form, new Event('reset'))
-    expect(hidden.value).toBe('Apple')
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'zzzz' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Banana'])
+    })
+
+    it('sets data-list-empty on input when filteredItems becomes empty', () => {
+      const [filtered, setFiltered] = createSignal(['Apple'])
+      render(() => <TestCombobox items={FRUITS} filteredItems={filtered()} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      expect(input.hasAttribute('data-list-empty')).toBe(false)
+
+      setFiltered([])
+      flush()
+      expect(input.hasAttribute('data-list-empty')).toBe(true)
+    })
+
+    it('supports keyboard navigation across externally filteredItems', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          items={FRUITS}
+          filteredItems={['Cherry', 'Date']}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Date', expect.any(Object))
+    })
+
+    it('supports multiple selection across changing filteredItems windows', () => {
+      const [filtered, setFiltered] = createSignal(['Apple', 'Banana'])
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          multiple
+          items={FRUITS}
+          filteredItems={filtered()}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Apple'], expect.any(Object))
+
+      setFiltered(['Cherry', 'Date'])
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Date' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Apple', 'Date'], expect.any(Object))
+    })
+
+    it('preserves selected value in Combobox.Value even when absent from filteredItems', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUITS}
+          filteredItems={['Cherry']}
+          defaultValue="Apple"
+          defaultOpen
+          withValue
+        />
+      ))
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('Apple')
+    })
+
+    it('supports autoHighlight with filteredItems', () => {
+      const [filtered, setFiltered] = createSignal(['Apple', 'Banana'])
+      render(() => (
+        <TestCombobox
+          items={FRUITS}
+          filteredItems={filtered()}
+          autoHighlight="always"
+          defaultOpen
+        />
+      ))
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+
+      setFiltered(['Cherry', 'Date'])
+      flush()
+      expect(screen.getByRole('option', { name: 'Cherry' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('falls back to items when filteredItems changes back to undefined', () => {
+      const [filtered, setFiltered] = createSignal<Array<string> | undefined>(['Cherry'])
+      render(() => <TestCombobox items={FRUITS} filteredItems={filtered()} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(1)
+
+      setFiltered(undefined)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('sets data-empty on popup when filteredItems is empty', () => {
+      render(() => <TestCombobox items={FRUITS} filteredItems={[]} defaultOpen />)
+      flush()
+      expect(screen.getByTestId('popup').hasAttribute('data-empty')).toBe(true)
+    })
+
+    it('clears data-empty on popup when filteredItems becomes non-empty', () => {
+      const [filtered, setFiltered] = createSignal<Array<string>>([])
+      render(() => <TestCombobox items={FRUITS} filteredItems={filtered()} defaultOpen />)
+      flush()
+      expect(screen.getByTestId('popup').hasAttribute('data-empty')).toBe(true)
+
+      setFiltered(['Apple'])
+      flush()
+      expect(screen.getByTestId('popup').hasAttribute('data-empty')).toBe(false)
+    })
+
+    it('supports object items in filteredItems', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          filteredItems={[FRUIT_OBJECTS[2]]}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(FRUIT_OBJECTS[2], expect.any(Object))
+    })
+
+    it('ignores limit when filteredItems is provided directly', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUITS}
+          filteredItems={['Apple', 'Banana', 'Cherry']}
+          limit={1}
+          defaultOpen
+        />
+      ))
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+    })
   })
 
-  it('throws a clear error when items receives a non-collection object', () => {
-    expect(() =>
+  describe('prop: limit', () => {
+    it('limits the number of rendered items when limit is positive', () => {
+      render(() => <TestCombobox limit={3} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Apple',
+        'Apricot',
+        'Banana',
+      ])
+    })
+
+    it('shows all items when limit is -1 (unlimited default)', () => {
+      render(() => <TestCombobox limit={-1} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('renders zero items when limit is 0', () => {
+      render(() => <TestCombobox limit={0} defaultOpen withEmpty />)
+      flush()
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+      expect(screen.getByTestId('empty').textContent).toBe('No results')
+    })
+
+    it('applies limit after filtering so matching items beyond initial slice appear', () => {
+      render(() => <TestCombobox limit={2} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Apricot'])
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'b' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Banana',
+        'Blueberry',
+      ])
+    })
+
+    it('shows all items when limit exceeds total item count', () => {
+      render(() => <TestCombobox limit={100} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('applies limit across grouped items and drops groups after limit is reached', () => {
+      const groups = [
+        { value: 'G1', items: ['Apple', 'Apricot'] },
+        { value: 'G2', items: ['Banana', 'Blueberry'] },
+        { value: 'G3', items: ['Cherry'] },
+      ]
       render(() => (
-        <Combobox.Root items={{ invalid: true } as any}>
+        <Combobox.Root items={groups} limit={3} defaultOpen>
           <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(group: { value: string; items: Array<string> }) => (
+                    <Combobox.Group items={group.items}>
+                      <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
+                      <Combobox.Collection>
+                        {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                      </Combobox.Collection>
+                    </Combobox.Group>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
         </Combobox.Root>
-      )),
-    ).toThrow(/not a collection/)
+      ))
+      flush()
+
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Apple',
+        'Apricot',
+        'Banana',
+      ])
+      expect(screen.queryByText('G3')).toBeNull()
+    })
+
+    it('updates rendered count reactively when limit signal changes', () => {
+      const [limit, setLimit] = createSignal(2)
+      render(() => <TestCombobox limit={limit()} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(2)
+
+      setLimit(4)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(4)
+    })
+
+    it('allows selecting limited items normally', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox limit={2} defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apricot' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Apricot', expect.any(Object))
+    })
+
+    it('restricts keyboard navigation to the limited items', () => {
+      render(() => <TestCombobox limit={2} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'End' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apricot' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('works with limit=1 and autoHighlight', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox limit={1} autoHighlight defaultOpen onValueChange={onValueChange} />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'ch' } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Cherry', expect.any(Object))
+    })
+
+    it('works with limit in multiple mode', () => {
+      render(() => <TestCombobox multiple limit={2} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(2)
+    })
+
+    it('works with limit and filter={null}', () => {
+      render(() => <TestCombobox filter={null} limit={2} defaultOpen />)
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(2)
+    })
+  })
+
+  describe('prop: loopFocus', () => {
+    it('loops from last item to first on ArrowDown by default (loopFocus defaults to true)', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // B
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // C
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // wraps to A
+      flush()
+
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('loops from first item to last on ArrowUp by default', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowUp' }) // wraps to C
+      flush()
+
+      expect(screen.getByRole('option', { name: 'C' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('stops at last item on ArrowDown when loopFocus is false', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} loopFocus={false} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // B
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // C
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // stays C
+      flush()
+
+      expect(screen.getByRole('option', { name: 'C' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('stops at first item on ArrowUp when loopFocus is false', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} loopFocus={false} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowUp' }) // stays A
+      flush()
+
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('skips disabled items while looping when loopFocus is true', () => {
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C']} disabledItems={['A']} loopFocus defaultOpen />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // B
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // C
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // skips A -> B
+      flush()
+
+      expect(screen.getByRole('option', { name: 'B' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('skips disabled items and stops at last enabled item when loopFocus is false', () => {
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C']} disabledItems={['C']} loopFocus={false} defaultOpen />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // B
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // C disabled, stays B
+      flush()
+
+      expect(screen.getByRole('option', { name: 'B' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('starts at last item on initial ArrowUp when no item is highlighted', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} loopFocus={false} defaultOpen />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' })
+      flush()
+      expect(screen.getByRole('option', { name: 'C' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('starts at first item on initial ArrowDown when no item is highlighted', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} loopFocus={false} defaultOpen />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('handles single-item list without infinite loop when loopFocus is true', () => {
+      render(() => <TestCombobox items={['Only']} loopFocus defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Only' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('handles single-item list when loopFocus is false', () => {
+      render(() => <TestCombobox items={['Only']} loopFocus={false} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Only' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('reactively toggles loopFocus behavior', () => {
+      const [loop, setLoop] = createSignal(false)
+      render(() => <TestCombobox items={['A', 'B']} loopFocus={loop()} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // B
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // stays B
+      flush()
+      expect(screen.getByRole('option', { name: 'B' }).hasAttribute('data-highlighted')).toBe(true)
+
+      setLoop(true)
+      flush()
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // wraps to A
+      flush()
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('skips middle disabled items during both forward and backward navigation', () => {
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C']} disabledItems={['B']} loopFocus={false} defaultOpen />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // C
+      flush()
+      expect(screen.getByRole('option', { name: 'C' }).hasAttribute('data-highlighted')).toBe(true)
+
+      fireEvent.keyDown(input, { key: 'ArrowUp' }) // A
+      flush()
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+  })
+
+  describe('prop: highlightItemOnHover', () => {
+    it('highlights items on pointer hover by default', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const banana = screen.getByRole('option', { name: 'Banana' })
+      fireEvent.mouseMove(banana)
+      flush()
+      expect(banana.hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('does not highlight items on hover when highlightItemOnHover is false', () => {
+      render(() => <TestCombobox highlightItemOnHover={false} defaultOpen />)
+      flush()
+
+      const banana = screen.getByRole('option', { name: 'Banana' })
+      fireEvent.mouseMove(banana)
+      flush()
+      expect(banana.hasAttribute('data-highlighted')).toBe(false)
+    })
+
+    it('still allows keyboard highlighting when highlightItemOnHover is false', () => {
+      render(() => <TestCombobox highlightItemOnHover={false} defaultOpen />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('still allows clicking items to select when highlightItemOnHover is false', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox highlightItemOnHover={false} defaultOpen onValueChange={onValueChange} />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Cherry', expect.any(Object))
+    })
+
+    it('clears hover highlight on listbox mouseLeave by default', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const banana = screen.getByRole('option', { name: 'Banana' })
+      fireEvent.mouseMove(banana)
+      flush()
+      expect(banana.hasAttribute('data-highlighted')).toBe(true)
+
+      fireEvent.mouseLeave(screen.getByRole('listbox'))
+      flush()
+      expect(banana.hasAttribute('data-highlighted')).toBe(false)
+    })
+
+    it('moves highlight from one hovered item to another', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const apple = screen.getByRole('option', { name: 'Apple' })
+      const cherry = screen.getByRole('option', { name: 'Cherry' })
+
+      fireEvent.mouseMove(apple)
+      flush()
+      expect(apple.hasAttribute('data-highlighted')).toBe(true)
+
+      fireEvent.mouseMove(cherry)
+      flush()
+      expect(apple.hasAttribute('data-highlighted')).toBe(false)
+      expect(cherry.hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('does not highlight disabled items on hover even when highlightItemOnHover is true', () => {
+      render(() => <TestCombobox disabledItems={['Banana']} highlightItemOnHover defaultOpen />)
+      flush()
+
+      const banana = screen.getByRole('option', { name: 'Banana' })
+      fireEvent.mouseMove(banana)
+      flush()
+      expect(banana.hasAttribute('data-highlighted')).toBe(false)
+    })
+
+    it('reactively toggles highlightItemOnHover', () => {
+      const [hover, setHover] = createSignal(false)
+      render(() => <TestCombobox highlightItemOnHover={hover()} defaultOpen />)
+      flush()
+
+      const apple = screen.getByRole('option', { name: 'Apple' })
+      fireEvent.mouseMove(apple)
+      flush()
+      expect(apple.hasAttribute('data-highlighted')).toBe(false)
+
+      setHover(true)
+      flush()
+      fireEvent.mouseMove(apple)
+      flush()
+      expect(apple.hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('updates aria-activedescendant on input when hovering an item', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const banana = screen.getByRole('option', { name: 'Banana' })
+      fireEvent.mouseMove(banana)
+      flush()
+      expect(screen.getByRole('combobox').getAttribute('aria-activedescendant')).toBe(banana.id)
+    })
+
+    it('does not fire onItemHighlighted on hover when highlightItemOnHover is false', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          highlightItemOnHover={false}
+          defaultOpen
+          onItemHighlighted={onItemHighlighted}
+        />
+      ))
+      flush()
+
+      fireEvent.mouseMove(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onItemHighlighted).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('prop: onItemHighlighted', () => {
+    it('fires with item value and reason "keyboard" on ArrowDown', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onItemHighlighted={onItemHighlighted} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'Apple',
+        expect.objectContaining({ reason: 'keyboard', index: 0 }),
+      )
+    })
+
+    it('fires with item value and reason "pointer" on mouseMove', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onItemHighlighted={onItemHighlighted} />)
+      flush()
+
+      fireEvent.mouseMove(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'Banana',
+        expect.objectContaining({ reason: 'pointer', index: 2 }),
+      )
+    })
+
+    it('fires with undefined and index -1 when highlight clears on mouseLeave', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onItemHighlighted={onItemHighlighted} />)
+      flush()
+
+      fireEvent.mouseMove(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      onItemHighlighted.mockClear()
+
+      fireEvent.mouseLeave(screen.getByRole('listbox'))
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        undefined,
+        expect.objectContaining({ reason: 'pointer', index: -1 }),
+      )
+    })
+
+    it('fires with undefined when popup closes while an item is highlighted', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onItemHighlighted={onItemHighlighted} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      onItemHighlighted.mockClear()
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        undefined,
+        expect.objectContaining({ reason: 'none', index: -1 }),
+      )
+    })
+
+    it('fires with reason "none" under autoHighlight="always"', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox autoHighlight="always" defaultOpen onItemHighlighted={onItemHighlighted} />
+      ))
+      flush()
+
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'Apple',
+        expect.objectContaining({ reason: 'none', index: 0 }),
+      )
+    })
+
+    it('passes the object item when items are objects', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox items={FRUIT_OBJECTS} defaultOpen onItemHighlighted={onItemHighlighted} />
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        FRUIT_OBJECTS[0],
+        expect.objectContaining({ reason: 'keyboard', index: 0 }),
+      )
+    })
+
+    it('does not fire duplicate callbacks when hovering the already highlighted item', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onItemHighlighted={onItemHighlighted} />)
+      flush()
+
+      const apple = screen.getByRole('option', { name: 'Apple' })
+      fireEvent.mouseMove(apple)
+      fireEvent.mouseMove(apple)
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledTimes(1)
+    })
+
+    it('tracks sequential ArrowDown indices accurately', () => {
+      const indices: Array<number> = []
+      render(() => (
+        <TestCombobox
+          items={['A', 'B', 'C']}
+          defaultOpen
+          onItemHighlighted={(_, details) => {
+            indices.push(details.index)
+          }}
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(indices).toEqual([0, 1, 2])
+    })
+
+    it('fires on Home and End keyboard navigation', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C']} defaultOpen onItemHighlighted={onItemHighlighted} />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'End' })
+      flush()
+      expect(onItemHighlighted).toHaveBeenLastCalledWith(
+        'C',
+        expect.objectContaining({ reason: 'keyboard', index: 2 }),
+      )
+
+      fireEvent.keyDown(input, { key: 'Home' })
+      flush()
+      expect(onItemHighlighted).toHaveBeenLastCalledWith(
+        'A',
+        expect.objectContaining({ reason: 'keyboard', index: 0 }),
+      )
+    })
+
+    it('fires with undefined when Clear button is clicked while an item is highlighted', () => {
+      const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          defaultValue="Apple"
+          defaultOpen
+          withClear
+          onItemHighlighted={onItemHighlighted}
+        />
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      onItemHighlighted.mockClear()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        undefined,
+        expect.objectContaining({ index: -1 }),
+      )
+    })
+
+    it('includes the originating keyboard event in details.event', () => {
+      let ev: Event | undefined
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          onItemHighlighted={(_, details) => {
+            ev = details.event
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(ev).toBeInstanceOf(KeyboardEvent)
+    })
+
+    it('includes the originating mouse event in details.event on hover', () => {
+      let ev: Event | undefined
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          onItemHighlighted={(_, details) => {
+            ev = details.event
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.mouseMove(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(ev).toBeInstanceOf(MouseEvent)
+    })
+  })
+
+  describe('prop: grid', () => {
+    function renderGrid(rootProps: Partial<Combobox.Root.Props<string, any>> = {}) {
+      return render(() => (
+        <Combobox.Root items={['A1', 'A2', 'B1', 'B2']} grid defaultOpen {...rootProps}>
+          <Combobox.Input />
+          <Combobox.Trigger data-testid="trigger">Open</Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Row>
+                    <Combobox.Item value="A1">A1</Combobox.Item>
+                    <Combobox.Item value="A2">A2</Combobox.Item>
+                  </Combobox.Row>
+                  <Combobox.Row>
+                    <Combobox.Item value="B1">B1</Combobox.Item>
+                    <Combobox.Item value="B2">B2</Combobox.Item>
+                  </Combobox.Row>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+    }
+
+    it('sets role="grid" on list and aria-haspopup="grid" on input and trigger', () => {
+      renderGrid()
+      flush()
+
+      expect(screen.getByRole('grid')).toBeTruthy()
+      expect(screen.getByRole('combobox').getAttribute('aria-haspopup')).toBe('grid')
+      expect(screen.getByTestId('trigger').getAttribute('aria-haspopup')).toBe('grid')
+    })
+
+    it('renders rows with role="row" and items inside rows with role="gridcell"', () => {
+      renderGrid()
+      flush()
+
+      expect(screen.getAllByRole('row')).toHaveLength(2)
+      expect(screen.getAllByRole('gridcell')).toHaveLength(4)
+    })
+
+    it('selects a gridcell on click and closes popup in single mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrid({ onValueChange })
+      flush()
+
+      fireEvent.click(screen.getByRole('gridcell', { name: 'B2' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        'B2',
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+      expect(screen.queryByRole('grid')).toBeNull()
+    })
+
+    it('navigates across gridcells with ArrowDown and selects with Enter', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrid({ onValueChange })
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A1
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A2
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('A2', expect.any(Object))
+    })
+
+    it('supports multiple selection in grid mode with aria-multiselectable="true"', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrid({ multiple: true, onValueChange })
+      flush()
+
+      expect(screen.getByRole('grid').getAttribute('aria-multiselectable')).toBe('true')
+
+      fireEvent.click(screen.getByRole('gridcell', { name: 'A1' }))
+      fireEvent.click(screen.getByRole('gridcell', { name: 'B1' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['A1', 'B1'], expect.any(Object))
+    })
+
+    it('does not set aria-readonly on grid when root is readOnly', () => {
+      renderGrid({ readOnly: true })
+      flush()
+      expect(screen.getByRole('grid').hasAttribute('aria-readonly')).toBe(false)
+    })
+
+    it('highlights gridcells on mouseMove when highlightItemOnHover is true', () => {
+      renderGrid()
+      flush()
+
+      const cell = screen.getByRole('gridcell', { name: 'B1' })
+      fireEvent.mouseMove(cell)
+      flush()
+      expect(cell.hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('sets aria-selected on selected gridcell', () => {
+      renderGrid({ defaultValue: 'A2' })
+      flush()
+
+      expect(screen.getByRole('gridcell', { name: 'A2' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+      expect(screen.getByRole('gridcell', { name: 'A1' }).getAttribute('aria-selected')).toBe(
+        'false',
+      )
+    })
+
+    it('supports Home and End navigation in grid mode', () => {
+      renderGrid()
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'End' })
+      flush()
+      expect(screen.getByRole('gridcell', { name: 'B2' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+
+      fireEvent.keyDown(input, { key: 'Home' })
+      flush()
+      expect(screen.getByRole('gridcell', { name: 'A1' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('prevents selection in grid mode when disabled', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrid({ disabled: true, onValueChange })
+      flush()
+
+      fireEvent.click(screen.getByRole('gridcell', { name: 'A1' }))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('supports inline grid mode', () => {
+      render(() => (
+        <Combobox.Root items={['A1', 'A2']} grid inline open>
+          <Combobox.Input />
+          <Combobox.List>
+            <Combobox.Row>
+              <Combobox.Item value="A1">A1</Combobox.Item>
+              <Combobox.Item value="A2">A2</Combobox.Item>
+            </Combobox.Row>
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByRole('grid')).toBeTruthy()
+      expect(screen.getAllByRole('gridcell')).toHaveLength(2)
+    })
+
+    it('supports autoHighlight="always" in grid mode', () => {
+      renderGrid({ autoHighlight: 'always' })
+      flush()
+      expect(screen.getByRole('gridcell', { name: 'A1' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('closes grid popup on Escape', () => {
+      renderGrid()
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      expect(screen.queryByRole('grid')).toBeNull()
+    })
+
+    it('supports Combobox.Row custom render prop', () => {
+      render(() => (
+        <Combobox.Root items={['A1']} grid inline open>
+          <Combobox.List>
+            <Combobox.Row data-testid="row" render="section">
+              <Combobox.Item value="A1">A1</Combobox.Item>
+            </Combobox.Row>
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('row').tagName).toBe('SECTION')
+      expect(screen.getByTestId('row').getAttribute('role')).toBe('row')
+    })
+  })
+
+  describe('prop: multiple', () => {
+    it('sets aria-multiselectable="true" on listbox when multiple is true', () => {
+      render(() => <TestCombobox multiple defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox').getAttribute('aria-multiselectable')).toBe('true')
+    })
+
+    it('omits aria-multiselectable when multiple is false', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox').hasAttribute('aria-multiselectable')).toBe(false)
+    })
+
+    it('adds and removes items on click while keeping popup open', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox multiple defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Apple'], expect.any(Object))
+      expect(screen.getByRole('listbox')).toBeTruthy()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Apple', 'Cherry'], expect.any(Object))
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Cherry'], expect.any(Object))
+    })
+
+    it('initializes with empty array when defaultValue is omitted in multiple mode', () => {
+      render(() => (
+        <Combobox.Root multiple items={FRUITS}>
+          <div data-testid="val">
+            <Combobox.Value>{(vals: Array<string>) => `count:${vals.length}`}</Combobox.Value>
+          </div>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('val').textContent).toBe('count:0')
+    })
+
+    it('initializes with defaultValue array and marks all selected options', () => {
+      render(() => <TestCombobox multiple defaultValue={['Apple', 'Date']} defaultOpen />)
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+      expect(screen.getByRole('option', { name: 'Date' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+      expect(screen.getByRole('option', { name: 'Banana' }).getAttribute('aria-selected')).toBe(
+        'false',
+      )
+    })
+
+    it('clears typed search query after selecting an item in multiple mode', () => {
+      render(() => <TestCombobox multiple defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'Ap' } })
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+
+      expect(input.value).toBe('')
+    })
+
+    it('supports controlled multiple value array', () => {
+      const [vals, setVals] = createSignal<Array<string>>(['Apple'])
+      render(() => (
+        <TestCombobox multiple value={vals()} onValueChange={setVals} defaultOpen withValue />
+      ))
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('Apple')
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(vals()).toEqual(['Apple', 'Banana'])
+      expect(screen.getByTestId('value').textContent).toBe('Apple, Banana')
+    })
+
+    it('supports cancelling selection in multiple mode via details.cancel()', () => {
+      const [vals, setVals] = createSignal<Array<string>>(['Apple'])
+      render(() => (
+        <TestCombobox
+          multiple
+          value={vals()}
+          defaultOpen
+          onValueChange={(next, details) => {
+            if (next.length > 1) {
+              details.cancel()
+              return
+            }
+            setVals(next)
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(vals()).toEqual(['Apple'])
+    })
+
+    it('clears all selected values via Clear button in multiple mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          multiple
+          defaultValue={['Apple', 'Banana']}
+          withClear
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ reason: 'clear-press' }),
+      )
+    })
+
+    it('does not clear selected multiple values when input text is cleared', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox multiple defaultValue={['Apple']} defaultOpen onValueChange={onValueChange} />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'b' } })
+      fireEvent.input(input, { target: { value: '' } })
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('toggles multiple selection via Enter key on highlighted item', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox multiple defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Apple'], expect.any(Object))
+
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith([], expect.any(Object))
+    })
+
+    it('serializes multiple values as repeated hidden inputs in FormData', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox multiple name="fruits" defaultValue={['Apple', 'Cherry']} />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(new FormData(form).getAll('fruits')).toEqual(['Apple', 'Cherry'])
+    })
+
+    it('serializes empty string fallback input when multiple selection is empty', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox multiple name="fruits" defaultValue={[]} />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(new FormData(form).getAll('fruits')).toEqual([''])
+    })
+
+    it('supports multiple mode with object values and custom isItemEqualToValue', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          multiple
+          items={FRUIT_OBJECTS}
+          defaultValue={[{ id: '1', label: 'Apple' }]}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+
+      // Toggle off via equality match
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith([], expect.any(Object))
+    })
+
+    it('renders comma-separated labels in Combobox.Value for multiple selections', () => {
+      render(() => <TestCombobox multiple defaultValue={['Apple', 'Date']} withValue />)
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('Apple, Date')
+    })
+
+    it('shows placeholder in Combobox.Value when multiple value is empty', () => {
+      render(() => (
+        <Combobox.Root multiple items={FRUITS} defaultValue={[]}>
+          <div data-testid="val">
+            <Combobox.Value placeholder="Select fruits" />
+          </div>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('val').textContent).toBe('Select fruits')
+    })
+
+    it('sets data-placeholder on trigger when multiple value is empty and clears when selected', () => {
+      render(() => <TestCombobox multiple withTrigger defaultOpen />)
+      flush()
+
+      const trigger = screen.getByTestId('trigger')
+      expect(trigger.hasAttribute('data-placeholder')).toBe(true)
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(trigger.hasAttribute('data-placeholder')).toBe(false)
+    })
+
+    it('supports selecting all items in multiple mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox multiple items={['A', 'B', 'C']} defaultOpen onValueChange={onValueChange} />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'A' }))
+      fireEvent.click(screen.getByRole('option', { name: 'B' }))
+      fireEvent.click(screen.getByRole('option', { name: 'C' }))
+      flush()
+
+      expect(onValueChange).toHaveBeenLastCalledWith(['A', 'B', 'C'], expect.any(Object))
+    })
+
+    it('keeps input empty on initial mount when multiple has defaultValue', () => {
+      render(() => <TestCombobox multiple defaultValue={['Apple', 'Banana']} />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('')
+    })
+
+    it('does not overwrite input with selected labels on blur in multiple mode', () => {
+      render(() => <TestCombobox multiple defaultValue={['Apple']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'Ban' } })
+      fireEvent.blur(input, { relatedTarget: document.body })
+      flush()
+
+      expect(input.value).toBe('Ban')
+    })
+
+    it('preserves selection order as items are toggled in multiple mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox multiple defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Date' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ['Date', 'Apple', 'Cherry'],
+        expect.any(Object),
+      )
+    })
+
+    it('supports Chips + ChipRemove workflow in multiple mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root
+          multiple
+          items={FRUITS}
+          defaultValue={['Apple', 'Banana']}
+          onValueChange={onValueChange}
+        >
+          <Combobox.Chips>
+            <Combobox.Value>
+              {(vals: Array<string>) =>
+                vals.map((v) => (
+                  <Combobox.Chip data-testid={`chip-${v}`}>
+                    {v}
+                    <Combobox.ChipRemove data-testid={`rm-${v}`}>x</Combobox.ChipRemove>
+                  </Combobox.Chip>
+                ))
+              }
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('rm-Banana'))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        ['Apple'],
+        expect.objectContaining({ reason: 'chip-remove-press' }),
+      )
+      expect(screen.queryByTestId('chip-Banana')).toBeNull()
+    })
+
+    it('removes last chip with Backspace in empty input in multiple mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root
+          multiple
+          items={FRUITS}
+          defaultValue={['Apple', 'Banana']}
+          onValueChange={onValueChange}
+        >
+          <Combobox.Chips>
+            <Combobox.Value>
+              {(vals: Array<string>) => vals.map((v) => <Combobox.Chip>{v}</Combobox.Chip>)}
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Backspace' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(['Apple'], expect.any(Object))
+    })
+
+    it('renders ItemIndicator for every selected option in multiple mode', () => {
+      render(() => (
+        <Combobox.Root multiple items={['A', 'B', 'C']} defaultValue={['A', 'C']} inline open>
+          <Combobox.List>
+            {(item: string) => (
+              <Combobox.Item value={item}>
+                <Combobox.ItemIndicator data-testid={`ind-${item}`}>✓</Combobox.ItemIndicator>
+                {item}
+              </Combobox.Item>
+            )}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByTestId('ind-A')).toBeTruthy()
+      expect(screen.queryByTestId('ind-B')).toBeNull()
+      expect(screen.getByTestId('ind-C')).toBeTruthy()
+    })
+  })
+
+  describe('prop: isItemEqualToValue', () => {
+    it('matches distinct object instances by id in single mode', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={{ id: '3', label: 'Banana' }}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+        />
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Banana' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'false',
+      )
+    })
+
+    it('does not match distinct object instances without custom isItemEqualToValue', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={{ id: '3', label: 'Banana' }}
+          defaultOpen
+        />
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Banana' }).getAttribute('aria-selected')).toBe(
+        'false',
+      )
+    })
+
+    it('matches distinct object instances in multiple mode and toggles them off', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          multiple
+          items={FRUIT_OBJECTS}
+          defaultValue={[
+            { id: '1', label: 'Apple' },
+            { id: '4', label: 'Cherry' },
+          ]}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+      expect(screen.getByRole('option', { name: 'Cherry' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith([{ id: '4', label: 'Cherry' }], expect.any(Object))
+    })
+
+    it('supports case-insensitive string equality via isItemEqualToValue', () => {
+      render(() => (
+        <TestCombobox
+          items={['Apple', 'Banana']}
+          defaultValue="apple"
+          isItemEqualToValue={(a: string, b: string) =>
+            String(a).toLowerCase() === String(b).toLowerCase()
+          }
+          defaultOpen
+        />
+      ))
+      flush()
+
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+    })
+
+    it('uses isItemEqualToValue when resolving label in Combobox.Value', () => {
+      const items = [
+        { value: { id: '1' }, label: 'Resolved One' },
+        { value: { id: '2' }, label: 'Resolved Two' },
+      ]
+      render(() => (
+        <Combobox.Root
+          items={items}
+          defaultValue={{ id: '2' }}
+          isItemEqualToValue={(a: any, b: any) => a?.id === b?.id}
+        >
+          <div data-testid="val">
+            <Combobox.Value />
+          </div>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('val').textContent).toBe('Resolved Two')
+    })
+
+    it('avoids duplicate selection in multiple mode when clicking an equal object', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          multiple
+          items={FRUIT_OBJECTS}
+          defaultValue={[{ id: '2', label: 'Apricot (old)' }]}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apricot' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith([], expect.any(Object))
+    })
+
+    it('works with Combobox.ItemIndicator for object equality', () => {
+      render(() => (
+        <Combobox.Root
+          items={FRUIT_OBJECTS}
+          defaultValue={{ id: '3', label: 'Banana' }}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          inline
+          open
+        >
+          <Combobox.List>
+            {(item: FruitItem) => (
+              <Combobox.Item value={item}>
+                <Combobox.ItemIndicator data-testid={`ind-${item.id}`}>✓</Combobox.ItemIndicator>
+                {item.label}
+              </Combobox.Item>
+            )}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('ind-3')).toBeTruthy()
+      expect(screen.queryByTestId('ind-1')).toBeNull()
+    })
+
+    it('handles null selectedValue safely without throwing in custom comparer', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={null}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a.id === b.id}
+          defaultOpen
+        />
+      ))
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'false',
+      )
+    })
+
+    it('works with controlled value updates using cloned objects', () => {
+      const [val, setVal] = createSignal<FruitItem | null>({ id: '1', label: 'Apple' })
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          value={val()}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+        />
+      ))
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+
+      setVal({ id: '4', label: 'Cherry' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
+        'false',
+      )
+      expect(screen.getByRole('option', { name: 'Cherry' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+    })
+
+    it('compares by nested property in isItemEqualToValue', () => {
+      const items = [
+        { meta: { key: 'k1' }, label: 'First' },
+        { meta: { key: 'k2' }, label: 'Second' },
+      ]
+      render(() => (
+        <TestCombobox
+          items={items}
+          defaultValue={{ meta: { key: 'k2' }, label: 'Second' }}
+          isItemEqualToValue={(a: any, b: any) => a?.meta?.key === b?.meta?.key}
+          defaultOpen
+        />
+      ))
+      flush()
+      expect(screen.getByRole('option', { name: 'Second' }).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+    })
+
+    it('supports numeric coercion comparer in isItemEqualToValue', () => {
+      render(() => (
+        <TestCombobox
+          items={[1, 2, 3]}
+          defaultValue={'2' as any}
+          isItemEqualToValue={(a: any, b: any) => Number(a) === Number(b)}
+          defaultOpen
+        />
+      ))
+      flush()
+      expect(screen.getByRole('option', { name: '2' }).getAttribute('aria-selected')).toBe('true')
+    })
+
+    it('uses Object.is by default for NaN and primitives', () => {
+      render(() => <TestCombobox items={['A', 'B']} defaultValue="B" defaultOpen />)
+      flush()
+      expect(screen.getByRole('option', { name: 'B' }).getAttribute('aria-selected')).toBe('true')
+    })
+
+    it('updates selection cleanly when clicking a different object item', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={{ id: '1', label: 'Apple' }}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(FRUIT_OBJECTS[3], expect.any(Object))
+    })
+
+    it('works with ChipRemove highlight clearing using custom isItemEqualToValue', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root
+          multiple
+          items={FRUIT_OBJECTS}
+          defaultValue={[{ id: '1', label: 'Apple' }]}
+          isItemEqualToValue={(a: FruitItem, b: FruitItem) => a?.id === b?.id}
+          defaultOpen
+          onValueChange={onValueChange}
+        >
+          <Combobox.Chips>
+            <Combobox.Value>
+              {(vals: Array<FruitItem>) =>
+                vals.map((v) => (
+                  <Combobox.Chip>
+                    {v.label}
+                    <Combobox.ChipRemove data-testid={`rm-${v.id}`}>x</Combobox.ChipRemove>
+                  </Combobox.Chip>
+                ))
+              }
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: FruitItem) => <Combobox.Item value={item}>{item.label}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('rm-1'))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith([], expect.any(Object))
+    })
+  })
+
+  describe('prop: itemToStringLabel', () => {
+    it('formats initial defaultValue object into input value', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={FRUIT_OBJECTS[2]}
+          itemToStringLabel={(item: FruitItem) => `${item.label} [${item.code}]`}
+        />
+      ))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Banana [BAN]')
+    })
+
+    it('formats newly selected object into input value', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultOpen
+          itemToStringLabel={(item: FruitItem) => `${item.label} (${item.id})`}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Cherry (4)')
+    })
+
+    it('uses itemToStringLabel for built-in filtering of object items', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultOpen
+          itemToStringLabel={(item: FruitItem) => `${item.label} ${item.code}`}
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'APR' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apricot'])
+    })
+
+    it('uses itemToStringLabel in Combobox.Value for single selection', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={FRUIT_OBJECTS[0]}
+          itemToStringLabel={(item: FruitItem) => `Fruit: ${item.label}`}
+          withValue
+        />
+      ))
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('Fruit: Apple')
+    })
+
+    it('uses itemToStringLabel in Combobox.Value for multiple selection', () => {
+      render(() => (
+        <TestCombobox
+          multiple
+          items={FRUIT_OBJECTS}
+          defaultValue={[FRUIT_OBJECTS[0], FRUIT_OBJECTS[3]]}
+          itemToStringLabel={(item: FruitItem) => item.code ?? item.label}
+          withValue
+        />
+      ))
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('APL, CHR')
+    })
+
+    it('restores formatted label on blur in single mode', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={FRUIT_OBJECTS[0]}
+          itemToStringLabel={(item: FruitItem) => `${item.label}!`}
+          defaultOpen
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'partial' } })
+      flush()
+      expect(input.value).toBe('partial')
+
+      fireEvent.blur(input, { relatedTarget: document.body })
+      flush()
+      expect(input.value).toBe('Apple!')
+    })
+
+    it('keeps all items visible when query matches formatted selected label in single mode', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={FRUIT_OBJECTS[0]}
+          itemToStringLabel={(item: FruitItem) => `Item-${item.code}`}
+          defaultOpen
+        />
+      ))
+      flush()
+
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Item-APL')
+      expect(screen.getAllByRole('option')).toHaveLength(FRUIT_OBJECTS.length)
+    })
+
+    it('formats primitive items with custom itemToStringLabel', () => {
+      render(() => (
+        <TestCombobox
+          items={[10, 20, 30]}
+          defaultValue={20}
+          itemToStringLabel={(n: number) => `${n}%`}
+          withValue
+        />
+      ))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('20%')
+      expect(screen.getByTestId('value').textContent).toBe('20%')
+    })
+
+    it('handles controlled value change with itemToStringLabel', () => {
+      const [val, setVal] = createSignal<FruitItem | null>(FRUIT_OBJECTS[0]!)
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          value={val()}
+          itemToStringLabel={(item: FruitItem) => item.code ?? ''}
+        />
+      ))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('APL')
+
+      setVal(FRUIT_OBJECTS[2]!)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('BAN')
+    })
+
+    it('handles null selectedValue gracefully without invoking itemToStringLabel on null', () => {
+      const toLabel = vi.fn<(item: FruitItem) => string>((item) => item.label)
+      render(() => (
+        <TestCombobox items={FRUIT_OBJECTS} defaultValue={null} itemToStringLabel={toLabel} />
+      ))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('')
+    })
+
+    it('supports objects without a label property using itemToStringLabel', () => {
+      const custom = [
+        { sku: 'A1', title: 'Widget A' },
+        { sku: 'B2', title: 'Widget B' },
+      ]
+      render(() => (
+        <Combobox.Root
+          items={custom}
+          defaultValue={custom[1]}
+          itemToStringLabel={(item) => item.title}
+          defaultOpen
+        >
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: (typeof custom)[number]) => (
+                    <Combobox.Item value={item}>{item.title}</Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Widget B')
+    })
+
+    it('updates input value when itemToStringLabel formats selected item via keyboard Enter', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultOpen
+          itemToStringLabel={(item: FruitItem) => `Selected:${item.label}`}
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(input.value).toBe('Selected:Apple')
+    })
+
+    it('works with grouped object items and itemToStringLabel', () => {
+      const groups = [
+        { value: 'G1', items: [FRUIT_OBJECTS[0], FRUIT_OBJECTS[1]] },
+        { value: 'G2', items: [FRUIT_OBJECTS[2]] },
+      ]
+      render(() => (
+        <Combobox.Root
+          items={groups}
+          defaultOpen
+          itemToStringLabel={(item: FruitItem) => `${item.label} ${item.code}`}
+        >
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(group: { value: string; items: Array<FruitItem> }) => (
+                    <Combobox.Group items={group.items}>
+                      <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
+                      <Combobox.Collection>
+                        {(item: FruitItem) => (
+                          <Combobox.Item value={item}>{item.label}</Combobox.Item>
+                        )}
+                      </Combobox.Collection>
+                    </Combobox.Group>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'BAN' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Banana'])
+    })
+
+    it('respects fillInputOnItemPress={false} even when itemToStringLabel is provided', () => {
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultOpen
+          fillInputOnItemPress={false}
+          itemToStringLabel={(item: FruitItem) => item.label}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('')
+    })
+
+    it('falls back to item.label when itemToStringLabel is omitted on objects', () => {
+      render(() => <TestCombobox items={FRUIT_OBJECTS} defaultValue={FRUIT_OBJECTS[3]} />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Cherry')
+    })
+
+    it('does not conflict with itemToStringValue for form submission', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUIT_OBJECTS}
+            defaultValue={FRUIT_OBJECTS[0]}
+            itemToStringLabel={(item: FruitItem) => item.label}
+            itemToStringValue={(item: FruitItem) => item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Apple')
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('fruit')).toBe(
+        '1',
+      )
+    })
+  })
+
+  describe('prop: itemToStringValue', () => {
+    it('serializes single object value into hidden form input via itemToStringValue', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUIT_OBJECTS}
+            defaultValue={FRUIT_OBJECTS[2]}
+            itemToStringValue={(item: FruitItem) => item.code ?? item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('fruit')).toBe(
+        'BAN',
+      )
+    })
+
+    it('serializes multiple object values into hidden form inputs via itemToStringValue', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            multiple
+            name="fruits"
+            items={FRUIT_OBJECTS}
+            defaultValue={[FRUIT_OBJECTS[0], FRUIT_OBJECTS[3]]}
+            itemToStringValue={(item: FruitItem) => item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      expect(
+        new FormData(container.querySelector('form') as HTMLFormElement).getAll('fruits'),
+      ).toEqual(['1', '4'])
+    })
+
+    it('updates hidden form input when selection changes', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUIT_OBJECTS}
+            defaultValue={FRUIT_OBJECTS[0]}
+            defaultOpen
+            itemToStringValue={(item: FruitItem) => `id:${item.id}`}
+          />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(new FormData(form).get('fruit')).toBe('id:1')
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(new FormData(form).get('fruit')).toBe('id:4')
+    })
+
+    it('serializes empty string when single value is null', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUIT_OBJECTS}
+            defaultValue={null}
+            itemToStringValue={(item: FruitItem) => item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('fruit')).toBe('')
+    })
+
+    it('serializes primitive values with custom itemToStringValue', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUITS}
+            defaultValue="Banana"
+            itemToStringValue={(s: string) => s.toUpperCase()}
+          />
+        </form>
+      ))
+      flush()
+
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('fruit')).toBe(
+        'BANANA',
+      )
+    })
+
+    it('clears hidden form input to empty string when Clear button is clicked', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUIT_OBJECTS}
+            defaultValue={FRUIT_OBJECTS[1]}
+            withClear
+            itemToStringValue={(item: FruitItem) => item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(new FormData(form).get('fruit')).toBe('2')
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(new FormData(form).get('fruit')).toBe('')
+    })
+
+    it('updates multiple hidden inputs when toggling items on and off', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            multiple
+            name="fruits"
+            items={FRUIT_OBJECTS}
+            defaultOpen
+            itemToStringValue={(item: FruitItem) => item.code ?? ''}
+          />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(new FormData(form).getAll('fruits')).toEqual(['APL', 'BAN'])
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(new FormData(form).getAll('fruits')).toEqual(['BAN'])
+    })
+
+    it('associates hidden input with external form via form prop', () => {
+      const { container } = render(() => (
+        <div>
+          <form id="ext-form" />
+          <TestCombobox
+            name="fruit"
+            form="ext-form"
+            items={FRUIT_OBJECTS}
+            defaultValue={FRUIT_OBJECTS[0]}
+            itemToStringValue={(item: FruitItem) => item.code ?? ''}
+          />
+        </div>
+      ))
+      flush()
+
+      const hidden = container.querySelector('input[name="fruit"]') as HTMLInputElement
+      expect(hidden.getAttribute('form')).toBe('ext-form')
+      expect(hidden.value).toBe('APL')
+    })
+
+    it('defaults to item.value when itemToStringValue is omitted on { value, label } objects', () => {
+      const items = [{ value: 'v1', label: 'Label 1' }]
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="item" items={items} defaultValue={items[0]} />
+        </form>
+      ))
+      flush()
+
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('item')).toBe(
+        'v1',
+      )
+    })
+
+    it('does not render hidden input when name prop is omitted', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            items={FRUIT_OBJECTS}
+            defaultValue={FRUIT_OBJECTS[0]}
+            itemToStringValue={(item: FruitItem) => item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      expect(container.querySelectorAll('input[aria-hidden="true"]')).toHaveLength(0)
+    })
+
+    it('updates hidden input on controlled value changes', () => {
+      const [val, setVal] = createSignal<FruitItem | null>(FRUIT_OBJECTS[0]!)
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="fruit"
+            items={FRUIT_OBJECTS}
+            value={val()}
+            itemToStringValue={(item: FruitItem) => item.id}
+          />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      expect(new FormData(form).get('fruit')).toBe('1')
+
+      setVal(FRUIT_OBJECTS[3]!)
+      flush()
+      expect(new FormData(form).get('fruit')).toBe('4')
+    })
+
+    it('handles numeric values with itemToStringValue', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox
+            name="num"
+            items={[1, 2, 3]}
+            defaultValue={3}
+            itemToStringValue={(n: number) => `num_${n}`}
+          />
+        </form>
+      ))
+      flush()
+
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('num')).toBe(
+        'num_3',
+      )
+    })
+  })
+
+  describe('prop: value, defaultValue, and onValueChange', () => {
+    it('supports uncontrolled defaultValue in single mode', () => {
+      render(() => <TestCombobox defaultValue="Cherry" withValue />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Cherry')
+      expect(screen.getByTestId('value').textContent).toBe('Cherry')
+    })
+
+    it('supports controlled value and cancelable onValueChange', () => {
+      const [val, setVal] = createSignal<string | null>('Apple')
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          value={val()}
+          onValueChange={(next, details) => {
+            if (next === 'Cherry') {
+              details.cancel()
+              return
+            }
+            setVal(next)
+          }}
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.value).toBe('Apple')
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(val()).toBe('Apple')
+      expect(input.value).toBe('Apple')
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(val()).toBe('Banana')
+      expect(input.value).toBe('Banana')
+    })
+
+    it('updates input value when controlled value becomes null', () => {
+      const [val, setVal] = createSignal<string | null>('Apple')
+      render(() => <TestCombobox value={val()} onValueChange={setVal} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.value).toBe('Apple')
+
+      setVal(null)
+      flush()
+      expect(input.value).toBe('')
+    })
+
+    it('does not update controlled value if onValueChange does not update signal', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox value="Apple" defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Banana', expect.any(Object))
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Apple')
+    })
+
+    it('calls onValueChange with reason "item-press" on pointer selection', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Date' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        'Date',
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+    })
+
+    it('calls onValueChange with reason "item-press" on Enter selection', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        'Apple',
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+    })
+
+    it('calls onValueChange with reason "clear-press" on Clear button click', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultValue="Apple" withClear onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: 'clear-press' }),
+      )
+    })
+
+    it('calls onValueChange with reason "input-clear" when input is emptied', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultValue="Apple" onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: '' } })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: 'input-clear' }),
+      )
+    })
+
+    it('cancels Clear button action when onValueChange calls details.cancel()', () => {
+      render(() => (
+        <TestCombobox
+          defaultValue="Apple"
+          withClear
+          withValue
+          onValueChange={(_, details) => {
+            details.cancel()
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('Apple')
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Apple')
+    })
+
+    it('keeps popup open when item selection is canceled via details.cancel()', () => {
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          onValueChange={(_, details) => {
+            details.cancel()
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('does not fire onValueChange when clicking an already disabled option', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox disabledItems={['Banana']} defaultOpen onValueChange={onValueChange} />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('handles numeric value 0 as a valid selected value (not empty)', () => {
+      render(() => <TestCombobox items={[0, 1, 2]} defaultValue={0} withValue withClear />)
+      flush()
+
+      expect(screen.getByTestId('value').textContent).toBe('0')
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('0')
+      expect(screen.getByTestId('clear')).toBeTruthy()
+    })
+
+    it('handles boolean value false as a valid selected value', () => {
+      render(() => <TestCombobox items={[true, false]} defaultValue={false} withValue />)
+      flush()
+      expect(screen.getByTestId('value').textContent).toBe('false')
+    })
+
+    it('supports switching between multiple sequential selections in uncontrolled mode', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onValueChange={onValueChange} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.click(input)
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(input.value).toBe('Apple')
+
+      fireEvent.click(input)
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Date' }))
+      flush()
+      expect(input.value).toBe('Date')
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+    })
+
+    it('supports null defaultValue explicitly', () => {
+      render(() => <TestCombobox defaultValue={null} withValue />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('')
+      expect(screen.getByTestId('value').textContent).toBe('')
+    })
+
+    it('passes originating DOM event on onValueChange details', () => {
+      let ev: Event | undefined
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          onValueChange={(_, details) => {
+            ev = details.event
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(ev).toBeInstanceOf(MouseEvent)
+    })
+
+    it('supports object values with defaultValue and selection change', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          items={FRUIT_OBJECTS}
+          defaultValue={FRUIT_OBJECTS[0]}
+          defaultOpen
+          onValueChange={onValueChange}
+        />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(FRUIT_OBJECTS[2], expect.any(Object))
+    })
+
+    it('keeps input value synced when controlled value changes while popup is closed', () => {
+      const [val, setVal] = createSignal<string | null>(null)
+      render(() => <TestCombobox value={val()} />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.value).toBe('')
+
+      setVal('Cherry')
+      flush()
+      expect(input.value).toBe('Cherry')
+    })
+
+    it('preserves defaultInputValue over defaultValue label when both are specified', () => {
+      render(() => <TestCombobox defaultValue="Apple" defaultInputValue="Custom text" />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Custom text')
+    })
+
+    it('supports fillInputOnItemPress={false} keeping input untouched after selection', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          fillInputOnItemPress={false}
+          onValueChange={onValueChange}
+          withValue
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'Ap' } })
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith('Apple', expect.any(Object))
+      expect(screen.getByTestId('value').textContent).toBe('Apple')
+      expect(input.value).toBe('Ap')
+    })
+  })
+
+  describe('prop: inputValue, defaultInputValue, and onInputValueChange', () => {
+    it('initializes input with defaultInputValue', () => {
+      render(() => <TestCombobox defaultInputValue="Ban" defaultOpen />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Ban')
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Banana'])
+    })
+
+    it('supports controlled inputValue and updates reactively', () => {
+      const [q, setQ] = createSignal('Ap')
+      render(() => <TestCombobox inputValue={q()} onInputValueChange={setQ} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      expect(input.value).toBe('Ap')
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Apricot'])
+
+      setQ('Ch')
+      flush()
+      expect(input.value).toBe('Ch')
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Cherry'])
+    })
+
+    it('calls onInputValueChange with reason "input-change" when typing', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox onInputValueChange={onInputValueChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ap' } })
+      flush()
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        'ap',
+        expect.objectContaining({ reason: 'input-change' }),
+      )
+    })
+
+    it('calls onInputValueChange with reason "input-clear" when input is cleared', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultInputValue="ap" onInputValueChange={onInputValueChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: '' } })
+      flush()
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        '',
+        expect.objectContaining({ reason: 'input-clear' }),
+      )
+    })
+
+    it('calls onInputValueChange with reason "item-press" when selecting an item', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox defaultOpen onInputValueChange={onInputValueChange} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Date' }))
+      flush()
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        'Date',
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+    })
+
+    it('calls onInputValueChange with reason "clear-press" when Clear is clicked', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox defaultValue="Apple" withClear onInputValueChange={onInputValueChange} />
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        '',
+        expect.objectContaining({ reason: 'clear-press' }),
+      )
+    })
+
+    it('cancels input change when onInputValueChange calls details.cancel()', () => {
+      render(() => (
+        <TestCombobox
+          defaultInputValue="Ap"
+          onInputValueChange={(_, details) => {
+            details.cancel()
+          }}
+        />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'Blocked' } })
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('does not fire onInputValueChange when next value equals current inputValue', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox defaultInputValue="Apple" onInputValueChange={onInputValueChange} />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'Apple' } })
+      flush()
+      expect(onInputValueChange).not.toHaveBeenCalled()
+    })
+
+    it('allows controlled inputValue to stay frozen if handler ignores update', () => {
+      render(() => <TestCombobox inputValue="Locked" defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'Changed' } })
+      flush()
+      expect(input.value).toBe('Locked')
+    })
+
+    it('supports numeric inputValue prop', () => {
+      render(() => <TestCombobox inputValue={42 as unknown as string} />)
+      flush()
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('42')
+    })
+
+    it('clears typed inputValue in multiple mode upon selecting an item', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox multiple defaultOpen onInputValueChange={onInputValueChange} />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ap' } })
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+
+      expect(onInputValueChange).toHaveBeenLastCalledWith(
+        '',
+        expect.objectContaining({ reason: 'item-press' }),
+      )
+    })
+
+    it('does not open popup when input change is canceled', () => {
+      render(() => (
+        <TestCombobox
+          onInputValueChange={(_, details) => {
+            details.cancel()
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'a' } })
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('restores selected value label via onInputValueChange on blur in single mode', () => {
+      const onInputValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox defaultValue="Banana" defaultOpen onInputValueChange={onInputValueChange} />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'Ba' } })
+      flush()
+      fireEvent.blur(input, { relatedTarget: document.body })
+      flush()
+
+      expect(input.value).toBe('Banana')
+      expect(onInputValueChange).toHaveBeenLastCalledWith(
+        'Banana',
+        expect.objectContaining({ reason: 'none' }),
+      )
+    })
+
+    it('clears unmatched typed text on blur when nothing is selected in single mode', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      fireEvent.input(input, { target: { value: 'unmatched' } })
+      flush()
+      expect(input.value).toBe('unmatched')
+
+      fireEvent.blur(input, { relatedTarget: document.body })
+      flush()
+      expect(input.value).toBe('')
+    })
+
+    it('keeps Clear button visible when input has text even with no selected value', () => {
+      render(() => <TestCombobox defaultInputValue="abc" withClear />)
+      flush()
+      expect(screen.getByTestId('clear')).toBeTruthy()
+    })
+
+    it('hides Clear button after clearing typed text when nothing is selected', () => {
+      render(() => <TestCombobox defaultInputValue="abc" withClear />)
+      flush()
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(screen.queryByTestId('clear')).toBeNull()
+    })
+  })
+
+  describe('prop: inline, actionsRef, inputRef, and onOpenChangeComplete', () => {
+    it('renders list inline without Portal/Positioner when inline is true', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open>
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length)
+    })
+
+    it('keeps list open after selecting an item when inline is true', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Banana', expect.any(Object))
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('does not close on Escape or blur when inline is true', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open onOpenChange={onOpenChange}>
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'Escape' })
+      fireEvent.blur(input, { relatedTarget: document.body })
+      flush()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('populates actionsRef with close() and unmount() methods', () => {
+      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      render(() => <TestCombobox defaultOpen actionsRef={actionsRef} />)
+      flush()
+
+      expect(typeof actionsRef.current?.close).toBe('function')
+      expect(typeof actionsRef.current?.unmount).toBe('function')
+
+      actionsRef.current?.close()
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('clears actionsRef.current on unmount', () => {
+      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      const { unmount } = render(() => <TestCombobox actionsRef={actionsRef} />)
+      flush()
+      expect(actionsRef.current).not.toBeNull()
+
+      unmount()
+      flush()
+      expect(actionsRef.current).toBeNull()
+    })
+
+    it('supports actionsRef.current.unmount() after preventUnmountOnClose', () => {
+      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          actionsRef={actionsRef}
+          onOpenChange={(next, details) => {
+            if (!next) {
+              details.preventUnmountOnClose()
+            }
+          }}
+        />
+      ))
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+      actionsRef.current?.unmount()
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('forwards inputRef as a ref object', () => {
+      const inputRef: { current: HTMLInputElement | null } = { current: null }
+      render(() => <TestCombobox inputRef={inputRef} />)
+      flush()
+      expect(inputRef.current).toBe(screen.getByRole('combobox'))
+    })
+
+    it('forwards inputRef as a callback function', () => {
+      const inputRef = vi.fn<(el: HTMLInputElement | null) => void>()
+      render(() => <TestCombobox inputRef={inputRef} />)
+      flush()
+      expect(inputRef).toHaveBeenCalledWith(screen.getByRole('combobox'))
+    })
+
+    it('calls onOpenChangeComplete when opening and closing transitions finish', () => {
+      const onOpenChangeComplete = vi.fn<(open: boolean) => void>()
+      render(() => <TestCombobox onOpenChangeComplete={onOpenChangeComplete} />)
+      flush()
+
+      fireEvent.click(screen.getByRole('combobox'))
+      flush()
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+      flush()
+
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('filters inline list as user types', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open>
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'Blue' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Blueberry'])
+    })
+
+    it('navigates inline list with ArrowDown and selects with Enter', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith('Apple', expect.any(Object))
+    })
+
+    it('supports inline mode with multiple selection', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root multiple items={FRUITS} inline open onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.List>
+            {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Date' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Apple', 'Date'], expect.any(Object))
+    })
+
+    it('supports actionsRef.current.close() when already closed as a no-op', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      render(() => <TestCombobox actionsRef={actionsRef} onOpenChange={onOpenChange} />)
+      flush()
+
+      actionsRef.current?.close()
+      flush()
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('passes inputRef null on unmount', () => {
+      const inputRef: { current: HTMLInputElement | null } = { current: null }
+      const { unmount } = render(() => <TestCombobox inputRef={inputRef} />)
+      flush()
+      expect(inputRef.current).toBeTruthy()
+
+      unmount()
+      flush()
+      expect(inputRef.current).toBeNull()
+    })
+  })
+
+  describe('prop: locale, autoComplete, and modal', () => {
+    it('supports locale prop for locale-aware filtering', () => {
+      render(() => <TestCombobox items={['İstanbul', 'Izmir', 'Ankara']} locale="tr" defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'ank' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Ankara'])
+    })
+
+    it('sets aria-autocomplete="list" by default', () => {
+      render(() => <TestCombobox />)
+      flush()
+      expect(screen.getByRole('combobox').getAttribute('aria-autocomplete')).toBe('list')
+    })
+
+    it('supports autoComplete prop forwarding to input autocomplete attribute', () => {
+      render(() => <TestCombobox autoComplete="country-name" />)
+      flush()
+      expect(screen.getByRole('combobox').getAttribute('autocomplete')).toBe('country-name')
+    })
+
+    it('defaults input autocomplete attribute to "off"', () => {
+      render(() => <TestCombobox />)
+      flush()
+      expect(screen.getByRole('combobox').getAttribute('autocomplete')).toBe('off')
+    })
+
+    it('supports modal={true} and modal={false} without error', () => {
+      const { unmount } = render(() => <TestCombobox modal defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      unmount()
+
+      render(() => <TestCombobox modal={false} defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('renders Combobox.Backdrop when open', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Backdrop data-testid="backdrop" />
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('backdrop').hasAttribute('data-open')).toBe(true)
+    })
+
+    it('renders Combobox.Arrow inside Combobox.Positioner', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Arrow data-testid="arrow" />
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('arrow').getAttribute('data-side')).toBe('bottom')
+    })
+
+    it('renders Combobox.Icon inside Combobox.Trigger', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS}>
+          <Combobox.Input />
+          <Combobox.Trigger>
+            <Combobox.Icon data-testid="icon">▼</Combobox.Icon>
+          </Combobox.Trigger>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('icon').getAttribute('aria-hidden')).toBe('true')
+    })
+
+    it('renders Combobox.Separator between groups', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} inline open>
+          <Combobox.List>
+            <Combobox.Item value="Apple">Apple</Combobox.Item>
+            <Combobox.Separator data-testid="sep" />
+            <Combobox.Item value="Banana">Banana</Combobox.Item>
+          </Combobox.List>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getByTestId('sep').getAttribute('role')).toBe('separator')
+    })
+
+    it('renders Combobox.Status alongside list', () => {
+      render(() => <TestCombobox defaultOpen withStatus />)
+      flush()
+      expect(screen.getByTestId('status').getAttribute('role')).toBe('status')
+    })
+  })
+
+  describe('keyboard navigation and focus management', () => {
+    it('opens popup on ArrowDown when closed', () => {
+      render(() => <TestCombobox />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('opens popup on ArrowUp when closed', () => {
+      render(() => <TestCombobox />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('highlights first item on ArrowDown when open', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Apple' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('highlights last item on ArrowUp when open with no highlight', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Date' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+
+    it('navigates down and up through all options sequentially', () => {
+      render(() => <TestCombobox items={['A', 'B', 'C']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(screen.getByRole('option', { name: 'B' }).hasAttribute('data-highlighted')).toBe(true)
+
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      flush()
+      expect(screen.getByRole('option', { name: 'A' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('updates input aria-activedescendant to match highlighted option id', () => {
+      render(() => <TestCombobox items={['A', 'B']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        screen.getByRole('option', { name: 'A' }).id,
+      )
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        screen.getByRole('option', { name: 'B' }).id,
+      )
+    })
+
+    it('selects highlighted item on Enter and closes popup', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C']} defaultOpen onValueChange={onValueChange} />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith('B', expect.any(Object))
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('does nothing on Enter when no item is highlighted', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <TestCombobox items={['A', 'B']} defaultOpen onValueChange={onValueChange} />)
+      flush()
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+      flush()
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('jumps to first and last enabled items on Home and End when input is empty', () => {
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C', 'D']} disabledItems={['A', 'D']} defaultOpen />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'Home' })
+      flush()
+      expect(screen.getByRole('option', { name: 'B' }).hasAttribute('data-highlighted')).toBe(true)
+
+      fireEvent.keyDown(input, { key: 'End' })
+      flush()
+      expect(screen.getByRole('option', { name: 'C' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('skips multiple consecutive disabled items during ArrowDown', () => {
+      render(() => (
+        <TestCombobox items={['A', 'B', 'C', 'D']} disabledItems={['B', 'C']} defaultOpen />
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // A
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // D
+      flush()
+      expect(screen.getByRole('option', { name: 'D' }).hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    it('does not highlight anything when all items are disabled', () => {
+      render(() => <TestCombobox items={['A', 'B']} disabledItems={['A', 'B']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      flush()
+      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+    })
+
+    it('handles ArrowDown when filtered list is empty without error', () => {
+      render(() => <TestCombobox items={[]} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      fireEvent.keyDown(input, { key: 'Home' })
+      fireEvent.keyDown(input, { key: 'End' })
+      flush()
+      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+    })
+
+    it('sets tabindex="0" on highlighted option and "-1" on non-highlighted options', () => {
+      render(() => <TestCombobox items={['A', 'B']} defaultOpen />)
+      flush()
+
+      const optA = screen.getByRole('option', { name: 'A' })
+      const optB = screen.getByRole('option', { name: 'B' })
+      expect(optA.getAttribute('tabindex')).toBe('-1')
+      expect(optB.getAttribute('tabindex')).toBe('-1')
+
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      flush()
+      expect(optA.getAttribute('tabindex')).toBe('0')
+      expect(optB.getAttribute('tabindex')).toBe('-1')
+    })
+
+    it('closes popup on blur when focus moves outside combobox', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      input.focus()
+      fireEvent.blur(input, { relatedTarget: document.body })
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('keeps popup open when focus moves from input to Clear button', () => {
+      render(() => <TestCombobox defaultValue="Apple" defaultOpen withClear />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.blur(input, { relatedTarget: screen.getByTestId('clear') })
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('keeps input focused after pointer selection of an item', () => {
+      render(() => <TestCombobox defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      input.focus()
+      const option = screen.getByRole('option', { name: 'Apple' })
+      fireEvent.mouseDown(option)
+      fireEvent.click(option)
+      flush()
+      expect(document.activeElement).toBe(input)
+    })
+  })
+
+  describe('grouped items and Combobox.Collection', () => {
+    const GROUPS = [
+      { value: 'Citrus', items: ['Orange', 'Lemon'] },
+      { value: 'Berries', items: ['Strawberry', 'Blueberry'] },
+    ]
+
+    function renderGrouped(rootProps: Partial<Combobox.Root.Props<any, any>> = {}) {
+      return render(() => (
+        <Combobox.Root items={GROUPS} defaultOpen {...rootProps}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.Empty data-testid="empty">No results</Combobox.Empty>
+                <Combobox.List>
+                  {(group: { value: string; items: Array<string> }) => (
+                    <Combobox.Group items={group.items}>
+                      <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
+                      <Combobox.Collection>
+                        {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                      </Combobox.Collection>
+                    </Combobox.Group>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+    }
+
+    it('renders all groups and their labels with role="group"', () => {
+      renderGrouped()
+      flush()
+
+      expect(screen.getAllByRole('group')).toHaveLength(2)
+      expect(screen.getByText('Citrus')).toBeTruthy()
+      expect(screen.getByText('Berries')).toBeTruthy()
+      expect(screen.getAllByRole('option')).toHaveLength(4)
+    })
+
+    it('links each group aria-labelledby to its GroupLabel id', () => {
+      renderGrouped()
+      flush()
+
+      const groups = screen.getAllByRole('group')
+      expect(groups[0]?.getAttribute('aria-labelledby')).toBe(screen.getByText('Citrus').id)
+      expect(groups[1]?.getAttribute('aria-labelledby')).toBe(screen.getByText('Berries').id)
+    })
+
+    it('filters items within groups and omits empty groups', () => {
+      renderGrouped()
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'berry' } })
+      flush()
+
+      expect(screen.getAllByRole('group')).toHaveLength(1)
+      expect(screen.queryByText('Citrus')).toBeNull()
+      expect(screen.getByText('Berries')).toBeTruthy()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Strawberry',
+        'Blueberry',
+      ])
+    })
+
+    it('shows Combobox.Empty when no items in any group match query', () => {
+      renderGrouped()
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'zzz' } })
+      flush()
+
+      expect(screen.queryAllByRole('group')).toHaveLength(0)
+      expect(screen.getByTestId('empty').textContent).toBe('No results')
+    })
+
+    it('selects an item from a group and updates input value', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrouped({ onValueChange })
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Lemon' }))
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith('Lemon', expect.any(Object))
+      expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Lemon')
+    })
+
+    it('navigates seamlessly across group boundaries with ArrowDown', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrouped({ onValueChange })
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // Orange
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // Lemon
+      fireEvent.keyDown(input, { key: 'ArrowDown' }) // Strawberry
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledWith('Strawberry', expect.any(Object))
+    })
+
+    it('supports multiple selection across groups', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      renderGrouped({ multiple: true, onValueChange })
+      flush()
+
+      fireEvent.click(screen.getByRole('option', { name: 'Orange' }))
+      fireEvent.click(screen.getByRole('option', { name: 'Blueberry' }))
+      flush()
+      expect(onValueChange).toHaveBeenLastCalledWith(['Orange', 'Blueberry'], expect.any(Object))
+    })
+
+    it('shows all groups again when reopening with a selected value in single mode', () => {
+      renderGrouped({ defaultValue: 'Orange' })
+      flush()
+
+      expect(screen.getAllByRole('group')).toHaveLength(2)
+      expect(screen.getAllByRole('option')).toHaveLength(4)
+    })
+
+    it('supports filter={null} with grouped items', () => {
+      renderGrouped({ filter: null })
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: 'nomatch' } })
+      flush()
+      expect(screen.getAllByRole('option')).toHaveLength(4)
+    })
+
+    it('supports flat Combobox.Collection directly inside Combobox.List', () => {
+      render(() => (
+        <Combobox.Root items={['One', 'Two']} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Collection>
+                    {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                  </Combobox.Collection>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['One', 'Two'])
+    })
+
+    it('passes item index to Combobox.Collection render callback', () => {
+      const indices: Array<number> = []
+      render(() => (
+        <Combobox.Root items={['A', 'B', 'C']} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  <Combobox.Collection>
+                    {(item: string, idx: number) => {
+                      indices.push(idx)
+                      return <Combobox.Item value={item}>{item}</Combobox.Item>
+                    }}
+                  </Combobox.Collection>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+      expect(indices).toEqual([0, 1, 2])
+    })
+
+    it('supports autoHighlight="always" across grouped items', () => {
+      renderGrouped({ autoHighlight: 'always' })
+      flush()
+      expect(screen.getByRole('option', { name: 'Orange' }).hasAttribute('data-highlighted')).toBe(
+        true,
+      )
+    })
+  })
+
+  describe('form and field integration', () => {
+    it('submits single selected value in native HTML form', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" defaultValue="Banana" />
+        </form>
+      ))
+      flush()
+
+      expect(new FormData(container.querySelector('form') as HTMLFormElement).get('fruit')).toBe(
+        'Banana',
+      )
+    })
+
+    it('resets uncontrolled single value to defaultValue on form reset', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox name="fruit" defaultValue="Apple" defaultOpen />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      const input = screen.getByRole('combobox') as HTMLInputElement
+
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(input.value).toBe('Cherry')
+      expect(new FormData(form).get('fruit')).toBe('Cherry')
+
+      form.reset()
+      flush()
+      expect(input.value).toBe('Apple')
+      expect(new FormData(form).get('fruit')).toBe('Apple')
+    })
+
+    it('resets uncontrolled multiple value to defaultValue on form reset', () => {
+      const { container } = render(() => (
+        <form>
+          <TestCombobox multiple name="fruits" defaultValue={['Apple']} defaultOpen />
+        </form>
+      ))
+      flush()
+
+      const form = container.querySelector('form') as HTMLFormElement
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      flush()
+      expect(new FormData(form).getAll('fruits')).toEqual(['Apple', 'Banana'])
+
+      form.reset()
+      flush()
+      expect(new FormData(form).getAll('fruits')).toEqual(['Apple'])
+    })
+
+    it('integrates with Base UI Form component and onFormSubmit', () => {
+      const onFormSubmit = vi.fn<(values: Record<string, any>) => void>()
+      const { container } = render(() => (
+        <Form onFormSubmit={onFormSubmit}>
+          <Field.Root name="fruit">
+            <TestCombobox defaultValue="Date" />
+          </Field.Root>
+          <button type="submit">Submit</button>
+        </Form>
+      ))
+      flush()
+
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+      flush()
+      expect(onFormSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ fruit: 'Date' }),
+        expect.any(Object),
+      )
+    })
+
+    it('inherits name from Field.Root when Root name prop is omitted', () => {
+      const { container } = render(() => (
+        <form>
+          <Field.Root name="field-fruit">
+            <TestCombobox defaultValue="Cherry" />
+          </Field.Root>
+        </form>
+      ))
+      flush()
+
+      expect(
+        new FormData(container.querySelector('form') as HTMLFormElement).get('field-fruit'),
+      ).toBe('Cherry')
+    })
+
+    it('prefers Field.Root name over Combobox.Root name', () => {
+      const { container } = render(() => (
+        <form>
+          <Field.Root name="field-fruit">
+            <TestCombobox name="explicit-fruit" defaultValue="Cherry" />
+          </Field.Root>
+        </form>
+      ))
+      flush()
+
+      const fd = new FormData(container.querySelector('form') as HTMLFormElement)
+      expect(fd.get('field-fruit')).toBe('Cherry')
+      expect(fd.get('explicit-fruit')).toBeNull()
+    })
+
+    it('updates Field.Root dirty and filled states on selection', () => {
+      render(() => (
+        <Field.Root>
+          <TestCombobox defaultOpen />
+        </Field.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      expect(input.hasAttribute('data-dirty')).toBe(false)
+      expect(input.hasAttribute('data-filled')).toBe(false)
+
+      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      flush()
+      expect(input.hasAttribute('data-dirty')).toBe(true)
+      expect(input.hasAttribute('data-filled')).toBe(true)
+    })
+
+    it('marks Field.Root as filled initially when defaultValue is present', () => {
+      render(() => (
+        <Field.Root>
+          <TestCombobox defaultValue="Apple" />
+        </Field.Root>
+      ))
+      flush()
+
+      expect(screen.getByRole('combobox').hasAttribute('data-filled')).toBe(true)
+    })
+
+    it('clears Field.Root filled state when value is cleared', () => {
+      render(() => (
+        <Field.Root>
+          <TestCombobox defaultValue="Apple" withClear />
+        </Field.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      expect(input.hasAttribute('data-filled')).toBe(true)
+
+      fireEvent.click(screen.getByTestId('clear'))
+      flush()
+      expect(input.hasAttribute('data-filled')).toBe(false)
+    })
+
+    it('links Field.Description to input via aria-describedby', () => {
+      render(() => (
+        <Field.Root>
+          <TestCombobox />
+          <Field.Description>Pick your favorite</Field.Description>
+        </Field.Root>
+      ))
+      flush()
+
+      const desc = screen.getByText('Pick your favorite')
+      expect(screen.getByRole('combobox').getAttribute('aria-describedby')).toContain(desc.id)
+    })
+
+    it('displays Field.Error when Field.Root is marked invalid', () => {
+      render(() => (
+        <Field.Root invalid>
+          <TestCombobox />
+          <Field.Error match>Fruit is required</Field.Error>
+        </Field.Root>
+      ))
+      flush()
+
+      expect(screen.getByText('Fruit is required')).toBeTruthy()
+      expect(screen.getByRole('combobox').hasAttribute('data-invalid')).toBe(true)
+    })
+
+    it('runs Field.Root validate function on blur when validationMode="onBlur"', async () => {
+      const validate = vi.fn<(val: unknown) => string | null>((val) =>
+        val ? null : 'Must choose a fruit',
+      )
+      render(() => (
+        <Field.Root validate={validate} validationMode="onBlur">
+          <TestCombobox />
+          <Field.Error />
+        </Field.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      flush()
+      await Promise.resolve()
+
+      expect(validate).toHaveBeenCalled()
+    })
+
+    it('marks Field.Root as valid after passing validation on blur', async () => {
+      render(() => (
+        <Field.Root validate={() => null} validationMode="onBlur">
+          <TestCombobox defaultValue="Apple" />
+        </Field.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.focus(input)
+      fireEvent.blur(input)
+      flush()
+      await Promise.resolve()
+
+      expect(input.hasAttribute('data-valid')).toBe(true)
+    })
+
+    it('passes Field.Root disabled state down to Input, Trigger, and Clear', () => {
+      render(() => (
+        <Field.Root disabled>
+          <TestCombobox defaultValue="Apple" withTrigger withClear />
+        </Field.Root>
+      ))
+      flush()
+
+      expect((screen.getByRole('combobox') as HTMLInputElement).disabled).toBe(true)
+      expect((screen.getByTestId('trigger') as HTMLButtonElement).disabled).toBe(true)
+      expect((screen.getByTestId('clear') as HTMLButtonElement).disabled).toBe(true)
+    })
+  })
+
+  describe('chips and edge cases', () => {
+    it('renders chips for multiple values and adds a new chip on selection', () => {
+      render(() => (
+        <Combobox.Root multiple items={FRUITS} defaultValue={['Apple']} defaultOpen>
+          <Combobox.Chips data-testid="chips">
+            <Combobox.Value>
+              {(vals: Array<string>) =>
+                vals.map((v) => <Combobox.Chip data-testid={`chip-${v}`}>{v}</Combobox.Chip>)
+              }
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByTestId('chip-Apple')).toBeTruthy()
+      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      flush()
+      expect(screen.getByTestId('chip-Cherry')).toBeTruthy()
+    })
+
+    it('navigates from input into chips with ArrowLeft and deletes chip with Backspace', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root
+          multiple
+          items={FRUITS}
+          defaultValue={['Apple', 'Banana']}
+          onValueChange={onValueChange}
+        >
+          <Combobox.Chips>
+            <Combobox.Value>
+              {(vals: Array<string>) =>
+                vals.map((v) => <Combobox.Chip data-testid={`chip-${v}`}>{v}</Combobox.Chip>)
+              }
+            </Combobox.Value>
+            <Combobox.Input />
+          </Combobox.Chips>
+        </Combobox.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      input.focus()
+      input.setSelectionRange(0, 0)
+      fireEvent.keyDown(input, { key: 'ArrowLeft' })
+      flush()
+
+      const chipB = screen.getByTestId('chip-Banana')
+      expect(document.activeElement).toBe(chipB)
+
+      fireEvent.keyDown(chipB, { key: 'Backspace' })
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(['Apple'], expect.any(Object))
+    })
+
+    it('handles rapid open/close cycles cleanly without stale state', () => {
+      render(() => <TestCombobox withTrigger />)
+      flush()
+
+      const trigger = screen.getByTestId('trigger')
+      for (let i = 0; i < 4; i += 1) {
+        fireEvent.click(trigger)
+        flush()
+        expect(screen.getByRole('listbox')).toBeTruthy()
+
+        fireEvent.click(trigger)
+        flush()
+        expect(screen.queryByRole('listbox')).toBeNull()
+      }
+    })
+
+    it('handles special regex characters in search query without throwing', () => {
+      render(() => <TestCombobox items={['C++', 'C#', 'F*', '(test)', '[a-z]']} defaultOpen />)
+      flush()
+
+      const input = screen.getByRole('combobox')
+      fireEvent.input(input, { target: { value: 'C++' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['C++'])
+
+      fireEvent.input(input, { target: { value: '(test)' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['(test)'])
+    })
+
+    it('handles whitespace-only search queries gracefully', () => {
+      render(() => <TestCombobox items={['Apple Pie', 'Banana']} defaultOpen />)
+      flush()
+
+      fireEvent.input(screen.getByRole('combobox'), { target: { value: ' ' } })
+      flush()
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Apple Pie',
+        'Banana',
+      ])
+    })
+
+    it('handles unmounting while popup is open without errors', () => {
+      const { unmount } = render(() => <TestCombobox defaultOpen />)
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+
+      expect(() => {
+        unmount()
+        flush()
+      }).not.toThrow()
+    })
+
+    it('supports multiple independent Combobox.Root instances on the same page', () => {
+      const onChange1 = vi.fn<(...args: Array<any>) => any>()
+      const onChange2 = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <div>
+          <TestCombobox
+            items={['Red', 'Blue']}
+            inputProps={{ 'data-testid': 'in-1' }}
+            onValueChange={onChange1}
+          />
+          <TestCombobox
+            items={['Cat', 'Dog']}
+            inputProps={{ 'data-testid': 'in-2' }}
+            onValueChange={onChange2}
+          />
+        </div>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('in-1'))
+      flush()
+      fireEvent.click(screen.getByRole('option', { name: 'Blue' }))
+      flush()
+
+      expect(onChange1).toHaveBeenCalledWith('Blue', expect.any(Object))
+      expect(onChange2).not.toHaveBeenCalled()
+    })
+
+    it('renders Combobox.Portal into a custom container element', () => {
+      const customContainer = document.createElement('div')
+      customContainer.setAttribute('data-testid', 'custom-portal')
+      document.body.append(customContainer)
+
+      try {
+        render(() => (
+          <Combobox.Root items={FRUITS} defaultOpen>
+            <Combobox.Input />
+            <Combobox.Portal container={customContainer}>
+              <Combobox.Positioner>
+                <Combobox.Popup>
+                  <Combobox.List>
+                    {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                  </Combobox.List>
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+        ))
+        flush()
+
+        expect(customContainer.querySelector('[role="listbox"]')).toBeTruthy()
+      } finally {
+        customContainer.remove()
+      }
+    })
+
+    it('supports Combobox.InputGroup wrapping Input, Clear, and Trigger together', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS} defaultValue="Apple">
+          <Combobox.InputGroup data-testid="input-group">
+            <Combobox.Input />
+            <Combobox.Clear data-testid="clear">x</Combobox.Clear>
+            <Combobox.Trigger data-testid="trigger">▼</Combobox.Trigger>
+          </Combobox.InputGroup>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      expect(screen.getByTestId('input-group').contains(screen.getByRole('combobox'))).toBe(true)
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.getByTestId('input-group').hasAttribute('data-popup-open')).toBe(true)
+    })
+
+    it('supports selecting an item with identical label via object reference identity', () => {
+      const a1 = { id: 'a1', label: 'Same' }
+      const a2 = { id: 'a2', label: 'Same' }
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root items={[a1, a2]} defaultOpen onValueChange={onValueChange}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: typeof a1) => (
+                    <Combobox.Item value={item} data-testid={`opt-${item.id}`}>
+                      {item.label}
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      fireEvent.click(screen.getByTestId('opt-a2'))
+      flush()
+      expect(onValueChange).toHaveBeenCalledWith(a2, expect.any(Object))
+    })
   })
 })

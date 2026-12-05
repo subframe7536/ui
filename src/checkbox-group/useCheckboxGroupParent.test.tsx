@@ -1,8 +1,12 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { For, Show, createSignal, flush } from 'solid-js'
+import { For, Show, createRoot, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Checkbox } from '../checkbox'
+import { createChangeEventDetails } from '../internals/event-details'
+import { REASONS } from '../internals/reasons'
+
+import { useCheckboxGroupParent } from './useCheckboxGroupParent'
 
 import { CheckboxGroup } from './index'
 
@@ -29,10 +33,7 @@ describe('useCheckboxGroupParent', () => {
 
     const checkboxes = screen
       .getAllByRole('checkbox')
-      .filter(
-        (v) =>
-          v.getAttribute('data-parent') === undefined || v.getAttribute('data-parent') === null,
-      )
+      .filter((v) => v.getAttribute('data-parent') === null)
     const parent = screen.getByTestId('parent')
 
     for (const checkbox of checkboxes) {
@@ -79,6 +80,8 @@ describe('useCheckboxGroupParent', () => {
     expect(parent.getAttribute('aria-checked')).toBe('mixed')
 
     fireEvent.click(screen.getByTestId('b'))
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+
     fireEvent.click(screen.getByTestId('c'))
     expect(parent.getAttribute('aria-checked')).toBe('true')
   })
@@ -120,11 +123,24 @@ describe('useCheckboxGroupParent', () => {
     expect(checkboxA.getAttribute('aria-checked')).toBe('false')
   })
 
-  it('applies space-separated aria-controls, drops unmounted children, and ignores Object.prototype keys', () => {
+  it('applies space-separated aria-controls for all mounted children in allValues order', () => {
+    render(() => (
+      <CheckboxGroup allValues={['a', 'b', 'c']}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root id="id-c" value="c" />
+        <Checkbox.Root id="id-a" value="a" />
+        <Checkbox.Root id="id-b" value="b" />
+      </CheckboxGroup>
+    ))
+
+    expect(screen.getByTestId('parent').getAttribute('aria-controls')).toBe('id-a id-b id-c')
+  })
+
+  it('drops unmounted child id from aria-controls and ignores Object.prototype keys', () => {
     const [showB, setShowB] = createSignal(true)
 
     render(() => (
-      <CheckboxGroup allValues={['a', 'b', 'constructor']}>
+      <CheckboxGroup allValues={['a', 'b', 'constructor', 'toString']}>
         <Checkbox.Root parent data-testid="parent" />
         <For each={['a']}>{(v) => <Checkbox.Root value={v} data-testid={v} />}</For>
         <Show when={showB()}>
@@ -141,6 +157,16 @@ describe('useCheckboxGroupParent', () => {
     setShowB(false)
     flush()
     expect(parent.getAttribute('aria-controls')).toBe(idA)
+  })
+
+  it('omits aria-controls when no child checkboxes are mounted', () => {
+    render(() => (
+      <CheckboxGroup allValues={['a', 'b']}>
+        <Checkbox.Root parent data-testid="parent" />
+      </CheckboxGroup>
+    ))
+
+    expect(screen.getByTestId('parent').getAttribute('aria-controls')).toBeNull()
   })
 
   it('keeps both ids for checkboxes sharing a value and retains the survivor on unmount', () => {
@@ -208,7 +234,76 @@ describe('useCheckboxGroupParent', () => {
     expect(checkboxC.getAttribute('aria-checked')).toBe('false')
   })
 
-  it('supports cancel() from parent, child, and group onValueChange without advancing cycle or polluting snapshot', () => {
+  it('updates mixed snapshot when a different child is clicked mid-cycle', () => {
+    render(() => (
+      <CheckboxGroup defaultValue={['a']} allValues={allValues}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root value="a" data-testid="a" />
+        <Checkbox.Root value="b" data-testid="b" />
+        <Checkbox.Root value="c" data-testid="c" />
+      </CheckboxGroup>
+    ))
+
+    const parent = screen.getByTestId('parent')
+    const boxA = screen.getByTestId('a')
+    const boxB = screen.getByTestId('b')
+    const boxC = screen.getByTestId('c')
+
+    fireEvent.click(boxB)
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+
+    fireEvent.click(parent)
+    expect(parent.getAttribute('aria-checked')).toBe('true')
+
+    fireEvent.click(parent)
+    expect(parent.getAttribute('aria-checked')).toBe('false')
+
+    fireEvent.click(parent)
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+    expect(boxA.getAttribute('aria-checked')).toBe('true')
+    expect(boxB.getAttribute('aria-checked')).toBe('true')
+    expect(boxC.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('transitions from all checked to mixed when a single child is unchecked', () => {
+    render(() => (
+      <CheckboxGroup defaultValue={allValues} allValues={allValues}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root value="a" data-testid="a" />
+        <Checkbox.Root value="b" data-testid="b" />
+        <Checkbox.Root value="c" data-testid="c" />
+      </CheckboxGroup>
+    ))
+
+    const parent = screen.getByTestId('parent')
+    expect(parent.getAttribute('aria-checked')).toBe('true')
+
+    fireEvent.click(screen.getByTestId('b'))
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+
+    fireEvent.click(parent)
+    expect(parent.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('b').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('transitions from mixed to unchecked when the last checked child is unchecked', () => {
+    render(() => (
+      <CheckboxGroup defaultValue={['a']} allValues={allValues}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root value="a" data-testid="a" />
+        <Checkbox.Root value="b" data-testid="b" />
+        <Checkbox.Root value="c" data-testid="c" />
+      </CheckboxGroup>
+    ))
+
+    const parent = screen.getByTestId('parent')
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+
+    fireEvent.click(screen.getByTestId('a'))
+    expect(parent.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('supports cancel() from parent onCheckedChange without calling group onValueChange', () => {
     const parentCancelGroup = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <CheckboxGroup allValues={allValues} onValueChange={parentCancelGroup}>
@@ -224,7 +319,29 @@ describe('useCheckboxGroupParent', () => {
     fireEvent.click(screen.getByTestId('cancel-parent'))
     expect(parentCancelGroup).not.toHaveBeenCalled()
     expect(screen.getByTestId('cancel-child-a').getAttribute('aria-checked')).toBe('false')
+  })
 
+  it('supports cancel() from child onCheckedChange without calling group onValueChange', () => {
+    const groupChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <CheckboxGroup allValues={allValues} onValueChange={groupChange}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root
+          value="a"
+          data-testid="child-a"
+          onCheckedChange={(_, details) => details.cancel()}
+        />
+        <Checkbox.Root value="b" data-testid="child-b" />
+      </CheckboxGroup>
+    ))
+
+    fireEvent.click(screen.getByTestId('child-a'))
+    expect(groupChange).not.toHaveBeenCalled()
+    expect(screen.getByTestId('child-a').getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('parent').getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('supports cancel() from group onValueChange without advancing parent cycle', () => {
     const groupCancelCycle = vi.fn<(...args: Array<any>) => any>(
       (_, details: CheckboxGroup.ChangeEventDetails) => {
         details.cancel()
@@ -245,7 +362,9 @@ describe('useCheckboxGroupParent', () => {
     expect(groupCancelCycle).toHaveBeenCalledTimes(2)
     expect(groupCancelCycle.mock.calls[0]![0]).toEqual(allValues)
     expect(groupCancelCycle.mock.calls[1]![0]).toEqual(allValues)
+  })
 
+  it('supports cancel() from group onValueChange on child click without polluting snapshot', () => {
     const groupCancelChild = vi.fn<(...args: Array<any>) => any>(
       (_, details: CheckboxGroup.ChangeEventDetails) => {
         details.cancel()
@@ -267,7 +386,7 @@ describe('useCheckboxGroupParent', () => {
     expect(groupCancelChild.mock.calls[1]![0]).toEqual([])
   })
 
-  it('respects unchecked and checked disabled child checkboxes', () => {
+  it('respects unchecked disabled child checkbox when toggling parent', () => {
     function UncheckedDisabled() {
       const [value, setValue] = createSignal<Array<string>>([])
       return (
@@ -275,17 +394,28 @@ describe('useCheckboxGroupParent', () => {
           <Checkbox.Root parent data-testid="u-parent" />
           <Checkbox.Root value="a" disabled data-testid="u-a" />
           <Checkbox.Root value="b" data-testid="u-b" />
-          <Checkbox.Root value="c" />
+          <Checkbox.Root value="c" data-testid="u-c" />
         </CheckboxGroup>
       )
     }
 
     render(() => <UncheckedDisabled />)
-    fireEvent.click(screen.getByTestId('u-parent'))
-    expect(screen.getByTestId('u-parent').getAttribute('aria-checked')).toBe('mixed')
+    const parent = screen.getByTestId('u-parent')
+
+    fireEvent.click(parent)
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getByTestId('u-a').getAttribute('aria-checked')).toBe('false')
     expect(screen.getByTestId('u-b').getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('u-c').getAttribute('aria-checked')).toBe('true')
 
+    fireEvent.click(parent)
+    expect(parent.getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('u-a').getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('u-b').getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('u-c').getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('respects checked disabled child checkbox when toggling parent', () => {
     function CheckedDisabled() {
       const [value, setValue] = createSignal<Array<string>>(['a'])
       return (
@@ -293,7 +423,7 @@ describe('useCheckboxGroupParent', () => {
           <Checkbox.Root parent data-testid="c-parent" />
           <Checkbox.Root value="a" disabled data-testid="c-a" />
           <Checkbox.Root value="b" data-testid="c-b" />
-          <Checkbox.Root value="c" />
+          <Checkbox.Root value="c" data-testid="c-c" />
         </CheckboxGroup>
       )
     }
@@ -303,9 +433,121 @@ describe('useCheckboxGroupParent', () => {
     fireEvent.click(cParent)
     expect(screen.getByTestId('c-a').getAttribute('aria-checked')).toBe('true')
     expect(screen.getByTestId('c-b').getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('c-c').getAttribute('aria-checked')).toBe('true')
 
     fireEvent.click(cParent)
     expect(screen.getByTestId('c-a').getAttribute('aria-checked')).toBe('true')
     expect(screen.getByTestId('c-b').getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('c-c').getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('respects both checked and unchecked disabled child checkboxes simultaneously', () => {
+    function MixedDisabled() {
+      const [value, setValue] = createSignal<Array<string>>(['a'])
+      return (
+        <CheckboxGroup value={value()} onValueChange={setValue} allValues={allValues}>
+          <Checkbox.Root parent data-testid="parent" />
+          <Checkbox.Root value="a" disabled data-testid="a" />
+          <Checkbox.Root value="b" disabled data-testid="b" />
+          <Checkbox.Root value="c" data-testid="c" />
+        </CheckboxGroup>
+      )
+    }
+
+    render(() => <MixedDisabled />)
+    const parent = screen.getByTestId('parent')
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+
+    fireEvent.click(parent)
+    expect(screen.getByTestId('a').getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('b').getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('c').getAttribute('aria-checked')).toBe('true')
+
+    fireEvent.click(parent)
+    expect(screen.getByTestId('a').getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('b').getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('c').getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('sets data-indeterminate on parent when partially checked and clears it otherwise', () => {
+    render(() => (
+      <CheckboxGroup defaultValue={['a']} allValues={allValues}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root value="a" data-testid="a" />
+        <Checkbox.Root value="b" data-testid="b" />
+        <Checkbox.Root value="c" data-testid="c" />
+      </CheckboxGroup>
+    ))
+
+    const parent = screen.getByTestId('parent')
+    expect(parent.hasAttribute('data-indeterminate')).toBe(true)
+
+    fireEvent.click(parent)
+    expect(parent.hasAttribute('data-indeterminate')).toBe(false)
+    expect(parent.hasAttribute('data-checked')).toBe(true)
+
+    fireEvent.click(parent)
+    expect(parent.hasAttribute('data-indeterminate')).toBe(false)
+    expect(parent.hasAttribute('data-unchecked')).toBe(true)
+  })
+
+  it('reacts to dynamic allValues prop updates', () => {
+    const [vals, setVals] = createSignal<Array<string>>(['a', 'b'])
+
+    render(() => (
+      <CheckboxGroup defaultValue={['a', 'b']} allValues={vals()}>
+        <Checkbox.Root parent data-testid="parent" />
+        <Checkbox.Root value="a" data-testid="a" />
+        <Checkbox.Root value="b" data-testid="b" />
+        <Show when={vals().includes('c')}>
+          <Checkbox.Root value="c" data-testid="c" />
+        </Show>
+      </CheckboxGroup>
+    ))
+
+    const parent = screen.getByTestId('parent')
+    expect(parent.getAttribute('aria-checked')).toBe('true')
+
+    setVals(['a', 'b', 'c'])
+    flush()
+    expect(parent.getAttribute('aria-checked')).toBe('mixed')
+  })
+
+  it('returns reactive parent and child props when invoked directly in a Solid root', () => {
+    let dispose!: () => void
+    const [val, setVal] = createSignal<Array<string>>(['a'])
+    const onChange = vi.fn<(next: Array<string>) => void>((next) => setVal(next))
+
+    const hook = createRoot((d) => {
+      dispose = d
+      return useCheckboxGroupParent({
+        allValues: () => ['a', 'b'],
+        value: val,
+        onValueChange: onChange,
+      })
+    })
+
+    const unregisterA = hook.registerChildId('a', 'cb-a')
+    const unregisterB = hook.registerChildId('b', 'cb-b')
+
+    expect(hook.getParentProps().indeterminate).toBe(true)
+    expect(hook.getParentProps().checked).toBe(false)
+    expect(hook.getParentProps()['aria-controls']).toBe('cb-a cb-b')
+    expect(hook.getChildProps('a').checked).toBe(true)
+    expect(hook.getChildProps('b').checked).toBe(false)
+
+    const details = createChangeEventDetails(REASONS.none)
+    hook.getChildProps('b').onCheckedChange(true, details)
+    flush()
+    expect(onChange).toHaveBeenCalledWith(['a', 'b'], details)
+    expect(hook.getParentProps().checked).toBe(true)
+    expect(hook.getParentProps().indeterminate).toBe(false)
+
+    unregisterA()
+    expect(hook.getParentProps()['aria-controls']).toBe('cb-b')
+    unregisterB()
+    expect(hook.getParentProps()['aria-controls']).toBeUndefined()
+
+    dispose()
   })
 })

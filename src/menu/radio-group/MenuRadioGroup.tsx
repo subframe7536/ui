@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import type {
@@ -9,7 +9,8 @@ import type {
   IntrinsicElementTag,
   RenderElementProps,
 } from '../../internals/types'
-import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
+import { createId } from '../../internals/utils'
+import { MenuGroupProvider, useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import type { MenuRootChangeEventDetails, MenuRootChangeEventReason } from '../root/MenuRootContext'
 
 import { MenuRadioGroupProvider } from './MenuRadioGroupContext'
@@ -62,7 +63,9 @@ export interface MenuRadioGroupProps<Value = unknown> extends BaseUIComponentPro
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value>): JSX.Element {
-  const groupCtx = useOptionalMenuGroupContext()
+  const parentGroupCtx = useOptionalMenuGroupContext()
+  const groupId = createId(() => props.id, 'menu-radio-group')
+  const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const disabled = createMemo(() => Boolean(props.disabled))
 
   const [value, setValue] = createControllableValue<
@@ -108,25 +111,33 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
   }
 
   return (
-    <MenuRadioGroupProvider
+    <MenuGroupProvider
       value={{
-        value,
-        setValue(next, details) {
-          setValue(next as Value, details)
-        },
-        disabled,
+        groupId: () => parentGroupCtx?.groupId() ?? groupId(),
+        labelId,
+        setLabelId,
       }}
     >
-      <Render
-        role="group"
-        aria-labelledby={props['aria-labelledby'] ?? groupCtx?.labelId()}
-        aria-disabled={disabled() ? 'true' : undefined}
-        data-disabled={disabled() ? '' : undefined}
-        {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
-      />
-    </MenuRadioGroupProvider>
+      <MenuRadioGroupProvider
+        value={{
+          value,
+          setValue(next, details) {
+            setValue(next as Value, details)
+          },
+          disabled,
+        }}
+      >
+        <Render
+          role="group"
+          aria-labelledby={props['aria-labelledby'] ?? labelId() ?? parentGroupCtx?.labelId()}
+          aria-disabled={disabled() ? 'true' : undefined}
+          data-disabled={disabled() ? '' : undefined}
+          {...rest}
+          class={typeof props.class === 'function' ? props.class(state()) : props.class}
+          style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        />
+      </MenuRadioGroupProvider>
+    </MenuGroupProvider>
   )
 }
 

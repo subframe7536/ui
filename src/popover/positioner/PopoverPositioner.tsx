@@ -212,8 +212,8 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
 
   const state = (): PopoverPositionerState => ({
     open: ctx.open(),
-    side: ctx.side(),
-    align: ctx.align(),
+    side: props.side ?? ctx.side(),
+    align: props.align ?? ctx.align(),
     anchorHidden: anchorHidden(),
     instant: ctx.instantType(),
   })

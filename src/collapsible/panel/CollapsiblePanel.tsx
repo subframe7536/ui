@@ -128,6 +128,12 @@ export function createCollapsiblePanel(
     let revertTimeoutId: ReturnType<typeof setTimeout> | undefined
 
     const handleBeforeMatch = (event: Event): void => {
+      if (untrack(context.disabled)) {
+        if (untrack(hiddenUntilFound)) {
+          el.setAttribute('hidden', 'until-found')
+        }
+        return
+      }
       const eventDetails = createChangeEventDetails(REASONS.none, event)
       context.setOpen(true, eventDetails)
 

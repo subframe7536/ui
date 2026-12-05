@@ -5,29 +5,49 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SCROLL_TIMEOUT } from '../constants'
 import { ScrollArea, ScrollAreaScrollbarCssVars, ScrollAreaThumbDataAttributes } from '../index'
 
+function mockMetrics(
+  el: HTMLElement,
+  metrics: {
+    clientWidth?: number
+    clientHeight?: number
+    scrollWidth?: number
+    scrollHeight?: number
+    offsetWidth?: number
+    offsetHeight?: number
+  },
+): void {
+  for (const [key, value] of Object.entries(metrics)) {
+    if (value !== undefined) {
+      Object.defineProperty(el, key, {
+        configurable: true,
+        value,
+      })
+    }
+  }
+}
+
 function defineThumbPointerCapture(thumb: HTMLElement) {
   let capturedId: number | null = null
+  const setPointerCapture = vi.fn<(pointerId: number) => void>((pointerId) => {
+    capturedId = pointerId
+  })
+  const hasPointerCapture = vi.fn<(pointerId: number) => boolean>(
+    (pointerId) => pointerId === capturedId,
+  )
+  const releasePointerCapture = vi.fn<(pointerId: number) => void>((pointerId) => {
+    if (pointerId === capturedId) {
+      capturedId = null
+    }
+  })
   Object.defineProperties(thumb, {
-    setPointerCapture: {
-      configurable: true,
-      value: (pointerId: number) => {
-        capturedId = pointerId
-      },
-    },
-    hasPointerCapture: {
-      configurable: true,
-      value: (pointerId: number) => pointerId === capturedId,
-    },
-    releasePointerCapture: {
-      configurable: true,
-      value: (pointerId: number) => {
-        if (pointerId === capturedId) {
-          capturedId = null
-        }
-      },
-    },
+    setPointerCapture: { configurable: true, value: setPointerCapture },
+    hasPointerCapture: { configurable: true, value: hasPointerCapture },
+    releasePointerCapture: { configurable: true, value: releasePointerCapture },
   })
   return {
+    setPointerCapture,
+    hasPointerCapture,
+    releasePointerCapture,
     dropCapture() {
       capturedId = null
     },
@@ -71,6 +91,32 @@ describe('<ScrollArea.Thumb />', () => {
     expect(hThumb.style.width).toBe(`var(${ScrollAreaScrollbarCssVars.scrollAreaThumbWidth})`)
   })
 
+  it('starts hidden before scrollbar measurement and becomes visible after measurement', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted>
+          <ScrollArea.Thumb data-testid="thumb" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const thumb = screen.getByTestId('thumb')
+    expect(thumb.style.visibility).toBe('hidden')
+
+    mockMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 600,
+    })
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(thumb.style.visibility).toBe('')
+  })
+
   it('handles a thumb gesture safely when no viewport is mounted', () => {
     render(() => (
       <ScrollArea.Root>
@@ -81,10 +127,7 @@ describe('<ScrollArea.Thumb />', () => {
     ))
 
     const thumb = screen.getByTestId('thumb')
-    Object.defineProperties(thumb, {
-      setPointerCapture: { configurable: true, value: () => {} },
-      hasPointerCapture: { configurable: true, value: () => false },
-    })
+    defineThumbPointerCapture(thumb)
 
     fireEvent.pointerDown(thumb, { button: 0, clientY: 0, pointerId: 1 })
     fireEvent.pointerMove(thumb, { clientY: 20, pointerId: 1, buttons: 1 })
@@ -185,15 +228,136 @@ describe('<ScrollArea.Thumb />', () => {
 
     const viewport = screen.getByTestId('viewport')
     const thumb = screen.getByTestId('thumb')
-    const setPointerCapture = vi.fn<(...args: Array<any>) => any>()
-    Object.defineProperty(thumb, 'setPointerCapture', {
-      configurable: true,
-      value: setPointerCapture,
-    })
+    const capture = defineThumbPointerCapture(thumb)
 
     fireEvent.pointerDown(thumb, { button: 2, clientY: 0, pointerId: 1 })
     expect(viewport.style.getPropertyValue('scroll-snap-type')).toBe('y mandatory')
-    expect(setPointerCapture).not.toHaveBeenCalled()
+    expect(capture.setPointerCapture).not.toHaveBeenCalled()
+  })
+
+  it('ignores pointerMove and pointerUp events from a different pointerId', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted data-testid="scrollbar">
+          <ScrollArea.Thumb data-testid="thumb" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollbar = screen.getByTestId('scrollbar')
+    const thumb = screen.getByTestId('thumb')
+
+    mockMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 1000,
+    })
+    mockMetrics(scrollbar, { offsetWidth: 10, offsetHeight: 200 })
+    mockMetrics(thumb, { offsetWidth: 10, offsetHeight: 40 })
+    const capture = defineThumbPointerCapture(thumb)
+
+    fireEvent.pointerDown(thumb, { button: 0, pointerId: 1, clientY: 0 })
+    fireEvent.pointerMove(thumb, { pointerId: 2, buttons: 1, clientY: 80 })
+    expect(viewport.scrollTop).toBe(0)
+
+    fireEvent.pointerUp(thumb, { pointerId: 2 })
+    expect(capture.releasePointerCapture).not.toHaveBeenCalled()
+
+    fireEvent.pointerMove(thumb, { pointerId: 1, buttons: 1, clientY: 80 })
+    expect(viewport.scrollTop).toBe(400)
+  })
+
+  it('ignores a second pointerDown while another pointer still holds capture', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted data-testid="scrollbar">
+          <ScrollArea.Thumb data-testid="thumb" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const thumb = screen.getByTestId('thumb')
+    const capture = defineThumbPointerCapture(thumb)
+
+    fireEvent.pointerDown(thumb, { button: 0, pointerId: 1, clientY: 0 })
+    fireEvent.pointerDown(thumb, { button: 0, pointerId: 2, clientY: 50 })
+
+    expect(capture.setPointerCapture).toHaveBeenCalledTimes(1)
+    expect(capture.setPointerCapture).toHaveBeenCalledWith(1)
+  })
+
+  it('ends drag when pointerMove has buttons === 0', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted data-testid="scrollbar">
+          <ScrollArea.Thumb data-testid="thumb" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollbar = screen.getByTestId('scrollbar')
+    const thumb = screen.getByTestId('thumb')
+
+    mockMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 1000,
+    })
+    mockMetrics(scrollbar, { offsetWidth: 10, offsetHeight: 200 })
+    mockMetrics(thumb, { offsetWidth: 10, offsetHeight: 40 })
+    const capture = defineThumbPointerCapture(thumb)
+
+    fireEvent.pointerDown(thumb, { button: 0, pointerId: 3, clientY: 0 })
+    fireEvent.pointerMove(thumb, { pointerId: 3, buttons: 0, clientY: 80 })
+    flush()
+
+    expect(viewport.scrollTop).toBe(0)
+    expect(capture.releasePointerCapture).toHaveBeenCalledWith(3)
+    expect(thumb.hasAttribute(ScrollAreaThumbDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('scrolls viewport horizontally when dragging horizontal thumb', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="horizontal" keepMounted data-testid="scrollbar">
+          <ScrollArea.Thumb data-testid="thumb" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollbar = screen.getByTestId('scrollbar')
+    const thumb = screen.getByTestId('thumb')
+
+    mockMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 1000,
+      scrollHeight: 200,
+    })
+    mockMetrics(scrollbar, { offsetWidth: 200, offsetHeight: 10 })
+    mockMetrics(thumb, { offsetWidth: 40, offsetHeight: 10 })
+    defineThumbPointerCapture(thumb)
+
+    fireEvent.pointerDown(thumb, { button: 0, pointerId: 4, clientX: 10 })
+    fireEvent.pointerMove(thumb, { pointerId: 4, buttons: 1, clientX: 90 })
+    flush()
+
+    // delta = 80, maxThumbOffset = 160 -> ratio = 0.5 -> scrollLeft = 400
+    expect(viewport.scrollLeft).toBe(400)
+    expect(thumb.hasAttribute(ScrollAreaThumbDataAttributes.scrolling)).toBe(true)
+
+    fireEvent.pointerUp(thumb, { pointerId: 4 })
+    flush()
+    expect(thumb.hasAttribute(ScrollAreaThumbDataAttributes.scrolling)).toBe(false)
   })
 
   it('adds data-scrolling per axis when scrolled and clears after SCROLL_TIMEOUT', () => {
@@ -240,6 +404,89 @@ describe('<ScrollArea.Thumb />', () => {
     vi.advanceTimersByTime(SCROLL_TIMEOUT)
     flush()
     expect(horizontalThumb.hasAttribute(ScrollAreaThumbDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('updates transform on vertical thumb as viewport scrolls', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted data-testid="scrollbar">
+          <ScrollArea.Thumb data-testid="thumb" />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollbar = screen.getByTestId('scrollbar')
+    const thumb = screen.getByTestId('thumb')
+
+    mockMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 1000,
+    })
+    mockMetrics(scrollbar, { offsetWidth: 10, offsetHeight: 200 })
+    mockMetrics(thumb, { offsetWidth: 10, offsetHeight: 40 })
+
+    viewport.scrollTop = 400
+    fireEvent.scroll(viewport)
+    flush()
+
+    // clampedNextHeight = 40, maxThumbOffset = 160, scrollTop = 400 / 800 = 0.5 -> 80px
+    expect(thumb.style.transform).toBe('translate3d(0px, 80px, 0px)')
+  })
+
+  it('composes user pointer handlers on Thumb', () => {
+    const onPointerDown = vi.fn<(...args: Array<any>) => any>()
+    const onPointerMove = vi.fn<(...args: Array<any>) => any>()
+    const onPointerUp = vi.fn<(...args: Array<any>) => any>()
+    const onPointerCancel = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Scrollbar keepMounted>
+          <ScrollArea.Thumb
+            data-testid="thumb"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerCancel}
+          />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const thumb = screen.getByTestId('thumb')
+    defineThumbPointerCapture(thumb)
+    fireEvent.pointerDown(thumb, { button: 0, pointerId: 1 })
+    fireEvent.pointerMove(thumb, { pointerId: 1, buttons: 1 })
+    fireEvent.pointerUp(thumb, { pointerId: 1 })
+    fireEvent.pointerCancel(thumb, { pointerId: 1 })
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+    expect(onPointerMove).toHaveBeenCalledTimes(1)
+    expect(onPointerUp).toHaveBeenCalledTimes(1)
+    expect(onPointerCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('merges string class and object style with base thumb style', () => {
+    render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Scrollbar orientation="vertical" keepMounted>
+          <ScrollArea.Thumb
+            data-testid="thumb"
+            class="my-thumb"
+            style={{ 'background-color': 'rgb(1, 2, 3)' }}
+          />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+    ))
+
+    const thumb = screen.getByTestId('thumb')
+    expect(thumb.className).toBe('my-thumb')
+    expect(thumb.style.backgroundColor).toBe('rgb(1, 2, 3)')
+    expect(thumb.style.height).toBe(`var(${ScrollAreaScrollbarCssVars.scrollAreaThumbHeight})`)
   })
 
   it('supports string and function render props with functional class and style', () => {

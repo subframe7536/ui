@@ -425,7 +425,9 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
       return untrack(() =>
         (props.render as (p: Record<string, unknown>, s: SwitchRootState) => JSX.Element)(
           p as Record<string, unknown>,
-          state(),
+          new Proxy({} as SwitchRootState, {
+            get: (_, key) => state()[key as keyof SwitchRootState],
+          }),
         ),
       )
     }
@@ -467,7 +469,15 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
         ref={[props.ref, assignRootRef]}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={typeof props.style === 'function' ? props.style(state()) : props.style}
-        onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'span'>['onClick']}
+        onClick={
+          ((event: MouseEvent) => {
+            if (untrack(disabled)) {
+              event.preventDefault()
+              return
+            }
+            composeHandlers(props.onClick, handleClick)(event as never)
+          }) as ElementPropsOf<'span'>['onClick']
+        }
         onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'span'>['onFocus']}
         onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'span'>['onBlur']}
         onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Tooltip } from '../index'
 
@@ -31,26 +31,57 @@ describe('<Tooltip.Portal />', () => {
     container.remove()
   })
 
-  it('keeps popup mounted with hidden attribute when keepMounted is true', () => {
-    render(() => (
-      <Tooltip.Root>
-        <Tooltip.Trigger delay={0}>Trigger</Tooltip.Trigger>
-        <Tooltip.Portal keepMounted>
-          <Tooltip.Positioner data-testid="positioner">
-            <Tooltip.Popup data-testid="popup">Content</Tooltip.Popup>
-          </Tooltip.Positioner>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    ))
+  describe('prop: keepMounted', () => {
+    it('keeps popup mounted with hidden attribute when keepMounted is true', () => {
+      render(() => (
+        <Tooltip.Root>
+          <Tooltip.Trigger delay={0}>Trigger</Tooltip.Trigger>
+          <Tooltip.Portal keepMounted>
+            <Tooltip.Positioner data-testid="positioner">
+              <Tooltip.Popup data-testid="popup">Content</Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      ))
 
-    const popup = screen.getByTestId('popup')
-    expect(popup.hasAttribute('hidden')).toBe(true)
-    expect(popup.hasAttribute('data-closed')).toBe(true)
+      const positioner = screen.getByTestId('positioner')
+      const popup = screen.getByTestId('popup')
+      expect(positioner.hasAttribute('hidden')).toBe(true)
+      expect(popup.hasAttribute('hidden')).toBe(true)
+      expect(popup.hasAttribute('data-closed')).toBe(true)
 
-    const trigger = screen.getByRole('button', { name: 'Trigger' })
-    fireEvent.mouseEnter(trigger)
-    expect(popup.hasAttribute('hidden')).toBe(false)
-    expect(popup.hasAttribute('data-open')).toBe(true)
+      const trigger = screen.getByRole('button', { name: 'Trigger' })
+      fireEvent.mouseEnter(trigger)
+      expect(positioner.hasAttribute('hidden')).toBe(false)
+      expect(popup.hasAttribute('hidden')).toBe(false)
+      expect(popup.hasAttribute('data-open')).toBe(true)
+
+      fireEvent.mouseLeave(trigger)
+      expect(positioner.hasAttribute('hidden')).toBe(true)
+      expect(popup.hasAttribute('hidden')).toBe(true)
+      expect(popup.hasAttribute('data-closed')).toBe(true)
+    })
+
+    it('unmounts popup when closed if keepMounted is false', () => {
+      render(() => (
+        <Tooltip.Root>
+          <Tooltip.Trigger delay={0}>Trigger</Tooltip.Trigger>
+          <Tooltip.Portal keepMounted={false}>
+            <Tooltip.Positioner data-testid="positioner">
+              <Tooltip.Popup data-testid="popup">Content</Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      ))
+
+      expect(screen.queryByTestId('popup')).toBeNull()
+      const trigger = screen.getByRole('button', { name: 'Trigger' })
+      fireEvent.mouseEnter(trigger)
+      expect(screen.getByTestId('popup')).not.toBeNull()
+
+      fireEvent.mouseLeave(trigger)
+      expect(screen.queryByTestId('popup')).toBeNull()
+    })
   })
 
   it('throws when Tooltip.Positioner is rendered outside Tooltip.Portal', () => {

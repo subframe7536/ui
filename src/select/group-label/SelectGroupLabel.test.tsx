@@ -31,6 +31,33 @@ describe('select.GroupLabel', () => {
     expect(label.getAttribute('role')).toBe('presentation')
   })
 
+  it('auto-generates an id and associates it with the parent group aria-labelledby', () => {
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Group>
+                <Select.GroupLabel data-testid="group-label">Fruits</Select.GroupLabel>
+                <Select.Item value="apple">
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+              </Select.Group>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const label = screen.getByTestId('group-label')
+    const group = screen.getByRole('group')
+    expect(label.id).toBeTruthy()
+    expect(group.getAttribute('aria-labelledby')).toBe(label.id)
+  })
+
   it('allows overriding aria-hidden', () => {
     render(() => (
       <Select.Root defaultOpen>
@@ -134,6 +161,35 @@ describe('select.GroupLabel', () => {
     expect(group.getAttribute('aria-labelledby')).toBe('new-group-label')
   })
 
+  it('supports class and style callbacks', () => {
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Group>
+                <Select.GroupLabel
+                  data-testid="group-label"
+                  class={() => 'label-cls'}
+                  style={() => ({ 'font-weight': 'bold' })}
+                >
+                  Fruits
+                </Select.GroupLabel>
+              </Select.Group>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const label = screen.getByTestId('group-label')
+    expect(label.className).toBe('label-cls')
+    expect(label.style.fontWeight).toBe('bold')
+  })
+
   describe('prop: render', () => {
     it('labels the group with the id of the render element', () => {
       render(() => (
@@ -158,6 +214,31 @@ describe('select.GroupLabel', () => {
       expect(screen.getByText('Fruits').tagName).toBe('SPAN')
       expect(screen.getByText('Fruits').getAttribute('id')).toBe('custom-group-id')
       expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBe('custom-group-id')
+    })
+
+    it('supports string tag name in render prop', () => {
+      render(() => (
+        <Select.Root defaultOpen>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Group>
+                  <Select.GroupLabel render="h3" id="heading-label">
+                    Fruits
+                  </Select.GroupLabel>
+                </Select.Group>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const label = screen.getByText('Fruits')
+      expect(label.tagName).toBe('H3')
+      expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBe('heading-label')
     })
 
     it('does not reference a missing id when the render element removes it', () => {

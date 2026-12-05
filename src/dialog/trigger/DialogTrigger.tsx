@@ -50,8 +50,7 @@ export interface DialogTriggerProps<Payload = unknown>
  */
 export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Payload>): JSX.Element {
   const rootCtx = useOptionalDialogContext()
-  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
-  if (!rootCtx && !props.handle) {
+  if (!rootCtx && !untrack(() => props.handle)) {
     throw new Error(
       'Base UI: <Dialog.Trigger> must be used within <Dialog.Root> or provided with a handle.',
     )

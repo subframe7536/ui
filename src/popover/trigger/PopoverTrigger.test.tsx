@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { flush } from 'solid-js'
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { REASONS } from '../../internals/reasons'
@@ -7,16 +7,180 @@ import { Popover } from '../index'
 
 afterEach(() => {
   vi.useRealTimers()
+  cleanup()
 })
 
-describe('popover.Trigger', () => {
+describe('<Popover.Trigger />', () => {
   it('throws when rendered outside Popover.Root without a handle', () => {
     expect(() => render(() => <Popover.Trigger>Orphan</Popover.Trigger>)).toThrow(
       /Popover\.Trigger/,
     )
   })
 
-  it('supports disabled and non-native button rendering with keyboard activation', () => {
+  it('renders a native button with default type="button" and ARIA attributes', () => {
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    expect(trigger.tagName).toBe('BUTTON')
+    expect(trigger.getAttribute('type')).toBe('button')
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.hasAttribute('aria-controls')).toBe(false)
+    expect(trigger.hasAttribute('data-popup-open')).toBe(false)
+  })
+
+  it('allows overriding native button type attribute', () => {
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger type="submit">Submit Trigger</Popover.Trigger>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByRole('button', { name: 'Submit Trigger' }).getAttribute('type')).toBe(
+      'submit',
+    )
+  })
+
+  it('toggles popover open and closed on left click and ignores non-primary mouse buttons', () => {
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger>Toggle</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Toggle' })
+
+    fireEvent.click(trigger, { button: 2 })
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    fireEvent.click(trigger, { button: 0 })
+    const popup = screen.getByRole('dialog')
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(trigger.getAttribute('aria-controls')).toBe(popup.id)
+    expect(trigger.hasAttribute('data-popup-open')).toBe(true)
+    expect(trigger.hasAttribute('data-pressed')).toBe(true)
+
+    fireEvent.click(trigger, { button: 0 })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.hasAttribute('aria-controls')).toBe(false)
+    expect(trigger.hasAttribute('data-popup-open')).toBe(false)
+    expect(trigger.hasAttribute('data-pressed')).toBe(false)
+  })
+
+  describe('prop: disabled', () => {
+    it('ignores click interaction when disabled and sets disabled and data-disabled on native button', () => {
+      render(() => (
+        <Popover.Root>
+          <Popover.Trigger disabled>Disabled Trigger</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>Should not open</Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Disabled Trigger' }) as HTMLButtonElement
+      expect(trigger.disabled).toBe(true)
+      expect(trigger.hasAttribute('data-disabled')).toBe(true)
+      expect(trigger.hasAttribute('aria-disabled')).toBe(false)
+
+      fireEvent.click(trigger)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('sets aria-disabled and removes tabindex on disabled non-native button', () => {
+      render(() => (
+        <Popover.Root>
+          <Popover.Trigger render="div" nativeButton={false} disabled>
+            Disabled Div
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>Should not open</Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Disabled Div' })
+      expect(trigger.getAttribute('aria-disabled')).toBe('true')
+      expect(trigger.hasAttribute('data-disabled')).toBe(true)
+      expect(trigger.hasAttribute('tabindex')).toBe(false)
+
+      fireEvent.click(trigger)
+      fireEvent.keyDown(trigger, { key: 'Enter' })
+      fireEvent.keyDown(trigger, { key: ' ' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('does not open on hover when disabled', () => {
+      vi.useFakeTimers()
+
+      render(() => (
+        <Popover.Root>
+          <Popover.Trigger disabled openOnHover delay={0}>
+            Disabled Hover
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>Should not open</Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      fireEvent.mouseEnter(screen.getByRole('button', { name: 'Disabled Hover' }))
+      vi.advanceTimersByTime(500)
+      flush()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('updates disabled state reactively', () => {
+      const [disabled, setDisabled] = createSignal(true)
+
+      render(() => (
+        <Popover.Root>
+          <Popover.Trigger disabled={disabled()}>Reactive Trigger</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>Reactive Body</Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ))
+
+      const trigger = screen.getByRole('button', { name: 'Reactive Trigger' }) as HTMLButtonElement
+      expect(trigger.disabled).toBe(true)
+      fireEvent.click(trigger)
+      expect(screen.queryByRole('dialog')).toBeNull()
+
+      setDisabled(false)
+      flush()
+      expect(trigger.disabled).toBe(false)
+      expect(trigger.hasAttribute('data-disabled')).toBe(false)
+
+      fireEvent.click(trigger)
+      expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+  })
+
+  it('supports non-native button rendering with Enter and Space keyboard activation', () => {
     render(() => (
       <Popover.Root>
         <Popover.Trigger render="div" nativeButton={false}>
@@ -32,6 +196,7 @@ describe('popover.Trigger', () => {
 
     const trigger = screen.getByRole('button', { name: 'Custom Trigger' })
     expect(trigger.tagName).toBe('DIV')
+    expect(trigger.getAttribute('role')).toBe('button')
     expect(trigger.getAttribute('tabindex')).toBe('0')
 
     fireEvent.keyDown(trigger, { key: 'Enter' })
@@ -41,23 +206,21 @@ describe('popover.Trigger', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('ignores interaction when disabled and sets data-disabled', () => {
+  it('ignores non-activation keys on non-native button trigger', () => {
     render(() => (
       <Popover.Root>
-        <Popover.Trigger disabled>Disabled Trigger</Popover.Trigger>
+        <Popover.Trigger render="span" nativeButton={false}>
+          Span Trigger
+        </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner>
-            <Popover.Popup>Should not open</Popover.Popup>
+            <Popover.Popup>Body</Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
     ))
 
-    const trigger = screen.getByRole('button', { name: 'Disabled Trigger' }) as HTMLButtonElement
-    expect(trigger.disabled).toBe(true)
-    expect(trigger.hasAttribute('data-disabled')).toBe(true)
-
-    fireEvent.click(trigger)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Span Trigger' }), { key: 'a' })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -81,6 +244,16 @@ describe('popover.Trigger', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Blocked' }))
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('forwards custom id attribute to the rendered trigger', () => {
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger id="my-trigger-id">ID Trigger</Popover.Trigger>
+      </Popover.Root>
+    ))
+
+    expect(screen.getByRole('button', { name: 'ID Trigger' }).id).toBe('my-trigger-id')
   })
 
   it('opens and closes on hover with delay, closeDelay, and safe-polygon corridor', () => {
@@ -121,6 +294,7 @@ describe('popover.Trigger', () => {
     const popup = screen.getByRole('dialog')
     expect(popup).toBeTruthy()
     expect(onOpenChange.mock.calls[0]?.[1].reason).toBe(REASONS.triggerHover)
+    expect(trigger.hasAttribute('data-pressed')).toBe(false)
 
     vi.spyOn(popup, 'getBoundingClientRect').mockReturnValue({
       left: 80,
@@ -134,19 +308,67 @@ describe('popover.Trigger', () => {
       toJSON: () => ({}),
     })
 
-    // Leave trigger downward toward popup (inside safe polygon corridor)
     fireEvent.mouseLeave(trigger, { clientX: 150, clientY: 131 })
     fireEvent.mouseMove(document, { clientX: 150, clientY: 140 })
     vi.advanceTimersByTime(100)
     flush()
     expect(screen.getByRole('dialog')).toBeTruthy()
 
-    // Move mouse far outside safe polygon -> closes after closeDelay
     fireEvent.mouseMove(document, { clientX: 500, clientY: 500 })
     expect(screen.getByRole('dialog')).toBeTruthy()
     vi.advanceTimersByTime(50)
     flush()
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('cancels pending hover open if mouse leaves before delay completes', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger openOnHover delay={200}>
+          Hover Cancel
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Hover Cancel' })
+    fireEvent.mouseEnter(trigger)
+    vi.advanceTimersByTime(100)
+    fireEvent.mouseLeave(trigger)
+    vi.advanceTimersByTime(200)
+    flush()
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('uses default OPEN_DELAY (300ms) when openOnHover is true without explicit delay', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger openOnHover>Default Delay</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>Delayed Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Default Delay' }))
+    vi.advanceTimersByTime(299)
+    flush()
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    vi.advanceTimersByTime(1)
+    flush()
+    expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
   it('sticks open when clicked after opening on hover', () => {
@@ -169,13 +391,38 @@ describe('popover.Trigger', () => {
     fireEvent.mouseEnter(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
 
-    // Click while hovered -> sticks open
     fireEvent.click(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(trigger.hasAttribute('data-pressed')).toBe(true)
 
-    // Leaving trigger does not close a click-stuck popover
     fireEvent.mouseLeave(trigger, { clientX: 500, clientY: 500 })
     fireEvent.mouseMove(document, { clientX: 500, clientY: 500 })
+    vi.advanceTimersByTime(100)
+    flush()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
+  it('stays open when moving mouse directly from trigger into popup', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger openOnHover delay={0} closeDelay={0}>
+          Trigger
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup>Hover Popup</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Trigger' })
+    fireEvent.mouseEnter(trigger)
+    const popup = screen.getByRole('dialog')
+
+    fireEvent.mouseLeave(trigger, { relatedTarget: popup })
     vi.advanceTimersByTime(100)
     flush()
     expect(screen.getByRole('dialog')).toBeTruthy()

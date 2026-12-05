@@ -1,12 +1,37 @@
-import { render, screen } from '@solidjs/testing-library'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Combobox } from '../index'
 
 describe('<Combobox.Popup />', () => {
-  it('exposes data-open, data-side, data-align, and data-empty', () => {
+  it('exposes open state via data attributes mapping', () => {
     render(() => (
-      <Combobox.Root items={[]} defaultOpen>
+      <Combobox.Root items={['Apple']} open>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const popup = screen.getByTestId('popup')
+    expect(popup.hasAttribute('data-open')).toBe(true)
+    expect(popup.getAttribute('data-side')).toBe('bottom')
+    expect(popup.getAttribute('data-align')).toBe('start')
+    expect(popup.hasAttribute('data-empty')).toBe(false)
+  })
+
+  it('sets data-empty when filtered items list is empty', () => {
+    render(() => (
+      <Combobox.Root items={[]} open>
         <Combobox.Input />
         <Combobox.Portal>
           <Combobox.Positioner>
@@ -17,10 +42,428 @@ describe('<Combobox.Popup />', () => {
         </Combobox.Portal>
       </Combobox.Root>
     ))
+    flush()
+
+    expect(screen.getByTestId('popup').hasAttribute('data-empty')).toBe(true)
+  })
+
+  it('does not set role="dialog" when input renders outside the popup', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} open>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('popup').getAttribute('role')).toBeNull()
+  })
+
+  it('sets role="dialog" and focuses popup input when input renders inside the popup', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} open>
+        <Combobox.Trigger>Open</Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.Input data-testid="popup-input" />
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('popup').getAttribute('role')).toBe('dialog')
+    expect(document.activeElement).toBe(screen.getByTestId('popup-input'))
+  })
+
+  it('honors initialFocus={false} when input is inside the popup', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} defaultOpen>
+        <Combobox.Trigger data-testid="trigger">Open</Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup initialFocus={false} data-testid="popup">
+              <Combobox.Input data-testid="popup-input" />
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(document.activeElement).not.toBe(screen.getByTestId('popup-input'))
+  })
+
+  it('supports initialFocus as a ref object', () => {
+    const customTargetRef: { current: HTMLElement | null } = { current: null }
+    render(() => (
+      <Combobox.Root items={['Apple']} defaultOpen>
+        <Combobox.Trigger>Open</Combobox.Trigger>
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup initialFocus={customTargetRef} data-testid="popup">
+              <button
+                type="button"
+                data-testid="custom-focus"
+                ref={(el) => {
+                  customTargetRef.current = el
+                }}
+              >
+                Focus me
+              </button>
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(document.activeElement).toBe(screen.getByTestId('custom-focus'))
+  })
+
+  it('supports initialFocus as a function returning an element', () => {
+    render(() => (
+      <div>
+        <button type="button" data-testid="external-focus">
+          External
+        </button>
+        <Combobox.Root items={['Apple']} defaultOpen>
+          <Combobox.Trigger>Open</Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup
+                initialFocus={() =>
+                  document.querySelector('[data-testid="external-focus"]') as HTMLElement
+                }
+                data-testid="popup"
+              >
+                <Combobox.List>
+                  <Combobox.Item value="Apple">Apple</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </div>
+    ))
+    flush()
+
+    expect(document.activeElement).toBe(screen.getByTestId('external-focus'))
+  })
+
+  it('calls finalFocus function when popup closes', () => {
+    const finalFocus = vi.fn<() => HTMLElement | null>(() => null)
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup finalFocus={finalFocus} data-testid="popup">
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+    flush()
+
+    expect(finalFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns focus to an explicitly provided element via finalFocus ref when popup closes', () => {
+    const returnRef: { current: HTMLElement | null } = { current: null }
+    render(() => (
+      <div>
+        <button
+          type="button"
+          data-testid="return-target"
+          ref={(el) => {
+            returnRef.current = el
+          }}
+        >
+          Return target
+        </button>
+        <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup finalFocus={returnRef} data-testid="popup">
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </div>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+    flush()
+
+    expect(document.activeElement).toBe(screen.getByTestId('return-target'))
+  })
+
+  it('honors finalFocus={false} and skips returning focus on close', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup finalFocus={false} data-testid="popup">
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+
+    expect(screen.queryByTestId('popup')).toBeNull()
+  })
+
+  it('closes on Escape key with reason escape-key', () => {
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Combobox.Root items={['Apple']} defaultOpen onOpenChange={onOpenChange}>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+
+    expect(screen.queryByTestId('popup')).toBeNull()
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'escape-key' }),
+    )
+  })
+
+  it('closes on outside pointer press with reason outside-press', () => {
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <div>
+        <button type="button" data-testid="outside">
+          Outside
+        </button>
+        <Combobox.Root items={['Apple']} defaultOpen onOpenChange={onOpenChange}>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup data-testid="popup">
+                <Combobox.List>
+                  <Combobox.Item value="Apple">Apple</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </div>
+    ))
+    flush()
+
+    const outside = screen.getByTestId('outside')
+    fireEvent.pointerDown(outside)
+    fireEvent.pointerUp(outside)
+    flush()
+
+    expect(screen.queryByTestId('popup')).toBeNull()
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'outside-press' }),
+    )
+  })
+
+  it('does not close on Escape or outside press when inline is true', () => {
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <div>
+        <button type="button" data-testid="outside">
+          Outside
+        </button>
+        <Combobox.Root items={['Apple']} inline open onOpenChange={onOpenChange}>
+          <Combobox.Input />
+          <Combobox.Popup data-testid="popup">
+            <Combobox.List>
+              <Combobox.Item value="Apple">Apple</Combobox.Item>
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Root>
+      </div>
+    ))
+    flush()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.pointerDown(screen.getByTestId('outside'))
+    fireEvent.pointerUp(screen.getByTestId('outside'))
+    flush()
+
+    expect(screen.getByTestId('popup')).toBeTruthy()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('registers custom popup id onto context and element', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} open>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup id="my-popup" data-testid="popup">
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('popup').id).toBe('my-popup')
+  })
+
+  it('sets data-instant="dismiss" when Escape closes a keepMounted popup', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal keepMounted>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
 
     const popup = screen.getByTestId('popup')
-    expect(popup.hasAttribute('data-open')).toBe(true)
-    expect(popup.hasAttribute('data-empty')).toBe(true)
-    expect(popup.getAttribute('data-side')).toBe('bottom')
+    expect(popup.hasAttribute('data-closed')).toBe(true)
+    expect(popup.getAttribute('data-instant')).toBe('dismiss')
+  })
+
+  it('clears data-instant when controlled open reopens the popup after dismissal', () => {
+    const [open, setOpen] = createSignal(true)
+    render(() => (
+      <Combobox.Root items={['Apple']} open={open()} onOpenChange={setOpen}>
+        <Combobox.Input />
+        <Combobox.Portal keepMounted>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+    expect(open()).toBe(false)
+
+    setOpen(true)
+    flush()
+    expect(screen.getByTestId('popup').hasAttribute('data-open')).toBe(true)
+  })
+
+  it('does not set data-instant when a mouse click on an item closes the popup', () => {
+    render(() => (
+      <Combobox.Root items={['Apple', 'Banana']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal keepMounted>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="popup">
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+    flush()
+
+    expect(screen.getByTestId('popup').getAttribute('data-instant')).toBeNull()
+  })
+
+  it('supports custom render prop, class function, and style function', () => {
+    render(() => (
+      <Combobox.Root items={['Apple']} open>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup
+              data-testid="popup"
+              class={(state) => (state.open ? 'popup-open' : 'popup-closed')}
+              style={(state) => ({ 'z-index': state.open ? '10' : '0' })}
+              render={(props, state) => <section {...props} data-side-state={state.side} />}
+            >
+              <Combobox.List>
+                <Combobox.Item value="Apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    const popup = screen.getByTestId('popup')
+    expect(popup.tagName).toBe('SECTION')
+    expect(popup.className).toBe('popup-open')
+    expect(popup.style.zIndex).toBe('10')
+    expect(popup.getAttribute('data-side-state')).toBe('bottom')
   })
 })
