@@ -25,7 +25,7 @@ export function BasicPopoverDemo() {
       <Popover.Portal>
         <Popover.Positioner sideOffset={8} class="z-50 outline-none">
           <Popover.Popup class="w-72 rounded-xl border bg-white p-4 shadow-md transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <Popover.Arrow class="h-2 w-2 rotate-45 border-l border-t bg-white" />
+            <Popover.Arrow class="size-2 rotate-45 border-gray-200 bg-white data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b)" />
             <Popover.Title class="text-sm font-semibold">Notifications</Popover.Title>
             <Popover.Description class="mt-1 text-sm text-gray-600">
               You are all caught up. Good job!

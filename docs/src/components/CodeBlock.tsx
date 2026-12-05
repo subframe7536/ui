@@ -26,65 +26,82 @@ export function CodeBlock(props: CodeBlockProps): JSX.Element {
     }
   }
 
+  const showPanel = () => !props.embedded && Boolean(props.title || props.lang)
+
   return (
     <div
       class={
         props.embedded
-          ? 'relative bg-[var(--bg-subtle)]'
-          : 'my-5 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]'
+          ? 'codeblock-root relative w-full'
+          : 'codeblock-root my-5 self-stretch rounded-[12px] border border-[var(--color-border)] bg-[var(--color-content)]'
       }
     >
-      <Show when={props.title || (!props.embedded && props.lang)}>
-        <div class="flex items-center justify-between border-b border-[var(--border)] px-4 py-2 text-xs text-[var(--fg-muted)]">
-          <span class="font-mono font-medium text-[var(--fg)]">{props.title ?? props.lang}</span>
+      <Show when={showPanel()}>
+        <div class="codeblock-header flex h-9 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap rounded-t-[11px] border-b border-[var(--color-border)] bg-[var(--gray-s2)] pl-3 pr-1 text-[0.875rem] leading-none text-[var(--gray-t2)]">
+          <span class="font-normal text-[var(--gray-t2)]">{props.title ?? props.lang}</span>
           <Show when={props.code}>
             <button
               type="button"
               onClick={handleCopy}
-              aria-label="Copy code"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-hover)] text-[var(--fg)]) focus-visible:(outline-2 outline-[var(--ring)] outline-offset-1)"
+              aria-label={copied() ? 'Copied' : 'Copy code'}
+              title={copied() ? 'Copied' : 'Copy'}
+              class="docs-ghost-icon-btn"
             >
               <span
                 class={
                   copied()
-                    ? 'i-lucide:check size-3.5 text-emerald-600 dark:text-emerald-400'
+                    ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
                     : 'i-lucide:copy size-3.5'
                 }
               />
-              <span>{copied() ? 'Copied' : 'Copy'}</span>
             </button>
           </Show>
         </div>
       </Show>
 
       <div class="relative">
-        <Show when={!props.title && (props.embedded || !props.lang) && props.code}>
+        <Show when={props.code}>
           <button
             type="button"
             onClick={handleCopy}
-            aria-label="Copy code"
-            class="absolute right-2.5 top-2.5 z-10 inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-1 text-xs text-[var(--fg-muted)] shadow-[var(--shadow-sm)] transition-colors hover:(bg-[var(--bg-hover)] text-[var(--fg)]) focus-visible:(outline-2 outline-[var(--ring)] outline-offset-1)"
+            aria-label={copied() ? 'Copied' : 'Copy code'}
+            title={copied() ? 'Copied' : 'Copy'}
+            class={
+              showPanel()
+                ? 'codeblock-floating-copy docs-ghost-icon-btn hidden absolute right-2 top-2 z-10'
+                : 'codeblock-floating-copy docs-ghost-icon-btn absolute right-2 top-2 z-10'
+            }
           >
             <span
               class={
                 copied()
-                  ? 'i-lucide:check size-3.5 text-emerald-600 dark:text-emerald-400'
+                  ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
                   : 'i-lucide:copy size-3.5'
               }
             />
-            <span>{copied() ? 'Copied' : 'Copy'}</span>
           </button>
         </Show>
 
         <Show
           when={props.html}
           fallback={
-            <pre class="overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-[var(--fg)]">
-              <code>{props.code}</code>
+            <pre class="overflow-x-auto overscroll-x-contain py-2 font-mono text-[0.8125rem] leading-5 text-[var(--color-foreground)]">
+              <code class="block px-3">{props.code}</code>
             </pre>
           }
         >
-          {(html) => <div class="overflow-x-auto p-4" innerHTML={html()} />}
+          {(html) => (
+            <div
+              class={
+                props.embedded
+                  ? 'overflow-x-auto overscroll-x-contain'
+                  : showPanel()
+                    ? 'overflow-x-auto overscroll-x-contain rounded-b-[11px]'
+                    : 'overflow-x-auto overscroll-x-contain rounded-[11px]'
+              }
+              innerHTML={html()}
+            />
+          )}
         </Show>
       </div>
     </div>

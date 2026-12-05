@@ -1,6 +1,6 @@
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { For } from 'solid-js'
+import { For, Show } from 'solid-js'
 
 const FRUITS = ['apple', 'banana', 'cherry']
 
@@ -15,10 +15,19 @@ export function CheckboxGroupBasicDemo() {
       <label class="inline-flex cursor-pointer items-center gap-2 font-medium">
         <Checkbox.Root
           parent
-          class="flex h-4 w-4 items-center justify-center rounded border border-neutral-400 data-[checked]:bg-neutral-900 data-[indeterminate]:bg-neutral-900 data-[checked]:text-white data-[indeterminate]:text-white dark:border-neutral-600 dark:data-[checked]:bg-neutral-100 dark:data-[indeterminate]:bg-neutral-100 dark:data-[checked]:text-neutral-900 dark:data-[indeterminate]:text-neutral-900"
+          class="flex size-4 items-center justify-center rounded border border-neutral-400 data-[checked]:(border-neutral-900 bg-neutral-900 text-white) data-[indeterminate]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-600 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900) dark:data-[indeterminate]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
         >
           <Checkbox.Indicator
-            render={(props, state) => <span {...props}>{state.indeterminate ? '−' : '✓'}</span>}
+            render={(props, state) => (
+              <span {...props}>
+                <Show
+                  when={state.indeterminate}
+                  fallback={<span class="i-lucide:check block size-3" />}
+                >
+                  <span class="i-lucide:minus block size-3" />
+                </Show>
+              </span>
+            )}
           />
         </Checkbox.Root>
         All fruits
@@ -29,9 +38,11 @@ export function CheckboxGroupBasicDemo() {
             <label class="inline-flex cursor-pointer items-center gap-2 capitalize">
               <Checkbox.Root
                 value={fruit}
-                class="flex h-4 w-4 items-center justify-center rounded border border-neutral-400 data-[checked]:bg-neutral-900 data-[checked]:text-white dark:border-neutral-600 dark:data-[checked]:bg-neutral-100 dark:data-[checked]:text-neutral-900"
+                class="flex size-4 items-center justify-center rounded border border-neutral-400 data-[checked]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-600 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
               >
-                <Checkbox.Indicator>✓</Checkbox.Indicator>
+                <Checkbox.Indicator>
+                  <span class="i-lucide:check block size-3" />
+                </Checkbox.Indicator>
               </Checkbox.Root>
               {fruit}
             </label>

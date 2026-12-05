@@ -12,29 +12,30 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
   const isCurrent = (href: string) => stripBase(location.pathname).replace(/\/+$/, '') === href
 
   return (
-    <nav aria-label="Documentation" class="space-y-6">
+    <nav aria-label="Documentation" class="text-[0.875rem] leading-[1.375rem]">
       <For each={DOCS_NAV}>
-        {(section) => (
-          <div>
-            <div class="mb-2 px-2.5 text-xs font-semibold tracking-wide text-[var(--fg)]">
+        {(section, index) => (
+          <div class={index() > 0 ? 'mt-4' : ''}>
+            <div class="inline-flex py-[0.1875rem] font-normal text-[var(--gray-t1)]">
               {section.title}
             </div>
-            <ul class="space-y-0.5">
+            <ul>
               <For each={section.items}>
                 {(item) => (
-                  <li>
+                  <li class="flex">
                     <a
                       href={withBase(item.href)}
                       onClick={() => props.onNavigate?.()}
+                      data-active={isCurrent(item.href) ? '' : undefined}
                       class={
                         isCurrent(item.href)
-                          ? 'flex items-center justify-between rounded-lg bg-[var(--bg-hover)] px-2.5 py-1.5 text-sm font-medium text-[var(--fg)]'
-                          : 'flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])'
+                          ? '-ml-2 block grow rounded-[6px] bg-[var(--gray-s2)] px-2 py-[0.1875rem] font-normal text-[var(--color-foreground)] outline-1 outline-[var(--gray-c2)] -outline-offset-1 select-none focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
+                          : '-ml-2 block grow rounded-[6px] border-y border-transparent px-2 py-[calc(0.1875rem-1px)] font-normal text-[var(--color-foreground)] select-none hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-t2)]) focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
                       }
                     >
                       <span>{item.title}</span>
                       <Show when={item.badge}>
-                        <span class="rounded-full border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--fg-subtle)]">
+                        <span class="ml-1 inline-block -translate-y-0.5 px-0.5 align-middle text-[0.625rem] font-bold uppercase tracking-[0.035em] text-[var(--poppy-t1)] select-none">
                           {item.badge}
                         </span>
                       </Show>
@@ -58,55 +59,45 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
   const isLanding = () => stripBase(location.pathname) === '/'
 
   return (
-    <div class="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--fg)]">
-      <header class="sticky top-0 z-30 h-14 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
-        <div class="mx-auto flex h-full max-w-[1380px] items-center justify-between px-4 sm:px-6">
-          <div class="flex items-center gap-6">
+    <div class="relative z-0 flex min-h-dvh flex-col bg-[var(--color-content)] text-[var(--color-foreground)]">
+      <header class="fixed inset-x-0 top-0 z-30 h-[var(--header-height)] bg-[var(--color-content)] xl:bg-transparent xl:pointer-events-none">
+        <div class="mx-auto flex h-full max-w-[var(--breakpoint-max-layout-width)] items-center justify-between px-6 sm:px-10 md:px-12">
+          <div class="flex items-center gap-6 xl:pointer-events-auto">
             <a
               href={withBase('/')}
-              class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--fg)]"
+              class="flex items-center gap-2 rounded-[6px] text-[0.9375rem] font-bold tracking-[-0.015em] text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
             >
-              <span class="grid size-6 grid-cols-2 gap-0.5 rounded-md bg-[var(--accent)] p-1">
-                <span class="rounded-[1px] bg-[var(--accent-fg)]" />
-                <span class="rounded-[1px] bg-[var(--accent-fg)] opacity-35" />
-                <span class="rounded-[1px] bg-[var(--accent-fg)] opacity-35" />
-                <span class="rounded-[1px] bg-[var(--accent-fg)]" />
+              <span class="grid size-5 grid-cols-2 gap-0.5 rounded-[4px] bg-[var(--color-foreground)] p-[3px]">
+                <span class="rounded-[1px] bg-[var(--color-content)]" />
+                <span class="rounded-[1px] bg-[var(--color-content)] opacity-35" />
+                <span class="rounded-[1px] bg-[var(--color-content)] opacity-35" />
+                <span class="rounded-[1px] bg-[var(--color-content)]" />
               </span>
-              <span class="text-[0.9375rem]">@subf/ui</span>
-              <span class="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg-muted)]">
-                Solid 2
-              </span>
+              <span>@subf/ui</span>
             </a>
 
-            <nav aria-label="Top navigation" class="hidden items-center gap-1 md:flex">
-              <a
-                href={withBase('/overview/quick-start')}
-                class="rounded-md px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
-              >
-                Overview
-              </a>
-              <a
-                href={withBase('/handbook/styling')}
-                class="rounded-md px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
-              >
-                Handbook
-              </a>
-              <a
-                href={withBase('/components/dialog')}
-                class="rounded-md px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
-              >
-                Components
-              </a>
-            </nav>
+            <Show when={isLanding()}>
+              <nav aria-label="Top navigation" class="hidden items-center gap-1 md:flex">
+                <a href={withBase('/overview/quick-start')} class="docs-ghost-btn">
+                  Overview
+                </a>
+                <a href={withBase('/handbook/styling')} class="docs-ghost-btn">
+                  Handbook
+                </a>
+                <a href={withBase('/components/dialog')} class="docs-ghost-btn">
+                  Components
+                </a>
+              </nav>
+            </Show>
           </div>
 
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1 xl:pointer-events-auto">
             <a
               href="https://github.com/subframe7536/ui"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub repository"
-              class="inline-flex size-8 items-center justify-center rounded-lg text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)]) focus-visible:(outline-2 outline-[var(--ring)] outline-offset-1)"
+              class="docs-ghost-icon-btn"
             >
               <span class="i-lucide:github size-4" />
             </a>
@@ -115,7 +106,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)]) focus-visible:(outline-2 outline-[var(--ring)] outline-offset-1)"
+              class="docs-ghost-icon-btn"
             >
               <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
             </button>
@@ -123,26 +114,23 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
             <Dialog.Root open={mobileOpen()} onOpenChange={(next) => setMobileOpen(next)}>
               <Dialog.Trigger
                 aria-label="Open navigation menu"
-                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[var(--fg-muted)] transition-colors hover:(bg-[var(--bg-subtle)] text-[var(--fg)]) lg:hidden"
+                class="docs-ghost-icon-btn lg:hidden"
               >
                 <span class="i-lucide:menu size-4" />
               </Dialog.Trigger>
               <Dialog.Portal>
-                <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+                <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
                 <Dialog.Viewport class="fixed inset-0 z-50 flex justify-start">
-                  <Dialog.Popup class="flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border)] bg-[var(--bg)] p-5 shadow-[var(--shadow-md)] transition-transform duration-200 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full">
-                    <div class="mb-5 flex items-center justify-between">
-                      <Dialog.Title class="text-sm font-semibold text-[var(--fg)]">
+                  <Dialog.Popup class="flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--color-border)] bg-[var(--color-content)] px-6 py-4 shadow-[var(--shadow-4)] transition-transform duration-200 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full">
+                    <div class="mb-4 flex items-center justify-between">
+                      <Dialog.Title class="text-[0.875rem] font-bold text-[var(--color-foreground)]">
                         Navigation
                       </Dialog.Title>
-                      <Dialog.Close
-                        aria-label="Close navigation menu"
-                        class="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-[var(--fg-muted)] hover:(bg-[var(--bg-subtle)] text-[var(--fg)])"
-                      >
+                      <Dialog.Close aria-label="Close navigation menu" class="docs-ghost-icon-btn">
                         <span class="i-lucide:x size-4" />
                       </Dialog.Close>
                     </div>
-                    <div class="flex-1 overflow-y-auto">
+                    <div class="docs-scroll flex-1 overflow-y-auto pl-2 pr-2 pb-8">
                       <SidebarNav onNavigate={() => setMobileOpen(false)} />
                     </div>
                   </Dialog.Popup>
@@ -153,10 +141,13 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
         </div>
       </header>
 
-      <Show when={!isLanding()} fallback={<main class="flex-1">{props.children}</main>}>
-        <div class="mx-auto flex w-full max-w-[1380px] flex-1">
-          <aside class="hidden w-60 shrink-0 border-r border-[var(--border)] lg:block">
-            <div class="sticky top-14 h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 py-8">
+      <Show
+        when={!isLanding()}
+        fallback={<main class="flex-1 pt-[var(--header-height)]">{props.children}</main>}
+      >
+        <div class="mx-auto flex w-full max-w-[var(--breakpoint-max-layout-width)] flex-1 pt-[var(--header-height)] lg:px-12">
+          <aside class="hidden w-[var(--sidebar-width)] shrink-0 lg:block">
+            <div class="docs-scroll fixed top-[var(--header-height)] h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2.5rem)] overflow-y-auto pb-10 pl-2 pr-4">
               <SidebarNav />
             </div>
           </aside>

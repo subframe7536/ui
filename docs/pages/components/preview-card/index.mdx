@@ -31,7 +31,7 @@ export function BasicPreviewCardDemo() {
       <PreviewCard.Portal>
         <PreviewCard.Positioner sideOffset={8} class="z-50 outline-none">
           <PreviewCard.Popup class="w-64 rounded-xl border bg-white p-3.5 shadow-md transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <PreviewCard.Arrow class="h-2 w-2 rotate-45 border-l border-t bg-white" />
+            <PreviewCard.Arrow class="size-2 rotate-45 border-gray-200 bg-white data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b)" />
             <p class="text-sm font-semibold">Typography</p>
             <p class="mt-1 text-xs leading-relaxed text-gray-600">
               The art and technique of arranging type to make written language legible, readable,

@@ -50,35 +50,37 @@ export function DocPage(props: DocPageProps): JSX.Element {
   )
 
   return (
-    <div class="mx-auto flex w-full max-w-[1060px] gap-12 px-5 py-10 sm:px-8 lg:py-12">
-      <article class="min-w-0 max-w-[720px] flex-1">
-        <header class="mb-8 border-b border-[var(--border)] pb-6">
-          <Show when={props.section}>
-            <div class="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--fg-subtle)]">
-              {props.section}
-            </div>
-          </Show>
+    <div class="flex w-full items-start px-6 pt-6 pb-16 sm:px-10 md:px-12 lg:px-0 lg:pt-0">
+      <article class="mx-auto min-w-0 w-full max-w-[48rem] flex-1 lg:mx-0">
+        <header class="mb-6">
           <h1 class="docs-h1">{props.title}</h1>
-          <Show when={props.description}>
-            <p class="mt-3 text-base leading-7 text-[var(--fg-muted)]">{props.description}</p>
-          </Show>
-          <Show when={props.packagePath || props.baseUiHref}>
-            <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
-              <Show when={props.packagePath}>
-                <code class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-1 font-mono text-[var(--fg)]">
-                  {props.packagePath}
-                </code>
+          <Show when={props.description || props.packagePath || props.baseUiHref}>
+            <div class="-mt-3 flex flex-col items-start gap-4 text-[1.125rem] leading-7 text-[var(--gray-t1)] [text-wrap:pretty]">
+              <Show when={props.description}>
+                <p class="m-0">{props.description}</p>
               </Show>
-              <Show when={props.baseUiHref}>
-                <a
-                  href={props.baseUiHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-[var(--fg-muted)] transition-colors hover:(border-[var(--border-strong)] text-[var(--fg)])"
-                >
-                  <span>Base UI reference</span>
-                  <span class="i-lucide:arrow-up-right size-3.5" />
-                </a>
+              <Show when={props.packagePath || props.baseUiHref}>
+                <div class="flex max-w-full flex-wrap items-center gap-x-6 gap-y-0">
+                  <Show when={props.packagePath}>
+                    <span class="-mx-2 inline-flex items-baseline gap-1.5 px-2 py-1 text-[0.875rem] leading-5 text-[var(--color-foreground)]">
+                      <span class="i-lucide:package size-3.5 translate-y-[2px] text-[var(--gray-t1)]" />
+                      <code class="font-mono text-[0.8125rem] text-[var(--color-foreground)]">
+                        {props.packagePath}
+                      </code>
+                    </span>
+                  </Show>
+                  <Show when={props.baseUiHref}>
+                    <a
+                      href={props.baseUiHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-[4px] px-2 py-1 text-[0.875rem] leading-5 text-[var(--color-foreground)] hover:(underline decoration-1 underline-offset-[3px]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
+                    >
+                      <span>Base UI reference</span>
+                      <span class="i-lucide:arrow-up-right size-3.5 translate-y-[2px] text-[var(--gray-t1)]" />
+                    </a>
+                  </Show>
+                </div>
               </Show>
             </div>
           </Show>
@@ -89,20 +91,22 @@ export function DocPage(props: DocPageProps): JSX.Element {
         <Show when={pager().prev || pager().next}>
           <nav
             aria-label="Pagination"
-            class="mt-14 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-6 sm:grid-cols-2"
+            class="mt-14 grid grid-cols-1 gap-3 border-t border-[var(--color-border)] pt-6 sm:grid-cols-2"
           >
             <div>
               <Show when={pager().prev}>
                 {(prev) => (
                   <a
                     href={withBase(prev().href)}
-                    class="group flex flex-col rounded-xl border border-[var(--border)] p-4 transition-colors hover:(border-[var(--border-strong)] bg-[var(--bg-subtle)])"
+                    class="group flex flex-col rounded-[12px] border border-[var(--color-border)] p-4 transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
                   >
-                    <span class="flex items-center gap-1 text-xs text-[var(--fg-subtle)]">
+                    <span class="flex items-center gap-1 text-[0.8125rem] text-[var(--gray-t1)]">
                       <span class="i-lucide:arrow-left size-3.5 transition-transform group-hover:-translate-x-0.5" />
                       <span>Previous</span>
                     </span>
-                    <span class="mt-1 text-sm font-medium text-[var(--fg)]">{prev().title}</span>
+                    <span class="mt-1 text-[0.875rem] font-medium text-[var(--color-foreground)]">
+                      {prev().title}
+                    </span>
                   </a>
                 )}
               </Show>
@@ -112,13 +116,15 @@ export function DocPage(props: DocPageProps): JSX.Element {
                 {(next) => (
                   <a
                     href={withBase(next().href)}
-                    class="group flex flex-col items-end rounded-xl border border-[var(--border)] p-4 text-right transition-colors hover:(border-[var(--border-strong)] bg-[var(--bg-subtle)])"
+                    class="group flex flex-col items-end rounded-[12px] border border-[var(--color-border)] p-4 text-right transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
                   >
-                    <span class="flex items-center gap-1 text-xs text-[var(--fg-subtle)]">
+                    <span class="flex items-center gap-1 text-[0.8125rem] text-[var(--gray-t1)]">
                       <span>Next</span>
                       <span class="i-lucide:arrow-right size-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
-                    <span class="mt-1 text-sm font-medium text-[var(--fg)]">{next().title}</span>
+                    <span class="mt-1 text-[0.875rem] font-medium text-[var(--color-foreground)]">
+                      {next().title}
+                    </span>
                   </a>
                 )}
               </Show>
@@ -128,23 +134,26 @@ export function DocPage(props: DocPageProps): JSX.Element {
       </article>
 
       <Show when={(props.headings?.length ?? 0) > 0}>
-        <aside class="hidden w-52 shrink-0 xl:block">
-          <div class="sticky top-22">
-            <div class="mb-3 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--fg-subtle)]">
+        <div class="hidden w-[var(--sidebar-width)] shrink-0 pl-8 xl:block">
+          <nav
+            aria-label="On this page"
+            class="docs-scroll fixed top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pb-6 text-[0.875rem] leading-[1.375rem]"
+          >
+            <div class="px-2 py-[0.1875rem] text-[0.875rem] font-normal text-[var(--color-foreground)]">
               On this page
             </div>
-            <ul class="space-y-1.5 border-l border-[var(--border)] text-[0.8125rem]">
+            <ul class="mt-1 flex flex-col items-start text-[var(--gray-t1)]">
               <For each={props.headings}>
                 {(heading) => {
                   const isActive = () => activeSlug() === heading.slug
                   return (
-                    <li>
+                    <li class={heading.depth === 3 ? 'pl-3' : ''}>
                       <a
                         href={`#${heading.slug}`}
                         class={
                           isActive()
-                            ? `block -ml-px border-l border-[var(--fg)] py-0.5 font-medium text-[var(--fg)] transition-colors ${heading.depth === 3 ? 'pl-6' : 'pl-3.5'}`
-                            : `block -ml-px border-l border-transparent py-0.5 text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] ${heading.depth === 3 ? 'pl-6' : 'pl-3.5'}`
+                            ? 'inline-flex rounded-[6px] px-2 py-[0.1875rem] font-medium text-[var(--color-foreground)] hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-p1)]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
+                            : 'inline-flex rounded-[6px] px-2 py-[0.1875rem] text-[var(--gray-t1)] hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-p1)]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
                         }
                       >
                         {heading.text}
@@ -154,8 +163,8 @@ export function DocPage(props: DocPageProps): JSX.Element {
                 }}
               </For>
             </ul>
-          </div>
-        </aside>
+          </nav>
+        </div>
       </Show>
     </div>
   )

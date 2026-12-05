@@ -92,7 +92,7 @@ export function BasicNavigationMenuDemo(): JSX.Element {
       <NavigationMenu.Portal>
         <NavigationMenu.Positioner sideOffset={10} class="z-50 outline-none">
           <NavigationMenu.Popup class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <NavigationMenu.Arrow class="h-2 w-2 rotate-45 border-l border-t border-[var(--border)] bg-[var(--bg-elevated)]" />
+            <NavigationMenu.Arrow class="size-2 rotate-45 border-[var(--border)] bg-[var(--bg-elevated)] data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b)" />
             <NavigationMenu.Viewport class="relative overflow-hidden" />
           </NavigationMenu.Popup>
         </NavigationMenu.Positioner>

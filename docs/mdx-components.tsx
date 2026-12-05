@@ -1,5 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import type { MDXComponents } from 'solid-file-router/mdx'
+import { Show } from 'solid-js'
 
 import { withBase } from './src/base'
 import { CssVarsTable, DataAttributesTable, PropsTable } from './src/components/ApiTable'
@@ -7,6 +8,21 @@ import { Callout } from './src/components/Callout'
 import { CodeBlock } from './src/components/CodeBlock'
 import { Demo } from './src/components/Demo'
 import { DocPage } from './src/components/DocPage'
+
+function HeadingLink(props: { id?: string; children?: JSX.Element }): JSX.Element {
+  return (
+    <Show when={props.id} fallback={props.children}>
+      {(id) => (
+        <a
+          href={`#${id()}`}
+          class="rounded-[6px] text-inherit no-underline hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+        >
+          {props.children}
+        </a>
+      )}
+    </Show>
+  )
+}
 
 export const DOCS_MDX_COMPONENTS: MDXComponents = {
   DocPage,
@@ -18,9 +34,27 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
   CssVarsTable,
 
   h1: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => <h1 {...props} class="docs-h1" />,
-  h2: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => <h2 {...props} class="docs-h2" />,
-  h3: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => <h3 {...props} class="docs-h3" />,
-  h4: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => <h4 {...props} class="docs-h4" />,
+  h2: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => (
+    <h2 {...props} class="docs-h2">
+      <HeadingLink id={typeof props.id === 'string' ? props.id : undefined}>
+        {props.children}
+      </HeadingLink>
+    </h2>
+  ),
+  h3: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => (
+    <h3 {...props} class="docs-h3">
+      <HeadingLink id={typeof props.id === 'string' ? props.id : undefined}>
+        {props.children}
+      </HeadingLink>
+    </h3>
+  ),
+  h4: (props: JSX.HTMLAttributes<HTMLHeadingElement>) => (
+    <h4 {...props} class="docs-h4">
+      <HeadingLink id={typeof props.id === 'string' ? props.id : undefined}>
+        {props.children}
+      </HeadingLink>
+    </h4>
+  ),
   p: (props: JSX.HTMLAttributes<HTMLParagraphElement>) => <p {...props} class="docs-p" />,
   ul: (props: JSX.HTMLAttributes<HTMLUListElement>) => <ul {...props} class="docs-ul" />,
   ol: (props: JSX.HTMLAttributes<HTMLOListElement>) => <ol {...props} class="docs-ol" />,
@@ -39,24 +73,31 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
   hr: (props: JSX.HTMLAttributes<HTMLHRElement>) => <hr {...props} class="docs-hr" />,
   code: (props: JSX.HTMLAttributes<HTMLElement>) => <code {...props} class="docs-inline-code" />,
   table: (props: JSX.HTMLAttributes<HTMLTableElement>) => (
-    <div class="my-5 overflow-x-auto rounded-xl border border-[var(--border)]">
-      <table {...props} class="w-full border-collapse text-left text-sm" />
+    <div class="my-5 overflow-x-auto rounded-[12px] border border-[var(--color-border)]">
+      <table
+        {...props}
+        class="w-full border-separate border-spacing-0 text-left text-[0.875rem] leading-5 text-[var(--gray-t1)]"
+      />
     </div>
   ),
   thead: (props: JSX.HTMLAttributes<HTMLTableSectionElement>) => (
     <thead
       {...props}
-      class="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-xs font-medium uppercase tracking-wider text-[var(--fg-subtle)]"
+      class="bg-[var(--gray-s2)] text-[0.875rem] font-normal text-[var(--color-foreground)]"
     />
   ),
-  tbody: (props: JSX.HTMLAttributes<HTMLTableSectionElement>) => (
-    <tbody {...props} class="divide-y divide-[var(--border)]" />
-  ),
+  tbody: (props: JSX.HTMLAttributes<HTMLTableSectionElement>) => <tbody {...props} />,
   th: (props: JSX.ThHTMLAttributes<HTMLTableCellElement>) => (
-    <th {...props} class="px-4 py-2.5 font-medium" />
+    <th
+      {...props}
+      class="border-b border-[var(--color-border)] px-3 py-2.5 font-normal text-[var(--color-foreground)]"
+    />
   ),
   td: (props: JSX.TdHTMLAttributes<HTMLTableCellElement>) => (
-    <td {...props} class="px-4 py-2.5 text-[var(--fg-muted)]" />
+    <td
+      {...props}
+      class="border-b border-[var(--color-border)] px-3 py-2.5 [tr:last-child>&]:border-b-0"
+    />
   ),
 }
 

@@ -11,7 +11,7 @@ export function BasicPopoverDemo(): JSX.Element {
       <Popover.Portal>
         <Popover.Positioner sideOffset={8} class="z-50 outline-none">
           <Popover.Popup class="w-72 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <Popover.Arrow class="h-2 w-2 rotate-45 border-l border-t border-[var(--border)] bg-[var(--bg-elevated)]" />
+            <Popover.Arrow class="size-2 rotate-45 border-[var(--border)] bg-[var(--bg-elevated)] data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b) data-[side=left]:(-right-1 border-t border-r) data-[side=right]:(-left-1 border-b border-l)" />
             <Popover.Title class="text-sm font-semibold tracking-tight text-[var(--fg)]">
               Notifications
             </Popover.Title>

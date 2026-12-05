@@ -37,11 +37,11 @@ export function ScrollableSelectDemo(): JSX.Element {
 
       <Select.Portal>
         <Select.Positioner sideOffset={6} class="z-50 outline-none">
-          <Select.Popup class="min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] origin-[var(--transform-origin)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100) data-[side=none]:transition-none">
-            <Select.ScrollUpArrow class="flex h-6 cursor-default items-center justify-center border-b border-[var(--border)] bg-[var(--bg-elevated)] text-xs text-[var(--fg-muted)]">
+          <Select.Popup class="flex flex-col min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] origin-[var(--transform-origin)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100) data-[side=none]:transition-none">
+            <Select.ScrollUpArrow class="flex h-6 shrink-0 cursor-default items-center justify-center border-b border-[var(--border)] bg-[var(--bg-elevated)] text-xs text-[var(--fg-muted)]">
               <span class="i-lucide:chevron-up size-3.5" />
             </Select.ScrollUpArrow>
-            <Select.List class="max-h-52 overflow-y-auto p-1 outline-none">
+            <Select.List class="min-h-0 max-h-52 flex-1 overflow-y-auto p-1 outline-none">
               <For each={TIMEZONES}>
                 {(item) => (
                   <Select.Item
@@ -56,7 +56,7 @@ export function ScrollableSelectDemo(): JSX.Element {
                 )}
               </For>
             </Select.List>
-            <Select.ScrollDownArrow class="flex h-6 cursor-default items-center justify-center border-t border-[var(--border)] bg-[var(--bg-elevated)] text-xs text-[var(--fg-muted)]">
+            <Select.ScrollDownArrow class="flex h-6 shrink-0 cursor-default items-center justify-center border-t border-[var(--border)] bg-[var(--bg-elevated)] text-xs text-[var(--fg-muted)]">
               <span class="i-lucide:chevron-down size-3.5" />
             </Select.ScrollDownArrow>
           </Select.Popup>

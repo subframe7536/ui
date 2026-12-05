@@ -6,24 +6,31 @@ import { getDocsShikiCss } from './build/shiki.ts'
 
 const shortcuts = {
   'docs-h1':
-    'text-3xl sm:text-[2rem] font-semibold tracking-[-0.025em] text-[var(--fg)] leading-tight',
+    'mb-4 text-[2.125rem] leading-[2.7rem] font-bold tracking-[-0.02em] text-[var(--color-foreground)] [text-wrap:balance]',
   'docs-h2':
-    'text-xl sm:text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--fg)] mt-12 mb-4 pb-2.5 border-b border-[var(--border)] scroll-mt-20',
+    'mt-10 mb-4 text-[1.3125rem] leading-[1.625rem] font-bold tracking-[-0.015em] text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
   'docs-h3':
-    'text-base sm:text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--fg)] mt-8 mb-3 scroll-mt-20',
-  'docs-h4': 'text-sm font-semibold text-[var(--fg)] mt-6 mb-2 scroll-mt-20',
-  'docs-p': 'text-[0.9375rem] leading-7 text-[var(--fg-muted)] mb-4',
-  'docs-ul': 'list-disc pl-5 mb-4 space-y-1.5 text-[0.9375rem] leading-7 text-[var(--fg-muted)]',
-  'docs-ol': 'list-decimal pl-5 mb-4 space-y-1.5 text-[0.9375rem] leading-7 text-[var(--fg-muted)]',
-  'docs-li': 'leading-7',
+    'mt-8 mb-1.5 text-[1.125rem] leading-[1.75rem] font-bold tracking-[-0.01em] text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+  'docs-h4':
+    'mt-8 mb-1.5 text-[1rem] leading-6 font-bold text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+  'docs-p': 'mb-4 text-[1rem] leading-6 text-[var(--color-foreground)]',
+  'docs-ul':
+    'mb-4 ml-[1.125rem] list-disc space-y-0.5 text-[1rem] leading-6 text-[var(--color-foreground)]',
+  'docs-ol':
+    'mb-4 ml-7 list-decimal space-y-0.5 text-[1rem] leading-6 text-[var(--color-foreground)]',
+  'docs-li': 'mb-0.5 leading-6 [&>p]:mb-2',
   'docs-a':
-    'text-[var(--fg)] font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--fg)] transition-colors',
+    'inline w-fit text-current underline decoration-1 underline-offset-4 hover:no-underline active:(bg-[var(--gray-t2)] text-[var(--gray-s1)]) focus-visible:(outline-2 outline-current outline-offset-2 rounded-[4px])',
   'docs-blockquote':
-    'my-5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3 text-sm text-[var(--fg-muted)] [&>p]:mb-0',
+    'my-5 rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s2)] px-4 py-3 text-[0.875rem] leading-5 text-[var(--gray-t1)] [&>p]:mb-0',
   'docs-inline-code':
-    'rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[0.8125rem] text-[var(--fg)]',
-  'docs-strong': 'font-semibold text-[var(--fg)]',
-  'docs-hr': 'my-8 border-t border-[var(--border)]',
+    'font-mono text-[0.9375em] leading-normal tracking-[-0.01em] text-[var(--color-foreground)]',
+  'docs-strong': 'font-bold text-[var(--color-foreground)]',
+  'docs-hr': 'my-8 border-0 border-t border-[var(--color-border)]',
+  'docs-ghost-btn':
+    'relative inline-flex h-7 cursor-default items-center gap-1.5 rounded-[8px] px-2 text-[0.8125rem] leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
+  'docs-ghost-icon-btn':
+    'relative inline-flex size-7 cursor-default items-center justify-center rounded-[8px] text-[0.8125rem] leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
 }
 
 export default defineConfig<PresetWind4Theme>({
@@ -65,72 +72,273 @@ export default defineConfig<PresetWind4Theme>({
     {
       getCSS: () => `
 :root {
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f8;
-  --bg-elevated: #ffffff;
-  --bg-hover: #f0f0f2;
-  --fg: #111113;
-  --fg-muted: #55565e;
-  --fg-subtle: #787a84;
-  --border: #e4e4e7;
-  --border-strong: #c8c8cf;
-  --accent: #111113;
-  --accent-fg: #ffffff;
-  --ring: #2563eb;
-  --demo-grid: rgba(17, 17, 19, 0.06);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 10px 30px -10px rgba(0, 0, 0, 0.14), 0 4px 12px -4px rgba(0, 0, 0, 0.08);
+  /* Base UI docs gray & accent palette (light) */
+  --gray-s1: hsl(0deg 0% 99%);
+  --gray-s2: hsl(0deg 0% 97.5%);
+  --gray-c1: hsl(0deg 0% 95.25%);
+  --gray-c2: hsl(0deg 0% 94%);
+  --gray-c3: hsl(0deg 0% 88%);
+  --gray-p1: hsl(0deg 0% 55%);
+  --gray-p2: hsl(0deg 0% 51%);
+  --gray-t1: hsl(0deg 0% 46.4%);
+  --gray-t2: hsl(0deg 0% 18%);
+
+  --blackA-1: hsl(0deg 0% 0% / 4%);
+  --blackA-2: hsl(0deg 0% 0% / 8%);
+  --blackA-3: hsl(0deg 0% 0% / 12%);
+  --blackA-4: hsl(0deg 0% 0% / 16%);
+  --blackA-5: hsl(0deg 0% 0% / 24%);
+  --blackA-6: hsl(0deg 0% 0% / 64%);
+
+  --whiteA-1: hsl(0deg 0% 100% / 4%);
+  --whiteA-2: hsl(0deg 0% 100% / 8%);
+  --whiteA-3: hsl(0deg 0% 100% / 12%);
+  --whiteA-4: hsl(0deg 0% 100% / 16%);
+  --whiteA-5: hsl(0deg 0% 100% / 24%);
+  --whiteA-6: hsl(0deg 0% 100% / 64%);
+
+  --poppy-t1: hsl(10deg 86% 48%);
+  --blue-t1: hsl(211deg 100% 49%);
+  --green-t1: hsl(156deg 81% 29%);
+
+  /* Base UI functional tokens */
+  --color-content: #ffffff;
+  --color-background: var(--gray-s2);
+  --color-foreground: var(--gray-t2);
+  --color-border: var(--blackA-2);
+  --color-popup: #ffffff;
+  --color-selection: hsl(0deg 0% 92%);
+  --color-line-highlight: hsl(205deg 100% 96%);
+  --color-trigger-hover: hsl(0deg 0% 99%);
+  --color-open-trigger-shadow: var(--gray-c3);
+
+  /* Syntax & reference code colors */
+  --color-blue: oklch(45% 0.22 264deg);
+  --color-red: oklch(50% 0.22 31deg);
+  --color-gray: var(--gray-t1);
+  --color-navy: oklch(31% 0.14 264deg);
+  --color-green: oklch(46% 0.14 150deg);
+  --color-violet: oklch(40% 0.22 300deg);
+
+  /* Layout metrics */
+  --header-height: 3rem;
+  --sidebar-width: 17.5rem;
+  --breakpoint-max-layout-width: 89rem;
+  --root-layout-padding-x: 0rem;
+
+  /* Shadows */
+  --shadow-1: 0 1px 1px 0 var(--blackA-1), 0 2px 1px -1px var(--blackA-1), 0 1px 3px 0 var(--blackA-1);
+  --shadow-2: 0 1px 1px 0 var(--blackA-1), 0 1px 3px -1px var(--blackA-1), 0 4px 8px -2px var(--blackA-1);
+  --shadow-4: 0 1px 1px 0 var(--blackA-1), 0 2px 4px -1px var(--blackA-1), 0 4px 8px -2px var(--blackA-1), 0 12px 32px -6px var(--blackA-3), 0 20px 48px -10px var(--blackA-1);
+
+  /* Legacy aliases for existing demo components */
+  --bg: var(--color-content);
+  --bg-subtle: var(--gray-s2);
+  --bg-elevated: var(--color-popup);
+  --bg-hover: var(--gray-c1);
+  --fg: var(--color-foreground);
+  --fg-muted: var(--gray-t1);
+  --fg-subtle: var(--gray-p1);
+  --border: var(--color-border);
+  --border-strong: var(--gray-c3);
+  --accent: var(--gray-t2);
+  --accent-fg: var(--color-content);
+  --ring: var(--gray-t2);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-4);
+
   color-scheme: light;
 }
 
+@media (min-width: 64rem) {
+  :root {
+    --header-height: 4rem;
+    --root-layout-padding-x: 3rem;
+  }
+}
+
 .dark {
-  --bg: #0c0d0f;
-  --bg-subtle: #141519;
-  --bg-elevated: #181a20;
-  --bg-hover: #1e2028;
-  --fg: #f4f4f6;
-  --fg-muted: #a1a3ad;
-  --fg-subtle: #717480;
-  --border: #252730;
-  --border-strong: #393c49;
-  --accent: #f4f4f6;
-  --accent-fg: #0c0d0f;
-  --ring: #60a5fa;
-  --demo-grid: rgba(255, 255, 255, 0.055);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  --gray-s1: hsl(0deg 0% 7.5%);
+  --gray-s2: hsl(0deg 0% 10%);
+  --gray-c1: hsl(0deg 0% 13%);
+  --gray-c2: hsl(0deg 0% 16%);
+  --gray-c3: hsl(0deg 0% 32%);
+  --gray-p1: hsl(0deg 0% 60%);
+  --gray-p2: hsl(0deg 0% 64%);
+  --gray-t1: hsl(0deg 0% 70%);
+  --gray-t2: hsl(0deg 0% 90%);
+
+  --poppy-t1: hsl(10deg 96% 63%);
+  --blue-t1: hsl(210deg 98% 66%);
+  --green-t1: hsl(156deg 68% 54%);
+
+  --color-content: #000000;
+  --color-background: #000000;
+  --color-foreground: var(--gray-t2);
+  --color-border: var(--whiteA-5);
+  --color-popup: var(--gray-s1);
+  --color-selection: hsl(0deg 0% 18%);
+  --color-line-highlight: hsl(205deg 45% 12%);
+  --color-trigger-hover: hsl(0deg 0% 9%);
+  --color-open-trigger-shadow: hsl(0deg 0% 5%);
+
+  --color-blue: oklch(69% 0.18 264deg);
+  --color-red: oklch(80% 0.18 31deg);
+  --color-green: oklch(75% 0.15 150deg);
+  --color-navy: oklch(85% 0.12 264deg);
+  --color-violet: oklch(80% 0.18 280deg);
+
+  --shadow-1: 0 0 0 0 transparent;
+  --shadow-2: 0 0 0 0 transparent;
+  --shadow-4: 0 16px 40px -12px rgba(0, 0, 0, 0.75);
+
   color-scheme: dark;
 }
 
 html {
-  background-color: var(--bg);
-  color: var(--fg);
+  background-color: var(--color-content);
+  color: var(--color-foreground);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  word-break: break-word;
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--fg);
+  background-color: var(--color-content);
+  color: var(--color-foreground);
   margin: 0;
   min-height: 100dvh;
+  min-width: 320px;
+  line-height: 1.5;
+  overflow-y: scroll;
 }
 
-.demo-stage-grid {
-  background-image: radial-gradient(var(--demo-grid) 1px, transparent 1px);
-  background-size: 16px 16px;
+::selection {
+  background-color: var(--color-selection);
 }
 
+/* Base UI link with inline code */
+.docs-a:has(code) {
+  text-decoration-color: var(--color-blue);
+}
+
+/* Base UI collapsible demo code preview */
+.demo-code-collapsed {
+  max-height: calc(5.7 * 1.25rem + 0.5rem);
+  overflow: hidden;
+}
+
+.demo-code-collapsed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-bottom-left-radius: 11px;
+  border-bottom-right-radius: 11px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--gray-s1), transparent 5%) 100%
+  );
+}
+
+/* Base UI floating pill button on demo code block */
+.demo-collapse-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 1.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, hsl(0deg 0% 0% / 4%), hsl(0deg 0% 0% / 10%));
+  white-space: nowrap;
+  z-index: 0;
+}
+
+.dark .demo-collapse-pill {
+  background: linear-gradient(to bottom, hsl(0deg 0% 100% / 12%), hsl(0deg 0% 100% / 24%));
+}
+
+.demo-collapse-pill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border-radius: 9999px;
+  background: var(--color-content);
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px white,
+    0 1px 2px hsl(0deg 0% 0% / 5%),
+    0 2px 8px -1px hsl(0deg 0% 0% / 6%),
+    0 4px 16px -4px hsl(0deg 0% 0% / 5%);
+}
+
+.dark .demo-collapse-pill::before {
+  box-shadow: none;
+}
+
+button:hover > .demo-collapse-pill {
+  background: linear-gradient(to bottom, hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 20%));
+}
+
+.dark button:hover > .demo-collapse-pill {
+  background: linear-gradient(to bottom, hsl(0deg 0% 100% / 16%), hsl(0deg 0% 100% / 32%));
+}
+
+/* Base UI ReferenceAccordion <details> styling */
+.ref-accordion-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ref-accordion-item > summary {
+  list-style: none;
+}
+
+.ref-accordion-item[open] > summary {
+  box-shadow: 0 2px 4px -3px var(--color-open-trigger-shadow);
+}
+
+.ref-accordion-item[open] .ref-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.ref-accordion-item[open] > .ref-accordion-panel {
+  background-color: var(--gray-s2);
+  box-shadow: inset 0 1px 0 0 var(--gray-c1);
+}
+
+/* Embedded CodeBlock inside Demo wrapper (avoids Solid eager-children context timing) */
+.demo-code-container .codeblock-root {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.demo-code-container .codeblock-header {
+  display: none;
+}
+
+.demo-code-container .codeblock-floating-copy {
+  display: inline-flex;
+}
+
+/* Shiki code blocks matching Base UI 13px / 20px metrics */
 .shiki {
   color: var(--shiki-light);
   background-color: transparent !important;
   margin: 0;
   padding: 0;
   font-size: 0.8125rem;
-  line-height: 1.65;
+  line-height: 1.25rem;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .shiki span {
@@ -153,13 +361,28 @@ body {
 }
 
 .shiki code {
-  display: grid;
-  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
+  padding: 0.5rem 0;
   font-family: "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.shiki .line:empty {
-  min-height: 1.65em;
+.shiki .line {
+  display: block;
+  min-height: 1.25rem;
+  padding-inline: 0.75rem;
+  white-space: pre;
+}
+
+/* Subtle thin scrollbars for sidebars */
+.docs-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.docs-scroll:hover {
+  scrollbar-color: var(--gray-p2) transparent;
 }
       `,
     },
