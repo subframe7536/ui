@@ -249,6 +249,7 @@
     "access": "public"
   },
   "scripts": {
+    "dev": "pnpm --filter @subf/ui-docs dev",
     "build": "tsdown",
     "test": "vitest run",
     "lint": "oxlint --disable-nested-config --fix --max-warnings 0 --report-unused-disable-directives",
