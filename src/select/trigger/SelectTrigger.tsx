@@ -82,6 +82,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     'id',
     'onClick',
     'onKeyDown',
+    'role',
   )
 
   const Render = (p: RenderElementProps<'button'>): JSX.Element => {
@@ -104,7 +105,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     <Render
       id={props.id ?? ctx.rootId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
-      role="combobox"
+      role={props.role ?? 'combobox'}
       tabindex={disabled() ? undefined : 0}
       disabled={isNativeButton() ? disabled() : undefined}
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}

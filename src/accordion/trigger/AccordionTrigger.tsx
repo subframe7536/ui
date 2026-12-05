@@ -93,6 +93,7 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
     'onFocus',
     'onKeyDown',
     'onKeyUp',
+    'onMouseUp',
   )
 
   const Render = (p: RenderElementProps<'button'>): JSX.Element => {
@@ -133,6 +134,7 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
       ref={[props.ref, (el) => setTriggerEl(el as HTMLElement)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      onMouseUp={props.onMouseUp ? composeHandlers(props.onMouseUp, () => {}) : undefined}
       onClick={composeHandlers(props.onClick, (event) => {
         button.handleClick(event, (e) => collapsible.handleTrigger(e))
       })}

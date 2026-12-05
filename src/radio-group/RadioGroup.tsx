@@ -283,7 +283,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
   createEffect(
     () => {
       const items = composite.items()
-      return items.findIndex((item) => item.checked() && !item.disabled?.())
+      return items.findIndex((item) => item.checked())
     },
     (checkedIndex) => {
       if (checkedIndex >= 0) {

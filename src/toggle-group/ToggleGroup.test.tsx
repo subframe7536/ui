@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DirectionProvider } from '../direction-provider'
 import { REASONS } from '../internals/reasons'
 import { Toggle } from '../toggle'
+import { Toolbar } from '../toolbar'
 
 import { ToggleGroup, ToggleGroupDataAttributes } from './index'
 
@@ -33,8 +34,33 @@ describe('<ToggleGroup />', () => {
     expect(capturedRef).toBe(group)
   })
 
-  describe('selection state', () => {
-    it('supports uncontrolled single selection, defaultValue, and unpressing', () => {
+  describe('uncontrolled', () => {
+    it('toggles pressed state across items', () => {
+      render(() => (
+        <ToggleGroup>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+      expect(button2?.getAttribute('aria-pressed')).toBe('false')
+
+      fireEvent.click(button1!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button1?.hasAttribute('data-pressed')).toBe(true)
+      expect(button2?.getAttribute('aria-pressed')).toBe('false')
+
+      fireEvent.click(button2!)
+      flush()
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.hasAttribute('data-pressed')).toBe(true)
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('prop: defaultValue initializes and allows unpressing', () => {
       render(() => (
         <ToggleGroup defaultValue={['two']}>
           <Toggle value="one">One</Toggle>
@@ -45,6 +71,7 @@ describe('<ToggleGroup />', () => {
       const [button1, button2] = screen.getAllByRole('button')
       expect(button1?.getAttribute('aria-pressed')).toBe('false')
       expect(button2?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.hasAttribute('data-pressed')).toBe(true)
 
       fireEvent.click(button1!)
       flush()
@@ -57,7 +84,50 @@ describe('<ToggleGroup />', () => {
       expect(button2?.getAttribute('aria-pressed')).toBe('false')
     })
 
-    it('supports controlled value updates', () => {
+    it('handles Toggles without explicit value prop', () => {
+      render(() => (
+        <ToggleGroup>
+          <Toggle>First</Toggle>
+          <Toggle value="">Second</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      fireEvent.click(button1!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.getAttribute('aria-pressed')).toBe('false')
+
+      fireEvent.click(button2!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+    })
+  })
+
+  describe('controlled', () => {
+    it('reflects controlled value updates', () => {
+      const [value, setValue] = createSignal<Array<string>>(['two'])
+
+      render(() => (
+        <ToggleGroup value={value()}>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+
+      setValue(['one'])
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button1?.hasAttribute('data-pressed')).toBe(true)
+      expect(button2?.getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('updates controlled value through onValueChange', () => {
       const [value, setValue] = createSignal<Array<string>>(['two'])
 
       render(() => (
@@ -68,94 +138,11 @@ describe('<ToggleGroup />', () => {
       ))
 
       const [button1, button2] = screen.getAllByRole('button')
-      expect(button1?.getAttribute('aria-pressed')).toBe('false')
-      expect(button2?.getAttribute('aria-pressed')).toBe('true')
-
       fireEvent.click(button1!)
       flush()
       expect(value()).toEqual(['one'])
       expect(button1?.getAttribute('aria-pressed')).toBe('true')
       expect(button2?.getAttribute('aria-pressed')).toBe('false')
-    })
-
-    it('supports multiple selection and reactive multiple transitions', () => {
-      const [multiple, setMultiple] = createSignal(true)
-
-      render(() => (
-        <ToggleGroup multiple={multiple()} defaultValue={['one']}>
-          <Toggle value="one">One</Toggle>
-          <Toggle value="two">Two</Toggle>
-        </ToggleGroup>
-      ))
-
-      const group = screen.getByRole('group')
-      const [button1, button2] = screen.getAllByRole('button')
-      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(true)
-
-      fireEvent.click(button2!)
-      flush()
-      expect(button1?.getAttribute('aria-pressed')).toBe('true')
-      expect(button2?.getAttribute('aria-pressed')).toBe('true')
-
-      fireEvent.click(button1!)
-      flush()
-      expect(button1?.getAttribute('aria-pressed')).toBe('false')
-      expect(button2?.getAttribute('aria-pressed')).toBe('true')
-
-      setMultiple(false)
-      flush()
-      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(false)
-
-      fireEvent.click(button1!)
-      flush()
-      expect(button1?.getAttribute('aria-pressed')).toBe('true')
-      expect(button2?.getAttribute('aria-pressed')).toBe('false')
-    })
-
-    it('handles Toggles without explicit value prop', () => {
-      render(() => (
-        <ToggleGroup multiple>
-          <Toggle>First</Toggle>
-          <Toggle value="">Second</Toggle>
-        </ToggleGroup>
-      ))
-
-      const [button1, button2] = screen.getAllByRole('button')
-      fireEvent.click(button1!)
-      fireEvent.click(button2!)
-      flush()
-
-      expect(button1?.getAttribute('aria-pressed')).toBe('true')
-      expect(button2?.getAttribute('aria-pressed')).toBe('true')
-    })
-  })
-
-  describe('prop: onValueChange', () => {
-    it('fires with next group value and cancelable eventDetails', () => {
-      const onValueChange = vi.fn<(...args: Array<any>) => any>(
-        (_next: Array<string>, details: ToggleGroup.ChangeEventDetails) => {
-          details.cancel()
-        },
-      )
-
-      render(() => (
-        <ToggleGroup onValueChange={onValueChange}>
-          <Toggle value="one">One</Toggle>
-          <Toggle value="two">Two</Toggle>
-        </ToggleGroup>
-      ))
-
-      const [button1] = screen.getAllByRole('button')
-      fireEvent.click(button1!)
-      flush()
-
-      expect(onValueChange).toHaveBeenCalledTimes(1)
-      expect(onValueChange.mock.calls[0]?.[0]).toEqual(['one'])
-      expect(onValueChange.mock.calls[0]?.[1]).toMatchObject({
-        reason: REASONS.none,
-        isCanceled: true,
-      })
-      expect(button1?.getAttribute('aria-pressed')).toBe('false')
     })
   })
 
@@ -180,6 +167,213 @@ describe('<ToggleGroup />', () => {
       fireEvent.click(button1!)
       flush()
       expect(onValueChange).not.toHaveBeenCalled()
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('can disable individual items', () => {
+      render(() => (
+        <ToggleGroup>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two" disabled>
+            Two
+          </Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      expect(button1?.hasAttribute('disabled')).toBe(false)
+      expect(button1?.hasAttribute('data-disabled')).toBe(false)
+      expect(button2?.hasAttribute('disabled')).toBe(true)
+      expect(button2?.hasAttribute('data-disabled')).toBe(true)
+    })
+  })
+
+  describe('prop: orientation', () => {
+    it('sets data-orientation="vertical" when orientation is vertical', () => {
+      render(() => (
+        <ToggleGroup orientation="vertical">
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      expect(screen.getByRole('group').getAttribute(ToggleGroupDataAttributes.orientation)).toBe(
+        'vertical',
+      )
+    })
+
+    it('does not render aria-orientation on role="group"', () => {
+      render(() => (
+        <ToggleGroup orientation="horizontal">
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      expect(screen.getByRole('group').hasAttribute('aria-orientation')).toBe(false)
+    })
+  })
+
+  describe('prop: multiple', () => {
+    it('sets data-multiple only when true', () => {
+      const [multiple, setMultiple] = createSignal(false)
+
+      render(() => (
+        <ToggleGroup multiple={multiple()}>
+          <Toggle value="one">One</Toggle>
+        </ToggleGroup>
+      ))
+
+      const group = screen.getByRole('group')
+      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(false)
+
+      setMultiple(true)
+      flush()
+      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(true)
+
+      setMultiple(false)
+      flush()
+      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(false)
+    })
+
+    it('allows multiple items to be pressed when true', () => {
+      render(() => (
+        <ToggleGroup multiple defaultValue={['one']}>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.getAttribute('aria-pressed')).toBe('false')
+
+      fireEvent.click(button2!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('allows only one item to be pressed when false', () => {
+      render(() => (
+        <ToggleGroup defaultValue={['one']}>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      fireEvent.click(button2!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('supports multiple selection when Toggles omit explicit value', () => {
+      render(() => (
+        <ToggleGroup multiple>
+          <Toggle value="">First</Toggle>
+          <Toggle>Second</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      fireEvent.click(button1!)
+      fireEvent.click(button2!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+
+      fireEvent.click(button1!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('preserves selection across reactive multiple transitions standalone and inside Toolbar.Group', () => {
+      const [multiple, setMultiple] = createSignal(false)
+
+      render(() => (
+        <Toolbar.Root>
+          <Toolbar.Group>
+            <ToggleGroup data-testid="toggle-group" defaultValue={['one']} multiple={multiple()}>
+              <Toggle value="one">One</Toggle>
+              <Toggle value="two">Two</Toggle>
+            </ToggleGroup>
+          </Toolbar.Group>
+        </Toolbar.Root>
+      ))
+
+      const group = screen.getByTestId('toggle-group')
+      const [button1, button2] = screen.getAllByRole('button')
+
+      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(false)
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+
+      setMultiple(true)
+      flush()
+      expect(group.hasAttribute(ToggleGroupDataAttributes.multiple)).toBe(true)
+
+      fireEvent.click(button2!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('true')
+      expect(button2?.getAttribute('aria-pressed')).toBe('true')
+
+      setMultiple(false)
+      flush()
+      fireEvent.click(button1!)
+      flush()
+      expect(button1?.getAttribute('aria-pressed')).toBe('false')
+    })
+  })
+
+  describe('prop: onValueChange', () => {
+    it('fires with next group value when items are clicked', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <ToggleGroup onValueChange={onValueChange}>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      fireEvent.click(button1!)
+      flush()
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(onValueChange.mock.calls[0]?.[0]).toEqual(['one'])
+
+      fireEvent.click(button2!)
+      flush()
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+      expect(onValueChange.mock.calls[1]?.[0]).toEqual(['two'])
+    })
+
+    it('does not change value when eventDetails.cancel() is called', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>(
+        (_next: Array<string>, details: ToggleGroup.ChangeEventDetails) => {
+          details.cancel()
+        },
+      )
+
+      render(() => (
+        <ToggleGroup onValueChange={onValueChange}>
+          <Toggle value="one">One</Toggle>
+          <Toggle value="two">Two</Toggle>
+        </ToggleGroup>
+      ))
+
+      const [button1] = screen.getAllByRole('button')
+      fireEvent.click(button1!)
+      flush()
+
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(onValueChange.mock.calls[0]?.[0]).toEqual(['one'])
+      expect(onValueChange.mock.calls[0]?.[1]).toMatchObject({
+        reason: REASONS.none,
+        isCanceled: true,
+      })
       expect(button1?.getAttribute('aria-pressed')).toBe('false')
     })
   })
@@ -272,6 +466,29 @@ describe('<ToggleGroup />', () => {
 
       fireEvent.keyDown(button2!, { key: 'ArrowDown' })
       expect(document.activeElement).toBe(button2)
+    })
+
+    it('ignores horizontal arrow keys in vertical RTL orientation', () => {
+      render(() => (
+        <DirectionProvider direction="rtl">
+          <ToggleGroup orientation="vertical">
+            <Toggle value="one">One</Toggle>
+            <Toggle value="two">Two</Toggle>
+          </ToggleGroup>
+        </DirectionProvider>
+      ))
+
+      const [button1, button2] = screen.getAllByRole('button')
+      button1!.focus()
+
+      fireEvent.keyDown(button1!, { key: 'ArrowLeft' })
+      expect(document.activeElement).toBe(button1)
+
+      fireEvent.keyDown(button1!, { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(button2)
+
+      fireEvent.keyDown(button2!, { key: 'ArrowUp' })
+      expect(document.activeElement).toBe(button1)
     })
   })
 

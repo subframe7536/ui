@@ -144,12 +144,11 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     enabled: () => ownsControlId,
   })
   const hiddenInputId = (): string | undefined => (isNativeButton() ? undefined : inputId())
-  const rootId = (): string =>
-    isNativeButton() ? inputId() : (typeof props.id === 'string' && props.id) || id()
+  const rootId = (): string => (isNativeButton() ? inputId() : id())
 
   const compositeItem: RadioCompositeItem = {
     element: () => radioElement() ?? undefined,
-    disabled,
+    disabled: () => disabled() && !checked(),
     checked,
   }
 
@@ -214,6 +213,9 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       if (groupContext.disabled()) {
         return -1
       }
+      if (checked()) {
+        return 0
+      }
       return groupContext.getItemTabIndex(compositeItem)
     }
     return disabled() ? -1 : 0
@@ -221,6 +223,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
 
   const button = createButtonBehavior({
     disabled,
+    focusableWhenDisabled: () => Boolean(checked() && !groupContext?.disabled()),
     nativeButton: isNativeButton,
     tabIndex: computedTabIndex,
   })
@@ -231,7 +234,10 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     inputElement,
     () => !isNativeButton(),
     hiddenInputId,
-    () => (typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined),
+    () =>
+      typeof props['aria-label'] === 'string'
+        ? props['aria-label']
+        : (radioElement()?.getAttribute('aria-label') ?? undefined),
   )
 
   const state = (): RadioRootState => ({

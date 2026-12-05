@@ -409,6 +409,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     'value',
     'uncheckedValue',
     'tabindex',
+    'role',
     'aria-labelledby',
     'aria-invalid',
     'aria-describedby',
@@ -439,7 +440,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     <SwitchRootContext value={{ state }}>
       <Render
         id={rootId()}
-        role="switch"
+        role={props.role ?? 'switch'}
         {...(isNativeButton()
           ? ({ type: button.type(), disabled: button.disabled() } as Record<string, unknown>)
           : {})}
