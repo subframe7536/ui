@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
+import { createSignal, flush, Show } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Drawer } from '../index'
@@ -10,145 +11,1057 @@ function mockSize(el: HTMLElement, width: number, height: number) {
   Object.defineProperty(el, 'offsetHeight', { configurable: true, value: height })
 }
 
+function dispatchPointerSwipe(
+  el: HTMLElement,
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  options?: { pointerType?: string; release?: boolean; cancel?: boolean; steps?: number },
+) {
+  const pointerType = options?.pointerType ?? 'mouse'
+  const steps = options?.steps ?? 2
+
+  fireEvent.pointerDown(el, {
+    button: 0,
+    buttons: 1,
+    clientX: start.x,
+    clientY: start.y,
+    pointerId: 1,
+    pointerType,
+  })
+
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / steps
+    fireEvent.pointerMove(el, {
+      buttons: 1,
+      clientX: start.x + (end.x - start.x) * t,
+      clientY: start.y + (end.y - start.y) * t,
+      pointerId: 1,
+      pointerType,
+    })
+  }
+
+  if (options?.cancel) {
+    fireEvent.pointerCancel(el, {
+      buttons: 0,
+      clientX: end.x,
+      clientY: end.y,
+      pointerId: 1,
+      pointerType,
+    })
+  } else if (options?.release !== false) {
+    fireEvent.pointerUp(el, {
+      buttons: 0,
+      clientX: end.x,
+      clientY: end.y,
+      pointerId: 1,
+      pointerType,
+    })
+  }
+}
+
+function createTouchEvent(
+  type: string,
+  touches: Array<{ clientX: number; clientY: number; identifier?: number }>,
+) {
+  const touchList = touches.map((t, index) => ({
+    clientX: t.clientX,
+    clientY: t.clientY,
+    identifier: t.identifier ?? index,
+  }))
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'touches', { value: touchList })
+  Object.defineProperty(event, 'changedTouches', { value: touchList })
+  return event
+}
+
 describe('drawer.SwipeArea', () => {
-  it('opens the drawer when swiped in the opposite of root swipeDirection', () => {
-    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+  describe('attributes and default direction', () => {
+    it('sets role="presentation" and aria-hidden="true"', () => {
+      render(() => (
+        <Drawer.Root>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal>
+            <Drawer.Viewport>
+              <Drawer.Popup>Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
 
-    render(() => (
-      <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
-        <Drawer.SwipeArea data-testid="swipe-area" />
-        <Drawer.Portal keepMounted>
-          <Drawer.Backdrop data-testid="backdrop" />
-          <Drawer.Viewport>
-            <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
-          </Drawer.Viewport>
-        </Drawer.Portal>
-      </Drawer.Root>
-    ))
-
-    const swipeArea = screen.getByTestId('swipe-area')
-    const popup = screen.getByTestId('popup')
-    mockSize(popup, 300, 200)
-
-    expect(swipeArea.getAttribute('data-swipe-direction')).toBe('up')
-    expect(swipeArea.hasAttribute('data-closed')).toBe(true)
-
-    fireEvent.pointerDown(swipeArea, {
-      button: 0,
-      buttons: 1,
-      clientX: 100,
-      clientY: 300,
-      pointerId: 1,
-      pointerType: 'mouse',
-    })
-    fireEvent.pointerMove(swipeArea, {
-      buttons: 1,
-      clientX: 100,
-      clientY: 150,
-      pointerId: 1,
-      pointerType: 'mouse',
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.getAttribute('role')).toBe('presentation')
+      expect(swipeArea.getAttribute('aria-hidden')).toBe('true')
     })
 
-    expect(swipeArea.hasAttribute('data-swiping')).toBe(true)
+    it('defaults swipeDirection to up when root swipeDirection is down', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
 
-    fireEvent.pointerUp(swipeArea, {
-      buttons: 0,
-      clientX: 100,
-      clientY: 150,
-      pointerId: 1,
-      pointerType: 'mouse',
+      expect(screen.getByTestId('swipe-area').getAttribute('data-swipe-direction')).toBe('up')
     })
 
-    expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'swipe' }))
-    expect(swipeArea.hasAttribute('data-open')).toBe(true)
-    expect(popup.hasAttribute('data-open')).toBe(true)
+    it('defaults swipeDirection to down when root swipeDirection is up', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="up">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
+
+      expect(screen.getByTestId('swipe-area').getAttribute('data-swipe-direction')).toBe('down')
+    })
+
+    it('defaults swipeDirection to right when root swipeDirection is left', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="left">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
+
+      expect(screen.getByTestId('swipe-area').getAttribute('data-swipe-direction')).toBe('right')
+    })
+
+    it('defaults swipeDirection to left when root swipeDirection is right', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="right">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
+
+      expect(screen.getByTestId('swipe-area').getAttribute('data-swipe-direction')).toBe('left')
+    })
+
+    it('sets touch-action: pan-x for vertical directions and pan-y for horizontal directions', () => {
+      const [dir, setDir] = createSignal<'down' | 'left'>('down')
+
+      render(() => (
+        <Drawer.Root swipeDirection={dir()}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.style.touchAction).toBe('pan-x')
+
+      setDir('left')
+      flush()
+      expect(swipeArea.style.touchAction).toBe('pan-y')
+    })
+
+    it('sets pointer-events: none when disabled or when drawer is already open', () => {
+      const [open, setOpen] = createSignal(false)
+      const [disabled, setDisabled] = createSignal(false)
+
+      render(() => (
+        <Drawer.Root open={open()}>
+          <Drawer.SwipeArea disabled={disabled()} data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.style.pointerEvents).toBe('')
+
+      setDisabled(true)
+      flush()
+      expect(swipeArea.style.pointerEvents).toBe('none')
+
+      setDisabled(false)
+      setOpen(true)
+      flush()
+      expect(swipeArea.style.pointerEvents).toBe('none')
+    })
+
+    it('generates an id by default and honors custom id prop', () => {
+      render(() => (
+        <Drawer.Root>
+          <Drawer.SwipeArea data-testid="auto" />
+          <Drawer.SwipeArea id="custom-swipe" data-testid="custom" />
+        </Drawer.Root>
+      ))
+
+      expect(screen.getByTestId('auto').id).toBeTruthy()
+      expect(screen.getByTestId('custom').id).toBe('custom-swipe')
+    })
+
+    it('updates data-open and data-closed attributes with drawer open state', () => {
+      const [open, setOpen] = createSignal(false)
+
+      render(() => (
+        <Drawer.Root open={open()}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.hasAttribute('data-closed')).toBe(true)
+      expect(swipeArea.hasAttribute('data-open')).toBe(false)
+
+      setOpen(true)
+      flush()
+      expect(swipeArea.hasAttribute('data-open')).toBe(true)
+      expect(swipeArea.hasAttribute('data-closed')).toBe(false)
+    })
   })
 
-  it('does not open when disabled', () => {
-    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+  describe('opening in all four directions', () => {
+    it('opens the drawer when swiped up (opposite of root swipeDirection="down")', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
-    render(() => (
-      <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
-        <Drawer.SwipeArea disabled data-testid="swipe-area" />
-        <Drawer.Portal>
-          <Drawer.Viewport>
-            <Drawer.Popup>Content</Drawer.Popup>
-          </Drawer.Viewport>
-        </Drawer.Portal>
-      </Drawer.Root>
-    ))
+      render(() => (
+        <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Backdrop data-testid="backdrop" />
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
 
-    const swipeArea = screen.getByTestId('swipe-area')
-    expect(swipeArea.hasAttribute('data-disabled')).toBe(true)
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
 
-    fireEvent.pointerDown(swipeArea, {
-      button: 0,
-      buttons: 1,
-      clientX: 100,
-      clientY: 300,
-      pointerId: 1,
-      pointerType: 'mouse',
-    })
-    fireEvent.pointerMove(swipeArea, {
-      buttons: 1,
-      clientX: 100,
-      clientY: 100,
-      pointerId: 1,
-      pointerType: 'mouse',
-    })
-    fireEvent.pointerUp(swipeArea, {
-      buttons: 0,
-      clientX: 100,
-      clientY: 100,
-      pointerId: 1,
-      pointerType: 'mouse',
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 150 })
+
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'swipe' }))
+      expect(swipeArea.hasAttribute('data-open')).toBe(true)
+      expect(popup.hasAttribute('data-open')).toBe(true)
     })
 
-    expect(onOpenChange).not.toHaveBeenCalled()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    it('opens the drawer when swiped down (opposite of root swipeDirection="up")', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="up" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Top Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 20 }, { x: 100, y: 170 })
+
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'swipe' }))
+      expect(popup.hasAttribute('data-open')).toBe(true)
+    })
+
+    it('opens the drawer when swiped right (opposite of root swipeDirection="left")', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="left">
+          <Drawer.SwipeArea swipeDirection="right" data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Left Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 200, 400)
+
+      dispatchPointerSwipe(swipeArea, { x: 10, y: 100 }, { x: 160, y: 100 })
+      expect(popup.hasAttribute('data-open')).toBe(true)
+    })
+
+    it('opens the drawer when swiped left (opposite of root swipeDirection="right")', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="right" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Right Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 200, 400)
+
+      dispatchPointerSwipe(swipeArea, { x: 250, y: 100 }, { x: 80, y: 100 })
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'swipe' }))
+      expect(popup.hasAttribute('data-open')).toBe(true)
+    })
+
+    it('respects custom swipeDirection prop overriding root opposite', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea swipeDirection="right" data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Custom Dir</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 200, 300)
+
+      expect(swipeArea.getAttribute('data-swipe-direction')).toBe('right')
+      dispatchPointerSwipe(swipeArea, { x: 10, y: 100 }, { x: 180, y: 100 })
+      expect(popup.hasAttribute('data-open')).toBe(true)
+    })
   })
 
-  it('respects custom swipeDirection', () => {
-    render(() => (
-      <Drawer.Root swipeDirection="left">
-        <Drawer.SwipeArea swipeDirection="right" data-testid="swipe-area" />
-        <Drawer.Portal keepMounted>
-          <Drawer.Viewport>
-            <Drawer.Popup data-testid="popup">Left Drawer</Drawer.Popup>
-          </Drawer.Viewport>
-        </Drawer.Portal>
-      </Drawer.Root>
-    ))
+  describe('thresholds, velocity, and rollback', () => {
+    it('closes drawer back on release when drag distance is below 50% threshold with low velocity', () => {
+      vi.useFakeTimers()
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
 
-    const swipeArea = screen.getByTestId('swipe-area')
-    const popup = screen.getByTestId('popup')
-    mockSize(popup, 200, 400)
+      try {
+        render(() => (
+          <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+            <Drawer.SwipeArea data-testid="swipe-area" />
+            <Drawer.Portal keepMounted>
+              <Drawer.Viewport>
+                <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.Root>
+        ))
 
-    expect(swipeArea.getAttribute('data-swipe-direction')).toBe('right')
+        const swipeArea = screen.getByTestId('swipe-area')
+        const popup = screen.getByTestId('popup')
+        mockSize(popup, 300, 400)
 
-    fireEvent.pointerDown(swipeArea, {
-      button: 0,
-      buttons: 1,
-      clientX: 10,
-      clientY: 100,
-      pointerId: 1,
-      pointerType: 'mouse',
+        fireEvent.pointerDown(swipeArea, {
+          button: 0,
+          buttons: 1,
+          clientX: 100,
+          clientY: 400,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+        vi.advanceTimersByTime(500)
+        fireEvent.pointerMove(swipeArea, {
+          buttons: 1,
+          clientX: 100,
+          clientY: 370,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+        vi.advanceTimersByTime(500)
+        fireEvent.pointerMove(swipeArea, {
+          buttons: 1,
+          clientX: 100,
+          clientY: 369,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+        vi.advanceTimersByTime(500)
+        fireEvent.pointerUp(swipeArea, {
+          buttons: 0,
+          clientX: 100,
+          clientY: 369,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+
+        expect(popup.hasAttribute('data-open')).toBe(false)
+        expect(onOpenChange).toHaveBeenLastCalledWith(
+          false,
+          expect.objectContaining({ reason: 'swipe' }),
+        )
+      } finally {
+        vi.useRealTimers()
+      }
     })
-    fireEvent.pointerMove(swipeArea, {
-      buttons: 1,
-      clientX: 160,
-      clientY: 100,
-      pointerId: 1,
-      pointerType: 'mouse',
-    })
-    fireEvent.pointerUp(swipeArea, {
-      buttons: 0,
-      clientX: 160,
-      clientY: 100,
-      pointerId: 1,
-      pointerType: 'mouse',
+
+    it('opens drawer on fast velocity flick even when distance is below 50% of popup height', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Tall Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 600)
+
+      vi.useFakeTimers()
+      try {
+        fireEvent.pointerDown(swipeArea, {
+          button: 0,
+          buttons: 1,
+          clientX: 100,
+          clientY: 400,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+        vi.advanceTimersByTime(10)
+        fireEvent.pointerMove(swipeArea, {
+          buttons: 1,
+          clientX: 100,
+          clientY: 380,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+        vi.advanceTimersByTime(10)
+        fireEvent.pointerMove(swipeArea, {
+          buttons: 1,
+          clientX: 100,
+          clientY: 340,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+        fireEvent.pointerUp(swipeArea, {
+          buttons: 0,
+          clientX: 100,
+          clientY: 340,
+          pointerId: 1,
+          pointerType: 'mouse',
+        })
+      } finally {
+        vi.useRealTimers()
+      }
+      expect(popup.hasAttribute('data-open')).toBe(true)
     })
 
-    expect(popup.hasAttribute('data-open')).toBe(true)
+    it('uses fallback 40px threshold when popup size is 0', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Zero Size</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 0, 0)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 200 }, { x: 100, y: 140 })
+      expect(popup.hasAttribute('data-open')).toBe(true)
+    })
+
+    it('does not open when swiped in the opposite (wrong) direction', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      // SwipeArea expects 'up', so swiping down should not open
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 100 }, { x: 100, y: 280 })
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(popup.hasAttribute('data-open')).toBe(false)
+    })
+
+    it('does not open when pointer moves less than minimum start distance', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 300 })
+
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('mid-gesture styles and visual progress', () => {
+    it('sets data-swiping on swipeArea, popup, and backdrop during drag and clears on release', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Backdrop data-testid="backdrop" />
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      const backdrop = screen.getByTestId('backdrop')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 180 }, { release: false })
+
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(true)
+      expect(popup.hasAttribute('data-swiping')).toBe(true)
+      expect(backdrop.hasAttribute('data-swiping')).toBe(true)
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 100,
+        clientY: 180,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(false)
+      expect(popup.hasAttribute('data-swiping')).toBe(false)
+      expect(backdrop.hasAttribute('data-swiping')).toBe(false)
+    })
+
+    it('sets --drawer-swipe-movement-y during vertical drag and clears on release', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 200 }, { release: false })
+
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-y')).toBe('100px')
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-x')).toBe('0px')
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 100,
+        clientY: 200,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-y')).toBe('')
+    })
+
+    it('sets --drawer-swipe-movement-x during horizontal drag and clears on release', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="left">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Left Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 200, 400)
+
+      dispatchPointerSwipe(swipeArea, { x: 0, y: 100 }, { x: 80, y: 100 }, { release: false })
+
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-x')).toBe('-120px')
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-y')).toBe('0px')
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 80,
+        clientY: 100,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-x')).toBe('')
+    })
+
+    it('sets transition: none during drag and restores previous inline transition on release', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup" style={{ transition: 'transform 200ms ease' }}>
+                Content
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 180 }, { release: false })
+      expect(popup.style.transition).toBe('none')
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 100,
+        clientY: 180,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+      expect(popup.style.transition).toBe('transform 200ms')
+    })
+
+    it('updates backdrop --drawer-swipe-progress during drag and resets to 0 on release', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Backdrop data-testid="backdrop" />
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      const backdrop = screen.getByTestId('backdrop')
+      mockSize(popup, 300, 200)
+
+      // Dragged 100px of 200px => openProgress = 0.5 => backdropProgress = 0.5
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 200 }, { release: false })
+      expect(backdrop.style.getPropertyValue('--drawer-swipe-progress')).toBe('0.5')
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 100,
+        clientY: 200,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+      expect(backdrop.style.getPropertyValue('--drawer-swipe-progress')).toBe('0')
+    })
+
+    it('updates Drawer.Provider Indent --drawer-swipe-progress during drag and resets on release', () => {
+      render(() => (
+        <Drawer.Provider>
+          <Drawer.Indent data-testid="indent">
+            <Drawer.Root swipeDirection="down">
+              <Drawer.SwipeArea data-testid="swipe-area" />
+              <Drawer.Portal keepMounted>
+                <Drawer.Viewport>
+                  <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+                </Drawer.Viewport>
+              </Drawer.Portal>
+            </Drawer.Root>
+          </Drawer.Indent>
+        </Drawer.Provider>
+      ))
+
+      const indent = screen.getByTestId('indent')
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 200 }, { release: false })
+      expect(indent.style.getPropertyValue('--drawer-swipe-progress')).toBe('0.5')
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 100,
+        clientY: 200,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+      expect(indent.style.getPropertyValue('--drawer-swipe-progress')).toBe('0')
+    })
+
+    it('applies rubber-band damping when dragging past full popup size', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      // Drag 216px (16px past 200px) -> dampedDisplacement = 200 + sqrt(16) = 204 -> movement = -4px
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 84 }, { release: false })
+      expect(popup.style.getPropertyValue('--drawer-swipe-movement-y')).toBe('-4px')
+
+      fireEvent.pointerUp(swipeArea, {
+        buttons: 0,
+        clientX: 100,
+        clientY: 84,
+        pointerId: 1,
+        pointerType: 'mouse',
+      })
+    })
+  })
+
+  describe('touch events and cancellation', () => {
+    it('opens drawer via touchstart, touchmove, and touchend', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Touch Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      swipeArea.dispatchEvent(createTouchEvent('touchstart', [{ clientX: 100, clientY: 300 }]))
+      flush()
+      swipeArea.dispatchEvent(createTouchEvent('touchmove', [{ clientX: 100, clientY: 220 }]))
+      flush()
+      swipeArea.dispatchEvent(createTouchEvent('touchmove', [{ clientX: 100, clientY: 140 }]))
+      flush()
+      swipeArea.dispatchEvent(createTouchEvent('touchend', [{ clientX: 100, clientY: 140 }]))
+      flush()
+
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'swipe' }))
+      expect(popup.hasAttribute('data-open')).toBe(true)
+    })
+
+    it('cleans up swipe styles on touchcancel', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Touch Cancel</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      swipeArea.dispatchEvent(createTouchEvent('touchstart', [{ clientX: 100, clientY: 300 }]))
+      flush()
+      swipeArea.dispatchEvent(createTouchEvent('touchmove', [{ clientX: 100, clientY: 220 }]))
+      flush()
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(true)
+
+      swipeArea.dispatchEvent(createTouchEvent('touchcancel', []))
+      flush()
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(false)
+      expect(popup.hasAttribute('data-swiping')).toBe(false)
+    })
+
+    it('ignores pointer events with pointerType="touch" to avoid double-handling', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(
+        swipeArea,
+        { x: 100, y: 300 },
+        { x: 100, y: 100 },
+        { pointerType: 'touch' },
+      )
+
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('cleans up swipe styles on pointercancel', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 200 }, { cancel: true })
+
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(false)
+      expect(popup.hasAttribute('data-swiping')).toBe(false)
+      expect(['', '0px']).toContain(popup.style.getPropertyValue('--drawer-swipe-movement-y'))
+    })
+  })
+
+  describe('disabled and open state interactions', () => {
+    it('does not open when disabled', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="down" onOpenChange={onOpenChange}>
+          <Drawer.SwipeArea disabled data-testid="swipe-area" />
+          <Drawer.Portal>
+            <Drawer.Viewport>
+              <Drawer.Popup>Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.hasAttribute('data-disabled')).toBe(true)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 100 })
+
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('cancels an active swipe and cleans up styles when disabled becomes true mid-gesture', () => {
+      const [disabled, setDisabled] = createSignal(false)
+
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea disabled={disabled()} data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 200 }, { release: false })
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(true)
+
+      setDisabled(true)
+      flush()
+
+      expect(swipeArea.hasAttribute('data-swiping')).toBe(false)
+      expect(popup.hasAttribute('data-swiping')).toBe(false)
+    })
+
+    it('does not start a new swipe when drawer is already open', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root
+          defaultOpen
+          disablePointerDismissal
+          swipeDirection="down"
+          onOpenChange={onOpenChange}
+        >
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Already Open</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 100 })
+
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByTestId('popup')).toBeTruthy()
+    })
+
+    it('restores outside-press dismissal after swipe-open completes', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea data-testid="swipe-area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Swipe Opened</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 100 })
+      expect(popup.hasAttribute('data-open')).toBe(true)
+
+      // First pointerdown clears the post-release guard; subsequent outside press dismisses
+      fireEvent.pointerDown(document.body, { button: 0, pointerId: 2, pointerType: 'mouse' })
+      fireEvent.pointerUp(document.body, { button: 0, pointerId: 2, pointerType: 'mouse' })
+      fireEvent.pointerDown(document.body, { button: 0, pointerId: 3, pointerType: 'mouse' })
+      fireEvent.pointerUp(document.body, { button: 0, pointerId: 3, pointerType: 'mouse' })
+      expect(popup.hasAttribute('data-open')).toBe(false)
+    })
+  })
+
+  describe('styling, render prop, and custom handlers', () => {
+    it('supports functional class and style receiving state', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea
+            data-testid="swipe-area"
+            class={(state) => `dir-${state.swipeDirection} open-${String(state.open)}`}
+            style={(state) => ({ opacity: state.disabled ? '0.5' : '1' })}
+          />
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.className).toBe('dir-up open-false')
+      expect(swipeArea.style.opacity).toBe('1')
+      expect(swipeArea.style.touchAction).toBe('pan-x')
+    })
+
+    it('supports string style merged with touch-action and pointer-events', () => {
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea disabled data-testid="swipe-area" style="z-index: 15" />
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      expect(swipeArea.style.zIndex).toBe('15')
+      expect(swipeArea.style.pointerEvents).toBe('none')
+      expect(swipeArea.style.touchAction).toBe('pan-x')
+    })
+
+    it('supports render function, string tag, and ref composition', () => {
+      let refEl: HTMLDivElement | undefined
+
+      render(() => (
+        <Drawer.Root>
+          <Drawer.SwipeArea
+            data-testid="fn-area"
+            ref={(el) => (refEl = el)}
+            render={(props, state) => <section {...props} data-state-dir={state.swipeDirection} />}
+          />
+          <Drawer.SwipeArea data-testid="tag-area" render="aside" />
+        </Drawer.Root>
+      ))
+
+      const fnArea = screen.getByTestId('fn-area')
+      expect(fnArea.tagName).toBe('SECTION')
+      expect(fnArea.getAttribute('data-state-dir')).toBe('up')
+      expect(refEl).toBe(fnArea)
+      expect(screen.getByTestId('tag-area').tagName).toBe('ASIDE')
+    })
+
+    it('invokes custom pointer and touch event handlers alongside internal swipe handlers', () => {
+      const onPointerDown = vi.fn<(...args: Array<any>) => any>()
+      const onPointerMove = vi.fn<(...args: Array<any>) => any>()
+      const onPointerUp = vi.fn<(...args: Array<any>) => any>()
+      const onTouchStart = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Drawer.SwipeArea
+            data-testid="swipe-area"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onTouchStart={onTouchStart}
+          />
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 200 }, { x: 100, y: 150 }, { steps: 1 })
+      swipeArea.dispatchEvent(createTouchEvent('touchstart', [{ clientX: 100, clientY: 200 }]))
+
+      expect(onPointerDown).toHaveBeenCalledTimes(1)
+      expect(onPointerMove).toHaveBeenCalledTimes(1)
+      expect(onPointerUp).toHaveBeenCalledTimes(1)
+      expect(onTouchStart).toHaveBeenCalledTimes(1)
+    })
+
+    it('cleans up outside-press guard when unmounted mid-swipe', () => {
+      const [showArea, setShowArea] = createSignal(true)
+
+      render(() => (
+        <Drawer.Root swipeDirection="down">
+          <Show when={showArea()}>
+            <Drawer.SwipeArea data-testid="swipe-area" />
+          </Show>
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="popup">Content</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const swipeArea = screen.getByTestId('swipe-area')
+      const popup = screen.getByTestId('popup')
+      mockSize(popup, 300, 200)
+
+      dispatchPointerSwipe(swipeArea, { x: 100, y: 300 }, { x: 100, y: 200 }, { release: false })
+      expect(popup.hasAttribute('data-open')).toBe(true)
+
+      setShowArea(false)
+      flush()
+
+      // Outside press should work again since guard was restored on unmount
+      fireEvent.pointerDown(document.body, { button: 0, pointerId: 2, pointerType: 'mouse' })
+      fireEvent.pointerUp(document.body, { button: 0, pointerId: 2, pointerType: 'mouse' })
+      expect(popup.hasAttribute('data-open')).toBe(false)
+    })
   })
 })
