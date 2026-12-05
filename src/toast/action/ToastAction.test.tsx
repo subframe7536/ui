@@ -79,16 +79,51 @@ describe('<Toast.Action />', () => {
     expect(screen.queryByTestId('action')).toBeNull()
   })
 
-  it('supports disabled state, function class/style, and render prop (tag + function)', () => {
-    const onClick = vi.fn<(...args: Array<any>) => any>()
-    const toast: Toast.Root.ToastObject = { id: 't1', type: 'warning' }
+  it('prefers actionProps.children over direct children and composes both onClick handlers', () => {
+    const propClick = vi.fn<(...args: Array<any>) => any>()
+    const actionClick = vi.fn<(...args: Array<any>) => any>()
+    const toast: Toast.Root.ToastObject = {
+      id: 'compose',
+      actionProps: {
+        children: 'From ActionProps',
+        onClick: actionClick,
+      },
+    }
 
     render(() => (
       <Toast.Provider>
         <Toast.Viewport>
           <Toast.Root toast={toast}>
+            <Toast.Action data-testid="action" onClick={propClick}>
+              Fallback Child
+            </Toast.Action>
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>
+    ))
+
+    const action = screen.getByTestId('action')
+    expect(action.textContent).toBe('From ActionProps')
+
+    fireEvent.click(action)
+    expect(propClick).toHaveBeenCalledTimes(1)
+    expect(actionClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('supports disabled state via props.disabled or actionProps.disabled', () => {
+    const onClick = vi.fn<(...args: Array<any>) => any>()
+    const toast1: Toast.Root.ToastObject = { id: 'd1', type: 'warning' }
+    const toast2: Toast.Root.ToastObject = {
+      id: 'd2',
+      actionProps: { children: 'Action Disabled', disabled: true, onClick },
+    }
+
+    render(() => (
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={toast1}>
             <Toast.Action
-              data-testid="action-disabled"
+              data-testid="prop-disabled"
               disabled
               onClick={onClick}
               class={(state) => `act-${state.type}`}
@@ -96,12 +131,73 @@ describe('<Toast.Action />', () => {
             >
               Disabled
             </Toast.Action>
-            <Toast.Action data-testid="action-span" render="span">
-              Span Action
-            </Toast.Action>
+          </Toast.Root>
+          <Toast.Root toast={toast2}>
+            <Toast.Action data-testid="action-disabled" />
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>
+    ))
+
+    const propDisabled = screen.getByTestId('prop-disabled') as HTMLButtonElement
+    expect(propDisabled.disabled).toBe(true)
+    expect(propDisabled.getAttribute('data-disabled')).toBe('')
+    expect(propDisabled.className).toBe('act-warning')
+    expect(propDisabled.style.opacity).toBe('0.5')
+    fireEvent.click(propDisabled)
+
+    const actionDisabled = screen.getByTestId('action-disabled') as HTMLButtonElement
+    expect(actionDisabled.disabled).toBe(true)
+    fireEvent.click(actionDisabled)
+
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('supports non-native button rendering with keyboard Enter/Space activation', () => {
+    const onClick = vi.fn<(...args: Array<any>) => any>()
+    const toast: Toast.Root.ToastObject = {
+      id: 'non-native',
+      actionProps: { children: 'Retry', onClick },
+    }
+
+    render(() => (
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={toast}>
+            <Toast.Action data-testid="action-span" render="span" nativeButton={false} />
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>
+    ))
+
+    const spanAction = screen.getByTestId('action-span')
+    expect(spanAction.tagName).toBe('SPAN')
+    expect(spanAction.getAttribute('role')).toBe('button')
+    expect(spanAction.tabIndex).toBe(0)
+
+    fireEvent.keyDown(spanAction, { key: 'Enter' })
+    expect(onClick).toHaveBeenCalledTimes(1)
+
+    fireEvent.keyDown(spanAction, { key: ' ' })
+    fireEvent.keyUp(spanAction, { key: ' ' })
+    expect(onClick).toHaveBeenCalledTimes(2)
+  })
+
+  it('supports render function receiving ToastActionState and forwards ref', () => {
+    let capturedRef: HTMLElement | undefined
+    const toast: Toast.Root.ToastObject = { id: 'fn', type: 'info' }
+
+    render(() => (
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={toast}>
             <Toast.Action
-              data-testid="action-fn"
-              render={(props, state) => <a {...props} data-state-type={state.type} />}
+              ref={(el) => {
+                capturedRef = el
+              }}
+              render={(props, state) => (
+                <a {...props} data-testid="action-fn" data-state-type={state.type} />
+              )}
             >
               Fn Action
             </Toast.Action>
@@ -110,21 +206,69 @@ describe('<Toast.Action />', () => {
       </Toast.Provider>
     ))
 
-    const disabledBtn = screen.getByTestId('action-disabled') as HTMLButtonElement
-    expect(disabledBtn.disabled).toBe(true)
-    expect(disabledBtn.getAttribute('data-disabled')).toBe('')
-    expect(disabledBtn.className).toBe('act-warning')
-    expect(disabledBtn.style.opacity).toBe('0.5')
-    fireEvent.click(disabledBtn)
-    expect(onClick).not.toHaveBeenCalled()
-
-    const spanAction = screen.getByTestId('action-span')
-    expect(spanAction.tagName).toBe('SPAN')
-    expect(spanAction.getAttribute('role')).toBe('button')
-
     const fnAction = screen.getByTestId('action-fn')
     expect(fnAction.tagName).toBe('A')
-    expect(fnAction.getAttribute('data-state-type')).toBe('warning')
+    expect(fnAction.getAttribute('data-state-type')).toBe('info')
+    expect(capturedRef).toBe(fnAction)
+  })
+
+  it('composes onKeyDown and onKeyUp from both component props and actionProps', () => {
+    const propKeyDown = vi.fn<(...args: Array<any>) => any>()
+    const propKeyUp = vi.fn<(...args: Array<any>) => any>()
+    const actionKeyDown = vi.fn<(...args: Array<any>) => any>()
+    const actionKeyUp = vi.fn<(...args: Array<any>) => any>()
+    const toast: Toast.Root.ToastObject = {
+      id: 'keys',
+      actionProps: {
+        children: 'Keys',
+        onKeyDown: actionKeyDown,
+        onKeyUp: actionKeyUp,
+      },
+    }
+
+    render(() => (
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={toast}>
+            <Toast.Action data-testid="action" onKeyDown={propKeyDown} onKeyUp={propKeyUp} />
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>
+    ))
+
+    const action = screen.getByTestId('action')
+    fireEvent.keyDown(action, { key: 'a' })
+    fireEvent.keyUp(action, { key: 'a' })
+
+    expect(propKeyDown).toHaveBeenCalledTimes(1)
+    expect(actionKeyDown).toHaveBeenCalledTimes(1)
+    expect(propKeyUp).toHaveBeenCalledTimes(1)
+    expect(actionKeyUp).toHaveBeenCalledTimes(1)
+  })
+
+  it('supports custom type and tabindex from props or actionProps', () => {
+    const toast: Toast.Root.ToastObject = {
+      id: 'attrs',
+      actionProps: {
+        children: 'Submit',
+        type: 'submit',
+        tabindex: -1,
+      },
+    }
+
+    render(() => (
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={toast}>
+            <Toast.Action data-testid="action" />
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>
+    ))
+
+    const action = screen.getByTestId('action')
+    expect(action.getAttribute('type')).toBe('submit')
+    expect(action.tabIndex).toBe(-1)
   })
 
   it('throws when rendered outside Toast.Root', () => {
