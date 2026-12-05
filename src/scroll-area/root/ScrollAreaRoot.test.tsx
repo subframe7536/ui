@@ -62,8 +62,8 @@ describe('<ScrollArea.Root />', () => {
     expect(root.style.getPropertyValue(ScrollAreaRootCssVars.scrollAreaCornerHeight)).toBe('0px')
   })
 
-  it('injects inline scrollbar-hiding style and respects CSPProvider nonce and disableStyleElements', () => {
-    const { container, unmount } = render(() => (
+  it('injects inline scrollbar-hiding style with CSPProvider nonce', () => {
+    const { container } = render(() => (
       <CSPProvider nonce="test-nonce-123">
         <ScrollArea.Root>
           <ScrollArea.Viewport />
@@ -78,9 +78,10 @@ describe('<ScrollArea.Root />', () => {
     expect(styleEl?.textContent).toContain(
       '@supports not (scrollbar-width:none){.base-ui-disable-scrollbar::-webkit-scrollbar{display:none}}',
     )
-    unmount()
+  })
 
-    const { container: disabledContainer } = render(() => (
+  it('omits inline style element when CSPProvider sets disableStyleElements', () => {
+    const { container } = render(() => (
       <CSPProvider disableStyleElements>
         <ScrollArea.Root>
           <ScrollArea.Viewport />
@@ -88,10 +89,10 @@ describe('<ScrollArea.Root />', () => {
       </CSPProvider>
     ))
 
-    expect(disabledContainer.querySelector('style')).toBeNull()
+    expect(container.querySelector('style')).toBeNull()
   })
 
-  it('toggles data-hovering on non-touch pointer enter and leave', () => {
+  it('toggles data-hovering on mouse pointer enter and leave', () => {
     render(() => (
       <ScrollArea.Root data-testid="root">
         <ScrollArea.Viewport data-testid="viewport">Content</ScrollArea.Viewport>
@@ -108,13 +109,67 @@ describe('<ScrollArea.Root />', () => {
     fireEvent.pointerLeave(root, { pointerType: 'mouse' })
     flush()
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(false)
+  })
 
+  it('does not set data-hovering for touch pointer enter or move', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport">Content</ScrollArea.Viewport>
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
     fireEvent.pointerEnter(root, { pointerType: 'touch' })
+    fireEvent.pointerMove(root, { pointerType: 'touch' })
     flush()
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(false)
   })
 
-  it('adds data-scrolling when viewport scrolls and clears after SCROLL_TIMEOUT', () => {
+  it('sets data-hovering on mouse pointerMove inside root', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport">Content</ScrollArea.Viewport>
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    fireEvent.pointerMove(viewport, { pointerType: 'mouse' })
+    flush()
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(true)
+  })
+
+  it('composes user pointer handlers with internal pointer tracking', () => {
+    const onPointerEnter = vi.fn<(...args: Array<any>) => any>()
+    const onPointerLeave = vi.fn<(...args: Array<any>) => any>()
+    const onPointerMove = vi.fn<(...args: Array<any>) => any>()
+    const onPointerDown = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ScrollArea.Root
+        data-testid="root"
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+        onPointerMove={onPointerMove}
+        onPointerDown={onPointerDown}
+      >
+        <ScrollArea.Viewport />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+    fireEvent.pointerMove(root, { pointerType: 'mouse' })
+    fireEvent.pointerDown(root, { pointerType: 'mouse' })
+    fireEvent.pointerLeave(root, { pointerType: 'mouse' })
+
+    expect(onPointerEnter).toHaveBeenCalledTimes(1)
+    expect(onPointerMove).toHaveBeenCalledTimes(1)
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+    expect(onPointerLeave).toHaveBeenCalledTimes(1)
+  })
+
+  it('adds data-scrolling when viewport scrolls vertically and clears after SCROLL_TIMEOUT', () => {
     vi.useFakeTimers()
 
     render(() => (
@@ -146,9 +201,30 @@ describe('<ScrollArea.Root />', () => {
     vi.advanceTimersByTime(SCROLL_TIMEOUT)
     flush()
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('adds data-scrolling when viewport scrolls horizontally and clears after SCROLL_TIMEOUT', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport">
+          <div style={{ width: '1000px', height: '1000px' }} />
+        </ScrollArea.Viewport>
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 1000,
+      scrollHeight: 1000,
+    })
 
     fireEvent.pointerEnter(viewport)
-    viewport.scrollLeft = 15
+    viewport.scrollLeft = 25
     fireEvent.scroll(viewport)
     flush()
     expect(root.getAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe('')
@@ -158,16 +234,79 @@ describe('<ScrollArea.Root />', () => {
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(false)
   })
 
-  it('tracks overflow attributes and respects overflowEdgeThreshold (number and object)', async () => {
-    const [threshold, setThreshold] = createSignal<
-      number | Partial<{ xStart: number; xEnd: number; yStart: number; yEnd: number }>
-    >(0)
+  it('sets data-scrolling on touch modality scroll without prior pointerEnter', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 800,
+    })
+
+    fireEvent.pointerDown(root, { pointerType: 'touch' })
+    viewport.scrollTop = 40
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(true)
+
+    vi.advanceTimersByTime(SCROLL_TIMEOUT)
+    flush()
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('tracks overflow attributes at start, middle, and end scroll positions', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 600,
+      scrollHeight: 600,
+    })
+
+    viewport.scrollTop = 0
+    viewport.scrollLeft = 0
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYEnd)).toBe(true)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXStart)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXEnd)).toBe(true)
+
+    viewport.scrollTop = 400
+    viewport.scrollLeft = 400
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(true)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYEnd)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXStart)).toBe(true)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXEnd)).toBe(false)
+  })
+
+  it('respects numeric overflowEdgeThreshold prop', async () => {
+    const [threshold, setThreshold] = createSignal(0)
 
     render(() => (
       <ScrollArea.Root data-testid="root" overflowEdgeThreshold={threshold()}>
-        <ScrollArea.Viewport data-testid="viewport">
-          <div />
-        </ScrollArea.Viewport>
+        <ScrollArea.Viewport data-testid="viewport" />
       </ScrollArea.Root>
     ))
 
@@ -185,12 +324,8 @@ describe('<ScrollArea.Root />', () => {
     fireEvent.scroll(viewport)
     flush()
 
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hasOverflowX)).toBe(true)
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hasOverflowY)).toBe(true)
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXStart)).toBe(true)
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXEnd)).toBe(true)
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(true)
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYEnd)).toBe(true)
 
     setThreshold(20)
     await flushMicrotasks()
@@ -199,12 +334,67 @@ describe('<ScrollArea.Root />', () => {
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(false)
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXEnd)).toBe(true)
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYEnd)).toBe(true)
+  })
 
-    setThreshold({ xStart: 5, yStart: 25 })
-    await flushMicrotasks()
+  it('respects per-edge object overflowEdgeThreshold prop', async () => {
+    const [threshold, setThreshold] = createSignal<
+      Partial<{ xStart: number; xEnd: number; yStart: number; yEnd: number }>
+    >({ xStart: 5, yStart: 25, xEnd: 500, yEnd: 10 })
+
+    render(() => (
+      <ScrollArea.Root data-testid="root" overflowEdgeThreshold={threshold()}>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 600,
+      scrollHeight: 600,
+    })
+
+    viewport.scrollTop = 15
+    viewport.scrollLeft = 15
+    fireEvent.scroll(viewport)
+    flush()
 
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXStart)).toBe(true)
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXEnd)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYEnd)).toBe(true)
+
+    setThreshold({ xStart: 20, yStart: 10 })
+    await flushMicrotasks()
+
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowXStart)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(true)
+  })
+
+  it('clamps negative overflowEdgeThreshold values to 0', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root" overflowEdgeThreshold={-50}>
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 600,
+    })
+
+    viewport.scrollTop = 0
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYStart)).toBe(false)
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.overflowYEnd)).toBe(true)
   })
 
   it('renders ScrollArea.Corner when both axes overflow and measures corner size into root CSS vars', async () => {
@@ -250,7 +440,58 @@ describe('<ScrollArea.Root />', () => {
     expect(corner.style.height).toBe('14px')
   })
 
-  it('supports reactive render prop and class/style functions', () => {
+  it('keeps ScrollArea.Corner unmounted when only one axis overflows', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport" />
+        <ScrollArea.Corner data-testid="corner" />
+      </ScrollArea.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 600,
+    })
+    fireEvent.scroll(viewport)
+    flush()
+
+    expect(screen.queryByTestId('corner')).toBeNull()
+  })
+
+  it('supports string class and object style merged with base root styles', () => {
+    render(() => (
+      <ScrollArea.Root
+        data-testid="root"
+        class="custom-root"
+        style={{ width: '300px', height: '250px' }}
+      >
+        <ScrollArea.Viewport />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    expect(root.className).toBe('custom-root')
+    expect(root.style.position).toBe('relative')
+    expect(root.style.width).toBe('300px')
+    expect(root.style.height).toBe('250px')
+  })
+
+  it('supports string render prop', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root" render="section">
+        <ScrollArea.Viewport />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    expect(root.tagName).toBe('SECTION')
+    expect(root.getAttribute('role')).toBe('presentation')
+  })
+
+  it('supports reactive function render prop and class/style functions', () => {
     render(() => (
       <ScrollArea.Root
         class={(state) => (state.hasOverflowY ? 'has-y' : 'no-y')}
@@ -283,5 +524,81 @@ describe('<ScrollArea.Root />', () => {
     expect(root.className).toBe('has-y')
     expect(root.style.opacity).toBe('1')
     expect(root.getAttribute('data-y')).toBe('true')
+  })
+
+  it('exposes cornerHidden state accurately via class callback', () => {
+    render(() => (
+      <ScrollArea.Root
+        data-testid="root"
+        class={(state) => (state.cornerHidden ? 'corner-hidden' : 'corner-visible')}
+      >
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    expect(root.className).toBe('corner-hidden')
+
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 500,
+      scrollHeight: 500,
+    })
+    fireEvent.scroll(viewport)
+    flush()
+    expect(root.className).toBe('corner-visible')
+  })
+
+  it('allows overriding role and forwarding custom HTML attributes', () => {
+    render(() => (
+      <ScrollArea.Root data-testid="root" role="region" aria-label="Scroll container">
+        <ScrollArea.Viewport />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    expect(root.getAttribute('role')).toBe('region')
+    expect(root.getAttribute('aria-label')).toBe('Scroll container')
+  })
+
+  it('resets scrolling timeout when consecutive scroll events occur', () => {
+    vi.useFakeTimers()
+
+    render(() => (
+      <ScrollArea.Root data-testid="root">
+        <ScrollArea.Viewport data-testid="viewport" />
+      </ScrollArea.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const viewport = screen.getByTestId('viewport')
+    mockScrollMetrics(viewport, {
+      clientWidth: 200,
+      clientHeight: 200,
+      scrollWidth: 200,
+      scrollHeight: 1000,
+    })
+
+    fireEvent.pointerEnter(viewport)
+    viewport.scrollTop = 20
+    fireEvent.scroll(viewport)
+    flush()
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(true)
+
+    vi.advanceTimersByTime(SCROLL_TIMEOUT - 50)
+    fireEvent.pointerEnter(viewport)
+    viewport.scrollTop = 40
+    fireEvent.scroll(viewport)
+    flush()
+
+    vi.advanceTimersByTime(50)
+    flush()
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(true)
+
+    vi.advanceTimersByTime(SCROLL_TIMEOUT)
+    flush()
+    expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(false)
   })
 })

@@ -1,10 +1,19 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
-import { describe, expect, it } from 'vitest'
+import { Show, createSignal, flush } from 'solid-js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { REASONS } from '../../internals/reasons'
 import { Tooltip } from '../index'
 
 describe('<Tooltip.Root /> detached triggers', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('opens and updates payload across multiple detached triggers', () => {
     const handle = Tooltip.createHandle<{ label: string }>()
 
@@ -84,6 +93,54 @@ describe('<Tooltip.Root /> detached triggers', () => {
     expect(screen.queryByTestId('popup')).toBeNull()
   })
 
+  it('supports handle.open(null) without associating a specific trigger', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" payload="Alpha">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload ?? 'Empty'}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    handle.open(null)
+    flush()
+    expect(handle.isOpen).toBe(true)
+    expect(screen.getByTestId('popup').textContent).toBe('Empty')
+    expect(screen.getByRole('button', { name: 'One' }).hasAttribute('data-popup-open')).toBe(false)
+  })
+
+  it('supports handle.openWithPayload(payload)', () => {
+    const handle = Tooltip.createHandle<{ text: string }>()
+
+    render(() => (
+      <Tooltip.Root handle={handle}>
+        {(ctx) => (
+          <Tooltip.Portal>
+            <Tooltip.Positioner>
+              <Tooltip.Popup data-testid="popup">{ctx.payload?.text}</Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        )}
+      </Tooltip.Root>
+    ))
+
+    handle.openWithPayload({ text: 'Dynamic Payload' })
+    flush()
+    expect(handle.isOpen).toBe(true)
+    expect(screen.getByTestId('popup').textContent).toBe('Dynamic Payload')
+  })
+
   it('supports controlled open and triggerId with detached triggers', () => {
     const handle = Tooltip.createHandle<string>()
     const [open, setOpen] = createSignal(false)
@@ -128,5 +185,374 @@ describe('<Tooltip.Root /> detached triggers', () => {
 
     fireEvent.mouseLeave(second)
     expect(screen.queryByTestId('popup')).toBeNull()
+  })
+
+  it('supports defaultOpen with defaultTriggerId on detached triggers', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" payload="Alpha">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" payload="Beta">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle} defaultOpen defaultTriggerId="t2">
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    flush()
+    expect(screen.getByTestId('popup').textContent).toBe('Beta')
+    expect(screen.getByRole('button', { name: 'Two' }).hasAttribute('data-popup-open')).toBe(true)
+    expect(screen.getByRole('button', { name: 'One' }).hasAttribute('data-popup-open')).toBe(false)
+  })
+
+  it('switches immediately between detached triggers even when triggers have open delay', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={300} payload="One">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" delay={300} payload="Two">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    const t2 = screen.getByRole('button', { name: 'Two' })
+
+    fireEvent.mouseEnter(t1)
+    expect(screen.queryByTestId('popup')).toBeNull()
+    vi.advanceTimersByTime(300)
+    flush()
+    expect(screen.getByTestId('popup').textContent).toBe('One')
+
+    // Moving directly to second trigger while open switches immediately without 300ms delay.
+    fireEvent.mouseEnter(t2)
+    expect(screen.getByTestId('popup').textContent).toBe('Two')
+  })
+
+  it('opens detached trigger on focus and closes on blur', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" payload="Focus One">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" payload="Focus Two">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    fireEvent.focus(t1)
+    expect(screen.getByTestId('popup').textContent).toBe('Focus One')
+    expect(screen.getByTestId('popup').getAttribute('data-instant')).toBe('focus')
+
+    fireEvent.blur(t1)
+    expect(screen.queryByTestId('popup')).toBeNull()
+  })
+
+  it('closes when the active detached trigger unmounts', () => {
+    const handle = Tooltip.createHandle<string>()
+    const [showT1, setShowT1] = createSignal(true)
+
+    render(() => (
+      <>
+        <Show when={showT1()}>
+          <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="One">
+            One
+          </Tooltip.Trigger>
+        </Show>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'One' }))
+    expect(screen.getByTestId('popup').textContent).toBe('One')
+
+    setShowT1(false)
+    flush()
+    expect(screen.queryByTestId('popup')).toBeNull()
+  })
+
+  it('ignores mouseLeave from an inactive detached trigger', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="One">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" delay={0} payload="Two">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    const t2 = screen.getByRole('button', { name: 'Two' })
+
+    fireEvent.mouseEnter(t1)
+    expect(screen.getByTestId('popup').textContent).toBe('One')
+
+    fireEvent.mouseLeave(t2)
+    expect(screen.getByTestId('popup').textContent).toBe('One')
+  })
+
+  it('passes active trigger element in onOpenChange eventDetails', () => {
+    const handle = Tooltip.createHandle<string>()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="One">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle} onOpenChange={onOpenChange}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    fireEvent.mouseEnter(t1)
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({
+        reason: REASONS.triggerHover,
+        trigger: t1,
+      }),
+    )
+  })
+
+  it('allows canceling trigger switch via eventDetails.cancel() in onOpenChange', () => {
+    const handle = Tooltip.createHandle<string>()
+    const [open, setOpen] = createSignal(false)
+    const [triggerId, setTriggerId] = createSignal<string | null>(null)
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="One">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" delay={0} payload="Two">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root
+          handle={handle}
+          open={open()}
+          triggerId={triggerId()}
+          onOpenChange={(nextOpen, details) => {
+            if (details.trigger?.id === 't2') {
+              details.cancel()
+              return
+            }
+            setOpen(nextOpen)
+            setTriggerId(nextOpen ? (details.trigger?.id ?? null) : null)
+          }}
+        >
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    const t2 = screen.getByRole('button', { name: 'Two' })
+
+    fireEvent.mouseEnter(t1)
+    expect(screen.getByTestId('popup').textContent).toBe('One')
+
+    fireEvent.mouseEnter(t2)
+    expect(t1.hasAttribute('data-popup-open')).toBe(true)
+    expect(t2.hasAttribute('data-popup-open')).toBe(false)
+  })
+
+  it('prevents detached trigger from opening when that trigger is disabled', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} disabled payload="Disabled">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" delay={0} payload="Enabled">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'One' }))
+    expect(screen.queryByTestId('popup')).toBeNull()
+
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Two' }))
+    expect(screen.getByTestId('popup').textContent).toBe('Enabled')
+  })
+
+  it('closes detached tooltip on Escape key press', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="Escapable">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'One' }))
+    expect(screen.getByTestId('popup').textContent).toBe('Escapable')
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByTestId('popup')).toBeNull()
+  })
+
+  it('respects closeDelay on detached trigger when leaving', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} closeDelay={200} payload="Delayed Close">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    fireEvent.mouseEnter(t1)
+    expect(screen.getByTestId('popup').textContent).toBe('Delayed Close')
+
+    fireEvent.mouseLeave(t1)
+    vi.advanceTimersByTime(199)
+    flush()
+    expect(screen.getByTestId('popup').textContent).toBe('Delayed Close')
+
+    vi.advanceTimersByTime(1)
+    flush()
+    expect(screen.queryByTestId('popup')).toBeNull()
+  })
+
+  it('closes detached trigger on click by default and stays open when closeOnClick={false}', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="Close on click">
+          One
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" delay={0} closeOnClick={false} payload="Stay open">
+          Two
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner>
+                <Tooltip.Popup data-testid="popup">{ctx.payload}</Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'One' })
+    fireEvent.mouseEnter(t1)
+    expect(screen.getByTestId('popup').textContent).toBe('Close on click')
+    fireEvent.click(t1)
+    expect(screen.queryByTestId('popup')).toBeNull()
+
+    const t2 = screen.getByRole('button', { name: 'Two' })
+    fireEvent.mouseEnter(t2)
+    expect(screen.getByTestId('popup').textContent).toBe('Stay open')
+    fireEvent.click(t2)
+    expect(screen.getByTestId('popup').textContent).toBe('Stay open')
   })
 })
