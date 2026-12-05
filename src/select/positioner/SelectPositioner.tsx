@@ -389,8 +389,10 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
             positioner.style.top = `${desiredTop}px`
             positioner.style.bottom = ''
           } else {
+            const cappedHeight =
+              positionerRect.height > 0 ? Math.min(height, positionerRect.height) : height
             positioner.style.top = `${Math.max(0, triggerRect.top - offsetY - marginTop)}px`
-            positioner.style.height = `${Math.max(minHeight, height)}px`
+            positioner.style.height = `${Math.max(minHeight, cappedHeight)}px`
             popup.style.height = '100%'
             scroller.scrollTop = scrollTop
           }
