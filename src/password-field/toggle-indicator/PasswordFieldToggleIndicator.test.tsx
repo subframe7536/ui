@@ -5,13 +5,30 @@ import { describe, expect, it } from 'vitest'
 import { PasswordField, PasswordFieldToggleIndicatorDataAttributes } from '../index'
 
 describe('<PasswordField.ToggleIndicator />', () => {
-  it('renders an aria-hidden span reflecting revealed state when match is omitted', () => {
+  it('throws a descriptive error when rendered outside <PasswordField.Root>', () => {
+    expect(() => render(() => <PasswordField.ToggleIndicator />)).toThrow(
+      /PasswordFieldRootContext/,
+    )
+  })
+
+  it('is hidden from assistive technology with aria-hidden="true"', () => {
+    render(() => (
+      <PasswordField.Root defaultRevealed>
+        <PasswordField.ToggleIndicator data-testid="indicator" />
+      </PasswordField.Root>
+    ))
+    flush()
+
+    const indicator = screen.getByTestId('indicator')
+    expect(indicator.tagName).toBe('SPAN')
+    expect(indicator.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('stays mounted without match and reflects visibility through data-revealed', () => {
     render(() => (
       <PasswordField.Root>
-        <PasswordField.Input />
-        <PasswordField.Toggle aria-label="Show password">
-          <PasswordField.ToggleIndicator data-testid="indicator">Eye</PasswordField.ToggleIndicator>
-        </PasswordField.Toggle>
+        <PasswordField.Toggle aria-label="Show password" />
+        <PasswordField.ToggleIndicator data-testid="indicator">Eye</PasswordField.ToggleIndicator>
       </PasswordField.Root>
     ))
     flush()
@@ -19,61 +36,151 @@ describe('<PasswordField.ToggleIndicator />', () => {
     const indicator = screen.getByTestId('indicator')
     const toggle = screen.getByRole('button', { name: 'Show password' })
 
-    expect(indicator.tagName).toBe('SPAN')
-    expect(indicator.getAttribute('aria-hidden')).toBe('true')
     expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.revealed)).toBe(false)
 
     fireEvent.click(toggle)
-    expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.revealed)).toBe(true)
-  })
-
-  it('conditionally mounts based on match="on" and match="off"', () => {
-    render(() => (
-      <PasswordField.Root>
-        <PasswordField.Input />
-        <PasswordField.Toggle aria-label="Show password">
-          <PasswordField.ToggleIndicator match="off" data-testid="off-icon">
-            Hidden
-          </PasswordField.ToggleIndicator>
-          <PasswordField.ToggleIndicator match="on" data-testid="on-icon">
-            Shown
-          </PasswordField.ToggleIndicator>
-        </PasswordField.Toggle>
-      </PasswordField.Root>
-    ))
     flush()
-
-    const toggle = screen.getByRole('button', { name: 'Show password' })
-
-    expect(screen.queryByTestId('off-icon')).not.toBeNull()
-    expect(screen.queryByTestId('on-icon')).toBeNull()
+    expect(screen.getByTestId('indicator')).toBe(indicator)
+    expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.revealed)).toBe(true)
 
     fireEvent.click(toggle)
-    expect(screen.queryByTestId('off-icon')).toBeNull()
-    expect(screen.queryByTestId('on-icon')).not.toBeNull()
-    expect(
-      screen
-        .getByTestId('on-icon')
-        .hasAttribute(PasswordFieldToggleIndicatorDataAttributes.revealed),
-    ).toBe(true)
+    flush()
+    expect(screen.getByTestId('indicator')).toBe(indicator)
+    expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.revealed)).toBe(false)
   })
 
-  it('inherits disabled from Toggle and Root', () => {
+  it('reflects disabled state when its toggle is disabled', () => {
     render(() => (
       <PasswordField.Root>
-        <PasswordField.Input />
         <PasswordField.Toggle disabled aria-label="Show password">
-          <PasswordField.ToggleIndicator data-testid="indicator">Eye</PasswordField.ToggleIndicator>
+          <PasswordField.ToggleIndicator
+            data-testid="indicator"
+            class={(state) => (state.disabled ? 'disabled' : 'enabled')}
+          />
         </PasswordField.Toggle>
       </PasswordField.Root>
     ))
     flush()
 
+    const indicator = screen.getByTestId('indicator')
+    expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.disabled)).toBe(true)
+    expect(indicator.classList.contains('disabled')).toBe(true)
+  })
+
+  it('reflects disabled state when the root is disabled', () => {
+    render(() => (
+      <PasswordField.Root disabled>
+        <PasswordField.Toggle aria-label="Show password">
+          <PasswordField.ToggleIndicator
+            data-testid="indicator"
+            class={(state) => (state.disabled ? 'disabled' : 'enabled')}
+          />
+        </PasswordField.Toggle>
+      </PasswordField.Root>
+    ))
+    flush()
+
+    const indicator = screen.getByTestId('indicator')
+    expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.disabled)).toBe(true)
+    expect(indicator.classList.contains('disabled')).toBe(true)
+  })
+
+  it('reflects enabled state when neither root nor toggle is disabled', () => {
+    render(() => (
+      <PasswordField.Root>
+        <PasswordField.Toggle aria-label="Show password">
+          <PasswordField.ToggleIndicator
+            data-testid="indicator"
+            class={(state) => (state.disabled ? 'disabled' : 'enabled')}
+          />
+        </PasswordField.Toggle>
+      </PasswordField.Root>
+    ))
+    flush()
+
+    const indicator = screen.getByTestId('indicator')
+    expect(indicator.hasAttribute(PasswordFieldToggleIndicatorDataAttributes.disabled)).toBe(false)
+    expect(indicator.classList.contains('enabled')).toBe(true)
+  })
+
+  it('follows the root disabled state outside a toggle', () => {
+    const { unmount } = render(() => (
+      <PasswordField.Root disabled>
+        <PasswordField.ToggleIndicator data-testid="indicator" />
+      </PasswordField.Root>
+    ))
+    flush()
     expect(
       screen
         .getByTestId('indicator')
         .hasAttribute(PasswordFieldToggleIndicatorDataAttributes.disabled),
     ).toBe(true)
+    unmount()
+
+    render(() => (
+      <PasswordField.Root>
+        <PasswordField.ToggleIndicator data-testid="indicator" />
+      </PasswordField.Root>
+    ))
+    flush()
+    expect(
+      screen
+        .getByTestId('indicator')
+        .hasAttribute(PasswordFieldToggleIndicatorDataAttributes.disabled),
+    ).toBe(false)
+  })
+
+  describe('prop: match', () => {
+    it('renders only while the password is revealed when match="on"', () => {
+      render(() => (
+        <PasswordField.Root>
+          <PasswordField.Toggle aria-label="Show password" />
+          <PasswordField.ToggleIndicator data-testid="indicator" match="on">
+            Shown
+          </PasswordField.ToggleIndicator>
+        </PasswordField.Root>
+      ))
+      flush()
+
+      const toggle = screen.getByRole('button', { name: 'Show password' })
+      expect(screen.queryByTestId('indicator')).toBeNull()
+
+      fireEvent.click(toggle)
+      flush()
+      expect(screen.queryByTestId('indicator')).not.toBeNull()
+      expect(
+        screen
+          .getByTestId('indicator')
+          .hasAttribute(PasswordFieldToggleIndicatorDataAttributes.revealed),
+      ).toBe(true)
+
+      fireEvent.click(toggle)
+      flush()
+      expect(screen.queryByTestId('indicator')).toBeNull()
+    })
+
+    it('renders only while the password is masked when match="off"', () => {
+      render(() => (
+        <PasswordField.Root>
+          <PasswordField.Toggle aria-label="Show password" />
+          <PasswordField.ToggleIndicator data-testid="indicator" match="off">
+            Hidden
+          </PasswordField.ToggleIndicator>
+        </PasswordField.Root>
+      ))
+      flush()
+
+      const toggle = screen.getByRole('button', { name: 'Show password' })
+      expect(screen.queryByTestId('indicator')).not.toBeNull()
+
+      fireEvent.click(toggle)
+      flush()
+      expect(screen.queryByTestId('indicator')).toBeNull()
+
+      fireEvent.click(toggle)
+      flush()
+      expect(screen.queryByTestId('indicator')).not.toBeNull()
+    })
   })
 
   it('supports function class, style, ref, and render prop', () => {
@@ -97,6 +204,7 @@ describe('<PasswordField.ToggleIndicator />', () => {
     const indicator = screen.getByTestId('indicator')
     expect(indicator.tagName).toBe('I')
     expect(indicator.classList.contains('on-class')).toBe(true)
+    expect(indicator.style.opacity).toBe('1')
     expect(indicator.getAttribute('data-rev')).toBe('true')
     expect(capturedRef).toBe(indicator)
   })

@@ -6,9 +6,67 @@ import { Field } from '../../field'
 import { PasswordField, PasswordFieldGroupDataAttributes } from '../index'
 
 describe('<PasswordField.Group />', () => {
-  it('renders a div reflecting revealed, disabled, and Field state attributes', () => {
+  it('reflects the revealed state through data-revealed and class callbacks', () => {
     render(() => (
-      <Field.Root name="password">
+      <PasswordField.Root defaultRevealed>
+        <PasswordField.Group
+          data-testid="group"
+          class={(state) => (state.revealed ? 'revealed' : 'hidden')}
+        >
+          <PasswordField.Input />
+          <PasswordField.Toggle aria-label="Show password" />
+        </PasswordField.Group>
+      </PasswordField.Root>
+    ))
+    flush()
+
+    const group = screen.getByTestId('group')
+    expect(group.tagName).toBe('DIV')
+    expect(group.classList.contains('revealed')).toBe(true)
+    expect(group.hasAttribute(PasswordFieldGroupDataAttributes.revealed)).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    flush()
+
+    expect(group.classList.contains('hidden')).toBe(true)
+    expect(group.hasAttribute(PasswordFieldGroupDataAttributes.revealed)).toBe(false)
+  })
+
+  it('has data-disabled when the Root is disabled', () => {
+    render(() => (
+      <PasswordField.Root disabled>
+        <PasswordField.Group data-testid="group">
+          <PasswordField.Input />
+        </PasswordField.Group>
+      </PasswordField.Root>
+    ))
+    flush()
+
+    expect(
+      screen.getByTestId('group').hasAttribute(PasswordFieldGroupDataAttributes.disabled),
+    ).toBe(true)
+  })
+
+  it('has data-disabled when a surrounding Field.Root is disabled', () => {
+    render(() => (
+      <Field.Root disabled>
+        <PasswordField.Root>
+          <PasswordField.Group data-testid="group">
+            <PasswordField.Input />
+          </PasswordField.Group>
+        </PasswordField.Root>
+      </Field.Root>
+    ))
+    flush()
+
+    expect(
+      screen.getByTestId('group').hasAttribute(PasswordFieldGroupDataAttributes.disabled),
+    ).toBe(true)
+  })
+
+  it('reflects the Field state (invalid, focused, filled, dirty, touched)', () => {
+    render(() => (
+      <Field.Root name="password" invalid>
         <PasswordField.Root>
           <PasswordField.Group data-testid="group">
             <PasswordField.Input data-testid="input" />
@@ -21,20 +79,17 @@ describe('<PasswordField.Group />', () => {
 
     const group = screen.getByTestId('group')
     const input = screen.getByTestId('input') as HTMLInputElement
-    const toggle = screen.getByRole('button', { name: 'Show password' })
 
-    expect(group.tagName).toBe('DIV')
-    expect(group.hasAttribute(PasswordFieldGroupDataAttributes.revealed)).toBe(false)
+    expect(group.hasAttribute(PasswordFieldGroupDataAttributes.invalid)).toBe(true)
+    expect(group.hasAttribute(PasswordFieldGroupDataAttributes.focused)).toBe(false)
     expect(group.hasAttribute(PasswordFieldGroupDataAttributes.filled)).toBe(false)
-
-    fireEvent.click(toggle)
-    expect(group.hasAttribute(PasswordFieldGroupDataAttributes.revealed)).toBe(true)
 
     input.focus()
     flush()
     expect(group.hasAttribute(PasswordFieldGroupDataAttributes.focused)).toBe(true)
 
     fireEvent.input(input, { target: { value: 's3cr3t' } })
+    flush()
     expect(group.hasAttribute(PasswordFieldGroupDataAttributes.filled)).toBe(true)
     expect(group.hasAttribute(PasswordFieldGroupDataAttributes.dirty)).toBe(true)
 
@@ -44,7 +99,7 @@ describe('<PasswordField.Group />', () => {
     expect(group.hasAttribute(PasswordFieldGroupDataAttributes.focused)).toBe(false)
   })
 
-  it('supports disabled attribute, function class/style, ref, and render prop', () => {
+  it('supports function style, ref, and render prop', () => {
     let capturedRef: HTMLDivElement | undefined
 
     render(() => (
