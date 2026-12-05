@@ -2,12 +2,12 @@ import { Switch } from '@subf/ui/switch'
 
 export function SwitchBasicDemo() {
   return (
-    <label class="inline-flex cursor-pointer items-center gap-3 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+    <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
       <Switch.Root
         defaultChecked
-        class="relative inline-flex h-6 w-11 items-center rounded-full bg-neutral-300 p-0.5 transition-colors data-[checked]:bg-neutral-900 dark:bg-neutral-700 dark:data-[checked]:bg-neutral-100"
+        class="flex h-5 w-9 shrink-0 border border-neutral-950 bg-white p-0.5 transition-colors duration-150 ease-[ease] dark:border-white dark:bg-neutral-950 data-[checked]:bg-neutral-950 dark:data-[checked]:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
       >
-        <Switch.Thumb class="block h-5 w-5 rounded-full bg-white shadow transition-transform data-[checked]:translate-x-5 dark:bg-neutral-900" />
+        <Switch.Thumb class="size-3.5 bg-neutral-950 transition-[translate,background-color] duration-150 ease-[ease] data-[checked]:translate-x-4 data-[checked]:bg-white dark:bg-white dark:data-[checked]:bg-neutral-950" />
       </Switch.Root>
       Notifications
     </label>

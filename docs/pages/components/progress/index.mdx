@@ -8,28 +8,7 @@ baseUi: https://base-ui.com/react/components/progress
 
 import { ProgressBasicDemo } from './demos/basic'
 
-<Demo preview={<ProgressBasicDemo />} title="Progress.tsx">
-
-```tsx title="Progress.tsx"
-import { Progress } from '@subf/ui/progress'
-import { createSignal } from 'solid-js'
-
-export function ProgressBasicDemo() {
-  const [value, setValue] = createSignal<number | null>(45)
-
-  return (
-    <Progress.Root value={value()} class="grid grid-cols-2 gap-y-2">
-      <Progress.Label>Exporting data</Progress.Label>
-      <Progress.Value />
-      <Progress.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200">
-        <Progress.Indicator class="bg-zinc-900 transition-all" />
-      </Progress.Track>
-    </Progress.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<ProgressBasicDemo />} title="Progress.tsx" />
 
 ## Anatomy
 

@@ -12,75 +12,7 @@ import { PromiseToastDemo } from './demos/promise'
 import { PositionToastDemo } from './demos/position'
 import { AnchoredToastDemo } from './demos/anchored'
 
-<Demo preview={<BasicToastDemo />} title="BasicToast.tsx">
-
-```tsx title="BasicToast.tsx"
-import { Toast } from '@subf/ui/toast'
-import { For } from 'solid-js'
-
-function ToastTrigger() {
-  const toastManager = Toast.useToastManager()
-  let count = 0
-
-  function createToast() {
-    count += 1
-    toastManager.add({
-      title: `Toast ${count} created`,
-      description: 'This is a toast notification.',
-    })
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={createToast}
-      class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium"
-    >
-      Create toast
-    </button>
-  )
-}
-
-function ToastList() {
-  const toastManager = Toast.useToastManager()
-
-  return (
-    <For each={toastManager.toasts}>
-      {(toast) => (
-        <Toast.Root
-          toast={toast}
-          class="relative w-72 rounded-xl border bg-white p-4 shadow-md transition-all duration-200 data-[starting-style]:(translate-y-2 opacity-0) data-[ending-style]:(translate-y-2 opacity-0)"
-        >
-          <Toast.Content class="flex items-start justify-between gap-3">
-            <div>
-              <Toast.Title class="text-sm font-semibold" />
-              <Toast.Description class="mt-0.5 text-sm text-gray-600" />
-            </div>
-            <Toast.Close aria-label="Close" class="h-6 w-6 rounded-md text-xs">
-              ×
-            </Toast.Close>
-          </Toast.Content>
-        </Toast.Root>
-      )}
-    </For>
-  )
-}
-
-export function BasicToastDemo() {
-  return (
-    <Toast.Provider>
-      <ToastTrigger />
-      <Toast.Portal>
-        <Toast.Viewport class="fixed right-4 bottom-4 z-50 flex flex-col gap-2 outline-none">
-          <ToastList />
-        </Toast.Viewport>
-      </Toast.Portal>
-    </Toast.Provider>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<BasicToastDemo />} title="BasicToast.tsx" />
 
 ## Anatomy
 
@@ -236,71 +168,25 @@ This can be used to replay attention-grabbing styles by switching animation name
 
 Provide `actionProps` when calling `toastManager.add()` and render `Toast.Action` inside the toast to let users undo an action.
 
-<Demo preview={<UndoToastDemo />} title="UndoToast.tsx">
-
-```tsx title="UndoToast.tsx"
-import { Toast } from '@subf/ui/toast'
-
-const id = toastManager.add({
-  title: 'Message archived',
-  description: 'Moved to your Archive folder.',
-  actionProps: {
-    children: 'Undo',
-    onClick: () => {
-      setArchived(false)
-      toastManager.close(id)
-    },
-  },
-})
-```
-
-</Demo>
+<Demo preview={<UndoToastDemo />} title="UndoToast.tsx" />
 
 ### Promise
 
 Use `toastManager.promise()` to automatically transition a toast through `loading`, `success`, and `error` states.
 
-<Demo preview={<PromiseToastDemo />} title="PromiseToast.tsx">
-
-```tsx title="PromiseToast.tsx"
-void toastManager.promise(uploadFile(), {
-  loading: { title: 'Uploading file...', description: 'Please keep this tab open.' },
-  success: (file) => ({ title: 'Upload complete', description: `${file} is ready to share.` }),
-  error: { title: 'Upload failed', description: 'Could not reach the server.' },
-})
-```
-
-</Demo>
+<Demo preview={<PromiseToastDemo />} title="PromiseToast.tsx" />
 
 ### Custom position
 
 Position `Toast.Viewport` anywhere on screen and set `swipeDirection` on `Toast.Root` to match the edge.
 
-<Demo preview={<PositionToastDemo />} title="PositionToast.tsx">
-
-```tsx title="PositionToast.tsx"
-<Toast.Viewport class="fixed top-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2">
-  {/* Toast.Root with swipeDirection="up" */}
-</Toast.Viewport>
-```
-
-</Demo>
+<Demo preview={<PositionToastDemo />} title="PositionToast.tsx" />
 
 ### Anchored toasts
 
 Pass `positionerProps: { anchor }` in `toastManager.add()` and wrap `Toast.Root` in `Toast.Positioner` with `Toast.Arrow` to anchor notifications directly to a trigger element.
 
-<Demo preview={<AnchoredToastDemo />} title="AnchoredToast.tsx">
-
-```tsx title="AnchoredToast.tsx"
-toastManager.add({
-  title: 'Link copied',
-  timeout: 2000,
-  positionerProps: { anchor: buttonRef, sideOffset: 8 },
-})
-```
-
-</Demo>
+<Demo preview={<AnchoredToastDemo />} title="AnchoredToast.tsx" />
 
 ## API reference
 

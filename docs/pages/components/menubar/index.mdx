@@ -8,45 +8,7 @@ baseUi: https://base-ui.com/react/components/menubar
 
 import { BasicMenubarDemo } from './demos/basic'
 
-<Demo preview={<BasicMenubarDemo />} title="BasicMenubar.tsx">
-
-```tsx title="BasicMenubar.tsx"
-import { Menu } from '@subf/ui/menu'
-import { Menubar } from '@subf/ui/menubar'
-
-export function BasicMenubarDemo() {
-  return (
-    <Menubar class="inline-flex items-center gap-1 rounded-xl border bg-white p-1">
-      <Menu.Root>
-        <Menu.Trigger class="h-8 rounded-lg px-3 text-sm font-medium">File</Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Positioner sideOffset={6} align="start">
-            <Menu.Popup class="min-w-40 rounded-xl border bg-white p-1 shadow-md">
-              <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm">New</Menu.Item>
-              <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm">Open</Menu.Item>
-              <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm">Save</Menu.Item>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
-
-      <Menu.Root>
-        <Menu.Trigger class="h-8 rounded-lg px-3 text-sm font-medium">Edit</Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Positioner sideOffset={6} align="start">
-            <Menu.Popup class="min-w-40 rounded-xl border bg-white p-1 shadow-md">
-              <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm">Undo</Menu.Item>
-              <Menu.Item class="rounded-lg px-2.5 py-1.5 text-sm">Redo</Menu.Item>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
-    </Menubar>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<BasicMenubarDemo />} title="BasicMenubar.tsx" />
 
 ## Anatomy
 

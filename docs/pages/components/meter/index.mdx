@@ -8,25 +8,7 @@ baseUi: https://base-ui.com/react/components/meter
 
 import { MeterBasicDemo } from './demos/basic'
 
-<Demo preview={<MeterBasicDemo />} title="Meter.tsx">
-
-```tsx title="Meter.tsx"
-import { Meter } from '@subf/ui/meter'
-
-export function MeterBasicDemo() {
-  return (
-    <Meter.Root value={64} class="w-full max-w-xs grid grid-cols-2 gap-y-2">
-      <Meter.Label>Storage used</Meter.Label>
-      <Meter.Value />
-      <Meter.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200">
-        <Meter.Indicator class="bg-zinc-900" />
-      </Meter.Track>
-    </Meter.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<MeterBasicDemo />} title="Meter.tsx" />
 
 ## Anatomy
 

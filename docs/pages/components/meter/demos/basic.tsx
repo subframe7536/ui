@@ -2,13 +2,13 @@ import { Meter } from '@subf/ui/meter'
 
 export function MeterBasicDemo() {
   return (
-    <Meter.Root value={64} class="w-full max-w-xs grid grid-cols-2 gap-y-2">
-      <Meter.Label class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-        Storage used
+    <Meter.Root class="grid max-w-full w-60 grid-cols-2 gap-y-2" value={24}>
+      <Meter.Label class="text-sm font-normal text-neutral-950 dark:text-white">
+        Storage Used
       </Meter.Label>
-      <Meter.Value class="text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400" />
-      <Meter.Track class="col-span-full h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-        <Meter.Indicator class="bg-zinc-900 dark:bg-zinc-100" />
+      <Meter.Value class="text-right text-sm text-neutral-950 dark:text-white" />
+      <Meter.Track class="col-span-2 h-3 overflow-hidden bg-neutral-200 dark:bg-neutral-800">
+        <Meter.Indicator class="bg-neutral-950 transition-[width] duration-500 dark:bg-white" />
       </Meter.Track>
     </Meter.Root>
   )

@@ -1,48 +1,36 @@
 import { AlertDialog } from '@subf/ui/alert-dialog'
 
-const deleteHandle = AlertDialog.createHandle<{ item: string }>()
+const demoAlertDialog = AlertDialog.createHandle()
+
+const buttonClasses =
+  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
+
+const dangerButtonClasses = `${buttonClasses} text-red-700 dark:text-red-400`
 
 export function AlertDialogDetachedTriggersDemo() {
   return (
-    <div class="flex flex-wrap gap-2">
-      <AlertDialog.Trigger
-        handle={deleteHandle}
-        payload={{ item: 'Draft invoice #104' }}
-        class="inline-flex h-9 items-center rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900"
-      >
+    <>
+      <AlertDialog.Trigger class={dangerButtonClasses} handle={demoAlertDialog}>
         Discard draft
       </AlertDialog.Trigger>
-      <AlertDialog.Trigger
-        handle={deleteHandle}
-        payload={{ item: 'API key prod-9f2a' }}
-        class="inline-flex h-9 items-center rounded-lg border border-red-300 bg-white px-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:bg-neutral-950 dark:text-red-400"
-      >
-        Revoke API key
-      </AlertDialog.Trigger>
 
-      <AlertDialog.Root handle={deleteHandle}>
-        {({ payload }) => (
-          <AlertDialog.Portal>
-            <AlertDialog.Backdrop class="fixed inset-0 z-50 bg-black/40" />
-            <AlertDialog.Popup class="fixed top-1/2 left-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-950">
-              <AlertDialog.Title class="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                Confirm removal
-              </AlertDialog.Title>
-              <AlertDialog.Description class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-                Are you sure you want to remove <strong>{payload?.item}</strong>?
+      <AlertDialog.Root handle={demoAlertDialog}>
+        <AlertDialog.Portal>
+          <AlertDialog.Backdrop class="fixed inset-0 bg-black opacity-20 transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 dark:opacity-50 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+          <AlertDialog.Popup class="fixed top-1/2 left-1/2 -mt-8 flex w-96 max-w-[calc(100%-3rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 bg-white dark:bg-neutral-950 p-4 text-neutral-950 dark:text-white border border-neutral-950 dark:border-white shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:shadow-none transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0">
+            <div class="flex flex-col gap-1">
+              <AlertDialog.Title class="text-base font-bold">Discard draft?</AlertDialog.Title>
+              <AlertDialog.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+                This action cannot be undone.
               </AlertDialog.Description>
-              <div class="mt-5 flex justify-end gap-2">
-                <AlertDialog.Close class="inline-flex h-9 items-center rounded-lg border border-neutral-300 px-3 text-sm font-medium text-neutral-700 dark:border-neutral-700 dark:text-neutral-200">
-                  Cancel
-                </AlertDialog.Close>
-                <AlertDialog.Close class="inline-flex h-9 items-center rounded-lg bg-red-600 px-3 text-sm font-medium text-white">
-                  Confirm
-                </AlertDialog.Close>
-              </div>
-            </AlertDialog.Popup>
-          </AlertDialog.Portal>
-        )}
+            </div>
+            <div class="flex justify-end gap-3">
+              <AlertDialog.Close class={buttonClasses}>Cancel</AlertDialog.Close>
+              <AlertDialog.Close class={dangerButtonClasses}>Discard</AlertDialog.Close>
+            </div>
+          </AlertDialog.Popup>
+        </AlertDialog.Portal>
       </AlertDialog.Root>
-    </div>
+    </>
   )
 }

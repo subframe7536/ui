@@ -1,38 +1,37 @@
 import { Tabs } from '@subf/ui/tabs'
 
+const tabClass =
+  'flex h-[calc(2rem+1px)] items-center justify-center bg-transparent px-2 py-0 font-inherit text-sm font-normal leading-5 break-keep whitespace-nowrap text-neutral-600 outline-none select-none hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[active]:text-neutral-950 dark:text-neutral-300 dark:hover:text-white dark:data-[active]:text-white'
+
+const panelClass =
+  'col-start-1 row-start-1 flex w-full items-center justify-center bg-white p-4 text-center text-sm text-neutral-950 outline-none focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:bg-neutral-950 dark:text-white [[hidden]]:hidden'
+
 export function TabsBasicDemo() {
   return (
-    <Tabs.Root defaultValue="overview" class="w-full max-w-md">
-      <Tabs.List class="relative flex gap-1 border-b border-neutral-200 dark:border-neutral-800">
-        <Tabs.Tab
-          value="overview"
-          class="px-3 py-2 text-sm font-medium text-neutral-600 data-[active]:text-neutral-950 dark:text-neutral-400 dark:data-[active]:text-neutral-50"
-        >
+    <Tabs.Root class="w-full max-w-xs" defaultValue="overview">
+      <Tabs.List class="relative z-1 -mb-px flex gap-1">
+        <Tabs.Tab class={tabClass} value="overview">
           Overview
         </Tabs.Tab>
-        <Tabs.Tab
-          value="projects"
-          class="px-3 py-2 text-sm font-medium text-neutral-600 data-[active]:text-neutral-950 dark:text-neutral-400 dark:data-[active]:text-neutral-50"
-        >
+        <Tabs.Tab class={tabClass} value="projects">
           Projects
         </Tabs.Tab>
-        <Tabs.Tab
-          value="account"
-          class="px-3 py-2 text-sm font-medium text-neutral-600 data-[active]:text-neutral-950 dark:text-neutral-400 dark:data-[active]:text-neutral-50"
-        >
+        <Tabs.Tab class={tabClass} value="account">
           Account
         </Tabs.Tab>
-        <Tabs.Indicator class="absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] bg-neutral-900 transition-all dark:bg-neutral-100" />
+        <Tabs.Indicator class="absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t border-neutral-950 bg-white transition-[translate,width] duration-150 ease-in-out dark:border-white dark:bg-neutral-950" />
       </Tabs.List>
-      <Tabs.Panel value="overview" class="py-3 text-sm text-neutral-600 dark:text-neutral-300">
-        Summary of recent activity and system health.
-      </Tabs.Panel>
-      <Tabs.Panel value="projects" class="py-3 text-sm text-neutral-600 dark:text-neutral-300">
-        Manage active repositories and deployment environments.
-      </Tabs.Panel>
-      <Tabs.Panel value="account" class="py-3 text-sm text-neutral-600 dark:text-neutral-300">
-        Configure profile settings, API tokens, and notifications.
-      </Tabs.Panel>
+      <div class="grid min-h-32 w-full grid-cols-1 border border-neutral-950 dark:border-white">
+        <Tabs.Panel class={panelClass} value="overview">
+          <p>Workspace stats and activity.</p>
+        </Tabs.Panel>
+        <Tabs.Panel class={panelClass} value="projects">
+          <p>Milestones and deadlines.</p>
+        </Tabs.Panel>
+        <Tabs.Panel class={panelClass} value="account">
+          <p>Profile and preferences.</p>
+        </Tabs.Panel>
+      </div>
     </Tabs.Root>
   )
 }

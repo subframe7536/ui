@@ -1,67 +1,105 @@
 import type { JSX } from '@solidjs/web'
 import { Select } from '@subf/ui/select'
-import { For, createSignal } from 'solid-js'
+import { For } from 'solid-js'
 
-const LANGUAGES = [
-  { label: 'TypeScript', value: 'ts' },
-  { label: 'Rust', value: 'rs' },
-  { label: 'Go', value: 'go' },
-  { label: 'Zig', value: 'zig' },
-] as const
+const languages = {
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  python: 'Python',
+  java: 'Java',
+  csharp: 'C#',
+  php: 'PHP',
+  cpp: 'C++',
+  rust: 'Rust',
+  go: 'Go',
+  swift: 'Swift',
+}
 
-const LABELS: Record<string, string> = Object.fromEntries(
-  LANGUAGES.map((item) => [item.value, item.label]),
-)
+type Language = keyof typeof languages
+
+const values = Object.keys(languages) as Array<Language>
+
+function renderValue(value: unknown) {
+  const list = Array.isArray(value) ? (value as Array<Language>) : []
+  if (list.length === 0) {
+    return 'Select languages'
+  }
+
+  const firstLanguage = languages[list[0]!]
+  const additionalLanguages = list.length > 1 ? ` (+${list.length - 1} more)` : ''
+  return firstLanguage + additionalLanguages
+}
 
 export function MultipleSelectDemo(): JSX.Element {
-  const [selected, setSelected] = createSignal<Array<string>>(['ts', 'rs'])
-
   return (
-    <Select.Root
-      multiple
-      items={LANGUAGES}
-      value={selected()}
-      onValueChange={(next) => setSelected(next)}
-    >
-      <Select.Trigger class="inline-flex h-9 min-w-56 cursor-pointer items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-        <Select.Value placeholder="Select languages">
-          {(value) => {
-            const list = Array.isArray(value) ? (value as Array<string>) : []
-            if (list.length === 0) {
-              return <span class="text-[var(--fg-subtle)]">Select languages</span>
-            }
-            if (list.length <= 2) {
-              return list.map((v) => LABELS[v] ?? v).join(', ')
-            }
-            return `${LABELS[list[0]!] ?? list[0]} (+${list.length - 1} more)`
-          }}
-        </Select.Value>
-        <Select.Icon class="flex text-[var(--fg-muted)]">
-          <span class="i-lucide:chevron-down size-4" />
-        </Select.Icon>
-      </Select.Trigger>
-
-      <Select.Portal>
-        <Select.Positioner sideOffset={6} class="z-50 outline-none">
-          <Select.Popup class="min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] origin-[var(--transform-origin)] rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100) data-[side=none]:transition-none">
-            <Select.List class="outline-none">
-              <For each={LANGUAGES}>
-                {(item) => (
+    <div class="flex flex-col items-start gap-1">
+      <Select.Root multiple defaultValue={['javascript', 'typescript']}>
+        <Select.Label class="cursor-default text-sm font-bold text-neutral-950 dark:text-white">
+          Languages
+        </Select.Label>
+        <Select.Trigger class="flex h-8 min-w-[14rem] items-center justify-between gap-3 pl-2 pr-1 text-sm leading-none whitespace-nowrap border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 data-[pressed]:bg-neutral-100 dark:data-[pressed]:bg-neutral-800 font-normal focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white">
+          <Select.Value class="data-[placeholder]:text-neutral-500 dark:data-[placeholder]:text-neutral-400">
+            {renderValue}
+          </Select.Value>
+          <Select.Icon>
+            <CaretUpDownIcon />
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner
+            class="outline-hidden z-10"
+            sideOffset={4}
+            alignItemWithTrigger={false}
+          >
+            <Select.Popup class="group max-h-[var(--available-height)] min-w-[var(--anchor-width)] origin-[var(--transform-origin)] bg-clip-padding overflow-y-auto border border-neutral-950 bg-white py-1 text-neutral-950 outline-hidden shadow-[0.25rem_0.25rem_0] shadow-black/12 transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] data-[side=none]:data-[ending-style]:transition-none data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+              <For each={values}>
+                {(value) => (
                   <Select.Item
-                    value={item.value}
-                    class="grid cursor-pointer grid-cols-[1rem_1fr] items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:(bg-[var(--accent)] text-[var(--accent-fg)])"
+                    value={value}
+                    class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-2.5 pl-2.5 text-sm outline-hidden select-none scroll-my-1 [@media(hover:hover)]:data-[highlighted]:bg-neutral-950 [@media(hover:hover)]:data-[highlighted]:text-white dark:[@media(hover:hover)]:data-[highlighted]:bg-white dark:[@media(hover:hover)]:data-[highlighted]:text-neutral-950"
                   >
-                    <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
-                      <span class="i-lucide:check size-3.5" />
+                    <Select.ItemIndicator class="col-start-1">
+                      <CheckIcon />
                     </Select.ItemIndicator>
-                    <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
+                    <Select.ItemText class="col-start-2">{languages[value]}</Select.ItemText>
                   </Select.Item>
                 )}
               </For>
-            </Select.List>
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
-    </Select.Root>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </div>
+  )
+}
+
+function CaretUpDownIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="M11 10H5l3 3.5zm0-4H5l3-3.5z" />
+    </svg>
+  )
+}
+
+function CheckIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="m2.5 8.5 4 4 7-9" />
+    </svg>
   )
 }

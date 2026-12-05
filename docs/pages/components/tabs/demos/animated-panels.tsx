@@ -2,52 +2,42 @@ import { Tabs } from '@subf/ui/tabs'
 
 export function TabsAnimatedPanelsDemo() {
   return (
-    <Tabs.Root
-      defaultValue="overview"
-      class="w-full max-w-md rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
-    >
-      <Tabs.List class="relative flex gap-1 border-b border-neutral-200 px-2 py-1.5 dark:border-neutral-800">
-        <Tabs.Tab
-          value="overview"
-          class="relative z-1 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-colors data-[active]:text-neutral-950 dark:text-neutral-400 dark:data-[active]:text-white"
-        >
+    <Tabs.Root class="w-full max-w-xs" defaultValue="overview">
+      <Tabs.List class="relative z-1 -mb-px flex gap-1">
+        <Tabs.Tab class={tabClass} value="overview">
           Overview
         </Tabs.Tab>
-        <Tabs.Tab
-          value="projects"
-          class="relative z-1 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-colors data-[active]:text-neutral-950 dark:text-neutral-400 dark:data-[active]:text-white"
-        >
+        <Tabs.Tab class={tabClass} value="projects">
           Projects
         </Tabs.Tab>
-        <Tabs.Tab
-          value="account"
-          class="relative z-1 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-colors data-[active]:text-neutral-950 dark:text-neutral-400 dark:data-[active]:text-white"
-        >
+        <Tabs.Tab class={tabClass} value="account">
           Account
         </Tabs.Tab>
-        <Tabs.Indicator class="pointer-events-none absolute top-1/2 left-0 z-0 h-7 w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] -translate-y-1/2 rounded-md bg-neutral-100 transition-all duration-200 dark:bg-neutral-800" />
+        <Tabs.Indicator class="absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t border-neutral-950 bg-white transition-[translate,width] duration-150 ease-in-out dark:border-white dark:bg-neutral-950" />
       </Tabs.List>
-
-      <div class="overflow-hidden p-4">
-        <Tabs.Panel
-          value="overview"
-          class="text-sm text-neutral-600 transition-all duration-200 data-[starting-style]:(translate-x-2 opacity-0) data-[ending-style]:(-translate-x-2 opacity-0) dark:text-neutral-300"
-        >
-          High-level summary of your workspace metrics and recent activity.
+      <div class="relative grid min-h-32 w-full grid-cols-1 overflow-hidden border border-neutral-950 bg-white dark:border-white dark:bg-neutral-950">
+        <Tabs.Panel class={panelClass} value="overview">
+          <p>Workspace stats and activity.</p>
         </Tabs.Panel>
-        <Tabs.Panel
-          value="projects"
-          class="text-sm text-neutral-600 transition-all duration-200 data-[starting-style]:(translate-x-2 opacity-0) data-[ending-style]:(-translate-x-2 opacity-0) dark:text-neutral-300"
-        >
-          Browse active repositories, deployments, and team permissions.
+        <Tabs.Panel class={panelClass} value="projects">
+          <p>Milestones and deadlines.</p>
         </Tabs.Panel>
-        <Tabs.Panel
-          value="account"
-          class="text-sm text-neutral-600 transition-all duration-200 data-[starting-style]:(translate-x-2 opacity-0) data-[ending-style]:(-translate-x-2 opacity-0) dark:text-neutral-300"
-        >
-          Manage profile settings, notification preferences, and billing.
+        <Tabs.Panel class={panelClass} value="account">
+          <p>Profile and preferences.</p>
         </Tabs.Panel>
       </div>
     </Tabs.Root>
   )
 }
+
+const tabClass =
+  'flex h-[calc(2rem+1px)] items-center justify-center bg-transparent px-2 py-0 font-inherit text-sm font-normal leading-5 break-keep whitespace-nowrap text-neutral-600 outline-none select-none hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[active]:text-neutral-950 dark:text-neutral-300 dark:hover:text-white dark:data-[active]:text-white'
+
+const panelClass =
+  'col-start-1 row-start-1 flex w-full items-center justify-center p-4 text-center text-sm text-neutral-950 outline-none focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white ' +
+  '[transition:opacity_175ms_ease,translate_350ms_cubic-bezier(0.22,1,0.36,1)] ' +
+  'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 ' +
+  'motion-safe:data-[starting-style]:data-[activation-direction=left]:translate-x-[-50%] ' +
+  'motion-safe:data-[starting-style]:data-[activation-direction=right]:translate-x-[50%] ' +
+  'motion-safe:data-[ending-style]:data-[activation-direction=left]:translate-x-[50%] ' +
+  'motion-safe:data-[ending-style]:data-[activation-direction=right]:translate-x-[-50%]'

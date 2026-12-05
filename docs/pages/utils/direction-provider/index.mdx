@@ -8,35 +8,7 @@ baseUi: https://base-ui.com/react/utils/direction-provider
 
 import { DirectionProviderDemo } from './demos/basic'
 
-<Demo preview={<DirectionProviderDemo />} title="DirectionProvider.tsx">
-
-```tsx title="DirectionProvider.tsx"
-import { DirectionProvider, useDirection } from '@subf/ui/direction-provider'
-import type { TextDirection } from '@subf/ui/direction-provider'
-import { createSignal } from 'solid-js'
-
-function DirectionBadge() {
-  const direction = useDirection()
-  return <span>useDirection(): {direction()}</span>
-}
-
-export function DirectionProviderDemo() {
-  const [dir, setDir] = createSignal<TextDirection>('ltr')
-
-  return (
-    <DirectionProvider direction={dir()}>
-      <div dir={dir()} class="flex items-center gap-3">
-        <button type="button" onClick={() => setDir((d) => (d === 'ltr' ? 'rtl' : 'ltr'))}>
-          Toggle direction ({dir().toUpperCase()})
-        </button>
-        <DirectionBadge />
-      </div>
-    </DirectionProvider>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<DirectionProviderDemo />} title="DirectionProvider.tsx" />
 
 ## Anatomy
 

@@ -11,46 +11,7 @@ import { MultipleComboboxDemo } from './demos/multiple'
 import { GroupedComboboxDemo } from './demos/grouped'
 import { AsyncSingleComboboxDemo } from './demos/async-single'
 
-<Demo preview={<BasicComboboxDemo />} title="BasicCombobox.tsx">
-
-```tsx title="BasicCombobox.tsx"
-import { Combobox } from '@subf/ui/combobox'
-
-const FRUITS = ['Apple', 'Banana', 'Blueberry', 'Cherry', 'Grape', 'Mango', 'Orange', 'Peach']
-
-export function BasicComboboxDemo() {
-  return (
-    <Combobox.Root items={FRUITS}>
-      <Combobox.Label>Choose a fruit</Combobox.Label>
-      <Combobox.InputGroup>
-        <Combobox.Input placeholder="e.g. Apple" />
-        <Combobox.Clear aria-label="Clear selection">×</Combobox.Clear>
-        <Combobox.Trigger aria-label="Open popup">
-          <Combobox.Icon />
-        </Combobox.Trigger>
-      </Combobox.InputGroup>
-
-      <Combobox.Portal>
-        <Combobox.Positioner sideOffset={6}>
-          <Combobox.Popup>
-            <Combobox.Empty>No fruits found.</Combobox.Empty>
-            <Combobox.List>
-              {(item: string) => (
-                <Combobox.Item value={item}>
-                  <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
-                  {item}
-                </Combobox.Item>
-              )}
-            </Combobox.List>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<BasicComboboxDemo />} title="BasicCombobox.tsx" />
 
 ## Usage guidelines
 
@@ -130,135 +91,19 @@ That item is what `value`, `defaultValue`, and `onValueChange` receive. To store
 
 Enable `multiple` on `Combobox.Root` and compose `Combobox.Chips`, `Combobox.Chip`, and `Combobox.ChipRemove` to render removable tags.
 
-<Demo preview={<MultipleComboboxDemo />} title="MultipleCombobox.tsx">
-
-```tsx title="MultipleCombobox.tsx"
-import { Combobox } from '@subf/ui/combobox'
-import { For } from 'solid-js'
-
-const LANGUAGES = ['TypeScript', 'JavaScript', 'Rust', 'Go', 'Python', 'Swift', 'Kotlin', 'Zig']
-
-export function MultipleComboboxDemo() {
-  return (
-    <Combobox.Root items={LANGUAGES} multiple defaultValue={['TypeScript', 'Rust']}>
-      <Combobox.Label>Programming languages</Combobox.Label>
-      <Combobox.Chips>
-        <Combobox.Value>
-          {(selected: string[]) => (
-            <For each={selected}>
-              {(lang) => (
-                <Combobox.Chip>
-                  {lang}
-                  <Combobox.ChipRemove aria-label={`Remove ${lang}`}>×</Combobox.ChipRemove>
-                </Combobox.Chip>
-              )}
-            </For>
-          )}
-        </Combobox.Value>
-        <Combobox.Input placeholder="Add language..." />
-      </Combobox.Chips>
-      <Combobox.Portal>
-        <Combobox.Positioner sideOffset={6}>
-          <Combobox.Popup>
-            <Combobox.Empty>No languages found.</Combobox.Empty>
-            <Combobox.List>
-              {(item: string) => (
-                <Combobox.Item value={item}>
-                  <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
-                  {item}
-                </Combobox.Item>
-              )}
-            </Combobox.List>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<MultipleComboboxDemo />} title="MultipleCombobox.tsx" />
 
 ### Grouped
 
 Pass grouped objects (`{ value, items }`) to `Combobox.Root` and render each section with `Combobox.Group`, `Combobox.GroupLabel`, and `Combobox.Collection`.
 
-<Demo preview={<GroupedComboboxDemo />} title="GroupedCombobox.tsx">
-
-```tsx title="GroupedCombobox.tsx"
-import { Combobox } from '@subf/ui/combobox'
-
-const PRODUCE_GROUPS = [
-  { value: 'Fruits', items: ['Apple', 'Banana', 'Mango', 'Strawberry'] },
-  { value: 'Vegetables', items: ['Broccoli', 'Carrot', 'Spinach', 'Tomato'] },
-]
-
-export function GroupedComboboxDemo() {
-  return (
-    <Combobox.Root items={PRODUCE_GROUPS}>
-      <Combobox.Input placeholder="Search produce..." />
-      <Combobox.Portal>
-        <Combobox.Positioner sideOffset={6}>
-          <Combobox.Popup>
-            <Combobox.List>
-              {(group: (typeof PRODUCE_GROUPS)[number]) => (
-                <Combobox.Group items={group.items}>
-                  <Combobox.GroupLabel>{group.value}</Combobox.GroupLabel>
-                  <Combobox.Collection>
-                    {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-                  </Combobox.Collection>
-                </Combobox.Group>
-              )}
-            </Combobox.List>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<GroupedComboboxDemo />} title="GroupedCombobox.tsx" />
 
 ### Async search
 
 Set `filter={null}` to disable client-side filtering and update `items` asynchronously from `onInputValueChange`, announcing status updates through `Combobox.Status`.
 
-<Demo preview={<AsyncSingleComboboxDemo />} title="AsyncSingleCombobox.tsx">
-
-```tsx title="AsyncSingleCombobox.tsx"
-import { Combobox } from '@subf/ui/combobox'
-import { createSignal } from 'solid-js'
-
-export function AsyncSingleComboboxDemo() {
-  const [results, setResults] = createSignal<string[]>([])
-  const [loading, setLoading] = createSignal(false)
-
-  return (
-    <Combobox.Root
-      items={results()}
-      filter={null}
-      onInputValueChange={(q) => {
-        /* fetch */
-      }}
-    >
-      <Combobox.Input placeholder="Type to search..." />
-      <Combobox.Portal>
-        <Combobox.Positioner sideOffset={6}>
-          <Combobox.Popup>
-            <Combobox.Status>{loading() ? 'Searching...' : ''}</Combobox.Status>
-            <Combobox.List>
-              {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
-            </Combobox.List>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<AsyncSingleComboboxDemo />} title="AsyncSingleCombobox.tsx" />
 
 ## API reference
 

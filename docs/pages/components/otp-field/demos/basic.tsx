@@ -1,35 +1,35 @@
 import { OTPField } from '@subf/ui/otp-field'
-import { createSignal } from 'solid-js'
+import { createUniqueId, For } from 'solid-js'
+
+const OTP_LENGTH = 6
+const SLOTS = Array.from({ length: OTP_LENGTH }, (_, index) => index)
 
 export function OTPFieldBasicDemo() {
-  const [value, setValue] = createSignal('')
-  const [completed, setCompleted] = createSignal('')
+  const id = createUniqueId()
+  const descriptionId = `${id}-description`
 
   return (
-    <div class="flex flex-col gap-3">
+    <div class="flex w-full max-w-80 flex-col items-start gap-1">
+      <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+        Verification code
+      </label>
       <OTPField.Root
-        length={6}
-        value={value()}
-        onValueChange={(next) => setValue(next)}
-        onValueComplete={(next) => setCompleted(next)}
-        aria-label="One-time verification code"
-        class="flex items-center gap-2"
+        id={id}
+        length={OTP_LENGTH}
+        aria-describedby={descriptionId}
+        class="flex w-full gap-2"
       >
-        <div class="flex items-center gap-1.5">
-          <OTPField.Input class="h-10 w-10 rounded-md border border-zinc-300 bg-transparent text-center font-mono text-base focus:outline-2 focus:outline-blue-500 dark:border-zinc-700" />
-          <OTPField.Input class="h-10 w-10 rounded-md border border-zinc-300 bg-transparent text-center font-mono text-base focus:outline-2 focus:outline-blue-500 dark:border-zinc-700" />
-          <OTPField.Input class="h-10 w-10 rounded-md border border-zinc-300 bg-transparent text-center font-mono text-base focus:outline-2 focus:outline-blue-500 dark:border-zinc-700" />
-        </div>
-        <OTPField.Separator class="text-zinc-400">-</OTPField.Separator>
-        <div class="flex items-center gap-1.5">
-          <OTPField.Input class="h-10 w-10 rounded-md border border-zinc-300 bg-transparent text-center font-mono text-base focus:outline-2 focus:outline-blue-500 dark:border-zinc-700" />
-          <OTPField.Input class="h-10 w-10 rounded-md border border-zinc-300 bg-transparent text-center font-mono text-base focus:outline-2 focus:outline-blue-500 dark:border-zinc-700" />
-          <OTPField.Input class="h-10 w-10 rounded-md border border-zinc-300 bg-transparent text-center font-mono text-base focus:outline-2 focus:outline-blue-500 dark:border-zinc-700" />
-        </div>
+        <For each={SLOTS}>
+          {(index) => (
+            <OTPField.Input
+              class="m-0 h-10 w-10 rounded-none border border-neutral-950 bg-white dark:bg-neutral-950 text-center font-inherit text-base font-normal text-neutral-950 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white dark:border-white dark:text-white"
+              aria-label={index === 0 ? undefined : `Character ${index + 1} of ${OTP_LENGTH}`}
+            />
+          )}
+        </For>
       </OTPField.Root>
-      <p class="text-xs text-zinc-500 dark:text-zinc-400">
-        Value: {value() || '(empty)'}
-        {completed() ? ` (completed: ${completed()})` : ''}
+      <p id={descriptionId} class="m-0 text-sm text-neutral-600 dark:text-neutral-400">
+        Enter the 6-character code we sent to your device.
       </p>
     </div>
   )

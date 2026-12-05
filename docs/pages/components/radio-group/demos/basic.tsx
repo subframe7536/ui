@@ -1,33 +1,48 @@
 import { Radio } from '@subf/ui/radio'
 import { RadioGroup } from '@subf/ui/radio-group'
-import { For } from 'solid-js'
-
-const PLANS = [
-  { value: 'starter', label: 'Starter' },
-  { value: 'pro', label: 'Pro' },
-  { value: 'enterprise', label: 'Enterprise' },
-]
+import { createUniqueId } from 'solid-js'
 
 export function RadioGroupBasicDemo() {
+  const id = createUniqueId()
   return (
     <RadioGroup
-      aria-label="Subscription plan"
-      defaultValue="pro"
-      class="flex flex-col gap-2 text-sm text-neutral-800 dark:text-neutral-200"
+      aria-labelledby={id}
+      defaultValue="fuji-apple"
+      class="flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
-      <For each={PLANS}>
-        {(plan) => (
-          <label class="inline-flex cursor-pointer items-center gap-2.5">
-            <Radio.Root
-              value={plan.value}
-              class="flex h-4 w-4 items-center justify-center rounded-full border border-neutral-400 data-[checked]:border-neutral-900 dark:border-neutral-600 dark:data-[checked]:border-neutral-100"
-            >
-              <Radio.Indicator class="h-2 w-2 rounded-full bg-neutral-900 dark:bg-neutral-100" />
-            </Radio.Root>
-            {plan.label}
-          </label>
-        )}
-      </For>
+      <div class="text-sm font-bold" id={id}>
+        Best apple
+      </div>
+
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Radio.Root
+          value="fuji-apple"
+          class="flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+        >
+          <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:size-2 before:rounded-full before:bg-current" />
+        </Radio.Root>
+        Fuji
+      </label>
+
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Radio.Root
+          value="gala-apple"
+          class="flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+        >
+          <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:size-2 before:rounded-full before:bg-current" />
+        </Radio.Root>
+        Gala
+      </label>
+
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Radio.Root
+          value="granny-smith-apple"
+          class="flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+        >
+          <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:size-2 before:rounded-full before:bg-current" />
+        </Radio.Root>
+        Granny Smith
+      </label>
     </RadioGroup>
   )
 }

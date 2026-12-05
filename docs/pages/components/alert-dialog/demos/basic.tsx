@@ -1,34 +1,29 @@
 import type { JSX } from '@solidjs/web'
 import { AlertDialog } from '@subf/ui/alert-dialog'
 
+const buttonClasses =
+  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
+
+const dangerButtonClasses = `${buttonClasses} text-red-700 dark:text-red-400`
+
 export function BasicAlertDialogDemo(): JSX.Element {
   return (
     <AlertDialog.Root>
-      <AlertDialog.Trigger class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-red-600 shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2) dark:text-red-400">
-        Discard draft
-      </AlertDialog.Trigger>
-
+      <AlertDialog.Trigger class={dangerButtonClasses}>Discard draft</AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <AlertDialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <AlertDialog.Popup class="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <AlertDialog.Title class="text-base font-semibold tracking-tight text-[var(--fg)]">
-              Discard draft?
-            </AlertDialog.Title>
-            <AlertDialog.Description class="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-              You can’t undo this action. Clicking outside this dialog will not dismiss it—choose an
-              action or press Escape.
+        <AlertDialog.Backdrop class="fixed inset-0 bg-black opacity-20 transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 dark:opacity-50 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+        <AlertDialog.Popup class="fixed top-1/2 left-1/2 -mt-8 flex w-96 max-w-[calc(100%-3rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 bg-white dark:bg-neutral-950 p-4 text-neutral-950 dark:text-white border border-neutral-950 dark:border-white shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:shadow-none transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0">
+          <div class="flex flex-col gap-1">
+            <AlertDialog.Title class="text-base font-bold">Discard draft?</AlertDialog.Title>
+            <AlertDialog.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+              You can’t undo this action.
             </AlertDialog.Description>
-            <div class="mt-6 flex justify-end gap-2">
-              <AlertDialog.Close class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm font-medium text-[var(--fg)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-                Cancel
-              </AlertDialog.Close>
-              <AlertDialog.Close class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-                Discard
-              </AlertDialog.Close>
-            </div>
-          </AlertDialog.Popup>
-        </AlertDialog.Viewport>
+          </div>
+          <div class="flex justify-end gap-3">
+            <AlertDialog.Close class={buttonClasses}>Cancel</AlertDialog.Close>
+            <AlertDialog.Close class={dangerButtonClasses}>Discard</AlertDialog.Close>
+          </div>
+        </AlertDialog.Popup>
       </AlertDialog.Portal>
     </AlertDialog.Root>
   )

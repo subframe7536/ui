@@ -1,45 +1,75 @@
 import { Button } from '@subf/ui/button'
 import { Field } from '@subf/ui/field'
 import { Form } from '@subf/ui/form'
-import { createSignal, Show } from 'solid-js'
+import type { FormErrors } from '@subf/ui/form'
+import { createSignal } from 'solid-js'
+
+async function submitForm(value: string) {
+  // Mimic a server response
+  await new Promise((resolve) => {
+    setTimeout(resolve, 1000)
+  })
+
+  try {
+    const url = new URL(value)
+
+    if (url.hostname.endsWith('example.com')) {
+      return { error: 'The example domain is not allowed' }
+    }
+  } catch {
+    return { error: 'This is not a valid URL' }
+  }
+
+  return { success: true }
+}
 
 export function FormBasicDemo() {
-  const [submitted, setSubmitted] = createSignal<string | null>(null)
+  const [errors, setErrors] = createSignal<FormErrors>({})
+  const [loading, setLoading] = createSignal(false)
+
+  async function handleSubmit(value: string) {
+    setLoading(true)
+    const response = await submitForm(value)
+    const serverErrors: FormErrors = response.error ? { url: response.error } : {}
+
+    setErrors(serverErrors)
+    setLoading(false)
+  }
 
   return (
-    <Form<{ url: string }>
-      class="flex w-full max-w-xs flex-col gap-4"
-      onFormSubmit={(values) => setSubmitted(values.url)}
+    <Form
+      class="flex w-full max-w-64 flex-col gap-4"
+      errors={errors()}
+      onClearErrors={setErrors}
+      onSubmit={(event) => {
+        event.preventDefault()
+        const formData = new FormData(event.currentTarget)
+        const value = formData.get('url') as string
+        void handleSubmit(value)
+      }}
     >
-      <Field.Root
-        name="url"
-        validate={(value) => {
-          if (!value) {
-            return 'Please enter a URL.'
-          }
-          return String(value).startsWith('https://') ? null : 'URL must start with https://'
-        }}
-        class="flex flex-col gap-1.5"
-      >
-        <Field.Label class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+      <Field.Root name="url" class="flex flex-col items-start gap-1">
+        <Field.Label class="text-sm font-bold text-neutral-950 dark:text-white">
           Homepage
         </Field.Label>
         <Field.Control
           type="url"
+          required
+          defaultValue="https://example.com"
           placeholder="https://example.com"
-          class="h-9 rounded-md border border-zinc-300 bg-transparent px-3 text-sm dark:border-zinc-700"
+          pattern="https?://.*"
+          class="h-8 w-full border border-neutral-950 bg-white dark:bg-neutral-950 px-2 text-sm any-pointer-coarse:text-base font-normal text-neutral-950 placeholder:text-neutral-500 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white dark:border-white dark:text-white dark:placeholder:text-neutral-400"
         />
-        <Field.Error class="text-xs text-red-600 dark:text-red-400" />
+        <Field.Error class="text-sm text-red-700 dark:text-red-400" />
       </Field.Root>
       <Button
+        disabled={loading()}
+        focusableWhenDisabled
         type="submit"
-        class="h-9 rounded-md bg-zinc-900 px-3 text-sm font-medium text-white cursor-pointer dark:bg-zinc-100 dark:text-zinc-900"
+        class="flex h-8 items-center justify-center gap-2 rounded-none border border-neutral-950 bg-white px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400"
       >
         Submit
       </Button>
-      <Show when={submitted()}>
-        <p class="text-xs text-zinc-600 dark:text-zinc-400">Submitted: {submitted()}</p>
-      </Show>
     </Form>
   )
 }

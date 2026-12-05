@@ -4,26 +4,34 @@ import { PreviewCard } from '@subf/ui/preview-card'
 export function BasicPreviewCardDemo(): JSX.Element {
   return (
     <PreviewCard.Root>
-      <p class="max-w-md text-sm leading-relaxed text-[var(--fg)]">
+      <p class="text-base text-neutral-950 text-balance dark:text-white">
         The principles of good{' '}
         <PreviewCard.Trigger
+          class="text-neutral-950 underline decoration-neutral-950/60 decoration-1 underline-offset-2 outline-0 hover:decoration-neutral-950 data-[popup-open]:decoration-neutral-950 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-neutral-950 dark:text-white dark:decoration-white/60 dark:hover:decoration-white dark:data-[popup-open]:decoration-white dark:focus-visible:outline-white"
           href="https://en.wikipedia.org/wiki/Typography"
-          class="font-medium text-[var(--fg)] underline decoration-[var(--fg-muted)] underline-offset-2 transition-colors hover:decoration-[var(--fg)] data-[popup-open]:decoration-[var(--fg)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2 rounded-sm)"
         >
           typography
         </PreviewCard.Trigger>{' '}
-        remain essential in modern digital interfaces.
+        remain in the digital age.
       </p>
 
       <PreviewCard.Portal>
-        <PreviewCard.Positioner sideOffset={8} class="z-50 outline-none">
-          <PreviewCard.Popup class="w-64 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3.5 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <PreviewCard.Arrow class="size-2 rotate-45 border-[var(--border)] bg-[var(--bg-elevated)] data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b) data-[side=left]:(-right-1 border-t border-r) data-[side=right]:(-left-1 border-b border-l)" />
-            <p class="text-sm font-semibold tracking-tight text-[var(--fg)]">Typography</p>
-            <p class="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">
-              The art and technique of arranging type to make written language legible, readable,
-              and appealing when displayed.
-            </p>
+        <PreviewCard.Positioner sideOffset={8}>
+          <PreviewCard.Popup class="relative h-[var(--popup-height,auto)] w-[var(--popup-width,auto)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 transition-[transform,opacity] duration-100 ease-out data-[ending-style]:[transform:scale(0.98)] data-[ending-style]:opacity-0 data-[starting-style]:[transform:scale(0.98)] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+            <PreviewCard.Arrow class="relative block h-1.5 w-3 overflow-clip data-[side=bottom]:top-[-6px] data-[side=left]:right-[-9px] data-[side=left]:rotate-90 data-[side=right]:left-[-9px] data-[side=right]:-rotate-90 data-[side=top]:bottom-[-6px] data-[side=top]:rotate-180 before:absolute before:bottom-0 before:left-1/2 before:h-[calc(6px*sqrt(2))] before:w-[calc(6px*sqrt(2))] before:border before:border-neutral-950 before:bg-white before:content-[''] before:[transform:translate(-50%,50%)_rotate(45deg)] dark:before:border-white dark:before:bg-neutral-950" />
+            <div class="flex w-min flex-col gap-2 p-2">
+              <img
+                width="224"
+                height="150"
+                class="block max-w-none"
+                src="https://images.unsplash.com/photo-1619615391095-dfa29e1672ef?q=80&w=448&h=300"
+                alt="Station Hofplein signage in Rotterdam, Netherlands"
+              />
+              <p class="text-sm">
+                <strong>Typography</strong> is the art and science of arranging type to make written
+                language clear, visually appealing, and effective in communication.
+              </p>
+            </div>
           </PreviewCard.Popup>
         </PreviewCard.Positioner>
       </PreviewCard.Portal>

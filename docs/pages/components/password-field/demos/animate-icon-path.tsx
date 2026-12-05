@@ -1,30 +1,56 @@
+import type { JSX } from '@solidjs/web'
 import { PasswordField } from '@subf/ui/password-field'
+import { createUniqueId } from 'solid-js'
 
 export function PasswordFieldAnimateIconPathDemo() {
+  const id = createUniqueId()
   return (
-    <PasswordField.Root>
-      <PasswordField.Group class="flex h-10 w-full max-w-xs items-center rounded-lg border border-neutral-300 bg-white px-3 focus-within:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-within:border-neutral-300">
-        <PasswordField.Input
-          placeholder="Enter password"
-          defaultValue="s3cr3t-pass"
-          class="flex-1 bg-transparent text-sm text-neutral-900 outline-none dark:text-neutral-100"
+    <div class="flex w-full max-w-64 flex-col items-start gap-1">
+      <PasswordField.Root id={id}>
+        <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+          Password
+        </label>
+        <PasswordField.Group class="box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white">
+          <PasswordField.Input
+            placeholder="Enter your password"
+            class="box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"
+          />
+          <PasswordField.Toggle
+            aria-label="Show password"
+            class="grid h-full aspect-square shrink-0 place-items-center rounded-none border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"
+          >
+            <PasswordField.ToggleIndicator class="group">
+              <EyeIcon class="block" />
+            </PasswordField.ToggleIndicator>
+          </PasswordField.Toggle>
+        </PasswordField.Group>
+      </PasswordField.Root>
+    </div>
+  )
+}
+
+function EyeIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  const maskId = createUniqueId()
+  const slashClassName =
+    '[stroke-dashoffset:0] transition-[stroke-dashoffset] duration-150 ease-in-out group-data-[revealed]:[stroke-dashoffset:1] group-data-[revealed]:ease-linear motion-reduce:transition-none'
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
+      <mask id={maskId}>
+        <rect width="16" height="16" fill="white" stroke="none" />
+        <path
+          d="M2.53 1.47l12 12"
+          stroke="black"
+          stroke-width="1.5"
+          pathLength="1"
+          stroke-dasharray="1"
+          class={slashClassName}
         />
-        <PasswordField.Toggle
-          aria-label="Toggle password visibility"
-          class="flex size-7 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
-        >
-          <PasswordField.ToggleIndicator class="group flex items-center justify-center">
-            <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M3 3l18 18"
-                class="transition-opacity duration-200 group-data-[revealed]:opacity-0"
-              />
-            </svg>
-          </PasswordField.ToggleIndicator>
-        </PasswordField.Toggle>
-      </PasswordField.Group>
-    </PasswordField.Root>
+      </mask>
+      <g mask={`url(#${maskId})`}>
+        <path d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z" />
+        <circle cx="8" cy="8" r="2.5" />
+      </g>
+      <path d="M2 2l12 12" pathLength="1" stroke-dasharray="1" class={slashClassName} />
+    </svg>
   )
 }

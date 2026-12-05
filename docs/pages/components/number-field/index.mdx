@@ -8,29 +8,7 @@ baseUi: https://base-ui.com/react/components/number-field
 
 import { NumberFieldBasicDemo } from './demos/basic'
 
-<Demo preview={<NumberFieldBasicDemo />} title="NumberField.tsx">
-
-```tsx title="NumberField.tsx"
-import { NumberField } from '@subf/ui/number-field'
-
-export function NumberFieldBasicDemo() {
-  return (
-    <NumberField.Root defaultValue={100}>
-      <NumberField.ScrubArea>
-        <label>Amount</label>
-        <NumberField.ScrubAreaCursor>↔</NumberField.ScrubAreaCursor>
-      </NumberField.ScrubArea>
-      <NumberField.Group>
-        <NumberField.Decrement>-</NumberField.Decrement>
-        <NumberField.Input />
-        <NumberField.Increment>+</NumberField.Increment>
-      </NumberField.Group>
-    </NumberField.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<NumberFieldBasicDemo />} title="NumberField.tsx" />
 
 ## Usage guidelines
 

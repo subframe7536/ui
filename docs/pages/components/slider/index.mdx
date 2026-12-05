@@ -11,28 +11,7 @@ import { SliderRangeDemo } from './demos/range-slider'
 import { SliderVerticalDemo } from './demos/vertical'
 import { SliderEdgeAlignmentDemo } from './demos/edge-alignment'
 
-<Demo preview={<SliderBasicDemo />} title="Slider.tsx">
-
-```tsx title="Slider.tsx"
-import { Slider } from '@subf/ui/slider'
-
-export function SliderBasicDemo() {
-  return (
-    <Slider.Root defaultValue={40}>
-      <Slider.Label>Volume</Slider.Label>
-      <Slider.Value />
-      <Slider.Control>
-        <Slider.Track>
-          <Slider.Indicator />
-          <Slider.Thumb />
-        </Slider.Track>
-      </Slider.Control>
-    </Slider.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<SliderBasicDemo />} title="Slider.tsx" />
 
 ## Usage guidelines
 
@@ -65,115 +44,19 @@ export default () => (
 
 Pass a two-element array to `value` / `defaultValue` and render two `<Slider.Thumb>` parts with `index={0}` and `index={1}`.
 
-<Demo preview={<SliderRangeDemo />} title="SliderRange.tsx">
-
-```tsx title="SliderRange.tsx"
-import { Slider } from '@subf/ui/slider'
-import { createSignal } from 'solid-js'
-
-export function SliderRangeDemo() {
-  const [value, setValue] = createSignal<Array<number>>([25, 75])
-
-  return (
-    <Slider.Root
-      value={value()}
-      onValueChange={(next) => setValue([...next])}
-      class="flex w-full max-w-xs flex-col gap-2"
-    >
-      <div class="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
-        <span>Price range</span>
-        <Slider.Value class="font-mono font-medium text-neutral-900 dark:text-neutral-100" />
-      </div>
-      <Slider.Control class="relative flex h-6 touch-none select-none items-center">
-        <Slider.Track class="relative h-1.5 w-full rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <Slider.Indicator class="absolute h-full rounded-full bg-neutral-900 dark:bg-neutral-100" />
-          <Slider.Thumb
-            index={0}
-            aria-label="Minimum price"
-            class="size-4 rounded-full border border-neutral-900 bg-white shadow dark:border-neutral-100 dark:bg-neutral-950"
-          />
-          <Slider.Thumb
-            index={1}
-            aria-label="Maximum price"
-            class="size-4 rounded-full border border-neutral-900 bg-white shadow dark:border-neutral-100 dark:bg-neutral-950"
-          />
-        </Slider.Track>
-      </Slider.Control>
-    </Slider.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<SliderRangeDemo />} title="SliderRange.tsx" />
 
 ### Vertical orientation
 
 Set `orientation="vertical"` to render a vertical slider track and thumb.
 
-<Demo preview={<SliderVerticalDemo />} title="SliderVertical.tsx">
-
-```tsx title="SliderVertical.tsx"
-import { Slider } from '@subf/ui/slider'
-
-export function SliderVerticalDemo() {
-  return (
-    <Slider.Root
-      defaultValue={40}
-      orientation="vertical"
-      class="flex h-40 items-center justify-center"
-    >
-      <Slider.Control class="relative flex h-full w-6 touch-none select-none justify-center">
-        <Slider.Track class="relative h-full w-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <Slider.Indicator class="absolute w-full rounded-full bg-neutral-900 dark:bg-neutral-100" />
-          <Slider.Thumb
-            aria-label="Volume"
-            class="size-4 rounded-full border border-neutral-900 bg-white shadow dark:border-neutral-100 dark:bg-neutral-950"
-          />
-        </Slider.Track>
-      </Slider.Control>
-    </Slider.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<SliderVerticalDemo />} title="SliderVertical.tsx" />
 
 ### Edge alignment and steps
 
 Set `thumbAlignment="edge"` to keep the thumb inset within the track boundaries at `min` and `max`, and configure `step` for discrete increments.
 
-<Demo preview={<SliderEdgeAlignmentDemo />} title="SliderEdgeAlignment.tsx">
-
-```tsx title="SliderEdgeAlignment.tsx"
-import { Slider } from '@subf/ui/slider'
-
-export function SliderEdgeAlignmentDemo() {
-  return (
-    <Slider.Root
-      defaultValue={50}
-      thumbAlignment="edge"
-      step={10}
-      class="flex w-full max-w-xs flex-col gap-2"
-    >
-      <div class="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
-        <span>Edge-aligned thumb (step: 10)</span>
-        <Slider.Value class="font-mono font-medium text-neutral-900 dark:text-neutral-100" />
-      </div>
-      <Slider.Control class="relative flex h-6 touch-none select-none items-center">
-        <Slider.Track class="relative h-1.5 w-full rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <Slider.Indicator class="absolute h-full rounded-full bg-neutral-900 dark:bg-neutral-100" />
-          <Slider.Thumb
-            aria-label="Level"
-            class="size-4 rounded-full border border-neutral-900 bg-white shadow dark:border-neutral-100 dark:bg-neutral-950"
-          />
-        </Slider.Track>
-      </Slider.Control>
-    </Slider.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<SliderEdgeAlignmentDemo />} title="SliderEdgeAlignment.tsx" />
 
 ## API reference
 

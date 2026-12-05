@@ -1,42 +1,34 @@
 import { ScrollArea } from '@subf/ui/scroll-area'
 import { For } from 'solid-js'
 
-const ROWS = Array.from({ length: 12 }, (_, r) => r + 1)
-const COLS = Array.from({ length: 8 }, (_, c) => c + 1)
+const ITEMS = Array.from({ length: 100 }, (_, i) => i + 1)
 
 export function ScrollAreaBothDemo() {
   return (
-    <ScrollArea.Root class="relative h-56 w-72 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-      <ScrollArea.Viewport class="size-full overflow-scroll">
-        <ScrollArea.Content class="w-max p-3">
-          <div class="grid grid-cols-8 gap-2">
-            <For each={ROWS}>
-              {(row) => (
-                <For each={COLS}>
-                  {(col) => (
-                    <div class="flex h-10 w-16 items-center justify-center rounded border border-neutral-200 bg-neutral-50 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
-                      {row},{col}
-                    </div>
-                  )}
-                </For>
+    <ScrollArea.Root class="h-80 w-80 max-w-[calc(100vw-8rem)]">
+      <ScrollArea.Viewport class="h-full border border-neutral-950 dark:border-white focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white">
+        <ScrollArea.Content class="pt-3 pr-6 pb-6 pl-3">
+          <ul class="m-0 grid list-none grid-cols-[repeat(10,6.25rem)] grid-rows-[repeat(10,6.25rem)] gap-3 p-0">
+            <For each={ITEMS}>
+              {(item) => (
+                <li class="flex items-center justify-center bg-neutral-200 dark:bg-neutral-800 text-sm font-bold text-neutral-600 dark:text-neutral-400">
+                  {item}
+                </li>
               )}
             </For>
-          </div>
+          </ul>
         </ScrollArea.Content>
       </ScrollArea.Viewport>
-      <ScrollArea.Scrollbar
-        orientation="vertical"
-        class="flex w-2.5 touch-none select-none p-0.5 transition-opacity"
-      >
-        <ScrollArea.Thumb class="flex-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+      <ScrollArea.Scrollbar class="relative m-px flex bg-black/12 dark:bg-white/12 opacity-0 transition-opacity pointer-events-none data-[orientation=vertical]:w-4 data-[orientation=horizontal]:h-4 data-[hovering]:pointer-events-auto data-[hovering]:opacity-100 data-[scrolling]:pointer-events-auto data-[scrolling]:opacity-100 data-[scrolling]:duration-0">
+        <ScrollArea.Thumb class="w-full bg-neutral-950 dark:bg-white" />
       </ScrollArea.Scrollbar>
       <ScrollArea.Scrollbar
+        class="relative m-px flex bg-black/12 dark:bg-white/12 opacity-0 transition-opacity pointer-events-none data-[orientation=vertical]:w-4 data-[orientation=horizontal]:h-4 data-[hovering]:pointer-events-auto data-[hovering]:opacity-100 data-[scrolling]:pointer-events-auto data-[scrolling]:opacity-100 data-[scrolling]:duration-0"
         orientation="horizontal"
-        class="flex h-2.5 touch-none select-none flex-col p-0.5 transition-opacity"
       >
-        <ScrollArea.Thumb class="flex-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+        <ScrollArea.Thumb class="w-full bg-neutral-950 dark:bg-white" />
       </ScrollArea.Scrollbar>
-      <ScrollArea.Corner class="bg-neutral-100 dark:bg-neutral-900" />
+      <ScrollArea.Corner />
     </ScrollArea.Root>
   )
 }

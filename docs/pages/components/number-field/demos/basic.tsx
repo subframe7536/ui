@@ -1,25 +1,84 @@
+import type { JSX } from '@solidjs/web'
 import { NumberField } from '@subf/ui/number-field'
+import { createUniqueId } from 'solid-js'
+
+const stepperClasses =
+  'flex h-full w-8 items-center justify-center border border-neutral-950 bg-white bg-clip-padding text-neutral-950 outline-0 select-none dark:border-white dark:bg-neutral-950 dark:text-white hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
 
 export function NumberFieldBasicDemo() {
+  const id = createUniqueId()
   return (
-    <NumberField.Root defaultValue={100} class="flex flex-col items-start gap-1.5">
-      <NumberField.ScrubArea class="cursor-ew-resize select-none">
-        <label class="cursor-ew-resize text-sm font-medium text-zinc-900 dark:text-zinc-100">
+    <NumberField.Root id={id} defaultValue={100} class="flex flex-col items-start gap-1">
+      <NumberField.ScrubArea class="cursor-ew-resize font-bold select-none">
+        <label for={id} class="cursor-ew-resize text-sm font-bold text-neutral-950 dark:text-white">
           Amount
         </label>
-        <NumberField.ScrubAreaCursor class="drop-shadow-sm">
-          <span class="text-xs font-bold text-zinc-900 dark:text-zinc-100">↔</span>
+        <NumberField.ScrubAreaCursor class="drop-shadow-[0_1px_1px_#0008] filter">
+          <CursorGrowIcon />
         </NumberField.ScrubAreaCursor>
       </NumberField.ScrubArea>
-      <NumberField.Group class="flex">
-        <NumberField.Decrement class="flex size-9 items-center justify-center rounded-l-md border border-zinc-300 bg-zinc-50 text-zinc-900 hover:bg-zinc-100 active:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
-          -
+
+      <NumberField.Group class="flex h-8">
+        <NumberField.Decrement class={`${stepperClasses} border-r-0`}>
+          <MinusIcon />
         </NumberField.Decrement>
-        <NumberField.Input class="h-9 w-24 border-y border-zinc-300 bg-white text-center text-sm tabular-nums text-zinc-900 focus:z-10 focus:outline-2 focus:outline-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100" />
-        <NumberField.Increment class="flex size-9 items-center justify-center rounded-r-md border border-zinc-300 bg-zinc-50 text-zinc-900 hover:bg-zinc-100 active:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
-          +
+        <NumberField.Input class="h-full w-[7ch] border border-neutral-950 bg-white px-2 text-left text-sm font-normal text-neutral-950 tabular-nums any-pointer-coarse:text-base dark:border-white dark:bg-neutral-950 dark:text-white focus:z-1 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white" />
+        <NumberField.Increment class={`${stepperClasses} border-l-0`}>
+          <PlusIcon />
         </NumberField.Increment>
       </NumberField.Group>
     </NumberField.Root>
+  )
+}
+
+function CursorGrowIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="26"
+      height="14"
+      viewBox="0 0 24 14"
+      fill="black"
+      stroke="white"
+      class="block"
+      {...props}
+    >
+      <path d="M19.5 5.5L6.49737 5.51844V2L1 6.9999L6.5 12L6.49737 8.5L19.5 8.5V12L25 6.9999L19.5 2V5.5Z" />
+    </svg>
+  )
+}
+
+function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+      class="block"
+      {...props}
+    >
+      <path d="M1.5 8h13M8 14.5v-13" />
+    </svg>
+  )
+}
+
+function MinusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+      class="block"
+      {...props}
+    >
+      <path d="M1.5 8h13" />
+    </svg>
   )
 }

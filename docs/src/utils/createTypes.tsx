@@ -182,10 +182,10 @@ function ReferenceSection(props: { doc?: ParsedPartDoc }): JSX.Element {
             </p>
           </Show>
           <Show when={doc().params.length > 0}>
-            <PropsTable rows={doc().params} nameLabel="Parameter" />
+            <PropsTable rows={doc().params} nameLabel="Parameter" partName={doc().name} />
           </Show>
           <Show when={doc().props.length > 0}>
-            <PropsTable rows={doc().props} />
+            <PropsTable rows={doc().props} partName={doc().name} />
           </Show>
           <Show when={doc().dataAttributes.length > 0}>
             <DataAttributesTable rows={doc().dataAttributes} />

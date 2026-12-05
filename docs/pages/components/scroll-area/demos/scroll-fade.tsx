@@ -1,31 +1,33 @@
 import { ScrollArea } from '@subf/ui/scroll-area'
-import { For } from 'solid-js'
-
-const PARAGRAPHS = [
-  'ScrollArea exposes --scroll-area-overflow-y-start and --scroll-area-overflow-y-end CSS variables on the viewport.',
-  'These variables track how many pixels of content remain scrolled past the top and bottom edges.',
-  'By combining them with CSS mask-image, you can smoothly fade in edge gradients only when content actually overflows.',
-  'Always provide fallback values such as 0px and 40px so server-rendered HTML displays the mask cleanly before hydration.',
-  'Keep scrolling down to see the top fade appear and the bottom fade disappear once you reach the end.',
-]
 
 export function ScrollAreaScrollFadeDemo() {
   return (
-    <ScrollArea.Root class="relative h-48 w-full max-w-sm overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-      <ScrollArea.Viewport
-        class="size-full overflow-y-scroll"
-        style={{
-          'mask-image':
-            'linear-gradient(to bottom, transparent 0, black min(40px, var(--scroll-area-overflow-y-start, 0px)), black calc(100% - min(40px, var(--scroll-area-overflow-y-end, 40px))), transparent 100%)',
-          'mask-repeat': 'no-repeat',
-        }}
-      >
-        <ScrollArea.Content class="flex flex-col gap-3 p-4 text-sm text-neutral-700 dark:text-neutral-300">
-          <For each={PARAGRAPHS}>{(text) => <p>{text}</p>}</For>
+    <ScrollArea.Root class="h-48 w-96 max-w-[calc(100vw-8rem)] bg-neutral-100 dark:bg-neutral-800 has-[>_:first-child:focus-visible]:outline-2 has-[>_:first-child:focus-visible]:outline-offset-0 has-[>_:first-child:focus-visible]:outline-neutral-950 dark:has-[>_:first-child:focus-visible]:outline-white">
+      <ScrollArea.Viewport class="h-full bg-neutral-100 dark:bg-neutral-800 outline-none mask-linear-[to_bottom,transparent_0,black_min(40px,var(--scroll-area-overflow-y-start,0px)),black_calc(100%_-_min(40px,var(--scroll-area-overflow-y-end,40px))),transparent_100%] mask-no-repeat">
+        <ScrollArea.Content class="flex flex-col gap-4 py-2 pr-5 pl-3 text-sm leading-[1.375rem] text-neutral-950 dark:text-white">
+          <p>
+            Vernacular architecture is building done outside any academic tradition, and without
+            professional guidance. It is not a particular architectural movement or style, but
+            rather a broad category, encompassing a wide range and variety of building types, with
+            differing methods of construction, from around the world, both historical and extant and
+            classical and modern. Vernacular architecture constitutes 95% of the world&apos;s built
+            environment, as estimated in 1995 by Amos Rapoport, as measured against the small
+            percentage of new buildings every year designed by architects and built by engineers.
+          </p>
+          <p>
+            This type of architecture usually serves immediate, local needs, is constrained by the
+            materials available in its particular region and reflects local traditions and cultural
+            practices. The study of vernacular architecture does not examine formally schooled
+            architects, but instead that of the design skills and tradition of local builders, who
+            were rarely given any attribution for the work. More recently, vernacular architecture
+            has been examined by designers and the building industry in an effort to be more energy
+            conscious with contemporary design and construction—part of a broader interest in
+            sustainable design.
+          </p>
         </ScrollArea.Content>
       </ScrollArea.Viewport>
-      <ScrollArea.Scrollbar orientation="vertical" class="flex w-2.5 touch-none select-none p-0.5">
-        <ScrollArea.Thumb class="flex-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+      <ScrollArea.Scrollbar class="m-px flex w-4 justify-center bg-black/8 dark:bg-white/12 opacity-0 transition-opacity duration-150 pointer-events-none data-[hovering]:opacity-100 data-[hovering]:pointer-events-auto data-[scrolling]:opacity-100 data-[scrolling]:duration-0 data-[scrolling]:pointer-events-auto">
+        <ScrollArea.Thumb class="w-full bg-neutral-950 dark:bg-white" />
       </ScrollArea.Scrollbar>
     </ScrollArea.Root>
   )

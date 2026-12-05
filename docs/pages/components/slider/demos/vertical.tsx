@@ -2,17 +2,13 @@ import { Slider } from '@subf/ui/slider'
 
 export function SliderVerticalDemo() {
   return (
-    <Slider.Root
-      defaultValue={40}
-      orientation="vertical"
-      class="flex h-40 items-center justify-center"
-    >
-      <Slider.Control class="relative flex h-full w-6 touch-none select-none justify-center">
-        <Slider.Track class="relative h-full w-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <Slider.Indicator class="absolute w-full rounded-full bg-neutral-900 dark:bg-neutral-100" />
+    <Slider.Root orientation="vertical" defaultValue={35}>
+      <Slider.Control class="flex touch-none select-none data-[orientation=vertical]:h-32 data-[orientation=vertical]:px-3">
+        <Slider.Track class="bg-neutral-200 select-none dark:bg-neutral-800 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1">
+          <Slider.Indicator class="bg-neutral-950 select-none dark:bg-white" />
           <Slider.Thumb
             aria-label="Volume"
-            class="size-4 rounded-full border border-neutral-900 bg-white shadow dark:border-neutral-100 dark:bg-neutral-950"
+            class="size-4 border border-neutral-950 bg-white select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-neutral-950 dark:has-[:focus-visible]:outline-white dark:border-white dark:bg-neutral-950"
           />
         </Slider.Track>
       </Slider.Control>

@@ -1,31 +1,76 @@
 import type { JSX } from '@solidjs/web'
 import { Popover } from '@subf/ui/popover'
 
+const triggerClassName =
+  'flex size-8 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 data-[pressed]:bg-neutral-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
+
 export function BasicPopoverDemo(): JSX.Element {
   return (
     <Popover.Root>
-      <Popover.Trigger class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--fg)] shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-        Notifications
+      <Popover.Trigger class={triggerClassName} aria-label="Shipping information">
+        <InfoIcon />
       </Popover.Trigger>
-
       <Popover.Portal>
-        <Popover.Positioner sideOffset={8} class="z-50 outline-none">
-          <Popover.Popup class="w-72 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <Popover.Arrow class="size-2 rotate-45 border-[var(--border)] bg-[var(--bg-elevated)] data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b) data-[side=left]:(-right-1 border-t border-r) data-[side=right]:(-left-1 border-b border-l)" />
-            <Popover.Title class="text-sm font-semibold tracking-tight text-[var(--fg)]">
-              Notifications
-            </Popover.Title>
-            <Popover.Description class="mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">
-              You are all caught up. Good job!
+        <Popover.Positioner sideOffset={8}>
+          <Popover.Popup class="relative flex h-[var(--popup-height,auto)] w-[var(--popup-width,auto)] max-w-[500px] flex-col gap-1 origin-[var(--transform-origin)] bg-white dark:bg-neutral-950 p-3 text-neutral-950 dark:text-white outline-none border border-neutral-950 dark:border-white shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:shadow-none transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0">
+            <Popover.Arrow class="relative block w-3 h-1.5 overflow-clip data-[side=bottom]:top-[-6px] data-[side=left]:right-[-9px] data-[side=left]:rotate-90 data-[side=right]:left-[-9px] data-[side=right]:-rotate-90 data-[side=top]:bottom-[-6px] data-[side=top]:rotate-180 before:content-[''] before:absolute before:bottom-0 before:left-1/2 before:w-[calc(6px*sqrt(2))] before:h-[calc(6px*sqrt(2))] before:bg-white dark:before:bg-neutral-950 before:border before:border-neutral-950 dark:before:border-white before:[transform:translate(-50%,50%)_rotate(45deg)]" />
+            <Popover.Title class="pr-8 text-sm font-bold">Free shipping</Popover.Title>
+            <Popover.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+              Orders over $50 arrive in 3–5 business days at no extra cost.
             </Popover.Description>
-            <div class="mt-3 flex justify-end">
-              <Popover.Close class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-                Dismiss
-              </Popover.Close>
-            </div>
+            <a
+              href="#"
+              class="self-start text-sm text-neutral-950 dark:text-white underline underline-offset-[0.16em] decoration-[1px] hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+            >
+              View shipping policy
+            </a>
+            <Popover.Close
+              aria-label="Close"
+              class="absolute top-2 right-2 flex size-7 items-center justify-center border-0 bg-transparent p-0 text-neutral-950 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 active:bg-neutral-200 dark:active:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+            >
+              <XIcon />
+            </Popover.Close>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  )
+}
+
+function InfoIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <circle cx="8" cy="8" r="6.5" />
+      <path d="M8 7.5v3.5" />
+      <circle cx="8" cy="5" r="0.75" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function XIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="m4.5 4.5 7 7m-7 0 7-7" />
+    </svg>
   )
 }

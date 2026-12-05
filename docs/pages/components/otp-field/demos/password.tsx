@@ -1,14 +1,37 @@
 import { OTPField } from '@subf/ui/otp-field'
-import { For } from 'solid-js'
+import { createUniqueId, For } from 'solid-js'
+
+const CODE_LENGTH = 6
+const SLOTS = Array.from({ length: CODE_LENGTH }, (_, index) => index)
 
 export function OTPFieldPasswordDemo() {
+  const id = createUniqueId()
+  const descriptionId = `${id}-description`
+
   return (
-    <OTPField.Root length={4} mask class="flex items-center gap-2">
-      <For each={[0, 1, 2, 3]}>
-        {() => (
-          <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-        )}
-      </For>
-    </OTPField.Root>
+    <div class="flex w-full max-w-80 flex-col items-start gap-1">
+      <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+        Access code
+      </label>
+      <OTPField.Root
+        id={id}
+        length={CODE_LENGTH}
+        mask
+        aria-describedby={descriptionId}
+        class="flex w-full gap-2"
+      >
+        <For each={SLOTS}>
+          {(index) => (
+            <OTPField.Input
+              class="m-0 h-10 w-10 rounded-none border border-neutral-950 bg-white dark:bg-neutral-950 text-center font-inherit text-base font-normal text-neutral-950 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white dark:border-white dark:text-white"
+              aria-label={index === 0 ? undefined : `Character ${index + 1} of ${CODE_LENGTH}`}
+            />
+          )}
+        </For>
+      </OTPField.Root>
+      <p id={descriptionId} class="m-0 text-sm text-neutral-600 dark:text-neutral-400">
+        Use <code class="font-mono">mask</code> to obscure the code on shared screens.
+      </p>
+    </div>
   )
 }

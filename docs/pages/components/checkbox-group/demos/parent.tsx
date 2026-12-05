@@ -1,36 +1,35 @@
+import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { For, createSignal, Show } from 'solid-js'
+import { Show, createSignal } from 'solid-js'
 
-const APPLES = ['fuji-apple', 'gala-apple', 'granny-smith-apple']
+const fruits = ['fuji-apple', 'gala-apple', 'granny-smith-apple']
+
+const checkboxClass =
+  'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function CheckboxGroupParentDemo() {
-  const [value, setValue] = createSignal<Array<string>>(['fuji-apple'])
+  const [value, setValue] = createSignal<Array<string>>([])
 
   return (
     <CheckboxGroup
       aria-labelledby="apples-caption"
       value={value()}
       onValueChange={(next) => setValue(next)}
-      allValues={APPLES}
-      class="flex flex-col gap-2"
+      allValues={fruits}
+      class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
         id="apples-caption"
-        class="flex cursor-pointer items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100"
+        class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
-        <Checkbox.Root
-          parent
-          class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) data-[indeterminate]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900) dark:data-[indeterminate]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
-        >
+        <Checkbox.Root parent class={checkboxClass}>
           <Checkbox.Indicator
+            class="flex data-[unchecked]:hidden"
             render={(props, state) => (
               <span {...props}>
-                <Show
-                  when={state.indeterminate}
-                  fallback={<span class="i-lucide:check block size-3" />}
-                >
-                  <span class="i-lucide:minus block size-3" />
+                <Show when={state.indeterminate} fallback={<CheckIcon />}>
+                  <HorizontalRuleIcon />
                 </Show>
               </span>
             )}
@@ -39,23 +38,71 @@ export function CheckboxGroupParentDemo() {
         Apples
       </label>
 
-      <div class="ml-5 flex flex-col gap-1.5">
-        <For each={APPLES}>
-          {(apple) => (
-            <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-              <Checkbox.Root
-                value={apple}
-                class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
-              >
-                <Checkbox.Indicator>
-                  <span class="i-lucide:check block size-3" />
-                </Checkbox.Indicator>
-              </Checkbox.Root>
-              {apple.replaceAll('-', ' ')}
-            </label>
-          )}
-        </For>
-      </div>
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Checkbox.Root value="fuji-apple" class={checkboxClass}>
+          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+            <CheckIcon />
+          </Checkbox.Indicator>
+        </Checkbox.Root>
+        Fuji
+      </label>
+
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Checkbox.Root value="gala-apple" class={checkboxClass}>
+          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+            <CheckIcon />
+          </Checkbox.Indicator>
+        </Checkbox.Root>
+        Gala
+      </label>
+
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Checkbox.Root value="granny-smith-apple" class={checkboxClass}>
+          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+            <CheckIcon />
+          </Checkbox.Indicator>
+        </Checkbox.Root>
+        Granny Smith
+      </label>
     </CheckboxGroup>
+  )
+}
+
+function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      class="block"
+      {...props}
+    >
+      <path d="m2.5 8.5 4 4 7-9" />
+    </svg>
+  )
+}
+
+function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke-width="1"
+      class="block"
+      {...props}
+    >
+      <line
+        x1="3"
+        y1="12"
+        x2="21"
+        y2="12"
+        stroke="currentColor"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
   )
 }

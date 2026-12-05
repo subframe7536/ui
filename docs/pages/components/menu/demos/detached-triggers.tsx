@@ -1,55 +1,48 @@
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
-import { For } from 'solid-js'
 
-interface MenuPayload {
-  title: string
-  actions: Array<string>
-}
-
-const menuHandle = Menu.createHandle<MenuPayload>()
+const demoMenu = Menu.createHandle()
 
 export function DetachedTriggersMenuDemo(): JSX.Element {
   return (
-    <div class="flex flex-wrap items-center gap-2">
+    <>
       <Menu.Trigger
-        handle={menuHandle}
-        payload={{ title: 'Document', actions: ['Rename', 'Duplicate', 'Delete'] }}
-        class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--bg-hover)]"
+        handle={demoMenu}
+        aria-label="Project actions"
+        class="flex size-8 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 data-[pressed]:bg-neutral-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
       >
-        Document actions
+        <EllipsisHorizontalIcon />
       </Menu.Trigger>
 
-      <Menu.Trigger
-        handle={menuHandle}
-        payload={{ title: 'Folder', actions: ['New file', 'Share folder', 'Archive'] }}
-        class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--bg-hover)]"
-      >
-        Folder actions
-      </Menu.Trigger>
-
-      <Menu.Root handle={menuHandle}>
-        {({ payload }) => (
-          <Menu.Portal>
-            <Menu.Positioner sideOffset={8} class="z-50 outline-none">
-              <Menu.Popup class="min-w-44 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-[var(--fg)] shadow-[var(--shadow-md)]">
-                <div class="px-2.5 py-1 text-xs font-semibold text-[var(--fg-muted)]">
-                  {payload?.title}
-                </div>
-                {
-                  <For each={payload?.actions}>
-                    {(action) => (
-                      <Menu.Item class="flex cursor-default items-center rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-[var(--bg-hover)]">
-                        {action}
-                      </Menu.Item>
-                    )}
-                  </For>
-                }
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        )}
+      <Menu.Root handle={demoMenu}>
+        <Menu.Portal>
+          <Menu.Positioner sideOffset={8} align="start" class="outline-hidden">
+            <Menu.Popup class={popupClass}>
+              <Menu.Item class={itemClass}>Rename</Menu.Item>
+              <Menu.Item class={itemClass}>Duplicate</Menu.Item>
+              <Menu.Item class={itemClass}>Move to folder</Menu.Item>
+              <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
+              <Menu.Item class={itemClass}>Archive</Menu.Item>
+              <Menu.Item class={`${itemClass} text-red-600`}>Delete</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
       </Menu.Root>
-    </div>
+    </>
+  )
+}
+
+const popupClass =
+  'relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none'
+const itemClass =
+  "flex cursor-default py-2 pr-8 pl-4 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-1 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 data-[highlighted]:before:content-[''] data-[disabled]:text-neutral-500 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white dark:data-[disabled]:text-neutral-400"
+
+function EllipsisHorizontalIcon(): JSX.Element {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+      <circle cx="3" cy="8" r="1" />
+      <circle cx="8" cy="8" r="1" />
+      <circle cx="13" cy="8" r="1" />
+    </svg>
   )
 }

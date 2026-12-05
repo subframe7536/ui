@@ -1,61 +1,44 @@
 import type { JSX } from '@solidjs/web'
 import { Dialog } from '@subf/ui/dialog'
 
+const buttonClass =
+  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
+
+const popupClass =
+  'fixed top-[calc(50%+1.25rem*var(--nested-dialogs))] left-1/2 z-50 -mt-8 flex w-96 max-w-[calc(100%-3rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 scale-[calc(1-0.1*var(--nested-dialogs))] bg-white dark:bg-neutral-950 p-4 text-neutral-950 dark:text-white border border-neutral-950 dark:border-white shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:shadow-none transition-[top,scale,opacity] duration-100 ease-out after:absolute after:inset-0 after:bg-black/5 after:opacity-0 after:transition-opacity after:duration-100 after:ease-out after:pointer-events-none data-[ending-style]:top-[calc(50%+0.25rem+1.25rem*var(--nested-dialogs))] data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[nested-dialog-open]:after:opacity-100 data-[starting-style]:top-[calc(50%+0.25rem+1.25rem*var(--nested-dialogs))] data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0'
+
 export function NestedDialogDemo(): JSX.Element {
   return (
     <Dialog.Root>
-      <Dialog.Trigger class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--fg)] shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-        Open parent dialog
-      </Dialog.Trigger>
-
+      <Dialog.Trigger class={buttonClass}>View notifications</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <Dialog.Popup
-            style="transform: translateY(calc(-1.25rem * var(--nested-dialogs, 0))) scale(calc(1 - 0.06 * var(--nested-dialogs, 0)))"
-            class="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-200 data-[nested-dialog-open]:opacity-85 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)"
-          >
-            <Dialog.Title class="text-base font-semibold tracking-tight">
-              Manage account
-            </Dialog.Title>
-            <Dialog.Description class="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-              Nested dialogs automatically coordinate Escape key handling, focus return, and expose
-              the <code class="docs-inline-code">--nested-dialogs</code> CSS variable.
+        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black opacity-20 transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 dark:opacity-50 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+        <Dialog.Popup class={popupClass}>
+          <div class="flex flex-col gap-1">
+            <Dialog.Title class="text-base font-bold">Notifications</Dialog.Title>
+            <Dialog.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+              You are all caught up. Good job!
             </Dialog.Description>
-
-            <div class="mt-6 flex items-center justify-between gap-2">
-              <Dialog.Root>
-                <Dialog.Trigger class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[var(--accent)] px-3.5 text-sm font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90">
-                  Delete workspace…
-                </Dialog.Trigger>
-                <Dialog.Portal>
-                  <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <Dialog.Popup class="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-                      <Dialog.Title class="text-base font-semibold tracking-tight">
-                        Confirm deletion
-                      </Dialog.Title>
-                      <Dialog.Description class="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-                        Pressing Escape closes only this inner dialog while keeping the parent open.
-                      </Dialog.Description>
-                      <div class="mt-5 flex justify-end gap-2">
-                        <Dialog.Close class="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-sm font-medium text-[var(--fg)] hover:bg-[var(--bg-hover)]">
-                          Cancel
-                        </Dialog.Close>
-                        <Dialog.Close class="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg bg-rose-600 px-3 text-sm font-medium text-white hover:bg-rose-700">
-                          Confirm
-                        </Dialog.Close>
-                      </div>
-                    </Dialog.Popup>
-                  </Dialog.Viewport>
-                </Dialog.Portal>
-              </Dialog.Root>
-
-              <Dialog.Close class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm font-medium text-[var(--fg)] hover:bg-[var(--bg-hover)]">
-                Done
-              </Dialog.Close>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Viewport>
+          </div>
+          <div class="flex items-center gap-3">
+            <Dialog.Root>
+              <Dialog.Trigger class={buttonClass}>Customize</Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Popup class={popupClass}>
+                  <div class="flex flex-col gap-1">
+                    <Dialog.Title class="text-base font-bold">Customize notifications</Dialog.Title>
+                    <Dialog.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+                      Review your settings here.
+                    </Dialog.Description>
+                  </div>
+                  <div class="flex items-center justify-end gap-3">
+                    <Dialog.Close class={buttonClass}>Close</Dialog.Close>
+                  </div>
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </div>
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   )

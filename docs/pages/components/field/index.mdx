@@ -8,24 +8,7 @@ baseUi: https://base-ui.com/react/components/field
 
 import { FieldBasicDemo } from './demos/basic'
 
-<Demo preview={<FieldBasicDemo />} title="Field.tsx">
-
-```tsx title="Field.tsx"
-import { Field } from '@subf/ui/field'
-
-export function FieldBasicDemo() {
-  return (
-    <Field.Root name="name">
-      <Field.Label>Name</Field.Label>
-      <Field.Control required />
-      <Field.Error match="valueMissing">Please enter your name.</Field.Error>
-      <Field.Description>Visible on your profile.</Field.Description>
-    </Field.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<FieldBasicDemo />} title="Field.tsx" />
 
 ## Anatomy
 

@@ -1,65 +1,77 @@
+import { Button } from '@subf/ui/button'
 import { Field } from '@subf/ui/field'
 import { Form } from '@subf/ui/form'
 import type { FormErrors } from '@subf/ui/form'
-import { Show, createSignal } from 'solid-js'
+import { createSignal } from 'solid-js'
 
-async function submitUsername(username: string): Promise<{ errors?: FormErrors; ok?: boolean }> {
+async function submitForm(username: string): Promise<{ serverErrors?: FormErrors }> {
+  // Mimic a server response
   await new Promise<void>((resolve) => {
-    setTimeout(resolve, 400)
+    setTimeout(resolve, 1000)
   })
-  if (username.trim().toLowerCase() === 'admin') {
-    return { errors: { username: 'The username "admin" is reserved.' } }
+
+  try {
+    if (username === 'admin') {
+      return { serverErrors: { username: "'admin' is reserved for system use" } }
+    }
+
+    // 50% chance the username is taken
+    const success = Math.random() > 0.5
+
+    if (!success) {
+      return {
+        serverErrors: { username: `${username} is unavailable` },
+      }
+    }
+  } catch {
+    return { serverErrors: { username: 'A server error has occurred' } }
   }
-  return { ok: true }
+
+  return {}
 }
 
 export function FormActionDemo() {
   const [errors, setErrors] = createSignal<FormErrors>({})
-  const [pending, setPending] = createSignal(false)
-  const [status, setStatus] = createSignal('')
+  const [loading, setLoading] = createSignal(false)
 
   async function handleFormSubmit(values: { username: string }) {
-    setPending(true)
-    setStatus('')
-    const result = await submitUsername(values.username ?? '')
-    setPending(false)
-    if (result.errors) {
-      setErrors(result.errors)
-      return
-    }
-    setStatus(`Saved username "${values.username}".`)
+    setLoading(true)
+    const result = await submitForm(values.username ?? '')
+    setErrors(result.serverErrors ?? {})
+    setLoading(false)
   }
 
   return (
     <Form<{ username: string }>
       errors={errors()}
-      onClearErrors={(next) => setErrors(next)}
+      onClearErrors={setErrors}
       onFormSubmit={(values) => {
         void handleFormSubmit(values)
       }}
-      class="flex w-full max-w-xs flex-col gap-3"
+      class="flex w-full max-w-64 flex-col gap-4"
     >
-      <Field.Root name="username" class="flex flex-col gap-1">
-        <Field.Label class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+      <Field.Root name="username" class="flex flex-col items-start gap-1">
+        <Field.Label class="text-sm font-bold text-neutral-950 dark:text-white">
           Username
         </Field.Label>
         <Field.Control
+          type="text"
+          autocomplete="username"
           required
-          placeholder="Try 'admin' or any other name"
-          class="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300"
+          defaultValue="admin"
+          placeholder="e.g. alice132"
+          class="h-8 w-full border border-neutral-950 bg-white dark:bg-neutral-950 px-2 text-sm any-pointer-coarse:text-base font-normal text-neutral-950 placeholder:text-neutral-500 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white dark:border-white dark:text-white dark:placeholder:text-neutral-400"
         />
-        <Field.Error class="text-xs text-red-600 dark:text-red-400" />
+        <Field.Error class="text-sm text-red-700 dark:text-red-400" />
       </Field.Root>
-      <button
+      <Button
         type="submit"
-        disabled={pending()}
-        class="inline-flex h-9 items-center justify-center rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-neutral-100 dark:text-neutral-900"
+        disabled={loading()}
+        focusableWhenDisabled
+        class="flex h-8 items-center justify-center gap-2 rounded-none border border-neutral-950 bg-white px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400"
       >
-        {pending() ? 'Submitting...' : 'Submit'}
-      </button>
-      <Show when={status()}>
-        <p class="text-xs text-emerald-600 dark:text-emerald-400">{status()}</p>
-      </Show>
+        Submit
+      </Button>
     </Form>
   )
 }

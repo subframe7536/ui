@@ -1,24 +1,41 @@
 import { OTPField } from '@subf/ui/otp-field'
-import { For } from 'solid-js'
+import { createUniqueId, For } from 'solid-js'
+
+const OTP_LENGTH = 6
+const FIRST_GROUP = [0, 1, 2]
+const SECOND_GROUP = [3, 4, 5]
 
 export function OTPFieldGroupedDemo() {
+  const id = createUniqueId()
+
   return (
-    <OTPField.Root length={6} class="flex items-center gap-2">
-      <div class="flex items-center gap-1.5">
-        <For each={[0, 1, 2]}>
-          {() => (
-            <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-          )}
-        </For>
-      </div>
-      <OTPField.Separator class="text-neutral-400">-</OTPField.Separator>
-      <div class="flex items-center gap-1.5">
-        <For each={[3, 4, 5]}>
-          {() => (
-            <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-          )}
-        </For>
-      </div>
-    </OTPField.Root>
+    <div class="flex w-full max-w-80 flex-col items-start gap-1">
+      <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+        Verification code
+      </label>
+      <OTPField.Root id={id} length={OTP_LENGTH} class="flex w-full items-center gap-2">
+        <div class="flex gap-2">
+          <For each={FIRST_GROUP}>
+            {(index) => (
+              <OTPField.Input
+                class="m-0 h-10 w-10 rounded-none border border-neutral-950 bg-white dark:bg-neutral-950 text-center font-inherit text-base font-normal text-neutral-950 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white dark:border-white dark:text-white"
+                aria-label={index === 0 ? undefined : `Character ${index + 1} of ${OTP_LENGTH}`}
+              />
+            )}
+          </For>
+        </div>
+        <OTPField.Separator class="h-px w-4 bg-current text-neutral-950 dark:text-white" />
+        <div class="flex gap-2">
+          <For each={SECOND_GROUP}>
+            {(index) => (
+              <OTPField.Input
+                class="m-0 h-10 w-10 rounded-none border border-neutral-950 bg-white dark:bg-neutral-950 text-center font-inherit text-base font-normal text-neutral-950 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white dark:border-white dark:text-white"
+                aria-label={`Character ${index + 1} of ${OTP_LENGTH}`}
+              />
+            )}
+          </For>
+        </div>
+      </OTPField.Root>
+    </div>
   )
 }

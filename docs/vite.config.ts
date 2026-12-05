@@ -22,6 +22,20 @@ function normalizeBase(raw?: string): string {
 export default defineConfig({
   base: normalizeBase(process.env.DOCS_BASE),
   plugins: [
+    {
+      name: 'subf-ui-docs-demo-hmr',
+      handleHotUpdate({ file, server }) {
+        if (!file.includes('/pages/') || !file.includes('/demos/')) {
+          return
+        }
+        const mdxFile = path.resolve(path.dirname(file), '..', 'index.mdx')
+        const mod = server.moduleGraph.getModuleById(mdxFile)
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod)
+          server.ws.send({ type: 'full-reload' })
+        }
+      },
+    },
     uno(unocfg),
     solid({
       start: {

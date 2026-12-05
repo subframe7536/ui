@@ -1,144 +1,185 @@
+import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { For, createSignal, Show } from 'solid-js'
+import { Show, createSignal } from 'solid-js'
 
-const MAIN_PERMISSIONS = ['view-dashboard', 'manage-users', 'access-reports']
-const USER_MANAGEMENT = ['create-user', 'edit-user', 'delete-user']
+const mainPermissions = ['view-dashboard', 'manage-users', 'access-reports']
+const userManagementPermissions = ['create-user', 'edit-user', 'delete-user', 'assign-roles']
+
+const checkboxClass =
+  'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function CheckboxGroupNestedDemo() {
-  const [mainValue, setMainValue] = createSignal<Array<string>>(['view-dashboard'])
-  const [managementValue, setManagementValue] = createSignal<Array<string>>(['create-user'])
-
-  const isManagementIndeterminate = () =>
-    managementValue().length > 0 && managementValue().length < USER_MANAGEMENT.length
+  const [mainValue, setMainValue] = createSignal<Array<string>>([])
+  const [managementValue, setManagementValue] = createSignal<Array<string>>([])
 
   return (
     <CheckboxGroup
       aria-labelledby="permissions-caption"
       value={mainValue()}
-      onValueChange={(next) => {
-        if (next.includes('manage-users') && !mainValue().includes('manage-users')) {
-          setManagementValue(USER_MANAGEMENT)
-        } else if (!next.includes('manage-users') && mainValue().includes('manage-users')) {
+      onValueChange={(value) => {
+        if (value.includes('manage-users')) {
+          setManagementValue(userManagementPermissions)
+        } else if (managementValue().length === userManagementPermissions.length) {
           setManagementValue([])
         }
-        setMainValue(next)
+        setMainValue(value)
       }}
-      allValues={MAIN_PERMISSIONS}
-      class="flex flex-col gap-2"
+      allValues={mainPermissions}
+      class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
         id="permissions-caption"
-        class="flex cursor-pointer items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100"
+        class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
         <Checkbox.Root
           parent
           indeterminate={
-            isManagementIndeterminate() ||
-            (mainValue().length > 0 && mainValue().length < MAIN_PERMISSIONS.length)
+            managementValue().length > 0 &&
+            managementValue().length !== userManagementPermissions.length
           }
-          class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) data-[indeterminate]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900) dark:data-[indeterminate]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
+          class={checkboxClass}
         >
           <Checkbox.Indicator
+            class="flex data-[unchecked]:hidden"
             render={(props, state) => (
               <span {...props}>
-                <Show
-                  when={state.indeterminate}
-                  fallback={<span class="i-lucide:check block size-3" />}
-                >
-                  <span class="i-lucide:minus block size-3" />
+                <Show when={state.indeterminate} fallback={<CheckIcon />}>
+                  <HorizontalRuleIcon />
                 </Show>
               </span>
             )}
           />
         </Checkbox.Root>
-        User permissions
+        User Permissions
       </label>
 
-      <div class="ml-5 flex flex-col gap-1.5">
-        <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-          <Checkbox.Root
-            value="view-dashboard"
-            class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
-          >
-            <Checkbox.Indicator>
-              <span class="i-lucide:check block size-3" />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          View dashboard
-        </label>
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Checkbox.Root value="view-dashboard" class={checkboxClass}>
+          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+            <CheckIcon />
+          </Checkbox.Indicator>
+        </Checkbox.Root>
+        View Dashboard
+      </label>
 
-        <CheckboxGroup
-          aria-labelledby="manage-users-caption"
-          value={managementValue()}
-          onValueChange={(next) => {
-            setManagementValue(next)
-            if (next.length === USER_MANAGEMENT.length) {
-              setMainValue((prev) =>
-                prev.includes('manage-users') ? prev : [...prev, 'manage-users'],
-              )
-            } else {
-              setMainValue((prev) => prev.filter((item) => item !== 'manage-users'))
-            }
-          }}
-          allValues={USER_MANAGEMENT}
-          class="flex flex-col gap-1.5"
+      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+        <Checkbox.Root value="access-reports" class={checkboxClass}>
+          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+            <CheckIcon />
+          </Checkbox.Indicator>
+        </Checkbox.Root>
+        Access Reports
+      </label>
+
+      <CheckboxGroup
+        aria-labelledby="manage-users-caption"
+        value={managementValue()}
+        onValueChange={(value) => {
+          if (value.length === userManagementPermissions.length) {
+            setMainValue((prev) => Array.from(new Set([...prev, 'manage-users'])))
+          } else {
+            setMainValue((prev) => prev.filter((v) => v !== 'manage-users'))
+          }
+          setManagementValue(value)
+        }}
+        allValues={userManagementPermissions}
+        class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
+      >
+        <label
+          id="manage-users-caption"
+          class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
         >
-          <label
-            id="manage-users-caption"
-            class="flex cursor-pointer items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300"
-          >
-            <Checkbox.Root
-              parent
-              class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) data-[indeterminate]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900) dark:data-[indeterminate]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
-            >
-              <Checkbox.Indicator
-                render={(props, state) => (
-                  <span {...props}>
-                    <Show
-                      when={state.indeterminate}
-                      fallback={<span class="i-lucide:check block size-3" />}
-                    >
-                      <span class="i-lucide:minus block size-3" />
-                    </Show>
-                  </span>
-                )}
-              />
-            </Checkbox.Root>
-            Manage users
-          </label>
-
-          <div class="ml-5 flex flex-col gap-1.5">
-            <For each={USER_MANAGEMENT}>
-              {(perm) => (
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-                  <Checkbox.Root
-                    value={perm}
-                    class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
-                  >
-                    <Checkbox.Indicator>
-                      <span class="i-lucide:check block size-3" />
-                    </Checkbox.Indicator>
-                  </Checkbox.Root>
-                  {perm.replaceAll('-', ' ')}
-                </label>
+          <Checkbox.Root parent class={checkboxClass}>
+            <Checkbox.Indicator
+              class="flex data-[unchecked]:hidden"
+              render={(props, state) => (
+                <span {...props}>
+                  <Show when={state.indeterminate} fallback={<CheckIcon />}>
+                    <HorizontalRuleIcon />
+                  </Show>
+                </span>
               )}
-            </For>
-          </div>
-        </CheckboxGroup>
+            />
+          </Checkbox.Root>
+          Manage Users
+        </label>
 
-        <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-          <Checkbox.Root
-            value="access-reports"
-            class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-white data-[checked]:(border-neutral-900 bg-neutral-900 text-white) dark:border-neutral-700 dark:bg-neutral-900 dark:data-[checked]:(border-neutral-100 bg-neutral-100 text-neutral-900)"
-          >
-            <Checkbox.Indicator>
-              <span class="i-lucide:check block size-3" />
+        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+          <Checkbox.Root value="create-user" class={checkboxClass}>
+            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+              <CheckIcon />
             </Checkbox.Indicator>
           </Checkbox.Root>
-          Access reports
+          Create User
         </label>
-      </div>
+
+        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+          <Checkbox.Root value="edit-user" class={checkboxClass}>
+            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+              <CheckIcon />
+            </Checkbox.Indicator>
+          </Checkbox.Root>
+          Edit User
+        </label>
+
+        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+          <Checkbox.Root value="delete-user" class={checkboxClass}>
+            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+              <CheckIcon />
+            </Checkbox.Indicator>
+          </Checkbox.Root>
+          Delete User
+        </label>
+
+        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+          <Checkbox.Root value="assign-roles" class={checkboxClass}>
+            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+              <CheckIcon />
+            </Checkbox.Indicator>
+          </Checkbox.Root>
+          Assign Roles
+        </label>
+      </CheckboxGroup>
     </CheckboxGroup>
+  )
+}
+
+function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      class="block"
+      {...props}
+    >
+      <path d="m2.5 8.5 4 4 7-9" />
+    </svg>
+  )
+}
+
+function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke-width="1"
+      class="block"
+      {...props}
+    >
+      <line
+        x1="3"
+        y1="12"
+        x2="21"
+        y2="12"
+        stroke="currentColor"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
   )
 }

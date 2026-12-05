@@ -1,57 +1,59 @@
 import type { JSX } from '@solidjs/web'
 import { Combobox } from '@subf/ui/combobox'
 
-interface ProduceGroup {
-  value: string
-  items: Array<string>
-}
-
-const PRODUCE_GROUPS: Array<ProduceGroup> = [
-  { value: 'Fruits', items: ['Apple', 'Banana', 'Mango', 'Strawberry'] },
-  { value: 'Vegetables', items: ['Broccoli', 'Carrot', 'Spinach', 'Tomato'] },
-]
-
 export function GroupedComboboxDemo(): JSX.Element {
+  const id = 'combobox-grouped-produce'
   return (
-    <Combobox.Root items={PRODUCE_GROUPS}>
-      <div class="flex flex-col gap-1.5">
-        <Combobox.Label class="text-xs font-medium text-[var(--fg-muted)]">Produce</Combobox.Label>
-        <Combobox.InputGroup class="relative inline-flex h-9 w-64 items-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[var(--shadow-sm)] focus-within:(outline-2 outline-[var(--ring)] outline-offset-2)">
+    <Combobox.Root items={groupedProduce}>
+      <div class="relative flex flex-col gap-1 text-sm leading-5 font-bold text-neutral-950 dark:text-white">
+        <label for={id}>Select produce</label>
+        <Combobox.InputGroup class="relative h-8 w-64 border border-neutral-950 bg-white dark:bg-neutral-950 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-neutral-950 dark:focus-within:outline-white dark:border-white [&>input]:pr-[calc(0.5rem+2rem)] has-[.combobox-clear]:[&>input]:pr-[calc(0.5rem+2rem*2)]">
           <Combobox.Input
-            placeholder="Search produce..."
-            class="h-full w-full bg-transparent px-3 pr-9 text-sm text-[var(--fg)] outline-none placeholder:text-[var(--fg-muted)]"
+            placeholder="e.g. Mango"
+            id={id}
+            class="h-full w-full border-0 bg-white pl-2 dark:bg-neutral-950 text-sm any-pointer-coarse:text-base font-normal text-neutral-950 outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400 dark:text-white"
           />
-          <Combobox.Trigger
-            aria-label="Open popup"
-            class="absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]"
-          >
-            <span class="i-lucide:chevron-down size-4" />
-          </Combobox.Trigger>
+          <div class="absolute right-0 bottom-0 flex h-full items-center justify-center text-neutral-500 dark:text-neutral-400">
+            <Combobox.Clear
+              class="combobox-clear flex h-full w-6 items-center justify-center border-0 bg-transparent p-0 text-neutral-950 dark:text-white"
+              aria-label="Clear selection"
+            >
+              <XIcon />
+            </Combobox.Clear>
+            <Combobox.Trigger
+              class="flex h-full w-6 items-center justify-center border-0 bg-transparent p-0 text-neutral-950 dark:text-white"
+              aria-label="Open popup"
+            >
+              <CaretDownIcon />
+            </Combobox.Trigger>
+          </div>
         </Combobox.InputGroup>
       </div>
 
       <Combobox.Portal>
-        <Combobox.Positioner sideOffset={6} class="z-50 outline-none">
-          <Combobox.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <Combobox.Empty class="px-2.5 py-2 text-sm text-[var(--fg-muted)] empty:hidden">
-              No produce found.
+        <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
+          <Combobox.Popup class="w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+            <Combobox.Empty>
+              <div class="py-4 pr-4 pl-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
+                No produce found.
+              </div>
             </Combobox.Empty>
-            <Combobox.List class="max-h-60 overflow-y-auto outline-none">
+            <Combobox.List class="max-h-[min(22.5rem,var(--available-height))] overflow-auto overscroll-contain py-1 scroll-py-1 outline-0">
               {(group: ProduceGroup) => (
-                <Combobox.Group items={group.items} class="py-1 first:pt-0 last:pb-0">
-                  <Combobox.GroupLabel class="px-2.5 py-1 text-xs font-semibold tracking-wider text-[var(--fg-muted)] uppercase">
+                <Combobox.Group items={group.items} class="block pb-2 last:pb-0">
+                  <Combobox.GroupLabel class="py-2 pr-2 pl-8 text-sm leading-4 text-neutral-500 select-none dark:text-neutral-400">
                     {group.value}
                   </Combobox.GroupLabel>
                   <Combobox.Collection>
-                    {(item: string) => (
+                    {(item: Produce) => (
                       <Combobox.Item
+                        class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 p-2 text-sm leading-4 outline-none select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:absolute data-[highlighted]:before:inset-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
                         value={item}
-                        class="grid cursor-pointer grid-cols-[1rem_1fr] items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:(bg-[var(--accent)] text-[var(--accent-fg)])"
                       >
                         <Combobox.ItemIndicator class="col-start-1 flex items-center justify-center">
-                          <span class="i-lucide:check size-3.5" />
+                          <CheckIcon />
                         </Combobox.ItemIndicator>
-                        <span class="col-start-2">{item}</span>
+                        <span class="col-start-2">{item.label}</span>
                       </Combobox.Item>
                     )}
                   </Combobox.Collection>
@@ -64,3 +66,86 @@ export function GroupedComboboxDemo(): JSX.Element {
     </Combobox.Root>
   )
 }
+
+function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      class="block"
+      {...props}
+    >
+      <path d="m2.5 8.5 4 4 7-9" />
+    </svg>
+  )
+}
+
+function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+      class="block"
+      {...props}
+    >
+      <path d="m4.5 4.5 7 7m-7 0 7-7" />
+    </svg>
+  )
+}
+
+function CaretDownIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block" {...props}>
+      <path d="M12 6H4l4 4.5z" />
+    </svg>
+  )
+}
+
+interface Produce {
+  id: string
+  label: string
+  group: 'Fruits' | 'Vegetables'
+}
+
+interface ProduceGroup {
+  value: string
+  items: Array<Produce>
+}
+
+const produceData: Array<Produce> = [
+  { id: 'fruit-apple', label: 'Apple', group: 'Fruits' },
+  { id: 'fruit-banana', label: 'Banana', group: 'Fruits' },
+  { id: 'fruit-mango', label: 'Mango', group: 'Fruits' },
+  { id: 'fruit-kiwi', label: 'Kiwi', group: 'Fruits' },
+  { id: 'fruit-grape', label: 'Grape', group: 'Fruits' },
+  { id: 'fruit-orange', label: 'Orange', group: 'Fruits' },
+  { id: 'fruit-strawberry', label: 'Strawberry', group: 'Fruits' },
+  { id: 'fruit-watermelon', label: 'Watermelon', group: 'Fruits' },
+  { id: 'veg-broccoli', label: 'Broccoli', group: 'Vegetables' },
+  { id: 'veg-carrot', label: 'Carrot', group: 'Vegetables' },
+  { id: 'veg-cauliflower', label: 'Cauliflower', group: 'Vegetables' },
+  { id: 'veg-cucumber', label: 'Cucumber', group: 'Vegetables' },
+  { id: 'veg-kale', label: 'Kale', group: 'Vegetables' },
+  { id: 'veg-pepper', label: 'Bell pepper', group: 'Vegetables' },
+  { id: 'veg-spinach', label: 'Spinach', group: 'Vegetables' },
+  { id: 'veg-zucchini', label: 'Zucchini', group: 'Vegetables' },
+]
+
+function groupProduce(items: Array<Produce>): Array<ProduceGroup> {
+  const groups: Record<string, Array<Produce>> = {}
+  items.forEach((item) => {
+    ;(groups[item.group] ??= []).push(item)
+  })
+  const order = ['Fruits', 'Vegetables']
+  return order.map((value) => ({ value, items: groups[value] ?? [] }))
+}
+
+const groupedProduce: Array<ProduceGroup> = groupProduce(produceData)

@@ -11,6 +11,22 @@ const ROOT = path.resolve(__dirname, '..')
 const SRC_DIR = path.join(ROOT, 'src')
 const DOCS_DIR = path.join(ROOT, 'docs')
 const BASE_UI_SRC = path.join(ROOT, 'ref', 'base-ui', 'packages', 'react', 'src')
+const BASE_UI_DOCS = path.join(ROOT, 'ref', 'base-ui', 'docs', 'src', 'app', '(docs)', 'react')
+
+/** Framework/styling JSX props ignored when comparing demo example content parity. */
+const IGNORED_DEMO_PROPS = new Set([
+  'className',
+  'class',
+  'style',
+  'key',
+  'ref',
+  'children',
+  'id',
+  'role',
+  'tabIndex',
+  'tabindex',
+  'title',
+])
 
 /** React-only utilities intentionally excluded from @subf/ui (SolidJS 2.0). */
 const EXCLUDED_BASE_UI_MODULES = new Set(['merge-props', 'use-render'])
@@ -898,6 +914,280 @@ const isTestFile = (f) => /\.test\.tsx?$/.test(f)
 const normalizeTestName = (f) => path.basename(f).replace(/\.test\.tsx?$/, '')
 const isIgnoredTest = (name) => IGNORED_TEST_PATTERNS.some((re) => re.test(name))
 
+// ---------------------------------------------------------------------------
+// Docs Example Parity (Coverage + AST Structural Comparison vs ref/base-ui)
+// ---------------------------------------------------------------------------
+
+function walkAst(node, visitor) {
+  if (!node || typeof node !== 'object') {
+    return
+  }
+  visitor(node)
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'loc' || key === 'start' || key === 'end' || key === 'span') {
+      continue
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        walkAst(item, visitor)
+      }
+    } else if (value && typeof value === 'object') {
+      walkAst(value, visitor)
+    }
+  }
+}
+
+function getJsxTagName(node) {
+  if (!node) {
+    return null
+  }
+  if (node.type === 'JSXIdentifier') {
+    return node.name
+  }
+  if (node.type === 'JSXMemberExpression') {
+    const obj = getJsxTagName(node.object)
+    const prop = getJsxTagName(node.property)
+    return obj && prop ? `${obj}.${prop}` : null
+  }
+  return null
+}
+
+function getMemberCallName(node) {
+  if (!node) {
+    return null
+  }
+  if (node.type === 'Identifier') {
+    return node.name
+  }
+  if (node.type === 'MemberExpression' && !node.computed) {
+    const obj = getMemberCallName(node.object)
+    const prop = node.property?.type === 'Identifier' ? node.property.name : null
+    return obj && prop ? `${obj}.${prop}` : null
+  }
+  return null
+}
+
+function isUiPackageImport(source) {
+  return (
+    source === '@base-ui/react' ||
+    source.startsWith('@base-ui/react/') ||
+    source === '@subf/ui' ||
+    source.startsWith('@subf/ui/')
+  )
+}
+
+/**
+ * Extract UI component parts, API calls, and component-specific props used in a
+ * demo `.tsx` file via AST, normalizing `@base-ui/react/*` and `@subf/ui/*`.
+ */
+function analyzeDemoFile(filePath) {
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return null
+  }
+
+  // Map local identifier -> canonical exported name from @base-ui/react or @subf/ui
+  const uiIdentifiers = new Map()
+  for (const [localName, imp] of info.imports.entries()) {
+    if (isUiPackageImport(imp.source)) {
+      uiIdentifiers.set(localName, imp.importedName === 'default' ? localName : imp.importedName)
+    }
+  }
+
+  const parts = new Set()
+  const apis = new Set()
+  const propsByPart = new Map() // canonicalPart -> Set<propName>
+
+  walkAst(info.program, (node) => {
+    if (node.type === 'JSXOpeningElement') {
+      const rawTag = getJsxTagName(node.name)
+      if (!rawTag) {
+        return
+      }
+      const segments = rawTag.split('.')
+      const rootId = segments[0]
+      if (!uiIdentifiers.has(rootId)) {
+        return
+      }
+      const canonicalRoot = uiIdentifiers.get(rootId)
+      const canonicalTag =
+        segments.length > 1 ? `${canonicalRoot}.${segments.slice(1).join('.')}` : canonicalRoot
+      parts.add(canonicalTag)
+
+      if (!propsByPart.has(canonicalTag)) {
+        propsByPart.set(canonicalTag, new Set())
+      }
+      const propSet = propsByPart.get(canonicalTag)
+      for (const attr of node.attributes ?? []) {
+        if (attr.type !== 'JSXAttribute' || attr.name?.type !== 'JSXIdentifier') {
+          continue
+        }
+        const propName = attr.name.name
+        if (
+          IGNORED_DEMO_PROPS.has(propName) ||
+          propName.startsWith('aria-') ||
+          propName.startsWith('data-')
+        ) {
+          continue
+        }
+        propSet.add(propName)
+      }
+    } else if (node.type === 'CallExpression') {
+      const callName = getMemberCallName(node.callee)
+      if (!callName) {
+        return
+      }
+      const segments = callName.split('.')
+      const rootId = segments[0]
+      if (!uiIdentifiers.has(rootId)) {
+        return
+      }
+      const canonicalRoot = uiIdentifiers.get(rootId)
+      const canonicalCall =
+        segments.length > 1 ? `${canonicalRoot}.${segments.slice(1).join('.')}` : canonicalRoot
+      apis.add(canonicalCall)
+    }
+  })
+
+  return { parts, apis, propsByPart }
+}
+
+function resolveBaseDemoSourceFile(baseDemoDir) {
+  const candidates = [
+    path.join(baseDemoDir, 'tailwind', 'index.tsx'),
+    path.join(baseDemoDir, 'css-modules', 'index.tsx'),
+    path.join(baseDemoDir, 'index.tsx'),
+  ]
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate
+    }
+  }
+  return null
+}
+
+function checkDocsExamples(mod, docSubdir, docSlug, docContent) {
+  const baseDemosDir = path.join(BASE_UI_DOCS, docSubdir, docSlug, 'demos')
+  const localDemosDir = path.join(DOCS_DIR, 'pages', docSubdir, docSlug, 'demos')
+
+  const baseDemoNames = fs.existsSync(baseDemosDir)
+    ? fs
+        .readdirSync(baseDemosDir, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && !e.name.startsWith('_'))
+        .map((e) => e.name)
+        .sort()
+    : []
+
+  const localDemoFiles = fs.existsSync(localDemosDir)
+    ? walkFiles(localDemosDir).filter((f) => /\.tsx?$/.test(f))
+    : []
+  const localDemoMap = new Map() // slug -> full path
+  for (const rel of localDemoFiles) {
+    const slug = rel.replace(/\.tsx?$/, '')
+    localDemoMap.set(slug, path.join(localDemosDir, rel))
+  }
+
+  const missingDemos = []
+  const matchedDetails = []
+  let contentDriftCount = 0
+
+  for (const baseName of baseDemoNames) {
+    const baseFile = resolveBaseDemoSourceFile(path.join(baseDemosDir, baseName))
+    const localSlug =
+      baseName === 'hero'
+        ? localDemoMap.has('hero')
+          ? 'hero'
+          : localDemoMap.has('basic')
+            ? 'basic'
+            : null
+        : localDemoMap.has(baseName)
+          ? baseName
+          : null
+
+    if (!localSlug) {
+      missingDemos.push(baseName)
+      continue
+    }
+
+    const localFile = localDemoMap.get(localSlug)
+    const baseAnalysis = baseFile ? analyzeDemoFile(baseFile) : null
+    const localAnalysis = analyzeDemoFile(localFile)
+
+    const missingParts = []
+    const missingApis = []
+    const missingProps = []
+
+    if (baseAnalysis && localAnalysis) {
+      for (const part of [...baseAnalysis.parts].sort()) {
+        if (!localAnalysis.parts.has(part)) {
+          missingParts.push(part)
+        }
+      }
+      for (const api of [...baseAnalysis.apis].sort()) {
+        if (!localAnalysis.apis.has(api)) {
+          missingApis.push(api)
+        }
+      }
+      for (const [part, bProps] of baseAnalysis.propsByPart.entries()) {
+        if (!localAnalysis.parts.has(part)) {
+          continue
+        }
+        const lProps = localAnalysis.propsByPart.get(part) ?? new Set()
+        for (const p of [...bProps].sort()) {
+          if (!lProps.has(p)) {
+            missingProps.push(`${part}.${p}`)
+          }
+        }
+      }
+    }
+
+    const hasDrift = missingParts.length > 0 || missingApis.length > 0 || missingProps.length > 0
+    if (hasDrift) {
+      contentDriftCount += 1
+    }
+
+    matchedDetails.push({
+      baseDemo: baseName,
+      localDemo: localSlug,
+      missingParts,
+      missingApis,
+      missingProps,
+    })
+  }
+
+  const unreferencedDemos = []
+  if (docContent) {
+    for (const slug of localDemoMap.keys()) {
+      if (
+        !docContent.includes(`./demos/${slug}'`) &&
+        !docContent.includes(`./demos/${slug}"`) &&
+        !docContent.includes(`./demos/${slug}.tsx`)
+      ) {
+        unreferencedDemos.push(slug)
+      }
+    }
+  }
+
+  const manualDemoCodeBlocks = docContent
+    ? (
+        docContent.match(
+          /<Demo\b[^\n]*?>\s*\n\s*```[a-zA-Z0-9_-]*[^\n]*\n[\s\S]*?```\s*\n\s*<\/Demo>/g,
+        ) ?? []
+      ).length
+    : 0
+
+  return {
+    baseCount: baseDemoNames.length,
+    localCount: localDemoMap.size,
+    matchedCount: matchedDetails.length,
+    missingDemos,
+    unreferencedDemos,
+    manualDemoCodeBlocks,
+    contentDriftCount,
+    matchedDetails,
+  }
+}
+
 function checkModule(mod, context) {
   const baseDir = path.join(BASE_UI_SRC, mod)
   const localDir = path.join(SRC_DIR, mod)
@@ -1246,10 +1536,53 @@ function checkModule(mod, context) {
     }
   }
 
+  const examples = !NO_DEMO_MODULES.has(mod)
+    ? checkDocsExamples(mod, docSubdir, docSlug, docContent)
+    : {
+        baseCount: 0,
+        localCount: 0,
+        matchedCount: 0,
+        missingDemos: [],
+        unreferencedDemos: [],
+        manualDemoCodeBlocks: 0,
+        contentDriftCount: 0,
+        matchedDetails: [],
+      }
+
   if (docMissing.length > 0) {
     issues.push({
       category: 'docs',
       message: docMissing.join('; '),
+    })
+  }
+
+  if (examples.missingDemos.length > 0) {
+    issues.push({
+      category: 'docs-examples',
+      message: `Missing Base UI demos (${examples.missingDemos.length}/${examples.baseCount}): ${examples.missingDemos.join(', ')}`,
+    })
+  }
+  if (examples.contentDriftCount > 0) {
+    const drifted = examples.matchedDetails
+      .filter(
+        (d) => d.missingParts.length > 0 || d.missingApis.length > 0 || d.missingProps.length > 0,
+      )
+      .map((d) => d.baseDemo)
+    issues.push({
+      category: 'docs-examples',
+      message: `Example content differs from Base UI in ${examples.contentDriftCount}/${examples.matchedCount} matched demos (${drifted.join(', ')})`,
+    })
+  }
+  if (examples.unreferencedDemos.length > 0) {
+    issues.push({
+      category: 'docs-examples',
+      message: `Unreferenced demos in ${docDirRel}/demos/: ${examples.unreferencedDemos.join(', ')}`,
+    })
+  }
+  if (examples.manualDemoCodeBlocks > 0) {
+    issues.push({
+      category: 'docs-examples',
+      message: `${examples.manualDemoCodeBlocks} <Demo> blocks contain manual fenced code instead of auto-generated self-closing <Demo />`,
     })
   }
 
@@ -1273,6 +1606,9 @@ function checkModule(mod, context) {
       localDataAttrFiles: localDataAttrFiles.size,
       baseCssVarFiles: baseCssVarFiles.size,
       localCssVarFiles: localCssVarFiles.size,
+      baseExamples: examples.baseCount,
+      matchedExamples: examples.matchedCount,
+      driftedExamples: examples.contentDriftCount,
     },
     parts: partsDiff,
     missingIndexExports: indexExportDiff.missing,
@@ -1287,6 +1623,7 @@ function checkModule(mod, context) {
     missingTests: testDiff.missing,
     testSuiteDetails,
     docMissing,
+    examples,
     issues,
   }
 }
@@ -1370,6 +1707,9 @@ function main() {
   const totalMissingState = migrated.reduce((sum, r) => sum + r.counts.missingStateCount, 0)
   const totalBaseCases = migrated.reduce((sum, r) => sum + r.counts.baseTestCases, 0)
   const totalLocalCases = migrated.reduce((sum, r) => sum + r.counts.localTestCases, 0)
+  const totalBaseExamples = migrated.reduce((sum, r) => sum + r.counts.baseExamples, 0)
+  const totalMatchedExamples = migrated.reduce((sum, r) => sum + r.counts.matchedExamples, 0)
+  const totalDriftedExamples = migrated.reduce((sum, r) => sum + r.counts.driftedExamples, 0)
   const overallTestCoveragePct =
     totalBaseCases > 0 ? Math.round((totalLocalCases / totalBaseCases) * 100) : 100
 
@@ -1389,6 +1729,9 @@ function main() {
             totalBaseTestCases: totalBaseCases,
             totalLocalTestCases: totalLocalCases,
             overallTestCoveragePct,
+            totalBaseExamples,
+            totalMatchedExamples,
+            totalDriftedExamples,
           },
           unmigrated,
           results: migrated,
@@ -1402,14 +1745,14 @@ function main() {
       `Base UI AST Parity Check — ${migrated.length}/${baseModules.length} modules migrated (${cleanCount} clean, ${withGaps.length} with gaps, ${unmigrated.length} not yet migrated)`,
     )
     console.log(
-      `Totals: missing props=${totalMissingProps}, missing state fields=${totalMissingState}, test cases=${totalLocalCases}/${totalBaseCases} (${overallTestCoveragePct}%)\n`,
+      `Totals: missing props=${totalMissingProps}, missing state fields=${totalMissingState}, test cases=${totalLocalCases}/${totalBaseCases} (${overallTestCoveragePct}%), docs examples=${totalMatchedExamples}/${totalBaseExamples} (${totalDriftedExamples} with content drift)\n`,
     )
 
     const displayList = args.showClean || args.component ? migrated : withGaps
     for (const r of displayList) {
       const icon = r.issues.length === 0 ? 'PASS' : 'GAPS'
       console.log(
-        `[${icon}] ${r.module} (props: ${r.counts.matchedProps}/${r.counts.baseProps}, cases: ${r.counts.localTestCases}/${r.counts.baseTestCases} [${r.counts.testCaseCoveragePct}%], suites: ${r.counts.localTests}/${r.counts.baseTests})`,
+        `[${icon}] ${r.module} (props: ${r.counts.matchedProps}/${r.counts.baseProps}, cases: ${r.counts.localTestCases}/${r.counts.baseTestCases} [${r.counts.testCaseCoveragePct}%], suites: ${r.counts.localTests}/${r.counts.baseTests}, examples: ${r.counts.matchedExamples}/${r.counts.baseExamples})`,
       )
       for (const issue of r.issues) {
         console.log(`  - [${issue.category}] ${issue.message}`)
@@ -1424,6 +1767,21 @@ function main() {
               ? ` | missing prop:* tests: ${s.missingPropTestGroups.join(', ')}`
               : ''
           console.log(`      * ${s.suite}: ${s.localCases}/${s.baseCases} cases${propInfo}`)
+        }
+        for (const d of r.examples.matchedDetails) {
+          const diffs = []
+          if (d.missingParts.length > 0) {
+            diffs.push(`missing parts: ${d.missingParts.join(', ')}`)
+          }
+          if (d.missingApis.length > 0) {
+            diffs.push(`missing APIs: ${d.missingApis.join(', ')}`)
+          }
+          if (d.missingProps.length > 0) {
+            diffs.push(`missing props: ${d.missingProps.join(', ')}`)
+          }
+          if (diffs.length > 0) {
+            console.log(`      * demo ${d.baseDemo} (${d.localDemo}.tsx): ${diffs.join(' | ')}`)
+          }
         }
       }
     }

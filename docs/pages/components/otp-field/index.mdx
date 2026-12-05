@@ -11,27 +11,7 @@ import { OTPFieldAlphanumericDemo } from './demos/alphanumeric'
 import { OTPFieldGroupedDemo } from './demos/grouped'
 import { OTPFieldPasswordDemo } from './demos/password'
 
-<Demo preview={<OTPFieldBasicDemo />} title="OTPField.tsx">
-
-```tsx title="OTPField.tsx"
-import { OTPField } from '@subf/ui/otp-field'
-
-export function OTPFieldBasicDemo() {
-  return (
-    <OTPField.Root length={6} aria-label="One-time verification code">
-      <OTPField.Input />
-      <OTPField.Input />
-      <OTPField.Input />
-      <OTPField.Separator>-</OTPField.Separator>
-      <OTPField.Input />
-      <OTPField.Input />
-      <OTPField.Input />
-    </OTPField.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<OTPFieldBasicDemo />} title="OTPField.tsx" />
 
 ## Usage guidelines
 
@@ -63,86 +43,19 @@ export default () => (
 
 Set `validationType="alphanumeric"` to accept both letters and digits.
 
-<Demo preview={<OTPFieldAlphanumericDemo />} title="OTPFieldAlphanumeric.tsx">
-
-```tsx title="OTPFieldAlphanumeric.tsx"
-import { OTPField } from '@subf/ui/otp-field'
-import { For } from 'solid-js'
-
-export function OTPFieldAlphanumericDemo() {
-  return (
-    <OTPField.Root length={6} validationType="alphanumeric" class="flex items-center gap-2">
-      <For each={[0, 1, 2, 3, 4, 5]}>
-        {() => (
-          <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm uppercase text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-        )}
-      </For>
-    </OTPField.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<OTPFieldAlphanumericDemo />} title="OTPFieldAlphanumeric.tsx" />
 
 ### Grouped with separator
 
 Place `<OTPField.Separator>` between groups of inputs to visually split longer verification codes.
 
-<Demo preview={<OTPFieldGroupedDemo />} title="OTPFieldGrouped.tsx">
-
-```tsx title="OTPFieldGrouped.tsx"
-import { OTPField } from '@subf/ui/otp-field'
-import { For } from 'solid-js'
-
-export function OTPFieldGroupedDemo() {
-  return (
-    <OTPField.Root length={6} class="flex items-center gap-2">
-      <div class="flex items-center gap-1.5">
-        <For each={[0, 1, 2]}>
-          {() => (
-            <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-          )}
-        </For>
-      </div>
-      <OTPField.Separator class="text-neutral-400">-</OTPField.Separator>
-      <div class="flex items-center gap-1.5">
-        <For each={[3, 4, 5]}>
-          {() => (
-            <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-          )}
-        </For>
-      </div>
-    </OTPField.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<OTPFieldGroupedDemo />} title="OTPFieldGrouped.tsx" />
 
 ### Password masking
 
 Set `mask` to obscure entered characters like a PIN or passcode input.
 
-<Demo preview={<OTPFieldPasswordDemo />} title="OTPFieldPassword.tsx">
-
-```tsx title="OTPFieldPassword.tsx"
-import { OTPField } from '@subf/ui/otp-field'
-import { For } from 'solid-js'
-
-export function OTPFieldPasswordDemo() {
-  return (
-    <OTPField.Root length={4} mask class="flex items-center gap-2">
-      <For each={[0, 1, 2, 3]}>
-        {() => (
-          <OTPField.Input class="size-10 rounded-lg border border-neutral-300 bg-white text-center font-mono text-sm text-neutral-900 outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-300" />
-        )}
-      </For>
-    </OTPField.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<OTPFieldPasswordDemo />} title="OTPFieldPassword.tsx" />
 
 ## API reference
 

@@ -9,43 +9,7 @@ baseUi: https://base-ui.com/react/components/preview-card
 import { BasicPreviewCardDemo } from './demos/basic'
 import { PreviewCardDetachedTriggersDemo } from './demos/detached-triggers'
 
-<Demo preview={<BasicPreviewCardDemo />} title="BasicPreviewCard.tsx">
-
-```tsx title="BasicPreviewCard.tsx"
-import { PreviewCard } from '@subf/ui/preview-card'
-
-export function BasicPreviewCardDemo() {
-  return (
-    <PreviewCard.Root>
-      <p class="max-w-md text-sm leading-relaxed">
-        The principles of good{' '}
-        <PreviewCard.Trigger
-          href="https://en.wikipedia.org/wiki/Typography"
-          class="font-medium underline underline-offset-2"
-        >
-          typography
-        </PreviewCard.Trigger>{' '}
-        remain essential in modern digital interfaces.
-      </p>
-
-      <PreviewCard.Portal>
-        <PreviewCard.Positioner sideOffset={8} class="z-50 outline-none">
-          <PreviewCard.Popup class="w-64 rounded-xl border bg-white p-3.5 shadow-md transition-all duration-150 origin-[var(--transform-origin)] data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <PreviewCard.Arrow class="size-2 rotate-45 border-gray-200 bg-white data-[side=bottom]:(-top-1 border-l border-t) data-[side=top]:(-bottom-1 border-r border-b)" />
-            <p class="text-sm font-semibold">Typography</p>
-            <p class="mt-1 text-xs leading-relaxed text-gray-600">
-              The art and technique of arranging type to make written language legible, readable,
-              and appealing when displayed.
-            </p>
-          </PreviewCard.Popup>
-        </PreviewCard.Positioner>
-      </PreviewCard.Portal>
-    </PreviewCard.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<BasicPreviewCardDemo />} title="BasicPreviewCard.tsx" />
 
 ## Usage guidelines
 
@@ -81,61 +45,7 @@ export default () => (
 
 Use `PreviewCard.createHandle()` to connect multiple `<PreviewCard.Trigger>` links to one `<PreviewCard.Root>` with typed payload data.
 
-<Demo preview={<PreviewCardDetachedTriggersDemo />} title="PreviewCardDetachedTriggers.tsx">
-
-```tsx title="PreviewCardDetachedTriggers.tsx"
-import { PreviewCard } from '@subf/ui/preview-card'
-
-const cardHandle = PreviewCard.createHandle<{ title: string; summary: string }>()
-
-export function PreviewCardDetachedTriggersDemo() {
-  return (
-    <div class="flex flex-wrap items-center gap-4 text-sm text-neutral-700 dark:text-neutral-300">
-      <PreviewCard.Trigger
-        handle={cardHandle}
-        href="#solid"
-        payload={{
-          title: 'SolidJS 2.0',
-          summary: 'Fine-grained reactive UI library with zero virtual DOM overhead.',
-        }}
-        class="underline decoration-neutral-400 underline-offset-4 hover:text-neutral-950 dark:hover:text-white"
-      >
-        SolidJS 2.0
-      </PreviewCard.Trigger>
-      <PreviewCard.Trigger
-        handle={cardHandle}
-        href="#base-ui"
-        payload={{
-          title: 'Base UI',
-          summary: 'Unstyled, accessible UI primitives designed for full styling control.',
-        }}
-        class="underline decoration-neutral-400 underline-offset-4 hover:text-neutral-950 dark:hover:text-white"
-      >
-        Base UI
-      </PreviewCard.Trigger>
-
-      <PreviewCard.Root handle={cardHandle}>
-        {({ payload }) => (
-          <PreviewCard.Portal>
-            <PreviewCard.Positioner sideOffset={8} class="z-50 outline-none">
-              <PreviewCard.Popup class="w-64 rounded-xl border border-neutral-200 bg-white p-4 shadow-lg outline-none dark:border-neutral-800 dark:bg-neutral-950">
-                <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                  {payload?.title}
-                </p>
-                <p class="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
-                  {payload?.summary}
-                </p>
-              </PreviewCard.Popup>
-            </PreviewCard.Positioner>
-          </PreviewCard.Portal>
-        )}
-      </PreviewCard.Root>
-    </div>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<PreviewCardDetachedTriggersDemo />} title="PreviewCardDetachedTriggers.tsx" />
 
 ## API reference
 

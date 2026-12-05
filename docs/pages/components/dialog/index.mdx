@@ -14,40 +14,7 @@ import { FocusManagementDialogDemo } from './demos/focus-management'
 import { OutsideScrollDialogDemo } from './demos/outside-scroll'
 import { UncontainedDialogDemo } from './demos/uncontained'
 
-<Demo preview={<BasicDialogDemo />} title="BasicDialog.tsx">
-
-```tsx title="BasicDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-
-export function BasicDialogDemo() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium">
-        View notifications
-      </Dialog.Trigger>
-
-      <Dialog.Portal>
-        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <Dialog.Popup class="w-full max-w-md rounded-xl border bg-white p-6 shadow-xl transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-            <Dialog.Title class="text-base font-semibold">Notifications</Dialog.Title>
-            <Dialog.Description class="mt-2 text-sm text-gray-600">
-              You are all caught up. Good job!
-            </Dialog.Description>
-            <div class="mt-6 flex justify-end">
-              <Dialog.Close class="inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium">
-                Close
-              </Dialog.Close>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<BasicDialogDemo />} title="BasicDialog.tsx" />
 
 ## Usage guidelines
 
@@ -83,268 +50,37 @@ export default () => (
 
 Nest `Dialog.Root` inside another dialog to stack overlays. The parent popup automatically receives `data-nested-dialog-open` and `--nested-dialogs` so you can smoothly recess it behind the active child dialog.
 
-<Demo preview={<NestedDialogDemo />} title="NestedDialog.tsx">
-
-```tsx title="NestedDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-
-export function NestedDialogDemo() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger class="rounded-lg border px-3.5 py-2 text-sm font-medium">
-        Open parent dialog
-      </Dialog.Trigger>
-
-      <Dialog.Portal>
-        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/40 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <Dialog.Popup
-            style="transform: translateY(calc(-1.25rem * var(--nested-dialogs, 0))) scale(calc(1 - 0.06 * var(--nested-dialogs, 0)))"
-            class="w-full max-w-md rounded-xl border bg-white p-6 shadow-xl transition-all duration-200 data-[nested-dialog-open]:opacity-85 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)"
-          >
-            <Dialog.Title class="text-base font-semibold">Manage account</Dialog.Title>
-            <Dialog.Description class="mt-2 text-sm text-gray-600">
-              Nested dialogs expose --nested-dialogs and coordinate Escape dismissal.
-            </Dialog.Description>
-            <div class="mt-6 flex justify-between">
-              <Dialog.Root>
-                <Dialog.Trigger class="rounded-lg bg-black px-3.5 py-2 text-sm text-white">
-                  Delete workspace…
-                </Dialog.Trigger>
-                <Dialog.Portal>
-                  <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <Dialog.Popup class="w-full max-w-sm rounded-xl border bg-white p-6 shadow-xl">
-                      <Dialog.Title class="text-base font-semibold">Confirm deletion</Dialog.Title>
-                      <Dialog.Close class="mt-4 rounded-lg border px-3 py-1.5 text-sm">
-                        Cancel
-                      </Dialog.Close>
-                    </Dialog.Popup>
-                  </Dialog.Viewport>
-                </Dialog.Portal>
-              </Dialog.Root>
-              <Dialog.Close class="rounded-lg border px-3.5 py-2 text-sm">Done</Dialog.Close>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<NestedDialogDemo />} title="NestedDialog.tsx" />
 
 ### Controlled state & cancelable dismissal
 
 Control open state with `open` and `onOpenChange`. Inspect `details.reason` and call `details.cancel()` to block specific dismissal triggers such as outside pointer clicks.
 
-<Demo preview={<ControlledDialogDemo />} title="ControlledDialog.tsx">
-
-```tsx title="ControlledDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-import { createSignal } from 'solid-js'
-
-export function ControlledDialogDemo() {
-  const [open, setOpen] = createSignal(false)
-
-  return (
-    <>
-      <button type="button" onClick={() => setOpen(true)}>
-        Open controlled dialog
-      </button>
-
-      <Dialog.Root
-        open={open()}
-        onOpenChange={(nextOpen, details) => {
-          if (!nextOpen && details.reason === 'outside-press') {
-            details.cancel()
-            return
-          }
-          setOpen(nextOpen)
-        }}
-      >
-        <Dialog.Portal>
-          <Dialog.Backdrop class="fixed inset-0 bg-black/40" />
-          <Dialog.Viewport class="fixed inset-0 flex items-center justify-center p-4">
-            <Dialog.Popup class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-              <Dialog.Title>Controlled state</Dialog.Title>
-              <Dialog.Close>Close</Dialog.Close>
-            </Dialog.Popup>
-          </Dialog.Viewport>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<ControlledDialogDemo />} title="ControlledDialog.tsx" />
 
 ### Detached triggers & payloads
 
 Create a shared handle with `Dialog.createHandle<Payload>()` to render triggers outside `Dialog.Root`, pass typed payloads per trigger, or control the dialog imperatively.
 
-<Demo preview={<DetachedTriggersDialogDemo />} title="DetachedTriggersDialog.tsx">
-
-```tsx title="DetachedTriggersDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-import { For } from 'solid-js'
-
-interface ActionPayload {
-  title: string
-  description: string
-}
-
-const ACTIONS = [
-  {
-    id: 'rename',
-    label: 'Rename project',
-    payload: {
-      title: 'Rename project',
-      description: 'Update the display name without changing existing repository URLs.',
-    },
-  },
-  {
-    id: 'archive',
-    label: 'Archive project',
-    payload: {
-      title: 'Archive project',
-      description: 'Archived projects become read-only until restored by an administrator.',
-    },
-  },
-] as const
-
-export function DetachedTriggersDialogDemo() {
-  const handle = Dialog.createHandle<ActionPayload>()
-
-  return (
-    <div class="flex flex-wrap items-center gap-2">
-      <For each={ACTIONS}>
-        {(action) => (
-          <Dialog.Trigger handle={handle} id={action.id} payload={action.payload}>
-            {action.label}
-          </Dialog.Trigger>
-        )}
-      </For>
-
-      <Dialog.Root handle={handle}>
-        {({ payload }) => (
-          <Dialog.Portal>
-            <Dialog.Backdrop class="fixed inset-0 bg-black/40" />
-            <Dialog.Viewport class="fixed inset-0 flex items-center justify-center p-4">
-              <Dialog.Popup class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-                <Dialog.Title>{payload?.title ?? 'Project action'}</Dialog.Title>
-                <Dialog.Description>{payload?.description}</Dialog.Description>
-                <Dialog.Close>Close</Dialog.Close>
-              </Dialog.Popup>
-            </Dialog.Viewport>
-          </Dialog.Portal>
-        )}
-      </Dialog.Root>
-    </div>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<DetachedTriggersDialogDemo />} title="DetachedTriggersDialog.tsx" />
 
 ### Custom focus management
 
 Use `initialFocus` and `finalFocus` on `Dialog.Popup` to move focus directly to a specific control when opening or closing.
 
-<Demo preview={<FocusManagementDialogDemo />} title="FocusManagementDialog.tsx">
-
-```tsx title="FocusManagementDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-
-export function FocusManagementDialogDemo() {
-  let inputRef: HTMLInputElement | undefined
-  let returnFocusRef: HTMLButtonElement | undefined
-
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger>Rename project</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop />
-        <Dialog.Viewport>
-          <Dialog.Popup
-            initialFocus={() => inputRef ?? null}
-            finalFocus={() => returnFocusRef ?? null}
-          >
-            <Dialog.Title>Rename project</Dialog.Title>
-            <input ref={inputRef} type="text" value="subf-ui" />
-            <Dialog.Close>Done</Dialog.Close>
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<FocusManagementDialogDemo />} title="FocusManagementDialog.tsx" />
 
 ### Outside scroll dialog
 
 Make `Dialog.Viewport` scrollable (`overflow-y-auto`) when dialog content can exceed the viewport height.
 
-<Demo preview={<OutsideScrollDialogDemo />} title="OutsideScrollDialog.tsx">
-
-```tsx title="OutsideScrollDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-
-export function OutsideScrollDialogDemo() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger>Read terms</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop />
-        <Dialog.Viewport class="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-8">
-          <div class="flex min-h-full items-start justify-center py-8">
-            <Dialog.Popup>
-              <Dialog.Title>Terms of Service</Dialog.Title>
-              <Dialog.Close>Close</Dialog.Close>
-            </Dialog.Popup>
-          </div>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<OutsideScrollDialogDemo />} title="OutsideScrollDialog.tsx" />
 
 ### Placing elements outside the popup
 
 Render controls like floating close buttons inside `Dialog.Viewport` alongside `Dialog.Popup` so they remain interactive while the rest of the page is inert.
 
-<Demo preview={<UncontainedDialogDemo />} title="UncontainedDialog.tsx">
-
-```tsx title="UncontainedDialog.tsx"
-import { Dialog } from '@subf/ui/dialog'
-
-export function UncontainedDialogDemo() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger>Open media preview</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop />
-        <Dialog.Viewport>
-          <Dialog.Close aria-label="Close preview" class="fixed top-4 right-4">
-            ×
-          </Dialog.Close>
-          <Dialog.Popup>
-            <Dialog.Title>Uncontained controls</Dialog.Title>
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-```
-
-</Demo>
+<Demo preview={<UncontainedDialogDemo />} title="UncontainedDialog.tsx" />
 
 ## API reference
 

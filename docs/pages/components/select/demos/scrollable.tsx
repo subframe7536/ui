@@ -24,44 +24,109 @@ const TIMEZONES = [
 
 export function ScrollableSelectDemo(): JSX.Element {
   return (
-    <Select.Root items={TIMEZONES} defaultValue="Asia/Shanghai">
-      <div class="flex flex-col gap-1.5">
-        <Select.Label class="text-xs font-medium text-[var(--fg-muted)]">Time zone</Select.Label>
-        <Select.Trigger class="inline-flex h-9 min-w-60 cursor-pointer items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:(outline-2 outline-[var(--ring)] outline-offset-2)">
-          <Select.Value placeholder="Choose a time zone" />
-          <Select.Icon class="flex text-[var(--fg-muted)] transition-transform duration-150 data-[popup-open]:rotate-180">
-            <span class="i-lucide:chevron-down size-4" />
+    <div class="flex flex-col items-start gap-1">
+      <Select.Root items={TIMEZONES} defaultValue="Asia/Shanghai">
+        <Select.Label class="cursor-default text-sm font-bold text-neutral-950 dark:text-white">
+          Time zone
+        </Select.Label>
+        <Select.Trigger class="flex h-8 min-w-60 items-center justify-between gap-3 pl-2 pr-1 text-sm leading-none whitespace-nowrap border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 data-[pressed]:bg-neutral-100 dark:data-[pressed]:bg-neutral-800 font-normal focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white">
+          <Select.Value
+            class="data-[placeholder]:text-neutral-500 dark:data-[placeholder]:text-neutral-400"
+            placeholder="Choose a time zone"
+          />
+          <Select.Icon>
+            <CaretUpDownIcon />
           </Select.Icon>
         </Select.Trigger>
-      </div>
+        <Select.Portal>
+          <Select.Positioner class="outline-hidden z-10" sideOffset={4}>
+            <Select.Popup class="group min-w-[var(--anchor-width)] origin-[var(--transform-origin)] bg-clip-padding border border-neutral-950 bg-white text-neutral-950 outline-hidden shadow-[0.25rem_0.25rem_0] shadow-black/12 transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[side=none]:translate-y-px data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] data-[side=none]:data-[ending-style]:transition-none data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+              <Select.ScrollUpArrow class="top-0 z-[1] flex h-4 w-full cursor-default items-center justify-center bg-white text-center text-xs before:absolute data-[side=none]:before:top-[-100%] before:left-0 before:h-full before:w-full before:content-[''] dark:bg-neutral-950">
+                <CaretUpIcon />
+              </Select.ScrollUpArrow>
+              <Select.List class="relative py-1 scroll-py-6 overflow-y-auto max-h-[min(14rem,var(--available-height))]">
+                <For each={TIMEZONES}>
+                  {(item) => (
+                    <Select.Item
+                      value={item.value}
+                      class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-hidden select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
+                    >
+                      <Select.ItemIndicator class="col-start-1">
+                        <CheckIcon />
+                      </Select.ItemIndicator>
+                      <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
+                    </Select.Item>
+                  )}
+                </For>
+              </Select.List>
+              <Select.ScrollDownArrow class="bottom-0 z-[1] flex h-4 w-full cursor-default items-center justify-center bg-white text-center text-xs before:absolute before:left-0 before:h-full before:w-full before:content-[''] data-[side=none]:before:bottom-[-100%] dark:bg-neutral-950">
+                <CaretDownIcon />
+              </Select.ScrollDownArrow>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </div>
+  )
+}
 
-      <Select.Portal>
-        <Select.Positioner sideOffset={6} class="z-50 outline-none">
-          <Select.Popup class="flex flex-col min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] origin-[var(--transform-origin)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] shadow-[var(--shadow-md)] transition-all duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100) data-[side=none]:transition-none">
-            <Select.ScrollUpArrow class="flex h-6 shrink-0 cursor-default items-center justify-center border-b border-[var(--border)] bg-[var(--bg-elevated)] text-xs text-[var(--fg-muted)]">
-              <span class="i-lucide:chevron-up size-3.5" />
-            </Select.ScrollUpArrow>
-            <Select.List class="min-h-0 max-h-52 flex-1 overflow-y-auto p-1 outline-none">
-              <For each={TIMEZONES}>
-                {(item) => (
-                  <Select.Item
-                    value={item.value}
-                    class="grid cursor-pointer grid-cols-[1rem_1fr] items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:(bg-[var(--accent)] text-[var(--accent-fg)])"
-                  >
-                    <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
-                      <span class="i-lucide:check size-3.5" />
-                    </Select.ItemIndicator>
-                    <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
-                  </Select.Item>
-                )}
-              </For>
-            </Select.List>
-            <Select.ScrollDownArrow class="flex h-6 shrink-0 cursor-default items-center justify-center border-t border-[var(--border)] bg-[var(--bg-elevated)] text-xs text-[var(--fg-muted)]">
-              <span class="i-lucide:chevron-down size-3.5" />
-            </Select.ScrollDownArrow>
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
-    </Select.Root>
+function CaretUpDownIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="M11 10H5l3 3.5zm0-4H5l3-3.5z" />
+    </svg>
+  )
+}
+
+function CheckIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="m2.5 8.5 4 4 7-9" />
+    </svg>
+  )
+}
+
+function CaretUpIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="M12 10H4l4-4.5z" />
+    </svg>
+  )
+}
+
+function CaretDownIcon(props: JSX.IntrinsicElements['svg']) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      style={{ display: 'block' }}
+      {...props}
+    >
+      <path d="M12 6H4l4 4.5z" />
+    </svg>
   )
 }

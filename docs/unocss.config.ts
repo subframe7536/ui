@@ -36,6 +36,32 @@ const shortcuts = {
 export default defineConfig<PresetWind4Theme>({
   shortcuts,
   safelist: Object.keys(shortcuts),
+  rules: [
+    [
+      /^transition-\[(.+)\]$/,
+      ([, props]) => ({
+        'transition-property': (props ?? '').replaceAll('_', ' '),
+        'transition-timing-function': 'var(--un-ease, var(--default-transition-timingFunction))',
+        'transition-duration': 'var(--un-duration, var(--default-transition-duration))',
+      }),
+    ],
+  ],
+  variants: [
+    (matcher) =>
+      matcher.startsWith('any-pointer-coarse:')
+        ? {
+            matcher: matcher.slice('any-pointer-coarse:'.length),
+            parent: '@media (any-pointer: coarse)',
+          }
+        : undefined,
+    (matcher) =>
+      matcher.startsWith('pointer-coarse:')
+        ? {
+            matcher: matcher.slice('pointer-coarse:'.length),
+            parent: '@media (pointer: coarse)',
+          }
+        : undefined,
+  ],
   presets: [
     presetWind4(),
     presetIcons({
@@ -59,7 +85,7 @@ export default defineConfig<PresetWind4Theme>({
       'mdx-components.tsx',
       'src/**/*.{ts,tsx}',
       'routes/**/*.{ts,tsx}',
-      'pages/**/*.{md,mdx}',
+      'pages/**/*.{ts,tsx,md,mdx}',
     ],
     pipeline: {
       include: [/\.(?:ts|tsx|md|mdx)(?:\?|$)/],
