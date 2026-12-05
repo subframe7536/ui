@@ -3,7 +3,8 @@ import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { useFloatingPosition } from '../../internals/overlay/floating'
+import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
+import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import type {
   Align,
@@ -128,8 +129,6 @@ export interface MenuPositionerProps extends BaseUIComponentProps<'div', MenuPos
 }
 
 const anchorHidden = (): boolean => false
-const arrowUncentered = (): boolean => false
-const setArrowElement = (): void => {}
 
 /**
  * Positions the menu popup against the trigger.
@@ -141,6 +140,8 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   const ctx = useMenuRootContext()
   const portalCtx = useOptionalMenuPortalContext()
   const [el, setEl] = createSignal<HTMLElement>()
+  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
+  const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)
@@ -222,6 +223,8 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     open: ctx.mounted,
     floatingElement: el,
     contentElement: ctx.popupElement,
+    arrowElement: arrowEl,
+    arrowPadding: () => props.arrowPadding,
     getReferenceElement,
     placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
     gutter: () => {
@@ -243,6 +246,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     slide: () => true,
     overlap: () => Boolean(props.sticky),
     sameWidth: () => false,
+    onArrowPositionChange: setArrowData,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
       ctx.setSide(parsed.side)
@@ -269,9 +273,11 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     },
   )
 
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => ({
-    position: 'absolute',
-  }))
+  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
+  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
+  const setArrowElement = (node: HTMLElement | undefined): void => {
+    setArrowEl(node)
+  }
 
   const state = (): MenuPositionerState => ({
     open: ctx.open(),

@@ -3,7 +3,8 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { isElement } from '../../internals/overlay/dom'
-import { useFloatingPosition } from '../../internals/overlay/floating'
+import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
+import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import type {
   Align,
@@ -111,8 +112,6 @@ export interface ToastPositionerProps extends BaseUIComponentProps<'div', ToastP
 }
 
 const anchorHidden = (): boolean => false
-const arrowUncentered = (): boolean => false
-const setArrowElement = (): void => {}
 
 /**
  * Positions the toast against the anchor.
@@ -123,6 +122,8 @@ const setArrowElement = (): void => {}
 export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   const ctx = useToastProviderContext()
   const [el, setEl] = createSignal<HTMLDivElement | undefined>(undefined)
+  const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
+  const [arrowData, setArrowData] = createSignal<FloatingArrowData | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('top')
   const [align, setAlign] = createSignal<Align>('center')
 
@@ -156,6 +157,8 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   useFloatingPosition({
     open: () => true,
     floatingElement: el,
+    arrowElement: arrowEl,
+    arrowPadding: () => props.arrowPadding ?? positionerProps()?.arrowPadding,
     getReferenceElement: () => {
       const candidate = props.anchor ?? positionerProps()?.anchor
       return isElement(candidate) ? candidate : undefined
@@ -173,6 +176,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     slide: () => true,
     overlap: () => Boolean(props.sticky ?? positionerProps()?.sticky),
     sameWidth: () => false,
+    onArrowPositionChange: setArrowData,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
       setSide(parsed.side)
@@ -184,9 +188,11 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   const domIndex = createMemo(() => ctx.getToastIndex(toast().id))
   const visibleIndex = createMemo(() => ctx.getToastVisibleIndex(toast().id))
 
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => ({
-    position: 'absolute',
-  }))
+  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
+  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
+  const setArrowElement = (node: HTMLElement | undefined): void => {
+    setArrowEl(node)
+  }
 
   const state = (): ToastPositionerState => ({
     side: side(),

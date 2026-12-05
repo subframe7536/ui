@@ -1,4 +1,5 @@
 import {
+  arrow,
   autoUpdate,
   computePosition,
   flip,
@@ -25,7 +26,27 @@ function setStyleProperty(element: HTMLElement, property: string, value: string)
   }
 }
 
+export interface FloatingArrowData {
+  x?: number | undefined
+  y?: number | undefined
+  centerOffset: number
+}
+
+export function getFloatingArrowStyles(data: FloatingArrowData | undefined): {
+  position: 'absolute'
+  left?: string
+  top?: string
+} {
+  return {
+    position: 'absolute',
+    ...(data?.x !== undefined ? { left: `${data.x}px` } : {}),
+    ...(data?.y !== undefined ? { top: `${data.y}px` } : {}),
+  }
+}
+
 export interface FloatingPositionOptions {
+  arrowElement?: Accessor<HTMLElement | undefined>
+  arrowPadding?: Accessor<number | undefined>
   collisionAvoidance?: Accessor<CollisionAvoidance | undefined>
   collisionBoundary?: Accessor<CollisionBoundary | undefined>
   contentElement?: Accessor<HTMLElement | undefined>
@@ -40,6 +61,7 @@ export interface FloatingPositionOptions {
   hideWhenDetached?: Accessor<boolean>
   initialPosition?: Accessor<Coords | undefined>
   inline?: Accessor<Coords | undefined>
+  onArrowPositionChange?: (data: FloatingArrowData | undefined) => void
   onPlacementChange: (placement: Placement) => void
   onPositionedChange: (positioned: boolean) => void
   open: Accessor<boolean>
@@ -163,6 +185,8 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
           createEffect(
             () =>
               [
+                options.arrowElement?.(),
+                options.arrowPadding?.(),
                 options.collisionAvoidance?.(),
                 options.collisionBoundary?.(),
                 options.contentElement?.(),
@@ -184,6 +208,8 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 options.sticky?.(),
               ] as const,
             ([
+              arrowElement,
+              arrowPadding,
               collisionAvoidance,
               collisionBoundary,
               contentElement,
@@ -311,6 +337,15 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   }),
                 )
 
+                if (arrowElement) {
+                  middleware.push(
+                    arrow({
+                      element: arrowElement,
+                      padding: arrowPadding ?? 5,
+                    }),
+                  )
+                }
+
                 if (hideWhenDetached) {
                   middleware.push(hide({ padding: detachedPadding }))
                 }
@@ -346,7 +381,21 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   return
                 }
 
-                flush(() => options.onPlacementChange(position.placement))
+                flush(() => {
+                  options.onPlacementChange(position.placement)
+                  if (options.onArrowPositionChange) {
+                    const arrowData = position.middlewareData.arrow
+                    options.onArrowPositionChange(
+                      arrowData
+                        ? {
+                            x: arrowData.x !== undefined ? round(arrowData.x) : undefined,
+                            y: arrowData.y !== undefined ? round(arrowData.y) : undefined,
+                            centerOffset: arrowData.centerOffset,
+                          }
+                        : undefined,
+                    )
+                  }
+                })
                 if (!isCurrent()) {
                   return
                 }

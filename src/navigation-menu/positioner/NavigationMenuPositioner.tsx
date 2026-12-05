@@ -4,7 +4,8 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { attachEventListener } from '../../internals/event-listener'
-import { useFloatingPosition } from '../../internals/overlay/floating'
+import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
+import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
@@ -120,8 +121,6 @@ export interface NavigationMenuPositionerProps extends BaseUIComponentProps<
 }
 
 const anchorHidden = (): boolean => false
-const arrowUncentered = (): boolean => false
-const setArrowElement = (): void => {}
 
 /**
  * Positions the navigation menu against the currently active trigger.
@@ -135,6 +134,8 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   useNavigationMenuPortalContext()
 
   const [el, setEl] = createSignal<HTMLElement>()
+  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
+  const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
 
   const initialInstantTimeout = createTimeout()
   const resizeTimeout = createTimeout()
@@ -203,6 +204,8 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     open: root.mounted,
     floatingElement: el,
     contentElement: root.popupElement,
+    arrowElement: arrowEl,
+    arrowPadding: () => props.arrowPadding,
     getReferenceElement: () => {
       if (typeof props.anchor === 'function') {
         return props.anchor() ?? undefined
@@ -224,6 +227,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     slide: () => true,
     overlap: () => Boolean(props.sticky),
     sameWidth: () => false,
+    onArrowPositionChange: setArrowData,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
       root.setSide(parsed.side)
@@ -232,9 +236,11 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     onPositionedChange() {},
   })
 
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => ({
-    position: 'absolute',
-  }))
+  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
+  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
+  const setArrowElement = (node: HTMLElement | undefined): void => {
+    setArrowEl(node)
+  }
 
   const state = (): NavigationMenuPositionerState => ({
     open: root.open(),

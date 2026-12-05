@@ -4,7 +4,8 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import { useFloatingPosition } from '../../internals/overlay/floating'
+import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
+import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import type {
   Align,
@@ -125,7 +126,6 @@ export interface PreviewCardPositionerProps extends BaseUIComponentProps<
 }
 
 const anchorHidden = (): boolean => false
-const arrowUncentered = (): boolean => false
 
 /**
  * Positions the popup against the trigger.
@@ -138,6 +138,8 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
   const keepMounted = usePreviewCardPortalContext()
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
+  const [arrowData, setArrowData] = createSignal<FloatingArrowData | undefined>(undefined)
+  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)
@@ -198,6 +200,8 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     open: ctx.mounted,
     floatingElement: el,
     contentElement: el,
+    arrowElement: arrowEl,
+    arrowPadding: () => props.arrowPadding,
     getReferenceElement: () => {
       if (typeof props.anchor === 'function') {
         return props.anchor() ?? undefined
@@ -221,6 +225,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     hideWhenDetached: () => Boolean(props.hideWhenDetached),
     inline: ctx.inlineRectCoords,
     sameWidth: () => false,
+    onArrowPositionChange: setArrowData,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
       setActualSide(parsed.side)
@@ -236,20 +241,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     },
   })
 
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => {
-    const arrowNode = arrowEl()
-    const currentSide = resolvedSide()
-    if (!arrowNode) {
-      return { position: 'absolute' }
-    }
-    const base: JSX.CSSProperties = { position: 'absolute' }
-    if (currentSide === 'top' || currentSide === 'bottom') {
-      base.left = '50%'
-    } else {
-      base.top = '50%'
-    }
-    return base
-  })
+  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
 
   const positionerContextValue = {
     side: resolvedSide,
