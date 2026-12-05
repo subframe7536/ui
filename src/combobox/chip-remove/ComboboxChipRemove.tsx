@@ -89,6 +89,7 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
     'render',
     'nativeButton',
     'disabled',
+    'tabindex',
     'class',
     'style',
     'onMouseDown',
@@ -136,6 +137,9 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
       })}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         buttonBehavior.handleKeyDown(event)
+        if (untrack(disabled) || untrack(ctx.readOnly)) {
+          return
+        }
         if (event.key === 'Enter' || event.key === ' ') {
           const eventDetails = removeChip(event)
           if (!eventDetails.isPropagationAllowed) {

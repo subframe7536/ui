@@ -231,6 +231,10 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
             return
           }
           commitInput(event.currentTarget.value, event)
+          const synced = untrack(() => props.value ?? ctx.inputValue())
+          if (synced !== undefined && event.currentTarget.value !== String(synced)) {
+            event.currentTarget.value = String(synced)
+          }
         },
       )}
       onChange={composeHandlers(

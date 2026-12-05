@@ -307,9 +307,10 @@ export function AriaCombobox<
   const fieldCtx = useFieldRootContext()
 
   const id = createId(() => props.id, 'combobox')
-  const initialId = untrack(id)
-  const [listId, setListId] = createSignal(`${initialId}-list`)
-  const [popupId, setPopupId] = createSignal(getComboboxPopupId(initialId) ?? `${initialId}-popup`)
+  const [customListId, setListId] = createSignal<string | undefined>(undefined)
+  const [customPopupId, setPopupId] = createSignal<string | undefined>(undefined)
+  const listId = createMemo(() => customListId() ?? `${id()}-list`)
+  const popupId = createMemo(() => customPopupId() ?? getComboboxPopupId(id()) ?? `${id()}-popup`)
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
 
   const selectionMode = createMemo<ComboboxSelectionMode>(() => props.selectionMode)
@@ -518,7 +519,16 @@ export function AriaCombobox<
   }
 
   createEffect(
-    () => open() && !inline(),
+    () =>
+      open() &&
+      !inline() &&
+      Boolean(
+        popupElement() ??
+        inputGroupElement() ??
+        chipsElement() ??
+        inputElement() ??
+        triggerElement(),
+      ),
     (isOpenPopup) => {
       if (!isOpenPopup) {
         return
@@ -537,6 +547,13 @@ export function AriaCombobox<
       refProp(el ?? null)
     } else if (refProp && typeof refProp === 'object') {
       refProp.current = el ?? null
+    }
+    return () => {
+      if (typeof refProp === 'function') {
+        refProp(null)
+      } else if (refProp && typeof refProp === 'object') {
+        refProp.current = null
+      }
     }
   })
 
@@ -559,6 +576,13 @@ export function AriaCombobox<
       } else if (refProp && typeof refProp === 'object') {
         refProp.current = actions
       }
+      return () => {
+        if (typeof refProp === 'function') {
+          ;(refProp as (a: AriaComboboxActions | null) => void)(null)
+        } else if (refProp && typeof refProp === 'object') {
+          refProp.current = null
+        }
+      }
     },
   )
 
@@ -580,6 +604,13 @@ export function AriaCombobox<
     if (openDetails.isCanceled) {
       return
     }
+    if (!nextOpen && openDetails.reason === 'escape-key') {
+      setInstantType('dismiss')
+    } else if (nextOpen && openDetails.reason === 'list-navigation') {
+      setInstantType('click')
+    } else {
+      setInstantType(undefined)
+    }
     if (!nextOpen) {
       setCloseQuery(String(untrack(inputValue)).trim())
       setQueryChangedAfterOpen(false)
@@ -598,6 +629,9 @@ export function AriaCombobox<
   }
 
   const setInputValue = (nextValue: string, eventDetails: ComboboxChangeEventDetails) => {
+    if (eventDetails.reason === 'input-change' && nextValue === untrack(inputValue)) {
+      return
+    }
     props.onInputValueChange?.(nextValue, eventDetails)
     if (eventDetails.isCanceled) {
       return
@@ -628,7 +662,12 @@ export function AriaCombobox<
   createEffect(
     () => ({ isSingle: single(), val: selectedValue() }),
     ({ isSingle, val }) => {
-      if (!isSingle || hasExplicitInputValue || props.inputValue !== undefined) {
+      if (
+        !isSingle ||
+        !untrack(fillInputOnItemPress) ||
+        hasExplicitInputValue ||
+        props.inputValue !== undefined
+      ) {
         prevSingleSelected = val
         return
       }
@@ -666,16 +705,64 @@ export function AriaCombobox<
     },
   )
 
+  const controlSource = Symbol('combobox-field-control')
+  const controlRefObj: { current: HTMLElement | null } = { current: null }
+
+  createEffect(
+    () => ({
+      el: inputElement() ?? triggerElement() ?? hiddenInputElement() ?? null,
+      currentId: id(),
+      currentName: name(),
+      mode: selectionMode(),
+      val: selectionMode() === 'none' ? inputValue() : selectedValue(),
+    }),
+    ({ el, currentId, currentName, val }) => {
+      controlRefObj.current = el
+      fieldCtx.registerFieldControl(controlSource, {
+        controlRef: controlRefObj,
+        id: currentId,
+        name: currentName,
+        getValue: () =>
+          untrack(selectionMode) === 'none' ? untrack(inputValue) : untrack(selectedValue),
+        value: val,
+      })
+    },
+  )
+
+  onCleanup(() => {
+    fieldCtx.registerFieldControl(controlSource, undefined)
+  })
+
   // Form reset listener
+  const [formResetTick, setFormResetTick] = createSignal(0)
+  const hiddenInputs = new Map<HTMLInputElement, () => string>()
   createFormResetListener(
     () => hiddenInputElement() ?? inputElement(),
     (event) => {
       if (selectionMode() !== 'none') {
-        setSelectedValue(defaultSelected, createChangeEventDetails('none', event))
+        const nextDefault = Array.isArray(defaultSelected) ? [...defaultSelected] : defaultSelected
+        setSelectedValue(nextDefault, createChangeEventDetails('none', event))
       }
       setInputValue(initialInputValue, createChangeEventDetails('none', event))
+      setFormResetTick((t) => t + 1)
     },
   )
+
+  createEffect(formResetTick, (tick) => {
+    if (tick === 0) {
+      return
+    }
+    for (const [el, getExpected] of hiddenInputs) {
+      if (!el.isConnected) {
+        hiddenInputs.delete(el)
+        continue
+      }
+      const expected = getExpected()
+      if (el.value !== expected) {
+        el.value = expected
+      }
+    }
+  })
 
   // Filtering logic
   const isGrouped = createMemo(() => isGroupedItems(items()))
@@ -742,6 +829,7 @@ export function AriaCombobox<
     const maxLimit = limit()
     const fn = filterFn()
     const toStr = filterItemToString()
+    const hasCustomFilter = props.filter !== undefined && props.filter !== null
 
     if (isGrouped()) {
       const groupedItems = currentItems as ReadonlyArray<Group<Item>>
@@ -753,9 +841,10 @@ export function AriaCombobox<
           break
         }
         const remainingLimit = maxLimit > -1 ? maxLimit - currentCount : Infinity
-        const itemsToTake = q === '' ? group.items.slice(0, remainingLimit) : []
+        const bypassEmpty = q === '' && !hasCustomFilter
+        const itemsToTake = bypassEmpty ? group.items.slice(0, remainingLimit) : []
 
-        if (q !== '') {
+        if (!bypassEmpty) {
           for (const item of group.items) {
             if (itemsToTake.length >= remainingLimit) {
               break
@@ -776,7 +865,7 @@ export function AriaCombobox<
     }
 
     const flat = flatItems()
-    if (q === '') {
+    if (q === '' && !hasCustomFilter) {
       return maxLimit > -1 ? flat.slice(0, maxLimit) : flat
     }
 
@@ -818,7 +907,8 @@ export function AriaCombobox<
         (item as { value: unknown }).value === null &&
         'label' in item &&
         (item as { label: unknown }).label !== undefined &&
-        (item as { label: unknown }).label !== null,
+        (item as { label: unknown }).label !== null &&
+        (item as { label: unknown }).label !== '',
     )
   })
 
@@ -826,17 +916,29 @@ export function AriaCombobox<
     () => multiple() && Array.isArray(selectedValue()) && selectedValue().length > 0,
   )
 
+  const resolveItemValue = (rawValue: any): any => {
+    const toVal = itemToValue()
+    if (!toVal || rawValue === null || rawValue === undefined) {
+      return rawValue
+    }
+    if (typeof rawValue === 'object') {
+      return toVal(rawValue)
+    }
+    return rawValue
+  }
+
   const isValueSelected = (val: any): boolean => {
     const mode = selectionMode()
     if (mode === 'none') {
       return false
     }
+    const resolvedVal = resolveItemValue(val)
     const current = selectedValue()
     const eq = isItemEqualToValue()
     if (mode === 'multiple') {
-      return Array.isArray(current) && selectedValueIncludes(current, val, eq)
+      return Array.isArray(current) && selectedValueIncludes(current, resolvedVal, eq)
     }
-    return compareItemEquality(val, current, eq)
+    return compareItemEquality(resolvedVal, current, eq)
   }
 
   // Register/unregister DOM items sorted in document order
@@ -1001,12 +1103,13 @@ export function AriaCombobox<
       return
     }
 
+    const resolvedItemValue = untrack(() => resolveItemValue(itemValue))
     const mode = untrack(selectionMode)
     const details = createChangeEventDetails(reason as ComboboxChangeEventReason, event)
 
     if (mode === 'none') {
       if (untrack(fillInputOnItemPress)) {
-        const label = stringifyValueLabel(itemValue)
+        const label = stringifyValueLabel(resolvedItemValue)
         setInputValue(label, details)
       }
       if (!details.isCanceled) {
@@ -1023,10 +1126,10 @@ export function AriaCombobox<
     if (mode === 'multiple') {
       const current = Array.isArray(untrack(selectedValue)) ? untrack(selectedValue) : []
       const eq = untrack(isItemEqualToValue)
-      const alreadySelected = selectedValueIncludes(current, itemValue, eq)
+      const alreadySelected = selectedValueIncludes(current, resolvedItemValue, eq)
       const nextValues = alreadySelected
-        ? removeItem(current, itemValue, eq)
-        : [...current, itemValue]
+        ? removeItem(current, resolvedItemValue, eq)
+        : [...current, resolvedItemValue]
 
       setSelectedValue(nextValues, details)
       if (!details.isCanceled && untrack(fillInputOnItemPress) && untrack(inputValue) !== '') {
@@ -1036,10 +1139,10 @@ export function AriaCombobox<
     }
 
     // Single selection mode
-    setSelectedValue(itemValue, details)
+    setSelectedValue(resolvedItemValue, details)
     if (!details.isCanceled) {
-      if (untrack(fillInputOnItemPress)) {
-        const label = stringifyValueLabel(itemValue)
+      if (untrack(fillInputOnItemPress) && props.selectedValue === undefined) {
+        const label = stringifyValueLabel(resolvedItemValue)
         setInputValue(label, createChangeEventDetails('item-press', event))
       }
       if (!untrack(inline)) {
@@ -1189,7 +1292,10 @@ export function AriaCombobox<
                 when={multiple()}
                 fallback={
                   <HiddenInput
-                    ref={(el) => setHiddenInputElement(el)}
+                    ref={(el) => {
+                      setHiddenInputElement(el)
+                      hiddenInputs.set(el, () => untrack(serializedHiddenValues)[0] ?? '')
+                    }}
                     name={name()}
                     form={form()}
                     value={serializedHiddenValues()[0] ?? ''}
@@ -1218,6 +1324,7 @@ export function AriaCombobox<
                           if (idx() === 0) {
                             setHiddenInputElement(el)
                           }
+                          hiddenInputs.set(el, () => val)
                         }}
                         name={name()}
                         form={form()}

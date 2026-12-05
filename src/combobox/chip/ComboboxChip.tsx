@@ -94,7 +94,7 @@ export function ComboboxChip(props: ComboboxChipProps): JSX.Element {
     disabled: ctx.disabled(),
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
+  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown', 'onMouseDown')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
     if (typeof props.render === 'function') {
@@ -122,7 +122,11 @@ export function ComboboxChip(props: ComboboxChipProps): JSX.Element {
         ref={[props.ref, (node) => setEl(node)]}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        onMouseDown={composeHandlers(props.onMouseDown, () => {})}
         onKeyDown={composeHandlers(props.onKeyDown, (event) => {
+          if (event.target !== event.currentTarget) {
+            return
+          }
           if (untrack(ctx.disabled) || untrack(ctx.readOnly)) {
             return
           }

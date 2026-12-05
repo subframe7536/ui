@@ -1,3 +1,5 @@
+import type { JSX } from '@solidjs/web'
+
 import {
   compareItemEquality,
   defaultItemEquality,
@@ -68,6 +70,23 @@ function findMatchingItem<Item>(
   return undefined
 }
 
+function extractLabelNode(
+  candidate: unknown,
+  itemToStringLabel?: (item: any) => string,
+): JSX.Element {
+  if (candidate !== null && typeof candidate === 'object' && 'label' in candidate) {
+    const rawLabel = (candidate as { label: unknown }).label
+    if (rawLabel === null || rawLabel === undefined) {
+      return ''
+    }
+    if (typeof rawLabel === 'object' || typeof rawLabel === 'function') {
+      return rawLabel as JSX.Element
+    }
+    return String(rawLabel)
+  }
+  return stringifyAsLabel(candidate, itemToStringLabel)
+}
+
 /**
  * Resolves the display label for a single selected value.
  */
@@ -76,22 +95,22 @@ export function resolveSelectedLabel<Item>(
   items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
   itemToStringLabel?: (item: any) => string,
   isItemEqualToValue: ItemEqualityComparer = defaultItemEquality,
-): string {
+): JSX.Element {
   if (itemToStringLabel && selectedValue !== undefined && selectedValue !== null) {
     return itemToStringLabel(selectedValue) ?? ''
   }
   if (selectedValue === undefined || selectedValue === null) {
     const matchedNull = findMatchingItem(selectedValue, items, isItemEqualToValue)
     if (matchedNull && typeof matchedNull === 'object' && 'label' in matchedNull) {
-      return String((matchedNull as { label: unknown }).label ?? '')
+      return extractLabelNode(matchedNull, itemToStringLabel)
     }
     return ''
   }
   const matched = findMatchingItem(selectedValue, items, isItemEqualToValue)
   if (matched !== undefined) {
-    return stringifyAsLabel(matched, itemToStringLabel)
+    return extractLabelNode(matched, itemToStringLabel)
   }
-  return stringifyAsLabel(selectedValue, itemToStringLabel)
+  return extractLabelNode(selectedValue, itemToStringLabel)
 }
 
 /**
@@ -102,8 +121,19 @@ export function resolveMultipleLabels<Item>(
   items: ReadonlyArray<Item> | ReadonlyArray<Group<Item>> | undefined,
   itemToStringLabel?: (item: any) => string,
   isItemEqualToValue: ItemEqualityComparer = defaultItemEquality,
-): string {
-  return selectedValues
-    .map((val) => resolveSelectedLabel(val, items, itemToStringLabel, isItemEqualToValue))
-    .join(', ')
+): JSX.Element {
+  const labels = selectedValues.map((val) =>
+    resolveSelectedLabel(val, items, itemToStringLabel, isItemEqualToValue),
+  )
+  if (labels.every((l) => typeof l === 'string')) {
+    return labels.join(', ')
+  }
+  const nodes: Array<JSX.Element> = []
+  for (let i = 0; i < labels.length; i += 1) {
+    if (i > 0) {
+      nodes.push(', ')
+    }
+    nodes.push(labels[i])
+  }
+  return nodes
 }

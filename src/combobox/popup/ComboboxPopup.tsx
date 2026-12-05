@@ -88,14 +88,19 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     },
   )
 
+  createEffect(
+    () => ({ node: el(), inputEl: ctx.inputElement() }),
+    ({ node, inputEl }) => {
+      if (node && inputEl && node.contains(inputEl)) {
+        ctx.setInputInsidePopup(true)
+      }
+    },
+  )
+
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
-    }
-    const inputEl = untrack(ctx.inputElement)
-    if (inputEl && node.contains(inputEl)) {
-      ctx.setInputInsidePopup(true)
     }
     const releaseTransition = ctx.transition.registerElement(node)
     return () => {
@@ -174,7 +179,9 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
 
       const outsidePress = createOutsidePressHandlers({
         isEnabled: () => isTopOverlay(ctx.layerEntry),
-        isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
+        isInside: (target) =>
+          isInsideOverlayLayer(ctx.layerEntry, target) ||
+          Boolean(target instanceof Node && untrack(ctx.clearElement)?.contains(target)),
         onPress: (event) => {
           ctx.setOpen(
             false,
