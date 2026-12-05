@@ -75,4 +75,74 @@ describe('select.ItemIndicator', () => {
     expect(screen.getByTestId('ind-b')).toBe(indB)
     expect(indB.hasAttribute('data-selected')).toBe(true)
   })
+
+  it('renders default checkmark with aria-hidden="true"', () => {
+    render(() => (
+      <Select.Root defaultOpen defaultValue="a">
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="a">
+                <Select.ItemText>Alpha</Select.ItemText>
+                <Select.ItemIndicator data-testid="ind-a" />
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const ind = screen.getByTestId('ind-a')
+    expect(ind.tagName).toBe('SPAN')
+    expect(ind.getAttribute('aria-hidden')).toBe('true')
+    expect(ind.textContent).toBe('✓')
+  })
+
+  it('passes selected state to class, style, and render function', () => {
+    render(() => (
+      <Select.Root defaultOpen defaultValue="a">
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Item value="a">
+                <Select.ItemText>Alpha</Select.ItemText>
+                <Select.ItemIndicator
+                  keepMounted
+                  data-testid="ind-a"
+                  class={(s) => (s.selected ? 'is-selected' : 'not-selected')}
+                  style={(s) => ({ opacity: s.selected ? '1' : '0' })}
+                  render={(props, s) => <em {...props} data-state-selected={String(s.selected)} />}
+                />
+              </Select.Item>
+              <Select.Item value="b">
+                <Select.ItemText>Beta</Select.ItemText>
+                <Select.ItemIndicator
+                  keepMounted
+                  data-testid="ind-b"
+                  class={(s) => (s.selected ? 'is-selected' : 'not-selected')}
+                  style={(s) => ({ opacity: s.selected ? '1' : '0' })}
+                />
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const indA = screen.getByTestId('ind-a')
+    const indB = screen.getByTestId('ind-b')
+    expect(indA.tagName).toBe('EM')
+    expect(indA.className).toBe('is-selected')
+    expect(indA.style.opacity).toBe('1')
+    expect(indA.getAttribute('data-state-selected')).toBe('true')
+
+    expect(indB.className).toBe('not-selected')
+    expect(indB.style.opacity).toBe('0')
+  })
 })
