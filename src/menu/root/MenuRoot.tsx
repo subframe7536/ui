@@ -197,7 +197,7 @@ export function MenuRootInternal<Payload = unknown>(
   const nested = createMemo(() => parent().type === 'menu')
   const disabled = createMemo(() => {
     const p = parent()
-    if (p.type === 'menubar' && p.context.disabled()) {
+    if ((p.type === 'menubar' || p.type === 'menu') && p.context.disabled()) {
       return true
     }
     return Boolean(props.disabled)
@@ -446,16 +446,16 @@ export function MenuRootInternal<Payload = unknown>(
     const entry = nextIdx !== null ? items[nextIdx] : undefined
     const el = entry ? untrack(entry.element) : undefined
 
-    if (focusItem && el && !hasFilter) {
-      el.focus({ preventScroll: true })
-    }
-
     if (el !== lastReportedItem) {
       lastReportedItem = el
       if (props.onItemHighlighted) {
         const label = entry ? untrack(entry.label) : undefined
         props.onItemHighlighted(el, createGenericEventDetails(reason, event, { label }))
       }
+    }
+
+    if (focusItem && el && !hasFilter) {
+      el.focus({ preventScroll: true })
     }
   }
 
@@ -947,7 +947,9 @@ export function MenuRootInternal<Payload = unknown>(
 
       const popLayer = pushOverlayLayer(layerEntry)
       const shouldApplyModal = isModal && !untrack(nested) && reason !== REASONS.triggerHover
-      const releaseScrollLock = shouldApplyModal ? acquireBodyScrollLock() : undefined
+      const releaseScrollLock = shouldApplyModal
+        ? acquireBodyScrollLock(untrack(triggerElement) ?? untrack(popupElement) ?? document.body)
+        : undefined
 
       let releaseAriaHide: (() => void) | undefined
       if (shouldApplyModal) {
@@ -1176,6 +1178,9 @@ export function MenuRootInternal<Payload = unknown>(
     allowMouseUpTrigger,
     treeEvents,
     virtualFocus: () => hasFilter,
+    get filterContext() {
+      return filterContextValue
+    },
     highlightedIndex,
     highlightedItemId,
     setHighlightedIndex,
@@ -1222,10 +1227,11 @@ export function MenuRootInternal<Payload = unknown>(
     : null
 
   const renderChildren = (): JSX.Element => {
-    if (typeof props.children === 'function') {
-      return props.children({ payload: payload() })
+    const c = props.children
+    if (typeof c === 'function') {
+      return c({ payload: payload() })
     }
-    return props.children
+    return c
   }
 
   if (hasFilter) {

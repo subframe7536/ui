@@ -97,9 +97,9 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
   // Focus popup (or filter input) on open, and restore focus on close
   let wasOpen = false
   createEffect(
-    () => ({ isOpen: ctx.open(), node: el() }),
-    ({ isOpen, node }) => {
-      if (isOpen && !wasOpen && node) {
+    () => ({ isOpen: ctx.open(), mounted: ctx.mounted(), node: el() }),
+    ({ isOpen, mounted, node }) => {
+      if (isOpen && mounted && !wasOpen && node) {
         wasOpen = true
         const focusTarget =
           (filterCtx ? untrack(filterCtx.focusOwnerElement) : undefined) ??
@@ -188,6 +188,10 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
+    const node = untrack(el)
+    if (node && event.target instanceof Node && !node.contains(event.target)) {
+      return
+    }
     if (filterCtx && event.target === untrack(filterCtx.focusOwnerElement)) {
       return
     }

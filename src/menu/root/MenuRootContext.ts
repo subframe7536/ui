@@ -134,6 +134,7 @@ export interface MenuRootContextValue<Payload = unknown> {
   allowMouseUpTrigger: { current: boolean }
   treeEvents: MenuTreeEvents
   virtualFocus: Accessor<boolean>
+  filterContext: MenuFilterContextValue | null
   highlightedIndex: Accessor<number | null>
   highlightedItemId: Accessor<string | undefined>
   setHighlightedIndex: (
