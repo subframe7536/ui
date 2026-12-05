@@ -36,13 +36,15 @@ export function DetachedTriggersMenuDemo(): JSX.Element {
                 <div class="px-2.5 py-1 text-xs font-semibold text-[var(--fg-muted)]">
                   {payload?.title}
                 </div>
-                <For each={payload?.actions}>
-                  {(action) => (
-                    <Menu.Item class="flex cursor-default items-center rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-[var(--bg-hover)]">
-                      {action}
-                    </Menu.Item>
-                  )}
-                </For>
+                {
+                  <For each={payload?.actions}>
+                    {(action) => (
+                      <Menu.Item class="flex cursor-default items-center rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-[var(--bg-hover)]">
+                        {action}
+                      </Menu.Item>
+                    )}
+                  </For>
+                }
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>

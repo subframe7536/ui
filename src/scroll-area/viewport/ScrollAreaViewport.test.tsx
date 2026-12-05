@@ -294,8 +294,8 @@ describe('<ScrollArea.Viewport />', () => {
       scrollWidth: 1000,
       scrollHeight: 200,
     })
-    mockMetrics(scrollbarX, { offsetWidth: 200, offsetHeight: 10 })
-    mockMetrics(thumbX, { offsetWidth: 40, offsetHeight: 10 })
+    mockScrollMetrics(scrollbarX, { offsetWidth: 200, offsetHeight: 10 })
+    mockScrollMetrics(thumbX, { offsetWidth: 40, offsetHeight: 10 })
 
     viewport.scrollLeft = -400
     fireEvent.scroll(viewport)
@@ -325,8 +325,8 @@ describe('<ScrollArea.Viewport />', () => {
       scrollWidth: 200,
       scrollHeight: 1000,
     })
-    mockMetrics(scrollbarY, { offsetWidth: 10, offsetHeight: 200 })
-    mockMetrics(thumbY, { offsetWidth: 10, offsetHeight: 40 })
+    mockScrollMetrics(scrollbarY, { offsetWidth: 10, offsetHeight: 200 })
+    mockScrollMetrics(thumbY, { offsetWidth: 10, offsetHeight: 40 })
 
     // Overscroll past top (negative scrollTop)
     viewport.scrollTop = -100

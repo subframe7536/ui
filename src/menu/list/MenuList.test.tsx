@@ -78,7 +78,7 @@ describe('<Menu.List />', () => {
               <Menu.List id="custom-list">
                 <Menu.Item>One</Menu.Item>
               </Menu.List>
-            </Menu.Positioner>
+            </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
