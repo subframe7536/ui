@@ -70,4 +70,68 @@ describe('<NumberField.Decrement />', () => {
     fireEvent.click(button)
     expect(input.value).toBe('1')
   })
+
+  describe('prop: snapOnStep', () => {
+    it('decrements by exact step without rounding when snapOnStep is false', () => {
+      render(() => (
+        <NumberField.Root defaultValue={2.7} step={2} snapOnStep={false}>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const button = screen.getByRole('button', { name: 'Decrease' })
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(button)
+      expect(input.value).toBe((0.7).toLocaleString())
+    })
+
+    it('snaps on decrement when snapOnStep is true', () => {
+      render(() => (
+        <NumberField.Root defaultValue={1.3} snapOnStep>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const button = screen.getByRole('button', { name: 'Decrease' })
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.click(button)
+      expect(input.value).toBe('1')
+
+      fireEvent.input(input, { target: { value: '1.9' } })
+      fireEvent.click(button)
+      expect(input.value).toBe('1')
+
+      fireEvent.input(input, { target: { value: '-0.2' } })
+      fireEvent.click(button)
+      expect(input.value).toBe('-1')
+    })
+
+    it('decrements with respect to the min value when snapOnStep is true', () => {
+      render(() => (
+        <NumberField.Root defaultValue={8} min={1} step={2} snapOnStep>
+          <NumberField.Decrement>-</NumberField.Decrement>
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const button = screen.getByRole('button', { name: 'Decrease' })
+      const input = screen.getByRole('textbox') as HTMLInputElement
+
+      fireEvent.click(button)
+      expect(input.value).toBe('7')
+
+      fireEvent.click(button)
+      expect(input.value).toBe('5')
+
+      fireEvent.input(input, { target: { value: '9.112' } })
+      fireEvent.click(button)
+      expect(input.value).toBe('9')
+
+      fireEvent.input(input, { target: { value: '1.112' } })
+      fireEvent.click(button)
+      expect(input.value).toBe('1')
+    })
+  })
 })
