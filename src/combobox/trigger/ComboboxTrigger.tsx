@@ -8,7 +8,7 @@ import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-r
 import type { FieldRootState } from '../../internals/field-root-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useListEmpty, usePopupSide } from '../utils/parts'
 
@@ -91,23 +91,31 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
         : undefined,
   })
 
-  const state = (): ComboboxTriggerState => ({
-    ...fieldCtx.state(),
-    open: ctx.open(),
-    disabled: disabled(),
-    popupSide: popupSide(),
-    listEmpty: listEmpty(),
-    readOnly: ctx.readOnly(),
-    placeholder: placeholder(),
+  const state: ComboboxTriggerState = mergeGetterState(fieldCtx.state, {
+    get open() {
+      return ctx.open()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get popupSide() {
+      return popupSide()
+    },
+    get listEmpty() {
+      return listEmpty()
+    },
+    get readOnly() {
+      return ctx.readOnly()
+    },
+    get placeholder() {
+      return placeholder()
+    },
   })
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseDown',
@@ -121,20 +129,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
   return (
     <Render
       defaultTag="button"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'open',
-        'popupSide',
-        'listEmpty',
-        'readOnly',
-        'placeholder',
-      ])}
+      state={state}
       type={buttonBehavior.type()}
       disabled={buttonBehavior.disabled()}
       aria-disabled={buttonBehavior.ariaDisabled()}
@@ -163,8 +158,6 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
       data-placeholder={ctx.selectionMode() !== 'none' && placeholder() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {
         setPressed(true)
         if (!untrack(ctx.inputInsidePopup)) {

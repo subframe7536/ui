@@ -242,12 +242,11 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'id', 'initialFocus', 'finalFocus', 'class', 'style', 'ref')
+  const rest = omit(props, 'id', 'initialFocus', 'finalFocus', 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={props.id ?? ctx.popupId()}
       role={ctx.inputInsidePopup() ? 'dialog' : undefined}
@@ -260,8 +259,6 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

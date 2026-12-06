@@ -127,13 +127,10 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'handle',
     'payload',
-    'class',
-    'style',
     'ref',
     'id',
     'onClick',
@@ -169,7 +166,6 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       state={state}
       id={props.id}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
@@ -184,8 +180,6 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

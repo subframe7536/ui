@@ -255,22 +255,11 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     },
   }
 
-  const rest = omit(
-    props,
-    'id',
-    'render',
-    'initialFocus',
-    'finalFocus',
-    'class',
-    'style',
-    'ref',
-    'onKeyDown',
-  )
+  const rest = omit(props, 'id', 'initialFocus', 'finalFocus', 'ref', 'onKeyDown')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={props.id ?? ctx.popupId()}
       role={ctx.role()}
@@ -284,8 +273,6 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (COMPOSITE_KEYS.has(event.key)) {
           event.stopPropagation()

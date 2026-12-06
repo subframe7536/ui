@@ -214,23 +214,17 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:${pos};top:0;left:0;${userStyle}`
-    }
     return {
       position: pos,
       top: '0',
       left: '0',
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'side',
     'align',
     'sideOffset',
@@ -240,8 +234,6 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     'positionMethod',
     'sticky',
     'arrowPadding',
-    'class',
-    'style',
     'ref',
     'collisionBoundary',
     'disableAnchorTracking',
@@ -265,7 +257,6 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     >
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="presentation"
         hidden={!ctx.mounted()}
@@ -278,8 +269,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </ComboboxPositionerContextProvider>
   )

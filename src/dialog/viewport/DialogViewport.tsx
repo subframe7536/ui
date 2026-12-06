@@ -1,5 +1,4 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
@@ -51,21 +50,16 @@ export function DialogViewport(props: DialogViewportProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style')
-
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       role="presentation"
       hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       data-nested={ctx.nested() ? '' : undefined}
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
+      {...props}
     />
   )
 }

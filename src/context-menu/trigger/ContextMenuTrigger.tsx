@@ -229,22 +229,8 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      return `-webkit-touch-callout:none;${userStyle}`
-    }
-    return {
-      '-webkit-touch-callout': 'none',
-      ...userStyle,
-    }
-  }
-
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onContextMenu',
     'onTouchStart',
@@ -256,14 +242,12 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       data-popup-open={menuCtx.open() ? '' : undefined}
       data-pressed={menuCtx.open() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={{ '-webkit-touch-callout': 'none' }}
       onContextMenu={composeHandlers(props.onContextMenu, handleContextMenu)}
       onTouchStart={composeHandlers(props.onTouchStart, handleTouchStart)}
       onTouchMove={composeHandlers(props.onTouchMove, handleTouchMove)}
