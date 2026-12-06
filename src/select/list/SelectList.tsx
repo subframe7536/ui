@@ -15,6 +15,13 @@ export interface SelectListState extends Record<string, unknown> {}
 
 export interface SelectListProps extends BaseUIComponentProps<'div', SelectListState> {}
 
+const LIST_FUNCTIONAL_STYLES: JSX.CSSProperties = {
+  position: 'relative',
+  'max-height': '100%',
+  'overflow-x': 'hidden',
+  'overflow-y': 'auto',
+}
+
 /**
  * A container for the list of select items.
  * Renders a `<div>` element with `role="listbox"`.
@@ -49,6 +56,20 @@ export function SelectList(props: SelectListProps): JSX.Element {
     },
   )
 
+  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
+    const userStyle = typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style
+    if (!ctx.alignItemWithTriggerActive()) {
+      return userStyle
+    }
+    if (typeof userStyle === 'string') {
+      return `position:relative;max-height:100%;overflow-x:hidden;overflow-y:auto;${userStyle}`
+    }
+    return {
+      ...LIST_FUNCTIONAL_STYLES,
+      ...userStyle,
+    }
+  }
+
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
@@ -77,7 +98,7 @@ export function SelectList(props: SelectListProps): JSX.Element {
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+      style={resolvedStyle()}
     />
   )
 }

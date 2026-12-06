@@ -38,6 +38,13 @@ export interface SelectPopupProps extends BaseUIComponentProps<'div', SelectPopu
   finalFocus?: boolean | HTMLElement | (() => HTMLElement | null | undefined) | undefined
 }
 
+const LIST_FUNCTIONAL_STYLES: JSX.CSSProperties = {
+  position: 'relative',
+  'max-height': '100%',
+  'overflow-x': 'hidden',
+  'overflow-y': 'auto',
+}
+
 /**
  * A container for the select list.
  * Renders a `<div>` element.
@@ -289,6 +296,29 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     transitionStatus: ctx.transitionStatus(),
   })
 
+  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
+    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    if (!ctx.alignItemWithTriggerActive()) {
+      return userStyle
+    }
+    if (ctx.hasExplicitList()) {
+      if (typeof userStyle === 'string') {
+        return `height:100%;${userStyle}`
+      }
+      return {
+        height: '100%',
+        ...userStyle,
+      }
+    }
+    if (typeof userStyle === 'string') {
+      return `position:relative;max-height:100%;overflow-x:hidden;overflow-y:auto;${userStyle}`
+    }
+    return {
+      ...LIST_FUNCTIONAL_STYLES,
+      ...userStyle,
+    }
+  }
+
   const rest = omit(props, 'render', 'finalFocus', 'class', 'style', 'ref', 'onKeyDown')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
@@ -329,7 +359,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      style={resolvedStyle()}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const list = untrack(ctx.items)
         const currentId = untrack(ctx.highlightedId)
