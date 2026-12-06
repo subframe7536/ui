@@ -7,6 +7,7 @@ import type { CompositeItem } from '../../internals/composite'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
@@ -94,11 +95,14 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
     <Render
       defaultTag="button"
       render={props.render}
-      state={
-        new Proxy({} as AccordionTriggerState, {
-          get: (_, key) => state()[key as keyof AccordionTriggerState],
-        })
-      }
+      state={createGetterState(state, [
+        'value',
+        'disabled',
+        'orientation',
+        'hidden',
+        'index',
+        'open',
+      ])}
       id={id()}
       type={button.type()}
       disabled={button.disabled()}

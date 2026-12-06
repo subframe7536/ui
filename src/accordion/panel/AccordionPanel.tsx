@@ -6,6 +6,7 @@ import { useCollapsibleRootContext } from '../../collapsible/root/CollapsibleRoo
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 import type { AccordionRoot } from '../root/AccordionRoot'
@@ -76,11 +77,15 @@ export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={
-          new Proxy({} as AccordionPanelState, {
-            get: (_, key) => state()[key as keyof AccordionPanelState],
-          })
-        }
+        state={createGetterState(state, [
+          'value',
+          'disabled',
+          'orientation',
+          'hidden',
+          'index',
+          'open',
+          'transitionStatus',
+        ])}
         id={panel.panelId()}
         role="region"
         aria-labelledby={itemContext.triggerId()}

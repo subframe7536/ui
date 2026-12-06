@@ -21,7 +21,7 @@ import {
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 
 import { CheckboxRootContextProvider } from './CheckboxRootContext'
 
@@ -620,7 +620,18 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       <Render
         defaultTag="span"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'checked',
+          'indeterminate',
+          'readOnly',
+          'required',
+        ])}
         id={rootId()}
         role="checkbox"
         {...(isNativeButton()

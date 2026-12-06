@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 
@@ -24,11 +25,14 @@ export function AccordionHeader(props: AccordionHeaderProps): JSX.Element {
     <Render
       defaultTag="h3"
       render={props.render}
-      state={
-        new Proxy({} as AccordionHeaderState, {
-          get: (_, key) => itemContext.state()[key as keyof AccordionHeaderState],
-        })
-      }
+      state={createGetterState(itemContext.state, [
+        'value',
+        'disabled',
+        'orientation',
+        'hidden',
+        'index',
+        'open',
+      ])}
       data-open={itemContext.state().open ? '' : undefined}
       data-closed={itemContext.state().open ? undefined : ''}
       data-disabled={itemContext.state().disabled ? '' : undefined}

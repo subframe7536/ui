@@ -161,12 +161,14 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
     return transition.registerElement(node)
   })
 
-  const state = (): AvatarImageState => {
-    const status = transition.transitionStatus()
-    return {
-      imageLoadingStatus: imageLoadingStatus(),
-      transitionStatus: keepMounted() && status === 'ending' ? 'idle' : status,
-    }
+  const state: AvatarImageState = {
+    get imageLoadingStatus() {
+      return imageLoadingStatus()
+    },
+    get transitionStatus() {
+      const status = transition.transitionStatus()
+      return keepMounted() && status === 'ending' ? 'idle' : status
+    },
   }
 
   const shouldRender = () => keepMounted() || transition.mounted()
@@ -210,8 +212,8 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
         {...rest}
         {...sourceProps()}
         ref={[props.ref, (node) => setImageEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         data-loading={keepMounted() && imageLoadingStatus() === 'loading' ? '' : undefined}
         data-error={keepMounted() && imageLoadingStatus() === 'error' ? '' : undefined}
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}

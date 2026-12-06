@@ -27,9 +27,11 @@ export interface AvatarRootProps extends BaseUIComponentProps<'span', AvatarRoot
 export function AvatarRoot(props: AvatarRootProps): JSX.Element {
   const [imageLoadingStatus, setImageLoadingStatus] = createSignal<ImageLoadingStatus>('idle')
 
-  const state = (): AvatarRootState => ({
-    imageLoadingStatus: imageLoadingStatus(),
-  })
+  const state: AvatarRootState = {
+    get imageLoadingStatus() {
+      return imageLoadingStatus()
+    },
+  }
 
   const contextValue: AvatarRootContextValue = {
     imageLoadingStatus,
@@ -46,8 +48,8 @@ export function AvatarRoot(props: AvatarRootProps): JSX.Element {
         state={state}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </AvatarRootProvider>
   )

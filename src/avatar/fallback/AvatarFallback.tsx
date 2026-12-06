@@ -46,9 +46,11 @@ export function AvatarFallback(props: AvatarFallbackProps): JSX.Element {
 
   onCleanup(() => timeout.clear())
 
-  const state = (): AvatarFallbackState => ({
-    imageLoadingStatus: imageLoadingStatus(),
-  })
+  const state: AvatarFallbackState = {
+    get imageLoadingStatus() {
+      return imageLoadingStatus()
+    },
+  }
 
   const shouldRender = () => imageLoadingStatus() !== 'loaded' && (delay() === 0 || delayPassed())
 
@@ -62,8 +64,8 @@ export function AvatarFallback(props: AvatarFallbackProps): JSX.Element {
         state={state}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

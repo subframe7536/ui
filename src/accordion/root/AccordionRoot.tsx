@@ -7,6 +7,7 @@ import { createControllableValue } from '../../internals/controllable-value'
 import { useDirection } from '../../internals/direction-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 
 import { AccordionRootContext } from './AccordionRootContext'
 import type {
@@ -223,11 +224,7 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
       <Render
         defaultTag="div"
         render={props.render}
-        state={
-          new Proxy({} as AccordionRootState<Value>, {
-            get: (_, key) => state()[key as keyof AccordionRootState<Value>],
-          })
-        }
+        state={createGetterState(state, ['value', 'disabled', 'orientation'])}
         data-disabled={disabled() ? '' : undefined}
         data-orientation={orientation()}
         {...rest}

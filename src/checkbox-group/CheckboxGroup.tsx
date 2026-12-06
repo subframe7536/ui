@@ -14,7 +14,7 @@ import { useLabelableContext, useLabelableId } from '../internals/labelable-prov
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps } from '../internals/types'
-import { createId } from '../internals/utils'
+import { createGetterState, createId } from '../internals/utils'
 
 import { CheckboxGroupContextProvider } from './CheckboxGroupContext'
 import type { CheckboxGroupContextValue } from './CheckboxGroupContext'
@@ -251,7 +251,14 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+        ])}
         id={props.id}
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}

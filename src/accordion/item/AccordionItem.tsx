@@ -11,7 +11,7 @@ import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import type { AccordionRootState } from '../root/AccordionRoot'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
 
@@ -146,11 +146,14 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
         <Render
           defaultTag="div"
           render={props.render}
-          state={
-            new Proxy({} as AccordionItemState, {
-              get: (_, key) => state()[key as keyof AccordionItemState],
-            })
-          }
+          state={createGetterState(state, [
+            'value',
+            'disabled',
+            'orientation',
+            'hidden',
+            'index',
+            'open',
+          ])}
           data-open={isOpen() ? '' : undefined}
           data-closed={isOpen() ? undefined : ''}
           data-disabled={disabled() ? '' : undefined}
