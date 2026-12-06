@@ -8,6 +8,7 @@ import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -401,7 +402,19 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
       <Render
         defaultTag="span"
         render={props.render}
-        state={root.state}
+        state={createGetterState(root.state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'value',
+          'inputValue',
+          'required',
+          'readOnly',
+          'scrubbing',
+        ])}
         role="presentation"
         data-scrubbing={root.state().scrubbing ? '' : undefined}
         data-disabled={root.state().disabled ? '' : undefined}

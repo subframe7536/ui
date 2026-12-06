@@ -8,6 +8,7 @@ import { useSetFieldFocused } from '../../internals/field-root-context'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { OTP_INPUT_PASTE_REASON } from '../root/OTPFieldRoot'
 import type { OTPFieldRootState } from '../root/OTPFieldRoot'
 import { getOTPFieldInputState, useOTPFieldRootContext } from '../root/OTPFieldRootContext'
@@ -410,7 +411,20 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     <Render
       defaultTag="input"
       render={props.render}
-      state={inputState}
+      state={createGetterState(inputState, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'complete',
+        'length',
+        'readOnly',
+        'required',
+        'index',
+        'value',
+      ])}
       id={root.getInputId(index())}
       value={displayedValue()}
       type={root.mask() ? 'password' : 'text'}

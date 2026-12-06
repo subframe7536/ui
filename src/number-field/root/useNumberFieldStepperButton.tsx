@@ -7,6 +7,7 @@ import { composeHandlers } from '../../internals/events'
 import { createPressAndHold } from '../../internals/press-and-hold'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import {
   CHANGE_VALUE_TICK_DELAY,
   NUMBER_FIELD_REASONS,
@@ -275,7 +276,19 @@ export function useNumberFieldStepperButton(
     <Render
       defaultTag="button"
       render={props.render}
-      state={buttonState}
+      state={createGetterState(buttonState, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'value',
+        'inputValue',
+        'required',
+        'readOnly',
+        'scrubbing',
+      ])}
       type={buttonBehavior.type()}
       role={buttonBehavior.role()}
       disabled={isNative() ? disabled() || readOnly() : undefined}

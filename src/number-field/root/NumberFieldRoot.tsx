@@ -15,6 +15,7 @@ import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
 import { formatNumber } from '../utils/formatNumber'
 import {
@@ -721,7 +722,19 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'value',
+          'inputValue',
+          'required',
+          'readOnly',
+          'scrubbing',
+        ])}
         data-scrubbing={isScrubbing() ? '' : undefined}
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}

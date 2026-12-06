@@ -4,6 +4,7 @@ import { Show, omit, onCleanup } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { useNumberFieldScrubAreaContext } from '../scrub-area/NumberFieldScrubAreaContext'
@@ -74,7 +75,19 @@ export function NumberFieldScrubAreaCursor(props: NumberFieldScrubAreaCursorProp
         <Render
           defaultTag="span"
           render={props.render}
-          state={state}
+          state={createGetterState(state, [
+            'disabled',
+            'touched',
+            'dirty',
+            'valid',
+            'filled',
+            'focused',
+            'value',
+            'inputValue',
+            'required',
+            'readOnly',
+            'scrubbing',
+          ])}
           role="presentation"
           data-scrubbing={state().scrubbing ? '' : undefined}
           data-disabled={state().disabled ? '' : undefined}
