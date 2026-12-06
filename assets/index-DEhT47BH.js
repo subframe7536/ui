@@ -1592,10 +1592,8 @@ Base UI does not ship these strings. Translate them together with the rest of yo
 <span class="line"></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Combobox.Value</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">selectedValue</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> {</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight-start</span></span>
-<span class="line"><span class="__shiki_1k5ro0">    const</span><span class="__shiki_1xjoh3"> visibleValue</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> selectedValue.</span><span class="__shiki_27bdsv">slice</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_1xjoh3">0</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_1xjoh3">CHIP_LIMIT</span><span class="__shiki_1zt9fc">)</span></span>
-<span class="line"><span class="__shiki_1k5ro0">    const</span><span class="__shiki_1xjoh3"> hiddenCount</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> selectedValue.</span><span class="__shiki_1xjoh3">length</span><span class="__shiki_1k5ro0"> -</span><span class="__shiki_1zt9fc"> visibleValue.</span><span class="__shiki_1xjoh3">length</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight-end</span></span>
+<span class="line" data-hl="" data-hl-position="start"><span class="__shiki_1k5ro0">    const</span><span class="__shiki_1xjoh3"> visibleValue</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> selectedValue.</span><span class="__shiki_27bdsv">slice</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_1xjoh3">0</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_1xjoh3">CHIP_LIMIT</span><span class="__shiki_1zt9fc">)</span></span>
+<span class="line" data-hl="" data-hl-position="end"><span class="__shiki_1k5ro0">    const</span><span class="__shiki_1xjoh3"> hiddenCount</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> selectedValue.</span><span class="__shiki_1xjoh3">length</span><span class="__shiki_1k5ro0"> -</span><span class="__shiki_1zt9fc"> visibleValue.</span><span class="__shiki_1xjoh3">length</span></span>
 <span class="line"><span class="__shiki_1k5ro0">    return</span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;></span></span>
 <span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1zt9fc">visibleValue.</span><span class="__shiki_27bdsv">map</span><span class="__shiki_1zt9fc">((</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
@@ -1604,9 +1602,7 @@ Base UI does not ship these strings. Translate them together with the rest of yo
 <span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Combobox.ChipRemove</span><span class="__shiki_29s5v0"> aria-label</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_141hbl">\`Remove \${</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_141hbl">}\`</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> /></span></span>
 <span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Combobox.Chip</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        ))</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1cd83c">/* @highlight-start */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1zt9fc">hiddenCount </span><span class="__shiki_1k5ro0">></span><span class="__shiki_1xjoh3"> 0</span><span class="__shiki_1k5ro0"> &#x26;&#x26;</span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_141hbl">\`+\${</span><span class="__shiki_1zt9fc">hiddenCount</span><span class="__shiki_141hbl">} more\`</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1cd83c">/* @highlight-end */</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1zt9fc">hiddenCount </span><span class="__shiki_1k5ro0">></span><span class="__shiki_1xjoh3"> 0</span><span class="__shiki_1k5ro0"> &#x26;&#x26;</span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_141hbl">\`+\${</span><span class="__shiki_1zt9fc">hiddenCount</span><span class="__shiki_141hbl">} more\`</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Combobox.Input</span></span>
 <span class="line"><span class="__shiki_29s5v0">          aria-description</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span></span>
 <span class="line"><span class="__shiki_1zt9fc">            selectedValue.</span><span class="__shiki_1xjoh3">length</span><span class="__shiki_1k5ro0"> ></span><span class="__shiki_1xjoh3"> 0</span></span>
@@ -1621,10 +1617,8 @@ Base UI does not ship these strings. Translate them together with the rest of yo
 
 <Combobox.Value>
   {(selectedValue: string[]) => {
-    // @highlight-start
     const visibleValue = selectedValue.slice(0, CHIP_LIMIT)
     const hiddenCount = selectedValue.length - visibleValue.length
-    // @highlight-end
     return (
       <>
         {visibleValue.map((item) => (
@@ -1633,9 +1627,7 @@ Base UI does not ship these strings. Translate them together with the rest of yo
             <Combobox.ChipRemove aria-label={\`Remove \${item}\`} />
           </Combobox.Chip>
         ))}
-        {/* @highlight-start */}
         {hiddenCount > 0 && <span>{\`+\${hiddenCount} more\`}</span>}
-        {/* @highlight-end */}
         <Combobox.Input
           aria-description={
             selectedValue.length > 0
@@ -1674,36 +1666,30 @@ Base UI does not ship these strings. Translate them together with the rest of yo
 `,D(t.p,{children:[`Groups are represented by an array of objects with an `,E(t.code,{children:`items`}),` property, which itself is an array of individual items for each group. An extra property, such as `,E(t.code,{children:`value`}),`, can be provided for the heading text when rendering the group label.`]}),`
 `,E(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">interface</span><span class="__shiki_11u7pd"> ProduceGroupItem</span><span class="__shiki_1zt9fc"> {</span></span>
 <span class="line"><span class="__shiki_2c9pt5">  value</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span></span>
-<span class="line"><span class="__shiki_1cd83c">  // @highlight</span></span>
-<span class="line"><span class="__shiki_2c9pt5">  items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_2c9pt5">  items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> groups</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> ProduceGroupItem</span><span class="__shiki_1zt9fc">[] </span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1zt9fc"> [</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  {</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    value: </span><span class="__shiki_141hbl">'Fruits'</span><span class="__shiki_1zt9fc">,</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Banana'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Orange'</span><span class="__shiki_1zt9fc">],</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Banana'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Orange'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  {</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    value: </span><span class="__shiki_141hbl">'Vegetables'</span><span class="__shiki_1zt9fc">,</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Carrot'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Lettuce'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Spinach'</span><span class="__shiki_1zt9fc">],</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Carrot'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Lettuce'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Spinach'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">]</span></span></code></pre>`,code:`interface ProduceGroupItem {
   value: string
-  // @highlight
   items: string[]
 }
 
 const groups: ProduceGroupItem[] = [
   {
     value: 'Fruits',
-    // @highlight
     items: ['Apple', 'Banana', 'Orange'],
   },
   {
     value: 'Vegetables',
-    // @highlight
     items: ['Carrot', 'Lettuce', 'Spinach'],
   },
 ]`,lang:`tsx`,title:`Example`}),`

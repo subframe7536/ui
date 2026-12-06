@@ -749,18 +749,15 @@ function CheckIcon(): JSX.Element {
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc"> /></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1cd83c">/* @highlight-start */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1cd83c">/* Submenu */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Menu.SubmenuRoot</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">          {</span><span class="__shiki_1cd83c">/* @highlight */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Menu.SubmenuTrigger</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1cd83c">/* Submenu items */</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Menu.SubmenuRoot</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1cd83c">/* @highlight-end */</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line" data-hl="" data-hl-position="start"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1cd83c">/* Submenu */</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Menu.SubmenuRoot</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="strong" data-hl-position="single"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Menu.SubmenuTrigger</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1cd83c">/* Submenu items */</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="end"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Menu.SubmenuRoot</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  &#x3C;/</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
@@ -771,10 +768,8 @@ function CheckIcon(): JSX.Element {
       <Menu.Popup>
         <Menu.Item />
 
-        {/* @highlight-start */}
         {/* Submenu */}
         <Menu.SubmenuRoot>
-          {/* @highlight */}
           <Menu.SubmenuTrigger />
           <Menu.Portal>
             <Menu.Positioner>
@@ -782,7 +777,6 @@ function CheckIcon(): JSX.Element {
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.SubmenuRoot>
-        {/* @highlight-end */}
       </Menu.Popup>
     </Menu.Positioner>
   </Menu.Portal>
@@ -955,15 +949,11 @@ Submenus must have their triggers defined within the `,b(t.code,{children:`Subme
 Calls made while no root is attached to the handle — before one mounts, or after it unmounts — are ignored. Each time a root mounts, it starts from fresh state: a call made while no root was attached is not replayed, and no open state carries over from a previous mount.`]}),`
 `,b(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> demoMenu</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> Menu.</span><span class="__shiki_27bdsv">createHandle</span><span class="__shiki_1zt9fc">()</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "handle={demoMenu}"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_29s5v0"> <mark data-hl-part="start" data-hl="">handle</mark></span><mark data-hl-part="end" data-hl=""><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span></mark><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  Actions</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "handle={demoMenu}"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Root</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Root</span><span class="__shiki_29s5v0"> <mark data-hl-part="start" data-hl="">handle</mark></span><mark data-hl-part="end" data-hl=""><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span></mark><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
@@ -974,14 +964,10 @@ Calls made while no root is attached to the handle — before one mounts, or aft
 <span class="line"><span class="__shiki_1zt9fc">  &#x3C;/</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const demoMenu = Menu.createHandle()
 
-// @highlight
-// @highlight-text "handle={demoMenu}"
 <Menu.Trigger handle={demoMenu}>
   Actions
 </Menu.Trigger>
 
-// @highlight
-// @highlight-text "handle={demoMenu}"
 <Menu.Root handle={demoMenu}>
   <Menu.Portal>
     <Menu.Positioner>
@@ -1122,28 +1108,23 @@ Provide a type argument to `,b(t.code,{children:`createHandle()`}),` to strongly
 <span class="line"><span class="__shiki_1zt9fc">  edit: [</span><span class="__shiki_141hbl">'Undo'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Redo'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Cut'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Copy'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Paste'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> demoMenu</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> Menu.</span><span class="__shiki_27bdsv">createHandle</span><span class="__shiki_1zt9fc">&#x3C;{ </span><span class="__shiki_2c9pt5">items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[] }>()</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> demoMenu</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> Menu.</span><span class="__shiki_27bdsv">createHandle</span><span class="__shiki_1zt9fc">&#x3C;{ </span><span class="__shiki_2c9pt5">items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[] }>()</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> payload</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ items: menus.file }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> <mark data-hl="">payload</mark></span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ items: menus.file }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  File</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> payload</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ items: menus.edit }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> <mark data-hl="">payload</mark></span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ items: menus.edit }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  Edit</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Trigger</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Menu.Root</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoMenu</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">({ </span><span class="__shiki_2c9pt5">payload</span><span class="__shiki_1zt9fc"> }) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> ( </span><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
+<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">({ </span><mark class="__shiki_2c9pt5">payload</mark><span class="__shiki_1zt9fc"> }) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">Menu.Portal</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Menu.Viewport</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">            {</span><span class="__shiki_1zt9fc">(payload?.items </span><span class="__shiki_1k5ro0">??</span><span class="__shiki_1zt9fc"> []).</span><span class="__shiki_27bdsv">map</span><span class="__shiki_1zt9fc">((</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> ( </span><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
+<span class="line"><span class="__shiki_1lq1vq">            {</span><span class="__shiki_1zt9fc">(<mark>payload</mark>?.items </span><span class="__shiki_1k5ro0">??</span><span class="__shiki_1zt9fc"> []).</span><span class="__shiki_27bdsv">map</span><span class="__shiki_1zt9fc">((</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">            ))</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Menu.Viewport</span><span class="__shiki_1zt9fc">></span></span>
@@ -1156,28 +1137,23 @@ Provide a type argument to `,b(t.code,{children:`createHandle()`}),` to strongly
   edit: ['Undo', 'Redo', 'Cut', 'Copy', 'Paste'],
 }
 
-// @highlight
 const demoMenu = Menu.createHandle<{ items: string[] }>()
 
-// @highlight
-// @highlight-text "payload"
 <Menu.Trigger handle={demoMenu} payload={{ items: menus.file }}>
   File
 </Menu.Trigger>
 
-// @highlight
-// @highlight-text "payload"
 <Menu.Trigger handle={demoMenu} payload={{ items: menus.edit }}>
   Edit
 </Menu.Trigger>
 
 <Menu.Root handle={demoMenu}>
-  {({ payload }) => ( // @highlight-text "payload"
+  {({ payload }) => (
     <Menu.Portal>
       <Menu.Positioner>
         <Menu.Popup>
           <Menu.Viewport>
-            {(payload?.items ?? []).map((item) => ( // @highlight-text "payload"
+            {(payload?.items ?? []).map((item) => (
               <Menu.Item>{item}</Menu.Item>
             ))}
           </Menu.Viewport>

@@ -278,22 +278,14 @@ This involves placing the `,x(t.code,{children:`<Tooltip.Trigger>`}),` outside o
 Calls made while no root is attached to the handle — before one mounts, or after it unmounts — are ignored. Each time a root mounts, it starts from fresh state: a call made while no root was attached is not replayed, and no open state carries over from a previous mount.`]}),`
 `,x(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> demoTooltip</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> Tooltip.</span><span class="__shiki_27bdsv">createHandle</span><span class="__shiki_1zt9fc">()</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "handle={demoTooltip}"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">>Button&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_29s5v0"> <mark data-hl-part="start" data-hl="">handle</mark></span><mark data-hl-part="end" data-hl=""><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span></mark><span class="__shiki_1zt9fc">>Button&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "handle={demoTooltip}"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Root</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Root</span><span class="__shiki_29s5v0"> <mark data-hl-part="start" data-hl="">handle</mark></span><mark data-hl-part="end" data-hl=""><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span></mark><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1cd83c">/* ... */</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const demoTooltip = Tooltip.createHandle()
 
-// @highlight
-// @highlight-text "handle={demoTooltip}"
 <Tooltip.Trigger handle={demoTooltip}>Button</Tooltip.Trigger>
 
-// @highlight
-// @highlight-text "handle={demoTooltip}"
 <Tooltip.Root handle={demoTooltip}>
   {/* ... */}
 </Tooltip.Root>`,lang:`tsx`,title:`Detached triggers`}),`
@@ -559,23 +551,18 @@ You can achieve this by using the same `,x(t.code,{children:`handle`}),` for sev
 `,S(t.p,{children:[`The tooltip can render different content depending on which trigger opened it.
 This is achieved by passing a `,x(t.code,{children:`payload`}),` to the `,x(t.code,{children:`<Tooltip.Trigger>`}),` and using the function-as-a-child pattern in `,x(t.code,{children:`<Tooltip.Root>`}),`.`]}),`
 `,S(t.p,{children:[`The payload can be strongly typed by providing a type argument to the `,x(t.code,{children:`createHandle()`}),` function:`]}),`
-`,x(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> demoTooltip</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> Tooltip.</span><span class="__shiki_27bdsv">createHandle</span><span class="__shiki_1zt9fc">&#x3C;{ </span><span class="__shiki_2c9pt5">text</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc"> }>()</span></span>
+`,x(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> demoTooltip</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> Tooltip.</span><span class="__shiki_27bdsv">createHandle</span><span class="__shiki_1zt9fc">&#x3C;{ </span><span class="__shiki_2c9pt5">text</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc"> }>()</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> payload</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ text: </span><span class="__shiki_141hbl">'Trigger 1'</span><span class="__shiki_1zt9fc"> }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> <mark data-hl="">payload</mark></span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ text: </span><span class="__shiki_141hbl">'Trigger 1'</span><span class="__shiki_1zt9fc"> }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  Trigger 1</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight</span></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> payload</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ text: </span><span class="__shiki_141hbl">'Trigger 2'</span><span class="__shiki_1zt9fc"> }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> <mark data-hl="">payload</mark></span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ text: </span><span class="__shiki_141hbl">'Trigger 2'</span><span class="__shiki_1zt9fc"> }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  Trigger 2</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Trigger</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Tooltip.Root</span><span class="__shiki_29s5v0"> handle</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">demoTooltip</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">({ </span><span class="__shiki_2c9pt5">payload</span><span class="__shiki_1zt9fc"> }) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> ( </span><span class="__shiki_1cd83c">// @highlight-text "payload"</span></span>
+<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">({ </span><mark class="__shiki_2c9pt5">payload</mark><span class="__shiki_1zt9fc"> }) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">Tooltip.Portal</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Tooltip.Positioner</span><span class="__shiki_29s5v0"> sideOffset</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">8</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Tooltip.Popup</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">styles.Popup</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
@@ -591,23 +578,18 @@ This is achieved by passing a `,x(t.code,{children:`payload`}),` to the `,x(t.co
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Positioner</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Portal</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  )</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`// @highlight
-const demoTooltip = Tooltip.createHandle<{ text: string }>()
+<span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Tooltip.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const demoTooltip = Tooltip.createHandle<{ text: string }>()
 
-// @highlight
-// @highlight-text "payload"
 <Tooltip.Trigger handle={demoTooltip} payload={{ text: 'Trigger 1' }}>
   Trigger 1
 </Tooltip.Trigger>
 
-// @highlight
-// @highlight-text "payload"
 <Tooltip.Trigger handle={demoTooltip} payload={{ text: 'Trigger 2' }}>
   Trigger 2
 </Tooltip.Trigger>
 
 <Tooltip.Root handle={demoTooltip}>
-  {({ payload }) => ( // @highlight-text "payload"
+  {({ payload }) => (
     <Tooltip.Portal>
       <Tooltip.Positioner sideOffset={8}>
         <Tooltip.Popup class={styles.Popup}>
