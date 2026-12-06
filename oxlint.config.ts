@@ -9,11 +9,6 @@ export default subfLint(
       // index reads keep upstream's public type surface, so these two stay off project-wide.
       'typescript/no-explicit-any': 'off',
       'typescript/no-non-null-assertion': 'off',
-      // TODO)) remove this off
-      // Every part dispatches once on the (non-reactive) `render` prop shape, e.g.
-      // `if (typeof props.render === 'function') return untrack(() => props.render(...))`.
-      // That early return is the documented render-prop contract, not a reactivity bug.
-      'subf/solid-components-return-once': 'off',
     },
   },
   {
