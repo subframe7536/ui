@@ -1,16 +1,12 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { createId, EMPTY_STATE } from '../../internals/utils'
 import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
@@ -150,25 +146,10 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
     'onMouseLeave',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   const viewportEl = (
     <Render
+      defaultTag="div"
+      render={props.render}
       id={id()}
       inert={!hasPositioner && root.viewportInert() ? true : undefined}
       {...rest}

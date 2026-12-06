@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, flush, omit, onCleanup, untrack } from 'solid-js'
 
@@ -11,13 +10,12 @@ import { composeHandlers } from '../../internals/events'
 import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
-  IntrinsicElementTag,
   NativeButtonProps,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
@@ -822,26 +820,12 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <>
       <Render
+        defaultTag="button"
+        render={props.render}
+        state={state}
         type={button.type()}
         disabled={button.disabled()}
         role={button.role()}

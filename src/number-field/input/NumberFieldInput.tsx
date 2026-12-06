@@ -1,4 +1,4 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -7,12 +7,8 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -532,24 +528,11 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     'onPaste',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NumberFieldInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      render={props.render}
+      state={root.state}
       id={props.id ?? root.id()}
       form={props.form ?? root.form()}
       required={props.required ?? root.state().required}
