@@ -10,7 +10,7 @@ import {
   shift,
   size,
 } from '@floating-ui/dom'
-import type { Coords, Middleware, Placement, ReferenceElement } from '@floating-ui/dom'
+import type { Coords, Middleware, Padding, Placement, ReferenceElement } from '@floating-ui/dom'
 import type { Accessor } from 'solid-js'
 import {
   createEffect,
@@ -74,7 +74,7 @@ export interface FloatingPositionOptions {
   onPositionedChange: (positioned: boolean) => void
   open: Accessor<boolean>
   overlap?: Accessor<boolean>
-  overflowPadding: Accessor<number>
+  overflowPadding: Accessor<Padding>
   placement: Accessor<Placement>
   positionMethod?: Accessor<PositionMethod | undefined>
   sameWidth?: Accessor<boolean>
@@ -178,7 +178,19 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
             }
           }
 
-          Object.assign(floating.style, { position: 'absolute', left: '0', top: '0' })
+          if (!untrack(() => options.useOffsetPosition?.())) {
+            Object.assign(floating.style, { position: 'absolute', left: '0', top: '0' })
+          } else {
+            if (!floating.style.position) {
+              floating.style.position = 'absolute'
+            }
+            if (!floating.style.left) {
+              floating.style.left = '0'
+            }
+            if (!floating.style.top) {
+              floating.style.top = '0'
+            }
+          }
           onCleanup(() => {
             active = false
             committed = undefined
@@ -387,6 +399,16 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   platform: {
                     ...platform,
                     isRTL: () => textDirection === 'rtl',
+                    // When an arrow is nested inside an animating content/popup element
+                    // (e.g. NavigationMenu.Popup) whose size transitions while the
+                    // positioner already holds the target size, use the positioner as
+                    // the arrow's offsetParent so arrow coordinates target the final
+                    // layout immediately without bouncing mid-transition.
+                    getOffsetParent:
+                      arrowElement && contentElement && contentElement !== floating
+                        ? (element) =>
+                            element === arrowElement ? floating : platform.getOffsetParent(element)
+                        : platform.getOffsetParent,
                   },
                   strategy,
                 })
