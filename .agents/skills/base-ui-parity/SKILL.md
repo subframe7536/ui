@@ -69,7 +69,7 @@ Mirror `mui/base-ui/packages/react/src/<component>/` 1:1 under `src/<component>/
 
 - **Context creation**: Always use `createContextProvider` from `src/internals/create-context-provider.tsx` (SolidJS 2.0 `createContext` does not expose `.Provider`).
 - **No reactive writes in owned scope (`REACTIVE_WRITE_IN_OWNED_SCOPE`)**: Never write signals synchronously inside a component body or `createMemo`. For synchronous registration (e.g. detached handle root attachment), push to a plain array/map synchronously and update reactive signals inside `createEffect`.
-- **Direct JSX + local `<Render>` wrapper**:
+- **Direct JSX + shared `<Render>` component (`src/internals/render.tsx`)**:
   - Support `render` as a function (`untrack(() => props.render(p, state()))`), a string tag (`dynamic(() => props.render)`), or the default intrinsic tag.
   - Strip consumed props with `omit(props, ...)` before `{...rest}`.
   - When `nativeButton={false}` (or non-button tag), omit the HTML `disabled` attribute and emit `aria-disabled` + `data-disabled`, and remove `tabindex` when disabled.
