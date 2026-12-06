@@ -347,9 +347,6 @@ export function ToggleGroup<Value extends string = string>(
     'loopFocus',
     'orientation',
     'multiple',
-    'render',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
     'onFocusIn',
@@ -359,7 +356,6 @@ export function ToggleGroup<Value extends string = string>(
     <ToggleGroupContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="group"
         data-disabled={disabled() ? '' : undefined}
@@ -367,8 +363,6 @@ export function ToggleGroup<Value extends string = string>(
         data-orientation={orientation()}
         {...rest}
         ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
         onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
       />

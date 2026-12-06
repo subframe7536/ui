@@ -465,16 +465,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
 
   const isHighPriority = () => toast().priority === 'high'
 
-  const state = (): ToastRootState => ({
-    transitionStatus: toast().transitionStatus,
-    expanded: ctx.expanded(),
-    limited: Boolean(toast().limited),
-    type: toast().type,
-    swiping: isSwiping(),
-    swipeDirection: currentSwipeDirection(),
-  })
-
-  const renderState: ToastRootState = {
+  const state: ToastRootState = {
     get transitionStatus() {
       return toast().transitionStatus
     },
@@ -495,7 +486,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const offset = dragOffset()
     const init = initialTransform()
     const deltaX = offset.x - init.x
@@ -515,18 +506,8 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
       [ToastRootCssVars.offsetY]: `${offsetY()}px`,
       ...(currentToast.height ? { [ToastRootCssVars.height]: `${currentToast.height}px` } : {}),
     }
-
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const cssParts = Object.entries(baseStyle)
-        .filter(([, value]) => value !== undefined)
-        .map(([key, value]) => `${key}:${value}`)
-      return `${cssParts.join(';')};${userStyle}`
-    }
-
     return {
       ...baseStyle,
-      ...userStyle,
     }
   }
 
@@ -534,9 +515,6 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     props,
     'toast',
     'swipeDirection',
-    'render',
-    'class',
-    'style',
     'ref',
     'onPointerDown',
     'onPointerMove',
@@ -560,8 +538,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     >
       <Render
         defaultTag="div"
-        render={props.render}
-        state={renderState}
+        state={state}
         role={isHighPriority() ? 'alertdialog' : 'dialog'}
         tabindex={0}
         aria-modal="false"
@@ -577,8 +554,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         data-swipe-direction={currentSwipeDirection()}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
         onPointerMove={composeHandlers(props.onPointerMove, handlePointerMove)}
         onPointerUp={composeHandlers(props.onPointerUp, handleSwipeEnd)}

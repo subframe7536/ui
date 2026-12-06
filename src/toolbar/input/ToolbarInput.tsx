@@ -104,13 +104,10 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'disabled',
     'focusableWhenDisabled',
     'defaultValue',
     'tabindex',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onPointerDown',
@@ -120,7 +117,6 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
   return (
     <Render
       defaultTag="input"
-      render={props.render}
       state={state}
       aria-disabled={disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
@@ -129,8 +125,6 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
       tabindex={tabIndex()}
       {...rest}
       ref={[props.ref, assignRef]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event) => {
         if (disabled()) {
           event.preventDefault()

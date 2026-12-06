@@ -53,19 +53,16 @@ export function ToolbarLink(props: ToolbarLinkProps): JSX.Element {
       ? props.tabindex
       : rootContext.getItemTabIndex(compositeItem)
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'tabindex')
+  const rest = omit(props, 'ref', 'tabindex')
 
   return (
     <Render
       defaultTag="a"
-      render={props.render}
       state={state}
       data-orientation={orientation()}
       tabindex={tabIndex()}
       {...rest}
       ref={[props.ref, (el) => setLinkElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

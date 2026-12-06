@@ -94,14 +94,11 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'focusableWhenDisabled',
     'type',
     'tabindex',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseDown',
@@ -113,7 +110,6 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       state={state}
       type={behavior.type()}
       role={behavior.role()}
@@ -125,8 +121,6 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       tabindex={behavior.tabIndex()}
       {...rest}
       ref={[props.ref, (el) => setButtonElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event) => {
         if (untrack(disabled)) {
           event.preventDefault()

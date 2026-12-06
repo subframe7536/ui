@@ -278,37 +278,24 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     }
   }
 
-  const state = (): ToastViewportState => ({
-    expanded: ctx.expanded(),
-  })
-
-  const renderState: ToastViewportState = {
+  const state: ToastViewportState = {
     get expanded() {
       return ctx.expanded()
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const heightVal = frontmostHeight()
     const baseStyle: JSX.CSSProperties = heightVal
       ? { [ToastViewportCssVars.frontmostHeight]: `${heightVal}px` }
       : {}
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const prefix = heightVal ? `${ToastViewportCssVars.frontmostHeight}:${heightVal}px;` : ''
-      return `${prefix}${userStyle}`
-    }
     return {
       ...baseStyle,
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'children',
     'onMouseEnter',
@@ -343,8 +330,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
       {renderFocusGuard()}
       <Render
         defaultTag="div"
-        render={props.render}
-        state={renderState}
+        state={state}
         tabindex={-1}
         role="region"
         aria-live="polite"
@@ -354,8 +340,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
         data-expanded={ctx.expanded() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseMove={composeHandlers(props.onMouseMove, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}

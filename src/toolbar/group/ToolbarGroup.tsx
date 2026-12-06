@@ -44,20 +44,17 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'disabled', 'render', 'class', 'style')
+  const rest = omit(props, 'disabled')
 
   return (
     <ToolbarGroupContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="group"
         data-disabled={disabled() ? '' : undefined}
         data-orientation={orientation()}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </ToolbarGroupContextProvider>
   )
