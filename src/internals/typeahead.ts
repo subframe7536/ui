@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { onCleanup, untrack } from 'solid-js'
+import { getOwner, onCleanup, untrack } from 'solid-js'
 
 export interface CreateTypeaheadOptions<TItem> {
   items: Accessor<Array<TItem>>
@@ -10,10 +10,15 @@ export interface CreateTypeaheadOptions<TItem> {
   timeoutMs?: number
 }
 
-const DEFAULT_COLLATOR = new Intl.Collator(undefined, {
-  usage: 'search',
-  sensitivity: 'base',
-})
+let defaultCollator: Intl.Collator | undefined
+
+function getDefaultCollator(): Intl.Collator {
+  defaultCollator ??= new Intl.Collator(undefined, {
+    usage: 'search',
+    sensitivity: 'base',
+  })
+  return defaultCollator
+}
 
 function startsWithCollator(text: string, query: string): boolean {
   if (!query) {
@@ -23,7 +28,7 @@ function startsWithCollator(text: string, query: string): boolean {
   if (normalized.length < query.length) {
     return false
   }
-  return DEFAULT_COLLATOR.compare(normalized.slice(0, query.length), query) === 0
+  return getDefaultCollator().compare(normalized.slice(0, query.length), query) === 0
 }
 
 export function isTypeaheadKey(event: KeyboardEvent): boolean {
@@ -43,7 +48,9 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     }
   }
 
-  onCleanup(reset)
+  if (getOwner()) {
+    onCleanup(reset)
+  }
 
   function handleKeyDown(event: KeyboardEvent): boolean {
     if (!isTypeaheadKey(event)) {
@@ -65,7 +72,16 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     }
 
     const activeIndex = options.getActiveIndex?.() ?? -1
-    const isRepeatedChar = buffer.length > 1 && buffer.split('').every((ch) => ch === buffer[0])
+    let isRepeatedChar = buffer.length > 1
+    if (isRepeatedChar) {
+      const firstChar = buffer[0]
+      for (let i = 1; i < buffer.length; i += 1) {
+        if (buffer[i] !== firstChar) {
+          isRepeatedChar = false
+          break
+        }
+      }
+    }
     const searchQuery = isRepeatedChar ? buffer[0]! : buffer
     const startIndex = isRepeatedChar ? (activeIndex + 1) % items.length : Math.max(0, activeIndex)
 

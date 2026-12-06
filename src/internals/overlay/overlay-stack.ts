@@ -15,7 +15,8 @@ function getOverlayDocument(entry: OverlayStackEntry): Document | undefined {
   return (
     entry.ownerDocument ??
     untrack(entry.contentElement)?.ownerDocument ??
-    untrack(entry.triggerElement)?.ownerDocument
+    untrack(entry.triggerElement)?.ownerDocument ??
+    (typeof document !== 'undefined' ? document : undefined)
   )
 }
 
@@ -51,8 +52,8 @@ export function isTopOverlay(entry: OverlayStackEntry): boolean {
 }
 
 export function isInsideOverlayLayer(entry: OverlayStackEntry, target: Node): boolean {
-  const contentElement = entry.contentElement()
-  const triggerElement = entry.triggerElement()
+  const contentElement = untrack(entry.contentElement)
+  const triggerElement = untrack(entry.triggerElement)
   if (
     (contentElement && containsComposed(contentElement, target)) ||
     (triggerElement && containsComposed(triggerElement, target))
@@ -72,8 +73,8 @@ function isInsideDescendantOverlay(entry: OverlayStackEntry, target: Node): bool
 
   for (let cursor = index + 1; cursor < overlayStack.length; cursor++) {
     const above = overlayStack[cursor]
-    const content = above?.contentElement()
-    const trigger = above?.triggerElement()
+    const content = above ? untrack(above.contentElement) : undefined
+    const trigger = above ? untrack(above.triggerElement) : undefined
 
     if (
       (content && containsComposed(content, target)) ||

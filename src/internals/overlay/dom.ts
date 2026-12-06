@@ -39,6 +39,9 @@ export function containsComposed(container: Element, target: Node): boolean {
   if (container === target || container.contains(target)) {
     return true
   }
+  if (container.getRootNode() === target.getRootNode()) {
+    return false
+  }
 
   const visited = new Set<Node>()
   let current: Node | null = target
