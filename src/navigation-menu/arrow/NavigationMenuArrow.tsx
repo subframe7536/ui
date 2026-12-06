@@ -1,4 +1,4 @@
-import { dynamic } from '@solidjs/web'
+import { dynamic, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { omit, onCleanup, untrack } from 'solid-js'
 
@@ -48,7 +48,9 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
   const positioning = useNavigationMenuPositionerContext()
 
   onCleanup(() => {
-    positioning.setArrowElement(undefined)
+    if (!isServer) {
+      positioning.setArrowElement(undefined)
+    }
   })
 
   const state = (): NavigationMenuArrowState => ({

@@ -132,5 +132,5 @@ export function mergeClass(baseClass: string, userClass: NativeClassValue): Nati
   if (typeof userClass === 'string') {
     return `${baseClass} ${userClass}`
   }
-  return `${baseClass} ${String(userClass)}`
+  return [baseClass, userClass]
 }

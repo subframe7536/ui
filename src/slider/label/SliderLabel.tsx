@@ -1,4 +1,4 @@
-import { dynamic } from '@solidjs/web'
+import { dynamic, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
@@ -45,7 +45,9 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
   )
 
   onCleanup(() => {
-    setLabelId(undefined)
+    if (!isServer) {
+      setLabelId(undefined)
+    }
   })
 
   const handleClick = (): void => {
