@@ -1,144 +1,18 @@
 import {
   containsComposed,
   getActiveElement,
-  getComposedElementAncestors,
   getComposedElementDescendants,
   isHTMLElement,
   isNode,
 } from '../../internals/overlay/dom'
+import { getFocusableElements } from '../../internals/overlay/focus'
 
 export { VISUALLY_HIDDEN_STYLE } from '../../internals/utils'
 
 export const FOCUS_GUARD_ATTR = 'data-base-ui-focus-guard'
 
-const CANDIDATE_SELECTOR =
-  'a[href],button,input,select,textarea,summary,details,iframe,object,embed,[tabindex],[contenteditable]:not([contenteditable="false"]),audio[controls],video[controls]'
-
-function getDetailsSummary(details: Element): Element | undefined {
-  return Array.from(details.children).find((child) => child.localName === 'summary')
-}
-
-function isFocusableCandidate(element: Element | null): element is HTMLElement {
-  if (!element || !isHTMLElement(element) || !element.matches(CANDIDATE_SELECTOR)) {
-    return false
-  }
-  const nodeName = element.localName
-  if (nodeName === 'summary') {
-    return (
-      element.parentElement !== null &&
-      element.parentElement.localName === 'details' &&
-      getDetailsSummary(element.parentElement) === element
-    )
-  }
-  if (nodeName === 'details') {
-    return getDetailsSummary(element) === undefined
-  }
-  if (nodeName === 'input') {
-    return (element as HTMLInputElement).type !== 'hidden'
-  }
-  return true
-}
-
-function isFocusableElement(element: Element | null): element is HTMLElement {
-  if (!isFocusableCandidate(element) || !element.isConnected || element.matches(':disabled')) {
-    return false
-  }
-
-  for (const current of getComposedElementAncestors(element)) {
-    const isAncestor = current !== element
-    const isSlot = current.localName === 'slot'
-
-    if (
-      current.hasAttribute('inert') ||
-      (current as HTMLElement & { inert?: boolean }).inert === true ||
-      current.hasAttribute('hidden')
-    ) {
-      return false
-    }
-
-    if (
-      isAncestor &&
-      current.localName === 'details' &&
-      !(current as HTMLDetailsElement).open &&
-      !containsComposed(getDetailsSummary(current) ?? current, element)
-    ) {
-      return false
-    }
-
-    if (!isSlot) {
-      const style = current.ownerDocument.defaultView?.getComputedStyle(current)
-      if (style?.display === 'none') {
-        return false
-      }
-      if (!isAncestor && (style?.visibility === 'hidden' || style?.visibility === 'collapse')) {
-        return false
-      }
-    }
-  }
-
-  return true
-}
-
-function getTabIndex(element: HTMLElement): number {
-  const tabIndex = element.tabIndex
-  if (tabIndex < 0) {
-    const nodeName = element.localName
-    if (
-      nodeName === 'details' ||
-      nodeName === 'audio' ||
-      nodeName === 'video' ||
-      element.isContentEditable
-    ) {
-      return 0
-    }
-  }
-  return tabIndex
-}
-
-function getNamedRadioInput(element: HTMLElement): HTMLInputElement | null {
-  if (element.localName !== 'input') {
-    return null
-  }
-  const input = element as HTMLInputElement
-  return input.type === 'radio' && input.name !== '' ? input : null
-}
-
-function isTabbableRadio(element: HTMLElement, candidates: Array<HTMLElement>): boolean {
-  const input = getNamedRadioInput(element)
-  if (!input) {
-    return true
-  }
-
-  const checkedRadio = candidates.find((candidate) => {
-    const radio = getNamedRadioInput(candidate)
-    return radio?.name === input.name && radio.form === input.form && radio.checked
-  })
-
-  if (checkedRadio) {
-    return checkedRadio === input
-  }
-
-  return (
-    candidates.find((candidate) => {
-      const radio = getNamedRadioInput(candidate)
-      return radio?.name === input.name && radio.form === input.form
-    }) === input
-  )
-}
-
-function isTabbable(element: Element | null): element is HTMLElement {
-  return isFocusableElement(element) && getTabIndex(element) >= 0
-}
-
-function getTabbableElements(container: Element): Array<HTMLElement> {
-  const candidates = getComposedElementDescendants(container).filter(isFocusableElement)
-  return candidates.filter(
-    (element) => getTabIndex(element) >= 0 && isTabbableRadio(element, candidates),
-  )
-}
-
 function getTabbableIn(container: HTMLElement, dir: 1 | -1): HTMLElement | undefined {
-  const list = getTabbableElements(container)
+  const list = getFocusableElements(container)
   const len = list.length
   if (len === 0) {
     return undefined
@@ -175,28 +49,35 @@ export function getTabbableNearElement(
     return null
   }
 
-  const list = getComposedElementDescendants(referenceElement.ownerDocument.body).filter(
-    isFocusableCandidate,
+  const list = getFocusableElements(referenceElement.ownerDocument.body).filter(
+    (el) => !exclude || !containsComposed(exclude, el),
   )
   const index = list.indexOf(referenceElement as HTMLElement)
-  if (index === -1) {
-    return null
+  if (index !== -1) {
+    return list[(index + direction + list.length) % list.length] ?? null
   }
 
-  const candidates = list.filter(isFocusableElement)
-  for (let offset = 1; offset < list.length; offset += 1) {
-    const element = list[(index + direction * offset + list.length) % list.length]
+  if (direction === 1) {
+    return (
+      list.find(
+        (el) =>
+          (referenceElement.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      ) ??
+      list[0] ??
+      null
+    )
+  }
+
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const candidate = list[i]
     if (
-      element &&
-      (!exclude || !containsComposed(exclude, element)) &&
-      isTabbable(element) &&
-      isTabbableRadio(element, candidates)
+      candidate &&
+      (referenceElement.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_PRECEDING) !== 0
     ) {
-      return element
+      return candidate
     }
   }
-
-  return list[index] ?? null
+  return list.at(-1) ?? null
 }
 
 export function isOutsideFocusEvent(event: FocusEvent, container?: Element | null): boolean {
@@ -209,7 +90,7 @@ export function isOutsideFocusEvent(event: FocusEvent, container?: Element | nul
 }
 
 export function disableFocusInside(container: HTMLElement): void {
-  const tabbableElements = getTabbableElements(container)
+  const tabbableElements = getFocusableElements(container)
   for (const element of tabbableElements) {
     element.dataset.tabindex = element.getAttribute('tabindex') || ''
     element.setAttribute('tabindex', '-1')

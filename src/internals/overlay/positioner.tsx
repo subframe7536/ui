@@ -1,0 +1,344 @@
+import type { Coords, Padding, ReferenceElement } from '@floating-ui/dom'
+import { Portal } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
+
+import { Render } from '../render'
+import type { TransitionStatusController } from '../transition-status'
+import type {
+  Align,
+  BaseUIComponentProps,
+  CollisionAvoidance,
+  PositionMethod,
+  Side,
+} from '../types'
+
+import { getFloatingArrowStyles, useFloatingPosition } from './floating'
+import type { FloatingArrowData } from './floating'
+import { OverlayPortalProvider, useOverlayPositionerContext } from './floating-context'
+import type { FloatingOverlayOwner, OverlayPositionerContextValue } from './floating-context'
+import { parseFloatingPlacement, resolveFloatingPlacement } from './placement'
+
+/**
+ * Computes the spatial activation direction (`left`/`right`/`up`/`down`) between the previous
+ * and next trigger bounding rectangles for multi-trigger viewport transitions.
+ */
+export function computeActivationDirection(
+  prevRect: DOMRect | undefined,
+  nextRect: DOMRect | undefined,
+  mode: 'center' | 'edge' = 'center',
+): string | undefined {
+  if (!prevRect || !nextRect) {
+    return undefined
+  }
+
+  const prevX = mode === 'center' ? prevRect.left + prevRect.width / 2 : prevRect.left
+  const prevY = mode === 'center' ? prevRect.top + prevRect.height / 2 : prevRect.top
+  const nextX = mode === 'center' ? nextRect.left + nextRect.width / 2 : nextRect.left
+  const nextY = mode === 'center' ? nextRect.top + nextRect.height / 2 : nextRect.top
+
+  const dx = nextX - prevX
+  const dy = nextY - prevY
+  const tokens: Array<string> = []
+
+  if (dx > 0) {
+    tokens.push('right')
+  } else if (dx < 0) {
+    tokens.push('left')
+  }
+
+  if (dy > 0) {
+    tokens.push('down')
+  } else if (dy < 0) {
+    tokens.push('up')
+  }
+
+  return tokens.length > 0 ? tokens.join(' ') : undefined
+}
+
+export interface UseOverlayPositionerOptions {
+  mounted: Accessor<boolean>
+  floatingElement: Accessor<HTMLElement | undefined>
+  contentElement?: Accessor<HTMLElement | undefined>
+  anchor?: Accessor<ReferenceElement | (() => ReferenceElement | undefined) | null | undefined>
+  getReferenceElement?: () => ReferenceElement | undefined
+  fallbackReferenceElement?: () => ReferenceElement | undefined
+  side: Accessor<Side | undefined>
+  defaultSide?: Side
+  align: Accessor<Align | undefined>
+  sideOffset?: Accessor<number | undefined>
+  alignOffset?: Accessor<number | undefined>
+  collisionPadding?: Accessor<Padding | undefined>
+  arrowPadding?: Accessor<number | undefined>
+  positionMethod?: Accessor<PositionMethod | undefined>
+  collisionBoundary?: Accessor<
+    | 'clipping-ancestors'
+    | Element
+    | Array<Element>
+    | { x: number; y: number; width: number; height: number }
+    | undefined
+  >
+  collisionAvoidance?: Accessor<CollisionAvoidance | undefined>
+  disableAnchorTracking?: Accessor<boolean | undefined>
+  sticky?: Accessor<boolean | undefined>
+  hideWhenDetached?: Accessor<boolean | undefined>
+  inline?: Accessor<Coords | undefined>
+  useOffsetPosition?: Accessor<boolean | undefined>
+  skipTransform?: Accessor<boolean | undefined>
+  sameWidth?: Accessor<boolean | undefined>
+  onPlacementChange?: (side: Side, align: Align) => void
+  onPositionedChange?: (positioned: boolean) => void
+  syncPositionerSizeVars?: boolean
+}
+
+export interface OverlayPositionerController {
+  side: Accessor<Side>
+  align: Accessor<Align>
+  anchorHidden: Accessor<boolean>
+  arrowUncentered: Accessor<boolean>
+  arrowStyles: Accessor<JSX.CSSProperties>
+  setArrowElement: (element: HTMLElement | undefined) => void
+  positionerContextValue: OverlayPositionerContextValue
+}
+
+const anchorHidden = (): boolean => false
+
+/**
+ * Shared floating positioner controller encapsulating `@floating-ui/dom` setup, side/align sync,
+ * arrow positioning state, and `--positioner-width`/`--positioner-height` CSS custom properties.
+ */
+export function useOverlayPositioner(
+  options: UseOverlayPositionerOptions,
+): OverlayPositionerController {
+  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
+  const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
+  const [actualSide, setActualSide] = createSignal<Side>()
+  const [actualAlign, setActualAlign] = createSignal<Align>()
+
+  const requestedSide = createMemo<Side>(() => options.side() ?? options.defaultSide ?? 'bottom')
+  const requestedAlign = createMemo<Align>(() => options.align() ?? 'center')
+  const resolvedSide = createMemo<Side>(() => actualSide() ?? requestedSide())
+  const resolvedAlign = createMemo<Align>(() => actualAlign() ?? requestedAlign())
+
+  createEffect(
+    () => [requestedSide(), requestedAlign()] as const,
+    () => {
+      setActualSide(undefined)
+      setActualAlign(undefined)
+    },
+  )
+
+  if (options.onPlacementChange) {
+    createEffect(
+      () => [resolvedSide(), resolvedAlign()] as const,
+      ([s, a]) => {
+        options.onPlacementChange?.(s, a)
+      },
+    )
+  }
+
+  const syncPositionerSize = (node: HTMLElement | undefined) => {
+    if (!node || !options.syncPositionerSizeVars) {
+      return
+    }
+    const rect = node.getBoundingClientRect()
+    node.style.setProperty('--positioner-width', `${rect.width}px`)
+    node.style.setProperty('--positioner-height', `${rect.height}px`)
+  }
+
+  if (options.syncPositionerSizeVars) {
+    createEffect(
+      () => [options.floatingElement(), options.mounted()] as const,
+      ([node, isMounted]) => {
+        if (node && isMounted) {
+          syncPositionerSize(node)
+        }
+      },
+    )
+  }
+
+  useFloatingPosition({
+    open: options.mounted,
+    floatingElement: options.floatingElement,
+    contentElement: options.contentElement ?? options.floatingElement,
+    arrowElement: arrowEl,
+    arrowPadding: () => options.arrowPadding?.(),
+    getReferenceElement: () => {
+      if (options.getReferenceElement) {
+        return options.getReferenceElement()
+      }
+      const anchor = options.anchor?.()
+      if (typeof anchor === 'function') {
+        return anchor() ?? undefined
+      }
+      if (anchor) {
+        return anchor
+      }
+      return options.fallbackReferenceElement?.()
+    },
+    placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
+    gutter: () => options.sideOffset?.() ?? 0,
+    shift: () => options.alignOffset?.() ?? 0,
+    overflowPadding: () => options.collisionPadding?.() ?? 5,
+    positionMethod: () => options.positionMethod?.(),
+    collisionBoundary: () => options.collisionBoundary?.(),
+    collisionAvoidance: () => options.collisionAvoidance?.(),
+    disableAnchorTracking: () => Boolean(options.disableAnchorTracking?.()),
+    flip: () => true,
+    slide: () => true,
+    overlap: () => Boolean(options.sticky?.()),
+    hideWhenDetached: () => Boolean(options.hideWhenDetached?.()),
+    inline: options.inline,
+    sameWidth: () => Boolean(options.sameWidth?.()),
+    useOffsetPosition: () => Boolean(options.useOffsetPosition?.()),
+    skipTransform: () => Boolean(options.skipTransform?.()),
+    onArrowPositionChange: setArrowData,
+    onPlacementChange(actualPlacement) {
+      const parsed = parseFloatingPlacement(actualPlacement)
+      setActualSide(parsed.side)
+      setActualAlign(parsed.align)
+    },
+    onPositionedChange(isPositioned) {
+      if (isPositioned && options.syncPositionerSizeVars) {
+        syncPositionerSize(untrack(options.floatingElement))
+      }
+      options.onPositionedChange?.(isPositioned)
+    },
+  })
+
+  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
+  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
+  const setArrowElement = (element: HTMLElement | undefined): void => {
+    setArrowEl(element)
+  }
+
+  return {
+    side: resolvedSide,
+    align: resolvedAlign,
+    anchorHidden,
+    arrowUncentered,
+    arrowStyles,
+    setArrowElement,
+    positionerContextValue: {
+      side: resolvedSide,
+      align: resolvedAlign,
+      anchorHidden,
+      arrowUncentered,
+      arrowStyles,
+      setArrowElement,
+    },
+  }
+}
+
+export function FloatingPortal(props: {
+  owner: FloatingOverlayOwner
+  mounted: Accessor<boolean>
+  portalProps: BaseUIComponentProps<'div', Record<string, unknown>> & {
+    container?: Element | ShadowRoot | null | undefined
+    keepMounted?: boolean | undefined
+  }
+}): JSX.Element {
+  const portalProps = untrack(() => props.portalProps)
+  const owner = untrack(() => props.owner)
+  const keepMounted = () => Boolean(portalProps.keepMounted)
+  const shouldRender = () => keepMounted() || props.mounted()
+  const rest = omit(portalProps, 'container', 'keepMounted', 'ref')
+
+  return (
+    <Show when={shouldRender()}>
+      <OverlayPortalProvider owner={owner} value={{ keepMounted }}>
+        <Portal mount={portalProps.container ?? undefined}>
+          <Render defaultTag="div" {...rest} ref={portalProps.ref} />
+        </Portal>
+      </OverlayPortalProvider>
+    </Show>
+  )
+}
+
+export function FloatingArrow<State extends Record<string, unknown>>(props: {
+  owner: FloatingOverlayOwner
+  open: Accessor<boolean>
+  instant?: Accessor<string | undefined>
+  disableStartingTransition?: boolean
+  state: State
+  arrowProps: BaseUIComponentProps<'div', State>
+}): JSX.Element {
+  const owner = untrack(() => props.owner)
+  const arrowProps = untrack(() => props.arrowProps)
+  const positioner = useOverlayPositionerContext(owner)
+  const [el, setEl] = createSignal<HTMLElement>()
+
+  createEffect(el, (node) => {
+    positioner.setArrowElement(node)
+    return () => {
+      positioner.setArrowElement(undefined)
+    }
+  })
+
+  const baseStyle = (): JSX.CSSProperties => {
+    const arrowStyles = positioner.arrowStyles()
+    if (props.disableStartingTransition) {
+      return { ...arrowStyles, transition: 'none' }
+    }
+    return arrowStyles
+  }
+
+  const rest = omit(arrowProps, 'ref')
+
+  return (
+    <Render
+      defaultTag="div"
+      state={props.state}
+      aria-hidden="true"
+      data-open={props.open() ? '' : undefined}
+      data-closed={props.open() ? undefined : ''}
+      data-side={positioner.side()}
+      data-align={positioner.align()}
+      data-uncentered={positioner.arrowUncentered() ? '' : undefined}
+      data-instant={props.instant?.()}
+      {...(rest as Record<string, unknown>)}
+      ref={[arrowProps.ref, (node) => setEl(node)]}
+      baseStyle={baseStyle()}
+    />
+  )
+}
+
+export function FloatingBackdrop<State extends Record<string, unknown>>(props: {
+  mounted: Accessor<boolean>
+  transition: TransitionStatusController
+  pointerEventsNone?: Accessor<boolean>
+  state: State
+  backdropProps: BaseUIComponentProps<'div', State>
+}): JSX.Element {
+  const backdropProps = untrack(() => props.backdropProps)
+  const [el, setEl] = createSignal<HTMLElement>()
+
+  createEffect(el, (node) => {
+    if (!node) {
+      return
+    }
+    return props.transition.registerElement(node)
+  })
+
+  const baseStyle = (): JSX.CSSProperties => ({
+    ...(props.pointerEventsNone?.() ? { 'pointer-events': 'none' } : undefined),
+    'user-select': 'none',
+    '-webkit-user-select': 'none',
+  })
+
+  const rest = omit(backdropProps, 'ref')
+
+  return (
+    <Render
+      defaultTag="div"
+      state={props.state}
+      role="presentation"
+      hidden={!props.mounted() ? true : undefined}
+      {...props.transition.dataAttrs}
+      {...(rest as Record<string, unknown>)}
+      ref={[backdropProps.ref, (node) => setEl(node)]}
+      baseStyle={baseStyle()}
+    />
+  )
+}

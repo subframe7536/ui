@@ -1,10 +1,12 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit } from 'solid-js'
 
-import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
-import type { FloatingArrowData } from '../../internals/overlay/floating'
-import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import {
+  OverlayPositionerProvider,
+  useOverlayPortalContext,
+} from '../../internals/overlay/floating-context'
+import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { Render } from '../../internals/render'
 import type {
   Align,
@@ -13,10 +15,7 @@ import type {
   PositionMethod,
   Side,
 } from '../../internals/types'
-import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
-
-import { TooltipPositionerProvider } from './TooltipPositionerContext'
 
 export interface TooltipPositionerState extends Record<string, unknown> {
   /**
@@ -111,21 +110,10 @@ export interface TooltipPositionerProps extends BaseUIComponentProps<
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const anchorHidden = (): boolean => false
-
-/**
- * Positions the tooltip against the trigger.
- * Renders a `<div>` element.
- *
- * Documentation: [Base UI Tooltip](https://base-ui.com/react/components/tooltip)
- */
 export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const keepMounted = useTooltipPortalContext()
+  const portalCtx = useOverlayPortalContext('Tooltip')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [arrowData, setArrowData] = createSignal<FloatingArrowData | undefined>(undefined)
-  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)
@@ -133,30 +121,6 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
       ctx.setPositionerElement(undefined)
     }
   })
-
-  const requestedSide = createMemo<Side>(() => props.side ?? 'top')
-  const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
-  const [actualSide, setActualSide] = createSignal<Side | undefined>(undefined)
-  const [actualAlign, setActualAlign] = createSignal<Align | undefined>(undefined)
-
-  const resolvedSide = createMemo<Side>(() => actualSide() ?? requestedSide())
-  const resolvedAlign = createMemo<Align>(() => actualAlign() ?? requestedAlign())
-
-  createEffect(
-    () => ({ s: requestedSide(), a: requestedAlign() }),
-    () => {
-      setActualSide(undefined)
-      setActualAlign(undefined)
-    },
-  )
-
-  createEffect(
-    () => ({ s: resolvedSide(), a: resolvedAlign() }),
-    ({ s, a }) => {
-      ctx.setSide(s)
-      ctx.setAlign(a)
-    },
-  )
 
   const getReferenceElement = (): ReferenceElement | undefined => {
     const baseAnchor =
@@ -177,55 +141,33 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     return baseAnchor
   }
 
-  useFloatingPosition({
-    open: ctx.mounted,
+  const positioner = useOverlayPositioner({
+    mounted: ctx.mounted,
     floatingElement: el,
-    contentElement: el,
-    arrowElement: arrowEl,
-    arrowPadding: () => props.arrowPadding,
     getReferenceElement,
-    placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
-    gutter: () => props.sideOffset ?? 0,
-    shift: () => props.alignOffset ?? 0,
-    overflowPadding: () => props.collisionPadding ?? 5,
+    side: () => props.side,
+    defaultSide: 'top',
+    align: () => props.align,
+    sideOffset: () => props.sideOffset,
+    alignOffset: () => props.alignOffset,
+    collisionPadding: () => props.collisionPadding,
+    arrowPadding: () => props.arrowPadding,
     positionMethod: () => props.positionMethod,
     collisionBoundary: () => props.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
-    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
-    flip: () => true,
-    slide: () => true,
-    overlap: () => Boolean(props.sticky),
-    hideWhenDetached: () => Boolean(props.hideWhenDetached),
-    sameWidth: () => false,
-    onArrowPositionChange: setArrowData,
-    onPlacementChange(actualPlacement) {
-      const parsed = parseFloatingPlacement(actualPlacement)
-      setActualSide(parsed.side)
-      setActualAlign(parsed.align)
-    },
-    onPositionedChange() {
-      const node = untrack(el)
-      if (node) {
-        const rect = node.getBoundingClientRect()
-        node.style.setProperty('--positioner-width', `${rect.width}px`)
-        node.style.setProperty('--positioner-height', `${rect.height}px`)
-      }
+    disableAnchorTracking: () => props.disableAnchorTracking,
+    sticky: () => props.sticky,
+    hideWhenDetached: () => props.hideWhenDetached,
+    syncPositionerSizeVars: true,
+    onPlacementChange(s, a) {
+      ctx.setSide(s)
+      ctx.setAlign(a)
     },
   })
 
   const instant = createMemo<string | undefined>(() =>
     ctx.trackCursorAxis() !== 'none' ? 'tracking-cursor' : ctx.instantType(),
   )
-
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
-
-  const positionerContextValue = {
-    side: resolvedSide,
-    align: resolvedAlign,
-    arrowRef: (node: HTMLElement | undefined) => setArrowEl(node),
-    arrowUncentered,
-    arrowStyles,
-  }
 
   const isInert = createMemo(
     () => !ctx.open() || ctx.trackCursorAxis() === 'both' || ctx.disableHoverablePopup(),
@@ -265,13 +207,13 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
       return ctx.open()
     },
     get side() {
-      return resolvedSide()
+      return positioner.side()
     },
     get align() {
-      return resolvedAlign()
+      return positioner.align()
     },
     get anchorHidden() {
-      return anchorHidden()
+      return positioner.anchorHidden()
     },
     get instant() {
       return instant()
@@ -279,23 +221,23 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   }
 
   return (
-    <TooltipPositionerProvider value={positionerContextValue}>
+    <OverlayPositionerProvider owner="Tooltip" value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
         role="presentation"
-        hidden={keepMounted() && !ctx.mounted() ? true : undefined}
+        hidden={portalCtx.keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}
         data-closed={ctx.open() ? undefined : ''}
-        data-side={resolvedSide()}
-        data-align={resolvedAlign()}
-        data-anchor-hidden={anchorHidden() ? '' : undefined}
+        data-side={positioner.side()}
+        data-align={positioner.align()}
+        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         data-instant={instant()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
-    </TooltipPositionerProvider>
+    </OverlayPositionerProvider>
   )
 }
 

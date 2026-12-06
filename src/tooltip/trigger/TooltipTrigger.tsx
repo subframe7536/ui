@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -12,7 +13,6 @@ import { useOptionalTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipContextValue } from '../root/TooltipRootContext'
 import type { TooltipHandle } from '../store/TooltipHandle'
 import { OPEN_DELAY } from '../utils/constants'
-import { createTooltipChangeEventDetails } from '../utils/event-details'
 
 const TOOLTIP_TRIGGER_IDENTIFIER = 'data-base-ui-tooltip-trigger'
 
@@ -141,7 +141,7 @@ export function TooltipTrigger<Payload = unknown>(
           if (currentCtx && untrack(currentCtx.activeTriggerId) === id) {
             currentCtx.cancelPendingOpen()
             if (untrack(currentCtx.open)) {
-              currentCtx.setOpen(false, createTooltipChangeEventDetails(REASONS.none))
+              currentCtx.setOpen(false, createOverlayChangeEventDetails(REASONS.none))
             }
           }
         }
@@ -215,7 +215,7 @@ export function TooltipTrigger<Payload = unknown>(
     } else {
       ctx.setInstantType(undefined)
     }
-    ctx.setOpen(true, createTooltipChangeEventDetails(reason, event as never, el))
+    ctx.setOpen(true, createOverlayChangeEventDetails(reason, event as never, el))
   }
 
   const handlePointerEnter = (event: PointerEvent) => {
@@ -234,7 +234,7 @@ export function TooltipTrigger<Payload = unknown>(
       if (untrack(isOpenedByThisTrigger)) {
         ctx.setOpen(
           false,
-          createTooltipChangeEventDetails(REASONS.triggerPress, event, untrack(triggerEl)),
+          createOverlayChangeEventDetails(REASONS.triggerPress, event, untrack(triggerEl)),
         )
       }
     }
@@ -250,7 +250,7 @@ export function TooltipTrigger<Payload = unknown>(
       if (untrack(isOpenedByThisTrigger)) {
         ctx.setOpen(
           false,
-          createTooltipChangeEventDetails(REASONS.triggerPress, event, untrack(triggerEl)),
+          createOverlayChangeEventDetails(REASONS.triggerPress, event, untrack(triggerEl)),
         )
       }
     }
@@ -341,11 +341,11 @@ export function TooltipTrigger<Payload = unknown>(
     if (delayMs > 0) {
       ctx.scheduleClose(delayMs, () => {
         if (!untrack(ctx.isPointerInPopup) && !untrack(ctx.isPointerInTrigger)) {
-          ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
+          ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
         }
       })
     } else {
-      ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
+      ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
     }
   }
 
@@ -371,7 +371,7 @@ export function TooltipTrigger<Payload = unknown>(
     if (popup && related && containsComposed(popup, related)) {
       return
     }
-    ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerFocus, event))
+    ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerFocus, event))
   }
 
   const rest = omit(

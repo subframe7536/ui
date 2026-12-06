@@ -5,15 +5,13 @@ import type { Accessor } from 'solid-js'
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
-import { attachEventListener } from '../../internals/event-listener'
 import { containsComposed, getActiveElement, isHTMLElement } from '../../internals/overlay/dom'
+import { createHoverController } from '../../internals/overlay/hover'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
-import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type {
   TransitionStatus,
@@ -31,7 +29,6 @@ import {
 import type {
   NavigationMenuActivationDirection,
   NavigationMenuChildNode,
-  NavigationMenuPopupAutoSizeResetState,
   NavigationMenuRootContextValue,
 } from './NavigationMenuRootContext'
 
@@ -259,9 +256,14 @@ export function NavigationMenuRoot<Value = any>(
   const afterInsideRef: { current: HTMLSpanElement | null } = { current: null }
   const beforeOutsideRef: { current: HTMLSpanElement | null } = { current: null }
   const afterOutsideRef: { current: HTMLSpanElement | null } = { current: null }
-  const popupAutoSizeResetRef: NavigationMenuPopupAutoSizeResetState = {
-    abortController: null,
-    owner: null,
+  let beforeValueSwitchListener: (() => void) | undefined
+  const registerBeforeValueSwitch = (listener: (() => void) | undefined): (() => void) => {
+    beforeValueSwitchListener = listener
+    return () => {
+      if (beforeValueSwitchListener === listener) {
+        beforeValueSwitchListener = undefined
+      }
+    }
   }
 
   const openSession = createMemo<number>((prev) => {
@@ -447,29 +449,10 @@ export function NavigationMenuRoot<Value = any>(
   }
 
   // Hover open/close & safe-polygon pointer-events management
-  const hoverOpenTimeout = createTimeout()
-  const hoverCloseTimeout = createTimeout()
-
-  let blockedScopeEl: HTMLElement | null = null
-  let blockedTriggerEl: HTMLElement | null = null
-  let blockedFloatingEl: HTMLElement | null = null
-  let releaseBlockedMoveListener: (() => void) | undefined
+  const hover = createHoverController()
 
   const restoreOutsidePointerEvents = (): void => {
-    releaseBlockedMoveListener?.()
-    releaseBlockedMoveListener = undefined
-    if (blockedScopeEl) {
-      blockedScopeEl.style.pointerEvents = ''
-      blockedScopeEl = null
-    }
-    if (blockedTriggerEl) {
-      blockedTriggerEl.style.pointerEvents = ''
-      blockedTriggerEl = null
-    }
-    if (blockedFloatingEl) {
-      blockedFloatingEl.style.pointerEvents = ''
-      blockedFloatingEl = null
-    }
+    hover.restoreOutsidePointerEvents()
   }
 
   const blockOutsidePointerEvents = (
@@ -479,59 +462,18 @@ export function NavigationMenuRoot<Value = any>(
     safeSide: Side = 'bottom',
     originPointer?: Point,
   ): void => {
-    restoreOutsidePointerEvents()
-    blockedScopeEl = scopeElement
-    blockedTriggerEl = triggerEl
-    blockedFloatingEl = floatingEl
-    scopeElement.style.pointerEvents = 'none'
-    triggerEl.style.pointerEvents = 'auto'
-    floatingEl.style.pointerEvents = 'auto'
-
-    const doc = scopeElement.ownerDocument
-    releaseBlockedMoveListener = attachEventListener(
-      doc,
-      'mousemove',
-      (event) => {
-        const target = event.target as Node | null
-        if (target && containsComposed(floatingEl, target)) {
-          restoreOutsidePointerEvents()
-          return
-        }
-        const triggerRect = triggerEl.getBoundingClientRect()
-        const inTrigger =
-          triggerRect.width > 0 &&
-          triggerRect.height > 0 &&
-          event.clientX >= triggerRect.left &&
-          event.clientX <= triggerRect.right &&
-          event.clientY >= triggerRect.top &&
-          event.clientY <= triggerRect.bottom
-        if (inTrigger) {
-          return
-        }
-        const floatingRect = floatingEl.getBoundingClientRect()
-        if (floatingRect.width <= 0 && floatingRect.height <= 0) {
-          restoreOutsidePointerEvents()
-          return
-        }
-        if (!isPointerInSafeArea(event, safeSide, triggerEl, floatingEl, originPointer, 2)) {
-          restoreOutsidePointerEvents()
-        }
-      },
-      true,
-    )
+    hover.blockOutsidePointerEvents({
+      scopeElement,
+      triggerElement: triggerEl,
+      floatingElement: floatingEl,
+      safeSide,
+      originPointer,
+    })
   }
-
-  onCleanup(() => {
-    hoverOpenTimeout.clear()
-    hoverCloseTimeout.clear()
-    restoreOutsidePointerEvents()
-  })
 
   createEffect(open, (isOpen) => {
     if (!isOpen) {
-      hoverOpenTimeout.clear()
-      hoverCloseTimeout.clear()
-      restoreOutsidePointerEvents()
+      hover.clearAll()
     }
   })
 
@@ -552,6 +494,14 @@ export function NavigationMenuRoot<Value = any>(
 
     const currentValue = untrack(value)
     if (nextValue !== currentValue) {
+      if (
+        currentValue !== undefined &&
+        currentValue !== null &&
+        nextValue !== undefined &&
+        nextValue !== null
+      ) {
+        beforeValueSwitchListener?.()
+      }
       const committed = setValueControllable(nextValue, changeEventDetails)
       if (!committed && changeEventDetails.isCanceled) {
         return
@@ -578,11 +528,11 @@ export function NavigationMenuRoot<Value = any>(
   }
 
   const cancelHoverOpen = (): void => {
-    hoverOpenTimeout.clear()
+    hover.cancelOpen()
   }
 
   const cancelHoverClose = (): void => {
-    hoverCloseTimeout.clear()
+    hover.cancelClose()
     parentRootContext?.onChildHoverEnter()
   }
 
@@ -592,37 +542,24 @@ export function NavigationMenuRoot<Value = any>(
     event: MouseEvent,
     triggerEl?: Element,
   ): void => {
-    hoverCloseTimeout.clear()
     parentRootContext?.onChildHoverEnter()
-    if (delayMs <= 0) {
-      hoverOpenTimeout.clear()
-      setValue(itemValue, createChangeEventDetails(REASONS.triggerHover, event, triggerEl))
-      return
-    }
-    hoverOpenTimeout.start(delayMs, () => {
+    hover.scheduleOpen(delayMs, () => {
       setValue(itemValue, createChangeEventDetails(REASONS.triggerHover, event, triggerEl))
     })
   }
 
   const scheduleHoverClose = (delayMs: number, event: MouseEvent, triggerEl?: Element): void => {
-    hoverOpenTimeout.clear()
-    const doClose = () => {
+    hover.scheduleClose(delayMs, () => {
       if (hasOpenChild()) {
         return
       }
       setValue(null, createChangeEventDetails(REASONS.triggerHover, event, triggerEl))
       parentRootContext?.onChildHoverLeave(event)
-    }
-    if (delayMs <= 0) {
-      hoverCloseTimeout.clear()
-      doClose()
-      return
-    }
-    hoverCloseTimeout.start(delayMs, doClose)
+    })
   }
 
   const onChildHoverEnter = (): void => {
-    hoverCloseTimeout.clear()
+    hover.cancelClose()
     parentRootContext?.onChildHoverEnter()
   }
 
@@ -720,7 +657,7 @@ export function NavigationMenuRoot<Value = any>(
     afterInsideRef,
     beforeOutsideRef,
     afterOutsideRef,
-    popupAutoSizeResetRef,
+    registerBeforeValueSwitch,
     layerEntry,
     scheduleHoverOpen,
     cancelHoverOpen,

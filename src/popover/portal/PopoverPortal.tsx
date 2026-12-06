@@ -1,12 +1,8 @@
-import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { usePopoverContext } from '../root/PopoverRootContext'
-
-import { PopoverPortalProvider } from './PopoverPortalContext'
 
 export interface PopoverPortalState extends Record<string, unknown> {}
 
@@ -29,19 +25,7 @@ export interface PopoverPortalProps extends BaseUIComponentProps<'div', PopoverP
  */
 export function PopoverPortal(props: PopoverPortalProps): JSX.Element {
   const ctx = usePopoverContext()
-  const keepMounted = () => Boolean(props.keepMounted)
-  const shouldRender = () => keepMounted() || ctx.mounted()
-  const rest = omit(props, 'container', 'keepMounted', 'ref')
-
-  return (
-    <Show when={shouldRender()}>
-      <PopoverPortalProvider value={{ keepMounted }}>
-        <Portal mount={props.container ?? undefined}>
-          <Render defaultTag="div" {...rest} ref={props.ref} />
-        </Portal>
-      </PopoverPortalProvider>
-    </Show>
-  )
+  return <FloatingPortal owner="Popover" mounted={ctx.mounted} portalProps={props} />
 }
 
 export namespace PopoverPortal {

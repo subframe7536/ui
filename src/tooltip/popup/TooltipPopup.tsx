@@ -2,16 +2,18 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
+import {
+  useOverlayPortalContext,
+  useOverlayPositionerContext,
+} from '../../internals/overlay/floating-context'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
-import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipInstantType } from '../root/TooltipRootContext'
-import { createTooltipChangeEventDetails } from '../utils/event-details'
 
 export interface TooltipPopupState extends Record<string, unknown> {
   /**
@@ -46,8 +48,8 @@ export interface TooltipPopupProps extends BaseUIComponentProps<'div', TooltipPo
  */
 export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const positioner = useTooltipPositionerContext()
-  const keepMounted = useTooltipPortalContext()
+  const positioner = useOverlayPositionerContext('Tooltip')
+  const portalCtx = useOverlayPortalContext('Tooltip')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
 
   createEffect(el, (node) => {
@@ -85,11 +87,11 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
     if (delayMs > 0) {
       ctx.scheduleClose(delayMs, () => {
         if (!untrack(ctx.isPointerInPopup) && !untrack(ctx.isPointerInTrigger)) {
-          ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
+          ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
         }
       })
     } else {
-      ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
+      ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
     }
   }
 
@@ -118,7 +120,7 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
       defaultTag="div"
       state={state}
       tabindex={-1}
-      hidden={keepMounted() && !ctx.mounted() ? true : undefined}
+      hidden={portalCtx.keepMounted() && !ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       data-side={positioner.side()}
       data-align={positioner.align()}

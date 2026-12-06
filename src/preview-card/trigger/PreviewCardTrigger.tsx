@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -11,7 +12,6 @@ import { useOptionalPreviewCardRootContext } from '../root/PreviewCardRootContex
 import type { PreviewCardContextValue } from '../root/PreviewCardRootContext'
 import type { PreviewCardHandle } from '../store/PreviewCardHandle'
 import { CLOSE_DELAY, OPEN_DELAY } from '../utils/constants'
-import { createPreviewCardChangeEventDetails } from '../utils/event-details'
 
 export interface PreviewCardTriggerState extends Record<string, unknown> {
   /**
@@ -132,7 +132,7 @@ export function PreviewCardTrigger<Payload = unknown>(
           if (currentCtx && untrack(currentCtx.activeTriggerId) === id) {
             currentCtx.cancelPendingOpen()
             if (untrack(currentCtx.open)) {
-              currentCtx.setOpen(false, createPreviewCardChangeEventDetails(REASONS.none))
+              currentCtx.setOpen(false, createOverlayChangeEventDetails(REASONS.none))
             }
           }
         }
@@ -191,7 +191,7 @@ export function PreviewCardTrigger<Payload = unknown>(
     } else {
       ctx.setInstantType(undefined)
     }
-    ctx.setOpen(true, createPreviewCardChangeEventDetails(reason, event as never, el))
+    ctx.setOpen(true, createOverlayChangeEventDetails(reason, event as never, el))
   }
 
   const handlePointerEnter = (event: PointerEvent) => {
@@ -283,11 +283,11 @@ export function PreviewCardTrigger<Payload = unknown>(
     if (delayMs > 0) {
       ctx.scheduleClose(delayMs, () => {
         if (!untrack(ctx.isPointerInPopup) && !untrack(ctx.isPointerInTrigger)) {
-          ctx.setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerHover, event))
+          ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
         }
       })
     } else {
-      ctx.setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerHover, event))
+      ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
     }
   }
 
@@ -340,10 +340,10 @@ export function PreviewCardTrigger<Payload = unknown>(
     const delayMs = untrack(resolvedCloseDelay)
     if (delayMs > 0) {
       ctx.scheduleClose(delayMs, () => {
-        ctx.setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerFocus, event))
+        ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerFocus, event))
       })
     } else {
-      ctx.setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerFocus, event))
+      ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerFocus, event))
     }
   }
 

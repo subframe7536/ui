@@ -1,18 +1,16 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 
-import { createControllableValue } from '../../internals/controllable-value'
-import { createChangeEventDetails } from '../../internals/event-details'
-import { attachEventListener } from '../../internals/event-listener'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
-import { containsComposed, isNode } from '../../internals/overlay/dom'
+import { containsComposed } from '../../internals/overlay/dom'
+import { createHoverController } from '../../internals/overlay/hover'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
+import { computeActivationDirection } from '../../internals/overlay/positioner'
+import { createDetachedOverlayRoot } from '../../internals/overlay/root-state'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
 import { REASONS } from '../../internals/reasons'
-import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import type { PopoverHandle } from '../store/PopoverHandle'
@@ -96,68 +94,15 @@ export interface PopoverRootProps<Payload = unknown> {
 export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>): JSX.Element {
   const modal = createMemo(() => props.modal ?? false)
 
-  const [open, setOpenState] = createControllableValue<boolean, PopoverRootChangeEventDetails>({
-    value: () => props.open,
-    defaultValue: () => props.defaultOpen ?? false,
-    onChange(nextOpen, eventDetails) {
-      props.onOpenChange?.(nextOpen, eventDetails)
-    },
-  })
-
-  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
-
-  const transition = createTransitionStatus({
-    open,
-    onOpenChangeComplete(nextOpen) {
-      if (!nextOpen && untrack(unmountPrevented)) {
-        return
-      }
-      props.onOpenChangeComplete?.(nextOpen)
-    },
-  })
-
-  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
-
   const defaultPopupId = createId(undefined, 'popover-popup')
   const [popupId, setPopupId] = createSignal(defaultPopupId())
   const [titleId, setTitleId] = createSignal<string | undefined>(undefined)
   const [descriptionId, setDescriptionId] = createSignal<string | undefined>(undefined)
-  const [triggerElement, setTriggerElementState] = createSignal<HTMLElement | undefined>(undefined)
   const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
-
-  function setTriggerElement(nextEl: HTMLElement | undefined) {
-    const prevEl = untrack(triggerElement)
-    if (untrack(open) && prevEl && nextEl && prevEl !== nextEl) {
-      const prevRect = prevEl.getBoundingClientRect()
-      const nextRect = nextEl.getBoundingClientRect()
-      const dx = nextRect.left - prevRect.left
-      const dy = nextRect.top - prevRect.top
-      const parts: Array<string> = []
-      if (dx > 0) {
-        parts.push('right')
-      } else if (dx < 0) {
-        parts.push('left')
-      }
-      if (dy > 0) {
-        parts.push('down')
-      } else if (dy < 0) {
-        parts.push('up')
-      }
-      setActivationDirection(parts.length > 0 ? parts.join(' ') : undefined)
-    }
-    setTriggerElementState(nextEl)
-  }
-  const [activeTriggerId, setActiveTriggerIdState] = createSignal<string | null>(
-    untrack(() => props.triggerId ?? props.defaultTriggerId ?? null),
-  )
-  const [payload, setPayload] = createSignal<Payload | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
-  const [openReason, setOpenReason] = createSignal<PopoverRootChangeEventReason | undefined>(
-    undefined,
-  )
   const [instantType, setInstantType] = createSignal<PopoverInstantType>(undefined)
   const [closePartCount, setClosePartCount] = createSignal(0)
   const [activeHoverConfig, setActiveHoverConfig] = createSignal<PopoverHoverConfig>({
@@ -166,11 +111,58 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
   })
   const [stickIfOpen, setStickIfOpen] = createSignal(false)
 
-  const localTriggers = new Map<string, PopoverTriggerRegistration<Payload>>()
+  const root = createDetachedOverlayRoot<
+    Payload,
+    PopoverRootChangeEventReason,
+    PopoverTriggerRegistration<Payload>,
+    PopoverRootChangeEventDetails
+  >({
+    open: () => props.open,
+    defaultOpen: () => props.defaultOpen,
+    triggerId: () => props.triggerId,
+    defaultTriggerId: () => props.defaultTriggerId,
+    handle: () => props.handle,
+    actionsRef: () => props.actionsRef,
+    onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
+    onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
+    onTriggerElementChange(prevEl, nextEl, isOpen) {
+      if (isOpen && prevEl && nextEl && prevEl !== nextEl) {
+        setActivationDirection(
+          computeActivationDirection(
+            prevEl.getBoundingClientRect(),
+            nextEl.getBoundingClientRect(),
+            'edge',
+          ),
+        )
+      }
+    },
+    onOpenCommitted(nextOpen, eventDetails) {
+      if (nextOpen) {
+        setInstantType(undefined)
+      } else if (eventDetails.reason === REASONS.escapeKey) {
+        setInstantType('dismiss')
+      } else {
+        setInstantType(undefined)
+      }
+    },
+  })
 
-  const resolvedActiveTriggerId = createMemo<string | null>(() =>
-    props.triggerId !== undefined ? props.triggerId : activeTriggerId(),
-  )
+  const {
+    open,
+    mounted,
+    transitionStatus,
+    transition,
+    lastOpenChangeReason: openReason,
+    activeTriggerId,
+    setActiveTriggerId,
+    triggerElement,
+    setTriggerElement,
+    payload,
+    setPayload,
+    registerTrigger,
+    setOpen,
+    createEventDetails,
+  } = root
 
   const hasClosePart = createMemo(() => closePartCount() > 0)
 
@@ -181,80 +173,26 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     }
   }
 
-  function setActiveTriggerId(id: string | null) {
-    setActiveTriggerIdState(id)
-  }
-
-  function findTrigger(triggerId: string): PopoverTriggerRegistration<Payload> | undefined {
-    const local = localTriggers.get(triggerId)
-    if (local) {
-      return local
-    }
-    return untrack(() => props.handle)?.getTrigger(triggerId)
-  }
-
-  function registerTrigger(entry: PopoverTriggerRegistration<Payload>): () => void {
-    localTriggers.set(entry.id, entry)
-    return () => {
-      if (localTriggers.get(entry.id) === entry) {
-        localTriggers.delete(entry.id)
-      }
-    }
-  }
-
   const layerEntry: OverlayStackEntry = {
     contentElement: () => untrack(popupElement),
     triggerElement: () => untrack(triggerElement),
   }
 
-  // Hover & safe-polygon timers
-  let openTimer: ReturnType<typeof setTimeout> | undefined
-  let closeTimer: ReturnType<typeof setTimeout> | undefined
-  let releaseSafePolygonListener: (() => void) | undefined
-
-  function clearOpenTimer() {
-    if (openTimer !== undefined) {
-      clearTimeout(openTimer)
-      openTimer = undefined
-    }
-  }
-
-  function clearCloseTimer() {
-    if (closeTimer !== undefined) {
-      clearTimeout(closeTimer)
-      closeTimer = undefined
-    }
-  }
-
-  function clearSafePolygonListener() {
-    if (releaseSafePolygonListener) {
-      releaseSafePolygonListener()
-      releaseSafePolygonListener = undefined
-    }
-  }
+  const hover = createHoverController()
 
   function cancelHoverClose() {
-    clearCloseTimer()
-    clearSafePolygonListener()
+    hover.cancelClose()
   }
 
   function cancelHoverTimers() {
-    clearOpenTimer()
-    clearCloseTimer()
-    clearSafePolygonListener()
+    hover.clearAll()
   }
-
-  onCleanup(() => {
-    cancelHoverTimers()
-  })
 
   createEffect(open, (isOpen) => {
     if (!isOpen) {
       cancelHoverTimers()
       setStickIfOpen(false)
       setActivationDirection(undefined)
-    } else {
-      setUnmountPrevented(false)
     }
   })
 
@@ -287,64 +225,6 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     },
   )
 
-  // Keep triggerElement and payload in sync with the active trigger when opened via triggerId.
-  createEffect(
-    () => ({ id: resolvedActiveTriggerId(), handle: props.handle }),
-    ({ id }) => {
-      if (!id) {
-        return
-      }
-      const entry = findTrigger(id)
-      if (!entry) {
-        return
-      }
-      const el = untrack(entry.element)
-      if (el) {
-        setTriggerElement(el)
-      }
-      const triggerPayload = untrack(entry.payload)
-      if (triggerPayload !== undefined) {
-        setPayload(() => triggerPayload)
-      }
-    },
-  )
-
-  const preventUnmountFlag = new WeakSet<PopoverRootChangeEventDetails>()
-
-  function createEventDetails(
-    reason: PopoverRootChangeEventReason,
-    event?: Event,
-    trigger?: Element,
-  ): PopoverRootChangeEventDetails {
-    const details = createChangeEventDetails(reason, event as never, trigger, {
-      preventUnmountOnClose() {
-        preventUnmountFlag.add(details)
-      },
-    })
-    return details
-  }
-
-  function setOpen(nextOpen: boolean, eventDetails: PopoverRootChangeEventDetails) {
-    const didChange = setOpenState(nextOpen, eventDetails)
-    if (!didChange && nextOpen && untrack(open) && untrack(() => props.open) !== undefined) {
-      untrack(() => props.onOpenChange?.(nextOpen, eventDetails))
-    }
-    if (!eventDetails.isCanceled) {
-      setOpenReason(eventDetails.reason)
-      if (!nextOpen && preventUnmountFlag.has(eventDetails)) {
-        setUnmountPrevented(true)
-      }
-      if (nextOpen) {
-        setUnmountPrevented(false)
-        setInstantType(undefined)
-      } else if (eventDetails.reason === REASONS.escapeKey) {
-        setInstantType('dismiss')
-      } else {
-        setInstantType(undefined)
-      }
-    }
-  }
-
   function scheduleHoverOpen(
     triggerId: string,
     triggerEl: HTMLElement,
@@ -353,47 +233,29 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     delay: number,
     event: MouseEvent,
   ) {
-    cancelHoverClose()
-    clearOpenTimer()
-
-    const commitOpen = () => {
-      openTimer = undefined
+    hover.scheduleOpen(delay, () => {
       setActiveTriggerId(triggerId)
       setTriggerElement(triggerEl)
       setActiveHoverConfig(hoverConfig)
       if (triggerPayload !== undefined) {
-        setPayload(() => triggerPayload)
+        setPayload(triggerPayload)
       }
       setStickIfOpen(true)
       setOpen(true, createEventDetails(REASONS.triggerHover, event, triggerEl))
-    }
-
-    if (delay <= 0) {
-      commitOpen()
-    } else {
-      openTimer = setTimeout(commitOpen, delay)
-    }
+    })
   }
 
   function startHoverCloseTimer(delay: number, event?: MouseEvent) {
-    clearCloseTimer()
-    const commitClose = () => {
-      closeTimer = undefined
+    hover.scheduleClose(delay, () => {
       if (!untrack(open) || untrack(openReason) !== REASONS.triggerHover) {
         return
       }
       setOpen(false, createEventDetails(REASONS.triggerHover, event, untrack(triggerElement)))
-    }
-
-    if (delay <= 0) {
-      commitClose()
-    } else {
-      closeTimer = setTimeout(commitClose, delay)
-    }
+    })
   }
 
   function scheduleHoverClose(delay: number, event?: MouseEvent, leaveOrigin?: Point) {
-    clearOpenTimer()
+    hover.cancelOpen()
     if (!untrack(open) || untrack(openReason) !== REASONS.triggerHover) {
       return
     }
@@ -402,29 +264,18 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     const popupEl = untrack(popupElement)
 
     if (leaveOrigin && triggerEl && popupEl) {
-      clearSafePolygonListener()
-      const doc = triggerEl.ownerDocument
-      releaseSafePolygonListener = attachEventListener(doc, 'mousemove', (moveEvent) => {
-        const target = moveEvent.target
-        if (
-          isNode(target) &&
-          (containsComposed(triggerEl, target) || containsComposed(popupEl, target))
-        ) {
-          cancelHoverClose()
-          return
-        }
-
-        const inSafeArea = isPointerInSafeArea(
-          moveEvent,
-          untrack(side),
-          triggerEl,
-          popupEl,
-          leaveOrigin,
-        )
-        if (!inSafeArea) {
-          clearSafePolygonListener()
-          startHoverCloseTimer(delay, moveEvent)
-        }
+      hover.startSafePolygon({
+        origin: leaveOrigin,
+        isActive: () => untrack(open) && untrack(openReason) === REASONS.triggerHover,
+        getAnchor: () => untrack(triggerElement),
+        getFloating: () => untrack(popupElement),
+        getSide: () => untrack(side),
+        isInsideTarget: (target, anchor, floating) =>
+          Boolean(
+            target && (containsComposed(anchor, target) || containsComposed(floating, target)),
+          ),
+        onEnterInside: cancelHoverClose,
+        onExitSafeArea: (moveEvent) => startHoverCloseTimer(delay, moveEvent),
       })
       return
     }
@@ -432,64 +283,10 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     startHoverCloseTimer(delay, event)
   }
 
-  function openByTrigger(triggerId: string | null) {
-    if (triggerId === null) {
-      setActiveTriggerId(null)
-      setTriggerElement(undefined)
-      setOpen(true, createEventDetails(REASONS.imperativeAction))
-      return
-    }
-    const entry = findTrigger(triggerId)
-    setActiveTriggerId(triggerId)
-    if (entry) {
-      setTriggerElement(untrack(entry.element))
-      const triggerPayload = untrack(entry.payload)
-      setPayload(() => triggerPayload)
-    } else {
-      setTriggerElement(undefined)
-    }
-    setOpen(
-      true,
-      createEventDetails(
-        REASONS.imperativeAction,
-        undefined,
-        entry ? untrack(entry.element) : undefined,
-      ),
-    )
-  }
-
-  function openWithPayload(nextPayload: Payload) {
-    setActiveTriggerId(null)
-    setTriggerElement(undefined)
-    setPayload(() => nextPayload)
-    setOpen(true, createEventDetails(REASONS.imperativeAction))
-  }
-
-  function closeImperatively() {
-    setOpen(false, createEventDetails(REASONS.imperativeAction))
-  }
-
-  function unmountImperatively() {
-    setUnmountPrevented(false)
-    if (!untrack(open)) {
-      props.onOpenChangeComplete?.(false)
-    }
-  }
-
-  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
-  if (props.actionsRef) {
-    untrack(() =>
-      props.actionsRef?.({
-        close: closeImperatively,
-        unmount: unmountImperatively,
-      }),
-    )
-  }
-
   const contextValue: PopoverContextValue<Payload> = {
     open,
     mounted,
-    transitionStatus: transition.transitionStatus,
+    transitionStatus,
     transition,
     modal,
     openReason,
@@ -504,10 +301,10 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     setDescriptionId,
     triggerElement,
     setTriggerElement,
-    activeTriggerId: resolvedActiveTriggerId,
+    activeTriggerId,
     setActiveTriggerId,
     payload,
-    setPayload: (nextPayload: Payload | undefined) => setPayload(() => nextPayload),
+    setPayload,
     registerTrigger,
     popupElement,
     setPopupElement,
@@ -532,38 +329,11 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     cancelHoverClose,
   }
 
-  const rootAdapter = {
-    context: contextValue,
-    openByTrigger,
-    openWithPayload,
-    close: closeImperatively,
-  }
+  root.registerHandle(contextValue)
 
-  untrack(() => props.handle)?.registerRootSync(rootAdapter)
-
-  createEffect(
-    () => props.handle,
-    (handle) => {
-      if (!handle) {
-        return
-      }
-      return handle.attachRoot(rootAdapter)
-    },
+  return (
+    <PopoverProvider value={contextValue}>{root.renderChildren(props.children)}</PopoverProvider>
   )
-
-  const renderChildren = (): JSX.Element => {
-    const ch = props.children
-    if (typeof ch === 'function') {
-      return (ch as (p: { payload: Payload | undefined }) => JSX.Element)({
-        get payload() {
-          return payload()
-        },
-      })
-    }
-    return ch
-  }
-
-  return <PopoverProvider value={contextValue}>{renderChildren()}</PopoverProvider>
 }
 
 export namespace PopoverRoot {

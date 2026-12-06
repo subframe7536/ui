@@ -1,0 +1,388 @@
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
+
+import { createControllableValue } from '../controllable-value'
+import type { BaseUIChangeEventDetails } from '../event-details'
+import { REASONS } from '../reasons'
+import { createTransitionStatus } from '../transition-status'
+import type { TransitionStatus, TransitionStatusController } from '../transition-status'
+
+import { createOverlayChangeEventDetails } from './dismissal'
+import type { OverlayChangeEventDetails } from './dismissal'
+
+export interface DetachedTriggerEntry<Payload = unknown> {
+  id: string
+  element: Accessor<HTMLElement | undefined>
+  payload: Accessor<Payload | undefined>
+}
+
+export interface DetachedRootActions {
+  unmount: () => void
+  close: () => void
+}
+
+export interface DetachedHandleAdapter<Context, Payload = unknown> {
+  context: Context
+  openByTrigger: (triggerId: string | null) => void
+  openWithPayload: (payload: Payload) => void
+  close: () => void
+}
+
+export interface DetachedHandle<Adapter> {
+  registerRootSync: (adapter: Adapter) => void
+  attachRoot: (adapter: Adapter) => () => void
+  getTrigger: (triggerId: string) => DetachedTriggerEntry<any> | undefined
+}
+
+export interface CreateDetachedOverlayRootOptions<
+  Payload,
+  Reason extends string,
+  TriggerEntry extends DetachedTriggerEntry<Payload>,
+  Details extends BaseUIChangeEventDetails<Reason, any> = OverlayChangeEventDetails<Reason>,
+> {
+  open: Accessor<boolean | undefined>
+  defaultOpen: Accessor<boolean | undefined>
+  triggerId: Accessor<string | null | undefined>
+  defaultTriggerId: Accessor<string | null | undefined>
+  disabled?: Accessor<boolean>
+  handle: Accessor<DetachedHandle<DetachedHandleAdapter<any, Payload>> | undefined>
+  actionsRef: Accessor<((actions: DetachedRootActions) => void) | undefined>
+  onOpenChange?: (open: boolean, eventDetails: Details) => void
+  onOpenChangeComplete?: (open: boolean) => void
+  mapHandleTrigger?: (entry: DetachedTriggerEntry<Payload>) => TriggerEntry
+  onOpenWillCommit?: (nextOpen: boolean, eventDetails: Details) => void
+  onOpenCommitted?: (nextOpen: boolean, eventDetails: Details, wasOpen: boolean) => void
+  onTriggerUnmount?: (entry: TriggerEntry, activeId: string | null, isOpen: boolean) => void
+  onBeforeImperativeOpen?: () => void
+  onTriggerSync?: (entry: TriggerEntry) => void
+  onTriggerElementChange?: (
+    prevEl: HTMLElement | undefined,
+    nextEl: HTMLElement | undefined,
+    isOpen: boolean,
+  ) => void
+  /** Whether `openWithPayload` clears `activeTriggerId` & `triggerElement` (`true` for Popover, `false` for Tooltip/PreviewCard). @default true */
+  resetTriggerOnOpenWithPayload?: boolean
+  /** Whether clearing `activeTriggerId` to `null` while open clears `payload` (`true` for Tooltip). @default false */
+  clearPayloadOnTriggerNull?: boolean
+  /** Whether switching triggers while already open calls `onOpenChange(true, details)` (`true` for Tooltip/PreviewCard, `false` for Popover). @default false */
+  notifyOnTriggerSwitchWhileOpen?: boolean
+  /** Whether function children should execute inside `untrack`. @default false */
+  untrackChildren?: boolean
+}
+
+export interface DetachedOverlayRootController<
+  Payload,
+  Reason extends string,
+  TriggerEntry extends DetachedTriggerEntry<Payload>,
+  Details extends BaseUIChangeEventDetails<Reason, any> = OverlayChangeEventDetails<Reason>,
+> {
+  open: Accessor<boolean>
+  mounted: Accessor<boolean>
+  transitionStatus: Accessor<TransitionStatus>
+  transition: TransitionStatusController
+  activeTriggerId: Accessor<string | null>
+  setActiveTriggerId: (id: string | null) => void
+  triggerElement: Accessor<HTMLElement | undefined>
+  setTriggerElement: (el: HTMLElement | undefined) => void
+  payload: Accessor<Payload | undefined>
+  setPayload: (nextPayload: Payload | undefined) => void
+  lastOpenChangeReason: Accessor<Reason | undefined>
+  triggersVersion: Accessor<number>
+  setOpen: (nextOpen: boolean, eventDetails: Details) => void
+  createEventDetails: (reason: Reason, event?: Event, trigger?: Element) => Details
+  findTrigger: (triggerId: string) => TriggerEntry | undefined
+  registerTrigger: (entry: TriggerEntry) => () => void
+  openByTrigger: (triggerId: string | null) => void
+  openWithPayload: (nextPayload: Payload) => void
+  closeImperatively: () => void
+  unmountImperatively: () => void
+  registerHandle: <Context>(contextValue: Context) => void
+  renderChildren: (
+    children: JSX.Element | ((props: { payload: Payload | undefined }) => JSX.Element),
+    resolvedPayload?: Accessor<Payload | undefined>,
+  ) => JSX.Element
+}
+
+/**
+ * Shared state/lifecycle controller for detached-trigger overlays (`Popover`, `Tooltip`,
+ * `PreviewCard`): controllable open state, transition status with unmount prevention, trigger
+ * registry, two-phase handle attachment, and payload-aware child rendering.
+ */
+export function createDetachedOverlayRoot<
+  Payload,
+  Reason extends string,
+  TriggerEntry extends DetachedTriggerEntry<Payload> = DetachedTriggerEntry<Payload>,
+  Details extends BaseUIChangeEventDetails<Reason, any> = OverlayChangeEventDetails<Reason>,
+>(
+  options: CreateDetachedOverlayRootOptions<Payload, Reason, TriggerEntry, Details>,
+): DetachedOverlayRootController<Payload, Reason, TriggerEntry, Details> {
+  const [open, setOpenState] = createControllableValue<boolean, Details>({
+    value: options.open,
+    defaultValue: () => options.defaultOpen() ?? false,
+    onChange(nextOpen, eventDetails) {
+      options.onOpenChange?.(nextOpen, eventDetails)
+    },
+  })
+
+  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
+
+  const transition = createTransitionStatus({
+    open,
+    onOpenChangeComplete(nextOpen) {
+      if (!nextOpen && untrack(unmountPrevented)) {
+        return
+      }
+      options.onOpenChangeComplete?.(nextOpen)
+    },
+  })
+
+  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
+
+  const [activeTriggerIdState, setActiveTriggerIdState] = createSignal<string | null>(
+    untrack(() => options.triggerId() ?? options.defaultTriggerId() ?? null),
+  )
+  const [triggerElement, setTriggerElementState] = createSignal<HTMLElement | undefined>(undefined)
+  const setTriggerElement = (nextEl: HTMLElement | undefined): void => {
+    options.onTriggerElementChange?.(untrack(triggerElement), nextEl, untrack(open))
+    setTriggerElementState(nextEl)
+  }
+  const [payloadState, setPayloadState] = createSignal<Payload | undefined>(undefined)
+  const [lastOpenChangeReason, setLastOpenChangeReason] = createSignal<Reason | undefined>(
+    undefined,
+  )
+  const [triggersVersion, setTriggersVersion] = createSignal(0)
+
+  const localTriggers = new Map<string, TriggerEntry>()
+
+  const activeTriggerId = createMemo<string | null>(() => {
+    const controlled = options.triggerId()
+    return controlled !== undefined ? controlled : activeTriggerIdState()
+  })
+
+  function setActiveTriggerId(id: string | null): void {
+    setActiveTriggerIdState(id)
+  }
+
+  function setPayload(nextPayload: Payload | undefined): void {
+    setPayloadState(() => nextPayload)
+  }
+
+  function createEventDetails(reason: Reason, event?: Event, trigger?: Element): Details {
+    return createOverlayChangeEventDetails(reason, event, trigger) as unknown as Details
+  }
+
+  function findTrigger(triggerId: string): TriggerEntry | undefined {
+    const local = localTriggers.get(triggerId)
+    if (local) {
+      return local
+    }
+    const handleTrigger = untrack(options.handle)?.getTrigger(triggerId)
+    if (!handleTrigger) {
+      return undefined
+    }
+    return options.mapHandleTrigger
+      ? options.mapHandleTrigger(handleTrigger)
+      : (handleTrigger as unknown as TriggerEntry)
+  }
+
+  function registerTrigger(entry: TriggerEntry): () => void {
+    localTriggers.set(entry.id, entry)
+    setTriggersVersion((v) => v + 1)
+    return () => {
+      if (localTriggers.get(entry.id) === entry) {
+        localTriggers.delete(entry.id)
+        setTriggersVersion((v) => v + 1)
+      }
+      options.onTriggerUnmount?.(entry, untrack(activeTriggerId), untrack(open))
+    }
+  }
+
+  function setOpen(nextOpen: boolean, eventDetails: Details): void {
+    if (nextOpen && untrack(() => options.disabled?.())) {
+      return
+    }
+    const details = eventDetails as Details & { readonly isUnmountPrevented?: () => boolean }
+    options.onOpenWillCommit?.(nextOpen, details)
+    if (nextOpen) {
+      setUnmountPrevented(false)
+    }
+
+    const wasOpen = untrack(open)
+    if (options.notifyOnTriggerSwitchWhileOpen && nextOpen && wasOpen && details.trigger) {
+      untrack(() => options.onOpenChange?.(true, details))
+      if (details.isCanceled) {
+        return
+      }
+      setLastOpenChangeReason(() => details.reason as Reason)
+      options.onOpenCommitted?.(true, details, wasOpen)
+      return
+    }
+
+    const didChange = setOpenState(nextOpen, details)
+    if (!didChange && details.isCanceled) {
+      return
+    }
+    if (
+      !options.notifyOnTriggerSwitchWhileOpen &&
+      !didChange &&
+      nextOpen &&
+      wasOpen &&
+      untrack(options.open) !== undefined
+    ) {
+      untrack(() => options.onOpenChange?.(nextOpen, details))
+    }
+
+    if (!details.isCanceled) {
+      setLastOpenChangeReason(() => details.reason as Reason)
+      if (!nextOpen && details.isUnmountPrevented?.()) {
+        setUnmountPrevented(true)
+      }
+      options.onOpenCommitted?.(nextOpen, details, wasOpen)
+    }
+  }
+
+  // Sync triggerElement and payload when activeTriggerId changes or local triggers register.
+  let prevSyncedTriggerId: string | null = untrack(activeTriggerId)
+  createEffect(
+    () => [activeTriggerId(), open(), options.handle(), triggersVersion()] as const,
+    ([id, isOpen]) => {
+      const prevId = prevSyncedTriggerId
+      prevSyncedTriggerId = id
+      if (id === undefined || id === null) {
+        if (options.clearPayloadOnTriggerNull && isOpen && prevId !== null) {
+          setPayload(undefined)
+        }
+        return
+      }
+      const entry = findTrigger(id)
+      if (!entry) {
+        return
+      }
+      const el = untrack(entry.element)
+      if (el) {
+        setTriggerElement(el)
+      }
+      const triggerPayload = untrack(entry.payload)
+      if (triggerPayload !== undefined) {
+        setPayload(triggerPayload)
+      }
+      options.onTriggerSync?.(entry)
+    },
+  )
+
+  function openByTrigger(triggerId: string | null): void {
+    options.onBeforeImperativeOpen?.()
+    if (triggerId === null) {
+      setActiveTriggerId(null)
+      setTriggerElement(undefined)
+      setOpen(true, createEventDetails(REASONS.imperativeAction as Reason))
+      return
+    }
+    const entry = findTrigger(triggerId)
+    setActiveTriggerId(triggerId)
+    if (entry) {
+      setTriggerElement(untrack(entry.element))
+      setPayload(untrack(entry.payload))
+    } else {
+      setTriggerElement(undefined)
+    }
+    setOpen(
+      true,
+      createEventDetails(
+        REASONS.imperativeAction as Reason,
+        undefined,
+        entry ? untrack(entry.element) : undefined,
+      ),
+    )
+  }
+
+  function openWithPayload(nextPayload: Payload): void {
+    options.onBeforeImperativeOpen?.()
+    if (options.resetTriggerOnOpenWithPayload !== false) {
+      setActiveTriggerId(null)
+      setTriggerElement(undefined)
+    }
+    setPayload(nextPayload)
+    setOpen(true, createEventDetails(REASONS.imperativeAction as Reason))
+  }
+
+  function closeImperatively(): void {
+    setOpen(false, createEventDetails(REASONS.imperativeAction as Reason))
+  }
+
+  function unmountImperatively(): void {
+    setUnmountPrevented(false)
+    if (!untrack(open)) {
+      options.onOpenChangeComplete?.(false)
+    }
+  }
+
+  const actions: DetachedRootActions = {
+    close: closeImperatively,
+    unmount: unmountImperatively,
+  }
+
+  createEffect(options.actionsRef, (refFn) => {
+    if (refFn) {
+      untrack(() => refFn(actions))
+    }
+  })
+
+  function registerHandle<Context>(contextValue: Context): void {
+    const adapter: DetachedHandleAdapter<Context, Payload> = {
+      context: contextValue,
+      openByTrigger,
+      openWithPayload,
+      close: closeImperatively,
+    }
+    untrack(options.handle)?.registerRootSync(adapter)
+    createEffect(options.handle, (handle) => {
+      if (!handle) {
+        return
+      }
+      return handle.attachRoot(adapter)
+    })
+  }
+
+  function renderChildren(
+    children: JSX.Element | ((props: { payload: Payload | undefined }) => JSX.Element),
+    resolvedPayload: Accessor<Payload | undefined> = payloadState,
+  ): JSX.Element {
+    if (typeof children === 'function') {
+      const invoke = () =>
+        (children as (p: { payload: Payload | undefined }) => JSX.Element)({
+          get payload() {
+            return resolvedPayload()
+          },
+        })
+      return options.untrackChildren ? untrack(invoke) : invoke()
+    }
+    return children
+  }
+
+  return {
+    open,
+    mounted,
+    transitionStatus: transition.transitionStatus,
+    transition,
+    activeTriggerId,
+    setActiveTriggerId,
+    triggerElement,
+    setTriggerElement,
+    payload: payloadState,
+    setPayload,
+    lastOpenChangeReason,
+    triggersVersion,
+    setOpen,
+    createEventDetails,
+    findTrigger,
+    registerTrigger,
+    openByTrigger,
+    openWithPayload,
+    closeImperatively,
+    unmountImperatively,
+    registerHandle,
+    renderChildren,
+  }
+}

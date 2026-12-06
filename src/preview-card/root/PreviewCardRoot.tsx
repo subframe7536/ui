@@ -2,25 +2,20 @@ import type { Coords } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
-import { createControllableValue } from '../../internals/controllable-value'
-import { containsComposed } from '../../internals/overlay/dom'
-import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import {
-  isInsideOverlayLayer,
-  isTopOverlay,
-  pushOverlayLayer,
-} from '../../internals/overlay/overlay-stack'
+  createOverlayChangeEventDetails,
+  createOverlayDismissal,
+} from '../../internals/overlay/dismissal'
+import { containsComposed } from '../../internals/overlay/dom'
+import { createHoverController } from '../../internals/overlay/hover'
+import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
+import { createDetachedOverlayRoot } from '../../internals/overlay/root-state'
 import { REASONS } from '../../internals/reasons'
-import { createTimeout } from '../../internals/timeout-manager'
-import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import type { PreviewCardHandle } from '../store/PreviewCardHandle'
 import { CLOSE_DELAY } from '../utils/constants'
-import { createPreviewCardChangeEventDetails } from '../utils/event-details'
-import type { InternalPreviewCardEventDetails } from '../utils/event-details'
 
 import {
   PreviewCardRootProvider,
@@ -109,41 +104,10 @@ export function PreviewCardRoot<Payload = unknown>(
   const parentCtx = useOptionalPreviewCardRootContext()
   const rootId = createId(undefined, 'preview-card-root')()
 
-  const [open, setOpenState] = createControllableValue<boolean, PreviewCardRootChangeEventDetails>({
-    value: () => props.open,
-    defaultValue: () => props.defaultOpen ?? false,
-    onChange(nextOpen, eventDetails) {
-      props.onOpenChange?.(nextOpen, eventDetails)
-    },
-  })
-
-  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
-
-  const transition = createTransitionStatus({
-    open,
-    onOpenChangeComplete(nextOpen) {
-      if (!nextOpen && untrack(unmountPrevented)) {
-        return
-      }
-      props.onOpenChangeComplete?.(nextOpen)
-    },
-  })
-
-  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
-
   const [instantType, setInstantType] = createSignal<PreviewCardInstantType>(undefined)
-  const [lastOpenChangeReason, setLastOpenChangeReason] = createSignal<
-    PreviewCardRootChangeEventReason | undefined
-  >(undefined)
-  const [activeTriggerIdState, setActiveTriggerIdState] = createSignal<string | null>(
-    untrack(() => props.triggerId ?? props.defaultTriggerId ?? null),
-  )
-  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [previousTriggerRect, setPreviousTriggerRect] = createSignal<DOMRect | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [payloadState, setPayloadState] = createSignal<Payload | undefined>(undefined)
-  const [triggerVersion, setTriggerVersion] = createSignal(0)
   const [closeDelay, setCloseDelay] = createSignal(CLOSE_DELAY)
   const [inlineRectCoords, setInlineRectCoords] = createSignal<Coords | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
@@ -155,40 +119,89 @@ export function PreviewCardRoot<Payload = unknown>(
   let pointerInPopup = false
   let pointerInTrigger = false
 
-  const openTimer = createTimeout()
-  const closeTimer = createTimeout()
-
-  const localTriggers = new Map<string, PreviewCardTriggerRegistration<Payload>>()
+  const hover = createHoverController()
   const childRoots = new Set<PreviewCardContextValue>()
 
-  const activeTriggerId = createMemo<string | null>(() =>
-    props.triggerId !== undefined ? props.triggerId : activeTriggerIdState(),
-  )
-
-  function setActiveTriggerId(id: string | null) {
-    setActiveTriggerIdState(id)
+  function capturePreviousTriggerRect() {
+    const el = untrack(triggerElement)
+    if (el) {
+      setPreviousTriggerRect(el.getBoundingClientRect())
+    }
   }
 
-  function findTrigger(triggerId: string): PreviewCardTriggerRegistration<Payload> | undefined {
-    const local = localTriggers.get(triggerId)
-    if (local) {
-      return local
-    }
-    const handleTrigger = untrack(() => props.handle)?.getTrigger(triggerId)
-    if (!handleTrigger) {
-      return undefined
-    }
-    return {
+  const root = createDetachedOverlayRoot<
+    Payload,
+    PreviewCardRootChangeEventReason,
+    PreviewCardTriggerRegistration<Payload>
+  >({
+    open: () => props.open,
+    defaultOpen: () => props.defaultOpen,
+    triggerId: () => props.triggerId,
+    defaultTriggerId: () => props.defaultTriggerId,
+    handle: () => props.handle,
+    actionsRef: () => props.actionsRef,
+    resetTriggerOnOpenWithPayload: false,
+    notifyOnTriggerSwitchWhileOpen: true,
+    untrackChildren: true,
+    onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
+    onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
+    mapHandleTrigger: (handleTrigger) => ({
       id: handleTrigger.id,
       element: handleTrigger.element,
       payload: handleTrigger.payload,
       closeDelay: () => CLOSE_DELAY,
-    }
-  }
+    }),
+    onBeforeImperativeOpen() {
+      capturePreviousTriggerRect()
+      setInlineRectCoords(undefined)
+    },
+    onOpenWillCommit(nextOpen) {
+      if (nextOpen) {
+        hover.cancelClose()
+      } else {
+        hover.cancelOpen()
+        hover.stopSafePolygon()
+      }
+    },
+    onOpenCommitted(nextOpen, eventDetails) {
+      if (nextOpen) {
+        openedByHover = eventDetails.reason === REASONS.triggerHover
+      } else {
+        openedByHover = false
+        setInlineRectCoords(undefined)
+      }
+    },
+    onTriggerUnmount(entry, activeId, isOpen) {
+      if (activeId === entry.id) {
+        hover.cancelOpen()
+        if (isOpen) {
+          root.setOpen(false, createOverlayChangeEventDetails(REASONS.none))
+        }
+      }
+    },
+  })
+
+  const {
+    open,
+    mounted,
+    transitionStatus,
+    transition,
+    lastOpenChangeReason,
+    activeTriggerId,
+    setActiveTriggerId,
+    triggerElement,
+    setTriggerElement,
+    payload: payloadState,
+    setPayload,
+    triggersVersion,
+    findTrigger,
+    registerTrigger,
+    setOpen,
+  } = root
 
   // Derive payload reactively so controlled reopens moving to another trigger never flash `undefined`.
   const payload = createMemo<Payload | undefined>(() => {
-    triggerVersion()
+    triggersVersion()
     const id = activeTriggerId()
     if (id !== undefined && id !== null) {
       const entry = findTrigger(id)
@@ -198,13 +211,6 @@ export function PreviewCardRoot<Payload = unknown>(
     }
     return payloadState()
   })
-
-  function capturePreviousTriggerRect() {
-    const el = untrack(triggerElement)
-    if (el) {
-      setPreviousTriggerRect(el.getBoundingClientRect())
-    }
-  }
 
   function isNodeInPopupSubtree(node: Node | null): boolean {
     if (!node) {
@@ -256,152 +262,56 @@ export function PreviewCardRoot<Payload = unknown>(
     if (delayMs > 0) {
       scheduleClose(delayMs, () => {
         if (!pointerInPopup && !pointerInTrigger) {
-          setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerHover, event))
+          setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
         }
       })
     } else {
-      setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerHover, event))
+      setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
     }
     parentCtx?.handleSubtreeMouseLeave(event)
   }
 
-  let cleanupSafePolygon: (() => void) | undefined
-
-  function stopSafePolygonTracking() {
-    cleanupSafePolygon?.()
-    cleanupSafePolygon = undefined
-  }
-
-  function startSafePolygonTracking(origin: readonly [number, number], closeDelayMs: number) {
-    stopSafePolygonTracking()
-    const anchor = untrack(triggerElement)
-    const floating = untrack(popupElement) ?? untrack(positionerElement)
-    if (!anchor || !floating) {
-      return
-    }
-    const doc = anchor.ownerDocument
-    const onMove = (event: MouseEvent) => {
-      if (!untrack(open)) {
-        stopSafePolygonTracking()
-        return
-      }
-      const target = event.target as Node | null
-      const currentAnchor = untrack(triggerElement)
-      if (
-        (currentAnchor && target && containsComposed(currentAnchor, target)) ||
-        isNodeInPopupSubtree(target)
-      ) {
-        stopSafePolygonTracking()
-        return
-      }
-      const currentFloating = untrack(popupElement) ?? untrack(positionerElement)
-      if (
-        currentAnchor &&
-        currentFloating &&
-        isPointerInSafeArea(event, untrack(side), currentAnchor, currentFloating, origin)
-      ) {
-        return
-      }
-      stopSafePolygonTracking()
-      if (closeDelayMs > 0) {
-        scheduleClose(closeDelayMs, () => {
-          if (!pointerInPopup && !pointerInTrigger) {
-            setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerHover, event))
-          }
-        })
-      } else {
-        setOpen(false, createPreviewCardChangeEventDetails(REASONS.triggerHover, event))
-      }
-    }
-    doc.addEventListener('mousemove', onMove)
-    cleanupSafePolygon = () => {
-      doc.removeEventListener('mousemove', onMove)
-    }
-  }
-
-  onCleanup(() => {
-    stopSafePolygonTracking()
-    openTimer.clear()
-    closeTimer.clear()
-  })
-
   function scheduleOpen(delay: number, fn: () => void) {
-    closeTimer.clear()
-    openTimer.start(delay, fn)
+    hover.scheduleOpen(delay, fn)
   }
 
   function cancelPendingOpen() {
-    openTimer.clear()
+    hover.cancelOpen()
   }
 
   function scheduleClose(delay: number, fn: () => void) {
-    openTimer.clear()
-    closeTimer.start(delay, fn)
+    hover.scheduleClose(delay, fn)
   }
 
   function cancelPendingClose() {
-    closeTimer.clear()
+    hover.cancelClose()
   }
 
-  function setOpen(nextOpen: boolean, eventDetails: PreviewCardRootChangeEventDetails) {
-    if (nextOpen) {
-      closeTimer.clear()
-      stopSafePolygonTracking()
-      setUnmountPrevented(false)
-    } else {
-      openTimer.clear()
-      stopSafePolygonTracking()
-    }
-
-    const wasOpen = untrack(open)
-    const internalDetails = eventDetails as InternalPreviewCardEventDetails
-
-    if (nextOpen && wasOpen && eventDetails.trigger) {
-      // Switching triggers while already open: notify controlled listeners so triggerId can update.
-      untrack(() => props.onOpenChange?.(true, eventDetails))
-      if (eventDetails.isCanceled) {
-        return
-      }
-      setLastOpenChangeReason(eventDetails.reason)
-      if (eventDetails.reason === REASONS.triggerHover) {
-        openedByHover = true
-      }
-      return
-    }
-
-    const committed = setOpenState(nextOpen, eventDetails)
-    if (!committed) {
-      return
-    }
-
-    setLastOpenChangeReason(eventDetails.reason)
-
-    if (nextOpen) {
-      openedByHover = eventDetails.reason === REASONS.triggerHover
-    } else {
-      openedByHover = false
-      setInlineRectCoords(undefined)
-      if (internalDetails.isUnmountPrevented?.()) {
-        setUnmountPrevented(true)
-      }
-    }
+  function stopSafePolygonTracking() {
+    hover.stopSafePolygon()
   }
 
-  function registerTrigger(entry: PreviewCardTriggerRegistration<Payload>): () => void {
-    localTriggers.set(entry.id, entry)
-    setTriggerVersion((v) => v + 1)
-    return () => {
-      if (localTriggers.get(entry.id) === entry) {
-        localTriggers.delete(entry.id)
-      }
-      // Cancel pending open or close if the active trigger unmounts.
-      if (untrack(activeTriggerId) === entry.id) {
-        openTimer.clear()
-        if (untrack(open)) {
-          setOpen(false, createPreviewCardChangeEventDetails(REASONS.none))
+  function startSafePolygonTracking(origin: readonly [number, number], closeDelayMs: number) {
+    hover.startSafePolygon({
+      origin,
+      isActive: () => untrack(open),
+      getAnchor: () => untrack(triggerElement),
+      getFloating: () => untrack(popupElement) ?? untrack(positionerElement),
+      getSide: () => untrack(side),
+      isInsideTarget: (target, anchor) =>
+        Boolean((target && containsComposed(anchor, target)) || isNodeInPopupSubtree(target)),
+      onExitSafeArea(event) {
+        if (closeDelayMs > 0) {
+          scheduleClose(closeDelayMs, () => {
+            if (!pointerInPopup && !pointerInTrigger) {
+              setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
+            }
+          })
+        } else {
+          setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
         }
-      }
-    }
+      },
+    })
   }
 
   function registerChild(child: PreviewCardContextValue): () => void {
@@ -411,34 +321,10 @@ export function PreviewCardRoot<Payload = unknown>(
     }
   }
 
-  // Sync triggerElement and payload when activeTriggerId changes.
-  createEffect(
-    () => ({ id: activeTriggerId(), isOpen: open(), handle: props.handle }),
-    ({ id, isOpen }) => {
-      if (id === undefined || id === null) {
-        return
-      }
-      const entry = findTrigger(id)
-      if (!entry) {
-        return
-      }
-      const el = untrack(entry.element)
-      if (el) {
-        setTriggerElement(el)
-      }
-      const triggerPayload = untrack(entry.payload)
-      if (triggerPayload !== undefined) {
-        setPayloadState(() => triggerPayload)
-      }
-    },
-  )
-
   // Clear inline hover coords, timers, and safe-polygon tracking when closed externally.
   createEffect(open, (isOpen) => {
     if (!isOpen) {
-      stopSafePolygonTracking()
-      openTimer.clear()
-      closeTimer.clear()
+      hover.clearAll()
       setInlineRectCoords(undefined)
       openedByHover = false
     }
@@ -450,142 +336,39 @@ export function PreviewCardRoot<Payload = unknown>(
     triggerElement,
   }
 
-  createEffect(
-    () => ({ isOpen: open(), popup: popupElement() }),
-    ({ isOpen, popup }) => {
-      if (!isOpen || !popup) {
-        return
+  createOverlayDismissal<PreviewCardRootChangeEventReason>({
+    open,
+    layerEntry,
+    registerLayer: () => Boolean(popupElement()),
+    outsidePressCapture: false,
+    isOutsidePressEnabled: () =>
+      untrack(open) && (!untrack(popupElement) || isTopOverlay(layerEntry)),
+    isInside: (target) => {
+      if (isNodeInPopupSubtree(target)) {
+        return true
       }
-      return untrack(() => pushOverlayLayer(layerEntry))
+      const trigger = untrack(triggerElement)
+      if (trigger && containsComposed(trigger, target)) {
+        return true
+      }
+      if (untrack(popupElement) && isInsideOverlayLayer(layerEntry, target)) {
+        return true
+      }
+      return false
     },
-  )
-
-  createEffect(open, (isOpen) => {
-    if (!isOpen) {
-      return
-    }
-    const doc =
-      untrack(popupElement)?.ownerDocument ?? untrack(triggerElement)?.ownerDocument ?? document
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
-        return
-      }
-      if (untrack(popupElement) && !isTopOverlay(layerEntry)) {
-        return
-      }
-      const details = createPreviewCardChangeEventDetails(
-        REASONS.escapeKey,
-        event,
-        untrack(triggerElement),
-      )
+    createDetails: (reason, event) =>
+      createOverlayChangeEventDetails(reason, event, untrack(triggerElement)),
+    onDismiss(_reason, _event, details) {
       setInstantType('dismiss')
       setOpen(false, details)
-      if (!details.isCanceled && !details.isPropagationAllowed) {
-        event.stopPropagation()
-      }
-    }
-
-    const outsidePress = createOutsidePressHandlers({
-      isEnabled: () => untrack(open) && (!untrack(popupElement) || isTopOverlay(layerEntry)),
-      isInside: (target) => {
-        if (isNodeInPopupSubtree(target)) {
-          return true
-        }
-        const trigger = untrack(triggerElement)
-        if (trigger && containsComposed(trigger, target)) {
-          return true
-        }
-        if (untrack(popupElement) && isInsideOverlayLayer(layerEntry, target)) {
-          return true
-        }
-        return false
-      },
-      onPress(event) {
-        const details = createPreviewCardChangeEventDetails(
-          REASONS.outsidePress,
-          event,
-          untrack(triggerElement),
-        )
-        setInstantType('dismiss')
-        setOpen(false, details)
-      },
-    })
-
-    doc.addEventListener('keydown', onKeyDown)
-    doc.addEventListener('pointerdown', outsidePress.pointerdown)
-    doc.addEventListener('pointermove', outsidePress.pointermove)
-    doc.addEventListener('pointerup', outsidePress.pointerup)
-    doc.addEventListener('pointercancel', outsidePress.pointercancel)
-    return () => {
-      doc.removeEventListener('keydown', onKeyDown)
-      doc.removeEventListener('pointerdown', outsidePress.pointerdown)
-      doc.removeEventListener('pointermove', outsidePress.pointermove)
-      doc.removeEventListener('pointerup', outsidePress.pointerup)
-      doc.removeEventListener('pointercancel', outsidePress.pointercancel)
-      outsidePress.dispose()
-    }
+    },
   })
-
-  // Imperative actionsRef.
-  const actions: PreviewCardRootActions = {
-    unmount() {
-      setUnmountPrevented(false)
-      if (!untrack(open)) {
-        props.onOpenChangeComplete?.(false)
-      }
-    },
-    close() {
-      setOpen(false, createPreviewCardChangeEventDetails(REASONS.imperativeAction))
-    },
-  }
-
-  createEffect(
-    () => props.actionsRef,
-    (refFn) => {
-      refFn?.(actions)
-    },
-  )
-
-  function openByTrigger(triggerId: string | null) {
-    if (triggerId === null) {
-      setActiveTriggerId(null)
-      setTriggerElement(undefined)
-      setInlineRectCoords(undefined)
-      setOpen(true, createPreviewCardChangeEventDetails(REASONS.imperativeAction))
-      return
-    }
-    const entry = findTrigger(triggerId)
-    capturePreviousTriggerRect()
-    setActiveTriggerId(triggerId)
-    setInlineRectCoords(undefined)
-    if (entry) {
-      setTriggerElement(untrack(entry.element))
-      const triggerPayload = untrack(entry.payload)
-      setPayloadState(() => triggerPayload)
-    } else {
-      setTriggerElement(undefined)
-    }
-    setOpen(
-      true,
-      createPreviewCardChangeEventDetails(
-        REASONS.imperativeAction,
-        undefined,
-        entry ? untrack(entry.element) : undefined,
-      ),
-    )
-  }
-
-  function openWithPayload(nextPayload: Payload) {
-    setPayloadState(() => nextPayload)
-    setInlineRectCoords(undefined)
-    setOpen(true, createPreviewCardChangeEventDetails(REASONS.imperativeAction))
-  }
 
   const contextValue: PreviewCardContextValue<Payload> = {
     rootId,
     open,
     mounted,
-    transitionStatus: transition.transitionStatus,
+    transitionStatus,
     transition,
     instantType,
     setInstantType,
@@ -602,7 +385,7 @@ export function PreviewCardRoot<Payload = unknown>(
     positionerElement,
     setPositionerElement,
     payload,
-    setPayload: (val) => setPayloadState(() => val),
+    setPayload,
     closeDelay,
     setCloseDelay,
     inlineRectCoords,
@@ -638,46 +421,11 @@ export function PreviewCardRoot<Payload = unknown>(
     onCleanup(parentCtx.registerChild(contextValue as unknown as PreviewCardContextValue))
   }
 
-  const rootAdapter = {
-    context: contextValue,
-    openByTrigger,
-    openWithPayload,
-    close: actions.close,
-  }
-
-  // Two-phase handle attachment (synchronous registration + effect-driven signal update).
-  const initialHandle = untrack(() => props.handle)
-  if (initialHandle) {
-    initialHandle.registerRootSync(rootAdapter)
-  }
-
-  createEffect(
-    () => props.handle,
-    (handle) => {
-      if (!handle) {
-        return
-      }
-      return handle.attachRoot(rootAdapter)
-    },
-  )
-
-  const renderChildren = (): JSX.Element => {
-    const ch = props.children
-    if (typeof ch === 'function') {
-      return untrack(() =>
-        (ch as (arg: { payload: Payload | undefined }) => JSX.Element)({
-          get payload() {
-            return payload()
-          },
-        }),
-      )
-    }
-    return ch
-  }
+  root.registerHandle(contextValue)
 
   return (
     <PreviewCardRootProvider value={contextValue as unknown as PreviewCardContextValue}>
-      {renderChildren()}
+      {root.renderChildren(props.children, payload)}
     </PreviewCardRootProvider>
   )
 }

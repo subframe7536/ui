@@ -1,17 +1,16 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
-import type { FloatingArrowData } from '../../internals/overlay/floating'
-import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import {
+  OverlayPositionerProvider,
+  useOverlayPortalContext,
+} from '../../internals/overlay/floating-context'
+import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
-import { useOptionalPopoverPortalContext } from '../portal/PopoverPortalContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type { PopoverInstantType } from '../root/PopoverRootContext'
-
-import { PopoverPositionerProvider } from './PopoverPositionerContext'
 
 export type PopoverCollisionBoundary =
   | 'clipping-ancestors'
@@ -111,18 +110,10 @@ export interface PopoverPositionerProps extends BaseUIComponentProps<
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const anchorHidden = (): boolean => false
-
-/**
- * Positions the popover against the trigger.
- * Renders a `<div>` element.
- */
 export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
   const ctx = usePopoverContext()
-  const portalCtx = useOptionalPopoverPortalContext()
+  const portalCtx = useOverlayPortalContext('Popover', true)
   const [el, setEl] = createSignal<HTMLElement>()
-  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
-  const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)
@@ -131,95 +122,43 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
     }
   })
 
-  const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
-  const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
-
-  createEffect(
-    () => ({ s: requestedSide(), a: requestedAlign() }),
-    ({ s, a }) => {
-      ctx.setSide(s)
-      ctx.setAlign(a)
-    },
-  )
-
-  // Expose --positioner-width and --positioner-height when mounted.
-  createEffect(
-    () => ({ node: el(), mounted: ctx.mounted() }),
-    ({ node, mounted }) => {
-      if (!node || !mounted) {
-        return
-      }
-      const rect = node.getBoundingClientRect()
-      node.style.setProperty('--positioner-width', `${rect.width}px`)
-      node.style.setProperty('--positioner-height', `${rect.height}px`)
-    },
-  )
-
-  const resolvedCollisionPadding = createMemo(() => {
-    const pad = props.collisionPadding
-    if (typeof pad === 'number') {
-      return pad
-    }
-    if (pad && typeof pad === 'object') {
-      return pad.top ?? pad.right ?? pad.bottom ?? pad.left ?? 5
-    }
-    return 5
-  })
-
-  useFloatingPosition({
-    open: ctx.mounted,
+  const positioner = useOverlayPositioner({
+    mounted: ctx.mounted,
     floatingElement: el,
     contentElement: ctx.popupElement,
-    arrowElement: arrowEl,
+    anchor: () => props.anchor,
+    fallbackReferenceElement: ctx.triggerElement,
+    side: () => props.side,
+    defaultSide: 'bottom',
+    align: () => props.align,
+    sideOffset: () => props.sideOffset,
+    alignOffset: () => props.alignOffset,
+    collisionPadding: () => props.collisionPadding,
     arrowPadding: () => props.arrowPadding,
-    getReferenceElement: () => {
-      if (typeof props.anchor === 'function') {
-        return props.anchor() ?? undefined
-      }
-      if (props.anchor) {
-        return props.anchor
-      }
-      return ctx.triggerElement()
-    },
-    placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
-    gutter: () => props.sideOffset ?? 0,
-    shift: () => props.alignOffset ?? 0,
-    overflowPadding: resolvedCollisionPadding,
     positionMethod: () => props.positionMethod,
     collisionBoundary: () => props.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
-    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
-    flip: () => true,
-    slide: () => true,
-    overlap: () => Boolean(props.sticky),
-    sameWidth: () => false,
-    onArrowPositionChange: setArrowData,
-    onPlacementChange(actualPlacement) {
-      const parsed = parseFloatingPlacement(actualPlacement)
-      ctx.setSide(parsed.side)
-      ctx.setAlign(parsed.align)
+    disableAnchorTracking: () => props.disableAnchorTracking,
+    sticky: () => props.sticky,
+    syncPositionerSizeVars: true,
+    onPlacementChange(s, a) {
+      ctx.setSide(s)
+      ctx.setAlign(a)
     },
-    onPositionedChange() {},
   })
-
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
-  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
-  const setArrowElement = (node: HTMLElement | undefined): void => {
-    setArrowEl(node)
-  }
 
   const state: PopoverPositionerState = {
     get open() {
       return ctx.open()
     },
     get side() {
-      return props.side ?? ctx.side()
+      return positioner.side()
     },
     get align() {
-      return props.align ?? ctx.align()
+      return positioner.align()
     },
     get anchorHidden() {
-      return anchorHidden()
+      return positioner.anchorHidden()
     },
     get instant() {
       return ctx.instantType()
@@ -255,16 +194,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
   const isHidden = () => (!ctx.mounted() && portalCtx?.keepMounted() ? true : undefined)
 
   return (
-    <PopoverPositionerProvider
-      value={{
-        side: ctx.side,
-        align: ctx.align,
-        anchorHidden,
-        arrowUncentered,
-        arrowStyles,
-        setArrowElement,
-      }}
-    >
+    <OverlayPositionerProvider owner="Popover" value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
@@ -272,14 +202,14 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
         hidden={isHidden()}
         data-open={ctx.open() ? '' : undefined}
         data-closed={ctx.open() ? undefined : ''}
-        data-side={ctx.side()}
-        data-align={ctx.align()}
-        data-anchor-hidden={anchorHidden() ? '' : undefined}
+        data-side={positioner.side()}
+        data-align={positioner.align()}
+        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
-    </PopoverPositionerProvider>
+    </OverlayPositionerProvider>
   )
 }
 

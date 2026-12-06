@@ -1,10 +1,8 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, onCleanup } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
+import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
 export interface NavigationMenuArrowState extends Record<string, unknown> {
@@ -39,13 +37,7 @@ export interface NavigationMenuArrowProps extends BaseUIComponentProps<
  */
 export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  const positioning = useNavigationMenuPositionerContext()
-
-  onCleanup(() => {
-    if (!isServer) {
-      positioning.setArrowElement(undefined)
-    }
-  })
+  const positioning = useOverlayPositionerContext('NavigationMenu')
 
   const state: NavigationMenuArrowState = {
     get open() {
@@ -62,31 +54,13 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
     },
   }
 
-  const baseStyle = (): JSX.CSSProperties => {
-    const arrowStyles = positioning.arrowStyles()
-    const disableTransition =
-      root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
-    return {
-      ...arrowStyles,
-      ...disableTransition,
-    }
-  }
-
-  const rest = omit(props, 'ref')
-
   return (
-    <Render
-      defaultTag="div"
+    <FloatingArrow
+      owner="NavigationMenu"
+      open={root.open}
+      disableStartingTransition={root.transitionStatus() === 'starting'}
       state={state}
-      aria-hidden="true"
-      data-open={root.open() ? '' : undefined}
-      data-closed={root.open() ? undefined : ''}
-      data-side={positioning.side()}
-      data-align={positioning.align()}
-      data-uncentered={positioning.arrowUncentered() ? '' : undefined}
-      {...rest}
-      ref={[props.ref, (node) => positioning.setArrowElement(node)]}
-      baseStyle={baseStyle()}
+      arrowProps={props}
     />
   )
 }

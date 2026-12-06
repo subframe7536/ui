@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { FloatingBackdrop } from '../../internals/overlay/positioner'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
@@ -30,16 +29,6 @@ export interface PreviewCardBackdropProps extends BaseUIComponentProps<
  */
 export function PreviewCardBackdrop(props: PreviewCardBackdropProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return ctx.transition.registerElement(node)
-  })
-
-  const rest = omit(props, 'ref')
 
   const state: PreviewCardBackdropState = {
     get open() {
@@ -51,15 +40,12 @@ export function PreviewCardBackdrop(props: PreviewCardBackdropProps): JSX.Elemen
   }
 
   return (
-    <Render
-      defaultTag="div"
+    <FloatingBackdrop
+      mounted={ctx.mounted}
+      transition={ctx.transition}
+      pointerEventsNone={() => true}
       state={state}
-      role="presentation"
-      hidden={!ctx.mounted() ? true : undefined}
-      {...ctx.transition.dataAttrs}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
-      baseStyle={{ 'pointer-events': 'none', 'user-select': 'none', '-webkit-user-select': 'none' }}
+      backdropProps={props}
     />
   )
 }

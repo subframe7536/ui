@@ -17,11 +17,6 @@ import type {
 
 export type NavigationMenuActivationDirection = 'left' | 'right' | 'up' | 'down' | null
 
-export interface NavigationMenuPopupAutoSizeResetState {
-  abortController: AbortController | null
-  owner: unknown
-}
-
 export interface NavigationMenuChildNode {
   contains: (target: Node) => boolean
   isOpen: () => boolean
@@ -69,7 +64,7 @@ export interface NavigationMenuRootContextValue<Value = any> {
   afterInsideRef: { current: HTMLSpanElement | null }
   beforeOutsideRef: { current: HTMLSpanElement | null }
   afterOutsideRef: { current: HTMLSpanElement | null }
-  popupAutoSizeResetRef: NavigationMenuPopupAutoSizeResetState
+  registerBeforeValueSwitch: (listener: (() => void) | undefined) => () => void
   layerEntry: OverlayStackEntry
   scheduleHoverOpen: (
     itemValue: Value,

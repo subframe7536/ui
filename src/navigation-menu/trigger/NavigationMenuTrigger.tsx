@@ -5,7 +5,6 @@ import { createButtonBehavior, resolveIsNativeButton } from '../../internals/but
 import type { CompositeItem } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails } from '../../internals/event-details'
-import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
 import type { Point } from '../../internals/overlay/safe-polygon'
@@ -19,8 +18,6 @@ import type {
   Side,
 } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
-import * as NavigationMenuPopupCssVars from '../popup/NavigationMenuPopupCssVars'
-import * as NavigationMenuPositionerCssVars from '../positioner/NavigationMenuPositionerCssVars'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import { useOptionalNavigationMenuCompositeContext } from '../utils/compositeContext'
 import { NAVIGATION_MENU_TRIGGER_IDENTIFIER, PATIENT_CLICK_THRESHOLD } from '../utils/constants'
@@ -32,11 +29,7 @@ import {
   getTabbableNearElement,
   isOutsideFocusEvent,
 } from '../utils/focusGuards'
-import { getCssDimensions } from '../utils/getCssDimensions'
-import { setPopupSize, setPositionerSize, setSharedFixedSize } from '../utils/setSharedFixedSize'
 import { useFocusOutClose } from '../utils/useFocusOutClose'
-
-const DEFAULT_SIZE = { width: 0, height: 0 }
 
 export interface NavigationMenuTriggerState extends Record<string, unknown> {
   /**
@@ -58,22 +51,6 @@ export interface NavigationMenuTriggerProps
   disabled?: boolean | undefined
 }
 
-function setAutoSizes(element: HTMLElement): void {
-  element.style.setProperty(NavigationMenuPopupCssVars.popupWidth, 'auto')
-  element.style.setProperty(NavigationMenuPopupCssVars.popupHeight, 'auto')
-}
-
-function measureWithoutFixedSizes(
-  popup: HTMLElement,
-  positioner: HTMLElement,
-): { width: number; height: number } {
-  popup.style.removeProperty(NavigationMenuPopupCssVars.popupWidth)
-  popup.style.removeProperty(NavigationMenuPopupCssVars.popupHeight)
-  positioner.style.removeProperty(NavigationMenuPositionerCssVars.positionerWidth)
-  positioner.style.removeProperty(NavigationMenuPositionerCssVars.positionerHeight)
-  return getCssDimensions(popup)
-}
-
 function getPlacementFromElements(anchorElement: Element, positionerElement: HTMLElement): Side {
   const reference = anchorElement.getBoundingClientRect()
   const floating = positionerElement.getBoundingClientRect()
@@ -85,84 +62,6 @@ function getPlacementFromElements(anchorElement: Element, positionerElement: HTM
   }
 
   return deltaY >= 0 ? 'bottom' : 'top'
-}
-
-interface AnimationFrameHandle {
-  request: (fn: () => void) => void
-  cancel: () => void
-}
-
-function createAnimationFrameHandle(): AnimationFrameHandle {
-  let frameId: number | undefined
-  return {
-    request(fn) {
-      if (frameId !== undefined && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(frameId)
-      }
-      if (typeof requestAnimationFrame === 'function') {
-        frameId = requestAnimationFrame(() => {
-          frameId = undefined
-          fn()
-        })
-      } else {
-        fn()
-      }
-    },
-    cancel() {
-      if (frameId !== undefined && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(frameId)
-        frameId = undefined
-      }
-    },
-  }
-}
-
-function runOnceAnimationsFinish(
-  element: HTMLElement,
-  fnToExecute: () => void,
-  signal?: AbortSignal,
-): void {
-  const onDone = () => {
-    if (signal?.aborted) {
-      return
-    }
-    fnToExecute()
-  }
-
-  if (typeof element.getAnimations !== 'function') {
-    onDone()
-    return
-  }
-
-  const executeCheck = () => {
-    if (signal?.aborted) {
-      return
-    }
-    const animations = element.getAnimations().filter((a) => {
-      const t = a.effect?.getComputedTiming()
-      return t ? Number.isFinite(t.duration) : true
-    })
-    if (animations.length === 0) {
-      onDone()
-      return
-    }
-    void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-      onDone()
-    })
-  }
-
-  if (typeof requestAnimationFrame === 'function') {
-    const id = requestAnimationFrame(executeCheck)
-    signal?.addEventListener(
-      'abort',
-      () => {
-        cancelAnimationFrame(id)
-      },
-      { once: true },
-    )
-  } else {
-    queueMicrotask(executeCheck)
-  }
 }
 
 /**
@@ -194,12 +93,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
   let stickIfOpen = true
 
   const stickIfOpenTimeout = createTimeout()
-  const mutationFrame = createAnimationFrameHandle()
-  const resizeFrame = createAnimationFrameHandle()
-  const sizeFrame = createAnimationFrameHandle()
-
-  let prevSize = DEFAULT_SIZE
-  let skipAutoSizeSync = false
 
   const compositeItem: CompositeItem = {
     element: triggerElement,
@@ -218,263 +111,15 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     }
   })
 
-  const cancelAutoSizeReset = (force = false): void => {
-    if (!force && root.popupAutoSizeResetRef.owner !== untrack(item.value)) {
-      return
-    }
-    root.popupAutoSizeResetRef.abortController?.abort()
-    root.popupAutoSizeResetRef.abortController = null
-    root.popupAutoSizeResetRef.owner = null
-  }
-
-  const scheduleAutoSizeReset = (popup: HTMLElement): void => {
-    cancelAutoSizeReset(true)
-
-    const abortController = new AbortController()
-    root.popupAutoSizeResetRef.abortController = abortController
-    root.popupAutoSizeResetRef.owner = untrack(item.value)
-
-    runOnceAnimationsFinish(
-      popup,
-      () => {
-        root.popupAutoSizeResetRef.abortController = null
-        root.popupAutoSizeResetRef.owner = null
-        setAutoSizes(popup)
-      },
-      abortController.signal,
-    )
-  }
-
-  const handleValueChange = (
-    popup: HTMLElement,
-    positioner: HTMLElement,
-    currentWidth: number,
-    currentHeight: number,
-  ): void => {
-    cancelAutoSizeReset(true)
-
-    const { width, height } = measureWithoutFixedSizes(popup, positioner)
-    const measuredWidth = width || prevSize.width
-    const measuredHeight = height || prevSize.height
-
-    let startWidth = currentWidth
-    let startHeight = currentHeight
-    if (startHeight === 0 || startWidth === 0) {
-      startWidth = measuredWidth
-      startHeight = measuredHeight
-    }
-
-    setPopupSize(popup, startWidth, startHeight)
-    setPositionerSize(positioner, measuredWidth, measuredHeight)
-
-    sizeFrame.request(() => {
-      if (!untrack(isActiveItem)) {
-        return
-      }
-      setPopupSize(popup, measuredWidth, measuredHeight)
-      scheduleAutoSizeReset(popup)
-    })
-  }
-
-  const handleInterruptedMutationResize = (
-    popup: HTMLElement,
-    positioner: HTMLElement,
-    currentWidth: number,
-    currentHeight: number,
-  ): void => {
-    sizeFrame.cancel()
-    mutationFrame.cancel()
-    cancelAutoSizeReset(true)
-
-    if (currentWidth === 0 || currentHeight === 0) {
-      return
-    }
-
-    setSharedFixedSize(popup, positioner, currentWidth, currentHeight)
-
-    mutationFrame.request(() => {
-      mutationFrame.request(() => {
-        const { width, height } = measureWithoutFixedSizes(popup, positioner)
-        const measuredWidth = width || currentWidth
-        const measuredHeight = height || currentHeight
-
-        setSharedFixedSize(popup, positioner, currentWidth, currentHeight)
-
-        sizeFrame.request(() => {
-          if (!untrack(isActiveItem)) {
-            return
-          }
-          setSharedFixedSize(popup, positioner, measuredWidth, measuredHeight)
-          scheduleAutoSizeReset(popup)
-        })
-      })
-    })
-  }
-
-  const syncCurrentSize = (popup: HTMLElement, positioner: HTMLElement): void => {
-    sizeFrame.cancel()
-    cancelAutoSizeReset(true)
-
-    const { width, height } = measureWithoutFixedSizes(popup, positioner)
-
-    if (width === 0 || height === 0) {
-      return
-    }
-
-    prevSize = { width, height }
-    setAutoSizes(popup)
-    setPositionerSize(positioner, width, height)
-  }
-
-  createEffect(isActiveItem, (active) => {
-    if (!active) {
-      mutationFrame.cancel()
-      sizeFrame.cancel()
-      cancelAutoSizeReset()
-    }
-  })
-
   // Reset per-open state when menu closes
   createEffect(root.open, (isOpen) => {
     if (!isOpen) {
       stickIfOpenTimeout.clear()
-      mutationFrame.cancel()
-      sizeFrame.cancel()
-      cancelAutoSizeReset(true)
-      skipAutoSizeSync = false
       pointerType = ''
     }
   })
 
-  createEffect(root.mounted, (isMounted) => {
-    if (!isMounted) {
-      prevSize = DEFAULT_SIZE
-    }
-  })
-
-  createEffect(root.popupElement, (popup) => {
-    if (!popup || typeof ResizeObserver !== 'function') {
-      return
-    }
-    const resizeObserver = new ResizeObserver(() => {
-      prevSize = {
-        width: popup.offsetWidth,
-        height: popup.offsetHeight,
-      }
-    })
-    resizeObserver.observe(popup)
-    return () => {
-      resizeObserver.disconnect()
-    }
-  })
-
-  createEffect(
-    () => ({
-      isOpen: root.open(),
-      active: isActiveItem(),
-      popup: root.popupElement(),
-      positioner: root.positionerElement(),
-    }),
-    ({ isOpen, active, popup, positioner }) => {
-      if (!isOpen || !active || !popup || !positioner) {
-        return
-      }
-      const win = positioner.ownerDocument.defaultView ?? window
-      const releaseResize = attachEventListener(win, 'resize', () => {
-        resizeFrame.request(() => syncCurrentSize(popup, positioner))
-      })
-      return () => {
-        resizeFrame.cancel()
-        releaseResize()
-      }
-    },
-  )
-
-  createEffect(
-    () => ({
-      active: isActiveItem(),
-      popup: root.popupElement(),
-      positioner: root.positionerElement(),
-      contentEl: root.currentContentElement(),
-      status: root.transitionStatus(),
-    }),
-    ({ active, popup, positioner, contentEl, status }) => {
-      if (
-        !active ||
-        !popup ||
-        !positioner ||
-        !contentEl ||
-        typeof MutationObserver !== 'function'
-      ) {
-        return
-      }
-
-      const mutationObserver = new MutationObserver(() => {
-        if (status === 'starting' || popup.hasAttribute('data-starting-style')) {
-          syncCurrentSize(popup, positioner)
-          return
-        }
-
-        const popupWidth = popup.style.getPropertyValue(NavigationMenuPopupCssVars.popupWidth)
-        const popupHeight = popup.style.getPropertyValue(NavigationMenuPopupCssVars.popupHeight)
-
-        const isResizing =
-          popupWidth !== '' && popupWidth !== 'auto' && popupHeight !== '' && popupHeight !== 'auto'
-
-        if (isResizing) {
-          handleInterruptedMutationResize(
-            popup,
-            positioner,
-            popup.offsetWidth || prevSize.width,
-            popup.offsetHeight || prevSize.height,
-          )
-        } else {
-          handleValueChange(popup, positioner, prevSize.width, prevSize.height)
-        }
-      })
-
-      mutationObserver.observe(contentEl, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        // `keepMounted` submenu switches update dimensions by toggling hidden
-        // content rather than inserting or removing content nodes.
-        attributes: true,
-        attributeFilter: ['hidden'],
-      })
-
-      return () => {
-        mutationObserver.disconnect()
-      }
-    },
-  )
-
-  createEffect(
-    () => ({
-      isOpen: root.open(),
-      popup: root.popupElement(),
-      positioner: root.positionerElement(),
-      status: root.transitionStatus(),
-      contentEl: root.currentContentElement(),
-    }),
-    ({ isOpen, popup, positioner }) => {
-      if (!untrack(isActiveItem) || !isOpen || !popup || !positioner) {
-        return
-      }
-      if (skipAutoSizeSync) {
-        skipAutoSizeSync = false
-        return
-      }
-      const { width, height } = getCssDimensions(popup)
-      handleValueChange(popup, positioner, width, height)
-    },
-  )
-
   onCleanup(() => {
-    mutationFrame.cancel()
-    resizeFrame.cancel()
-    sizeFrame.cancel()
-    cancelAutoSizeReset()
     stickIfOpenTimeout.clear()
     if (untrack(isActiveItem)) {
       root.restoreOutsidePointerEvents()
@@ -599,31 +244,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     if (untrack(disabled)) {
       return
     }
-
-    const popup = untrack(root.popupElement)
-    const positioner = untrack(root.positionerElement)
-
-    if (!popup || !positioner) {
-      handleActivation(event)
-      return
-    }
-
-    const { width, height } = getCssDimensions(popup)
-    const currentValue = untrack(root.value)
-    const itemVal = untrack(item.value)
-    const shouldSkipAutoSizeSync =
-      currentValue !== undefined &&
-      currentValue !== null &&
-      currentValue !== itemVal &&
-      (event.type === 'click' || pointerType !== 'touch')
-
     handleActivation(event)
-
-    if (shouldSkipAutoSizeSync) {
-      skipAutoSizeSync = true
-    }
-
-    handleValueChange(popup, positioner, width, height)
   }
 
   const button = createButtonBehavior({

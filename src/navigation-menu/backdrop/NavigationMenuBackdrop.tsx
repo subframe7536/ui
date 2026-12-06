@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { FloatingBackdrop } from '../../internals/overlay/positioner'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
@@ -30,14 +29,6 @@ export interface NavigationMenuBackdropProps extends BaseUIComponentProps<
  */
 export function NavigationMenuBackdrop(props: NavigationMenuBackdropProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return root.transition.registerElement(node)
-  })
 
   const state: NavigationMenuBackdropState = {
     get open() {
@@ -48,18 +39,12 @@ export function NavigationMenuBackdrop(props: NavigationMenuBackdropProps): JSX.
     },
   }
 
-  const rest = omit(props, 'ref')
-
   return (
-    <Render
-      defaultTag="div"
+    <FloatingBackdrop
+      mounted={root.mounted}
+      transition={root.transition}
       state={state}
-      role="presentation"
-      hidden={!root.mounted() ? true : undefined}
-      {...root.transition.dataAttrs}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
-      baseStyle={{ 'user-select': 'none', '-webkit-user-select': 'none' }}
+      backdropProps={props}
     />
   )
 }

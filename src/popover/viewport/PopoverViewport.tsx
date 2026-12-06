@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { usePopoverPositionerContext } from '../positioner/PopoverPositionerContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type { PopoverInstantType } from '../root/PopoverRootContext'
 
@@ -37,7 +37,7 @@ export interface PopoverViewportProps extends BaseUIComponentProps<'div', Popove
  */
 export function PopoverViewport(props: PopoverViewportProps): JSX.Element {
   const ctx = usePopoverContext()
-  usePopoverPositionerContext()
+  useOverlayPositionerContext('Popover')
 
   const state: PopoverViewportState = {
     get activationDirection() {

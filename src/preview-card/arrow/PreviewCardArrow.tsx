@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
+import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 
 export interface PreviewCardArrowState extends Record<string, unknown> {
@@ -35,16 +34,7 @@ export interface PreviewCardArrowProps extends BaseUIComponentProps<'div', Previ
  */
 export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const positioner = usePreviewCardPositionerContext()
-
-  const baseStyle = (): JSX.CSSProperties => {
-    const arrowStyles = positioner.arrowStyles()
-    return {
-      ...arrowStyles,
-    }
-  }
-
-  const rest = omit(props, 'ref')
+  const positioner = useOverlayPositionerContext('PreviewCard')
 
   const state: PreviewCardArrowState = {
     get open() {
@@ -61,21 +51,7 @@ export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
     },
   }
 
-  return (
-    <Render
-      defaultTag="div"
-      state={state}
-      aria-hidden="true"
-      data-open={ctx.open() ? '' : undefined}
-      data-closed={ctx.open() ? undefined : ''}
-      data-side={positioner.side()}
-      data-align={positioner.align()}
-      data-uncentered={positioner.arrowUncentered() ? '' : undefined}
-      {...rest}
-      ref={[props.ref, positioner.arrowRef]}
-      baseStyle={baseStyle()}
-    />
-  )
+  return <FloatingArrow owner="PreviewCard" open={ctx.open} state={state} arrowProps={props} />
 }
 
 export namespace PreviewCardArrow {

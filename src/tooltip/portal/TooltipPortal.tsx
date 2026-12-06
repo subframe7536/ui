@@ -1,12 +1,8 @@
-import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
-
-import { TooltipPortalProvider } from './TooltipPortalContext'
 
 export interface TooltipPortalState extends Record<string, unknown> {}
 
@@ -31,19 +27,7 @@ export interface TooltipPortalProps extends BaseUIComponentProps<'div', TooltipP
  */
 export function TooltipPortal(props: TooltipPortalProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const keepMounted = () => Boolean(props.keepMounted)
-  const shouldRender = () => keepMounted() || ctx.mounted()
-  const rest = omit(props, 'container', 'keepMounted', 'ref')
-
-  return (
-    <Show when={shouldRender()}>
-      <TooltipPortalProvider value={keepMounted}>
-        <Portal mount={props.container ?? undefined}>
-          <Render defaultTag="div" {...rest} ref={props.ref} />
-        </Portal>
-      </TooltipPortalProvider>
-    </Show>
-  )
+  return <FloatingPortal owner="Tooltip" mounted={ctx.mounted} portalProps={props} />
 }
 
 export namespace TooltipPortal {

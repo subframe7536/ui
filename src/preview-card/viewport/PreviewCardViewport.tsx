@@ -1,9 +1,10 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
+import { computeActivationDirection } from '../../internals/overlay/positioner'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
 
@@ -32,52 +33,12 @@ export interface PreviewCardViewportProps extends BaseUIComponentProps<
   children?: JSX.Element
 }
 
-function computeActivationDirection(
-  prevRect: DOMRect | undefined,
-  nextRect: DOMRect | undefined,
-): string | undefined {
-  if (!prevRect || !nextRect) {
-    return undefined
-  }
-  const prevCenterX = prevRect.left + prevRect.width / 2
-  const prevCenterY = prevRect.top + prevRect.height / 2
-  const nextCenterX = nextRect.left + nextRect.width / 2
-  const nextCenterY = nextRect.top + nextRect.height / 2
-
-  const dx = nextCenterX - prevCenterX
-  const dy = nextCenterY - prevCenterY
-  const tokens: Array<string> = []
-
-  if (dx > 0) {
-    tokens.push('right')
-  } else if (dx < 0) {
-    tokens.push('left')
-  }
-
-  if (dy > 0) {
-    tokens.push('down')
-  } else if (dy < 0) {
-    tokens.push('up')
-  }
-
-  return tokens.length > 0 ? tokens.join(' ') : undefined
-}
-
-/**
- * A viewport for displaying content transitions.
- * This component is only required if one popup can be opened by multiple triggers, its content
- * changes based on the trigger, and switching between them is animated.
- * Renders a `<div>` element.
- *
- * Documentation: [Base UI Preview Card](https://base-ui.com/react/components/preview-card)
- */
 export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
   // Ensure Viewport is rendered inside Positioner (matching Base UI context requirement).
-  usePreviewCardPositionerContext()
+  useOverlayPositionerContext('PreviewCard')
 
   const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
-  const [transitioning, setTransitioning] = createSignal(false)
 
   let lastTriggerId: string | null = untrack(ctx.activeTriggerId)
 
@@ -86,7 +47,6 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
     ({ id, el, isOpen }) => {
       if (!isOpen) {
         setActivationDirection(undefined)
-        setTransitioning(false)
         lastTriggerId = null
         return
       }
@@ -96,7 +56,6 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
           el.getBoundingClientRect(),
         )
         setActivationDirection(dir)
-        setTransitioning(false)
       }
       lastTriggerId = id
     },
@@ -109,7 +68,7 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
       return activationDirection()
     },
     get transitioning() {
-      return transitioning()
+      return false
     },
     get instant() {
       return ctx.instantType()
@@ -121,7 +80,6 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
       defaultTag="div"
       state={state}
       data-activation-direction={activationDirection()}
-      data-transitioning={transitioning() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
       ref={props.ref}

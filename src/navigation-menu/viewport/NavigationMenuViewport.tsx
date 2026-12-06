@@ -4,11 +4,11 @@ import { Show, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import {
   FOCUS_GUARD_ATTR,
@@ -33,7 +33,7 @@ export interface NavigationMenuViewportProps extends BaseUIComponentProps<
  */
 export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  const positioning = useNavigationMenuPositionerContext(true)
+  const positioning = useOverlayPositionerContext('NavigationMenu', true)
   const hasPositioner = Boolean(positioning)
 
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-viewport')

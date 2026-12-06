@@ -1,18 +1,17 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
-import type { FloatingArrowData } from '../../internals/overlay/floating'
-import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import {
+  OverlayPositionerProvider,
+  useOverlayPortalContext,
+} from '../../internals/overlay/floating-context'
+import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
-import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
-
-import { PreviewCardPositionerProvider } from './PreviewCardPositionerContext'
 
 export type PreviewCardCollisionBoundary =
   | 'clipping-ancestors'
@@ -117,21 +116,10 @@ export interface PreviewCardPositionerProps extends BaseUIComponentProps<
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const anchorHidden = (): boolean => false
-
-/**
- * Positions the popup against the trigger.
- * Renders a `<div>` element.
- *
- * Documentation: [Base UI Preview Card](https://base-ui.com/react/components/preview-card)
- */
 export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const keepMounted = usePreviewCardPortalContext()
+  const portalCtx = useOverlayPortalContext('PreviewCard')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
-  const [arrowData, setArrowData] = createSignal<FloatingArrowData | undefined>(undefined)
-  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)
@@ -140,108 +128,31 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     }
   })
 
-  const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
-  const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
-  const [actualSide, setActualSide] = createSignal<Side | undefined>(undefined)
-  const [actualAlign, setActualAlign] = createSignal<Align | undefined>(undefined)
-
-  const resolvedSide = createMemo<Side>(() => actualSide() ?? requestedSide())
-  const resolvedAlign = createMemo<Align>(() => actualAlign() ?? requestedAlign())
-
-  createEffect(
-    () => ({ s: requestedSide(), a: requestedAlign() }),
-    () => {
-      setActualSide(undefined)
-      setActualAlign(undefined)
-    },
-  )
-
-  createEffect(
-    () => ({ s: resolvedSide(), a: resolvedAlign() }),
-    ({ s, a }) => {
-      ctx.setSide(s)
-      ctx.setAlign(a)
-    },
-  )
-
-  // Expose --positioner-width and --positioner-height when mounted.
-  createEffect(
-    () => ({ node: el(), mounted: ctx.mounted() }),
-    ({ node, mounted }) => {
-      if (!node || !mounted) {
-        return
-      }
-      const rect = node.getBoundingClientRect()
-      node.style.setProperty('--positioner-width', `${rect.width}px`)
-      node.style.setProperty('--positioner-height', `${rect.height}px`)
-    },
-  )
-
-  const resolvedCollisionPadding = createMemo(() => {
-    const pad = props.collisionPadding
-    if (typeof pad === 'number') {
-      return pad
-    }
-    if (pad && typeof pad === 'object') {
-      return pad.top ?? pad.right ?? pad.bottom ?? pad.left ?? 5
-    }
-    return 5
-  })
-
-  useFloatingPosition({
-    open: ctx.mounted,
+  const positioner = useOverlayPositioner({
+    mounted: ctx.mounted,
     floatingElement: el,
-    contentElement: el,
-    arrowElement: arrowEl,
+    anchor: () => props.anchor,
+    fallbackReferenceElement: ctx.triggerElement,
+    side: () => props.side,
+    defaultSide: 'bottom',
+    align: () => props.align,
+    sideOffset: () => props.sideOffset,
+    alignOffset: () => props.alignOffset,
+    collisionPadding: () => props.collisionPadding,
     arrowPadding: () => props.arrowPadding,
-    getReferenceElement: () => {
-      if (typeof props.anchor === 'function') {
-        return props.anchor() ?? undefined
-      }
-      if (props.anchor) {
-        return props.anchor
-      }
-      return ctx.triggerElement()
-    },
-    placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
-    gutter: () => props.sideOffset ?? 0,
-    shift: () => props.alignOffset ?? 0,
-    overflowPadding: resolvedCollisionPadding,
     positionMethod: () => props.positionMethod,
     collisionBoundary: () => props.collisionBoundary,
     collisionAvoidance: () => props.collisionAvoidance,
-    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
-    flip: () => true,
-    slide: () => true,
-    overlap: () => Boolean(props.sticky),
-    hideWhenDetached: () => Boolean(props.hideWhenDetached),
+    disableAnchorTracking: () => props.disableAnchorTracking,
+    sticky: () => props.sticky,
+    hideWhenDetached: () => props.hideWhenDetached,
     inline: ctx.inlineRectCoords,
-    sameWidth: () => false,
-    onArrowPositionChange: setArrowData,
-    onPlacementChange(actualPlacement) {
-      const parsed = parseFloatingPlacement(actualPlacement)
-      setActualSide(parsed.side)
-      setActualAlign(parsed.align)
-    },
-    onPositionedChange() {
-      const node = untrack(el)
-      if (node) {
-        const rect = node.getBoundingClientRect()
-        node.style.setProperty('--positioner-width', `${rect.width}px`)
-        node.style.setProperty('--positioner-height', `${rect.height}px`)
-      }
+    syncPositionerSizeVars: true,
+    onPlacementChange(s, a) {
+      ctx.setSide(s)
+      ctx.setAlign(a)
     },
   })
-
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
-
-  const positionerContextValue = {
-    side: resolvedSide,
-    align: resolvedAlign,
-    arrowRef: (node: HTMLElement | undefined) => setArrowEl(node),
-    arrowUncentered,
-    arrowStyles,
-  }
 
   const handleMouseEnter = () => {
     ctx.setIsPointerInPopup(true)
@@ -291,13 +202,13 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
       return ctx.open()
     },
     get side() {
-      return resolvedSide()
+      return positioner.side()
     },
     get align() {
-      return resolvedAlign()
+      return positioner.align()
     },
     get anchorHidden() {
-      return anchorHidden()
+      return positioner.anchorHidden()
     },
     get instant() {
       return ctx.instantType()
@@ -305,17 +216,17 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
   }
 
   return (
-    <PreviewCardPositionerProvider value={positionerContextValue}>
+    <OverlayPositionerProvider owner="PreviewCard" value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
         role="presentation"
-        hidden={keepMounted() && !ctx.mounted() ? true : undefined}
+        hidden={portalCtx.keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}
         data-closed={ctx.open() ? undefined : ''}
-        data-side={resolvedSide()}
-        data-align={resolvedAlign()}
-        data-anchor-hidden={anchorHidden() ? '' : undefined}
+        data-side={positioner.side()}
+        data-align={positioner.align()}
+        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
@@ -323,7 +234,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
       />
-    </PreviewCardPositionerProvider>
+    </OverlayPositionerProvider>
   )
 }
 

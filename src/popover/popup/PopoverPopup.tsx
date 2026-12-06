@@ -1,24 +1,27 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
+import { createOverlayDismissal } from '../../internals/overlay/dismissal'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import {
   containFocusInContainer,
   focusContent,
   focusTrigger,
   focusWithoutScrolling,
 } from '../../internals/overlay/focus'
-import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
-import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
+import { isInsideOverlayLayer } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { usePopoverPositionerContext } from '../positioner/PopoverPositionerContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
-import type { PopoverInstantType } from '../root/PopoverRootContext'
+import type {
+  PopoverInstantType,
+  PopoverRootChangeEventDetails,
+  PopoverRootChangeEventReason,
+} from '../root/PopoverRootContext'
 
 export type PopoverFocusTarget =
   | boolean
@@ -89,7 +92,7 @@ function resolveFocusTarget(target: PopoverFocusTarget): HTMLElement | boolean |
  */
 export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   const ctx = usePopoverContext()
-  const positioner = usePopoverPositionerContext()
+  const positioner = useOverlayPositionerContext('Popover')
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(
@@ -168,73 +171,17 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   )
 
   // Escape key & outside-press dismissal.
-  createEffect(
-    () => ({ isOpen: ctx.open(), node: el() }),
-    ({ isOpen, node }) => {
-      if (!isOpen || !node) {
-        return
-      }
-      const doc = node.ownerDocument
-
-      const releaseKeyDown = attachEventListener(doc, 'keydown', (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented) {
-          return
-        }
-        if (!isTopOverlay(ctx.layerEntry)) {
-          return
-        }
-        const details = ctx.createEventDetails(
-          REASONS.escapeKey,
-          event,
-          untrack(ctx.triggerElement),
-        )
-        ctx.setOpen(false, details)
-        if (!details.isCanceled && !details.isPropagationAllowed) {
-          event.stopPropagation()
-        }
-      })
-
-      const outsidePress = createOutsidePressHandlers({
-        isEnabled: () => isTopOverlay(ctx.layerEntry),
-        isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
-        onPress: (event) => {
-          ctx.setOpen(
-            false,
-            ctx.createEventDetails(REASONS.outsidePress, event, untrack(ctx.triggerElement)),
-          )
-        },
-      })
-
-      const releasePointerDown = attachEventListener(
-        doc,
-        'pointerdown',
-        outsidePress.pointerdown,
-        true,
-      )
-      const releasePointerMove = attachEventListener(
-        doc,
-        'pointermove',
-        outsidePress.pointermove,
-        true,
-      )
-      const releasePointerUp = attachEventListener(doc, 'pointerup', outsidePress.pointerup, true)
-      const releasePointerCancel = attachEventListener(
-        doc,
-        'pointercancel',
-        outsidePress.pointercancel,
-        true,
-      )
-
-      return () => {
-        releaseKeyDown()
-        releasePointerDown()
-        releasePointerMove()
-        releasePointerUp()
-        releasePointerCancel()
-        outsidePress.dispose()
-      }
+  createOverlayDismissal<PopoverRootChangeEventReason, PopoverRootChangeEventDetails>({
+    open: ctx.open,
+    enabled: () => Boolean(el()),
+    layerEntry: ctx.layerEntry,
+    isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
+    createDetails: (reason, event) =>
+      ctx.createEventDetails(reason, event, untrack(ctx.triggerElement)),
+    onDismiss: (_reason, _event, details) => {
+      ctx.setOpen(false, details)
     },
-  )
+  })
 
   const state: PopoverPopupState = {
     get open() {

@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
+import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipInstantType } from '../root/TooltipRootContext'
 
@@ -40,16 +39,7 @@ export interface TooltipArrowProps extends BaseUIComponentProps<'div', TooltipAr
  */
 export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const positioner = useTooltipPositionerContext()
-
-  const baseStyle = (): JSX.CSSProperties => {
-    const arrowStyles = positioner.arrowStyles()
-    return {
-      ...arrowStyles,
-    }
-  }
-
-  const rest = omit(props, 'ref')
+  const positioner = useOverlayPositionerContext('Tooltip')
 
   const state: TooltipArrowState = {
     get open() {
@@ -70,19 +60,12 @@ export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
   }
 
   return (
-    <Render
-      defaultTag="div"
+    <FloatingArrow
+      owner="Tooltip"
+      open={ctx.open}
+      instant={ctx.instantType}
       state={state}
-      aria-hidden="true"
-      data-open={ctx.open() ? '' : undefined}
-      data-closed={ctx.open() ? undefined : ''}
-      data-side={positioner.side()}
-      data-align={positioner.align()}
-      data-uncentered={positioner.arrowUncentered() ? '' : undefined}
-      data-instant={ctx.instantType()}
-      {...rest}
-      ref={[props.ref, positioner.arrowRef]}
-      baseStyle={baseStyle()}
+      arrowProps={props}
     />
   )
 }

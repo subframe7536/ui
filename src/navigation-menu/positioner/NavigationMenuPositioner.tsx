@@ -1,13 +1,15 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
-import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
-import type { FloatingArrowData } from '../../internals/overlay/floating'
-import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import {
+  OverlayPositionerProvider,
+  useOverlayPortalContext,
+} from '../../internals/overlay/floating-context'
+import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
@@ -18,11 +20,8 @@ import type {
   ElementPropsOf,
   Side,
 } from '../../internals/types'
-import { useNavigationMenuPortalContext } from '../portal/NavigationMenuPortalContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import { disableFocusInside, enableFocusInside, isOutsideFocusEvent } from '../utils/focusGuards'
-
-import { NavigationMenuPositionerProvider } from './NavigationMenuPositionerContext'
 
 export type NavigationMenuCollisionBoundary =
   | 'clipping-ancestors'
@@ -122,8 +121,6 @@ export interface NavigationMenuPositionerProps extends BaseUIComponentProps<
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const anchorHidden = (): boolean => false
-
 const POPUP_COLLISION_AVOIDANCE: CollisionAvoidance = {
   side: 'flip',
   align: 'shift',
@@ -136,31 +133,46 @@ const DROPDOWN_COLLISION_AVOIDANCE: CollisionAvoidance = {
   fallbackAxisSide: 'none',
 }
 
-/**
- * Positions the navigation menu against the currently active trigger.
- * Renders a `<div>` element.
- *
- * Documentation: [Base UI Navigation Menu](https://base-ui.com/react/components/navigation-menu)
- */
 export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): JSX.Element {
   const root = useNavigationMenuRootContext()
   // Enforce placement inside <NavigationMenu.Portal>.
-  useNavigationMenuPortalContext()
+  useOverlayPortalContext('NavigationMenu')
 
-  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
-  const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
   const [positionedWhileMounted, setPositionedWhileMounted] = createSignal(false)
-  const [placedSide, setPlacedSide] = createSignal<Side>()
-  const [placedAlign, setPlacedAlign] = createSignal<Align>()
 
   const hasPositioned = (): boolean => root.mounted() && positionedWhileMounted()
 
-  const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
-  const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
-  const side = (): Side => placedSide() ?? requestedSide()
-  const align = (): Align => placedAlign() ?? requestedAlign()
+  const positioner = useOverlayPositioner({
+    mounted: root.mounted,
+    floatingElement: root.positionerElement,
+    contentElement: root.popupElement,
+    anchor: () => props.anchor,
+    fallbackReferenceElement: root.activeTriggerElement,
+    side: () => props.side,
+    defaultSide: 'bottom',
+    align: () => props.align,
+    sideOffset: () => props.sideOffset,
+    alignOffset: () => props.alignOffset,
+    collisionPadding: () => props.collisionPadding,
+    arrowPadding: () => props.arrowPadding,
+    positionMethod: () => props.positionMethod,
+    collisionBoundary: () => props.collisionBoundary,
+    collisionAvoidance: () =>
+      props.collisionAvoidance ??
+      (root.nested() ? POPUP_COLLISION_AVOIDANCE : DROPDOWN_COLLISION_AVOIDANCE),
+    disableAnchorTracking: () => props.disableAnchorTracking,
+    sticky: () => props.sticky,
+    useOffsetPosition: () => true,
+    onPositionedChange(isPositioned) {
+      if (isPositioned) {
+        setPositionedWhileMounted(true)
+      } else if (!untrack(root.mounted)) {
+        setPositionedWhileMounted(false)
+      }
+    },
+  })
 
-  root.setSideGetter(() => untrack(side))
+  root.setSideGetter(() => untrack(positioner.side))
 
   const initialInstantTimeout = createTimeout()
   const resizeTimeout = createTimeout()
@@ -228,69 +240,18 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     },
   )
 
-  useFloatingPosition({
-    open: root.mounted,
-    floatingElement: root.positionerElement,
-    contentElement: root.popupElement,
-    arrowElement: arrowEl,
-    arrowPadding: () => props.arrowPadding,
-    getReferenceElement: () => {
-      if (typeof props.anchor === 'function') {
-        return props.anchor() ?? undefined
-      }
-      if (props.anchor) {
-        return props.anchor
-      }
-      return root.activeTriggerElement()
-    },
-    placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
-    gutter: () => props.sideOffset ?? 0,
-    shift: () => props.alignOffset ?? 0,
-    overflowPadding: () => props.collisionPadding ?? 5,
-    positionMethod: () => props.positionMethod,
-    collisionBoundary: () => props.collisionBoundary,
-    collisionAvoidance: () =>
-      props.collisionAvoidance ??
-      (root.nested() ? POPUP_COLLISION_AVOIDANCE : DROPDOWN_COLLISION_AVOIDANCE),
-    disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
-    flip: () => true,
-    slide: () => true,
-    overlap: () => Boolean(props.sticky),
-    sameWidth: () => false,
-    useOffsetPosition: () => true,
-    onArrowPositionChange: setArrowData,
-    onPlacementChange(actualPlacement) {
-      const parsed = parseFloatingPlacement(actualPlacement)
-      setPlacedSide(parsed.side)
-      setPlacedAlign(parsed.align)
-    },
-    onPositionedChange(isPositioned) {
-      if (isPositioned) {
-        setPositionedWhileMounted(true)
-      } else if (!untrack(root.mounted)) {
-        setPositionedWhileMounted(false)
-      }
-    },
-  })
-
-  const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
-  const arrowUncentered = (): boolean => (arrowData()?.centerOffset ?? 0) !== 0
-  const setArrowElement = (node: HTMLElement | undefined): void => {
-    setArrowEl(node)
-  }
-
   const state: NavigationMenuPositionerState = {
     get open() {
       return root.open()
     },
     get side() {
-      return side()
+      return positioner.side()
     },
     get align() {
-      return align()
+      return positioner.align()
     },
     get anchorHidden() {
-      return anchorHidden()
+      return positioner.anchorHidden()
     },
     get instant() {
       return instant()
@@ -353,16 +314,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   )
 
   return (
-    <NavigationMenuPositionerProvider
-      value={{
-        side,
-        align,
-        anchorHidden,
-        arrowUncentered,
-        arrowStyles,
-        setArrowElement,
-      }}
-    >
+    <OverlayPositionerProvider owner="NavigationMenu" value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
@@ -371,9 +323,9 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         inert={!root.open() ? true : undefined}
         data-open={root.open() ? '' : undefined}
         data-closed={root.open() ? undefined : ''}
-        data-side={side()}
-        data-align={align()}
-        data-anchor-hidden={anchorHidden() ? '' : undefined}
+        data-side={positioner.side()}
+        data-align={positioner.align()}
+        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         data-instant={instant() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => root.setPositionerElement(node)]}
@@ -391,7 +343,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
           ) as ElementPropsOf<'div'>['onMouseLeave']
         }
       />
-    </NavigationMenuPositionerProvider>
+    </OverlayPositionerProvider>
   )
 }
 

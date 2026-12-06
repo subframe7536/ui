@@ -53,12 +53,18 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   └── Overlay Engine (src/internals/overlay/)
 │       ├── overlay-stack           # Per-document LIFO stack (nested Escape / outside-press)
 │       ├── floating                # @floating-ui/dom autoUpdate + placement + CSS vars + direction/transformOrigin
+│       ├── floating-context        # Owner-scoped OverlayPortalProvider & OverlayPositionerProvider
+│       ├── positioner              # useOverlayPositioner, FloatingPortal/Arrow/Backdrop, computeActivationDirection
+│       ├── hover                   # Shared hover open/close delays, safe-polygon corridor & pointer-events mask
+│       ├── dismissal               # createOverlayDismissal (Escape/outside-press) & createOverlayChangeEventDetails
+│       ├── root-state              # createDetachedOverlayRoot (open, transition, triggers, handles, renderChildren)
 │       ├── placement               # Base UI side/align <-> Floating UI placement mapping
 │       ├── focus                   # Composed-tree focusable scan, initial/finalFocus, Tab trap
 │       ├── outside-press           # composedPath() Shadow DOM + touch-scroll-safe dismissal
 │       ├── aria-hide               # Ref-counted aria-hidden="true" outside modal layers
 │       ├── scroll-lock             # Ref-counted scrollbar-compensated body scroll lock
 │       ├── scroll-into-view        # Active option scroll alignment
+│       ├── safe-polygon            # Point-in-polygon diagonal hover corridor checks
 │       ├── swipe-math              # Shared directional damping & transform extraction
 │       ├── dom                     # Event target, platform & Shadow DOM helpers
 │       └── handle                  # Detached trigger handle & reactive payload handoff pattern

@@ -1,12 +1,8 @@
-import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit } from 'solid-js'
 
-import { Render } from '../../internals/render'
+import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
-
-import { NavigationMenuPortalProvider } from './NavigationMenuPortalContext'
 
 export interface NavigationMenuPortalState extends Record<string, unknown> {}
 
@@ -34,19 +30,7 @@ export interface NavigationMenuPortalProps extends BaseUIComponentProps<
  */
 export function NavigationMenuPortal(props: NavigationMenuPortalProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  const keepMounted = () => Boolean(props.keepMounted)
-  const shouldRender = () => keepMounted() || root.mounted()
-  const rest = omit(props, 'container', 'keepMounted', 'ref')
-
-  return (
-    <Show when={shouldRender()}>
-      <NavigationMenuPortalProvider value={{ keepMounted }}>
-        <Portal mount={props.container ?? undefined}>
-          <Render defaultTag="div" {...rest} ref={props.ref} />
-        </Portal>
-      </NavigationMenuPortalProvider>
-    </Show>
-  )
+  return <FloatingPortal owner="NavigationMenu" mounted={root.mounted} portalProps={props} />
 }
 
 export namespace NavigationMenuPortal {

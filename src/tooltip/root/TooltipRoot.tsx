@@ -1,20 +1,18 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
-import { createControllableValue } from '../../internals/controllable-value'
-import { containsComposed } from '../../internals/overlay/dom'
-import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
+import {
+  createOverlayChangeEventDetails,
+  createOverlayDismissal,
+} from '../../internals/overlay/dismissal'
+import { createHoverController } from '../../internals/overlay/hover'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
+import { createDetachedOverlayRoot } from '../../internals/overlay/root-state'
 import { REASONS } from '../../internals/reasons'
-import { createTimeout } from '../../internals/timeout-manager'
-import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalTooltipProviderContext } from '../provider/TooltipProviderContext'
 import type { TooltipHandle } from '../store/TooltipHandle'
-import { createTooltipChangeEventDetails } from '../utils/event-details'
-import type { InternalTooltipEventDetails } from '../utils/event-details'
 
 import { TooltipRootProvider } from './TooltipRootContext'
 import type {
@@ -111,40 +109,10 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   const disableHoverablePopup = createMemo(() => props.disableHoverablePopup ?? false)
   const trackCursorAxis = createMemo(() => props.trackCursorAxis ?? 'none')
 
-  const [open, setOpenState] = createControllableValue<boolean, TooltipRootChangeEventDetails>({
-    value: () => props.open,
-    defaultValue: () => props.defaultOpen ?? false,
-    onChange(nextOpen, eventDetails) {
-      props.onOpenChange?.(nextOpen, eventDetails)
-    },
-  })
-
-  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
-
-  const transition = createTransitionStatus({
-    open,
-    onOpenChangeComplete(nextOpen) {
-      if (!nextOpen && untrack(unmountPrevented)) {
-        return
-      }
-      props.onOpenChangeComplete?.(nextOpen)
-    },
-  })
-
-  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
-
   const [instantType, setInstantType] = createSignal<TooltipInstantType>(undefined)
-  const [lastOpenChangeReason, setLastOpenChangeReason] = createSignal<
-    TooltipRootChangeEventReason | undefined
-  >(undefined)
-  const [activeTriggerIdState, setActiveTriggerIdState] = createSignal<string | null>(
-    untrack(() => props.triggerId ?? props.defaultTriggerId ?? null),
-  )
-  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [previousTriggerRect, setPreviousTriggerRect] = createSignal<DOMRect | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [payload, setPayload] = createSignal<Payload | undefined>(undefined)
   const [closeDelay, setCloseDelay] = createSignal(0)
   const [closeOnClick, setCloseOnClick] = createSignal(true)
   const [cursorCoords, setCursorCoords] = createSignal<{ x: number; y: number } | undefined>(
@@ -158,37 +126,66 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   const [isPointerInPopup, setIsPointerInPopup] = createSignal(false)
   const [isPointerInTrigger, setIsPointerInTrigger] = createSignal(false)
 
-  const openTimer = createTimeout()
-  const closeTimer = createTimeout()
+  const hover = createHoverController()
 
-  const localTriggers = new Map<string, TooltipTriggerRegistration<Payload>>()
-  const [triggersVersion, setTriggersVersion] = createSignal(0)
-
-  const activeTriggerId = createMemo<string | null>(() =>
-    props.triggerId !== undefined ? props.triggerId : activeTriggerIdState(),
-  )
-
-  function setActiveTriggerId(id: string | null) {
-    setActiveTriggerIdState(id)
-  }
-
-  function findTrigger(triggerId: string): TooltipTriggerRegistration<Payload> | undefined {
-    const local = localTriggers.get(triggerId)
-    if (local) {
-      return local
-    }
-    const handleTrigger = untrack(() => props.handle)?.getTrigger(triggerId)
-    if (!handleTrigger) {
-      return undefined
-    }
-    return {
+  const root = createDetachedOverlayRoot<
+    Payload,
+    TooltipRootChangeEventReason,
+    TooltipTriggerRegistration<Payload>
+  >({
+    open: () => props.open,
+    defaultOpen: () => props.defaultOpen,
+    triggerId: () => props.triggerId,
+    defaultTriggerId: () => props.defaultTriggerId,
+    disabled,
+    handle: () => props.handle,
+    actionsRef: () => props.actionsRef,
+    resetTriggerOnOpenWithPayload: false,
+    clearPayloadOnTriggerNull: true,
+    notifyOnTriggerSwitchWhileOpen: true,
+    onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
+    onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
+    mapHandleTrigger: (handleTrigger) => ({
       id: handleTrigger.id,
       element: handleTrigger.element,
       payload: handleTrigger.payload,
       closeOnClick: () => true,
       closeDelay: () => 0,
-    }
-  }
+    }),
+    onOpenWillCommit(nextOpen) {
+      if (nextOpen) {
+        hover.cancelClose()
+      } else {
+        hover.cancelOpen()
+        hover.stopSafePolygon()
+      }
+    },
+    onTriggerUnmount(entry, activeId, isOpen) {
+      if (activeId === entry.id) {
+        hover.cancelOpen()
+        if (isOpen) {
+          root.setOpen(false, createOverlayChangeEventDetails(REASONS.none))
+        }
+      }
+    },
+    onBeforeImperativeOpen: capturePreviousTriggerRect,
+  })
+
+  const {
+    open,
+    mounted,
+    transitionStatus,
+    transition,
+    lastOpenChangeReason,
+    activeTriggerId,
+    setActiveTriggerId,
+    triggerElement,
+    setTriggerElement,
+    payload,
+    setPayload,
+    registerTrigger,
+    setOpen,
+  } = root
 
   function capturePreviousTriggerRect() {
     const el = untrack(triggerElement)
@@ -197,139 +194,45 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     }
   }
 
-  let cleanupSafePolygon: (() => void) | undefined
-
-  function stopSafePolygonTracking() {
-    cleanupSafePolygon?.()
-    cleanupSafePolygon = undefined
-  }
-
-  function startSafePolygonTracking(origin: readonly [number, number], closeDelayMs: number) {
-    stopSafePolygonTracking()
-    const anchor = untrack(triggerElement)
-    const floating = untrack(popupElement) ?? untrack(positionerElement)
-    if (!anchor || !floating) {
-      return
-    }
-    const doc = anchor.ownerDocument
-    const onMove = (event: MouseEvent) => {
-      if (!untrack(open)) {
-        stopSafePolygonTracking()
-        return
-      }
-      const target = event.target as Node | null
-      const currentAnchor = untrack(triggerElement)
-      const currentPopup = untrack(popupElement)
-      if (
-        (currentAnchor && target && containsComposed(currentAnchor, target)) ||
-        (currentPopup && target && containsComposed(currentPopup, target))
-      ) {
-        stopSafePolygonTracking()
-        return
-      }
-      const currentFloating = currentPopup ?? untrack(positionerElement)
-      if (
-        currentAnchor &&
-        currentFloating &&
-        isPointerInSafeArea(event, untrack(side), currentAnchor, currentFloating, origin)
-      ) {
-        return
-      }
-      stopSafePolygonTracking()
-      if (closeDelayMs > 0) {
-        scheduleClose(closeDelayMs, () => {
-          if (!untrack(isPointerInPopup) && !untrack(isPointerInTrigger)) {
-            setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
-          }
-        })
-      } else {
-        setOpen(false, createTooltipChangeEventDetails(REASONS.triggerHover, event))
-      }
-    }
-    doc.addEventListener('mousemove', onMove)
-    cleanupSafePolygon = () => {
-      doc.removeEventListener('mousemove', onMove)
-    }
-  }
-
-  onCleanup(() => {
-    stopSafePolygonTracking()
-    openTimer.clear()
-    closeTimer.clear()
-  })
-
   function scheduleOpen(delay: number, fn: () => void) {
-    closeTimer.clear()
-    openTimer.start(delay, fn)
+    hover.scheduleOpen(delay, fn)
   }
 
   function cancelPendingOpen() {
-    openTimer.clear()
+    hover.cancelOpen()
   }
 
   function scheduleClose(delay: number, fn: () => void) {
-    openTimer.clear()
-    closeTimer.start(delay, fn)
+    hover.scheduleClose(delay, fn)
   }
 
   function cancelPendingClose() {
-    closeTimer.clear()
+    hover.cancelClose()
   }
 
-  function setOpen(nextOpen: boolean, eventDetails: TooltipRootChangeEventDetails) {
-    if (nextOpen && untrack(disabled)) {
-      return
-    }
-    if (nextOpen) {
-      closeTimer.clear()
-      stopSafePolygonTracking()
-      setUnmountPrevented(false)
-    } else {
-      openTimer.clear()
-      stopSafePolygonTracking()
-    }
-
-    const wasOpen = untrack(open)
-    const internalDetails = eventDetails as InternalTooltipEventDetails
-
-    if (nextOpen && wasOpen && eventDetails.trigger) {
-      // Switching triggers while already open: notify controlled listeners so triggerId can update.
-      untrack(() => props.onOpenChange?.(true, eventDetails))
-      if (eventDetails.isCanceled) {
-        return
-      }
-      setLastOpenChangeReason(eventDetails.reason)
-      return
-    }
-
-    const committed = setOpenState(nextOpen, eventDetails)
-    if (!committed) {
-      return
-    }
-
-    setLastOpenChangeReason(eventDetails.reason)
-
-    if (!nextOpen && internalDetails.isUnmountPrevented?.()) {
-      setUnmountPrevented(true)
-    }
+  function stopSafePolygonTracking() {
+    hover.stopSafePolygon()
   }
 
-  function registerTrigger(entry: TooltipTriggerRegistration<Payload>): () => void {
-    localTriggers.set(entry.id, entry)
-    setTriggersVersion((v) => v + 1)
-    return () => {
-      if (localTriggers.get(entry.id) === entry) {
-        localTriggers.delete(entry.id)
-        setTriggersVersion((v) => v + 1)
-      }
-      // Cancel pending open or close if the active trigger unmounts.
-      if (untrack(activeTriggerId) === entry.id) {
-        openTimer.clear()
-        if (untrack(open)) {
-          setOpen(false, createTooltipChangeEventDetails(REASONS.none))
+  function startSafePolygonTracking(origin: readonly [number, number], closeDelayMs: number) {
+    hover.startSafePolygon({
+      origin,
+      isActive: () => untrack(open),
+      getAnchor: () => untrack(triggerElement),
+      getFloating: () => untrack(popupElement) ?? untrack(positionerElement),
+      getSide: () => untrack(side),
+      onExitSafeArea(event) {
+        if (closeDelayMs > 0) {
+          scheduleClose(closeDelayMs, () => {
+            if (!untrack(isPointerInPopup) && !untrack(isPointerInTrigger)) {
+              setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
+            }
+          })
+        } else {
+          setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
         }
-      }
-    }
+      },
+    })
   }
 
   // Close when disabled becomes true while open.
@@ -337,7 +240,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     () => ({ isOpen: open(), isDisabled: disabled() }),
     ({ isOpen, isDisabled }) => {
       if (isOpen && isDisabled) {
-        setOpen(false, createTooltipChangeEventDetails(REASONS.disabled))
+        setOpen(false, createOverlayChangeEventDetails(REASONS.disabled))
       }
     },
   )
@@ -348,7 +251,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
       providerCtx.registerTooltip(rootId, () => {
         if (untrack(open)) {
           setInstantType('delay')
-          setOpen(false, createTooltipChangeEventDetails(REASONS.none))
+          setOpen(false, createOverlayChangeEventDetails(REASONS.none))
         }
       }),
     )
@@ -357,9 +260,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   let prevOpenForProvider = untrack(open)
   createEffect(open, (isOpen) => {
     if (!isOpen) {
-      stopSafePolygonTracking()
-      openTimer.clear()
-      closeTimer.clear()
+      hover.clearAll()
     }
     if (!providerCtx) {
       prevOpenForProvider = isOpen
@@ -377,7 +278,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   let previousInstantType: TooltipInstantType | null = null
   createEffect(
     () => ({
-      status: transition.transitionStatus(),
+      status: transitionStatus(),
       inInstantPhase: providerCtx?.isInstantPhase() ?? false,
       reason: lastOpenChangeReason(),
     }),
@@ -398,141 +299,30 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     },
   )
 
-  // Sync triggerElement and payload when activeTriggerId changes or triggers register.
-  let prevSyncedTriggerId: string | null = untrack(activeTriggerId)
-  createEffect(
-    () => ({
-      id: activeTriggerId(),
-      isOpen: open(),
-      handle: props.handle,
-      _version: triggersVersion(),
-    }),
-    ({ id, isOpen }) => {
-      const prevId = prevSyncedTriggerId
-      prevSyncedTriggerId = id
-      if (id === undefined || id === null) {
-        if (isOpen && prevId !== null) {
-          setPayload(undefined)
-        }
-        return
-      }
-      const entry = findTrigger(id)
-      if (!entry) {
-        return
-      }
-      const el = untrack(entry.element)
-      if (el) {
-        setTriggerElement(el)
-      }
-      const triggerPayload = untrack(entry.payload)
-      if (triggerPayload !== undefined) {
-        setPayload(() => triggerPayload)
-      }
-    },
-  )
-
   // Register overlay layer & Escape key dismissal.
   const layerEntry: OverlayStackEntry = {
     contentElement: popupElement,
     triggerElement,
   }
 
-  createEffect(
-    () => ({ isOpen: open(), popup: popupElement() }),
-    ({ isOpen, popup }) => {
-      if (!isOpen || !popup) {
-        return
-      }
-      return untrack(() => pushOverlayLayer(layerEntry))
+  createOverlayDismissal<TooltipRootChangeEventReason>({
+    open,
+    enabled: () => !disabled(),
+    layerEntry,
+    registerLayer: () => Boolean(popupElement()),
+    outsidePress: false,
+    createDetails: (reason, event) => createOverlayChangeEventDetails(reason, event),
+    onDismiss(_reason, _event, details) {
+      setInstantType('dismiss')
+      setOpen(false, details)
     },
-  )
-
-  createEffect(
-    () => ({ isOpen: open(), isDisabled: disabled() }),
-    ({ isOpen, isDisabled }) => {
-      if (!isOpen || isDisabled) {
-        return
-      }
-      const doc =
-        untrack(popupElement)?.ownerDocument ?? untrack(triggerElement)?.ownerDocument ?? document
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape') {
-          return
-        }
-        if (untrack(popupElement) && !isTopOverlay(layerEntry)) {
-          return
-        }
-        const details = createTooltipChangeEventDetails(REASONS.escapeKey, event)
-        setInstantType('dismiss')
-        setOpen(false, details)
-        if (!details.isCanceled && !details.isPropagationAllowed) {
-          event.stopPropagation()
-        }
-      }
-      doc.addEventListener('keydown', onKeyDown)
-      return () => {
-        doc.removeEventListener('keydown', onKeyDown)
-      }
-    },
-  )
-
-  // Imperative actionsRef.
-  const actions: TooltipRootActions = {
-    unmount() {
-      setUnmountPrevented(false)
-      if (!untrack(open)) {
-        props.onOpenChangeComplete?.(false)
-      }
-    },
-    close() {
-      setOpen(false, createTooltipChangeEventDetails(REASONS.imperativeAction))
-    },
-  }
-
-  createEffect(
-    () => props.actionsRef,
-    (refFn) => {
-      refFn?.(actions)
-    },
-  )
-
-  function openByTrigger(triggerId: string | null) {
-    if (triggerId === null) {
-      setActiveTriggerId(null)
-      setTriggerElement(undefined)
-      setOpen(true, createTooltipChangeEventDetails(REASONS.imperativeAction))
-      return
-    }
-    const entry = findTrigger(triggerId)
-    capturePreviousTriggerRect()
-    setActiveTriggerId(triggerId)
-    if (entry) {
-      setTriggerElement(untrack(entry.element))
-      const triggerPayload = untrack(entry.payload)
-      setPayload(() => triggerPayload)
-    } else {
-      setTriggerElement(undefined)
-    }
-    setOpen(
-      true,
-      createTooltipChangeEventDetails(
-        REASONS.imperativeAction,
-        undefined,
-        entry ? untrack(entry.element) : undefined,
-      ),
-    )
-  }
-
-  function openWithPayload(nextPayload: Payload) {
-    setPayload(() => nextPayload)
-    setOpen(true, createTooltipChangeEventDetails(REASONS.imperativeAction))
-  }
+  })
 
   const contextValue: TooltipContextValue<Payload> = {
     rootId,
     open,
     mounted,
-    transitionStatus: transition.transitionStatus,
+    transitionStatus,
     transition,
     disabled,
     disableHoverablePopup,
@@ -551,7 +341,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     positionerElement,
     setPositionerElement,
     payload,
-    setPayload: (val) => setPayload(() => val),
+    setPayload,
     closeDelay,
     setCloseDelay,
     closeOnClick,
@@ -578,44 +368,11 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     stopSafePolygonTracking,
   }
 
-  const rootAdapter = {
-    context: contextValue,
-    openByTrigger,
-    openWithPayload,
-    close: actions.close,
-  }
-
-  // Two-phase handle attachment (synchronous registration + effect-driven signal update).
-  const initialHandle = untrack(() => props.handle)
-  if (initialHandle) {
-    initialHandle.registerRootSync(rootAdapter)
-  }
-
-  createEffect(
-    () => props.handle,
-    (handle) => {
-      if (!handle) {
-        return
-      }
-      return handle.attachRoot(rootAdapter)
-    },
-  )
-
-  const renderChildren = (): JSX.Element => {
-    const ch = props.children
-    if (typeof ch === 'function') {
-      return (ch as (arg: { payload: Payload | undefined }) => JSX.Element)({
-        get payload() {
-          return payload()
-        },
-      })
-    }
-    return ch
-  }
+  root.registerHandle(contextValue)
 
   return (
     <TooltipRootProvider value={contextValue as unknown as TooltipContextValue}>
-      {renderChildren()}
+      {root.renderChildren(props.children)}
     </TooltipRootProvider>
   )
 }

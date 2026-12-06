@@ -1,11 +1,13 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit } from 'solid-js'
 
+import {
+  useOverlayPortalContext,
+  useOverlayPositionerContext,
+} from '../../internals/overlay/floating-context'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
-import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
 
@@ -42,8 +44,8 @@ export interface PreviewCardPopupProps extends BaseUIComponentProps<'div', Previ
  */
 export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const positioner = usePreviewCardPositionerContext()
-  const keepMounted = usePreviewCardPortalContext()
+  const positioner = useOverlayPositionerContext('PreviewCard')
+  const portalCtx = useOverlayPortalContext('PreviewCard')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
 
   createEffect(el, (node) => {
@@ -83,7 +85,7 @@ export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
       defaultTag="div"
       state={state}
       tabindex={-1}
-      hidden={keepMounted() && !ctx.mounted() ? true : undefined}
+      hidden={portalCtx.keepMounted() && !ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       data-side={positioner.side()}
       data-align={positioner.align()}
