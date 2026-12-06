@@ -9,6 +9,9 @@ baseUi: https://base-ui.com/react/components/popover
 import { BasicPopoverDemo } from './demos/basic'
 import { PopoverOpenOnHoverDemo } from './demos/open-on-hover'
 import { PopoverDetachedTriggersDemo } from './demos/detached-triggers'
+import { PopoverDetachedTriggersSimpleDemo } from './demos/detached-triggers-simple'
+import { PopoverDetachedTriggersFullDemo } from './demos/detached-triggers-full'
+import { PopoverDetachedTriggersControlledDemo } from './demos/detached-triggers-controlled'
 
 <Demo preview={<BasicPopoverDemo />} title="BasicPopover.tsx" />
 
@@ -70,6 +73,8 @@ const demoPopover = Popover.createHandle()
   ...
 </Popover.Root>
 ```
+
+<Demo preview={<PopoverDetachedTriggersSimpleDemo />} title="PopoverDetachedTriggersSimple.tsx" />
 
 ### Multiple triggers
 
@@ -151,6 +156,11 @@ When using multiple triggers, you have to manage which trigger is active with th
 Note that there is no separate `onTriggerIdChange` prop.
 Instead, the `onOpenChange` callback receives an additional argument, `eventDetails`, which contains the trigger element that initiated the state change.
 
+<Demo
+  preview={<PopoverDetachedTriggersControlledDemo />}
+  title="PopoverDetachedTriggersControlled.tsx"
+/>
+
 ### Animating the Popover
 
 You can animate a popover as it moves between different trigger elements.
@@ -176,6 +186,8 @@ Inside the `<Popover.Viewport>`, the content is further wrapped in `div`s with d
 - `data-previous`: The outgoing content during a transition.
 
 You can use these attributes to style the enter and exit animations.
+
+<Demo preview={<PopoverDetachedTriggersFullDemo />} title="PopoverDetachedTriggersFull.tsx" />
 
 ## API reference
 

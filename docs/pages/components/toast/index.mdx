@@ -11,6 +11,9 @@ import { UndoToastDemo } from './demos/undo'
 import { PromiseToastDemo } from './demos/promise'
 import { PositionToastDemo } from './demos/position'
 import { AnchoredToastDemo } from './demos/anchored'
+import { CustomToastDemo } from './demos/custom'
+import { DeduplicateToastDemo } from './demos/deduplicate'
+import { VaryingHeightsToastDemo } from './demos/varying-heights'
 
 <Demo preview={<BasicToastDemo />} title="BasicToast.tsx" />
 
@@ -177,6 +180,26 @@ The `type` string matches these states to change the styling.
 Each of the states also accepts the `add`/`update` method options object for more granular control.
 
 <Demo preview={<PromiseToastDemo />} title="PromiseToast.tsx" />
+
+### Custom
+
+A toast with custom data can be created by passing any typed object interface to the `data` option.
+This enables you to pass any data (including functions) you need to the toast and access it in the toast's rendering logic.
+
+<Demo preview={<CustomToastDemo />} title="CustomToast.tsx" />
+
+### Deduplicated toast
+
+When you upsert the same toast by `id`, the `updateKey` property increments so a custom renderer can replay a visual animation. This demo alternates CSS animation names from `updateKey`, which keeps the same toast mounted while replaying the pulse.
+
+<Demo preview={<DeduplicateToastDemo />} title="DeduplicateToast.tsx" />
+
+### Varying heights
+
+Toasts with varying heights are stacked by clamping every toast's height to the frontmost toast at index 0 using the `--toast-frontmost-height` CSS variable, while the `data-behind` attribute hides the content of the toasts behind it.
+Avoid sizing `<Toast.Content>` to the root's height (such as `height: 100%`), as resizing it alongside the root cancels the root's height transition.
+
+<Demo preview={<VaryingHeightsToastDemo />} title="VaryingHeightsToast.tsx" />
 
 ### Custom position
 

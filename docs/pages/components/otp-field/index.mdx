@@ -10,6 +10,7 @@ import { OTPFieldBasicDemo } from './demos/basic'
 import { OTPFieldAlphanumericDemo } from './demos/alphanumeric'
 import { OTPFieldGroupedDemo } from './demos/grouped'
 import { OTPFieldPasswordDemo } from './demos/password'
+import { OTPFieldCustomSanitizeDemo } from './demos/custom-sanitize'
 
 <Demo preview={<OTPFieldBasicDemo />} title="OTPField.tsx" />
 
@@ -89,6 +90,8 @@ against `validationType` again. Use `validationType="none"` when the normalizer 
 full validation rule.
 
 Pair custom rules with `inputMode` for keyboard hints and `onValueInvalid` for rejected characters.
+
+<Demo preview={<OTPFieldCustomSanitizeDemo />} title="OTPFieldCustomSanitize.tsx" />
 
 ### Masked entry
 

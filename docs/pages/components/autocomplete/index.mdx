@@ -11,6 +11,9 @@ import { AutoHighlightAutocompleteDemo } from './demos/auto-highlight'
 import { InlineAutocompleteDemo } from './demos/inline'
 import { GroupedAutocompleteDemo } from './demos/grouped'
 import { LimitAutocompleteDemo } from './demos/limit'
+import { AsyncAutocompleteDemo } from './demos/async'
+import { FuzzyMatchingAutocompleteDemo } from './demos/fuzzy-matching'
+import { VirtualizedAutocompleteDemo } from './demos/virtualized'
 
 <Demo preview={<BasicAutocompleteDemo />} title="BasicAutocomplete.tsx" />
 
@@ -73,6 +76,8 @@ Each `<Autocomplete.Item>` takes a `value` prop identifying it. Pass the item be
 
 Load items asynchronously while typing and render custom status content.
 
+<Demo preview={<AsyncAutocompleteDemo />} title="AsyncAutocomplete.tsx" />
+
 ### Inline autocomplete
 
 Autofill the input with the highlighted item while navigating with arrow keys using the `mode` prop. Accepts `aria-autocomplete` values `list`, `both`, `inline`, or `none`.
@@ -112,6 +117,8 @@ const groups: ProduceGroupItem[] = [
 
 Use fuzzy matching to find relevant results even when the query doesn't exactly match the item text.
 
+<Demo preview={<FuzzyMatchingAutocompleteDemo />} title="FuzzyMatchingAutocomplete.tsx" />
+
 ### Limit results
 
 Limit the number of visible items using the `limit` prop and guide users to refine their query using `<Autocomplete.Status>`.
@@ -129,6 +136,8 @@ The prop can be combined with the `keepHighlight` and `highlightItemOnHover` pro
 ### Virtualized
 
 Efficiently handle large datasets using a virtualization library like `@tanstack/solid-virtual`.
+
+<Demo preview={<VirtualizedAutocompleteDemo />} title="VirtualizedAutocomplete.tsx" />
 
 #### Memoizing items
 

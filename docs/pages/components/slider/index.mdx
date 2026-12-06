@@ -10,6 +10,8 @@ import { SliderBasicDemo } from './demos/basic'
 import { SliderRangeDemo } from './demos/range-slider'
 import { SliderVerticalDemo } from './demos/vertical'
 import { SliderEdgeAlignmentDemo } from './demos/edge-alignment'
+import { SliderStepsDemo } from './demos/steps'
+import { SliderMarksDemo } from './demos/marks'
 
 <Demo preview={<SliderBasicDemo />} title="Slider.tsx" />
 
@@ -108,6 +110,18 @@ A client-only alternative `thumbAlignment="edge-client-only"` can be used to red
 Set `orientation="vertical"` on `<Slider.Root>` to build a vertical slider.
 
 <Demo preview={<SliderVerticalDemo />} title="SliderVertical.tsx" />
+
+### Steps
+
+Use `step` and `largeStep` to control the increment granularity for pointer and keyboard adjustments.
+
+<Demo preview={<SliderStepsDemo />} title="SliderSteps.tsx" />
+
+### Marks
+
+Render tick marks and labels aligned to specific values along `<Slider.Track>`.
+
+<Demo preview={<SliderMarksDemo />} title="SliderMarks.tsx" />
 
 ## API reference
 

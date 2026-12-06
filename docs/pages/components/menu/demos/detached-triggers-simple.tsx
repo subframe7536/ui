@@ -3,7 +3,7 @@ import { Menu } from '@subf/ui/menu'
 
 const demoMenu = Menu.createHandle()
 
-export function DetachedTriggersMenuDemo(): JSX.Element {
+export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
   return (
     <>
       <Menu.Trigger

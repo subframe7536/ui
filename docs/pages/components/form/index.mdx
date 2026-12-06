@@ -8,7 +8,7 @@ baseUi: https://base-ui.com/react/components/form
 
 import { FormBasicDemo } from './demos/basic'
 import { FormActionDemo } from './demos/form-action'
-import { FormSchemaValidationDemo } from './demos/schema-validation'
+import { FormZodDemo } from './demos/zod'
 
 <Demo preview={<FormBasicDemo />} title="Form.tsx" />
 
@@ -66,7 +66,7 @@ When used, `preventDefault` is called on the native submit event.
 
 Validate the collected `formValues` object (for example with Zod or a custom validator) and pass field error messages to `<Form errors={errors()}>`.
 
-<Demo preview={<FormSchemaValidationDemo />} title="FormSchemaValidation.tsx" />
+<Demo preview={<FormZodDemo />} title="FormZod.tsx" />
 
 ## API reference
 

@@ -10,9 +10,13 @@ import { BasicDialogDemo } from './demos/basic'
 import { NestedDialogDemo } from './demos/nested'
 import { ControlledDialogDemo } from './demos/controlled'
 import { DetachedTriggersDialogDemo } from './demos/detached-triggers'
+import { DialogDetachedTriggersSimpleDemo } from './demos/detached-triggers-simple'
+import { DialogDetachedTriggersControlledDemo } from './demos/detached-triggers-controlled'
 import { FocusManagementDialogDemo } from './demos/focus-management'
 import { OutsideScrollDialogDemo } from './demos/outside-scroll'
+import { InsideScrollDialogDemo } from './demos/inside-scroll'
 import { UncontainedDialogDemo } from './demos/uncontained'
+import { DialogOpenFromMenuDemo } from './demos/open-from-menu'
 
 <Demo preview={<BasicDialogDemo />} title="BasicDialog.tsx" />
 
@@ -133,6 +137,8 @@ The dialog can be made scrollable by using `<Dialog.Viewport>` as an outer scrol
 
 The dialog can be made scrollable by making an inner container scrollable while the popup stays fully on screen. `<Dialog.Viewport>` is used as a positioning container for `<Dialog.Popup>`.
 
+<Demo preview={<InsideScrollDialogDemo />} title="InsideScrollDialog.tsx" />
+
 ### Placing elements outside the popup
 
 When adding elements that should appear "outside" the colored popup area, continue to place them inside `<Dialog.Popup>`, but create a child element that has the popup styles. This ensures they are kept in the tab order and announced correctly by screen readers.
@@ -161,6 +167,8 @@ const demoDialog = Dialog.createHandle()
   ...
 </Dialog.Root>
 ```
+
+<Demo preview={<DialogDetachedTriggersSimpleDemo />} title="DialogDetachedTriggersSimple.tsx" />
 
 ### Multiple triggers
 
@@ -228,9 +236,16 @@ When using multiple triggers, you have to manage which trigger is active with th
 Note that there is no separate `onTriggerIdChange` prop.
 Instead, the `onOpenChange` callback receives an additional argument, `eventDetails`, which contains the trigger element that initiated the state change.
 
+<Demo
+  preview={<DialogDetachedTriggersControlledDemo />}
+  title="DialogDetachedTriggersControlled.tsx"
+/>
+
 ### Open from a menu
 
 In order to open a dialog using a menu, control the dialog state and open it imperatively using the `onClick` handler on the menu item.
+
+<Demo preview={<DialogOpenFromMenuDemo />} title="DialogOpenFromMenu.tsx" />
 
 ## API reference
 

@@ -10,6 +10,9 @@ import { BasicComboboxDemo } from './demos/basic'
 import { MultipleComboboxDemo } from './demos/multiple'
 import { GroupedComboboxDemo } from './demos/grouped'
 import { AsyncSingleComboboxDemo } from './demos/async-single'
+import { AsyncMultipleComboboxDemo } from './demos/async-multiple'
+import { CreateItemsComboboxDemo } from './demos/create-items'
+import { VirtualizedComboboxDemo } from './demos/virtualized'
 
 <Demo preview={<BasicComboboxDemo />} title="BasicCombobox.tsx" />
 
@@ -107,6 +110,8 @@ The third `Item` type parameter is what lets the wrapper accept a `Combobox.crea
 ### Value selection with IDs
 
 When your app stores IDs rather than item objects, use `Combobox.createItems` with `getValue` and `getLabel` to derive each item's selection value and display label.
+
+<Demo preview={<CreateItemsComboboxDemo />} title="CreateItemsCombobox.tsx" />
 
 With static data, create the collection at module scope. The accessor parameters are inferred from `users`. Pass the derived ID to the `value` prop of `<Combobox.Item>`, not the item being rendered:
 
@@ -267,9 +272,13 @@ Load items from a remote source by fetching on input changes. Keep the selected 
 
 Load items from a remote source by fetching on input changes while supporting multiple selections. Selected items remain available in the list while new matches stream in. This pattern avoids needing to load items upfront.
 
+<Demo preview={<AsyncMultipleComboboxDemo />} title="AsyncMultipleCombobox.tsx" />
+
 ### Virtualized
 
 Efficiently handle large datasets using a virtualization library like `@tanstack/solid-virtual`.
+
+<Demo preview={<VirtualizedComboboxDemo />} title="VirtualizedCombobox.tsx" />
 
 #### Memoizing items
 

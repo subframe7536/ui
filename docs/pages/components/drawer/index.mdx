@@ -11,6 +11,9 @@ import { PositionDrawerDemo } from './demos/position'
 import { NonModalDrawerDemo } from './demos/non-modal'
 import { NestedDrawerDemo } from './demos/nested'
 import { SnapPointsDrawerDemo } from './demos/snap-points'
+import { VirtualKeyboardAwareDrawerDemo } from './demos/virtual-keyboard-aware'
+import { IndentProviderDrawerDemo } from './demos/indent-provider'
+import { SwipeAreaDrawerDemo } from './demos/swipe-area'
 
 <Demo preview={<BasicDrawerDemo />} title="BasicDrawer.tsx" />
 
@@ -156,9 +159,13 @@ Wrap a bottom sheet in `<Drawer.VirtualKeyboardProvider>` to make it react to so
 </Drawer.Root>
 ```
 
+<Demo preview={<VirtualKeyboardAwareDrawerDemo />} title="VirtualKeyboardAwareDrawer.tsx" />
+
 ### Indent effect
 
 Scale the background down when any drawer opens by wrapping your app in `<Drawer.Provider>` and use `<Drawer.IndentBackground>` + `<Drawer.Indent>` at the top of your tree. Any `<Drawer.Root>` within the provider notifies it when it mounts, which activates the indent parts (they receive `[data-active]` state attributes).
+
+<Demo preview={<IndentProviderDrawerDemo />} title="IndentProviderDrawer.tsx" />
 
 ### Non-modal
 
@@ -169,6 +176,8 @@ Set `modal={false}` to opt out of focus trapping and `disablePointerDismissal` t
 ### Swipe to open
 
 Place `<Drawer.SwipeArea>` along the edge of the viewport to enable swipe-to-open gestures.
+
+<Demo preview={<SwipeAreaDrawerDemo />} title="SwipeAreaDrawer.tsx" />
 
 ### Detached triggers
 

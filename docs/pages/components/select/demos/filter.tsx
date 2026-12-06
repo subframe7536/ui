@@ -38,7 +38,7 @@ function renderLanguages(value: unknown) {
   return `${first ?? list[0]}${additional}`
 }
 
-export function FilterableSelectDemo(): JSX.Element {
+export function FilterSelectDemo(): JSX.Element {
   return (
     <div class="flex flex-wrap gap-4">
       <div class="flex flex-col items-start gap-1">
@@ -148,14 +148,7 @@ const itemClass =
 
 function CaretUpDownIcon(props: JSX.IntrinsicElements['svg']) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      style={{ display: 'block' }}
-      {...props}
-    >
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block" {...props}>
       <path d="M11 10H5l3 3.5zm0-4H5l3-3.5z" />
     </svg>
   )
@@ -169,7 +162,7 @@ function CheckIcon(props: JSX.IntrinsicElements['svg']) {
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      style={{ display: 'block' }}
+      class="block"
       {...props}
     >
       <path d="m2.5 8.5 4 4 7-9" />
@@ -185,7 +178,7 @@ function ClearIcon(props: JSX.IntrinsicElements['svg']) {
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      style={{ display: 'block' }}
+      class="block"
       {...props}
     >
       <path d="m3.5 3.5 9 9m0-9-9 9" />

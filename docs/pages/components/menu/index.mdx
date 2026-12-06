@@ -12,7 +12,11 @@ import { OpenOnHoverMenuDemo } from './demos/open-on-hover'
 import { CheckboxItemsMenuDemo } from './demos/checkbox-items'
 import { RadioItemsMenuDemo } from './demos/radio-items'
 import { GroupLabelsMenuDemo } from './demos/group-labels'
-import { DetachedTriggersMenuDemo } from './demos/detached-triggers'
+import { DetachedTriggersSimpleMenuDemo } from './demos/detached-triggers-simple'
+import { DetachedTriggersControlledMenuDemo } from './demos/detached-triggers-controlled'
+import { ArrowMenuDemo } from './demos/arrow'
+import { DetachedTriggersFullMenuDemo } from './demos/detached-triggers-full'
+import { FilterMenuDemo } from './demos/filter'
 
 <Demo preview={<BasicMenuDemo />} title="BasicMenu.tsx" />
 
@@ -168,7 +172,7 @@ const demoMenu = Menu.createHandle()
 </Menu.Root>
 ```
 
-<Demo preview={<DetachedTriggersMenuDemo />} title="DetachedTriggersMenu.tsx" />
+<Demo preview={<DetachedTriggersSimpleMenuDemo />} title="DetachedTriggersSimpleMenu.tsx" />
 
 ### Multiple triggers
 
@@ -242,9 +246,13 @@ Control a menu's open state externally with the `open` and `onOpenChange` props 
 When more than one trigger can open the menu, track the active trigger with the `triggerId` prop on `<Menu.Root>` and matching `id` props on each `<Menu.Trigger>`.
 The `onOpenChange` callback receives `eventDetails`, which includes the DOM element that initiated the change, so you can update your `triggerId` state when the user activates a different trigger.
 
+<Demo preview={<DetachedTriggersControlledMenuDemo />} title="DetachedTriggersControlledMenu.tsx" />
+
 ### Arrow
 
 Use the `<Menu.Arrow>` part inside the popup to visually connect the menu to its trigger.
+
+<Demo preview={<ArrowMenuDemo />} title="ArrowMenu.tsx" />
 
 ### Animating the Menu
 
@@ -269,9 +277,13 @@ Inside `<Menu.Viewport>`, content is wrapped in `div`s with transition data attr
 - `data-current`: The currently visible content when no transitions are present or the incoming content.
 - `data-previous`: The outgoing content during a transition.
 
+<Demo preview={<DetachedTriggersFullMenuDemo />} title="DetachedTriggersFullMenu.tsx" />
+
 ### Filtering
 
 Wrap `<Menu.Root>` in `<Menu.FilterProvider>`, add `<Menu.Input>` to the popup, and put the items inside `<Menu.List>`.
+
+<Demo preview={<FilterMenuDemo />} title="FilterMenu.tsx" />
 
 ```tsx title="Filterable menu"
 <Menu.FilterProvider>

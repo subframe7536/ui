@@ -1,34 +1,74 @@
+import type { JSX } from '@solidjs/web'
 import { Button } from '@subf/ui/button'
 import { Field } from '@subf/ui/field'
 import { Form } from '@subf/ui/form'
 import type { FormErrors } from '@subf/ui/form'
 import { createSignal } from 'solid-js'
 
-function validateSchema(values: { name?: string; age?: string }): FormErrors {
-  const errs: FormErrors = {}
-  if (!values.name || values.name.trim().length < 1) {
-    errs.name = 'Name is required'
-  }
-  const age = Number(values.age)
-  if (!values.age || Number.isNaN(age)) {
-    errs.age = 'Age must be a number'
-  } else if (age <= 0) {
-    errs.age = 'Age must be a positive number'
-  }
-  return errs
+interface ValidationResult<T> {
+  success: boolean
+  data?: T
+  fieldErrors: Record<string, Array<string>>
 }
 
-export function FormSchemaValidationDemo() {
+const schema = {
+  safeParse(formValues: Form.Values): ValidationResult<{ name: string; age: number }> {
+    const fieldErrors: Record<string, Array<string>> = {}
+
+    const rawName = typeof formValues.name === 'string' ? formValues.name : ''
+    if (rawName.trim().length < 1) {
+      fieldErrors.name = ['Name is required']
+    }
+
+    const rawAge = formValues.age
+    const coercedAge =
+      typeof rawAge === 'string' && rawAge.trim() === '' ? Number.NaN : Number(rawAge)
+    if (Number.isNaN(coercedAge)) {
+      fieldErrors.age = ['Age must be a number']
+    } else if (coercedAge <= 0) {
+      fieldErrors.age = ['Age must be a positive number']
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      return { success: false, fieldErrors }
+    }
+
+    return {
+      success: true,
+      data: { name: rawName, age: coercedAge },
+      fieldErrors: {},
+    }
+  },
+}
+
+async function submitForm(formValues: Form.Values): Promise<{ errors: FormErrors }> {
+  const result = schema.safeParse(formValues)
+
+  if (!result.success) {
+    return {
+      errors: result.fieldErrors,
+    }
+  }
+
+  return {
+    errors: {},
+  }
+}
+
+export function FormZodDemo(): JSX.Element {
   const [errors, setErrors] = createSignal<FormErrors>({})
 
+  async function handleFormSubmit(formValues: Form.Values) {
+    const response = await submitForm(formValues)
+    setErrors(response.errors)
+  }
+
   return (
-    <Form<{ name: string; age: string }>
+    <Form
       class="flex w-full max-w-64 flex-col gap-4"
       errors={errors()}
       onClearErrors={setErrors}
-      onFormSubmit={(formValues) => {
-        setErrors(validateSchema(formValues))
-      }}
+      onFormSubmit={handleFormSubmit}
     >
       <Field.Root name="name" class="flex flex-col items-start gap-1">
         <Field.Label class="text-sm font-bold text-neutral-950 dark:text-white">Name</Field.Label>

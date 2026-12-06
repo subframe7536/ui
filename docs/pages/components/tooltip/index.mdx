@@ -8,6 +8,9 @@ baseUi: https://base-ui.com/react/components/tooltip
 
 import { BasicTooltipDemo } from './demos/basic'
 import { TooltipDetachedTriggersDemo } from './demos/detached-triggers'
+import { TooltipDetachedTriggersSimpleDemo } from './demos/detached-triggers-simple'
+import { TooltipDetachedTriggersFullDemo } from './demos/detached-triggers-full'
+import { TooltipDetachedTriggersControlledDemo } from './demos/detached-triggers-controlled'
 
 <Demo preview={<BasicTooltipDemo />} title="BasicTooltip.tsx" />
 
@@ -94,6 +97,8 @@ const demoTooltip = Tooltip.createHandle()
 </Tooltip.Root>
 ```
 
+<Demo preview={<TooltipDetachedTriggersSimpleDemo />} title="TooltipDetachedTriggersSimple.tsx" />
+
 <Demo preview={<TooltipDetachedTriggersDemo />} title="TooltipDetachedTriggers.tsx" />
 
 ### Multiple triggers
@@ -175,6 +180,11 @@ When using multiple triggers, you have to manage which trigger is active with th
 Note that there is no separate `onTriggerIdChange` prop.
 Instead, the `onOpenChange` callback receives an additional argument, `eventDetails`, which contains the trigger element that initiated the state change.
 
+<Demo
+  preview={<TooltipDetachedTriggersControlledDemo />}
+  title="TooltipDetachedTriggersControlled.tsx"
+/>
+
 ### Animating the Tooltip
 
 You can animate a tooltip as it moves between different trigger elements.
@@ -200,6 +210,8 @@ Inside the `<Tooltip.Viewport>`, the content is further wrapped in `div`s with d
 - `data-previous`: The outgoing content during a transition.
 
 You can use these attributes to style the enter and exit animations.
+
+<Demo preview={<TooltipDetachedTriggersFullDemo />} title="TooltipDetachedTriggersFull.tsx" />
 
 ## API reference
 

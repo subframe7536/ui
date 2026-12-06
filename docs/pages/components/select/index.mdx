@@ -7,9 +7,10 @@ baseUi: https://base-ui.com/react/components/select
 ---
 
 import { BasicSelectDemo } from './demos/basic'
-import { FilterableSelectDemo } from './demos/filterable'
+import { FilterSelectDemo } from './demos/filter'
 import { GroupedSelectDemo } from './demos/grouped'
 import { MultipleSelectDemo } from './demos/multiple'
+import { ObjectValuesSelectDemo } from './demos/object-values'
 import { ScrollableSelectDemo } from './demos/scrollable'
 
 <Demo preview={<BasicSelectDemo />} title="BasicSelect.tsx" />
@@ -194,6 +195,8 @@ Add the `multiple` prop to the `<Select.Root>` component to allow multiple selec
 Select items can use objects as values instead of primitives.
 This lets you access the full object in custom render functions, and can avoid needing to specify `items` for lookup.
 
+<Demo preview={<ObjectValuesSelectDemo />} title="ObjectValuesSelect.tsx" />
+
 ### Grouped
 
 Organize related options with `<Select.Group>` and `<Select.GroupLabel>` to add section headings inside the popup. Disabled items are automatically skipped during keyboard navigation.
@@ -263,7 +266,7 @@ Wrap `<Select.Root>` in `<Select.FilterProvider>`, add `<Select.Input>` to the p
 Label the input with `aria-label`, `aria-labelledby`, or a visible `<label>`.
 Type to narrow the items, then use the arrow keys to move through matching items.
 
-<Demo preview={<FilterableSelectDemo />} title="FilterableSelect.tsx" />
+<Demo preview={<FilterSelectDemo />} title="FilterSelect.tsx" />
 
 #### Matching items
 
