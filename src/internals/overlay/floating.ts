@@ -269,12 +269,141 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               const boundary =
                 collisionBoundary === 'clipping-ancestors' ? 'clippingAncestors' : collisionBoundary
               const fallbackPlacements = Array.isArray(flipOption) ? flipOption : undefined
+              const styleElement = contentElement ?? floating
+              const textDirection = resolveDirection(floating, direction)
+              const referenceContext =
+                'contextElement' in reference ? reference.contextElement : undefined
+              const dpr = floating.ownerDocument.defaultView?.devicePixelRatio || 1
+              const round = (value: number): number => Math.round(value * dpr) / dpr
+              let activeVersion = 0
+              const isVersionCurrent = (version: number): boolean =>
+                active &&
+                version === requestVersion &&
+                floating.isConnected &&
+                (!('isConnected' in reference) || reference.isConnected) &&
+                (!referenceContext || referenceContext.isConnected)
+
+              const middleware: Array<Middleware> = [
+                offset({
+                  mainAxis: gutter,
+                  crossAxis: crossAxisOffset,
+                  alignmentAxis: crossAxisOffset,
+                }),
+              ]
+
+              if (inlineCoords) {
+                middleware.push(inline({ x: inlineCoords.x, y: inlineCoords.y }))
+              }
+
+              if (flipOption !== false) {
+                middleware.push(
+                  flip({
+                    boundary,
+                    fallbackPlacements,
+                    padding: overflowPadding,
+                  }),
+                )
+              }
+
+              if (slide || overlap) {
+                middleware.push(
+                  shift({
+                    boundary,
+                    crossAxis: overlap,
+                    mainAxis: slide,
+                    padding: overflowPadding,
+                  }),
+                )
+              }
+
+              middleware.push(
+                size({
+                  padding: overflowPadding,
+                  apply({ availableHeight, availableWidth, rects }) {
+                    if (!isVersionCurrent(activeVersion)) {
+                      return
+                    }
+
+                    const referenceWidth = round(rects.reference.width)
+                    const referenceHeight = round(rects.reference.height)
+                    const width = Math.max(0, Math.floor(availableWidth))
+                    const height = Math.max(0, Math.floor(availableHeight))
+
+                    setStyleProperty(styleElement, '--anchor-width', `${referenceWidth}px`)
+                    setStyleProperty(styleElement, '--anchor-height', `${referenceHeight}px`)
+                    setStyleProperty(styleElement, '--available-width', `${width}px`)
+                    setStyleProperty(styleElement, '--available-height', `${height}px`)
+                    if (styleElement !== floating) {
+                      setStyleProperty(floating, '--anchor-width', `${referenceWidth}px`)
+                      setStyleProperty(floating, '--anchor-height', `${referenceHeight}px`)
+                      setStyleProperty(floating, '--available-width', `${width}px`)
+                      setStyleProperty(floating, '--available-height', `${height}px`)
+                    }
+                    if (sameWidth) {
+                      writeStyle(styleElement, 'width', `${referenceWidth}px`)
+                    }
+
+                    if (fitViewport) {
+                      writeStyle(styleElement, 'max-width', `${width}px`)
+                      writeStyle(styleElement, 'max-height', `${height}px`)
+                    }
+                  },
+                }),
+              )
+
+              if (arrowElement) {
+                middleware.push(
+                  arrow({
+                    element: arrowElement,
+                    padding: arrowPadding ?? 5,
+                  }),
+                )
+              }
+
+              if (hideWhenDetached) {
+                middleware.push(hide({ padding: detachedPadding }))
+              }
+
+              middleware.push({
+                name: 'subfTransformOrigin',
+                fn(state) {
+                  return {
+                    data: {
+                      value: getTransformOrigin(state.placement, textDirection, {
+                        gutter,
+                        overlap,
+                        reference: state.rects.reference,
+                        shift: state.middlewareData.shift,
+                        x: state.x,
+                        y: state.y,
+                      }),
+                    },
+                  }
+                },
+              })
+
+              const floatingPlatform = {
+                ...platform,
+                isRTL: () => textDirection === 'rtl',
+                // When an arrow is nested inside an animating content/popup element
+                // (e.g. NavigationMenu.Popup) whose size transitions while the
+                // positioner already holds the target size, use the positioner as
+                // the arrow's offsetParent so arrow coordinates target the final
+                // layout immediately without bouncing mid-transition.
+                getOffsetParent:
+                  arrowElement && contentElement && contentElement !== floating
+                    ? (element: Element) =>
+                        element === arrowElement ? floating : platform.getOffsetParent(element)
+                    : platform.getOffsetParent,
+              }
+
               updatePosition = async () => {
                 if (!active) {
                   return
                 }
                 const version = ++requestVersion
-                const styleElement = contentElement ?? floating
+                activeVersion = version
+                const isCurrent = (): boolean => isVersionCurrent(version)
                 for (const [property, saved] of ownedStyles) {
                   if (
                     saved.element !== styleElement ||
@@ -283,136 +412,14 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                     restoreStyle(property)
                   }
                 }
-                const textDirection = resolveDirection(floating, direction)
-                const dpr = floating.ownerDocument.defaultView?.devicePixelRatio || 1
-                const round = (value: number): number => Math.round(value * dpr) / dpr
-                const referenceContext =
-                  'contextElement' in reference ? reference.contextElement : undefined
-                const isCurrent = (): boolean =>
-                  active &&
-                  version === requestVersion &&
-                  floating.isConnected &&
-                  (!('isConnected' in reference) || reference.isConnected) &&
-                  (!referenceContext || referenceContext.isConnected)
-                const middleware: Array<Middleware> = [
-                  offset({
-                    mainAxis: gutter,
-                    crossAxis: crossAxisOffset,
-                    alignmentAxis: crossAxisOffset,
-                  }),
-                ]
-
-                if (inlineCoords) {
-                  middleware.push(inline({ x: inlineCoords.x, y: inlineCoords.y }))
-                }
-
-                if (flipOption !== false) {
-                  middleware.push(
-                    flip({
-                      boundary,
-                      fallbackPlacements,
-                      padding: overflowPadding,
-                    }),
-                  )
-                }
-
-                if (slide || overlap) {
-                  middleware.push(
-                    shift({
-                      boundary,
-                      crossAxis: overlap,
-                      mainAxis: slide,
-                      padding: overflowPadding,
-                    }),
-                  )
-                }
-
-                middleware.push(
-                  size({
-                    padding: overflowPadding,
-                    apply({ availableHeight, availableWidth, rects }) {
-                      if (!isCurrent()) {
-                        return
-                      }
-
-                      const referenceWidth = round(rects.reference.width)
-                      const referenceHeight = round(rects.reference.height)
-                      const width = Math.max(0, Math.floor(availableWidth))
-                      const height = Math.max(0, Math.floor(availableHeight))
-
-                      setStyleProperty(styleElement, '--anchor-width', `${referenceWidth}px`)
-                      setStyleProperty(styleElement, '--anchor-height', `${referenceHeight}px`)
-                      setStyleProperty(styleElement, '--available-width', `${width}px`)
-                      setStyleProperty(styleElement, '--available-height', `${height}px`)
-                      if (styleElement !== floating) {
-                        setStyleProperty(floating, '--anchor-width', `${referenceWidth}px`)
-                        setStyleProperty(floating, '--anchor-height', `${referenceHeight}px`)
-                        setStyleProperty(floating, '--available-width', `${width}px`)
-                        setStyleProperty(floating, '--available-height', `${height}px`)
-                      }
-                      if (sameWidth) {
-                        writeStyle(styleElement, 'width', `${referenceWidth}px`)
-                      }
-
-                      if (fitViewport) {
-                        writeStyle(styleElement, 'max-width', `${width}px`)
-                        writeStyle(styleElement, 'max-height', `${height}px`)
-                      }
-                    },
-                  }),
-                )
-
-                if (arrowElement) {
-                  middleware.push(
-                    arrow({
-                      element: arrowElement,
-                      padding: arrowPadding ?? 5,
-                    }),
-                  )
-                }
-
-                if (hideWhenDetached) {
-                  middleware.push(hide({ padding: detachedPadding }))
-                }
-
-                middleware.push({
-                  name: 'subfTransformOrigin',
-                  fn(state) {
-                    return {
-                      data: {
-                        value: getTransformOrigin(state.placement, textDirection, {
-                          gutter,
-                          overlap,
-                          reference: state.rects.reference,
-                          shift: state.middlewareData.shift,
-                          x: state.x,
-                          y: state.y,
-                        }),
-                      },
-                    }
-                  },
-                })
 
                 const position = await computePosition(reference, floating, {
                   middleware,
                   placement,
-                  platform: {
-                    ...platform,
-                    isRTL: () => textDirection === 'rtl',
-                    // When an arrow is nested inside an animating content/popup element
-                    // (e.g. NavigationMenu.Popup) whose size transitions while the
-                    // positioner already holds the target size, use the positioner as
-                    // the arrow's offsetParent so arrow coordinates target the final
-                    // layout immediately without bouncing mid-transition.
-                    getOffsetParent:
-                      arrowElement && contentElement && contentElement !== floating
-                        ? (element) =>
-                            element === arrowElement ? floating : platform.getOffsetParent(element)
-                        : platform.getOffsetParent,
-                  },
+                  platform: floatingPlatform,
                   strategy,
                 })
-                if (!isCurrent()) {
+                if (!isVersionCurrent(version)) {
                   return
                 }
 
