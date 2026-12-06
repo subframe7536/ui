@@ -21,7 +21,7 @@ import {
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 
 import { CheckboxRootContextProvider } from './CheckboxRootContext'
 
@@ -289,13 +289,22 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     () => (typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined),
   )
 
-  const state = (): CheckboxRootState => ({
-    ...field.state(),
-    checked: computedChecked(),
-    disabled: disabled(),
-    readOnly: readOnly(),
-    required: required(),
-    indeterminate: computedIndeterminate(),
+  const state: CheckboxRootState = mergeGetterState(field.state, {
+    get checked() {
+      return computedChecked()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get readOnly() {
+      return readOnly()
+    },
+    get required() {
+      return required()
+    },
+    get indeterminate() {
+      return computedIndeterminate()
+    },
   })
 
   createEffect(
@@ -563,7 +572,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     if (props['aria-invalid'] !== undefined) {
       return props['aria-invalid']
     }
-    return state().valid === false && !disabled() ? 'true' : undefined
+    return state.valid === false && !disabled() ? 'true' : undefined
   }
 
   const ariaDescribedBy = (): string | undefined => {
@@ -584,9 +593,6 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'nativeButton',
     'id',
@@ -619,19 +625,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     <CheckboxRootContextProvider value={state}>
       <Render
         defaultTag="span"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'checked',
-          'indeterminate',
-          'readOnly',
-          'required',
-        ])}
+        state={state}
         id={rootId()}
         role="checkbox"
         {...(isNativeButton()
@@ -653,16 +647,14 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}
         data-required={required() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
         ref={[props.ref, assignRootRef]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'span'>['onClick']}
         onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'span'>['onFocus']}
         onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'span'>['onBlur']}

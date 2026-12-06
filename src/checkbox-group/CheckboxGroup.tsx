@@ -14,7 +14,7 @@ import { useLabelableContext, useLabelableId } from '../internals/labelable-prov
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps } from '../internals/types'
-import { createGetterState, createId } from '../internals/utils'
+import { createId, mergeGetterState } from '../internals/utils'
 
 import { CheckboxGroupContextProvider } from './CheckboxGroupContext'
 import type { CheckboxGroupContextValue } from './CheckboxGroupContext'
@@ -212,9 +212,10 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     }
   })
 
-  const state = (): CheckboxGroupState => ({
-    ...field.state(),
-    disabled: disabled(),
+  const state: CheckboxGroupState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
   const contextValue: CheckboxGroupContextValue = {
@@ -233,13 +234,10 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   const rest = omit(
     props,
     'allValues',
-    'class',
     'defaultValue',
     'disabled',
     'id',
     'onValueChange',
-    'render',
-    'style',
     'value',
     'ref',
     'aria-labelledby',
@@ -250,30 +248,20 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     <CheckboxGroupContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-        ])}
+        state={state}
         id={props.id}
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}
         aria-describedby={labelable.getAriaDescribedBy(externalAriaDescribedBy())}
         data-disabled={disabled() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </CheckboxGroupContextProvider>
   )

@@ -56,14 +56,11 @@ export function Button(props: ButtonProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'focusableWhenDisabled',
     'type',
     'tabindex',
-    'class',
-    'style',
     'onClick',
     'onMouseDown',
     'onPointerDown',
@@ -74,7 +71,6 @@ export function Button(props: ButtonProps): JSX.Element {
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       state={state}
       type={behavior.type()}
       role={behavior.role()}
@@ -83,8 +79,6 @@ export function Button(props: ButtonProps): JSX.Element {
       data-disabled={behavior.dataDisabled()}
       tabindex={behavior.tabIndex()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event) => {
         // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, (ev) => {

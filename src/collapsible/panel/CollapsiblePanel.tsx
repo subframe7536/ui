@@ -7,7 +7,7 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps, StyleProp } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 import type { CollapsibleRootContextValue } from '../root/CollapsibleRootContext'
@@ -323,9 +323,10 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
     keepMounted,
   })
 
-  const state = (): CollapsiblePanelState => ({
-    ...context.state(),
-    transitionStatus: context.transitionStatus(),
+  const state: CollapsiblePanelState = mergeGetterState(context.state, {
+    get transitionStatus() {
+      return context.transitionStatus()
+    },
   })
 
   const mergedStyle = (): JSX.CSSProperties | string =>
@@ -334,26 +335,16 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
       CollapsiblePanelCssVars.collapsiblePanelWidth,
       panel.dimensions(),
       props.style,
-      state(),
+      state,
     )
 
-  const rest = omit(
-    props,
-    'render',
-    'class',
-    'style',
-    'ref',
-    'id',
-    'hiddenUntilFound',
-    'keepMounted',
-  )
+  const rest = omit(props, 'style', 'ref', 'id', 'hiddenUntilFound', 'keepMounted')
 
   return (
     <Show when={panel.shouldRender()}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, ['open', 'disabled', 'transitionStatus'])}
+        state={state}
         id={panel.panelId()}
         hidden={panel.isHidden() ? (hiddenUntilFound() ? 'until-found' : true) : undefined}
         data-open={context.open() ? '' : undefined}
@@ -365,7 +356,6 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
         data-ending-style={context.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={mergedStyle()}
       />
     </Show>

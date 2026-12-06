@@ -175,9 +175,6 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onLoadingStatusChange',
     'keepMounted',
@@ -207,13 +204,10 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
     <Show when={shouldRender()}>
       <Render
         defaultTag="img"
-        render={props.render}
         state={state}
         {...rest}
         {...sourceProps()}
         ref={[props.ref, (node) => setImageEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         data-loading={keepMounted() && imageLoadingStatus() === 'loading' ? '' : undefined}
         data-error={keepMounted() && imageLoadingStatus() === 'error' ? '' : undefined}
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}

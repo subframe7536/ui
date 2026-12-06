@@ -38,19 +38,11 @@ export function AvatarRoot(props: AvatarRootProps): JSX.Element {
     setImageLoadingStatus,
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <AvatarRootProvider value={contextValue}>
-      <Render
-        defaultTag="span"
-        render={props.render}
-        state={state}
-        {...rest}
-        ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
-      />
+      <Render defaultTag="span" state={state} {...rest} ref={props.ref} />
     </AvatarRootProvider>
   )
 }
