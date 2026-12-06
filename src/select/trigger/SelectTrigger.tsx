@@ -1,19 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit, untrack } from 'solid-js'
+import { createMemo, omit } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import { createTypeahead } from '../../internals/typeahead'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectTriggerState extends Record<string, unknown> {
@@ -85,24 +78,11 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     'role',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={state}
       id={props.id ?? ctx.rootId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={props.role ?? 'combobox'}

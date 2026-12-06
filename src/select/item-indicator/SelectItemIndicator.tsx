@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, untrack } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectItemContext } from '../root/SelectRootContext'
 
 export interface SelectItemIndicatorState extends Record<string, unknown> {
@@ -42,25 +37,12 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectItemIndicatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={state}
         aria-hidden="true"
         data-selected={itemCtx.selected() ? '' : undefined}
         {...rest}

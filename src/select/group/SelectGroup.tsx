@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { SelectGroupProvider } from '../root/SelectRootContext'
@@ -39,25 +34,11 @@ export function SelectGroup(props: SelectGroupProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'hidden')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <SelectGroupProvider value={{ labelId, setLabelId, registerVisibleItem }}>
       <Render
+        defaultTag="div"
+        render={props.render}
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelId()}
         hidden={hiddenByFilter() || props.hidden || undefined}

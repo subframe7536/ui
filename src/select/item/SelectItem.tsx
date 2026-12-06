@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import {
@@ -188,22 +183,6 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'onClick',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <SelectItemProvider
       value={{
@@ -216,6 +195,9 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     >
       <Show when={visible()}>
         <Render
+          defaultTag="div"
+          render={props.render}
+          state={state}
           role="option"
           aria-selected={selected() ? 'true' : 'false'}
           aria-disabled={disabled() ? 'true' : undefined}

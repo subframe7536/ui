@@ -1,5 +1,4 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -9,6 +8,7 @@ import { attachEventListener } from '../../internals/event-listener'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type {
   Align,
@@ -16,10 +16,7 @@ import type {
   CollisionAvoidance,
   CollisionBoundary,
   CollisionPadding,
-  ElementPropsOf,
-  IntrinsicElementTag,
   PositionMethod,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
@@ -489,24 +486,11 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     'ref',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       role="presentation"
       {...ctx.transition.dataAttrs}
       data-side={renderedSide()}
