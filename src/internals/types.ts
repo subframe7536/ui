@@ -120,7 +120,7 @@ export type BaseUIComponentProps<
   /**
    * Allows replacing the default rendered element with an HTML tag name (e.g. `render="a"`)
    * or a render function receiving merged DOM props and component state.
-   * Evaluated synchronously on mount so state updates do not recreate the DOM subtree.
+   * Supports reactive tag switching (e.g. `render={isLink() ? 'a' : 'button'}`) via SolidJS 2.0 `dynamic()`.
    */
   render?: ComponentRenderProp<RenderProps, State> | undefined
   /**

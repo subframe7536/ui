@@ -47,3 +47,24 @@ export function callHandler<E extends Event = Event, R = unknown>(
     result,
   }
 }
+
+/**
+ * Projects a reactive state accessor onto a plain getter-backed object with
+ * fixed enumerable keys (no Proxy overhead).
+ */
+export function createGetterState<T extends object>(
+  source: () => T,
+  keys: ReadonlyArray<keyof T>,
+): T {
+  const obj = {} as T
+  for (const key of keys) {
+    Object.defineProperty(obj, key, {
+      enumerable: true,
+      configurable: true,
+      get() {
+        return source()[key]
+      },
+    })
+  }
+  return obj
+}
