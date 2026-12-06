@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuInstantType } from '../root/MenuRootContext'
@@ -54,24 +49,11 @@ export function MenuViewport(props: MenuViewportProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'children')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       data-activation-direction={ctx.activationDirection()}
       data-instant={ctx.instantType()}
       {...rest}

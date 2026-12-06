@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { MenuGroupProvider, useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import type { MenuRootChangeEventDetails, MenuRootChangeEventReason } from '../root/MenuRootContext'
@@ -94,22 +89,6 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
     'style',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuRadioGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <MenuGroupProvider
       value={{
@@ -128,6 +107,9 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
         }}
       >
         <Render
+          defaultTag="div"
+          render={props.render}
+          state={state}
           role="group"
           aria-labelledby={props['aria-labelledby'] ?? labelId() ?? parentGroupCtx?.labelId()}
           aria-disabled={disabled() ? 'true' : undefined}

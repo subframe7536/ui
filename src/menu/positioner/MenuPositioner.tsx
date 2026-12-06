@@ -1,20 +1,12 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
-import type {
-  Align,
-  BaseUIComponentProps,
-  CollisionAvoidance,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
 import { useOptionalMenuPortalContext } from '../portal/MenuPortalContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 
@@ -334,22 +326,6 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     'collisionAvoidance',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   const keepMounted = () => Boolean(portalCtx?.keepMounted())
   const isHidden = () => keepMounted() && !ctx.mounted()
 
@@ -364,6 +340,9 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
       }}
     >
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="presentation"
         hidden={isHidden() ? true : undefined}
         data-rootownerid={ctx.rootId()}
