@@ -1,8 +1,7 @@
+import { render } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
-
-import { render } from '@solidjs/testing-library'
 
 import { Render } from './render'
 

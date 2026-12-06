@@ -73,8 +73,14 @@ export function Render<
         })
       : typeof renderProp === 'string'
         ? renderFallbackTag(renderProp, rest)
-        : (INTRINSIC_RENDERERS[untrack(() => props.defaultTag)] ??
-            ((p) => renderFallbackTag(untrack(() => props.defaultTag), p)))(rest)
+        : (
+            INTRINSIC_RENDERERS[untrack(() => props.defaultTag)] ??
+            ((p) =>
+              renderFallbackTag(
+                untrack(() => props.defaultTag),
+                p,
+              ))
+          )(rest)
 
   return element
 }
