@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxChipsContext } from '../chips/ComboboxChipsContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { getChipNavigationKeys, getIndexAfterChipRemoval } from '../utils/parts'
@@ -96,25 +91,12 @@ export function ComboboxChip(props: ComboboxChipProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown', 'onMouseDown')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxChipState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ComboboxChipContextProvider value={{ index }}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         tabindex={props.tabindex ?? -1}
         aria-disabled={ctx.disabled() ? 'true' : undefined}
         aria-readonly={ctx.readOnly() ? 'true' : undefined}

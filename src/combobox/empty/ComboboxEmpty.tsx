@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, Show, untrack } from 'solid-js'
+import { omit, Show } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 import { useComboboxDerivedItemsContext } from '../root/ComboboxRootContext'
 
@@ -28,24 +23,10 @@ export function ComboboxEmpty(props: ComboboxEmptyProps): JSX.Element {
 
   const rest = omit(props, 'render', 'children', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxEmptyState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
       role="status"
       aria-live="polite"
       aria-atomic="true"

@@ -1,16 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 
@@ -63,26 +57,15 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: CollapsibleTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as CollapsibleTriggerState, {
-            get: (_, key) => state()[key as keyof CollapsibleTriggerState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={
+        new Proxy({} as CollapsibleTriggerState, {
+          get: (_, key) => state()[key as keyof CollapsibleTriggerState],
+        })
+      }
       type={button.type()}
       disabled={button.disabled()}
       role={button.role()}

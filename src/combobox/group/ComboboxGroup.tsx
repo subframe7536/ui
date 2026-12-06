@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack, Show } from 'solid-js'
+import { createSignal, omit, Show } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 import { GroupCollectionContextProvider } from '../collection/GroupCollectionContext'
 
@@ -33,25 +28,11 @@ export function ComboboxGroup(props: ComboboxGroupProps): JSX.Element {
 
   const rest = omit(props, 'render', 'items', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   const renderGroup = () => (
     <ComboboxGroupContextProvider value={{ labelId, setLabelId }}>
       <Render
+        defaultTag="div"
+        render={props.render}
         role="group"
         aria-labelledby={labelId()}
         {...rest}

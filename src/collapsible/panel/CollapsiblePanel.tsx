@@ -1,18 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  StyleProp,
-} from '../../internals/types'
+import type { BaseUIComponentProps, StyleProp } from '../../internals/types'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 import type { CollapsibleRootContextValue } from '../root/CollapsibleRootContext'
@@ -353,27 +347,16 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
     'keepMounted',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: CollapsiblePanelState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as CollapsiblePanelState, {
-            get: (_, key) => state()[key as keyof CollapsiblePanelState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Show when={panel.shouldRender()}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={
+          new Proxy({} as CollapsiblePanelState, {
+            get: (_, key) => state()[key as keyof CollapsiblePanelState],
+          })
+        }
         id={panel.panelId()}
         hidden={panel.isHidden() ? (hiddenUntilFound() ? 'until-found' : true) : undefined}
         data-open={context.open() ? '' : undefined}

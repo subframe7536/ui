@@ -1,18 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, Show, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxClearState extends Record<string, unknown> {
@@ -118,25 +112,12 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxClearState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Show when={props.keepMounted || transition.mounted()}>
       <Render
+        defaultTag="button"
+        render={props.render}
+        state={state}
         type={buttonBehavior.type()}
         disabled={buttonBehavior.disabled()}
         aria-disabled={buttonBehavior.ariaDisabled()}

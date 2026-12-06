@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Side } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
 import { useListEmpty, usePopupSide } from '../utils/parts'
@@ -85,24 +79,11 @@ export function ComboboxInputGroup(props: ComboboxInputGroupProps): JSX.Element 
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'onMouseDown', 'onMouseUp')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxInputGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       data-popup-open={ctx.open() ? '' : undefined}
       data-pressed={pressed() ? '' : undefined}
       data-disabled={ctx.disabled() ? '' : undefined}

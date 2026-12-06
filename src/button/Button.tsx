@@ -1,16 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../internals/button-behavior'
 import { composeHandlers, ensureBaseUIEvent } from '../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../internals/types'
+import { Render } from '../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../internals/types'
 import { callHandler } from '../internals/utils'
 
 export interface ButtonState extends Record<string, unknown> {
@@ -75,24 +69,11 @@ export function Button(props: ButtonProps): JSX.Element {
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ButtonState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={state}
       type={behavior.type()}
       role={behavior.role()}
       disabled={behavior.disabled()}
