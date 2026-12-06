@@ -1409,36 +1409,30 @@ const tags: Array<Tag> = [
 `,y(t.p,{children:[`Groups are represented by an array of objects with an `,v(t.code,{children:`items`}),` property, which itself is an array of individual items for each group. An extra property, such as `,v(t.code,{children:`value`}),`, can be provided for the heading text when rendering the group label.`]}),`
 `,v(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">interface</span><span class="__shiki_11u7pd"> ProduceGroupItem</span><span class="__shiki_1zt9fc"> {</span></span>
 <span class="line"><span class="__shiki_2c9pt5">  value</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span></span>
-<span class="line"><span class="__shiki_1cd83c">  // @highlight</span></span>
-<span class="line"><span class="__shiki_2c9pt5">  items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_2c9pt5">  items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> groups</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> ProduceGroupItem</span><span class="__shiki_1zt9fc">[] </span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1zt9fc"> [</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  {</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    value: </span><span class="__shiki_141hbl">'Fruits'</span><span class="__shiki_1zt9fc">,</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Banana'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Orange'</span><span class="__shiki_1zt9fc">],</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Banana'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Orange'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  {</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    value: </span><span class="__shiki_141hbl">'Vegetables'</span><span class="__shiki_1zt9fc">,</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Carrot'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Lettuce'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Spinach'</span><span class="__shiki_1zt9fc">],</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Carrot'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Lettuce'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Spinach'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">]</span></span></code></pre>`,code:`interface ProduceGroupItem {
   value: string
-  // @highlight
   items: string[]
 }
 
 const groups: ProduceGroupItem[] = [
   {
     value: 'Fruits',
-    // @highlight
     items: ['Apple', 'Banana', 'Orange'],
   },
   {
     value: 'Vegetables',
-    // @highlight
     items: ['Carrot', 'Lettuce', 'Spinach'],
   },
 ]`,lang:`tsx`,title:`Example`}),`

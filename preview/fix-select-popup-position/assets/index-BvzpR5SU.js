@@ -859,26 +859,22 @@ export function MySelect<Value, Multiple extends boolean | undefined = false>(
 `,v(t.h3,{id:`formatting-the-value`,children:`Formatting the value`}),`
 `,y(t.p,{children:[`By default, the `,v(t.code,{children:`<Select.Value>`}),` component renders the raw `,v(t.code,{children:`value`}),`.`]}),`
 `,y(t.p,{children:[`Passing the `,v(t.code,{children:`items`}),` prop to `,v(t.code,{children:`<Select.Root>`}),` instead renders the matching label for the rendered value:`]}),`
-`,v(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1cd83c">// @highlight-text "items"</span></span>
-<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> items</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
+`,v(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> <mark>items</mark></span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_1xjoh3">null</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Select theme'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'system'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'System default'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'light'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Light'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'dark'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Dark'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">]</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// @highlight-text "items"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_29s5v0"> items</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">items</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_29s5v0"> <mark>items</mark></span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><mark class="__shiki_1zt9fc">items</mark><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Select.Value</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`// @highlight-text "items"
-const items = [
+<span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const items = [
   { value: null, label: 'Select theme' },
   { value: 'system', label: 'System default' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ]
 
-// @highlight-text "items"
 <Select.Root items={items}>
   <Select.Value />
 </Select.Root>`,lang:`tsx`,title:`items prop`}),`
@@ -890,13 +886,11 @@ const items = [
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Select.Value</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1cd83c">/* @highlight-start */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">value</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1k5ro0"> keyof</span><span class="__shiki_1k5ro0"> typeof</span><span class="__shiki_1zt9fc"> items) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">span</span><span class="__shiki_29s5v0"> style</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ </span><span class="__shiki_141hbl">'font-family'</span><span class="__shiki_1zt9fc">: value }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">      {</span><span class="__shiki_1zt9fc">items[value]</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">  )</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1cd83c">/* @highlight-end */</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line" data-hl="" data-hl-position="start"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">value</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1k5ro0"> keyof</span><span class="__shiki_1k5ro0"> typeof</span><span class="__shiki_1zt9fc"> items) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">span</span><span class="__shiki_29s5v0"> style</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">{ </span><span class="__shiki_141hbl">'font-family'</span><span class="__shiki_1zt9fc">: value }</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl=""><span class="__shiki_1lq1vq">      {</span><span class="__shiki_1zt9fc">items[value]</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line" data-hl=""><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="end"><span class="__shiki_1zt9fc">  )</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Select.Value</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const items = {
   monospace: 'Monospace',
   serif: 'Serif',
@@ -904,23 +898,19 @@ const items = [
 }
 
 <Select.Value>
-  {/* @highlight-start */}
   {(value: keyof typeof items) => (
     <span style={{ 'font-family': value }}>
       {items[value]}
     </span>
   )}
-  {/* @highlight-end */}
 </Select.Value>`,lang:`tsx`,title:`Lookup map`}),`
 `,y(t.p,{children:[`To avoid lookup, `,v(t.a,{href:`#object-values`,children:`object values`}),` for each item can also be used.`]}),`
 `,v(t.h3,{id:`labeling-a-select`,children:`Labeling a select`}),`
 `,y(t.p,{children:[`Use `,v(t.code,{children:`<Select.Label>`}),` to provide a visible label for the select trigger:`]}),`
 `,v(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1cd83c">/* @highlight */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Select.Label</span><span class="__shiki_1zt9fc">>Theme&#x3C;/</span><span class="__shiki_xbrvme">Select.Label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Select.Label</span><span class="__shiki_1zt9fc">>Theme&#x3C;/</span><span class="__shiki_xbrvme">Select.Label</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1cd83c">/* ... */</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`<Select.Root>
-  {/* @highlight */}
   <Select.Label>Theme</Select.Label>
   {/* ... */}
 </Select.Root>`,lang:`tsx`,title:`Using Select.Label to label a select`}),`
@@ -934,8 +924,7 @@ const items = [
 <span class="line"><span class="__shiki_1zt9fc">]</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_29s5v0"> items</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">items</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">  {</span><span class="__shiki_1cd83c">/* @highlight */</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Select.Value</span><span class="__shiki_29s5v0"> placeholder</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Select theme"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Select.Value</span><span class="__shiki_29s5v0"> placeholder</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Select theme"</span><span class="__shiki_1zt9fc"> /></span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const items = [
   { value: 'system', label: 'System default' },
   { value: 'light', label: 'Light' },
@@ -943,13 +932,11 @@ const items = [
 ]
 
 <Select.Root items={items}>
-  {/* @highlight */}
   <Select.Value placeholder="Select theme" />
 </Select.Root>`,lang:`tsx`,title:`Placeholder item`}),`
 `,y(t.p,{children:[`With placeholders, users cannot clear selected values using the select itself. If the select value should be clearable from the popup (instead of an external "reset" button), use a `,v(t.code,{children:`null`}),` item rendered in the list itself:`]}),`
 `,v(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> items</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
-<span class="line"><span class="__shiki_1cd83c">  // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_1xjoh3">null</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Select theme'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_1xjoh3">null</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Select theme'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'system'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'System default'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'light'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Light'</span><span class="__shiki_1zt9fc"> },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'dark'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Dark'</span><span class="__shiki_1zt9fc"> },</span></span>
@@ -958,7 +945,6 @@ const items = [
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_29s5v0"> items</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">items</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Select.Value</span><span class="__shiki_1zt9fc"> /></span></span>
 <span class="line"><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Select.Root</span><span class="__shiki_1zt9fc">></span></span></code></pre>`,code:`const items = [
-  // @highlight
   { value: null, label: 'Select theme' },
   { value: 'system', label: 'System default' },
   { value: 'light', label: 'Light' },
@@ -1458,36 +1444,30 @@ function CaretDownIcon(props: JSX.IntrinsicElements['svg']) {
 `,y(t.p,{children:[`Groups are represented by an array of objects with an `,v(t.code,{children:`items`}),` property, which itself is an array of individual items for each group. An extra property, such as `,v(t.code,{children:`value`}),`, can be provided for the heading text when rendering the group label.`]}),`
 `,v(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">interface</span><span class="__shiki_11u7pd"> ProduceGroupItem</span><span class="__shiki_1zt9fc"> {</span></span>
 <span class="line"><span class="__shiki_2c9pt5">  value</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span></span>
-<span class="line"><span class="__shiki_1cd83c">  // @highlight</span></span>
-<span class="line"><span class="__shiki_2c9pt5">  items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_2c9pt5">  items</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span><span class="__shiki_1zt9fc">[]</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> groups</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> ProduceGroupItem</span><span class="__shiki_1zt9fc">[] </span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1zt9fc"> [</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  {</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    value: </span><span class="__shiki_141hbl">'Fruits'</span><span class="__shiki_1zt9fc">,</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Banana'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Orange'</span><span class="__shiki_1zt9fc">],</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Banana'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Orange'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  {</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    value: </span><span class="__shiki_141hbl">'Vegetables'</span><span class="__shiki_1zt9fc">,</span></span>
-<span class="line"><span class="__shiki_1cd83c">    // @highlight</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Carrot'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Lettuce'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Spinach'</span><span class="__shiki_1zt9fc">],</span></span>
+<span class="line" data-hl="" data-hl-position="single"><span class="__shiki_1zt9fc">    items: [</span><span class="__shiki_141hbl">'Carrot'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Lettuce'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'Spinach'</span><span class="__shiki_1zt9fc">],</span></span>
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">]</span></span></code></pre>`,code:`interface ProduceGroupItem {
   value: string
-  // @highlight
   items: string[]
 }
 
 const groups: ProduceGroupItem[] = [
   {
     value: 'Fruits',
-    // @highlight
     items: ['Apple', 'Banana', 'Orange'],
   },
   {
     value: 'Vegetables',
-    // @highlight
     items: ['Carrot', 'Lettuce', 'Spinach'],
   },
 ]`,lang:`tsx`,title:`Example`}),`
