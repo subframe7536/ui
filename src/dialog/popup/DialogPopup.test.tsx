@@ -301,9 +301,9 @@ describe('dialog.Popup', () => {
     fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(last)
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside', hidden: true }), {
-      button: 0,
-    })
+    const outside = screen.getByRole('button', { name: 'Outside', hidden: true })
+    fireEvent.pointerDown(outside, { button: 0 })
+    fireEvent.click(outside)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

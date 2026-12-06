@@ -55,8 +55,13 @@ export interface DialogContextValue<Payload = unknown> {
   registerTrigger: (entry: DialogTriggerRegistration<Payload>) => () => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
+  backdropElement: Accessor<HTMLElement | undefined>
+  setBackdropElement: (el: HTMLElement | undefined) => void
   setOpen: (nextOpen: boolean, eventDetails: DialogRootChangeEventDetails) => void
   registerNestedOpen: () => () => void
+  hasMatchingTrigger: (target: Node) => boolean
+  isSuppressedOutsideClick: (event: Event) => boolean
+  notifyDescendantOpenEvent: (event: Event) => void
   layerEntry: OverlayStackEntry
 }
 

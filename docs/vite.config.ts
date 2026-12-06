@@ -5,6 +5,7 @@ import { fileRouter } from 'solid-file-router/plugin'
 import { defineConfig } from 'vite'
 
 import { createDocsMdxOptions } from './build/mdx.ts'
+import { createDocsSearchPlugin } from './build/search-index.ts'
 import unocfg from './unocss.config.ts'
 
 const docsRoot = import.meta.dirname
@@ -22,6 +23,7 @@ function normalizeBase(raw?: string): string {
 export default defineConfig({
   base: normalizeBase(process.env.DOCS_BASE),
   plugins: [
+    createDocsSearchPlugin(docsRoot),
     {
       name: 'subf-ui-docs-demo-hmr',
       handleHotUpdate({ file, server }) {

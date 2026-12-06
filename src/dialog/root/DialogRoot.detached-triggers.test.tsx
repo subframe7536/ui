@@ -1359,7 +1359,9 @@ describe('dialog.Root detached triggers and handle', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open' }))
       expect(handle.isOpen).toBe(true)
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(handle.isOpen).toBe(false)
       expect(screen.getByRole('button', { name: 'Open' }).getAttribute('aria-expanded')).toBe(
         'false',

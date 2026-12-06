@@ -23,6 +23,8 @@ import type {
 } from '../../internals/types'
 import { useDialogContext } from '../root/DialogRootContext'
 
+const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'])
+
 export type FocusTarget =
   | boolean
   | HTMLElement
@@ -188,8 +190,21 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
 
       const outsidePress = createOutsidePressHandlers({
         isEnabled: () => !ctx.disablePointerDismissal() && isTopOverlay(ctx.layerEntry),
-        isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
+        isInside: (target) =>
+          isInsideOverlayLayer(ctx.layerEntry, target) || ctx.hasMatchingTrigger(target),
+        pressEvent: () => {
+          if (ctx.backdropElement() || ctx.modal() === true) {
+            return 'intentional'
+          }
+          return {
+            mouse: ctx.modal() === 'trap-focus' ? 'sloppy' : 'intentional',
+            touch: 'sloppy',
+          }
+        },
         onPress: (event) => {
+          if (ctx.isSuppressedOutsideClick(event)) {
+            return
+          }
           ctx.setOpen(
             false,
             createChangeEventDetails(REASONS.outsidePress, event, untrack(ctx.triggerElement)),
@@ -216,6 +231,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
         outsidePress.pointercancel,
         true,
       )
+      const releaseClick = attachEventListener(doc, 'click', outsidePress.click, false)
 
       return () => {
         releaseKeyDown()
@@ -223,6 +239,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
         releasePointerMove()
         releasePointerUp()
         releasePointerCancel()
+        releaseClick()
         outsidePress.dispose()
       }
     },
@@ -280,6 +297,9 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
+        if (COMPOSITE_KEYS.has(event.key)) {
+          event.stopPropagation()
+        }
         if (event.key === 'Tab' && ctx.modal() !== false) {
           const node = el()
           if (node) {

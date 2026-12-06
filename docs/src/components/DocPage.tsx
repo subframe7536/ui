@@ -137,12 +137,35 @@ export function DocPage(props: DocPageProps): JSX.Element {
         <div class="hidden w-[var(--sidebar-width)] shrink-0 pl-8 xl:block">
           <nav
             aria-label="On this page"
-            class="docs-scroll fixed top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pb-6 text-[0.875rem] leading-[1.375rem]"
+            class="docs-scroll fixed top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pt-1 pb-6 text-[0.875rem] leading-[1.375rem]"
           >
-            <div class="px-2 py-[0.1875rem] text-[0.875rem] font-normal text-[var(--color-foreground)]">
-              On this page
-            </div>
-            <ul class="mt-1 flex flex-col items-start text-[var(--gray-t1)]">
+            <ul class="flex flex-col items-start text-[var(--gray-t1)]">
+              <li>
+                <a
+                  href="#"
+                  onClick={(event) => {
+                    if (
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey ||
+                      event.button !== 0
+                    ) {
+                      return
+                    }
+                    event.preventDefault()
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    window.history.replaceState(
+                      null,
+                      '',
+                      window.location.pathname + window.location.search,
+                    )
+                  }}
+                  class="inline-flex rounded-[6px] px-2 py-[0.1875rem] text-[var(--gray-t1)] hover:(underline decoration-[var(--gray-p1)] decoration-1 underline-offset-2) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
+                >
+                  (Top)
+                </a>
+              </li>
               <For each={props.headings}>
                 {(heading) => {
                   const isActive = () => activeSlug() === heading.slug

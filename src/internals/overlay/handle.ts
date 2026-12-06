@@ -88,6 +88,19 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
   }
 
   /**
+   * @internal
+   */
+  hasMatchingTrigger(predicate: (element: HTMLElement) => boolean): boolean {
+    for (const entry of this.triggers.values()) {
+      const el = entry.element()
+      if (el && predicate(el)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
    * Opens the overlay, optionally associating it with a trigger.
    */
   open(triggerId: string | null): void {

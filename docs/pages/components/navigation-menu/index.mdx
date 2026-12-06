@@ -61,16 +61,27 @@ For second-level navigation that stays inside the same popup panel, omit the nes
 
 ### Custom links
 
-The `<NavigationMenu.Link>` part can be customized to render the link from your framework using the `render` prop to enable client-side routing.
+The `<NavigationMenu.Link>` part renders an `<a>` element by default, which `@solidjs/router` intercepts automatically for client-side navigation. You can also wrap it with preloading or custom link logic using the `render` prop.
 
 ```tsx title="Solid Router example"
-import { A } from '@solidjs/router'
+import { usePreloadRoute } from '@solidjs/router'
 import { NavigationMenu } from '@subf/ui/navigation-menu'
 
 function Link(props: NavigationMenu.Link.Props) {
+  const preload = usePreloadRoute()
+
   return (
     <NavigationMenu.Link
-      render={(linkProps) => <A href={props.href ?? ''} {...linkProps} />}
+      render={(linkProps) => (
+        <a
+          {...linkProps}
+          onMouseEnter={() => {
+            if (props.href?.startsWith('/')) {
+              preload(props.href)
+            }
+          }}
+        />
+      )}
       {...props}
     />
   )

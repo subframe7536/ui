@@ -33,7 +33,7 @@ export function NavigationMenuNestedDemo() {
                   <NavigationMenu.List>
                     <NavigationMenu.Item>
                       <NavigationMenu.Trigger class={linkCardClassName}>
-                        <span class="m-0 mb-1 text-sm leading-4 font-normal">Handbook</span>
+                        <span class="m-0 mb-1 block text-sm leading-4 font-normal">Handbook</span>
                         <p class="m-0 text-sm text-neutral-500 dark:text-neutral-400">
                           How to use Base{'\u00A0'}UI effectively.
                         </p>

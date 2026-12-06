@@ -111,7 +111,9 @@ describe('dialog.Root', () => {
     fireEvent.click(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+    const outside = screen.getByRole('button', { name: 'Outside' })
+    fireEvent.pointerDown(outside, { button: 0 })
+    fireEvent.click(outside)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -426,10 +428,64 @@ describe('dialog.Root', () => {
         </Dialog.Root>
       ))
 
-      fireEvent.pointerDown(screen.getByTestId('backdrop'), { button: 0 })
+      const backdrop = screen.getByTestId('backdrop')
+      fireEvent.pointerDown(backdrop, { button: 0 })
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
+
+      fireEvent.click(backdrop)
       expect(handleOpenChange).toHaveBeenCalledTimes(1)
       expect(handleOpenChange.mock.calls[0]?.[0]).toBe(false)
       expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
+    })
+
+    it('uses intentional outside press with user backdrop (modal={false}): closes on click, not on pointerDown/mouseDown', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen modal={false} onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Backdrop data-testid="backdrop" />
+            <Dialog.Popup>Content</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const backdrop = screen.getByTestId('backdrop')
+      fireEvent.pointerDown(backdrop, { button: 0 })
+      fireEvent.mouseDown(backdrop, { button: 0 })
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
+
+      fireEvent.click(backdrop)
+      expect(handleOpenChange).toHaveBeenCalledTimes(1)
+      expect(handleOpenChange.mock.calls[0]?.[0]).toBe(false)
+      expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
+    })
+
+    it('does not close when dragging from inside the popup onto the backdrop and releasing', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Dialog.Root defaultOpen onOpenChange={handleOpenChange}>
+          <Dialog.Portal>
+            <Dialog.Backdrop data-testid="backdrop" />
+            <Dialog.Popup>
+              <input aria-label="Search" />
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ))
+
+      const input = screen.getByRole('textbox', { name: 'Search' })
+      const backdrop = screen.getByTestId('backdrop')
+
+      fireEvent.pointerDown(input, { button: 0 })
+      fireEvent.pointerUp(backdrop, { button: 0 })
+      fireEvent.click(backdrop)
+
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeTruthy()
     })
 
     it('calls onOpenChange with outside-press when user clicks outside while non-modal dialog is open', () => {
@@ -446,7 +502,11 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      expect(handleOpenChange).not.toHaveBeenCalled()
+
+      fireEvent.click(outside)
       expect(handleOpenChange).toHaveBeenCalledTimes(1)
       expect(handleOpenChange.mock.calls[0]?.[0]).toBe(false)
       expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
@@ -472,7 +532,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.getByRole('dialog')).toBeTruthy()
     })
 
@@ -596,7 +658,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByTestId('outside'), { button: 0 })
+      const outside = screen.getByTestId('outside')
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(handleOpenChange).toHaveBeenCalledTimes(1)
       expect(screen.queryByRole('dialog')).toBeNull()
     })
@@ -614,7 +678,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByTestId('outside'), { button: 0 })
+      const outside2 = screen.getByTestId('outside')
+      fireEvent.pointerDown(outside2, { button: 0 })
+      fireEvent.click(outside2)
       expect(handleOpenChange).toHaveBeenCalledTimes(1)
       expect(screen.queryByRole('dialog')).toBeNull()
     })
@@ -648,11 +714,13 @@ describe('dialog.Root', () => {
 
       const outside = screen.getByRole('button', { name: 'Outside' })
       fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.getByRole('dialog')).toBeTruthy()
 
       setDisabled(false)
       flush()
       fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.queryByRole('dialog')).toBeNull()
     })
   })
@@ -763,7 +831,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       flush()
       expect(completeCalls).toEqual([false])
     })
@@ -911,7 +981,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.queryByRole('dialog')).toBeNull()
     })
 
@@ -927,7 +999,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.queryByRole('dialog')).toBeNull()
     })
   })
@@ -963,6 +1037,7 @@ describe('dialog.Root', () => {
       ))
 
       fireEvent.pointerDown(document.body, { button: 0 })
+      fireEvent.click(document.body)
       expect(handleOpenChange).toHaveBeenCalledTimes(1)
       expect(handleOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.outsidePress)
       expect(screen.queryByRole('dialog')).toBeNull()
@@ -989,6 +1064,8 @@ describe('dialog.Root', () => {
         expect(backdrop).not.toBeNull()
 
         fireEvent.pointerDown(backdrop, { button: 0 })
+        expect(shadowRoot.querySelector('[role="dialog"]')).not.toBeNull()
+        fireEvent.click(backdrop)
         flush()
         expect(shadowRoot.querySelector('[role="dialog"]')).toBeNull()
         expect(handleOpenChange).toHaveBeenCalledTimes(1)
@@ -1015,6 +1092,7 @@ describe('dialog.Root', () => {
         flush()
 
         fireEvent.pointerDown(document.body, { button: 0 })
+        fireEvent.click(document.body)
         flush()
         expect(shadowRoot.querySelector('[role="dialog"]')).toBeNull()
         expect(handleOpenChange).toHaveBeenCalledTimes(1)
@@ -1142,7 +1220,9 @@ describe('dialog.Root', () => {
         </div>
       ))
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }), { button: 0 })
+      const outside = screen.getByRole('button', { name: 'Outside' })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.queryByTestId('inner')).toBeNull()
       expect(screen.getByTestId('outer')).toBeTruthy()
     })
@@ -1193,10 +1273,12 @@ describe('dialog.Root', () => {
 
       const outside = screen.getByRole('button', { name: 'Outside' })
       fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.queryByTestId('dialog-2')).toBeNull()
       expect(screen.getByTestId('dialog-1')).toBeTruthy()
 
       fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.click(outside)
       expect(screen.queryByTestId('dialog-1')).toBeNull()
     })
 

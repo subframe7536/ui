@@ -1,11 +1,22 @@
 import { useIsRouting, useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { Dialog } from '@subf/ui/dialog'
-import { For, Show, children, createMemo, createSignal, isPending, latest } from 'solid-js'
+import {
+  For,
+  Show,
+  children,
+  createEffect,
+  createMemo,
+  createSignal,
+  isPending,
+  latest,
+} from 'solid-js'
 
 import { stripBase, withBase } from '../base'
 import { useTheme } from '../hooks/use-theme'
 import { DOCS_NAV } from '../nav'
+
+import { SearchDialog } from './SearchDialog'
 
 function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
   const location = useLocation()
@@ -67,6 +78,26 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
     return routing || pending
   })
 
+  const [searchOpen, setSearchOpen] = createSignal(false)
+
+  function handleSearchKeyDown(event: KeyboardEvent) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      setSearchOpen((prev) => !prev)
+    }
+  }
+
+  createEffect(
+    () => true,
+    () => {
+      if (typeof window === 'undefined') {
+        return
+      }
+      window.addEventListener('keydown', handleSearchKeyDown, true)
+      return () => window.removeEventListener('keydown', handleSearchKeyDown, true)
+    },
+  )
+
   return (
     <div class="relative z-0 flex min-h-dvh flex-col bg-[var(--color-content)] text-[var(--color-foreground)]">
       <header class="fixed inset-x-0 top-0 z-30 h-[var(--header-height)] bg-[var(--color-content)] xl:bg-transparent xl:pointer-events-none">
@@ -100,55 +131,90 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
             </Show>
           </div>
 
-          <div class="flex items-center gap-1 xl:pointer-events-auto">
-            <a
-              href="https://github.com/subframe7536/ui"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub repository"
-              class="docs-ghost-icon-btn"
-            >
-              <span class="i-lucide:github size-4" />
-            </a>
-
+          <div
+            class={[
+              'flex items-center gap-1 xl:pointer-events-auto',
+              isLanding()
+                ? 'xl:gap-2'
+                : 'xl:w-[var(--sidebar-width)] xl:shrink-0 xl:justify-between xl:pl-8',
+            ]}
+          >
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              class="docs-ghost-icon-btn"
+              onClick={() => setSearchOpen(true)}
+              class="hidden items-baseline gap-1.5 rounded-[6px] px-2 py-1 text-[0.9375rem] leading-[1.375rem] text-[var(--color-foreground)] transition-colors hover:underline hover:decoration-[var(--gray-p1)] hover:decoration-1 hover:underline-offset-2 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2) xl:inline-flex"
             >
-              <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
+              <span>Search</span>
+              <span class="text-[var(--gray-t1)]">
+                (<span class="docs-shortcut-mac">⌘k</span>
+                <span class="docs-shortcut-other">Ctrl+k</span>)
+              </span>
             </button>
 
-            <Dialog.Root open={mobileOpen()} onOpenChange={(next) => setMobileOpen(next)}>
-              <Dialog.Trigger
-                aria-label="Open navigation menu"
-                class="docs-ghost-icon-btn lg:hidden"
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search documentation"
+                class="docs-ghost-icon-btn xl:hidden"
               >
-                <span class="i-lucide:menu size-4" />
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-                <Dialog.Viewport class="fixed inset-0 z-50 flex justify-start">
-                  <Dialog.Popup class="flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--color-border)] bg-[var(--color-content)] px-6 py-4 shadow-[var(--shadow-4)] transition-transform duration-200 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full">
-                    <div class="mb-4 flex items-center justify-between">
-                      <Dialog.Title class="text-[0.875rem] font-bold text-[var(--color-foreground)]">
-                        Navigation
-                      </Dialog.Title>
-                      <Dialog.Close aria-label="Close navigation menu" class="docs-ghost-icon-btn">
-                        <span class="i-lucide:x size-4" />
-                      </Dialog.Close>
-                    </div>
-                    <div class="docs-scroll flex-1 overflow-y-auto pl-2 pr-2 pb-8">
-                      <SidebarNav onNavigate={() => setMobileOpen(false)} />
-                    </div>
-                  </Dialog.Popup>
-                </Dialog.Viewport>
-              </Dialog.Portal>
-            </Dialog.Root>
+                <span class="i-lucide:search size-4" />
+              </button>
+
+              <a
+                href="https://github.com/subframe7536/ui"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub repository"
+                class="docs-ghost-icon-btn"
+              >
+                <span class="i-lucide:github size-4" />
+              </a>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
+                class="docs-ghost-icon-btn"
+              >
+                <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
+              </button>
+
+              <Dialog.Root open={mobileOpen()} onOpenChange={(next) => setMobileOpen(next)}>
+                <Dialog.Trigger
+                  aria-label="Open navigation menu"
+                  class="docs-ghost-icon-btn lg:hidden"
+                >
+                  <span class="i-lucide:menu size-4" />
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+                  <Dialog.Viewport class="fixed inset-0 z-50 flex justify-start">
+                    <Dialog.Popup class="flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--color-border)] bg-[var(--color-content)] px-6 py-4 shadow-[var(--shadow-4)] transition-transform duration-200 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full">
+                      <div class="mb-4 flex items-center justify-between">
+                        <Dialog.Title class="text-[0.875rem] font-bold text-[var(--color-foreground)]">
+                          Navigation
+                        </Dialog.Title>
+                        <Dialog.Close
+                          aria-label="Close navigation menu"
+                          class="docs-ghost-icon-btn"
+                        >
+                          <span class="i-lucide:x size-4" />
+                        </Dialog.Close>
+                      </div>
+                      <div class="docs-scroll flex-1 overflow-y-auto pl-2 pr-2 pb-8">
+                        <SidebarNav onNavigate={() => setMobileOpen(false)} />
+                      </div>
+                    </Dialog.Popup>
+                  </Dialog.Viewport>
+                </Dialog.Portal>
+              </Dialog.Root>
+            </div>
           </div>
         </div>
       </header>
+
+      <SearchDialog open={searchOpen()} onOpenChange={setSearchOpen} />
 
       <Show
         when={!isLanding()}

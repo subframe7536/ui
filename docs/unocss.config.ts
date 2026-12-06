@@ -24,7 +24,7 @@ const shortcuts = {
   'docs-blockquote':
     'my-5 rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s2)] px-4 py-3 text-[0.875rem] leading-5 text-[var(--gray-t1)] [&>p]:mb-0',
   'docs-inline-code':
-    'font-mono text-[0.9375em] leading-normal tracking-[-0.01em] text-[var(--color-foreground)]',
+    'rounded-[5px] bg-[var(--color-inline-code-bg)] px-[0.35em] py-[0.1em] font-mono text-[0.875em] leading-normal tracking-[-0.01em] text-[var(--color-blue)]',
   'docs-strong': 'font-bold text-[var(--color-foreground)]',
   'docs-hr': 'my-8 border-0 border-t border-[var(--color-border)]',
   'docs-ghost-btn':
@@ -140,6 +140,7 @@ export default defineConfig<PresetWind4Theme>({
 
   /* Syntax & reference code colors */
   --color-blue: oklch(45% 0.22 264deg);
+  --color-inline-code-bg: color-mix(in srgb, var(--color-blue) 9%, transparent);
   --color-red: oklch(50% 0.22 31deg);
   --color-gray: var(--gray-t1);
   --color-navy: oklch(31% 0.14 264deg);
@@ -209,6 +210,7 @@ export default defineConfig<PresetWind4Theme>({
   --color-open-trigger-shadow: hsl(0deg 0% 5%);
 
   --color-blue: oklch(69% 0.18 264deg);
+  --color-inline-code-bg: color-mix(in srgb, var(--color-blue) 14%, transparent);
   --color-red: oklch(80% 0.18 31deg);
   --color-green: oklch(75% 0.15 150deg);
   --color-navy: oklch(85% 0.12 264deg);
@@ -409,6 +411,23 @@ button:hover > .demo-collapse-pill {
 
 .docs-scroll:hover {
   scrollbar-color: var(--gray-p2) transparent;
+}
+
+/* Platform-aware keyboard shortcut label (set pre-hydration via data-platform="mac") */
+.docs-shortcut-mac {
+  display: none;
+}
+
+.docs-shortcut-other {
+  display: inline;
+}
+
+:root[data-platform='mac'] .docs-shortcut-mac {
+  display: inline;
+}
+
+:root[data-platform='mac'] .docs-shortcut-other {
+  display: none;
 }
       `,
     },

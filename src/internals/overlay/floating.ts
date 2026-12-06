@@ -80,6 +80,7 @@ export interface FloatingPositionOptions {
   sameWidth?: Accessor<boolean>
   shift?: Accessor<number>
   skipTransform?: Accessor<boolean>
+  useOffsetPosition?: Accessor<boolean>
   slide?: Accessor<boolean>
   sticky?: Accessor<boolean>
 }
@@ -214,6 +215,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 options.sameWidth?.(),
                 options.shift?.(),
                 options.skipTransform?.(),
+                options.useOffsetPosition?.(),
                 options.slide?.(),
                 options.sticky?.(),
               ] as const,
@@ -237,6 +239,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               sameWidth,
               shiftValue,
               skipTransform,
+              useOffsetPosition,
               slideValue,
               sticky,
             ]) => {
@@ -415,7 +418,16 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   position.middlewareData.subfTransformOrigin.value,
                 )
 
-                if (!skipTransform) {
+                if (useOffsetPosition) {
+                  const left = `${round(position.x)}px`
+                  const top = `${round(position.y)}px`
+                  if (floating.style.left !== left) {
+                    floating.style.left = left
+                  }
+                  if (floating.style.top !== top) {
+                    floating.style.top = top
+                  }
+                } else if (!skipTransform) {
                   const transform = `translate3d(${round(position.x)}px, ${round(position.y)}px, 0)`
                   const initialPosition = !committed ? options.initialPosition?.() : undefined
                   if (initialPosition && initialPosition !== consumedInitialPosition) {

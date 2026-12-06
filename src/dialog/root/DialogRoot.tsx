@@ -4,6 +4,7 @@ import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
+import { containsComposed } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
@@ -100,6 +101,9 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     value: () => props.open,
     defaultValue: () => props.defaultOpen ?? false,
     onChange(nextOpen, eventDetails) {
+      if (nextOpen && parentDialog && eventDetails.event) {
+        parentDialog.notifyDescendantOpenEvent(eventDetails.event)
+      }
       props.onOpenChange?.(nextOpen, eventDetails)
     },
   })
@@ -121,6 +125,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
   )
   const [payload, setPayload] = createSignal<Payload | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
+  const [backdropElement, setBackdropElement] = createSignal<HTMLElement | undefined>(undefined)
   const [nestedOpenDialogCount, setNestedOpenDialogCount] = createSignal(0)
 
   const localTriggers = new Map<string, DialogTriggerRegistration<Payload>>()
@@ -139,6 +144,29 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
       return local
     }
     return untrack(() => props.handle)?.getTrigger(triggerId)
+  }
+
+  const suppressedOutsideClickEvents = new WeakSet<Event>()
+
+  function notifyDescendantOpenEvent(event: Event): void {
+    suppressedOutsideClickEvents.add(event)
+    parentDialog?.notifyDescendantOpenEvent(event)
+  }
+
+  function isSuppressedOutsideClick(event: Event): boolean {
+    return suppressedOutsideClickEvents.has(event)
+  }
+
+  function hasMatchingTrigger(target: Node): boolean {
+    for (const entry of localTriggers.values()) {
+      const el = entry.element()
+      if (el && containsComposed(el, target)) {
+        return true
+      }
+    }
+    return (
+      untrack(() => props.handle)?.hasMatchingTrigger((el) => containsComposed(el, target)) ?? false
+    )
   }
 
   function registerTrigger(entry: DialogTriggerRegistration<Payload>): () => void {
@@ -293,8 +321,13 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     registerTrigger,
     popupElement,
     setPopupElement,
+    backdropElement,
+    setBackdropElement,
     setOpen,
     registerNestedOpen,
+    hasMatchingTrigger,
+    isSuppressedOutsideClick,
+    notifyDescendantOpenEvent,
     layerEntry,
   }
 
