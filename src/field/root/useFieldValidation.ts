@@ -64,7 +64,7 @@ export interface UseFieldValidationParameters {
   validationDebounceTime: Accessor<number>
   invalid: Accessor<boolean>
   markedDirtyRef: { current: boolean }
-  state: Accessor<FieldRootState>
+  state: FieldRootState
   shouldValidateOnChange: () => boolean
   validationMode: Accessor<FormValidationMode>
   registeredFieldIdRef: { current: string | undefined }
@@ -116,7 +116,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     const seq = ++commitSeq
     const curVD = untrack(params.validityData)
     const curInv = untrack(params.invalid)
-    const curState = untrack(params.state)
+    const curValid = untrack(() => params.state.valid)
     const curMode = untrack(params.validationMode)
     const curId = untrack(controlId)
 
@@ -170,7 +170,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     }
 
     if (revalidate) {
-      if (curState.valid !== false || !el) {
+      if (curValid !== false || !el) {
         return
       }
       if (!el.validity.valueMissing) {
@@ -249,7 +249,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     const describedBy = getAriaDescribedBy(
       typeof ext['aria-describedby'] === 'string' ? ext['aria-describedby'] : undefined,
     )
-    const s = params.state()
+    const s = params.state
     const inv = s.valid === false && !s.disabled && !disabled
     return {
       ...ext,

@@ -7,7 +7,6 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabel } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 
 export interface FieldLabelState extends FieldRootState, Record<string, unknown> {}
 
@@ -28,47 +27,27 @@ export interface FieldLabelProps extends BaseUIComponentProps<'label', FieldLabe
  */
 export function FieldLabel(props: FieldLabelProps): JSX.Element {
   const fieldRoot = useFieldRootContext(false)
-  const state = (): FieldLabelState => fieldRoot.state() as FieldLabelState
+  const state = fieldRoot.state as FieldLabelState
   const labelProps = useLabel({
     id: () => (typeof props.id === 'string' ? props.id : undefined),
     native: () => props.nativeLabel ?? true,
   })
-  const rest = omit(
-    props,
-    'render',
-    'class',
-    'style',
-    'id',
-    'nativeLabel',
-    'onMouseDown',
-    'onClick',
-    'onPointerDown',
-  )
+  const rest = omit(props, 'id', 'nativeLabel', 'onMouseDown', 'onClick', 'onPointerDown')
 
   return (
     <Render
       defaultTag="label"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-      ])}
+      state={state}
       id={labelProps.id}
       for={labelProps.for}
-      data-disabled={state().disabled ? '' : undefined}
-      data-valid={state().valid === true ? '' : undefined}
-      data-invalid={state().valid === false ? '' : undefined}
-      data-touched={state().touched ? '' : undefined}
-      data-dirty={state().dirty ? '' : undefined}
-      data-filled={state().filled ? '' : undefined}
-      data-focused={state().focused ? '' : undefined}
+      data-disabled={state.disabled ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-filled={state.filled ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, (e) => labelProps.onMouseDown?.(e))}
       onClick={composeHandlers(props.onClick, (e) => labelProps.onClick?.(e))}
       onPointerDown={composeHandlers(props.onPointerDown, (e) => labelProps.onPointerDown?.(e))}

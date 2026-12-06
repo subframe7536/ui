@@ -914,9 +914,6 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'children',
     'onPointerDown',
@@ -931,7 +928,6 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       role="presentation"
       hidden={!ctx.mounted() ? true : undefined}
@@ -939,8 +935,6 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       data-nested={drawerCtx.nested() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onPointerDown={composeHandlers(props.onPointerDown, (event) => {
         lastPointerType = event.pointerType
         ignoreNextTouchStartFromPen = event.pointerType === 'pen'

@@ -6,7 +6,7 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 import { useFieldItemContext } from '../item/FieldItemContext'
 
 export interface FieldDescriptionState extends FieldRootState, Record<string, unknown> {}
@@ -30,9 +30,10 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
 
   const disabled = () => Boolean(fieldRootContext.disabled()) || fieldItemContext.disabled()
 
-  const state = (): FieldDescriptionState => ({
-    ...fieldRootContext.state(),
-    disabled: disabled(),
+  const state: FieldDescriptionState = mergeGetterState(fieldRootContext.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
   createEffect(
@@ -51,20 +52,12 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
     },
   )
 
-  const rest = omit(props, 'render', 'class', 'style', 'id', 'ref')
+  const rest = omit(props, 'id', 'ref')
 
   return (
     <Render
       defaultTag="p"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-      ])}
+      state={state}
       data-disabled={disabled() ? '' : undefined}
       data-valid={fieldRootContext.valid() === true ? '' : undefined}
       data-invalid={fieldRootContext.valid() === false ? '' : undefined}
@@ -75,8 +68,6 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
       {...rest}
       id={resolvedId()}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     />
   )
 }

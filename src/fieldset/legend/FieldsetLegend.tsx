@@ -47,19 +47,16 @@ export function FieldsetLegend(props: FieldsetLegendProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'id', 'ref')
+  const rest = omit(props, 'id', 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

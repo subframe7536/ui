@@ -17,7 +17,6 @@ import type { FormValidationMode } from '../../internals/form-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
 
 import { useFieldValidation } from './useFieldValidation'
@@ -144,14 +143,26 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     return Boolean(Array.isArray(e) ? e.length : e)
   }
   const valid = (): boolean | null => !invalid() && (disabled() ? null : validityData().state.valid)
-  const state = (): FieldRootState => ({
-    disabled: disabled(),
-    touched: touched(),
-    dirty: dirty(),
-    valid: valid(),
-    filled: filled(),
-    focused: focused(),
-  })
+  const state: FieldRootState = {
+    get disabled() {
+      return disabled()
+    },
+    get touched() {
+      return touched()
+    },
+    get dirty() {
+      return dirty()
+    },
+    get valid() {
+      return valid()
+    },
+    get filled() {
+      return filled()
+    },
+    get focused() {
+      return focused()
+    },
+  }
 
   const validation = useFieldValidation({
     setValidityData,
@@ -285,9 +296,6 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'validate',
     'validationDebounceTime',
     'validationMode',
@@ -303,15 +311,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     <FieldRootContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-        ])}
+        state={state}
         data-disabled={disabled() ? '' : undefined}
         data-touched={touched() ? '' : undefined}
         data-dirty={dirty() ? '' : undefined}
@@ -320,8 +320,6 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
         data-filled={filled() ? '' : undefined}
         data-focused={focused() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </FieldRootContextProvider>
   )

@@ -9,7 +9,7 @@ import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { mergeGetterState, createId } from '../../internals/utils'
 
 export interface FieldErrorState extends FieldRootState, Record<string, unknown> {
   /**
@@ -63,7 +63,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     if (props.forceShow || props.match === true) {
       return true
     }
-    if (fieldState().disabled) {
+    if (fieldState.disabled) {
       return false
     }
     if (hasSpecificMatch()) {
@@ -71,7 +71,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     }
     return (
       hasFormError() ||
-      (props.children !== undefined ? fieldState().valid === false : Boolean(validityData().error))
+      (props.children !== undefined ? fieldState.valid === false : Boolean(validityData().error))
     )
   })
 
@@ -129,22 +129,13 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
 
   const displayError = () => (rendered() ? resolvedError() : lastError())
 
-  const state = (): FieldErrorState => ({
-    ...fieldState(),
-    transitionStatus: transition.transitionStatus(),
+  const state: FieldErrorState = mergeGetterState(fieldState, {
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
   })
 
-  const rest = omit(
-    props,
-    'render',
-    'id',
-    'class',
-    'style',
-    'match',
-    'forceShow',
-    'children',
-    'ref',
-  )
+  const rest = omit(props, 'id', 'match', 'forceShow', 'children', 'ref')
 
   const renderErrorMessage = (): JSX.Element => {
     if (props.children !== undefined) {
@@ -168,30 +159,19 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     <Show when={transition.mounted()}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'transitionStatus',
-        ])}
-        data-disabled={fieldState().disabled ? '' : undefined}
-        data-valid={fieldState().valid === true ? '' : undefined}
-        data-invalid={fieldState().valid === false ? '' : undefined}
-        data-touched={fieldState().touched ? '' : undefined}
-        data-dirty={fieldState().dirty ? '' : undefined}
-        data-filled={fieldState().filled ? '' : undefined}
-        data-focused={fieldState().focused ? '' : undefined}
+        state={state}
+        data-disabled={fieldState.disabled ? '' : undefined}
+        data-valid={fieldState.valid === true ? '' : undefined}
+        data-invalid={fieldState.valid === false ? '' : undefined}
+        data-touched={fieldState.touched ? '' : undefined}
+        data-dirty={fieldState.dirty ? '' : undefined}
+        data-filled={fieldState.filled ? '' : undefined}
+        data-focused={fieldState.focused ? '' : undefined}
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         id={resolvedId()}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {renderErrorMessage()}
       </Render>
