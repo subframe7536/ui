@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { createControllableValue } from '../../internals/controllable-value'
@@ -8,10 +8,9 @@ import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
-import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuRootChangeEventDetails, MenuRootChangeEventReason } from '../root/MenuRootContext'
+import { createMenuItem } from '../utils/createMenuItem'
 import { MenuCheckableItemProvider } from '../utils/MenuCheckableItemContext'
 
 export type MenuCheckboxItemChangeEventReason = MenuRootChangeEventReason
@@ -81,14 +80,18 @@ export interface MenuCheckboxItemProps extends BaseUIComponentProps<'div', MenuC
  */
 export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
   const ctx = useMenuRootContext()
-  const filterCtx = ctx.filterContext
-  const groupCtx = useOptionalMenuGroupContext()
-  const id = createId(() => props.id, 'menu-checkbox-item')
-  const [el, setEl] = createSignal<HTMLElement>()
 
   const disabled = createMemo(() => Boolean(props.disabled) || ctx.disabled())
   const nativeButton = createMemo(() => props.nativeButton ?? false)
-  const highlighted = createMemo(() => ctx.highlightedItemId() === id())
+
+  const { id, setEl, highlighted, isVisible, handlePointerMove, handlePointerLeave, handleFocus } =
+    createMenuItem({
+      menuContext: ctx,
+      idPrefix: 'menu-checkbox-item',
+      id: () => props.id,
+      label: () => props.label,
+      disabled,
+    })
 
   const [checked, setChecked] = createControllableValue<
     boolean,
@@ -101,42 +104,6 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
     },
   })
 
-  const getLabel = (): string => props.label ?? el()?.textContent?.trim() ?? ''
-
-  const isVisible = createMemo(() => {
-    if (!filterCtx || filterCtx.isFilteringDisabled()) {
-      return true
-    }
-    return filterCtx.matchesItem(getLabel())
-  })
-
-  createEffect(
-    () => ({ itemId: id() }),
-    ({ itemId }) => {
-      return ctx.registerItem({
-        id: itemId,
-        element: el,
-        disabled,
-        label: getLabel,
-        visible: isVisible,
-      })
-    },
-  )
-
-  createEffect(
-    () => ({ itemId: id() }),
-    ({ itemId }) => {
-      if (!filterCtx) {
-        return
-      }
-      return filterCtx.registerFilterItem({
-        id: itemId,
-        getText: getLabel,
-        groupId: groupCtx ? untrack(groupCtx.groupId) : undefined,
-      })
-    },
-  )
-
   const button = createButtonBehavior({
     disabled,
     nativeButton,
@@ -146,50 +113,12 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
     if (untrack(disabled)) {
       return
     }
-    const base = createChangeEventDetails(REASONS.itemPress, event)
-    const details: MenuCheckboxItemChangeEventDetails = {
-      ...base,
-      cancel: base.cancel,
-      allowPropagation: base.allowPropagation,
-      get isCanceled() {
-        return base.isCanceled
-      },
-      get isPropagationAllowed() {
-        return base.isPropagationAllowed
-      },
+    const details = createChangeEventDetails(REASONS.itemPress, event, undefined, {
       preventUnmountOnClose() {},
-    } as unknown as MenuCheckboxItemChangeEventDetails
+    }) as unknown as MenuCheckboxItemChangeEventDetails
     setChecked(!untrack(checked), details)
     if (!details.isCanceled && props.closeOnClick) {
       ctx.closeTree(REASONS.itemPress, event)
-    }
-  }
-
-  function handlePointerMove(event: PointerEvent) {
-    if (event.pointerType === 'touch' || !untrack(ctx.highlightItemOnHover) || untrack(disabled)) {
-      return
-    }
-    if (!untrack(highlighted)) {
-      ctx.highlightItemById(untrack(id), REASONS.pointer, event, !ctx.virtualFocus())
-    }
-    ctx.closeAllSubmenus(REASONS.siblingOpen, event)
-  }
-
-  function handlePointerLeave(event: PointerEvent) {
-    if (event.pointerType === 'touch' || !untrack(ctx.highlightItemOnHover)) {
-      return
-    }
-    if (filterCtx && untrack(filterCtx.autoHighlight) === 'always') {
-      return
-    }
-    if (untrack(highlighted)) {
-      ctx.setHighlightedIndex(null, REASONS.pointer, event, false)
-    }
-  }
-
-  function handleFocus(event: FocusEvent) {
-    if (!untrack(disabled) && !untrack(highlighted)) {
-      ctx.highlightItemById(untrack(id), REASONS.none, event, false)
     }
   }
 

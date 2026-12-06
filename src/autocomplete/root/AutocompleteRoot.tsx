@@ -4,7 +4,6 @@ import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 import { AriaCombobox } from '../../combobox/root/AriaCombobox'
 import type { AriaComboboxState } from '../../combobox/root/AriaCombobox'
 import type { Group } from '../../combobox/root/utils/resolveValueLabel'
-import { useCoreFilter } from '../../combobox/root/utils/useFilter'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import { stringifyAsLabel } from '../../internals/item-equality'
 import { REASONS } from '../../internals/reasons'
@@ -47,22 +46,19 @@ export function AutocompleteRoot<ItemValue = any>(
     return internalValue()
   })
 
-  const collator = createMemo(() => useCoreFilter({ locale: props.locale }))
-
   const resolvedQuery = createMemo(() =>
     String((isControlled() ? props.value : internalValue()) ?? '').trim(),
   )
 
-  const resolvedFilter = createMemo(() =>
-    staticItems() || props.filter === null ? null : (props.filter ?? collator().contains),
-  )
-
   function handleValueChange(nextValue: string, eventDetails: AutocompleteRoot.ChangeEventDetails) {
+    props.onValueChange?.(nextValue, eventDetails)
+    if (eventDetails.isCanceled) {
+      return
+    }
     setInlineInputValue('')
     if (!isControlled()) {
       setInternalValue(nextValue)
     }
-    props.onValueChange?.(nextValue, eventDetails)
   }
 
   function handleItemHighlighted(
@@ -101,7 +97,7 @@ export function AutocompleteRoot<ItemValue = any>(
       openOnInputClick={props.openOnInputClick ?? false}
       selectionMode="none"
       fillInputOnItemPress
-      filter={resolvedFilter()}
+      filter={staticItems() ? null : props.filter}
       filterQuery={mode() === 'both' ? resolvedQuery() : undefined}
       autoComplete={props.readOnly ? 'none' : mode()}
       inputValue={resolvedInputValue()}

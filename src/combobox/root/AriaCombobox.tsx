@@ -1,6 +1,11 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from 'solid-js'
 
+import {
+  findBoundaryEnabledIndex,
+  findNextEnabledIndex,
+  highlightListItemByIndex,
+} from '../../internals/composite'
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { useFieldRootContext, useRegisterFieldControl } from '../../internals/field-root-context'
@@ -8,6 +13,7 @@ import { getFilter } from '../../internals/filter'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { HiddenInput } from '../../internals/hidden-input'
+import { createHighlightProjection } from '../../internals/highlight-projection'
 import {
   compareItemEquality,
   defaultItemEquality,
@@ -22,7 +28,6 @@ import type { ItemEqualityComparer } from '../../internals/item-equality'
 import { compareDomPosition } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
@@ -945,13 +950,21 @@ export function AriaCombobox<
     }
   }
 
-  const highlightedId = createMemo(() => {
-    const idx = activeIndex()
-    if (idx === undefined || idx === null) {
-      return undefined
-    }
-    return registeredItems()[idx]?.id
-  })
+  const highlightProjection = createHighlightProjection<string>()
+  const highlightedId = highlightProjection.activeKey
+
+  createEffect(
+    () => {
+      const idx = activeIndex()
+      if (idx === undefined || idx === null) {
+        return undefined
+      }
+      return registeredItems()[idx]?.id
+    },
+    (id) => {
+      highlightProjection.setActive(id)
+    },
+  )
 
   let lastNotifiedValue: any = undefined
   let lastNotifiedIndex: number = -1
@@ -964,6 +977,7 @@ export function AriaCombobox<
     setActiveIndexSignal(index)
     const list = untrack(registeredItems)
     const item = index !== undefined && index !== null ? list[index] : undefined
+    highlightProjection.setActive(item?.id)
     const nextVal = item ? item.value : undefined
     const nextIdx = index ?? -1
 
@@ -1012,47 +1026,18 @@ export function AriaCombobox<
     }
     const current = untrack(activeIndex)
     const shouldLoop = untrack(loopFocus)
-    let nextIndex = -1
-
-    if (direction === 'first') {
-      nextIndex = list.findIndex((item) => !untrack(item.disabled))
-    } else if (direction === 'last') {
-      for (let i = list.length - 1; i >= 0; i -= 1) {
-        if (!untrack(list[i]!.disabled)) {
-          nextIndex = i
-          break
-        }
-      }
-    } else {
-      const step = direction === 'next' ? 1 : -1
-      const start =
-        current === undefined || current === null ? (step === 1 ? -1 : list.length) : current
-      if (shouldLoop) {
-        let idx = start
-        for (let tried = 0; tried < list.length; tried += 1) {
-          idx = (idx + step + list.length) % list.length
-          if (!untrack(list[idx]!.disabled)) {
-            nextIndex = idx
-            break
-          }
-        }
-      } else {
-        for (let idx = start + step; idx >= 0 && idx < list.length; idx += step) {
-          if (!untrack(list[idx]!.disabled)) {
-            nextIndex = idx
-            break
-          }
-        }
-      }
-    }
+    const nextIndex =
+      direction === 'first' || direction === 'last'
+        ? findBoundaryEnabledIndex(list, direction === 'last')
+        : findNextEnabledIndex(list, current ?? -1, direction === 'next' ? 1 : -1, shouldLoop)
 
     if (nextIndex >= 0) {
-      setActiveIndex(nextIndex, 'keyboard', event)
-      const itemEl = untrack(list[nextIndex]!.element)
-      const container = untrack(listElement) ?? untrack(popupElement)
-      if (itemEl && container) {
-        scrollIntoViewWithin(itemEl, container)
-      }
+      highlightListItemByIndex(list, nextIndex, {
+        onHighlight(_item, idx) {
+          setActiveIndex(idx, 'keyboard', event)
+        },
+        scrollContainer: untrack(listElement) ?? untrack(popupElement),
+      })
     }
   }
 
@@ -1203,6 +1188,7 @@ export function AriaCombobox<
     hasSelectionChips,
     activeIndex,
     highlightedId,
+    useItemHighlighted: highlightProjection.useHighlighted,
     setActiveIndex,
     items: registeredItems,
     registerItem,

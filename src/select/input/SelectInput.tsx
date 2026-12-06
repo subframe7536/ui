@@ -1,10 +1,14 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import {
+  findBoundaryEnabledIndex,
+  findNextEnabledIndex,
+  highlightListItemByIndex,
+} from '../../internals/composite'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { focusTrigger } from '../../internals/overlay/focus'
-import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -75,41 +79,13 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
     filterCtx.onQueryChange(nextValue, createChangeEventDetails(reason, nativeEvent))
   }
 
-  function findNextEnabledIndex(startIndex: number, step: 1 | -1, wrap: boolean): number {
-    const list = untrack(ctx.items)
-    if (list.length === 0) {
-      return -1
-    }
-    if (wrap) {
-      let idx = startIndex
-      for (let tried = 0; tried < list.length; tried += 1) {
-        idx = (idx + step + list.length) % list.length
-        if (!list[idx]!.disabled()) {
-          return idx
-        }
-      }
-      return -1
-    }
-    for (let idx = startIndex + step; idx >= 0 && idx < list.length; idx += step) {
-      if (!list[idx]!.disabled()) {
-        return idx
-      }
-    }
-    return -1
-  }
-
   function highlightByIndex(index: number, event?: Event) {
-    const list = untrack(ctx.items)
-    const item = list[index]
-    if (!item || item.disabled()) {
-      return
-    }
-    ctx.setHighlightedId(item.id, REASONS.keyboard, event)
-    const itemEl = item.element()
-    const container = untrack(ctx.listElement) ?? untrack(ctx.popupElement)
-    if (itemEl && container) {
-      scrollIntoViewWithin(itemEl, container)
-    }
+    highlightListItemByIndex(untrack(ctx.items), index, {
+      onHighlight(item) {
+        ctx.setHighlightedId(item.id, REASONS.keyboard, event)
+      },
+      scrollContainer: untrack(ctx.listElement) ?? untrack(ctx.popupElement),
+    })
   }
 
   const state: SelectInputState = {
@@ -284,18 +260,9 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
           if (currentIndex >= 0 && !hasValue) {
             event.preventDefault()
             event.stopPropagation()
-            if (event.key === 'Home') {
-              const first = list.findIndex((item) => !item.disabled())
-              if (first >= 0) {
-                highlightByIndex(first)
-              }
-            } else {
-              for (let i = list.length - 1; i >= 0; i -= 1) {
-                if (!list[i]!.disabled()) {
-                  highlightByIndex(i)
-                  break
-                }
-              }
+            const targetIndex = findBoundaryEnabledIndex(list, event.key === 'End')
+            if (targetIndex >= 0) {
+              highlightByIndex(targetIndex)
             }
           } else {
             event.stopPropagation()
@@ -306,7 +273,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
         if (event.key === 'ArrowDown') {
           event.preventDefault()
           event.stopPropagation()
-          const next = findNextEnabledIndex(currentIndex, 1, shouldWrap)
+          const next = findNextEnabledIndex(list, currentIndex, 1, shouldWrap)
           if (next >= 0) {
             highlightByIndex(next, event)
           } else if (!shouldWrap) {
@@ -318,8 +285,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
         if (event.key === 'ArrowUp') {
           event.preventDefault()
           event.stopPropagation()
-          const start = currentIndex < 0 ? (shouldWrap ? 0 : list.length) : currentIndex
-          const next = findNextEnabledIndex(start, -1, shouldWrap)
+          const next = findNextEnabledIndex(list, currentIndex, -1, shouldWrap)
           if (next >= 0) {
             highlightByIndex(next, event)
           } else if (!shouldWrap) {

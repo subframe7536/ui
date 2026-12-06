@@ -7,11 +7,6 @@ export interface ComboboxPositionerContextValue {
   side: Accessor<Side>
   align: Accessor<Align>
   anchorHidden: Accessor<boolean>
-  arrowRef: { current: HTMLElement | undefined }
-  setArrowElement: (el: HTMLElement | undefined) => void
-  arrowX: Accessor<number | undefined>
-  arrowY: Accessor<number | undefined>
-  arrowUncentered: Accessor<boolean>
 }
 
 export const [

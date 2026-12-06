@@ -104,6 +104,7 @@ export interface ComboboxRootContextValue {
   // Active / highlighted item management
   activeIndex: Accessor<number | null>
   highlightedId: Accessor<string | undefined>
+  useItemHighlighted?: (getId: Accessor<string | undefined>) => Accessor<boolean>
   setActiveIndex: (
     index: number | null,
     reason?: ComboboxHighlightEventReason,

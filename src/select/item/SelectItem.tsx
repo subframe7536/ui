@@ -69,7 +69,9 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
 
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
   const selected = createMemo(() => ctx.isValueSelected(props.value))
-  const highlighted = createMemo(() => ctx.highlightedId() === id())
+  const highlighted = ctx.useItemHighlighted
+    ? ctx.useItemHighlighted(id)
+    : () => ctx.highlightedId() === id()
 
   createEffect(el, (node) => {
     if (!node) {
@@ -81,7 +83,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     }
   })
 
-  const knownFilterText = createMemo((): string | undefined => {
+  const itemText = (): string | undefined => {
     if (props.label !== undefined) {
       return props.label
     }
@@ -90,17 +92,14 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
       return text
     }
     const measured = measuredLabel()
-    if (measured) {
-      return measured
-    }
-    return undefined
-  })
+    return measured || undefined
+  }
 
   const visible = createMemo(() => {
     if (!filterCtx || filterCtx.isManualFilter()) {
       return true
     }
-    const text = knownFilterText()
+    const text = itemText()
     if (text === undefined) {
       return true
     }
@@ -111,25 +110,12 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     if (!ctx.open() || disabled()) {
       return
     }
-    if (ctx.highlightedId() !== id()) {
+    if (!untrack(highlighted)) {
       ctx.setHighlightedId(id(), reason, event)
     }
   }
 
-  const resolvedLabel = () => {
-    if (props.label !== undefined) {
-      return props.label
-    }
-    const text = textLabel()
-    if (text) {
-      return text
-    }
-    const measured = measuredLabel()
-    if (measured) {
-      return measured
-    }
-    return el()?.textContent?.trim() ?? String(props.value)
-  }
+  const resolvedLabel = () => itemText() ?? el()?.textContent?.trim() ?? String(props.value)
 
   createEffect(
     () => ({ itemId: id(), value: props.value, node: el(), isVisible: visible() }),
@@ -238,7 +224,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
               !ctx.open() ||
               !ctx.highlightItemOnHover() ||
               event.pointerType === 'touch' ||
-              ctx.highlightedId() !== id() ||
+              !untrack(highlighted) ||
               filterCtx?.autoHighlight() === 'always'
             ) {
               return

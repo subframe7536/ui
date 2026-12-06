@@ -1,14 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
-import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useOptionalMenuRootContext } from '../root/MenuRootContext'
+import { createMenuItem } from '../utils/createMenuItem'
 
 export interface MenuSubmenuTriggerState extends Record<string, unknown> {
   /**
@@ -79,78 +78,43 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
     )
   }
   const ctx = maybeCtx
-  const groupCtx = useOptionalMenuGroupContext()
-  const id = createId(() => props.id, 'menu-submenu-trigger')
-  const [el, setEl] = createSignal<HTMLElement>()
 
   const parentMenu = createMemo(() => {
     const p = ctx.parent()
     return p.type === 'menu' ? p.context : undefined
   })
-  const filterCtx = untrack(parentMenu)?.filterContext ?? null
 
   const disabled = createMemo(
     () => Boolean(props.disabled) || ctx.disabled() || Boolean(parentMenu()?.disabled()),
   )
   const nativeButton = createMemo(() => props.nativeButton ?? false)
   const openOnHover = createMemo(() => props.openOnHover ?? true)
-  const highlighted = createMemo(() => parentMenu()?.highlightedItemId() === id())
 
-  const getLabel = (): string => props.label ?? el()?.textContent?.trim() ?? ''
-
-  const isVisible = createMemo(() => {
-    if (!filterCtx || filterCtx.isFilteringDisabled()) {
-      return true
-    }
-    return filterCtx.matchesItem(getLabel())
+  const { id, el, setEl, highlighted, isVisible, handleFocus } = createMenuItem({
+    menuContext: parentMenu,
+    idPrefix: 'menu-submenu-trigger',
+    id: () => props.id,
+    label: () => props.label,
+    disabled,
+    extraEntry: {
+      isSubmenuTrigger: true,
+      openSubmenu(reason, event) {
+        ctx.setOpen(true, reason, event, untrack(el), { triggerId: untrack(id) })
+        queueMicrotask(() => {
+          const subItems = untrack(ctx.items)
+          const firstEnabled = subItems.findIndex((item) => !untrack(item.disabled))
+          if (firstEnabled >= 0) {
+            ctx.setHighlightedIndex(firstEnabled, REASONS.keyboard, event, true)
+          }
+        })
+      },
+    },
   })
 
   // Set this element as the submenu's trigger element
   createEffect(el, (node) => {
     ctx.setTriggerElement(node)
   })
-
-  // Register as an item in the parent menu
-  createEffect(
-    () => ({ itemId: id(), p: parentMenu() }),
-    ({ itemId, p }) => {
-      if (!p) {
-        return
-      }
-      return p.registerItem({
-        id: itemId,
-        element: el,
-        disabled,
-        label: getLabel,
-        visible: isVisible,
-        isSubmenuTrigger: true,
-        openSubmenu(reason, event) {
-          ctx.setOpen(true, reason, event, untrack(el), { triggerId: itemId })
-          queueMicrotask(() => {
-            const subItems = untrack(ctx.items)
-            const firstEnabled = subItems.findIndex((item) => !untrack(item.disabled))
-            if (firstEnabled >= 0) {
-              ctx.setHighlightedIndex(firstEnabled, REASONS.keyboard, event, true)
-            }
-          })
-        },
-      })
-    },
-  )
-
-  createEffect(
-    () => ({ itemId: id() }),
-    ({ itemId }) => {
-      if (!filterCtx) {
-        return
-      }
-      return filterCtx.registerFilterItem({
-        id: itemId,
-        getText: getLabel,
-        groupId: groupCtx ? untrack(groupCtx.groupId) : undefined,
-      })
-    },
-  )
 
   const button = createButtonBehavior({
     disabled,
@@ -197,13 +161,6 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
       ctx.scheduleHoverClose(props.closeDelay ?? 0, event)
     } else {
       ctx.cancelHoverTimers()
-    }
-  }
-
-  function handleFocus(event: FocusEvent) {
-    const p = untrack(parentMenu)
-    if (p && !untrack(disabled) && !untrack(highlighted)) {
-      p.highlightItemById(untrack(id), REASONS.none, event, false)
     }
   }
 

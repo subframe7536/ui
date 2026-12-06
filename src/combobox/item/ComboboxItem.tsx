@@ -58,7 +58,9 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
   const itemValue = () => (props.value !== undefined ? props.value : null)
   const disabled = () => ctx.disabled() || Boolean(props.disabled)
   const selected = createMemo(() => ctx.isValueSelected(itemValue()))
-  const highlighted = createMemo(() => ctx.highlightedId() === id())
+  const highlighted = ctx.useItemHighlighted
+    ? ctx.useItemHighlighted(id)
+    : () => ctx.highlightedId() === id()
 
   createEffect(
     () => ({ node: el(), val: itemValue() }),

@@ -33,6 +33,7 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   │   ├── events                  # composeHandlers + event.preventBaseUIHandler()
 │   │   ├── event-listener          # Managed DOM event subscriptions
 │   │   ├── timeout-manager         # Cancellable timers (delays, press-and-hold, toast)
+│   │   ├── highlight-projection    # O(1) pure signal-based highlighted item tracking (Menu/Select/Combobox)
 │   │   ├── number-format           # Shared locale-aware Intl.NumberFormat & range formatting
 │   │   └── utils / types           # createId, EMPTY_STATE, clamp, VISUALLY_HIDDEN_STYLE, BaseUIComponentProps
 │   ├── Transition & Animation

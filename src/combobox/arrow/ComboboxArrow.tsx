@@ -1,5 +1,4 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
@@ -36,16 +35,6 @@ export interface ComboboxArrowProps extends BaseUIComponentProps<'div', Combobox
 export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const posCtx = useComboboxPositionerContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    posCtx.setArrowElement(node)
-    return () => {
-      if (posCtx.arrowRef.current === node) {
-        posCtx.setArrowElement(undefined)
-      }
-    }
-  })
 
   const state: ComboboxArrowState = {
     get open() {
@@ -57,12 +46,8 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
     get align() {
       return posCtx.align()
     },
-    get uncentered() {
-      return posCtx.arrowUncentered()
-    },
+    uncentered: false,
   }
-
-  const rest = omit(props, 'ref')
 
   return (
     <Render
@@ -73,9 +58,7 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
       data-closed={!ctx.open() ? '' : undefined}
       data-side={posCtx.side()}
       data-align={posCtx.align()}
-      data-uncentered={posCtx.arrowUncentered() ? '' : undefined}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      {...props}
     />
   )
 }

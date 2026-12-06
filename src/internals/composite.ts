@@ -2,6 +2,8 @@ import type { Accessor } from 'solid-js'
 import { createMemo, createSignal, latest, untrack } from 'solid-js'
 
 import type { TextDirection } from './direction-context'
+import { focusWithoutScrolling } from './overlay/focus'
+import { scrollIntoViewWithin } from './overlay/scroll-into-view'
 import type { Orientation } from './types'
 
 export interface CompositeItem {
@@ -216,6 +218,38 @@ export function findNextEnabledIndex<T extends CompositeItem>(
   }
 
   return -1
+}
+
+export interface HighlightListItemOptions<T extends CompositeItem> {
+  onHighlight: (item: T, index: number) => void
+  scrollContainer?: HTMLElement | undefined
+  focusItem?: boolean
+}
+
+/**
+ * Highlights an enabled list item at `index`, optionally focusing and scrolling it into view within
+ * `scrollContainer`.
+ */
+export function highlightListItemByIndex<T extends CompositeItem>(
+  items: ReadonlyArray<T>,
+  index: number,
+  options: HighlightListItemOptions<T>,
+): boolean {
+  const item = items[index]
+  if (!item || isItemDisabled(item)) {
+    return false
+  }
+  options.onHighlight(item, index)
+  const itemEl = untrack(item.element)
+  if (itemEl) {
+    if (options.focusItem) {
+      focusWithoutScrolling(itemEl)
+    }
+    if (options.scrollContainer) {
+      scrollIntoViewWithin(itemEl, options.scrollContainer)
+    }
+  }
+  return true
 }
 
 export interface CompositeKeyOptions {

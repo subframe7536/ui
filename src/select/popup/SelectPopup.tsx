@@ -1,13 +1,15 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
+import {
+  findBoundaryEnabledIndex,
+  findNextEnabledIndex,
+  highlightListItemByIndex,
+} from '../../internals/composite'
 import { createChangeEventDetails } from '../../internals/event-details'
-import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
+import { createOverlayDismissal } from '../../internals/overlay/dismissal'
 import { focusTrigger, focusWithoutScrolling } from '../../internals/overlay/focus'
-import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
-import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
-import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
@@ -67,50 +69,18 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     }
   })
 
-  function findNextEnabledIndex(startIndex: number, step: 1 | -1): number {
-    const list = untrack(ctx.items)
-    if (list.length === 0) {
-      return -1
-    }
-    let idx = startIndex
-    for (let tried = 0; tried < list.length; tried += 1) {
-      idx = (idx + step + list.length) % list.length
-      if (!list[idx]!.disabled()) {
-        return idx
-      }
-    }
-    return -1
-  }
-
-  function highlightItem(
-    itemId: string,
-    itemEl: HTMLElement | undefined,
-    reason: 'keyboard' | 'pointer' | 'none' = REASONS.none,
-    event?: Event,
-  ) {
-    ctx.setHighlightedId(itemId, reason, event)
-    if (itemEl) {
-      if (!filterCtx) {
-        focusWithoutScrolling(itemEl)
-      }
-      const container = untrack(ctx.listElement) ?? untrack(el)
-      if (container) {
-        scrollIntoViewWithin(itemEl, container)
-      }
-    }
-  }
-
   function highlightByIndex(
     index: number,
     reason: 'keyboard' | 'pointer' | 'none' = REASONS.none,
     event?: Event,
   ) {
-    const list = untrack(ctx.items)
-    const item = list[index]
-    if (!item || untrack(item.disabled)) {
-      return
-    }
-    highlightItem(item.id, untrack(item.element), reason, event)
+    highlightListItemByIndex(untrack(ctx.items), index, {
+      onHighlight(item) {
+        ctx.setHighlightedId(item.id, reason, event)
+      },
+      scrollContainer: untrack(ctx.listElement) ?? untrack(el),
+      focusItem: !filterCtx,
+    })
   }
 
   let focusedInputForOpen = false
@@ -120,25 +90,22 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       const node = el()
       const list = ctx.items()
       const input = filterCtx?.inputElement()
-      let initialTarget: { id: string; element: HTMLElement | undefined } | null = null
+      let initialIndex = -1
       if (isOpen && node && !filterCtx && list.length > 0 && !untrack(ctx.highlightedId)) {
-        const selectedItem = list.find(
+        const selectedIdx = list.findIndex(
           (item) => !item.disabled() && ctx.isValueSelected(item.value),
         )
-        const target = selectedItem ?? list.find((item) => !item.disabled())
-        if (target) {
-          initialTarget = { id: target.id, element: target.element() }
-        }
+        initialIndex = selectedIdx >= 0 ? selectedIdx : findBoundaryEnabledIndex(list, false)
       }
       return {
         isOpen,
         node,
         count: list.length,
         input,
-        initialTarget,
+        initialIndex,
       }
     },
-    ({ isOpen, node, count, input, initialTarget }) => {
+    ({ isOpen, node, count, input, initialIndex }) => {
       if (!isOpen) {
         focusedInputForOpen = false
         return
@@ -156,8 +123,8 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
         return
       }
       if (count > 0 && !untrack(ctx.highlightedId)) {
-        if (initialTarget) {
-          highlightItem(initialTarget.id, initialTarget.element)
+        if (initialIndex >= 0) {
+          highlightByIndex(initialIndex)
         } else {
           focusWithoutScrolling(node)
         }
@@ -197,73 +164,20 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     }
   })
 
-  createEffect(
-    () => ({ isOpen: ctx.open(), node: el() }),
-    ({ isOpen, node }) => {
-      if (!isOpen || !node) {
-        return
-      }
-      const doc = node.ownerDocument
-
-      const releaseKeyDown = attachEventListener(doc, 'keydown', (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented) {
-          return
-        }
-        if (!isTopOverlay(ctx.layerEntry)) {
-          return
-        }
-        const details = createChangeEventDetails(
-          REASONS.escapeKey,
-          event,
-          untrack(ctx.triggerElement),
-        )
-        ctx.setOpen(false, details)
-        if (!details.isCanceled && !details.isPropagationAllowed) {
-          event.stopPropagation()
-        }
-      })
-
-      const outsidePress = createOutsidePressHandlers({
-        isEnabled: () => isTopOverlay(ctx.layerEntry),
-        isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
-        onPress: (event) => {
-          ctx.setOpen(
-            false,
-            createChangeEventDetails(REASONS.outsidePress, event, untrack(ctx.triggerElement)),
-          )
-        },
-      })
-
-      const releasePointerDown = attachEventListener(
-        doc,
-        'pointerdown',
-        outsidePress.pointerdown,
-        true,
-      )
-      const releasePointerMove = attachEventListener(
-        doc,
-        'pointermove',
-        outsidePress.pointermove,
-        true,
-      )
-      const releasePointerUp = attachEventListener(doc, 'pointerup', outsidePress.pointerup, true)
-      const releasePointerCancel = attachEventListener(
-        doc,
-        'pointercancel',
-        outsidePress.pointercancel,
-        true,
-      )
-
-      return () => {
-        releaseKeyDown()
-        releasePointerDown()
-        releasePointerMove()
-        releasePointerUp()
-        releasePointerCancel()
-        outsidePress.dispose()
-      }
+  createOverlayDismissal({
+    open: ctx.open,
+    enabled: () => Boolean(el()),
+    layerEntry: ctx.layerEntry,
+    createDetails: (reason, event) =>
+      createChangeEventDetails(
+        reason,
+        event as KeyboardEvent | PointerEvent,
+        untrack(ctx.triggerElement),
+      ),
+    onDismiss(_reason, _event, details) {
+      ctx.setOpen(false, details)
     },
-  )
+  })
 
   const openTypeahead = createTypeahead({
     items: ctx.items,
@@ -345,7 +259,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'ArrowDown') {
           event.preventDefault()
-          const next = findNextEnabledIndex(currentIndex, 1)
+          const next = findNextEnabledIndex(list, currentIndex, 1, true)
           if (next >= 0) {
             highlightByIndex(next, REASONS.keyboard, event)
           }
@@ -354,7 +268,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'ArrowUp') {
           event.preventDefault()
-          const next = findNextEnabledIndex(currentIndex < 0 ? 0 : currentIndex, -1)
+          const next = findNextEnabledIndex(list, currentIndex, -1, true)
           if (next >= 0) {
             highlightByIndex(next, REASONS.keyboard, event)
           }
@@ -363,7 +277,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'Home') {
           event.preventDefault()
-          const first = list.findIndex((item) => !item.disabled())
+          const first = findBoundaryEnabledIndex(list, false)
           if (first >= 0) {
             highlightByIndex(first, REASONS.keyboard, event)
           }
@@ -372,11 +286,9 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'End') {
           event.preventDefault()
-          for (let i = list.length - 1; i >= 0; i -= 1) {
-            if (!list[i]!.disabled()) {
-              highlightByIndex(i, REASONS.keyboard, event)
-              break
-            }
+          const last = findBoundaryEnabledIndex(list, true)
+          if (last >= 0) {
+            highlightByIndex(last, REASONS.keyboard, event)
           }
           return
         }

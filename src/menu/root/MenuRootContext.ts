@@ -134,6 +134,7 @@ export interface MenuRootContextValue<Payload = unknown> {
   filterContext: MenuFilterContextValue | null
   highlightedIndex: Accessor<number | null>
   highlightedItemId: Accessor<string | undefined>
+  useItemHighlighted?: (getId: Accessor<string | undefined>) => Accessor<boolean>
   setHighlightedIndex: (
     index: number | null,
     reason?: MenuRootHighlightEventReason,

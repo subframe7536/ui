@@ -112,10 +112,6 @@ export interface ComboboxPositionerProps extends BaseUIComponentProps<
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const arrowX = (): number | undefined => undefined
-const arrowY = (): number | undefined => undefined
-const arrowUncentered = (): boolean => false
-
 /**
  * Positions the popup against the input or anchor element.
  * Renders a `<div>` element.
@@ -125,8 +121,6 @@ const arrowUncentered = (): boolean => false
 export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const [el, setEl] = createSignal<HTMLElement>()
-
-  const arrowRef: { current: HTMLElement | undefined } = { current: undefined }
 
   createEffect(el, (node) => {
     ctx.setPositionerElement(node)
@@ -246,13 +240,6 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         side: ctx.side,
         align: ctx.align,
         anchorHidden: ctx.anchorHidden,
-        arrowRef,
-        setArrowElement: (node) => {
-          arrowRef.current = node
-        },
-        arrowX,
-        arrowY,
-        arrowUncentered,
       }}
     >
       <Render

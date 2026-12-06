@@ -12,6 +12,7 @@ import { getFilter } from '../../internals/filter'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { HiddenInput } from '../../internals/hidden-input'
+import { createHighlightProjection } from '../../internals/highlight-projection'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { compareDomPosition } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
@@ -260,7 +261,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [listId, setListId] = createSignal(() => defaultListId())
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const [hasExplicitList, setHasExplicitList] = createSignal(false)
-  const [highlightedId, setHighlightedIdState] = createSignal<string | undefined>(undefined)
+  const highlightProjection = createHighlightProjection<string>()
+  const highlightedId = highlightProjection.activeKey
   const registeredItemsMap = new Map<string, SelectRegisteredItem>()
   const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0)
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
@@ -285,7 +287,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     event?: Event,
   ) {
     const prevId = untrack(highlightedId)
-    setHighlightedIdState(nextId)
+    highlightProjection.setActive(nextId)
     if (prevId !== nextId && props.onItemHighlighted) {
       const list = untrack(items)
       const index = nextId ? list.findIndex((item) => item.id === nextId) : -1
@@ -634,6 +636,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     setOpen,
     getLabelForValue,
     highlightedId,
+    useItemHighlighted: highlightProjection.useHighlighted,
     setHighlightedId,
     items,
     registerItem,

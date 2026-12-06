@@ -2,9 +2,8 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
-import { attachEventListener } from '../../internals/event-listener'
-import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
-import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
+import { createOverlayDismissal } from '../../internals/overlay/dismissal'
+import { isInsideOverlayLayer } from '../../internals/overlay/overlay-stack'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
@@ -144,79 +143,23 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
   )
 
   // Escape key and outside-press dismissal
-  createEffect(
-    () => ({ isOpen: ctx.open() && !ctx.inline(), node: el() }),
-    ({ isOpen, node }) => {
-      if (!isOpen || !node) {
-        return
-      }
-      const doc = node.ownerDocument
-
-      const releaseKeyDown = attachEventListener(doc, 'keydown', (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented) {
-          return
-        }
-        if (!isTopOverlay(ctx.layerEntry)) {
-          return
-        }
-        const details = createChangeEventDetails(
-          'escape-key',
-          event,
-          untrack(ctx.triggerElement) ?? untrack(ctx.inputElement),
-        )
-        ctx.setOpen(false, details)
-        if (!details.isCanceled && !details.isPropagationAllowed) {
-          event.stopPropagation()
-        }
-      })
-
-      const outsidePress = createOutsidePressHandlers({
-        isEnabled: () => isTopOverlay(ctx.layerEntry),
-        isInside: (target) =>
-          isInsideOverlayLayer(ctx.layerEntry, target) ||
-          Boolean(target instanceof Node && untrack(ctx.clearElement)?.contains(target)),
-        onPress: (event) => {
-          ctx.setOpen(
-            false,
-            createChangeEventDetails(
-              'outside-press',
-              event,
-              untrack(ctx.triggerElement) ?? untrack(ctx.inputElement),
-            ),
-          )
-        },
-      })
-
-      const releasePointerDown = attachEventListener(
-        doc,
-        'pointerdown',
-        outsidePress.pointerdown,
-        true,
-      )
-      const releasePointerMove = attachEventListener(
-        doc,
-        'pointermove',
-        outsidePress.pointermove,
-        true,
-      )
-      const releasePointerUp = attachEventListener(doc, 'pointerup', outsidePress.pointerup, true)
-      const releasePointerCancel = attachEventListener(
-        doc,
-        'pointercancel',
-        outsidePress.pointercancel,
-        true,
-      )
-
-      return () => {
-        releaseKeyDown()
-        releasePointerDown()
-        releasePointerMove()
-        releasePointerUp()
-        releasePointerCancel()
-        outsidePress.dispose()
-      }
+  createOverlayDismissal({
+    open: () => ctx.open() && !ctx.inline(),
+    enabled: () => Boolean(el()),
+    layerEntry: ctx.layerEntry,
+    isInside: (target) =>
+      isInsideOverlayLayer(ctx.layerEntry, target) ||
+      Boolean(target instanceof Node && untrack(ctx.clearElement)?.contains(target)),
+    createDetails: (reason, event) =>
+      createChangeEventDetails(
+        reason,
+        event as KeyboardEvent | PointerEvent,
+        untrack(ctx.triggerElement) ?? untrack(ctx.inputElement),
+      ),
+    onDismiss(_reason, _event, details) {
+      ctx.setOpen(false, details)
     },
-  )
+  })
 
   const state: ComboboxPopupState = {
     get open() {

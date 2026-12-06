@@ -1,9 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, onCleanup, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
+import { createTimeout } from '../../internals/timeout-manager'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -39,7 +40,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
   const ctx = useSelectContext()
   const [visible, setVisible] = createSignal(false)
 
-  let timerId: ReturnType<typeof setTimeout> | undefined
+  const scrollTimeout = createTimeout()
   let lastPointerX: number | undefined
   let lastPointerY: number | undefined
 
@@ -66,15 +67,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
     setVisible(computeVisible(container))
   }
 
-  function stopAutoScroll() {
-    if (timerId !== undefined) {
-      clearTimeout(timerId)
-      timerId = undefined
-    }
-  }
-
   function stepScroll() {
-    timerId = undefined
     const container = getScrollContainer()
     if (!container) {
       setVisible(false)
@@ -106,19 +99,19 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
 
     syncVisibility()
     if (untrack(visible)) {
-      timerId = setTimeout(stepScroll, SCROLL_INTERVAL_MS)
+      scrollTimeout.start(SCROLL_INTERVAL_MS, stepScroll)
     }
   }
 
   function startAutoScroll() {
-    if (timerId !== undefined) {
+    if (scrollTimeout.isStarted()) {
       return
     }
     const container = getScrollContainer()
     if (!container || container.scrollHeight <= container.clientHeight) {
       return
     }
-    timerId = setTimeout(stepScroll, SCROLL_INTERVAL_MS)
+    scrollTimeout.start(SCROLL_INTERVAL_MS, stepScroll)
   }
 
   createEffect(
@@ -128,7 +121,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
     }),
     ({ isOpen, container }) => {
       if (!isOpen || !container) {
-        stopAutoScroll()
+        scrollTimeout.clear()
         setVisible(false)
         return
       }
@@ -142,14 +135,10 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
       return () => {
         releaseScroll()
         resizeObserver?.disconnect()
-        stopAutoScroll()
+        scrollTimeout.clear()
       }
     },
   )
-
-  onCleanup(() => {
-    stopAutoScroll()
-  })
 
   const shouldRender = () => Boolean(props.keepMounted) || visible()
 
@@ -198,7 +187,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
           startAutoScroll()
         })}
         onPointerLeave={composeHandlers(props.onPointerLeave, () => {
-          stopAutoScroll()
+          scrollTimeout.clear()
           lastPointerX = undefined
           lastPointerY = undefined
         })}

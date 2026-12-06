@@ -12,6 +12,7 @@ import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { getFilter } from '../../internals/filter'
+import { createHighlightProjection } from '../../internals/highlight-projection'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
@@ -20,6 +21,7 @@ import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
 import { REASONS } from '../../internals/reasons'
+import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
 import { createTypeahead } from '../../internals/typeahead'
 import type { Align, Side } from '../../internals/types'
@@ -427,14 +429,18 @@ export function MenuRootInternal<Payload = unknown>(
     props.triggerId !== undefined ? props.triggerId : activeTriggerId(),
   )
 
-  const highlightedItemId = createMemo<string | undefined>(() => {
-    const idx = highlightedIndex()
-    if (idx === null) {
-      return undefined
-    }
-    const item = itemCollection.items()[idx]
-    return item?.id
-  })
+  const highlightProjection = createHighlightProjection<string>()
+  const highlightedItemId = highlightProjection.activeKey
+
+  createEffect(
+    () => {
+      const idx = highlightedIndex()
+      return idx !== null ? itemCollection.items()[idx]?.id : undefined
+    },
+    (id) => {
+      highlightProjection.setActive(id)
+    },
+  )
 
   let lastReportedItem: HTMLElement | undefined
 
@@ -449,6 +455,7 @@ export function MenuRootInternal<Payload = unknown>(
     setHighlightedIndexRaw(nextIdx)
 
     const entry = nextIdx !== null ? items[nextIdx] : undefined
+    highlightProjection.setActive(entry?.id)
     const el = entry ? untrack(entry.element) : undefined
 
     if (el !== lastReportedItem) {
@@ -572,23 +579,9 @@ export function MenuRootInternal<Payload = unknown>(
   }
 
   // Hover & safe-polygon timers
-  let openTimer: ReturnType<typeof setTimeout> | undefined
-  let closeTimer: ReturnType<typeof setTimeout> | undefined
+  const openTimeout = createTimeout()
+  const closeTimeout = createTimeout()
   let releaseSafePolygonListener: (() => void) | undefined
-
-  function clearOpenTimer() {
-    if (openTimer !== undefined) {
-      clearTimeout(openTimer)
-      openTimer = undefined
-    }
-  }
-
-  function clearCloseTimer() {
-    if (closeTimer !== undefined) {
-      clearTimeout(closeTimer)
-      closeTimer = undefined
-    }
-  }
 
   function clearSafePolygonListener() {
     if (releaseSafePolygonListener) {
@@ -598,13 +591,13 @@ export function MenuRootInternal<Payload = unknown>(
   }
 
   function cancelHoverClose() {
-    clearCloseTimer()
+    closeTimeout.clear()
     clearSafePolygonListener()
   }
 
   function cancelHoverTimers() {
-    clearOpenTimer()
-    clearCloseTimer()
+    openTimeout.clear()
+    closeTimeout.clear()
     clearSafePolygonListener()
   }
 
@@ -623,22 +616,12 @@ export function MenuRootInternal<Payload = unknown>(
       return
     }
 
-    const baseDetails = createChangeEventDetails(reason, event, triggerEl)
     let preventUnmount = false
-    const details: MenuRootChangeEventDetails = {
-      ...baseDetails,
-      cancel: baseDetails.cancel,
-      allowPropagation: baseDetails.allowPropagation,
-      get isCanceled() {
-        return baseDetails.isCanceled
-      },
-      get isPropagationAllowed() {
-        return baseDetails.isPropagationAllowed
-      },
+    const details = createChangeEventDetails(reason, event, triggerEl, {
       preventUnmountOnClose() {
         preventUnmount = true
       },
-    } as unknown as MenuRootChangeEventDetails
+    }) as unknown as MenuRootChangeEventDetails
 
     const prevOpen = untrack(open)
     const nextTriggerId = options?.triggerId
@@ -723,7 +706,6 @@ export function MenuRootInternal<Payload = unknown>(
     setActiveHoverConfig({ openOnHover: true, closeDelay })
 
     const doOpen = () => {
-      openTimer = undefined
       setOpen(true, REASONS.triggerHover, event, triggerEl, {
         triggerId,
         payload: nextPayload,
@@ -733,24 +715,24 @@ export function MenuRootInternal<Payload = unknown>(
     if (delay <= 0) {
       doOpen()
     } else {
-      openTimer = setTimeout(doOpen, delay)
+      openTimeout.start(delay, doOpen)
     }
   }
 
   function scheduleHoverClose(closeDelay: number, event: Event) {
-    clearOpenTimer()
-    clearCloseTimer()
+    openTimeout.clear()
+    closeTimeout.clear()
     clearSafePolygonListener()
 
     const startCloseTimer = (closeEvent: Event) => {
-      clearCloseTimer()
+      closeTimeout.clear()
       if (closeDelay <= 0) {
         setOpen(false, REASONS.triggerHover, closeEvent)
       } else {
-        closeTimer = setTimeout(() => {
-          closeTimer = undefined
+        const doClose = () => {
           setOpen(false, REASONS.triggerHover, closeEvent)
-        }, closeDelay)
+        }
+        closeTimeout.start(closeDelay, doClose)
       }
     }
 
@@ -1162,6 +1144,7 @@ export function MenuRootInternal<Payload = unknown>(
     },
     highlightedIndex,
     highlightedItemId,
+    useItemHighlighted: highlightProjection.useHighlighted,
     setHighlightedIndex,
     highlightItemById,
     items: itemCollection.items,

@@ -50,16 +50,11 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
     },
   }
 
-  const baseStyle = (): JSX.CSSProperties => {
-    const baseStyle: JSX.CSSProperties = {
-      'pointer-events': ctx.openReason() === REASONS.triggerHover ? 'none' : undefined,
-      'user-select': 'none',
-      '-webkit-user-select': 'none',
-    }
-    return {
-      ...baseStyle,
-    }
-  }
+  const baseStyle = (): JSX.CSSProperties => ({
+    'pointer-events': ctx.openReason() === REASONS.triggerHover ? 'none' : undefined,
+    'user-select': 'none',
+    '-webkit-user-select': 'none',
+  })
 
   const rest = omit(props, 'ref')
 

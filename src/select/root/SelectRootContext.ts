@@ -78,6 +78,7 @@ export interface SelectContextValue {
   setOpen: (nextOpen: boolean, eventDetails: SelectRootChangeEventDetails) => void
   getLabelForValue: (itemValue: unknown) => JSX.Element | undefined
   highlightedId: Accessor<string | undefined>
+  useItemHighlighted?: (getId: Accessor<string | undefined>) => Accessor<boolean>
   setHighlightedId: (
     id: string | undefined,
     reason?: SelectRootHighlightEventReason,

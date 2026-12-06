@@ -1,14 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
-import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
+import { createMenuItem } from '../utils/createMenuItem'
 
 export interface MenuItemState extends Record<string, unknown> {
   /**
@@ -53,50 +52,18 @@ export interface MenuItemProps extends BaseUIComponentProps<'div', MenuItemState
  */
 export function MenuItem(props: MenuItemProps): JSX.Element {
   const ctx = useMenuRootContext()
-  const filterCtx = ctx.filterContext
-  const groupCtx = useOptionalMenuGroupContext()
-  const id = createId(() => props.id, 'menu-item')
-  const [el, setEl] = createSignal<HTMLElement>()
 
   const disabled = createMemo(() => Boolean(props.disabled) || ctx.disabled())
   const nativeButton = createMemo(() => props.nativeButton ?? false)
-  const highlighted = createMemo(() => ctx.highlightedItemId() === id())
 
-  const getLabel = (): string => props.label ?? el()?.textContent?.trim() ?? ''
-
-  const isVisible = createMemo(() => {
-    if (!filterCtx || filterCtx.isFilteringDisabled()) {
-      return true
-    }
-    return filterCtx.matchesItem(getLabel())
-  })
-
-  createEffect(
-    () => ({ itemId: id() }),
-    ({ itemId }) => {
-      return ctx.registerItem({
-        id: itemId,
-        element: el,
-        disabled,
-        label: getLabel,
-        visible: isVisible,
-      })
-    },
-  )
-
-  createEffect(
-    () => ({ itemId: id() }),
-    ({ itemId }) => {
-      if (!filterCtx) {
-        return
-      }
-      return filterCtx.registerFilterItem({
-        id: itemId,
-        getText: getLabel,
-        groupId: groupCtx ? untrack(groupCtx.groupId) : undefined,
-      })
-    },
-  )
+  const { id, setEl, highlighted, isVisible, handlePointerMove, handlePointerLeave, handleFocus } =
+    createMenuItem({
+      menuContext: ctx,
+      idPrefix: 'menu-item',
+      id: () => props.id,
+      label: () => props.label,
+      disabled,
+    })
 
   const button = createButtonBehavior({
     disabled,
@@ -109,43 +76,6 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
     }
     if (props.closeOnClick ?? true) {
       ctx.closeTree(REASONS.itemPress, event)
-    }
-  }
-
-  function handlePointerMove(event: PointerEvent) {
-    if (event.pointerType === 'touch') {
-      return
-    }
-    if (!untrack(ctx.highlightItemOnHover) || untrack(disabled)) {
-      return
-    }
-    if (!untrack(highlighted)) {
-      ctx.highlightItemById(untrack(id), REASONS.pointer, event, !ctx.virtualFocus())
-    }
-    ctx.closeAllSubmenus(REASONS.siblingOpen, event)
-  }
-
-  function handlePointerLeave(event: PointerEvent) {
-    if (event.pointerType === 'touch') {
-      return
-    }
-    if (!untrack(ctx.highlightItemOnHover)) {
-      return
-    }
-    if (filterCtx && untrack(filterCtx.autoHighlight) === 'always') {
-      return
-    }
-    if (untrack(highlighted)) {
-      ctx.setHighlightedIndex(null, REASONS.pointer, event, false)
-    }
-  }
-
-  function handleFocus(event: FocusEvent) {
-    if (untrack(disabled)) {
-      return
-    }
-    if (!untrack(highlighted)) {
-      ctx.highlightItemById(untrack(id), REASONS.none, event, false)
     }
   }
 

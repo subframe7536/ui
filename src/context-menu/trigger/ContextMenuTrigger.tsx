@@ -6,10 +6,11 @@ import { composeHandlers } from '../../internals/events'
 import { containsComposed } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
+import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuRootContext } from '../../menu/root/MenuRootContext'
 import { findRootOwnerId } from '../../menu/utils/findRootOwnerId'
-import { useContextMenuRootContext } from '../root/ContextMenuRootContext'
+import { createVirtualAnchor, useContextMenuRootContext } from '../root/ContextMenuRootContext'
 
 const LONG_PRESS_DELAY = 500
 
@@ -37,60 +38,25 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
   const [el, setEl] = createSignal<HTMLElement>()
 
   let touchPosition: { x: number; y: number } | null = null
-  let longPressTimer: ReturnType<typeof setTimeout> | undefined
-  let allowMouseUpTimer: ReturnType<typeof setTimeout> | undefined
+  const longPressTimeout = createTimeout()
+  const allowMouseUpTimeout = createTimeout()
   let allowMouseUp = false
   let mouseUpAbortController: AbortController | null = null
 
-  function clearLongPressTimer() {
-    if (longPressTimer !== undefined) {
-      clearTimeout(longPressTimer)
-      longPressTimer = undefined
-    }
-  }
-
-  function clearAllowMouseUpTimer() {
-    if (allowMouseUpTimer !== undefined) {
-      clearTimeout(allowMouseUpTimer)
-      allowMouseUpTimer = undefined
-    }
-  }
-
   onCleanup(() => {
-    clearLongPressTimer()
-    clearAllowMouseUpTimer()
     mouseUpAbortController?.abort()
   })
 
   function handleLongPress(x: number, y: number, event: MouseEvent | TouchEvent) {
     const isTouchEvent = event.type.startsWith('touch')
-    const size = isTouchEvent ? 10 : 0
-    ctxMenu.setAnchor({
-      getBoundingClientRect() {
-        return {
-          x,
-          y,
-          top: y,
-          left: x,
-          right: x + size,
-          bottom: y + size,
-          width: size,
-          height: size,
-          toJSON() {
-            return this
-          },
-        } as DOMRect
-      },
-    })
+    ctxMenu.setAnchor(createVirtualAnchor(x, y, isTouchEvent ? 10 : 0))
 
     allowMouseUp = false
     menuCtx.setOpen(true, REASONS.triggerPress, event)
 
-    clearAllowMouseUpTimer()
-    allowMouseUpTimer = setTimeout(() => {
-      allowMouseUpTimer = undefined
+    allowMouseUpTimeout.start(LONG_PRESS_DELAY, () => {
       allowMouseUp = true
-    }, LONG_PRESS_DELAY)
+    })
   }
 
   function handleContextMenu(event: MouseEvent) {
@@ -111,7 +77,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
         if (!allowMouseUp) {
           return
         }
-        clearAllowMouseUpTimer()
+        allowMouseUpTimeout.clear()
         allowMouseUp = false
 
         const target = mouseEvent.target as Node | null
@@ -131,7 +97,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
   }
 
   function cancelLongPress() {
-    clearLongPressTimer()
+    longPressTimeout.clear()
     touchPosition = null
   }
 
@@ -150,13 +116,11 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
       return
     }
     touchPosition = { x: touch.clientX, y: touch.clientY }
-    clearLongPressTimer()
-    longPressTimer = setTimeout(() => {
-      longPressTimer = undefined
+    longPressTimeout.start(LONG_PRESS_DELAY, () => {
       if (touchPosition) {
         handleLongPress(touchPosition.x, touchPosition.y, event)
       }
-    }, LONG_PRESS_DELAY)
+    })
   }
 
   function handleTouchMove(event: TouchEvent) {
@@ -164,7 +128,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
       cancelLongPress()
       return
     }
-    if (longPressTimer !== undefined && touchPosition) {
+    if (longPressTimeout.isStarted() && touchPosition) {
       const touch = event.touches[0]
       if (!touch) {
         return

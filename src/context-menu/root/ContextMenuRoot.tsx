@@ -12,7 +12,7 @@ import type {
 } from '../../menu/root/MenuRoot'
 import { MenuRootProvider } from '../../menu/root/MenuRootContext'
 
-import { ContextMenuRootProvider } from './ContextMenuRootContext'
+import { ContextMenuRootProvider, createVirtualAnchor } from './ContextMenuRootContext'
 import type { ContextMenuRootContextValue } from './ContextMenuRootContext'
 
 export interface ContextMenuRootState {}
@@ -50,26 +50,6 @@ export interface ContextMenuRootProps extends Omit<
    */
   closeParentOnEsc?: MenuRootProps['closeParentOnEsc'] | undefined
   children?: JSX.Element
-}
-
-function createVirtualAnchor(x: number, y: number, size = 0): ReferenceElement {
-  return {
-    getBoundingClientRect() {
-      return {
-        x,
-        y,
-        top: y,
-        left: x,
-        right: x + size,
-        bottom: y + size,
-        width: size,
-        height: size,
-        toJSON() {
-          return this
-        },
-      } as DOMRect
-    },
-  }
 }
 
 /**

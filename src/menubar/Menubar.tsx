@@ -1,10 +1,13 @@
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { findBoundaryEnabledIndex, findNextEnabledIndex } from '../internals/composite'
+import {
+  findBoundaryEnabledIndex,
+  findNextEnabledIndex,
+  sortItemsByDOMPosition,
+} from '../internals/composite'
 import { useDirection } from '../internals/direction-context'
 import { composeHandlers } from '../internals/events'
-import { compareDomPosition } from '../internals/overlay/dom'
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps } from '../internals/types'
@@ -73,12 +76,12 @@ export function Menubar(props: MenubarProps): JSX.Element {
   const triggerMap = new Map<HTMLElement, MenubarTriggerEntry>()
 
   function getSortedTriggers(): Array<MenubarTriggerEntry> {
-    return Array.from(triggerMap.values())
-      .filter((entry) => {
+    return sortItemsByDOMPosition(
+      Array.from(triggerMap.values()).filter((entry) => {
         const el = untrack(entry.element)
         return Boolean(el && el.isConnected)
-      })
-      .sort((a, b) => compareDomPosition(untrack(a.element), untrack(b.element)))
+      }),
+    )
   }
 
   function registerTrigger(entry: MenubarTriggerEntry): () => void {

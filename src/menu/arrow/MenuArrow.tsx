@@ -60,13 +60,6 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
     },
   }
 
-  const baseStyle = (): JSX.CSSProperties => {
-    const arrowStyles = positioner.arrowStyles()
-    return {
-      ...arrowStyles,
-    }
-  }
-
   const rest = omit(props, 'ref')
 
   return (
@@ -81,7 +74,7 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      baseStyle={baseStyle()}
+      baseStyle={positioner.arrowStyles()}
     />
   )
 }
