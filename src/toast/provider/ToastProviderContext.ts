@@ -88,9 +88,7 @@ export interface ToastProviderContextValue {
   readonly setHovering: (value: boolean) => void
   readonly focused: Accessor<boolean>
   readonly setFocused: (value: boolean) => void
-  readonly isWindowFocused: Accessor<boolean>
   readonly setIsWindowFocused: (value: boolean) => void
-  readonly isDocumentVisible: Accessor<boolean>
   readonly setIsDocumentVisible: (value: boolean) => void
   readonly expanded: Accessor<boolean>
   readonly isExpandedOrOutOfFocusNow: () => boolean
@@ -100,7 +98,6 @@ export interface ToastProviderContextValue {
   readonly setPrevFocusElement: (el: HTMLElement | null) => void
   setToastElement: (id: string, el: HTMLElement | null) => void
   getToastElement: (id: string) => HTMLElement | null
-  getToast: (id: string) => StoredToast | undefined
   getToastIndex: (id: string) => number
   getToastVisibleIndex: (id: string) => number
   getToastOffsetY: (id: string) => number
@@ -143,8 +140,6 @@ export function createToastProviderState(
 
   const [hovering, setHoveringSignal] = createSignal(false)
   const [focused, setFocusedSignal] = createSignal(false)
-  const [isWindowFocused, setIsWindowFocusedSignal] = createSignal(true)
-  const [isDocumentVisible, setIsDocumentVisibleSignal] = createSignal(initialVisible)
   const [viewport, setViewport] = createSignal<HTMLElement | null>(null)
   const [prevFocusElement, setPrevFocusElement] = createSignal<HTMLElement | null>(null)
 
@@ -168,12 +163,10 @@ export function createToastProviderState(
 
   function setIsWindowFocused(value: boolean) {
     windowFocusedNow = value
-    setIsWindowFocusedSignal(value)
   }
 
   function setIsDocumentVisible(value: boolean) {
     documentVisibleNow = value
-    setIsDocumentVisibleSignal(value)
   }
 
   function isExpandedOrOutOfFocusNow(): boolean {
@@ -201,10 +194,6 @@ export function createToastProviderState(
 
   function getToastElement(id: string): HTMLElement | null {
     return toastElements.get(id) ?? null
-  }
-
-  function getToast(id: string): StoredToast | undefined {
-    return toastMetadata().get(id)?.value
   }
 
   function getToastIndex(id: string): number {
@@ -660,9 +649,7 @@ export function createToastProviderState(
     setHovering,
     focused,
     setFocused,
-    isWindowFocused,
     setIsWindowFocused,
-    isDocumentVisible,
     setIsDocumentVisible,
     expanded,
     isExpandedOrOutOfFocusNow,
@@ -672,7 +659,6 @@ export function createToastProviderState(
     setPrevFocusElement,
     setToastElement,
     getToastElement,
-    getToast,
     getToastIndex,
     getToastVisibleIndex,
     getToastOffsetY,

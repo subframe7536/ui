@@ -6,6 +6,46 @@ import type { NativeClassValue } from './types'
 
 export const EMPTY_STATE: Record<string, never> = Object.freeze({})
 
+export const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  width: '1px',
+  height: '1px',
+  margin: '-1px',
+  padding: 0,
+  border: 0,
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  'clip-path': 'inset(50%)',
+  'white-space': 'nowrap',
+}
+
+export const VISUALLY_HIDDEN_INPUT_STYLE: JSX.CSSProperties = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: 0,
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  'clip-path': 'inset(50%)',
+  'white-space': 'nowrap',
+  border: 0,
+}
+
+export function clamp(
+  val: number,
+  min = Number.MIN_SAFE_INTEGER,
+  max = Number.MAX_SAFE_INTEGER,
+): number {
+  return Math.max(min, Math.min(val, max))
+}
+
+export function valueToPercent(value: number, min: number, max: number): number {
+  return ((value - min) * 100) / (max - min)
+}
+
 export function createId(
   deterministicId?: () => string | boolean | null | undefined,
   prefix: string | (() => string) = 'subf-ui',

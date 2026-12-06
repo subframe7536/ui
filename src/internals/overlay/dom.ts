@@ -14,12 +14,64 @@ export function isHTMLElement(value: unknown): value is HTMLElement {
   )
 }
 
-export function isPointerEvent(value: unknown): value is PointerEvent {
+export function getEventTarget(event: Event): EventTarget | null {
+  if (typeof event.composedPath === 'function') {
+    const path = event.composedPath()
+    if (path.length > 0) {
+      return path[0] ?? event.target
+    }
+  }
+  return event.target
+}
+
+export function compareDomPosition(a: Node | null | undefined, b: Node | null | undefined): number {
+  if (!a || !b || a === b) {
+    return 0
+  }
+  const pos = a.compareDocumentPosition(b)
+  if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
+    return -1
+  }
+  if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
+    return 1
+  }
+  return 0
+}
+
+export function isIOSPlatform(): boolean {
+  if (typeof navigator === 'undefined') {
+    return false
+  }
+  const ua = navigator.userAgent ?? ''
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    return true
+  }
+  const navPlatform = navigator.platform ?? ''
   return (
-    isNode((value as Event | undefined)?.target) &&
-    typeof (value as PointerEvent).pointerId === 'number' &&
-    typeof (value as PointerEvent).pointerType === 'string'
+    navPlatform === 'MacIntel' &&
+    typeof navigator.maxTouchPoints === 'number' &&
+    navigator.maxTouchPoints > 1
   )
+}
+
+export function isAndroidPlatform(): boolean {
+  return typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent ?? '')
+}
+
+export function isWebKitEngine(): boolean {
+  if (typeof navigator === 'undefined') {
+    return false
+  }
+  const ua = navigator.userAgent ?? ''
+  return /AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR|jsdom/i.test(ua)
+}
+
+export function isGeckoEngine(): boolean {
+  if (typeof navigator === 'undefined') {
+    return false
+  }
+  const ua = navigator.userAgent ?? ''
+  return /Gecko\/\d/i.test(ua) && !/like Gecko/i.test(ua)
 }
 
 function getComposedParent(node: Node): Node | null {

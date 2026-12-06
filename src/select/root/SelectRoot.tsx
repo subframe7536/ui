@@ -9,6 +9,7 @@ import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { HiddenInput } from '../../internals/hidden-input'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
+import { compareDomPosition } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
@@ -187,24 +188,8 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
   children?: JSX.Element
 }
 
-const getSelectInstant = (): 'click' | 'dismiss' | undefined => undefined
-
 function sortItemsByDomOrder(list: Array<SelectRegisteredItem>): Array<SelectRegisteredItem> {
-  return [...list].sort((a, b) => {
-    const elA = a.element()
-    const elB = b.element()
-    if (!elA || !elB || elA === elB) {
-      return 0
-    }
-    const pos = elA.compareDocumentPosition(elB)
-    if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-      return -1
-    }
-    if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
-      return 1
-    }
-    return 0
-  })
+  return [...list].sort((a, b) => compareDomPosition(a.element(), b.element()))
 }
 
 /**
@@ -674,7 +659,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     setAlign,
     alignItemWithTriggerActive,
     setAlignItemWithTriggerActive,
-    instant: getSelectInstant,
+    instant: () => undefined,
     fieldState: field.state,
     layerEntry,
   }

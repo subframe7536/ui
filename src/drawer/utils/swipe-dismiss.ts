@@ -2,9 +2,36 @@ import type { JSX } from '@solidjs/web'
 import { createSignal } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
-import { containsComposed, isElement } from '../../internals/overlay/dom'
+import {
+  containsComposed,
+  getEventTarget,
+  isAndroidPlatform as isAndroid,
+  isElement,
+} from '../../internals/overlay/dom'
+import {
+  applyDirectionalDamping,
+  getDismissDirection,
+  getDisplacement,
+  getElementTransform,
+  shouldCancelReverseSwipe,
+  updateSwipeCancelBaseline,
+} from '../../internals/overlay/swipe-math'
+import type { SwipeDirection } from '../../internals/overlay/swipe-math'
+import { clamp } from '../../internals/utils'
 
-export type SwipeDirection = 'up' | 'down' | 'left' | 'right'
+export type { SwipeDirection }
+export {
+  applyDirectionalDamping,
+  clamp,
+  getDismissDirection,
+  getDisplacement,
+  getElementTransform,
+  getEventTarget,
+  isAndroid,
+  shouldCancelReverseSwipe,
+  updateSwipeCancelBaseline,
+}
+
 export type ScrollAxis = 'horizontal' | 'vertical'
 
 export const BASE_UI_SWIPE_IGNORE_ATTRIBUTE = 'data-base-ui-swipe-ignore'
@@ -12,7 +39,6 @@ export const BASE_UI_SWIPE_IGNORE_SELECTOR = `[${BASE_UI_SWIPE_IGNORE_ATTRIBUTE}
 export const DRAWER_SWIPE_REASON = 'swipe' as const
 
 const DEFAULT_SWIPE_THRESHOLD = 40
-const REVERSE_CANCEL_THRESHOLD = 10
 const MIN_VELOCITY_DURATION_MS = 50
 // Under one frame at 240 Hz, so it only damps near-simultaneous samples.
 const MIN_RELEASE_VELOCITY_DURATION_MS = 4
@@ -20,33 +46,12 @@ const MAX_RELEASE_VELOCITY_AGE_MS = 80
 const MIN_VELOCITY_SAMPLE_DISTANCE = 1
 const DEFAULT_IGNORE_SELECTOR = 'button,a,input,select,textarea,label,[role="button"]'
 
-export function clamp(val: number, min: number, max: number): number {
-  return Math.min(Math.max(val, min), max)
-}
-
 export function ownerDocument(node: Node | null | undefined): Document {
   return node?.ownerDocument ?? document
 }
 
 export function ownerWindow(node: Node | null | undefined): Window {
   return ownerDocument(node).defaultView ?? window
-}
-
-export function isAndroid(): boolean {
-  if (typeof navigator === 'undefined') {
-    return false
-  }
-  return /android/i.test(navigator.userAgent)
-}
-
-export function getEventTarget(event: Event): EventTarget | null {
-  if ('composedPath' in event && typeof event.composedPath === 'function') {
-    const path = event.composedPath()
-    if (path.length > 0) {
-      return path[0] ?? event.target
-    }
-  }
-  return event.target
 }
 
 export function closestComposed(target: Element | null, selector: string): Element | null {
@@ -91,43 +96,6 @@ export function getElementAtPoint(
     }
   }
   return null
-}
-
-export function getElementTransform(element: HTMLElement): { x: number; y: number; scale: number } {
-  const win = ownerWindow(element)
-  const computedStyle = win.getComputedStyle(element)
-  const transform = computedStyle.transform
-  let translateX = 0
-  let translateY = 0
-  let scale = 1
-
-  if (transform && transform !== 'none') {
-    const matrix3dMatch = transform.match(/^matrix3d\(([^)]+)\)$/)
-    if (matrix3dMatch?.[1]) {
-      const values = matrix3dMatch[1].split(',').map(Number)
-      if (values.length === 16) {
-        scale = Math.hypot(values[0] ?? 1, values[1] ?? 0) || 1
-        translateX = values[12] ?? 0
-        translateY = values[13] ?? 0
-      }
-    } else {
-      const matrixMatch = transform.match(/^matrix\(([^)]+)\)$/)
-      if (matrixMatch?.[1]) {
-        const values = matrixMatch[1].split(',').map(Number)
-        if (values.length === 6) {
-          scale = Math.hypot(values[0] ?? 1, values[1] ?? 0) || 1
-          translateX = values[4] ?? 0
-          translateY = values[5] ?? 0
-        }
-      }
-    }
-  }
-
-  return {
-    x: Number.isFinite(translateX) ? translateX : 0,
-    y: Number.isFinite(translateY) ? translateY : 0,
-    scale: Number.isFinite(scale) && scale > 0 ? scale : 1,
-  }
 }
 
 function isScrollableOnAxis(element: HTMLElement, axis: ScrollAxis): boolean {
@@ -184,72 +152,6 @@ export function findScrollableAncestor(
     }
   }
   return null
-}
-
-export function getDisplacement(direction: SwipeDirection, deltaX: number, deltaY: number): number {
-  switch (direction) {
-    case 'up':
-      return -deltaY
-    case 'down':
-      return deltaY
-    case 'left':
-      return -deltaX
-    case 'right':
-      return deltaX
-    default:
-      return 0
-  }
-}
-
-export function applyDirectionalDamping(
-  deltaX: number,
-  deltaY: number,
-  directions: ReadonlyArray<SwipeDirection>,
-): { x: number; y: number } {
-  const dampAxis = (delta: number, negative: SwipeDirection, positive: SwipeDirection) =>
-    (delta < 0 && !directions.includes(negative)) || (delta > 0 && !directions.includes(positive))
-      ? Math.sign(delta) * Math.abs(delta) ** 0.5
-      : delta
-
-  return {
-    x: dampAxis(deltaX, 'left', 'right'),
-    y: dampAxis(deltaY, 'up', 'down'),
-  }
-}
-
-const clampAxis = (pos: number, base: number, move: number) =>
-  (move < 0 && pos > base) || (move > 0 && pos < base) ? pos : base
-
-export function updateSwipeCancelBaseline(
-  baseline: { x: number; y: number },
-  position: { x: number; y: number },
-  movement: { x: number; y: number },
-): { x: number; y: number } {
-  return {
-    x: clampAxis(position.x, baseline.x, movement.x),
-    y: clampAxis(position.y, baseline.y, movement.y),
-  }
-}
-
-export function shouldCancelReverseSwipe(
-  directions: ReadonlyArray<SwipeDirection>,
-  maxDisplacement: number,
-  currentDisplacement: number,
-): boolean {
-  return (
-    (!directions.includes('left') || !directions.includes('right')) &&
-    (!directions.includes('up') || !directions.includes('down')) &&
-    maxDisplacement - currentDisplacement >= REVERSE_CANCEL_THRESHOLD
-  )
-}
-
-export function getDismissDirection(
-  directions: ReadonlyArray<SwipeDirection>,
-  deltaX: number,
-  deltaY: number,
-  threshold: number,
-): SwipeDirection | undefined {
-  return directions.find((direction) => getDisplacement(direction, deltaX, deltaY) > threshold)
 }
 
 function getValidTimeStamp(timeStamp: number): number | null {

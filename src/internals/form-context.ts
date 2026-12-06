@@ -78,10 +78,6 @@ export interface FormContextValue {
    */
   validationMode: Accessor<FormValidationMode>
   /**
-   * Whether the user has attempted to submit this form at least once.
-   */
-  submitAttempted: Accessor<boolean>
-  /**
    * Mutable counter tracking how many times submission has been attempted.
    */
   submitCountRef: { current: number }
@@ -103,7 +99,6 @@ export const DEFAULT_FORM_CONTEXT: FormContextValue = {
   errors: () => EMPTY_ERRORS,
   clearErrors: NOOP,
   validationMode: () => 'onSubmit',
-  submitAttempted: () => false,
   submitCountRef: { current: 0 },
 }
 
@@ -111,8 +106,3 @@ export const [FormContextProvider, useFormContext] = createContextProvider<FormC
   'Form',
   DEFAULT_FORM_CONTEXT,
 )
-
-/**
- * Alias for `FormContextProvider` matching upstream Base UI context naming.
- */
-export const FormContext = FormContextProvider

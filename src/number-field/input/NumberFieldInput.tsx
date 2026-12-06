@@ -7,12 +7,12 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
+import { formatNumber } from '../../internals/number-format'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
-import { formatNumber } from '../utils/formatNumber'
 import {
   ANY_MINUS_DETECT_RE,
   ANY_MINUS_RE,

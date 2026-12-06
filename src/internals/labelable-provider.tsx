@@ -4,6 +4,7 @@ import type { Accessor, Setter } from 'solid-js'
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
+import { getEventTarget } from './overlay/dom'
 import type { MaybeAccessor } from './types'
 import { createId } from './utils'
 
@@ -25,16 +26,6 @@ function isHTMLElement(element: unknown): element is HTMLElement {
 
 function ownerDocument(node: Node | null | undefined): Document {
   return node?.ownerDocument ?? document
-}
-
-function getEventTarget(event: Event): EventTarget | null {
-  if (typeof event.composedPath === 'function') {
-    const path = event.composedPath()
-    if (path.length > 0) {
-      return path[0] ?? null
-    }
-  }
-  return event.target
 }
 
 function closestShadowAware(target: EventTarget | null, selector: string): Element | null {

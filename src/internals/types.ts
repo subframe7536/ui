@@ -25,9 +25,6 @@ export type CollisionAvoidance =
       fallbackAxisSide?: 'start' | 'end' | 'none' | undefined
     }
 
-export type OverlayPlacement = Side
-export type OverlayAlign = Align
-
 export type MaybeAccessor<T> = T | (() => T)
 
 export type BaseUIEvent<E extends Event = Event> = E & {
@@ -95,10 +92,6 @@ export type WithBaseUIEvents<Props> = {
       : Props[K]
     : Props[K]
 }
-
-export type RenderElementProps<Tag extends IntrinsicElementTag> = WithBaseUIEvents<
-  ElementPropsOf<Tag>
->
 
 /**
  * Helper type for wrapper components that want to expose polymorphic HTML tag typing

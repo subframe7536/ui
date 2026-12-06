@@ -1,4 +1,6 @@
-import { clamp, getFormatter } from './formatNumber'
+import { getNumberFormatter } from '../../internals/number-format'
+import { clamp } from '../../internals/utils'
+
 import { parseNumber } from './parse'
 
 // A relative factor scaled by the step size when snapping (`stepSize * STEP_EPSILON_FACTOR`).
@@ -53,7 +55,7 @@ export function removeFloatingPointErrors(
     return cleanupDelta <= cleanupTolerance ? roundedValue : value
   }
 
-  const formatter = getFormatter('en-US', {
+  const formatter = getNumberFormatter('en-US', {
     ...format,
     // These options alter only display decoration, not numeric rounding.
     signDisplay: 'auto',

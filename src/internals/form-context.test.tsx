@@ -3,12 +3,7 @@ import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_FIELD_VALIDITY_DATA } from './field-root-context'
-import {
-  DEFAULT_FORM_CONTEXT,
-  FormContext,
-  FormContextProvider,
-  useFormContext,
-} from './form-context'
+import { DEFAULT_FORM_CONTEXT, FormContextProvider, useFormContext } from './form-context'
 import type { FormContextValue, FormErrors, FormValidationMode } from './form-context'
 
 describe('form-context', () => {
@@ -25,22 +20,18 @@ describe('form-context', () => {
     expect(captured).toBe(DEFAULT_FORM_CONTEXT)
     expect(captured!.errors()).toEqual({})
     expect(captured!.validationMode()).toBe('onSubmit')
-    expect(captured!.submitAttempted()).toBe(false)
     expect(captured!.submitCountRef.current).toBe(0)
     expect(captured!.elementRef.current).toBeNull()
     expect(captured!.formRef.current.fields.size).toBe(0)
     expect(() => captured!.clearErrors('email')).not.toThrow()
   })
 
-  it('propagates errors, clearErrors, validationMode, and submitAttempted reactively', () => {
-    expect(FormContext).toBe(FormContextProvider)
-
+  it('propagates errors, clearErrors, and validationMode reactively', () => {
     const [errors, setErrors] = createSignal<FormErrors>({
       email: 'Invalid email',
       password: ['Too short', 'Needs number'],
     })
     const [validationMode, setValidationMode] = createSignal<FormValidationMode>('onSubmit')
-    const [submitAttempted, setSubmitAttempted] = createSignal(false)
     const submitCountRef = { current: 0 }
     const elementRef: { current: HTMLFormElement | null } = { current: null }
     const formRef = { current: { fields: new Map() } }
@@ -66,7 +57,6 @@ describe('form-context', () => {
       elementRef,
       formRef,
       validationMode,
-      submitAttempted,
       submitCountRef,
     }
 
@@ -77,7 +67,6 @@ describe('form-context', () => {
           data-testid="form-consumer"
           data-email-error={String(ctx.errors().email ?? '')}
           data-mode={ctx.validationMode()}
-          data-submitted={String(ctx.submitAttempted())}
         />
       )
     }
@@ -91,18 +80,15 @@ describe('form-context', () => {
     const el = screen.getByTestId('form-consumer')
     expect(el.getAttribute('data-email-error')).toBe('Invalid email')
     expect(el.getAttribute('data-mode')).toBe('onSubmit')
-    expect(el.getAttribute('data-submitted')).toBe('false')
 
     clearErrors('email')
     setValidationMode('onBlur')
     submitCountRef.current += 1
-    setSubmitAttempted(true)
     flush()
 
     expect(el.getAttribute('data-email-error')).toBe('')
     expect(errors()).toEqual({ password: ['Too short', 'Needs number'] })
     expect(el.getAttribute('data-mode')).toBe('onBlur')
-    expect(el.getAttribute('data-submitted')).toBe('true')
     expect(submitCountRef.current).toBe(1)
 
     clearErrors(undefined)
@@ -133,9 +119,9 @@ describe('form-context', () => {
     }
 
     render(() => (
-      <FormContext value={contextValue}>
+      <FormContextProvider value={contextValue}>
         <FieldRegistrar />
-      </FormContext>
+      </FormContextProvider>
     ))
 
     const entry = formRef.current.fields.get('field-1')

@@ -6,24 +6,11 @@ import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { VISUALLY_HIDDEN_STYLE } from '../../internals/utils'
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import { isFocusVisible } from '../utils/focusVisible'
 
 import * as ToastViewportCssVars from './ToastViewportCssVars'
-
-const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
-  position: 'fixed',
-  top: '0',
-  left: '0',
-  width: '1px',
-  height: '1px',
-  padding: '0',
-  margin: '-1px',
-  overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
-  'white-space': 'nowrap',
-  border: '0',
-}
 
 export interface ToastViewportState extends Record<string, unknown> {
   /**

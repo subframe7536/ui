@@ -19,6 +19,7 @@ import {
   stringifyAsValue,
 } from '../../internals/item-equality'
 import type { ItemEqualityComparer } from '../../internals/item-equality'
+import { compareDomPosition } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
@@ -30,7 +31,6 @@ import type { ComboboxItemCollection, ItemCollection } from '../items/itemCollec
 
 import {
   ComboboxDerivedItemsContextProvider,
-  ComboboxHasItemsContextProvider,
   ComboboxInputValueContextProvider,
   ComboboxRootContextProvider,
 } from './ComboboxRootContext'
@@ -47,7 +47,6 @@ import type {
 } from './ComboboxRootContext'
 import { createCollatorItemFilter, getComboboxPopupId } from './utils'
 import type { FilterItemToString } from './utils'
-import type { ComboboxReason } from './utils/constants'
 import { flattenLeafItems, isGroupedItems } from './utils/resolveValueLabel'
 import type { Group } from './utils/resolveValueLabel'
 
@@ -487,16 +486,7 @@ export function AriaCombobox<
       }
       const elA = untrack(a.element)
       const elB = untrack(b.element)
-      if (elA && elB && elA !== elB) {
-        const pos = elA.compareDocumentPosition(elB)
-        if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-          return -1
-        }
-        if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
-          return 1
-        }
-      }
-      return 0
+      return compareDomPosition(elA, elB)
     })
     return next
   })
@@ -908,17 +898,6 @@ export function AriaCombobox<
     return limitedItems
   })
 
-  const flatFilteredValues = createMemo<ReadonlyArray<any>>(() => {
-    const ext = externalWindow()
-    const filtered = filteredItems()
-    if (ext && filtered === props.filteredItems) {
-      return ext.values
-    }
-    const flat = flattenLeafItems<Item>(filtered)
-    const toVal = itemToValue()
-    return toVal ? flat.map((item) => toVal(item)) : flat
-  })
-
   const hasNullItemLabel = createMemo(() => {
     const currentItems = storeItems()
     if (!currentItems) {
@@ -1106,7 +1085,7 @@ export function AriaCombobox<
   const handleSelection = (
     itemValue: any,
     event: MouseEvent | PointerEvent | KeyboardEvent,
-    reason: ComboboxReason = 'item-press',
+    reason: ComboboxChangeEventReason = 'item-press',
   ) => {
     if (untrack(disabled) || untrack(readOnly)) {
       return
@@ -1114,7 +1093,7 @@ export function AriaCombobox<
 
     const resolvedItemValue = untrack(() => resolveItemValue(itemValue))
     const mode = untrack(selectionMode)
-    const details = createChangeEventDetails(reason as ComboboxChangeEventReason, event)
+    const details = createChangeEventDetails(reason, event)
 
     if (mode === 'none') {
       if (untrack(fillInputOnItemPress)) {
@@ -1280,7 +1259,6 @@ export function AriaCombobox<
 
   const derivedItemsValue = {
     filteredItems,
-    flatFilteredValues,
     items,
     hasItems,
     isGrouped,
@@ -1294,58 +1272,56 @@ export function AriaCombobox<
     <ComboboxRootContextProvider value={rootContextValue}>
       <ComboboxDerivedItemsContextProvider value={derivedItemsValue}>
         <ComboboxInputValueContextProvider value={inputValue}>
-          <ComboboxHasItemsContextProvider value={hasItems}>
-            {props.children}
-            <Show when={Boolean(name()) && selectionMode() !== 'none'}>
+          {props.children}
+          <Show when={Boolean(name()) && selectionMode() !== 'none'}>
+            <Show
+              when={multiple()}
+              fallback={
+                <HiddenInput
+                  ref={(el) => {
+                    setHiddenInputElement(el)
+                    hiddenInputs.set(el, () => untrack(serializedHiddenValues)[0] ?? '')
+                  }}
+                  name={name()}
+                  form={form()}
+                  value={serializedHiddenValues()[0] ?? ''}
+                  disabled={disabled()}
+                  required={required()}
+                />
+              }
+            >
               <Show
-                when={multiple()}
+                when={serializedHiddenValues().length > 0}
                 fallback={
                   <HiddenInput
-                    ref={(el) => {
-                      setHiddenInputElement(el)
-                      hiddenInputs.set(el, () => untrack(serializedHiddenValues)[0] ?? '')
-                    }}
+                    ref={(el) => setHiddenInputElement(el)}
                     name={name()}
                     form={form()}
-                    value={serializedHiddenValues()[0] ?? ''}
+                    value=""
                     disabled={disabled()}
                     required={required()}
                   />
                 }
               >
-                <Show
-                  when={serializedHiddenValues().length > 0}
-                  fallback={
+                <For each={serializedHiddenValues()}>
+                  {(val, idx) => (
                     <HiddenInput
-                      ref={(el) => setHiddenInputElement(el)}
+                      ref={(el) => {
+                        if (idx() === 0) {
+                          setHiddenInputElement(el)
+                        }
+                        hiddenInputs.set(el, () => val)
+                      }}
                       name={name()}
                       form={form()}
-                      value=""
+                      value={val}
                       disabled={disabled()}
-                      required={required()}
                     />
-                  }
-                >
-                  <For each={serializedHiddenValues()}>
-                    {(val, idx) => (
-                      <HiddenInput
-                        ref={(el) => {
-                          if (idx() === 0) {
-                            setHiddenInputElement(el)
-                          }
-                          hiddenInputs.set(el, () => val)
-                        }}
-                        name={name()}
-                        form={form()}
-                        value={val}
-                        disabled={disabled()}
-                      />
-                    )}
-                  </For>
-                </Show>
+                  )}
+                </For>
               </Show>
             </Show>
-          </ComboboxHasItemsContextProvider>
+          </Show>
         </ComboboxInputValueContextProvider>
       </ComboboxDerivedItemsContextProvider>
     </ComboboxRootContextProvider>

@@ -11,7 +11,6 @@ export interface ToolbarRootContextValue {
   orientation: Accessor<Orientation>
   registerItem: (item: ToolbarCompositeItem) => () => void
   getItemTabIndex: (item: ToolbarCompositeItem) => 0 | -1
-  setActiveItem: (item: ToolbarCompositeItem) => void
 }
 
 const [ToolbarRootContextProvider, , useOptionalToolbarRootContext] =

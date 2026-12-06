@@ -2,25 +2,13 @@ import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, omit } from 'solid-js'
 
+import { formatRangeValue } from '../../internals/number-format'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { VISUALLY_HIDDEN_STYLE, clamp, valueToPercent } from '../../internals/utils'
 
-import { MeterRootProvider, clamp, formatRangeValue, valueToPercent } from './MeterRootContext'
+import { MeterRootProvider } from './MeterRootContext'
 import type { MeterRootContextValue } from './MeterRootContext'
-
-const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
-  position: 'fixed',
-  top: '-1px',
-  left: 0,
-  width: '1px',
-  height: '1px',
-  margin: 0,
-  padding: 0,
-  border: 0,
-  overflow: 'hidden',
-  'clip-path': 'inset(50%)',
-  'white-space': 'nowrap',
-}
 
 export interface MeterRootState extends Record<string, unknown> {}
 

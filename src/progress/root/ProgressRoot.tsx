@@ -2,33 +2,13 @@ import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, omit } from 'solid-js'
 
+import { formatRangeValue } from '../../internals/number-format'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { VISUALLY_HIDDEN_STYLE, clamp, valueToPercent } from '../../internals/utils'
 
-import { ProgressRootProvider, formatRangeValue } from './ProgressRootContext'
+import { ProgressRootProvider } from './ProgressRootContext'
 import type { ProgressRootContextValue } from './ProgressRootContext'
-
-const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
-  'clip-path': 'inset(50%)',
-  overflow: 'hidden',
-  'white-space': 'nowrap',
-  border: 0,
-  padding: 0,
-  width: '1px',
-  height: '1px',
-  position: 'fixed',
-  margin: 0,
-  top: '-1px',
-  left: 0,
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(val, max))
-}
-
-function valueToPercent(value: number, min: number, max: number): number {
-  return ((value - min) * 100) / (max - min)
-}
 
 export type ProgressStatus = 'indeterminate' | 'progressing' | 'complete'
 

@@ -4,6 +4,7 @@ import { createMemo, createSignal, omit, untrack } from 'solid-js'
 import { findBoundaryEnabledIndex, findNextEnabledIndex } from '../internals/composite'
 import { useDirection } from '../internals/direction-context'
 import { composeHandlers } from '../internals/events'
+import { compareDomPosition } from '../internals/overlay/dom'
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps } from '../internals/types'
@@ -78,21 +79,7 @@ export function Menubar(props: MenubarProps): JSX.Element {
         const el = untrack(entry.element)
         return Boolean(el && el.isConnected)
       })
-      .sort((a, b) => {
-        const elA = untrack(a.element)
-        const elB = untrack(b.element)
-        if (!elA || !elB || elA === elB) {
-          return 0
-        }
-        const pos = elA.compareDocumentPosition(elB)
-        if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-          return -1
-        }
-        if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
-          return 1
-        }
-        return 0
-      })
+      .sort((a, b) => compareDomPosition(untrack(a.element), untrack(b.element)))
   }
 
   function registerTrigger(entry: MenubarTriggerEntry): () => void {

@@ -14,7 +14,6 @@ import type {
 import type { Align, Side } from '../../internals/types'
 import type { MenubarContextValue } from '../../menubar/MenubarContext'
 import type { MenuFilterContextValue } from '../filter-root/MenuFilterContext'
-import type { MenuTreeEvents } from '../utils/menuTreeEvents'
 
 export type MenuRootOrientation = 'horizontal' | 'vertical'
 
@@ -133,7 +132,6 @@ export interface MenuRootContextValue<Payload = unknown> {
   stickIfOpen: Accessor<boolean>
   setStickIfOpen: (value: boolean) => void
   allowMouseUpTrigger: { current: boolean }
-  treeEvents: MenuTreeEvents
   virtualFocus: Accessor<boolean>
   filterContext: MenuFilterContextValue | null
   highlightedIndex: Accessor<number | null>

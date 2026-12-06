@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
 import { For, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import type { SwipeDirection } from '../../internals/overlay/swipe-math'
 import { Toast, ToastRootCssVariables, ToastRootDataAttributes } from '../index'
-import type { SwipeDirection } from '../utils/swipeMath'
 
 afterEach(() => {
   cleanup()

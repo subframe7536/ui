@@ -1,3 +1,5 @@
+export { isAndroidPlatform } from '../../internals/overlay/dom'
+
 export interface OTPValidationConfig {
   slotPattern: string
   getRootPattern: (length: number) => string
@@ -117,8 +119,4 @@ export function removeOTPCharacter(currentValue: string, index: number): string 
   }
 
   return `${currentValue.slice(0, index)}${currentValue.slice(index + 1)}`
-}
-
-export function isAndroidPlatform(): boolean {
-  return typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent)
 }

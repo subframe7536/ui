@@ -33,8 +33,9 @@ export function applyDirectionalDamping(
   }
 }
 
-const clampAxis = (pos: number, base: number, move: number) =>
-  (move < 0 && pos > base) || (move > 0 && pos < base) ? pos : base
+export function clampAxis(pos: number, base: number, move: number): number {
+  return (move < 0 && pos > base) || (move > 0 && pos < base) ? pos : base
+}
 
 export function updateSwipeCancelBaseline(
   baseline: { x: number; y: number },
@@ -75,29 +76,37 @@ export function getElementTransform(
   element: HTMLElement,
   computedStyle?: CSSStyleDeclaration,
 ): { x: number; y: number; scale: number } {
-  const win = element.ownerDocument.defaultView ?? window
+  const win = element.ownerDocument?.defaultView ?? window
   const transform = (computedStyle ?? win.getComputedStyle(element)).transform
   let translateX = 0
   let translateY = 0
   let scale = 1
 
   if (transform && transform !== 'none') {
-    const matrix = transform.match(/matrix(?:3d)?\(([^)]+)\)/)
-    if (matrix?.[1]) {
-      const values = matrix[1].split(', ').map(Number.parseFloat)
-      if (values.length === 6) {
-        translateX = values[4] ?? 0
-        translateY = values[5] ?? 0
-        const a = values[0] ?? 1
-        const b = values[1] ?? 0
-        scale = Math.sqrt(a * a + b * b)
-      } else if (values.length === 16) {
+    const matrix3dMatch = transform.match(/^matrix3d\(([^)]+)\)$/)
+    if (matrix3dMatch?.[1]) {
+      const values = matrix3dMatch[1].split(',').map(Number)
+      if (values.length === 16) {
+        scale = Math.hypot(values[0] ?? 1, values[1] ?? 0) || 1
         translateX = values[12] ?? 0
         translateY = values[13] ?? 0
-        scale = values[0] ?? 1
+      }
+    } else {
+      const matrixMatch = transform.match(/^matrix\(([^)]+)\)$/)
+      if (matrixMatch?.[1]) {
+        const values = matrixMatch[1].split(',').map(Number)
+        if (values.length === 6) {
+          scale = Math.hypot(values[0] ?? 1, values[1] ?? 0) || 1
+          translateX = values[4] ?? 0
+          translateY = values[5] ?? 0
+        }
       }
     }
   }
 
-  return { x: translateX, y: translateY, scale }
+  return {
+    x: Number.isFinite(translateX) ? translateX : 0,
+    y: Number.isFinite(translateY) ? translateY : 0,
+    scale: Number.isFinite(scale) && scale > 0 ? scale : 1,
+  }
 }

@@ -1,11 +1,8 @@
-import type { JSX } from '@solidjs/web'
-
-import type { NativeClassValue } from '../../internals/types'
+import { getEventTarget, isWebKitEngine as isWebKit } from '../../internals/overlay/dom'
+import { clamp } from '../../internals/utils'
 import { SCROLL_EDGE_TOLERANCE_PX } from '../constants'
 
-export function clamp(val: number, min: number, max: number): number {
-  return Math.min(Math.max(val, min), max)
-}
+export { clamp, getEventTarget, isWebKit }
 
 export function getOffset(
   element: Element | null,
@@ -77,21 +74,6 @@ export function containsElement(parent: Element | null, child: Element | null): 
   return false
 }
 
-export function getEventTarget(event: Event): EventTarget | null {
-  if ('composedPath' in event && typeof event.composedPath === 'function') {
-    return event.composedPath()[0] ?? event.target
-  }
-  return event.target
-}
-
-export function isWebKit(): boolean {
-  if (typeof navigator === 'undefined') {
-    return false
-  }
-  const ua = navigator.userAgent
-  return /AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua)
-}
-
 export function getFiniteAnimations(
   element: Element,
   options?: GetAnimationsOptions,
@@ -106,31 +88,4 @@ export function getFiniteAnimations(
       timing?.iterations !== Number.POSITIVE_INFINITY
     )
   })
-}
-
-export function mergeStyles(
-  baseStyle: JSX.CSSProperties,
-  userStyle: JSX.CSSProperties | string | undefined,
-): JSX.CSSProperties | string {
-  if (!userStyle) {
-    return baseStyle
-  }
-  if (typeof userStyle === 'string') {
-    const baseStr = Object.entries(baseStyle)
-      .filter(([, value]) => value !== undefined)
-      .map(([key, value]) => `${key}: ${String(value)}`)
-      .join('; ')
-    return baseStr ? `${baseStr}; ${userStyle}` : userStyle
-  }
-  return { ...baseStyle, ...userStyle }
-}
-
-export function mergeClass(baseClass: string, userClass: NativeClassValue): NativeClassValue {
-  if (!userClass) {
-    return baseClass
-  }
-  if (typeof userClass === 'string') {
-    return `${baseClass} ${userClass}`
-  }
-  return [baseClass, userClass]
 }

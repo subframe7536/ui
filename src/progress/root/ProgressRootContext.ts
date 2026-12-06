@@ -4,61 +4,6 @@ import { createContextProvider } from '../../internals/create-context-provider'
 
 import type { ProgressRootState, ProgressStatus } from './ProgressRoot'
 
-const numberFormatCache = new Map<string, Intl.NumberFormat>()
-
-function stringifyLocale(locale?: Intl.LocalesArgument): string {
-  if (Array.isArray(locale)) {
-    return locale.map((value) => stringifyLocale(value)).join(',')
-  }
-
-  if (locale === undefined || locale === null) {
-    return ''
-  }
-
-  return String(locale)
-}
-
-function getNumberFormatter(
-  locale?: Intl.LocalesArgument,
-  options?: Intl.NumberFormatOptions,
-): Intl.NumberFormat {
-  const cacheKey = JSON.stringify({ locale: stringifyLocale(locale), options })
-  const cached = numberFormatCache.get(cacheKey)
-  if (cached) {
-    return cached
-  }
-
-  const formatter = new Intl.NumberFormat(locale, options)
-  numberFormatCache.set(cacheKey, formatter)
-  return formatter
-}
-
-/**
- * Formats the value with `format` when provided, otherwise as a percentage of the range.
- * Returns an empty string while the value is unknown.
- *
- * @internal
- */
-export function formatRangeValue(
-  value: number | null,
-  percentageValue: number | null,
-  locale: Intl.LocalesArgument | undefined,
-  format: Intl.NumberFormatOptions | undefined,
-): string {
-  if (
-    value === undefined ||
-    value === null ||
-    percentageValue === undefined ||
-    percentageValue === null
-  ) {
-    return ''
-  }
-
-  return format
-    ? getNumberFormatter(locale, format).format(value)
-    : getNumberFormatter(locale, { style: 'percent' }).format(percentageValue / 100)
-}
-
 export interface ProgressRootContextValue {
   /**
    * The value clamped to the range. `null` while the progress is indeterminate.

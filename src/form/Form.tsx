@@ -90,7 +90,6 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   const submittedRef = { current: false }
   const submitCountRef = { current: 0 }
 
-  const [submitAttempted, setSubmitAttempted] = createSignal(false)
   const [errors, setErrors] = createSignal<FormErrors>(untrack(() => props.errors) ?? EMPTY_ERRORS)
 
   const validationMode = (): FormValidationMode => props.validationMode ?? 'onSubmit'
@@ -208,7 +207,6 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     validationMode,
     errors,
     clearErrors,
-    submitAttempted,
     submitCountRef,
   }
 
@@ -239,7 +237,6 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
         ]}
         onSubmit={(event) => {
           submitCountRef.current += 1
-          setSubmitAttempted(true)
 
           // Async validation isn't supported to stop the submit event.
           formRef.current.fields.forEach((field) => {

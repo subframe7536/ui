@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createFilter, getFilter, useFilter } from './filter'
+import { getFilter, useFilter } from './filter'
 
 describe('getFilter', () => {
   it('caches different locales separately', () => {
@@ -24,7 +24,7 @@ describe('getFilter', () => {
   })
 
   it('supports startsWith, endsWith, empty queries, and custom itemToString', () => {
-    const filter = createFilter({ locale: 'en-US' })
+    const filter = getFilter({ locale: 'en-US' })
     const item = { id: 1, name: 'Café Latte' }
     const itemToString = (entry: typeof item) => entry.name
 

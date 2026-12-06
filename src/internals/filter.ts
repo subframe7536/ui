@@ -1,19 +1,7 @@
 import { stringifyAsLabel } from './item-equality'
+import { stringifyLocale } from './number-format'
 
-/**
- * Serializes an `Intl.LocalesArgument` into a stable cache key string.
- */
-export function stringifyLocale(locale?: Intl.LocalesArgument): string {
-  if (Array.isArray(locale)) {
-    return locale.map((value) => stringifyLocale(value)).join(',')
-  }
-
-  if (locale === undefined || locale === null) {
-    return ''
-  }
-
-  return String(locale)
-}
+export { stringifyLocale }
 
 const MAX_FILTER_CACHE_SIZE = 100
 const filterCache = new Map<string, Filter>()
@@ -88,12 +76,6 @@ export function getFilter(options: GetFilterParameters = {}): Filter {
   filterCache.set(cacheKey, filter)
   return filter
 }
-
-/**
- * Matches items against a query using `Intl.Collator` for robust string matching.
- * SolidJS 2.0 primitive alias for `getFilter`.
- */
-export const createFilter = getFilter
 
 /**
  * Matches items against a query using `Intl.Collator` for robust string matching.

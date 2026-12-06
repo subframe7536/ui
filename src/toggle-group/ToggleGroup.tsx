@@ -12,6 +12,7 @@ import { useDirection } from '../internals/direction-context'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import { composeHandlers } from '../internals/events'
+import { areArraysEqual } from '../internals/item-equality'
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import { ToggleGroupContextProvider } from '../internals/toggle-group-context'
@@ -22,18 +23,6 @@ import { useToolbarRootContext } from '../toolbar/root/ToolbarRootContext'
 
 const EMPTY_ARRAY: ReadonlyArray<never> = []
 const ITEM_SELECTOR = 'button, [role="button"]'
-
-function areArraysEqual<T>(a: ReadonlyArray<T>, b: ReadonlyArray<T>): boolean {
-  if (a.length !== b.length) {
-    return false
-  }
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) {
-      return false
-    }
-  }
-  return true
-}
 
 function isElementDisabled(el: HTMLElement): boolean {
   return (

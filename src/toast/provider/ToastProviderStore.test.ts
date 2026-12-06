@@ -38,13 +38,17 @@ function withStore(
   }
 }
 
+function getToast(store: ToastProviderContextValue, id: string) {
+  return store.toasts().find((toast) => toast.id === id)
+}
+
 function expectMetadataToMatchToasts(store: ToastProviderContextValue) {
   let visibleIndex = 0
   let offsetY = 0
 
   store.toasts().forEach((toast, index) => {
     const isEnding = toast.transitionStatus === 'ending'
-    expect(store.getToast(toast.id)).toBe(toast)
+    expect(getToast(store, toast.id)).toBe(toast)
     expect(store.getToastIndex(toast.id)).toBe(index)
     expect(store.getToastOffsetY(toast.id)).toBe(offsetY)
     expect(store.getToastVisibleIndex(toast.id)).toBe(isEnding ? -1 : visibleIndex)
@@ -76,7 +80,7 @@ describe('toastProviderStore (createToastProviderState)', () => {
       store.closeToast('middle')
       flush()
       expectMetadataToMatchToasts(store)
-      expect(store.getToast('middle')?.transitionStatus).toBe('ending')
+      expect(getToast(store, 'middle')?.transitionStatus).toBe('ending')
 
       store.removeToast('middle', true)
       flush()
@@ -93,18 +97,18 @@ describe('toastProviderStore (createToastProviderState)', () => {
       store.updateToastInternal('a', { height: 40 })
       store.closeToast('a')
       flush()
-      expect(store.getToast('a')?.transitionStatus).toBe('ending')
+      expect(getToast(store, 'a')?.transitionStatus).toBe('ending')
 
       store.updateToastInternal('a', { height: 80, transitionStatus: undefined })
       flush()
 
-      const toast = store.getToast('a')
+      const toast = getToast(store, 'a')
       expect(toast?.transitionStatus).toBe('ending')
       expect(toast?.height).toBe(0)
 
       store.removeToast('a', true)
       flush()
-      expect(store.getToast('a')).toBeUndefined()
+      expect(getToast(store, 'a')).toBeUndefined()
     })
   })
 
@@ -116,7 +120,7 @@ describe('toastProviderStore (createToastProviderState)', () => {
       flush()
 
       expect(store.toasts()).toHaveLength(1)
-      expect(store.getToast('a')?.title).toBe('Keep')
+      expect(getToast(store, 'a')?.title).toBe('Keep')
     })
   })
 
@@ -125,21 +129,21 @@ describe('toastProviderStore (createToastProviderState)', () => {
       const nextData = { count: 2 }
       store.updateToast('a', { data: nextData })
       flush()
-      expect(store.getToast('a')?.data).toEqual(nextData)
+      expect(getToast(store, 'a')?.data).toEqual(nextData)
 
       store.updateToast('a', (prev: ToastObject<{ count: number }>) => ({
         title: `${String(prev.title)} (saved)`,
         data: { count: (prev.data?.count ?? 0) + 1 },
       }))
       flush()
-      expect(store.getToast('a')?.title).toBe('Draft (saved)')
-      expect(store.getToast('a')?.data).toEqual({ count: 3 })
-      expect(store.getToast('a')?.updateKey).toBe(2)
+      expect(getToast(store, 'a')?.title).toBe('Draft (saved)')
+      expect(getToast(store, 'a')?.data).toEqual({ count: 3 })
+      expect(getToast(store, 'a')?.updateKey).toBe(2)
 
       const fnVal = () => 'value'
       store.updateToast('a', { data: fnVal })
       flush()
-      expect(store.getToast('a')?.data).toBe(fnVal)
+      expect(getToast(store, 'a')?.data).toBe(fnVal)
     })
   })
 
@@ -151,7 +155,7 @@ describe('toastProviderStore (createToastProviderState)', () => {
       })
       flush()
       expect(store.toasts().map((t) => t.id)).toEqual(['b', 'a'])
-      expect(store.getToast('a')?.data).toEqual({ count: 2 })
+      expect(getToast(store, 'a')?.data).toEqual({ count: 2 })
 
       store.closeToast('a')
       flush()
@@ -177,13 +181,13 @@ describe('toastProviderStore (createToastProviderState)', () => {
       flush()
 
       expect(store.toasts()).toHaveLength(1)
-      expect(store.getToast('custom-id')).toMatchObject({ title: 'Saving', type: 'loading' })
+      expect(getToast(store, 'custom-id')).toMatchObject({ title: 'Saving', type: 'loading' })
 
       resolvePromise?.('done')
       await pending
       flush()
 
-      expect(store.getToast('custom-id')).toMatchObject({ title: 'Saved', type: 'success' })
+      expect(getToast(store, 'custom-id')).toMatchObject({ title: 'Saved', type: 'success' })
 
       const onRemove = vi.fn<(...args: Array<any>) => any>()
       const id = store.addToast({ title: 'Removable', onRemove })
@@ -200,15 +204,15 @@ describe('toastProviderStore (createToastProviderState)', () => {
     withStore([{ id: 'c' }, { id: 'b' }, { id: 'a' }], (store) => {
       store.syncProviderProps(0, 1)
       flush()
-      expect(store.getToast('c')?.limited).toBe(false)
-      expect(store.getToast('b')?.limited).toBe(true)
-      expect(store.getToast('a')?.limited).toBe(true)
+      expect(getToast(store, 'c')?.limited).toBe(false)
+      expect(getToast(store, 'b')?.limited).toBe(true)
+      expect(getToast(store, 'a')?.limited).toBe(true)
 
       store.syncProviderProps(0, 3)
       flush()
-      expect(store.getToast('c')?.limited).toBe(false)
-      expect(store.getToast('b')?.limited).toBe(false)
-      expect(store.getToast('a')?.limited).toBe(false)
+      expect(getToast(store, 'c')?.limited).toBe(false)
+      expect(getToast(store, 'b')?.limited).toBe(false)
+      expect(getToast(store, 'a')?.limited).toBe(false)
     })
   })
 
@@ -225,7 +229,7 @@ describe('toastProviderStore (createToastProviderState)', () => {
         vi.advanceTimersByTime(200)
         flush()
 
-        expect(store.getToast(id2)?.transitionStatus).not.toBe('ending')
+        expect(getToast(store, id2)?.transitionStatus).not.toBe('ending')
       })
     })
 
@@ -239,13 +243,13 @@ describe('toastProviderStore (createToastProviderState)', () => {
         store.updateToast('a', { timeout: 100 })
         vi.advanceTimersByTime(200)
         flush()
-        expect(store.getToast('a')?.transitionStatus).not.toBe('ending')
+        expect(getToast(store, 'a')?.transitionStatus).not.toBe('ending')
 
         store.setHovering(false)
         store.resumeTimers()
         vi.advanceTimersByTime(100)
         flush()
-        expect(store.getToast('a')?.transitionStatus).toBe('ending')
+        expect(getToast(store, 'a')?.transitionStatus).toBe('ending')
       })
     })
 
@@ -257,17 +261,17 @@ describe('toastProviderStore (createToastProviderState)', () => {
 
         vi.advanceTimersByTime(40)
         store.pauseTimers()
-        expect(store.getToast('a')?.transitionStatus).not.toBe('ending')
+        expect(getToast(store, 'a')?.transitionStatus).not.toBe('ending')
 
         store.resumeTimers()
         vi.advanceTimersByTime(40)
         store.pauseTimers()
-        expect(store.getToast('a')?.transitionStatus).not.toBe('ending')
+        expect(getToast(store, 'a')?.transitionStatus).not.toBe('ending')
 
         store.resumeTimers()
         vi.advanceTimersByTime(40)
         flush()
-        expect(store.getToast('a')?.transitionStatus).toBe('ending')
+        expect(getToast(store, 'a')?.transitionStatus).toBe('ending')
 
         // Wall-clock jump before pause restarts full delay
         store.addToast({ id: 'b', title: 'b', timeout: 5000 })
@@ -278,11 +282,11 @@ describe('toastProviderStore (createToastProviderState)', () => {
 
         vi.advanceTimersByTime(4999)
         flush()
-        expect(store.getToast('b')?.transitionStatus).not.toBe('ending')
+        expect(getToast(store, 'b')?.transitionStatus).not.toBe('ending')
 
         vi.advanceTimersByTime(1)
         flush()
-        expect(store.getToast('b')?.transitionStatus).toBe('ending')
+        expect(getToast(store, 'b')?.transitionStatus).toBe('ending')
       })
     })
   })

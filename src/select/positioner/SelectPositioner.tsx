@@ -19,6 +19,7 @@ import type {
   PositionMethod,
   Side,
 } from '../../internals/types'
+import { clamp } from '../../internals/utils'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -100,13 +101,6 @@ export interface SelectPositionerProps extends BaseUIComponentProps<'div', Selec
 
 const SCROLL_EDGE_TOLERANCE_PX = 1
 const TRIGGER_COLLISION_THRESHOLD_PX = 20
-
-function clamp(value: number, min: number, max: number): number {
-  if (max < min) {
-    return min
-  }
-  return Math.min(Math.max(value, min), max)
-}
 
 const TRANSFORM_STYLE_RESETS = [
   ['transform', 'none'],

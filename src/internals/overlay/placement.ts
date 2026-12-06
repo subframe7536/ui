@@ -1,19 +1,16 @@
 import type { Placement } from '@floating-ui/dom'
 
-import type { OverlayAlign, OverlayPlacement } from '../types'
+import type { Align, Side } from '../types'
 
-export function resolveFloatingPlacement(
-  placement: OverlayPlacement,
-  align: OverlayAlign | undefined,
-): Placement {
+export function resolveFloatingPlacement(placement: Side, align: Align | undefined): Placement {
   const resolved = align ?? 'center'
   return resolved === 'center' ? placement : `${placement}-${resolved}`
 }
 
 export function parseFloatingPlacement(placement: string): {
-  side: OverlayPlacement
-  align: OverlayAlign
+  side: Side
+  align: Align
 } {
-  const [side, align] = placement.split('-') as [OverlayPlacement, OverlayAlign?]
+  const [side, align] = placement.split('-') as [Side, Align?]
   return { side, align: align ?? 'center' }
 }

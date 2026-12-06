@@ -5,6 +5,7 @@ import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
+import { getEventTarget } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import type { SliderRootState } from '../root/SliderRoot'
@@ -30,16 +31,6 @@ interface FingerState {
 
 function isTouchLikePointerType(pointerType: string | undefined): boolean {
   return pointerType === 'touch' || pointerType === 'pen'
-}
-
-function getEventTarget(event: Event): EventTarget | null {
-  if (typeof event.composedPath === 'function') {
-    const path = event.composedPath()
-    if (path.length > 0) {
-      return path[0] ?? null
-    }
-  }
-  return event.target
 }
 
 function parseSize(value: string | null | undefined): number {

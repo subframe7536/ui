@@ -1,4 +1,4 @@
-import { getFormatter } from './formatNumber'
+import { getNumberFormatter } from '../../internals/number-format'
 
 // Han numerals in digit order, with both zero forms first ('零' at 0, '〇' at 1), so a
 // character's digit value is `max(indexOf - 1, 0)`.
@@ -75,7 +75,7 @@ function formatPartsOf(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
 ): Array<Intl.NumberFormatPart> {
-  const formatter = getFormatter(locale, options)
+  const formatter = getNumberFormatter(locale, options)
   return values.flatMap((value) => formatter.formatToParts(value))
 }
 
@@ -122,7 +122,7 @@ export function getNumberLocaleDetails(
 // digits but `،` with Arabic ones). Every formatter renders one for 0.1.
 function getDecimalSeparator(locale?: Intl.LocalesArgument, numberingSystem?: string): string {
   return (
-    getFormatter(locale, { numberingSystem, useGrouping: false })
+    getNumberFormatter(locale, { numberingSystem, useGrouping: false })
       .formatToParts(0.1)
       .find((part) => part.type === 'decimal')?.value ?? '.'
   )
@@ -134,7 +134,7 @@ export function getLocaleDigits(
   options?: Intl.NumberFormatOptions,
 ): Array<string> {
   return Array.from(
-    getFormatter(locale, {
+    getNumberFormatter(locale, {
       numberingSystem: options?.numberingSystem,
       useGrouping: false,
     }).format(9_876_543_210),

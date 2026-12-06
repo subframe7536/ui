@@ -1,10 +1,10 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
+import { getEventTarget, isGeckoEngine, isWebKitEngine } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -20,32 +20,6 @@ const SCRUB_AREA_STYLE: JSX.CSSProperties = {
   'touch-action': 'none',
   '-webkit-user-select': 'none',
   'user-select': 'none',
-}
-
-function isGeckoEngine(): boolean {
-  if (isServer || typeof navigator === 'undefined') {
-    return false
-  }
-  const ua = navigator.userAgent ?? ''
-  return /Gecko\/\d/i.test(ua) && !/like Gecko/i.test(ua)
-}
-
-function isWebKitEngine(): boolean {
-  if (isServer || typeof navigator === 'undefined') {
-    return false
-  }
-  const ua = navigator.userAgent ?? ''
-  return /AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR|jsdom/i.test(ua)
-}
-
-function getEventTarget(event: Event): EventTarget | null {
-  if (typeof event.composedPath === 'function') {
-    const path = event.composedPath()
-    if (path.length > 0) {
-      return path[0] ?? null
-    }
-  }
-  return event.target
 }
 
 export interface NumberFieldScrubAreaState extends NumberFieldRootState {}

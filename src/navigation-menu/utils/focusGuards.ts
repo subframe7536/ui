@@ -1,5 +1,3 @@
-import type { JSX } from '@solidjs/web'
-
 import {
   containsComposed,
   getActiveElement,
@@ -9,21 +7,9 @@ import {
   isNode,
 } from '../../internals/overlay/dom'
 
-export const FOCUS_GUARD_ATTR = 'data-base-ui-focus-guard'
+export { VISUALLY_HIDDEN_STYLE } from '../../internals/utils'
 
-export const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
-  position: 'fixed',
-  top: '0',
-  left: '0',
-  width: '1px',
-  height: '1px',
-  padding: '0',
-  margin: '-1px',
-  overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
-  'white-space': 'nowrap',
-  border: '0',
-}
+export const FOCUS_GUARD_ATTR = 'data-base-ui-focus-guard'
 
 const CANDIDATE_SELECTOR =
   'a[href],button,input,select,textarea,summary,details,iframe,object,embed,[tabindex],[contenteditable]:not([contenteditable="false"]),audio[controls],video[controls]'

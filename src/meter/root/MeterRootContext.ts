@@ -2,61 +2,6 @@ import type { Accessor, Setter } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 
-const formatterCache = new Map<string, Intl.NumberFormat>()
-
-function stringifyLocale(
-  locale: Intl.LocalesArgument | undefined,
-): string | Array<string> | undefined {
-  if (locale === undefined || locale === null) {
-    return undefined
-  }
-  if (Array.isArray(locale)) {
-    return locale.map(String)
-  }
-  return String(locale)
-}
-
-function getFormatter(
-  locale?: Intl.LocalesArgument,
-  options?: Intl.NumberFormatOptions,
-): Intl.NumberFormat {
-  const cacheKey = JSON.stringify({ locale: stringifyLocale(locale), options })
-  const cached = formatterCache.get(cacheKey)
-  if (cached) {
-    return cached
-  }
-
-  const formatter = new Intl.NumberFormat(locale, options)
-  formatterCache.set(cacheKey, formatter)
-  return formatter
-}
-
-export function clamp(
-  val: number,
-  min: number = Number.MIN_SAFE_INTEGER,
-  max: number = Number.MAX_SAFE_INTEGER,
-): number {
-  return Math.max(min, Math.min(val, max))
-}
-
-export function valueToPercent(value: number, min: number, max: number): number {
-  return ((value - min) * 100) / (max - min)
-}
-
-/**
- * Formats the value with `format` when provided, otherwise as a percentage of the range.
- */
-export function formatRangeValue(
-  value: number,
-  percentageValue: number,
-  locale: Intl.LocalesArgument | undefined,
-  format: Intl.NumberFormatOptions | undefined,
-): string {
-  return format
-    ? getFormatter(locale, format).format(value)
-    : getFormatter(locale, { style: 'percent' }).format(percentageValue / 100)
-}
-
 export interface MeterRootContextValue {
   /**
    * The value clamped to the range.

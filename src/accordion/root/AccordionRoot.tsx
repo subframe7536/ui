@@ -5,6 +5,7 @@ import { createCompositeNavigation, createDomCollection } from '../../internals/
 import type { CompositeItem } from '../../internals/composite'
 import { createControllableValue } from '../../internals/controllable-value'
 import { useDirection } from '../../internals/direction-context'
+import { areArraysEqual } from '../../internals/item-equality'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
 
@@ -25,18 +26,6 @@ export type {
 }
 
 const EMPTY_ARRAY: AccordionValue<never> = Object.freeze([]) as unknown as AccordionValue<never>
-
-function areArraysEqual<T>(a: ReadonlyArray<T>, b: ReadonlyArray<T>): boolean {
-  if (a.length !== b.length) {
-    return false
-  }
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) {
-      return false
-    }
-  }
-  return true
-}
 
 export interface AccordionRootProps<Value = any> extends BaseUIComponentProps<
   'div',

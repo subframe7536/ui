@@ -12,6 +12,7 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableContext } from '../../internals/labelable-provider'
+import { compareDomPosition } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
@@ -313,13 +314,7 @@ export function SliderRoot<
       const idx = prev.findIndex((item) => item.id === entry.id)
       const next = idx === -1 ? [...prev, entry] : prev.map((item, i) => (i === idx ? entry : item))
       // Keep DOM order when elements are attached.
-      next.sort((a, b) => {
-        if (!a.element || !b.element || a.element === b.element) {
-          return 0
-        }
-        const pos = a.element.compareDocumentPosition(b.element)
-        return pos & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-      })
+      next.sort((a, b) => compareDomPosition(a.element, b.element))
       thumbRefs.current = next.map((item) => item.element)
       return next
     })

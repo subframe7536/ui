@@ -37,7 +37,6 @@ import type {
 } from '../filter-root/MenuFilterContext'
 import type { MenuHandle } from '../store/MenuHandle'
 import { findRootOwnerId } from '../utils/findRootOwnerId'
-import { createMenuTreeEvents } from '../utils/menuTreeEvents'
 
 import { MenuRootProvider, useOptionalMenuRootContext } from './MenuRootContext'
 import type {
@@ -234,11 +233,6 @@ export function MenuRootInternal<Payload = unknown>(
     }
     return ownRootId()
   })
-
-  const treeEvents =
-    untrack(parent).type === 'menu'
-      ? (untrack(parent) as { type: 'menu'; context: MenuRootContextValue }).context.treeEvents
-      : createMenuTreeEvents()
 
   const [open, setOpenState] = createControllableValue<boolean, MenuRootChangeEventDetails>({
     value: () => props.open,
@@ -708,13 +702,6 @@ export function MenuRootInternal<Payload = unknown>(
     if (p.type === 'menu' && nextOpen) {
       p.context.closeOtherSubmenus(untrack(ownRootId), REASONS.siblingOpen, event)
     }
-
-    treeEvents.emit('nodeOpenChange', {
-      open: nextOpen,
-      reason,
-      nodeId: untrack(ownRootId),
-      parentNodeId: p.type === 'menu' ? p.context.rootId() : null,
-    })
   }
 
   function closeTree(reason: MenuRootChangeEventReason, event?: Event) {
@@ -1188,7 +1175,6 @@ export function MenuRootInternal<Payload = unknown>(
     stickIfOpen,
     setStickIfOpen,
     allowMouseUpTrigger,
-    treeEvents,
     virtualFocus: () => hasFilter,
     get filterContext() {
       return filterContextValue

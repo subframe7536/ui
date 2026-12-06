@@ -3,7 +3,6 @@ import type { Accessor, Setter } from 'solid-js'
 
 import type { CompositeItem } from '../../internals/composite'
 import { createContextProvider } from '../../internals/create-context-provider'
-import type { OTPFieldInputState } from '../input/OTPFieldInput'
 
 import type { OTPFieldRoot, OTPFieldRootState } from './OTPFieldRoot'
 
@@ -42,18 +41,3 @@ export interface OTPFieldRootContextValue {
 
 export const [OTPFieldRootContextProvider, useOTPFieldRootContext] =
   createContextProvider<OTPFieldRootContextValue>('OTPFieldRoot')
-
-export const OTPFieldRootContext = OTPFieldRootContextProvider
-
-export function getOTPFieldInputState(
-  state: OTPFieldRootState,
-  value: string,
-  index: number,
-): OTPFieldInputState {
-  return {
-    ...state,
-    value,
-    index,
-    filled: value !== '',
-  }
-}

@@ -1,5 +1,7 @@
 import type { Accessor } from 'solid-js'
-import { getOwner, onCleanup, untrack } from 'solid-js'
+import { untrack } from 'solid-js'
+
+import { createTimeout } from './timeout-manager'
 
 export interface CreateTypeaheadOptions<TItem> {
   items: Accessor<Array<TItem>>
@@ -38,18 +40,11 @@ export function isTypeaheadKey(event: KeyboardEvent): boolean {
 export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
   const timeoutMs = options.timeoutMs ?? 500
   let buffer = ''
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const timer = createTimeout()
 
   function reset() {
     buffer = ''
-    if (timer !== undefined) {
-      clearTimeout(timer)
-      timer = undefined
-    }
-  }
-
-  if (getOwner()) {
-    onCleanup(reset)
+    timer.clear()
   }
 
   function handleKeyDown(event: KeyboardEvent): boolean {
@@ -60,11 +55,8 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
       return false
     }
 
-    if (timer !== undefined) {
-      clearTimeout(timer)
-    }
     buffer += event.key
-    timer = setTimeout(reset, timeoutMs)
+    timer.start(timeoutMs, reset)
 
     const items = untrack(options.items)
     if (items.length === 0) {

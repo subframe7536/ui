@@ -67,7 +67,7 @@ const DOC_PAGE_ALIASES = {
 const NO_DEMO_MODULES = new Set(['csp-provider', 'radio'])
 
 /** React-specific or internal store test suites that do not apply to SolidJS 2.0. */
-const IGNORED_TEST_PATTERNS = [/\.react17$/, /^store$/]
+const IGNORED_TEST_PATTERNS = [/\.react17$/, /^store$/, /^menuTreeEvents$/]
 
 /**
  * Base framework/HTML types skipped during recursive prop extraction so we

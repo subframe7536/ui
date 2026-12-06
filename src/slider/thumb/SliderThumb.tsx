@@ -8,27 +8,13 @@ import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-r
 import { useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, BaseUIEvent } from '../../internals/types'
-import { createId, mergeGetterState } from '../../internals/utils'
+import { createId, mergeGetterState, VISUALLY_HIDDEN_STYLE } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
 import { getSliderValue } from '../utils/getSliderValue'
 import { clamp, formatSliderNumber, valueToPercent } from '../utils/helpers'
 import { getDecimalPrecision, roundValueToStep } from '../utils/roundValueToStep'
-
-const VISUALLY_HIDDEN_STYLE: JSX.CSSProperties = {
-  position: 'fixed',
-  top: '-1px',
-  left: 0,
-  width: '1px',
-  height: '1px',
-  margin: '-1px',
-  padding: 0,
-  border: 0,
-  overflow: 'hidden',
-  'clip-path': 'inset(50%)',
-  'white-space': 'nowrap',
-}
 
 const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'Home', 'End'])
 const ALL_KEYS = new Set([...COMPOSITE_KEYS, 'PageUp', 'PageDown'])

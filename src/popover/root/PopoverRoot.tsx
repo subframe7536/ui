@@ -336,7 +336,7 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
       }
       if (nextOpen) {
         setUnmountPrevented(false)
-        setInstantType(eventDetails.reason === REASONS.triggerPress ? undefined : undefined)
+        setInstantType(undefined)
       } else if (eventDetails.reason === REASONS.escapeKey) {
         setInstantType('dismiss')
       } else {

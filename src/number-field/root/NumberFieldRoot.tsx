@@ -1,4 +1,3 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -13,11 +12,12 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableId } from '../../internals/labelable-provider'
+import { formatNumber } from '../../internals/number-format'
+import { getActiveElement, isIOSPlatform } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { mergeGetterState } from '../../internals/utils'
+import { VISUALLY_HIDDEN_INPUT_STYLE, mergeGetterState } from '../../internals/utils'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
-import { formatNumber } from '../utils/formatNumber'
 import {
   BASE_NON_NUMERIC_SYMBOLS,
   MINUS_SIGNS_WITH_ASCII,
@@ -39,43 +39,12 @@ import { toValidatedNumber } from '../utils/validate'
 import { NumberFieldRootContextProvider } from './NumberFieldRootContext'
 import type { InputMode, NumberFieldRootContextValue } from './NumberFieldRootContext'
 
-const VISUALLY_HIDDEN_INPUT_STYLE: JSX.CSSProperties = {
+const NUMBER_FIELD_HIDDEN_INPUT_STYLE: JSX.CSSProperties = {
+  ...VISUALLY_HIDDEN_INPUT_STYLE,
   position: 'fixed',
   top: '-1px',
   left: 0,
-  width: '1px',
-  height: '1px',
-  margin: '-1px',
-  padding: 0,
-  border: 0,
-  overflow: 'hidden',
-  'clip-path': 'inset(50%)',
-  'white-space': 'nowrap',
   'pointer-events': 'none',
-}
-
-function isIOSPlatform(): boolean {
-  if (isServer || typeof navigator === 'undefined') {
-    return false
-  }
-  const ua = navigator.userAgent ?? ''
-  if (/iPhone|iPad|iPod/i.test(ua)) {
-    return true
-  }
-  const navPlatform = navigator.platform ?? ''
-  return (
-    navPlatform === 'MacIntel' &&
-    typeof navigator.maxTouchPoints === 'number' &&
-    navigator.maxTouchPoints > 1
-  )
-}
-
-function getActiveElement(doc: Document): Element | null {
-  let active = doc.activeElement
-  while (active && 'shadowRoot' in active && active.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement
-  }
-  return active
 }
 
 export interface NumberFieldRootState extends FieldRootState, Record<string, unknown> {
@@ -758,7 +727,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
         required={required()}
         aria-hidden="true"
         tabindex={-1}
-        style={VISUALLY_HIDDEN_INPUT_STYLE}
+        style={NUMBER_FIELD_HIDDEN_INPUT_STYLE}
         onFocus={() => focusInput()}
         onChange={handleHiddenInputChange}
       />

@@ -1,4 +1,4 @@
-import { isNode } from './dom'
+import { getEventTarget, isNode } from './dom'
 
 export type OutsidePressMode =
   | 'sloppy'
@@ -30,16 +30,6 @@ export interface OutsidePressHandlers {
   pointerup: (event: PointerEvent) => void
   pointercancel: (event: PointerEvent) => void
   click: (event: MouseEvent) => void
-}
-
-function getEventTarget(event: Event): EventTarget | null {
-  if (typeof event.composedPath === 'function') {
-    const path = event.composedPath()
-    if (path.length > 0) {
-      return path[0] ?? event.target
-    }
-  }
-  return event.target
 }
 
 export function createOutsidePressHandlers(options: OutsidePressOptions): OutsidePressHandlers {

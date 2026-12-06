@@ -1,7 +1,8 @@
-import { Portal, isServer } from '@solidjs/web'
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit, onCleanup } from 'solid-js'
 
+import { isWebKitEngine } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
@@ -13,14 +14,6 @@ const CURSOR_STYLE: JSX.CSSProperties = {
   top: 0,
   left: 0,
   'pointer-events': 'none',
-}
-
-function isWebKitEngine(): boolean {
-  if (isServer || typeof navigator === 'undefined') {
-    return false
-  }
-  const ua = navigator.userAgent ?? ''
-  return /AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR|jsdom/i.test(ua)
 }
 
 export interface NumberFieldScrubAreaCursorState extends NumberFieldRootState {}

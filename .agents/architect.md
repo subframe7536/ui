@@ -33,7 +33,8 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   │   ├── events                  # composeHandlers + event.preventBaseUIHandler()
 │   │   ├── event-listener          # Managed DOM event subscriptions
 │   │   ├── timeout-manager         # Cancellable timers (delays, press-and-hold, toast)
-│   │   └── utils / types           # createId, EMPTY_STATE, BaseUIComponentProps
+│   │   ├── number-format           # Shared locale-aware Intl.NumberFormat & range formatting
+│   │   └── utils / types           # createId, EMPTY_STATE, clamp, VISUALLY_HIDDEN_STYLE, BaseUIComponentProps
 │   ├── Transition & Animation
 │   │   └── transition-status       # data-open/closed/starting-style/ending-style + exit wait
 │   ├── Form & Data Primitives
@@ -51,15 +52,15 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   │   └── press-and-hold          # Auto-repeating pointer hold (NumberField, ScrollArrow)
 │   └── Overlay Engine (src/internals/overlay/)
 │       ├── overlay-stack           # Per-document LIFO stack (nested Escape / outside-press)
-│       ├── floating                # @floating-ui/dom autoUpdate + placement + CSS vars
+│       ├── floating                # @floating-ui/dom autoUpdate + placement + CSS vars + direction/transformOrigin
 │       ├── placement               # Base UI side/align <-> Floating UI placement mapping
-│       ├── transform-origin        # --transform-origin computation toward anchor
 │       ├── focus                   # Composed-tree focusable scan, initial/finalFocus, Tab trap
 │       ├── outside-press           # composedPath() Shadow DOM + touch-scroll-safe dismissal
 │       ├── aria-hide               # Ref-counted aria-hidden="true" outside modal layers
 │       ├── scroll-lock             # Ref-counted scrollbar-compensated body scroll lock
 │       ├── scroll-into-view        # Active option scroll alignment
-│       ├── direction / dom         # Computed dir & Shadow DOM traversal helpers
+│       ├── swipe-math              # Shared directional damping & transform extraction
+│       ├── dom                     # Event target, platform & Shadow DOM helpers
 │       └── handle                  # Detached trigger handle & reactive payload handoff pattern
 │
 ├── Layer 2: Public Base UI Components (src/<component>/ -> @subf/ui/<component>)

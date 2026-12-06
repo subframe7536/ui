@@ -13,7 +13,6 @@ import type {
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
 
-import type { ComboboxReason } from './utils/constants'
 import type { Group } from './utils/resolveValueLabel'
 
 export type ComboboxSelectionMode = 'single' | 'multiple' | 'none'
@@ -116,7 +115,7 @@ export interface ComboboxRootContextValue {
   handleSelection: (
     itemValue: any,
     event: MouseEvent | PointerEvent | KeyboardEvent,
-    reason?: ComboboxReason,
+    reason?: ComboboxChangeEventReason,
   ) => void
   requestSubmit: () => void
   // DOM elements
@@ -167,7 +166,6 @@ export const [ComboboxRootContextProvider, useComboboxRootContext, useOptionalCo
 
 export interface ComboboxDerivedItemsContextValue {
   filteredItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>>>
-  flatFilteredValues: Accessor<ReadonlyArray<any>>
   items: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
   hasItems: Accessor<boolean>
   isGrouped: Accessor<boolean>
@@ -184,9 +182,3 @@ export const [
   useComboboxInputValueContext,
   useOptionalComboboxInputValueContext,
 ] = createContextProvider<Accessor<string>>('ComboboxInputValue')
-
-export const [
-  ComboboxHasItemsContextProvider,
-  useComboboxHasItemsContext,
-  useOptionalComboboxHasItemsContext,
-] = createContextProvider<Accessor<boolean>>('ComboboxHasItems')

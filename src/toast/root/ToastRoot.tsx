@@ -3,10 +3,6 @@ import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
-import { Render } from '../../internals/render'
-import type { BaseUIComponentProps } from '../../internals/types'
-import { useToastProviderContext } from '../provider/ToastProviderContext'
-import type { ToastObject as ToastObjectType } from '../useToastManager'
 import {
   applyDirectionalDamping,
   getDismissDirection,
@@ -14,8 +10,12 @@ import {
   getElementTransform,
   shouldCancelReverseSwipe,
   updateSwipeCancelBaseline,
-} from '../utils/swipeMath'
-import type { SwipeDirection } from '../utils/swipeMath'
+} from '../../internals/overlay/swipe-math'
+import type { SwipeDirection } from '../../internals/overlay/swipe-math'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
+import { useToastProviderContext } from '../provider/ToastProviderContext'
+import type { ToastObject as ToastObjectType } from '../useToastManager'
 
 import { ToastRootContext } from './ToastRootContext'
 import * as ToastRootCssVars from './ToastRootCssVars'

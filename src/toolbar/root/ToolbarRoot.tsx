@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
@@ -86,7 +86,7 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
   const loopFocus = (): boolean => props.loopFocus ?? true
   const orientation = (): ToolbarRootOrientation => props.orientation ?? 'horizontal'
 
-  const [rootElement, setRootElement] = createSignal<HTMLDivElement | null>(null)
+  let rootElement: HTMLDivElement | null = null
 
   const composite = createCompositeNavigation<ToolbarCompositeItem>({
     orientation,
@@ -95,17 +95,9 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     manageFocus: () => true,
   })
 
-  const setActiveItem = (item: ToolbarCompositeItem): void => {
-    const index = untrack(composite.items).indexOf(item)
-    if (index >= 0) {
-      composite.setActiveIndex(index)
-    }
-  }
-
   const handleFocusIn = (event: FocusEvent): void => {
-    const root = untrack(rootElement)
     const target = event.target
-    if (!root || !(target instanceof Node)) {
+    if (!rootElement || !(target instanceof Node)) {
       return
     }
 
@@ -197,7 +189,6 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     orientation,
     registerItem: composite.registerItem,
     getItemTabIndex: composite.getItemTabIndex,
-    setActiveItem,
   }
 
   const rest = omit(props, 'disabled', 'loopFocus', 'orientation', 'ref', 'onFocusIn', 'onKeyDown')
@@ -212,7 +203,12 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
         data-orientation={orientation()}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
+        ref={[
+          props.ref,
+          (el) => {
+            rootElement = el as HTMLDivElement
+          },
+        ]}
         onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />

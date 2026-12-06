@@ -16,10 +16,11 @@ import {
   useLabelableContext,
   useLabelableId,
 } from '../../internals/labelable-provider'
+import { getActiveElement } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { mergeGetterState } from '../../internals/utils'
+import { VISUALLY_HIDDEN_INPUT_STYLE, clamp, mergeGetterState } from '../../internals/utils'
 import {
   getOTPValidationConfig,
   normalizeOTPValue,
@@ -32,35 +33,11 @@ import type { OTPFieldRootContextValue, OTPFieldSlotItem } from './OTPFieldRootC
 
 export const OTP_INPUT_PASTE_REASON = 'input-paste' as const
 
-const VISUALLY_HIDDEN_INPUT_STYLE: JSX.CSSProperties = {
-  position: 'absolute',
-  width: '1px',
-  height: '1px',
-  margin: '-1px',
-  padding: 0,
-  overflow: 'hidden',
-  'clip-path': 'inset(50%)',
-  'white-space': 'nowrap',
-  border: 0,
-}
-
 const VISUALLY_HIDDEN_INPUT_PINNED_STYLE: JSX.CSSProperties = {
   ...VISUALLY_HIDDEN_INPUT_STYLE,
   top: 0,
   left: 0,
   'pointer-events': 'none',
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.min(Math.max(val, min), max)
-}
-
-function getActiveElement(doc: Document): Element | null {
-  let active = doc.activeElement
-  while (active?.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement
-  }
-  return active
 }
 
 function containsNode(parent: Element | null, child: EventTarget | null): boolean {

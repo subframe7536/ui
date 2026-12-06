@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { compareDomPosition } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -26,19 +27,7 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
   const chipsRef: { current: Array<HTMLElement | null> } = { current: [] }
 
   const sortChips = () => {
-    chipsRef.current.sort((a, b) => {
-      if (!a || !b || a === b) {
-        return 0
-      }
-      const pos = a.compareDocumentPosition(b)
-      if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-        return -1
-      }
-      if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
-        return 1
-      }
-      return 0
-    })
+    chipsRef.current.sort(compareDomPosition)
   }
 
   const registerChip = (chipEl: HTMLElement) => {

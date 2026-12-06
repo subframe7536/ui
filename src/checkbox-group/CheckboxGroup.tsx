@@ -10,6 +10,7 @@ import { useFieldRootContext } from '../internals/field-root-context'
 import type { FieldRootState } from '../internals/field-root-context'
 import { useFormContext } from '../internals/form-context'
 import { createFormResetListener } from '../internals/form-reset'
+import { areArraysEqual } from '../internals/item-equality'
 import { useLabelableContext, useLabelableId } from '../internals/labelable-provider'
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
@@ -21,18 +22,6 @@ import type { CheckboxGroupContextValue } from './CheckboxGroupContext'
 import { useCheckboxGroupParent } from './useCheckboxGroupParent'
 
 const EMPTY_ARRAY: Array<string> = []
-
-function areArraysEqual(a: ReadonlyArray<string>, b: ReadonlyArray<string>): boolean {
-  if (a.length !== b.length) {
-    return false
-  }
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) {
-      return false
-    }
-  }
-  return true
-}
 
 export interface CheckboxGroupState extends FieldRootState, Record<string, unknown> {
   /**

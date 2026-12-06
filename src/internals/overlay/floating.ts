@@ -23,10 +23,77 @@ import {
 } from 'solid-js'
 
 import { useOptionalDirectionContext } from '../direction-context'
+import type { TextDirection } from '../direction-context'
 import type { CollisionAvoidance, CollisionBoundary, PositionMethod } from '../types'
 
-import { resolveDirection } from './direction'
-import { getTransformOrigin } from './transform-origin'
+function resolveDirection(element?: Element, explicit?: TextDirection): TextDirection {
+  const ownDirection = element?.getAttribute?.('dir')
+  if (ownDirection === 'ltr' || ownDirection === 'rtl') {
+    return ownDirection
+  }
+
+  if (explicit === 'ltr' || explicit === 'rtl') {
+    return explicit
+  }
+
+  const ownerDocument = element?.ownerDocument
+  if (element) {
+    const direction = ownerDocument?.defaultView?.getComputedStyle(element).direction
+    if (direction === 'ltr' || direction === 'rtl') {
+      return direction
+    }
+  }
+
+  return (ownerDocument?.dir || ownerDocument?.documentElement?.dir || 'ltr') === 'rtl'
+    ? 'rtl'
+    : 'ltr'
+}
+
+function getTransformOrigin(
+  placement: Placement,
+  direction: TextDirection,
+  options: {
+    gutter?: number
+    overlap?: boolean
+    reference: { height: number; width: number; x: number; y: number }
+    shift?: { x?: number; y?: number }
+    x: number
+    y: number
+  },
+): string {
+  const [basePlacement, alignment] = placement.split('-') as [
+    'top' | 'right' | 'bottom' | 'left',
+    'start' | 'end' | undefined,
+  ]
+  const isVertical = basePlacement === 'top' || basePlacement === 'bottom'
+  const crossAxisShift = isVertical ? (options.shift?.x ?? 0) : (options.shift?.y ?? 0)
+  const mainAxisShift = isVertical ? (options.shift?.y ?? 0) : (options.shift?.x ?? 0)
+  const gutter = options.gutter ?? 0
+  const crossOrigin =
+    alignment && Math.abs(crossAxisShift) <= 1
+      ? (alignment === 'start') === (isVertical && direction === 'rtl')
+        ? '100%'
+        : '0%'
+      : `${
+          isVertical
+            ? options.reference.x + options.reference.width / 2 - options.x
+            : options.reference.y + options.reference.height / 2 - options.y
+        }px`
+  let sideOrigin =
+    basePlacement === 'top' || basePlacement === 'left'
+      ? `calc(100% + ${gutter}px)`
+      : `${-gutter}px`
+
+  if (options.overlap && Math.abs(mainAxisShift) > gutter) {
+    sideOrigin = `${
+      isVertical
+        ? options.reference.y + options.reference.height / 2 - options.y
+        : options.reference.x + options.reference.width / 2 - options.x
+    }px`
+  }
+
+  return isVertical ? `${crossOrigin} ${sideOrigin}` : `${sideOrigin} ${crossOrigin}`
+}
 
 function setStyleProperty(element: HTMLElement, property: string, value: string): void {
   if (element.style.getPropertyValue(property) !== value) {
@@ -59,15 +126,11 @@ export interface FloatingPositionOptions {
   collisionBoundary?: Accessor<CollisionBoundary | undefined>
   contentElement?: Accessor<HTMLElement | undefined>
   disableAnchorTracking?: Accessor<boolean>
-  detachedPadding?: Accessor<number>
-  deferPositioned?: boolean
-  fitViewport?: Accessor<boolean>
   floatingElement: Accessor<HTMLElement | undefined>
   flip?: Accessor<boolean | Array<Placement>>
   getReferenceElement: () => ReferenceElement | undefined
   gutter: Accessor<number>
   hideWhenDetached?: Accessor<boolean>
-  initialPosition?: Accessor<Coords | undefined>
   inline?: Accessor<Coords | undefined>
   onArrowPositionChange?: (data: FloatingArrowData | undefined) => void
   onPlacementChange: (placement: Placement) => void
@@ -89,7 +152,6 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
   const directionContext = useOptionalDirectionContext()
   const providerDirection = () => directionContext?.direction()
   let positioned: boolean | undefined
-  let consumedInitialPosition: Coords | undefined
   const publishPositioned = (value: boolean): void => {
     if (positioned !== value) {
       positioned = value
@@ -115,13 +177,8 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
         createRoot((dispose) => {
           let active = true
           let requestVersion = 0
-          let positionedFrame: number | undefined
-          let positionedTimeout: ReturnType<typeof setTimeout> | undefined
           let cleanupAutoUpdate: (() => void) | undefined
           let updatePosition: () => Promise<void>
-          let committed: (() => boolean) | undefined
-          let pendingTransform: string | undefined
-          const ownerWindow = floating.ownerDocument.defaultView
           const ownedStyles = new Map<
             string,
             { element: HTMLElement; value: string; priority: string; applied: string }
@@ -155,28 +212,6 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
             }
             entry.applied = element.style.getPropertyValue(property)
           }
-          const cancelPositioned = (): void => {
-            if (positionedFrame !== undefined) {
-              ownerWindow?.cancelAnimationFrame(positionedFrame)
-            }
-            if (positionedTimeout !== undefined) {
-              clearTimeout(positionedTimeout)
-            }
-            positionedFrame = undefined
-            positionedTimeout = undefined
-          }
-          const markPositioned = (): void => {
-            cancelPositioned()
-            if (committed?.()) {
-              floating.getBoundingClientRect()
-              publishPositioned(true)
-              if (pendingTransform !== undefined && committed?.()) {
-                floating.getBoundingClientRect()
-                floating.style.transform = pendingTransform
-                pendingTransform = undefined
-              }
-            }
-          }
 
           if (!untrack(() => options.useOffsetPosition?.())) {
             Object.assign(floating.style, { position: 'absolute', left: '0', top: '0' })
@@ -193,9 +228,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
           }
           onCleanup(() => {
             active = false
-            committed = undefined
             cleanupAutoUpdate?.()
-            cancelPositioned()
             for (const property of ownedStyles.keys()) {
               restoreStyle(property)
             }
@@ -213,9 +246,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 options.collisionAvoidance?.(),
                 options.collisionBoundary?.(),
                 options.contentElement?.(),
-                options.detachedPadding?.(),
                 options.disableAnchorTracking?.(),
-                options.fitViewport?.(),
                 options.flip?.(),
                 options.gutter(),
                 options.hideWhenDetached?.(),
@@ -237,9 +268,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               collisionAvoidance,
               collisionBoundary,
               contentElement,
-              detachedPadding,
               disableAnchorTracking,
-              fitViewport,
               flipValue,
               gutter,
               hideWhenDetached,
@@ -342,11 +371,6 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                     if (sameWidth) {
                       writeStyle(styleElement, 'width', `${referenceWidth}px`)
                     }
-
-                    if (fitViewport) {
-                      writeStyle(styleElement, 'max-width', `${width}px`)
-                      writeStyle(styleElement, 'max-height', `${height}px`)
-                    }
                   },
                 }),
               )
@@ -361,7 +385,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               }
 
               if (hideWhenDetached) {
-                middleware.push(hide({ padding: detachedPadding }))
+                middleware.push(hide())
               }
 
               middleware.push({
@@ -405,10 +429,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 activeVersion = version
                 const isCurrent = (): boolean => isVersionCurrent(version)
                 for (const [property, saved] of ownedStyles) {
-                  if (
-                    saved.element !== styleElement ||
-                    !(property === 'width' ? sameWidth : fitViewport)
-                  ) {
+                  if (saved.element !== styleElement || property !== 'width' || !sameWidth) {
                     restoreStyle(property)
                   }
                 }
@@ -458,27 +479,8 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   }
                 } else if (!skipTransform) {
                   const transform = `translate3d(${round(position.x)}px, ${round(position.y)}px, 0)`
-                  const initialPosition = !committed ? options.initialPosition?.() : undefined
-                  if (initialPosition && initialPosition !== consumedInitialPosition) {
-                    const scale = await platform.getScale(floating)
-                    if (!isCurrent()) {
-                      return
-                    }
-                    floating.style.transform = 'none'
-                    const rect = floating.getBoundingClientRect()
-                    const initialTransform = `translate3d(${round((initialPosition.x - rect.left) / scale.x)}px, ${round((initialPosition.y - rect.top) / scale.y)}px, 0)`
-                    if (floating.style.transform !== initialTransform) {
-                      floating.style.transform = initialTransform
-                    }
-                    consumedInitialPosition = initialPosition
-                    pendingTransform = transform
-                  } else if (pendingTransform !== undefined && !positioned) {
-                    pendingTransform = transform
-                  } else {
-                    if (floating.style.transform !== transform) {
-                      floating.style.transform = transform
-                    }
-                    pendingTransform = undefined
+                  if (floating.style.transform !== transform) {
+                    floating.style.transform = transform
                   }
                 }
                 const targetVisibility =
@@ -488,16 +490,8 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 if (floating.style.visibility !== targetVisibility) {
                   floating.style.visibility = targetVisibility
                 }
-                committed = isCurrent
                 if (!positioned) {
-                  if (!options.deferPositioned && pendingTransform === undefined) {
-                    publishPositioned(true)
-                  } else if (positionedFrame === undefined && positionedTimeout === undefined) {
-                    if (typeof ownerWindow?.requestAnimationFrame === 'function') {
-                      positionedFrame = ownerWindow.requestAnimationFrame(markPositioned)
-                    }
-                    positionedTimeout = setTimeout(markPositioned, 16)
-                  }
+                  publishPositioned(true)
                 }
               }
 
