@@ -9,6 +9,7 @@ import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -532,7 +533,19 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     <Render
       defaultTag="input"
       render={props.render}
-      state={root.state}
+      state={createGetterState(root.state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'value',
+        'inputValue',
+        'required',
+        'readOnly',
+        'scrubbing',
+      ])}
       id={props.id ?? root.id()}
       form={props.form ?? root.form()}
       required={props.required ?? root.state().required}

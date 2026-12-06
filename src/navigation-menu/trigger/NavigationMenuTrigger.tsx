@@ -794,10 +794,14 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     button.handleKeyUp(event)
   }
 
-  const state = (): NavigationMenuTriggerState => ({
-    open: isActiveItem(),
-    disabled: disabled(),
-  })
+  const state: NavigationMenuTriggerState = {
+    get open() {
+      return isActiveItem()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -839,8 +843,8 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
         {...{ [NAVIGATION_MENU_TRIGGER_IDENTIFIER]: '' }}
         {...rest}
         ref={[props.ref, (el) => setTriggerElement(el as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'button'>['onClick']}
         onMouseEnter={
           composeHandlers(

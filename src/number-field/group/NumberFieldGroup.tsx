@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 
@@ -25,7 +26,19 @@ export function NumberFieldGroup(props: NumberFieldGroupProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'value',
+        'inputValue',
+        'required',
+        'readOnly',
+        'scrubbing',
+      ])}
       role="group"
       data-scrubbing={state().scrubbing ? '' : undefined}
       data-disabled={state().disabled ? '' : undefined}
