@@ -10,7 +10,8 @@ const __dirname = import.meta.dirname
 const ROOT = path.resolve(__dirname, '..')
 const SRC_DIR = path.join(ROOT, 'src')
 const DOCS_DIR = path.join(ROOT, 'docs')
-const BASE_UI_SRC = path.join(ROOT, 'ref', 'base-ui', 'packages', 'react', 'src')
+const BASE_UI_ROOT = path.join(ROOT, 'ref', 'base-ui', 'packages', 'react')
+const BASE_UI_SRC = path.join(BASE_UI_ROOT, 'src')
 const BASE_UI_DOCS = path.join(ROOT, 'ref', 'base-ui', 'docs', 'src', 'app', '(docs)', 'react')
 
 /** Framework/styling JSX props ignored when comparing demo example content parity. */
@@ -27,6 +28,25 @@ const IGNORED_DEMO_PROPS = new Set([
   'tabindex',
   'title',
 ])
+
+/** React-only demo props/APIs that do not have 1:1 JSX equivalents in SolidJS 2.0 demos. */
+const REACT_ONLY_DEMO_PROPS = new Set(['Form.action', 'NavigationMenu.Link.render'])
+const REACT_ONLY_DEMO_APIS = new Set()
+
+/** Canonicalize React camelCase HTML props to Solid/HTML lowercase equivalents in demos. */
+const DEMO_PROP_ALIASES = {
+  autoComplete: 'autocomplete',
+  autoFocus: 'autofocus',
+  readOnly: 'readonly',
+  maxLength: 'maxlength',
+  minLength: 'minlength',
+  noValidate: 'novalidate',
+}
+
+/** Canonicalize Base UI preview namespace aliases in demos. */
+const DEMO_IDENTIFIER_ALIASES = {
+  PasswordFieldPreview: 'PasswordField',
+}
 
 /** React-only utilities intentionally excluded from @subf/ui (SolidJS 2.0). */
 const EXCLUDED_BASE_UI_MODULES = new Set(['merge-props', 'use-render'])
@@ -346,6 +366,104 @@ function parseExportedNames(filePath) {
   return [...info.valueExports].sort()
 }
 
+function parseExportedTypes(filePath) {
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return { namedTypes: [], typeAllSources: [] }
+  }
+  const typeAllSources = info.exportAlls
+    .filter((exp) => exp.isType && !exp.exportedAs)
+    .map((exp) => exp.source)
+    .sort()
+  return {
+    namedTypes: [...info.typeExports].sort(),
+    typeAllSources,
+  }
+}
+
+/**
+ * Inspect `export namespace <symbolName>` in a part file (following local re-exports)
+ * to verify namespace existence and exported type/value members (`Props`, `State`, `Actions`, etc.).
+ */
+function getNamespaceMembers(filePath, symbolName, visited = new Set()) {
+  const visitKey = `${filePath}::${symbolName}`
+  if (visited.has(visitKey)) {
+    return { hasNamespace: false, members: [] }
+  }
+  visited.add(visitKey)
+
+  const info = getFileInfo(filePath)
+  if (!info) {
+    return { hasNamespace: false, members: [] }
+  }
+
+  const members = new Set()
+  let hasNamespace = false
+
+  for (const node of info.decls.get(symbolName) ?? []) {
+    if (node.type === 'TSModuleDeclaration' && node.body?.body) {
+      hasNamespace = true
+      for (const stmt of node.body.body) {
+        if (stmt.type === 'ExportNamedDeclaration') {
+          if (stmt.declaration?.id?.name) {
+            members.add(stmt.declaration.id.name)
+          }
+          for (const spec of stmt.specifiers ?? []) {
+            if (spec.exported?.name) {
+              members.add(spec.exported.name)
+            }
+          }
+        } else if (stmt.id?.name) {
+          members.add(stmt.id.name)
+        }
+      }
+    }
+  }
+
+  if (!hasNamespace && info.reExports.has(symbolName)) {
+    const re = info.reExports.get(symbolName)
+    if (!re.source) {
+      return getNamespaceMembers(filePath, re.importedName, visited)
+    }
+    const target = resolveRelativeFile(filePath, re.source)
+    if (target) {
+      return getNamespaceMembers(target, re.importedName, visited)
+    }
+  }
+
+  return { hasNamespace, members: [...members].sort() }
+}
+
+/**
+ * Extract `export const REASONS = { ... } as const` key-value pairs via AST.
+ */
+function extractReasonsMap(filePath) {
+  const info = getFileInfo(filePath)
+  const map = new Map()
+  if (!info) {
+    return map
+  }
+  for (const node of info.decls.get('REASONS') ?? []) {
+    let init = node.init
+    if (init?.type === 'TSAsExpression' || init?.type === 'TSSatisfiesExpression') {
+      init = init.expression
+    }
+    if (init?.type === 'ObjectExpression') {
+      for (const prop of init.properties ?? []) {
+        if (prop.type !== 'Property') {
+          continue
+        }
+        const key = getMemberKey(prop.key)
+        const val = getStringLiteralValue(prop.value)
+        if (key) {
+          map.set(key, val)
+        }
+      }
+    }
+  }
+  return map
+}
+
 // ---------------------------------------------------------------------------
 // DataAttributes & CssVars AST Extraction (keys + string values)
 // ---------------------------------------------------------------------------
@@ -394,6 +512,15 @@ function parseAttributeEntries(filePath, visited = new Set()) {
   const entries = new Map() // key -> string | null
 
   for (const stmt of info.program.body) {
+    if (stmt.type === 'ExportAllDeclaration' && stmt.exportKind !== 'type' && stmt.source) {
+      const target = resolveRelativeFile(filePath, stmt.source.value)
+      if (target) {
+        for (const [k, v] of parseAttributeEntries(target, visited).entries()) {
+          entries.set(k, v)
+        }
+      }
+      continue
+    }
     if (stmt.type !== 'ExportNamedDeclaration') {
       continue
     }
@@ -532,12 +659,25 @@ function resolveSymbol(filePath, name, visited = new Set()) {
   const results = []
   for (const { filePath: rFile, node } of rootDecls) {
     if (node.type === 'TSModuleDeclaration' && node.body?.body) {
-      const targetMember = rest[0]
-      for (const stmt of node.body.body) {
-        const d = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt
-        if (d?.id?.name === targetMember && rest.length === 1) {
-          results.push({ filePath: rFile, node: d })
+      let currentNodes = [node]
+      for (let idx = 0; idx < rest.length; idx += 1) {
+        const segment = rest[idx]
+        const nextNodes = []
+        for (const cur of currentNodes) {
+          if (cur.type !== 'TSModuleDeclaration' || !cur.body?.body) {
+            continue
+          }
+          for (const stmt of cur.body.body) {
+            const d = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt
+            if (d?.id?.name === segment) {
+              nextNodes.push(d)
+            }
+          }
         }
+        currentNodes = nextNodes
+      }
+      for (const matched of currentNodes) {
+        results.push({ filePath: rFile, node: matched })
       }
     }
   }
@@ -651,6 +791,27 @@ function extractTypeInfoFromNode(filePath, node, visited = new Set()) {
     return extractTypeInfoFromNode(filePath, node.typeAnnotation, visited)
   }
 
+  if (node.type === 'TSIndexedAccessType') {
+    const objInfo = extractTypeInfoFromNode(filePath, node.objectType, visited)
+    return { keys: new Set(), extendsBaseUI: objInfo.extendsBaseUI }
+  }
+
+  if (node.type === 'TSTypeQuery') {
+    const qname = getQualifiedName(node.exprName)
+    if (qname) {
+      for (const r of resolveSymbol(filePath, qname)) {
+        const vKey = `${r.filePath}::${qname}`
+        if (visited.has(vKey)) {
+          continue
+        }
+        const nextVisited = new Set(visited)
+        nextVisited.add(vKey)
+        merge(extractTypeInfoFromNode(r.filePath, r.node, nextVisited))
+      }
+    }
+    return { keys, extendsBaseUI }
+  }
+
   if (node.type === 'TSTypeReference') {
     const qname = getQualifiedName(node.typeName)
     if (!qname) {
@@ -679,6 +840,22 @@ function extractTypeInfoFromNode(filePath, node, visited = new Set()) {
     if (qname === 'Pick' && typeArgs.length >= 2) {
       for (const k of extractStringLiterals(typeArgs[1])) {
         keys.add(k)
+      }
+      return { keys, extendsBaseUI }
+    }
+    if (qname === 'Extract' && typeArgs.length >= 2) {
+      return extractTypeInfoFromNode(filePath, typeArgs[0], visited)
+    }
+    if (qname === 'Exclude' && typeArgs.length >= 2) {
+      const base = extractTypeInfoFromNode(filePath, typeArgs[0], visited)
+      const excluded = extractStringLiterals(typeArgs[1])
+      if (base.extendsBaseUI) {
+        extendsBaseUI = true
+      }
+      for (const k of base.keys) {
+        if (!excluded.has(k)) {
+          keys.add(k)
+        }
       }
       return { keys, extendsBaseUI }
     }
@@ -990,7 +1167,8 @@ function analyzeDemoFile(filePath) {
   const uiIdentifiers = new Map()
   for (const [localName, imp] of info.imports.entries()) {
     if (isUiPackageImport(imp.source)) {
-      uiIdentifiers.set(localName, imp.importedName === 'default' ? localName : imp.importedName)
+      const rawName = imp.importedName === 'default' ? localName : imp.importedName
+      uiIdentifiers.set(localName, DEMO_IDENTIFIER_ALIASES[rawName] ?? rawName)
     }
   }
 
@@ -998,31 +1176,51 @@ function analyzeDemoFile(filePath) {
   const apis = new Set()
   const propsByPart = new Map() // canonicalPart -> Set<propName>
 
+  const resolveCanonicalTag = (rawTag) => {
+    if (!rawTag) {
+      return null
+    }
+    const segments = rawTag.split('.')
+    const rootId = segments[0]
+    if (!uiIdentifiers.has(rootId)) {
+      return null
+    }
+    const canonicalRoot = uiIdentifiers.get(rootId)
+    return segments.length > 1 ? `${canonicalRoot}.${segments.slice(1).join('.')}` : canonicalRoot
+  }
+
   walkAst(info.program, (node) => {
     if (node.type === 'JSXOpeningElement') {
-      const rawTag = getJsxTagName(node.name)
-      if (!rawTag) {
+      const canonicalTag = resolveCanonicalTag(getJsxTagName(node.name))
+      if (!canonicalTag) {
         return
       }
-      const segments = rawTag.split('.')
-      const rootId = segments[0]
-      if (!uiIdentifiers.has(rootId)) {
-        return
-      }
-      const canonicalRoot = uiIdentifiers.get(rootId)
-      const canonicalTag =
-        segments.length > 1 ? `${canonicalRoot}.${segments.slice(1).join('.')}` : canonicalRoot
       parts.add(canonicalTag)
 
       if (!propsByPart.has(canonicalTag)) {
         propsByPart.set(canonicalTag, new Set())
       }
       const propSet = propsByPart.get(canonicalTag)
+
+      // Detect `render={<SomeUiComponent />}` so forwarded props on the host element
+      // (e.g. `<Toolbar.Button render={<Toggle />} value="align-left" />`) match
+      // SolidJS `<Toolbar.Button render={(p) => <Toggle {...p} value="align-left" />} />`.
+      let renderTargetTag = null
+      for (const attr of node.attributes ?? []) {
+        if (attr.type === 'JSXAttribute' && attr.name?.name === 'render') {
+          const expr = attr.value?.expression
+          if (expr?.type === 'JSXElement') {
+            renderTargetTag = resolveCanonicalTag(getJsxTagName(expr.openingElement?.name))
+          }
+        }
+      }
+
       for (const attr of node.attributes ?? []) {
         if (attr.type !== 'JSXAttribute' || attr.name?.type !== 'JSXIdentifier') {
           continue
         }
-        const propName = attr.name.name
+        const rawPropName = attr.name.name
+        const propName = DEMO_PROP_ALIASES[rawPropName] ?? rawPropName
         if (
           IGNORED_DEMO_PROPS.has(propName) ||
           propName.startsWith('aria-') ||
@@ -1031,6 +1229,12 @@ function analyzeDemoFile(filePath) {
           continue
         }
         propSet.add(propName)
+        if (renderTargetTag && propName !== 'render') {
+          if (!propsByPart.has(renderTargetTag)) {
+            propsByPart.set(renderTargetTag, new Set())
+          }
+          propsByPart.get(renderTargetTag).add(propName)
+        }
       }
     } else if (node.type === 'CallExpression') {
       const callName = getMemberCallName(node.callee)
@@ -1124,6 +1328,9 @@ function checkDocsExamples(mod, docSubdir, docSlug, docContent) {
         }
       }
       for (const api of [...baseAnalysis.apis].sort()) {
+        if (REACT_ONLY_DEMO_APIS.has(api)) {
+          continue
+        }
         if (!localAnalysis.apis.has(api)) {
           missingApis.push(api)
         }
@@ -1134,8 +1341,22 @@ function checkDocsExamples(mod, docSubdir, docSlug, docContent) {
         }
         const lProps = localAnalysis.propsByPart.get(part) ?? new Set()
         for (const p of [...bProps].sort()) {
+          const qualifiedProp = `${part}.${p}`
+          if (REACT_ONLY_DEMO_PROPS.has(qualifiedProp)) {
+            continue
+          }
+          // Skip props forwarded via React `render={<Target />}` if the local Solid demo
+          // passes that prop directly onto `<Target ... />` inside its `render` function.
           if (!lProps.has(p)) {
-            missingProps.push(`${part}.${p}`)
+            const matchedOnForwardedTarget = [...baseAnalysis.parts].some(
+              (otherPart) =>
+                otherPart !== part &&
+                localAnalysis.parts.has(otherPart) &&
+                localAnalysis.propsByPart.get(otherPart)?.has(p),
+            )
+            if (!matchedOnForwardedTarget) {
+              missingProps.push(qualifiedProp)
+            }
           }
         }
       }
@@ -1208,27 +1429,80 @@ function checkModule(mod, context) {
     issues.push({ category: 'wiring', message: `Missing exports in: ${wiringMissing.join(', ')}` })
   }
 
-  // 2. Sub-components / Parts (index.parts.ts + index.ts)
+  // 2. Sub-components / Parts & Export Surface (index.parts.ts + index.ts, values + types)
   const basePartsFile = path.join(baseDir, 'index.parts.ts')
   const localPartsFile = path.join(localDir, 'index.parts.ts')
+  const baseIndexPath = path.join(baseDir, 'index.ts')
+  const localIndexPath = path.join(localDir, 'index.ts')
   const baseHasParts = fs.existsSync(basePartsFile)
   const localHasParts = fs.existsSync(localPartsFile)
-  const baseIndexExports = parseExportedNames(path.join(baseDir, 'index.ts'))
-  const localIndexExports = parseExportedNames(path.join(localDir, 'index.ts'))
+  const baseIndexExports = parseExportedNames(baseIndexPath)
+  const localIndexExports = parseExportedNames(localIndexPath)
   const indexExportDiff = diffSets(baseIndexExports, localIndexExports)
+
+  const baseIndexTypes = parseExportedTypes(baseIndexPath)
+  const localIndexTypes = parseExportedTypes(localIndexPath)
+  const missingTypeExports = baseIndexTypes.namedTypes.filter(
+    (t) => !localIndexTypes.namedTypes.includes(t),
+  )
+  const missingTypeAllSources = baseIndexTypes.typeAllSources.filter(
+    (src) => !localIndexTypes.typeAllSources.includes(src),
+  )
+
+  const baseExportSet = new Set(baseIndexExports)
+  const unexpectedIndexExtras = indexExportDiff.extra.filter((name) => {
+    // Allow *CssVars alias when upstream *CssVariables exists
+    if (name.endsWith('CssVars') && baseExportSet.has(`${name.slice(0, -4)}Variables`)) {
+      return false
+    }
+    // Allow PasswordField* aliases alongside PasswordFieldPreview*
+    if (mod === 'password-field' && name.startsWith('PasswordField')) {
+      return false
+    }
+    return true
+  })
 
   let partsDiff
   if (baseHasParts) {
     const baseParts = parseExportedNames(basePartsFile)
     const localParts = localHasParts ? parseExportedNames(localPartsFile) : []
     partsDiff = diffSets(baseParts, localParts)
+    const basePartsTypes = parseExportedTypes(basePartsFile)
+    const localPartsTypes = localHasParts ? parseExportedTypes(localPartsFile) : { namedTypes: [] }
+    const missingPartsTypes = basePartsTypes.namedTypes.filter(
+      (t) => !localPartsTypes.namedTypes.includes(t),
+    )
+    const extraPartsTypes = localPartsTypes.namedTypes.filter(
+      (t) => !basePartsTypes.namedTypes.includes(t),
+    )
+
     if (!localHasParts) {
       issues.push({ category: 'parts', message: 'Missing index.parts.ts' })
-    } else if (partsDiff.missing.length > 0) {
-      issues.push({
-        category: 'parts',
-        message: `Missing sub-components in index.parts.ts: ${partsDiff.missing.join(', ')}`,
-      })
+    } else {
+      if (partsDiff.missing.length > 0) {
+        issues.push({
+          category: 'parts',
+          message: `Missing sub-components in index.parts.ts: ${partsDiff.missing.join(', ')}`,
+        })
+      }
+      if (partsDiff.extra.length > 0) {
+        issues.push({
+          category: 'parts',
+          message: `Extra exports in index.parts.ts: ${partsDiff.extra.join(', ')}`,
+        })
+      }
+      if (missingPartsTypes.length > 0) {
+        issues.push({
+          category: 'exports',
+          message: `Missing type exports in index.parts.ts: ${missingPartsTypes.join(', ')}`,
+        })
+      }
+      if (extraPartsTypes.length > 0) {
+        issues.push({
+          category: 'exports',
+          message: `Disallowed/extra type exports in index.parts.ts: ${extraPartsTypes.join(', ')}`,
+        })
+      }
     }
     if (indexExportDiff.missing.length > 0) {
       issues.push({
@@ -1246,12 +1520,32 @@ function checkModule(mod, context) {
     }
   }
 
-  // 3. Component Props & State Parity (deep AST type resolution)
+  if (unexpectedIndexExtras.length > 0) {
+    issues.push({
+      category: 'exports',
+      message: `Unexpected extra exports in src/${mod}/index.ts: ${unexpectedIndexExtras.join(', ')}`,
+    })
+  }
+  if (missingTypeExports.length > 0) {
+    issues.push({
+      category: 'exports',
+      message: `Missing named type exports in src/${mod}/index.ts: ${missingTypeExports.join(', ')}`,
+    })
+  }
+  if (missingTypeAllSources.length > 0) {
+    issues.push({
+      category: 'exports',
+      message: `Missing \`export type *\` in src/${mod}/index.ts: ${missingTypeAllSources.join(', ')}`,
+    })
+  }
+
+  // 3. Component Props, State & Namespace Parity (deep AST type resolution)
   const basePartSources = getModulePartSources(baseDir)
   const localPartSources = getModulePartSources(localDir)
 
   const missingPropsByPart = {}
   const missingStateByPart = {}
+  const missingNamespaceMembersByPart = {}
   let totalBaseProps = 0
   let totalMatchedProps = 0
 
@@ -1261,9 +1555,37 @@ function checkModule(mod, context) {
       continue
     }
 
+    const bNs = getNamespaceMembers(bInfo.file, bInfo.localName)
+    const lNs = getNamespaceMembers(lInfo.file, lInfo.localName)
+    if (bNs.hasNamespace) {
+      if (!lNs.hasNamespace) {
+        missingNamespaceMembersByPart[partName] = bNs.members
+        issues.push({
+          category: 'namespace',
+          message: `${partName} missing merged \`export namespace ${lInfo.localName}\``,
+        })
+      } else {
+        const lMemberSet = new Set(lNs.members)
+        const missingMembers = bNs.members.filter((m) => !lMemberSet.has(m))
+        if (missingMembers.length > 0) {
+          missingNamespaceMembersByPart[partName] = missingMembers
+          issues.push({
+            category: 'namespace',
+            message: `${partName} missing namespace members (${missingMembers.length}): ${missingMembers.join(', ')}`,
+          })
+        }
+      }
+    }
+
     const bProps = getComponentTypeInfo(bInfo.file, bInfo.localName, 'Props')
     const lProps = getComponentTypeInfo(lInfo.file, lInfo.localName, 'Props')
     if (bProps.found) {
+      if (bProps.extendsBaseUI && !lProps.extendsBaseUI) {
+        issues.push({
+          category: 'props',
+          message: `${partName} Props does not extend BaseUIComponentProps`,
+        })
+      }
       const lSet = new Set(lProps.keys)
       const effectiveBaseKeys = bProps.keys.filter(
         (k) => !lProps.extendsBaseUI || !UNIVERSAL_DOM_PROPS.has(k),
@@ -1308,6 +1630,7 @@ function checkModule(mod, context) {
 
   const missingDataAttrFiles = []
   const missingDataAttrKeys = {}
+  const extraDataAttrKeys = {}
   const mismatchedDataAttrValues = {}
 
   for (const [basename, baseRel] of baseDataAttrFiles.entries()) {
@@ -1321,6 +1644,9 @@ function checkModule(mod, context) {
     const keyDiff = diffSets([...baseEntries.keys()].sort(), [...localEntries.keys()].sort())
     if (keyDiff.missing.length > 0) {
       missingDataAttrKeys[basename] = keyDiff.missing
+    }
+    if (keyDiff.extra.length > 0) {
+      extraDataAttrKeys[basename] = keyDiff.extra
     }
     const valDiffs = []
     for (const [k, bVal] of baseEntries.entries()) {
@@ -1348,6 +1674,12 @@ function checkModule(mod, context) {
       message: `Missing keys in ${file}: ${keys.join(', ')}`,
     })
   }
+  for (const [file, keys] of Object.entries(extraDataAttrKeys)) {
+    issues.push({
+      category: 'data-attributes',
+      message: `Extra keys in ${file}: ${keys.join(', ')}`,
+    })
+  }
   for (const [file, diffs] of Object.entries(mismatchedDataAttrValues)) {
     issues.push({
       category: 'data-attributes',
@@ -1361,6 +1693,7 @@ function checkModule(mod, context) {
 
   const missingCssVarFiles = []
   const missingCssVarKeys = {}
+  const extraCssVarKeys = {}
   const mismatchedCssVarValues = {}
 
   for (const [basename, baseRel] of baseCssVarFiles.entries()) {
@@ -1374,6 +1707,9 @@ function checkModule(mod, context) {
     const keyDiff = diffSets([...baseEntries.keys()].sort(), [...localEntries.keys()].sort())
     if (keyDiff.missing.length > 0) {
       missingCssVarKeys[basename] = keyDiff.missing
+    }
+    if (keyDiff.extra.length > 0) {
+      extraCssVarKeys[basename] = keyDiff.extra
     }
     const valDiffs = []
     for (const [k, bVal] of baseEntries.entries()) {
@@ -1399,6 +1735,12 @@ function checkModule(mod, context) {
     issues.push({
       category: 'css-vars',
       message: `Missing keys in ${file}: ${keys.join(', ')}`,
+    })
+  }
+  for (const [file, keys] of Object.entries(extraCssVarKeys)) {
+    issues.push({
+      category: 'css-vars',
+      message: `Extra keys in ${file}: ${keys.join(', ')}`,
     })
   }
   for (const [file, diffs] of Object.entries(mismatchedCssVarValues)) {
@@ -1468,17 +1810,27 @@ function checkModule(mod, context) {
   const testCaseCoveragePct =
     baseTestCases > 0 ? Math.round((localTestCases / baseTestCases) * 100) : 100
 
-  const suitesWithFewerCases = testSuiteDetails.filter((s) => s.localCases < s.baseCases)
-  if (baseTestCases > 0 && localTestCases < baseTestCases) {
-    const missingPropGroupsTotal = testSuiteDetails.reduce(
-      (sum, s) => sum + s.missingPropTestGroups.length,
-      0,
-    )
-    const propNote =
-      missingPropGroupsTotal > 0 ? `, ${missingPropGroupsTotal} missing 'prop:*' test groups` : ''
+  const suitesWithFewerCases = testSuiteDetails.filter(
+    (s) => s.baseCases > 0 && s.localCases < s.baseCases,
+  )
+  const suitesMissingPropGroups = testSuiteDetails.filter((s) => s.missingPropTestGroups.length > 0)
+
+  if (suitesWithFewerCases.length > 0) {
+    const suiteList = suitesWithFewerCases
+      .map((s) => `${s.suite} (${s.localCases}/${s.baseCases})`)
+      .join(', ')
     issues.push({
       category: 'test-cases',
-      message: `Test case coverage: ${localTestCases}/${baseTestCases} (${testCaseCoveragePct}%) across ${suitesWithFewerCases.length} under-covered suites${propNote}`,
+      message: `Under-covered test suites (${localTestCases}/${baseTestCases}, ${testCaseCoveragePct}%): ${suiteList}`,
+    })
+  }
+  if (suitesMissingPropGroups.length > 0) {
+    const missingList = suitesMissingPropGroups
+      .map((s) => `${s.suite} [${s.missingPropTestGroups.join(', ')}]`)
+      .join('; ')
+    issues.push({
+      category: 'test-cases',
+      message: `Missing 'prop:*' test groups: ${missingList}`,
     })
   }
   if (localSkippedCases > 0) {
@@ -1525,6 +1877,32 @@ function checkModule(mod, context) {
       }
       if (baseCssVarFiles.size > 0 && !typesMdContent.includes('CSS Variables:**')) {
         docMissing.push(`missing CSS Variables table in ${modTypesDirRel}/types.md`)
+      }
+      if (baseHasParts) {
+        const missingDocParts = []
+        for (const partName of localPartSources.keys()) {
+          if (
+            partName.startsWith('use') ||
+            partName.startsWith('create') ||
+            partName === 'Handle' ||
+            partName === 'FilterProvider'
+          ) {
+            continue
+          }
+          const headingName =
+            mod === 'direction-provider' && partName === 'Provider' ? 'DirectionProvider' : partName
+          if (
+            !typesMdContent.includes(`## ${headingName}\n`) &&
+            !typesMdContent.includes(`### ${headingName}\n`)
+          ) {
+            missingDocParts.push(headingName)
+          }
+        }
+        if (missingDocParts.length > 0) {
+          docMissing.push(
+            `missing part sections in ${modTypesDirRel}/types.md: ${missingDocParts.join(', ')}`,
+          )
+        }
       }
     }
     if (!NO_DEMO_MODULES.has(mod)) {
@@ -1614,11 +1992,14 @@ function checkModule(mod, context) {
     missingIndexExports: indexExportDiff.missing,
     missingPropsByPart,
     missingStateByPart,
+    missingNamespaceMembersByPart,
     missingDataAttrFiles,
     missingDataAttrKeys,
+    extraDataAttrKeys,
     mismatchedDataAttrValues,
     missingCssVarFiles,
     missingCssVarKeys,
+    extraCssVarKeys,
     mismatchedCssVarValues,
     missingTests: testDiff.missing,
     testSuiteDetails,
@@ -1626,6 +2007,68 @@ function checkModule(mod, context) {
     examples,
     issues,
   }
+}
+
+function checkGlobalParity(localPkg) {
+  const globalIssues = []
+
+  // 1. REASONS parity
+  const baseReasons = extractReasonsMap(path.join(BASE_UI_SRC, 'internals', 'reasons.ts'))
+  const localReasons = extractReasonsMap(path.join(SRC_DIR, 'internals', 'reasons.ts'))
+  const missingReasons = [...baseReasons.keys()].filter((k) => !localReasons.has(k))
+  const valueDiffReasons = [...baseReasons.keys()].filter(
+    (k) => localReasons.has(k) && baseReasons.get(k) !== localReasons.get(k),
+  )
+  if (missingReasons.length > 0) {
+    globalIssues.push({
+      category: 'reasons',
+      message: `Missing REASONS keys in src/internals/reasons.ts: ${missingReasons.join(', ')}`,
+    })
+  }
+  if (valueDiffReasons.length > 0) {
+    globalIssues.push({
+      category: 'reasons',
+      message: `Mismatched REASONS values: ${valueDiffReasons.map((k) => `${k} ('${baseReasons.get(k)}' vs '${localReasons.get(k)}')`).join(', ')}`,
+    })
+  }
+
+  // 2. Public @subf/ui/types parity (ignoring React-only HTMLProps)
+  const baseTypes = parseExportedTypes(
+    path.join(BASE_UI_SRC, 'types', 'index.ts'),
+  ).namedTypes.filter((t) => t !== 'HTMLProps')
+  const localTypes = new Set(parseExportedTypes(path.join(SRC_DIR, 'types', 'index.ts')).namedTypes)
+  const missingPublicTypes = baseTypes.filter((t) => !localTypes.has(t))
+  if (missingPublicTypes.length > 0) {
+    globalIssues.push({
+      category: 'types',
+      message: `Missing public types in src/types/index.ts: ${missingPublicTypes.join(', ')}`,
+    })
+  }
+
+  // 3. Public package.json subpath exports outside src/index.ts
+  const basePkgPath = path.join(BASE_UI_ROOT, 'package.json')
+  if (fs.existsSync(basePkgPath)) {
+    const basePkg = JSON.parse(fs.readFileSync(basePkgPath, 'utf8'))
+    const localExportKeys = new Set(Object.keys(localPkg.exports ?? {}))
+    const missingSubpaths = Object.keys(basePkg.exports ?? {}).filter((sub) => {
+      if (sub === '.' || sub === './package.json' || sub.startsWith('./internals')) {
+        return false
+      }
+      const modName = sub.slice(2)
+      if (EXCLUDED_BASE_UI_MODULES.has(modName)) {
+        return false
+      }
+      return !localExportKeys.has(sub)
+    })
+    if (missingSubpaths.length > 0) {
+      globalIssues.push({
+        category: 'exports',
+        message: `Base UI package.json public subpaths not exported locally: ${missingSubpaths.join(', ')}`,
+      })
+    }
+  }
+
+  return globalIssues
 }
 
 function main() {
@@ -1677,6 +2120,7 @@ function main() {
   )
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+  const globalIssues = args.component ? [] : checkGlobalParity(pkg)
   const context = {
     rootExports: new Set(localRootExports),
     pkgExports: new Set(Object.keys(pkg.exports ?? {})),
@@ -1702,7 +2146,7 @@ function main() {
 
   const withGaps = migrated.filter((r) => r.issues.length > 0)
   const cleanCount = migrated.length - withGaps.length
-  const totalIssues = withGaps.reduce((sum, r) => sum + r.issues.length, 0)
+  const totalIssues = withGaps.reduce((sum, r) => sum + r.issues.length, 0) + globalIssues.length
   const totalMissingProps = migrated.reduce((sum, r) => sum + r.counts.missingPropsCount, 0)
   const totalMissingState = migrated.reduce((sum, r) => sum + r.counts.missingStateCount, 0)
   const totalBaseCases = migrated.reduce((sum, r) => sum + r.counts.baseTestCases, 0)
@@ -1734,6 +2178,7 @@ function main() {
             totalDriftedExamples,
           },
           unmigrated,
+          globalIssues,
           results: migrated,
         },
         null,
@@ -1747,6 +2192,13 @@ function main() {
     console.log(
       `Totals: missing props=${totalMissingProps}, missing state fields=${totalMissingState}, test cases=${totalLocalCases}/${totalBaseCases} (${overallTestCoveragePct}%), docs examples=${totalMatchedExamples}/${totalBaseExamples} (${totalDriftedExamples} with content drift)\n`,
     )
+
+    if (globalIssues.length > 0) {
+      console.log('[GLOBAL]')
+      for (const issue of globalIssues) {
+        console.log(`  - [${issue.category}] ${issue.message}`)
+      }
+    }
 
     const displayList = args.showClean || args.component ? migrated : withGaps
     for (const r of displayList) {
