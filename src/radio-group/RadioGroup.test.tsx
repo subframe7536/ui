@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { For, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '../direction-provider'
@@ -1646,6 +1646,78 @@ describe('<RadioGroup />', () => {
       setVal(undefined)
       flush()
       expect(group.hasAttribute('data-filled')).toBe(false)
+    })
+  })
+
+  describe('prop: value', () => {
+    it('moves the tab stop to the checked radio when the value changes from outside the group', () => {
+      const [value, setValue] = createSignal('a')
+
+      render(() => (
+        <RadioGroup value={value()}>
+          <Radio.Root value="a">A</Radio.Root>
+          <Radio.Root value="b">B</Radio.Root>
+        </RadioGroup>
+      ))
+
+      const [a, b] = screen.getAllByRole('radio')
+      expect(a!.tabIndex).toBe(0)
+      expect(b!.tabIndex).toBe(-1)
+
+      setValue('b')
+      flush()
+
+      expect(a!.tabIndex).toBe(-1)
+      expect(b!.tabIndex).toBe(0)
+    })
+
+    it.each([
+      { name: 'first', from: ['a', 'c'], to: ['b', 'c'] },
+      { name: 'last', from: ['c', 'a'], to: ['c', 'b'] },
+    ])(
+      'moves the tab stop to a newly mounted checked radio that replaces the $name radio',
+      ({ from, to }) => {
+        const [options, setOptions] = createSignal(from)
+        const [value, setValue] = createSignal('a')
+
+        render(() => (
+          <RadioGroup value={value()}>
+            <For each={options()}>
+              {(option) => <Radio.Root value={option} data-testid={option} />}
+            </For>
+          </RadioGroup>
+        ))
+
+        expect(screen.getByTestId('a').tabIndex).toBe(0)
+
+        setOptions(to)
+        setValue('b')
+        flush()
+
+        expect(screen.getByTestId('b').tabIndex).toBe(0)
+      },
+    )
+
+    it('keeps the tab stop on the focused radio when the value changes', () => {
+      const [value, setValue] = createSignal('b')
+
+      render(() => (
+        <RadioGroup value={value()}>
+          <Radio.Root value="a">A</Radio.Root>
+          <Radio.Root value="b">B</Radio.Root>
+        </RadioGroup>
+      ))
+
+      const [a, b] = screen.getAllByRole('radio')
+      b!.focus()
+      flush()
+      expect(document.activeElement).toBe(b)
+
+      setValue('a')
+      flush()
+
+      expect(a!.getAttribute('aria-checked')).toBe('true')
+      expect(b!.tabIndex).toBe(0)
     })
   })
 })

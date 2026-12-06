@@ -98,107 +98,109 @@ describe('alertDialog.Root', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('ignores outside pointer presses and backdrop clicks', () => {
-    const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
+  describe('prop: onOpenChange', () => {
+    it('ignores outside pointer presses and backdrop clicks', () => {
+      const handleOpenChange = vi.fn<(...args: Array<any>) => any>()
 
-    render(() => (
-      <div>
-        <button type="button">Outside</button>
-        <AlertDialog.Root defaultOpen onOpenChange={handleOpenChange}>
-          <AlertDialog.Trigger>Open</AlertDialog.Trigger>
+      render(() => (
+        <div>
+          <button type="button">Outside</button>
+          <AlertDialog.Root defaultOpen onOpenChange={handleOpenChange}>
+            <AlertDialog.Trigger>Open</AlertDialog.Trigger>
+            <AlertDialog.Portal>
+              <AlertDialog.Backdrop data-testid="backdrop" />
+              <AlertDialog.Popup>
+                <AlertDialog.Title>Confirm</AlertDialog.Title>
+                <AlertDialog.Close>Close</AlertDialog.Close>
+              </AlertDialog.Popup>
+            </AlertDialog.Portal>
+          </AlertDialog.Root>
+        </div>
+      ))
+
+      const backdrop = screen.getByTestId('backdrop')
+      fireEvent.pointerDown(backdrop, { button: 0 })
+      fireEvent.pointerUp(backdrop, { button: 0 })
+      fireEvent.click(backdrop)
+
+      const outside = screen.getByRole('button', { name: 'Outside', hidden: true })
+      fireEvent.pointerDown(outside, { button: 0 })
+      fireEvent.pointerUp(outside, { button: 0 })
+      fireEvent.click(outside)
+
+      expect(handleOpenChange).not.toHaveBeenCalled()
+      expect(screen.queryByRole('alertdialog')).not.toBeNull()
+    })
+
+    it('closes on Escape and supports cancelable onOpenChange', () => {
+      const reasons: Array<string> = []
+      let shouldCancel = true
+
+      render(() => (
+        <AlertDialog.Root
+          defaultOpen
+          onOpenChange={(_nextOpen, details) => {
+            reasons.push(details.reason)
+            if (shouldCancel) {
+              details.cancel()
+            }
+          }}
+        >
           <AlertDialog.Portal>
-            <AlertDialog.Backdrop data-testid="backdrop" />
             <AlertDialog.Popup>
               <AlertDialog.Title>Confirm</AlertDialog.Title>
-              <AlertDialog.Close>Close</AlertDialog.Close>
             </AlertDialog.Popup>
           </AlertDialog.Portal>
         </AlertDialog.Root>
-      </div>
-    ))
+      ))
 
-    const backdrop = screen.getByTestId('backdrop')
-    fireEvent.pointerDown(backdrop, { button: 0 })
-    fireEvent.pointerUp(backdrop, { button: 0 })
-    fireEvent.click(backdrop)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(reasons).toEqual([REASONS.escapeKey])
+      expect(screen.queryByRole('alertdialog')).not.toBeNull()
 
-    const outside = screen.getByRole('button', { name: 'Outside', hidden: true })
-    fireEvent.pointerDown(outside, { button: 0 })
-    fireEvent.pointerUp(outside, { button: 0 })
-    fireEvent.click(outside)
+      shouldCancel = false
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(reasons).toEqual([REASONS.escapeKey, REASONS.escapeKey])
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
 
-    expect(handleOpenChange).not.toHaveBeenCalled()
-    expect(screen.queryByRole('alertdialog')).not.toBeNull()
-  })
+    it('supports controlled mode and keeps data-popup-open and handle.isOpen when close is vetoed', () => {
+      const handle = AlertDialog.createHandle()
+      const [open, setOpen] = createSignal(false)
 
-  it('closes on Escape and supports cancelable onOpenChange', () => {
-    const reasons: Array<string> = []
-    let shouldCancel = true
+      render(() => (
+        <AlertDialog.Root
+          handle={handle}
+          open={open()}
+          onOpenChange={(nextOpen) => {
+            if (nextOpen) {
+              setOpen(true)
+            }
+          }}
+        >
+          <AlertDialog.Trigger>Open</AlertDialog.Trigger>
+          <AlertDialog.Portal>
+            <AlertDialog.Popup>
+              <AlertDialog.Title>Confirm</AlertDialog.Title>
+              <AlertDialog.Close>Cancel</AlertDialog.Close>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      ))
 
-    render(() => (
-      <AlertDialog.Root
-        defaultOpen
-        onOpenChange={(_nextOpen, details) => {
-          reasons.push(details.reason)
-          if (shouldCancel) {
-            details.cancel()
-          }
-        }}
-      >
-        <AlertDialog.Portal>
-          <AlertDialog.Popup>
-            <AlertDialog.Title>Confirm</AlertDialog.Title>
-          </AlertDialog.Popup>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
-    ))
+      const trigger = screen.getByRole('button', { name: 'Open' })
+      fireEvent.click(trigger)
 
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(reasons).toEqual([REASONS.escapeKey])
-    expect(screen.queryByRole('alertdialog')).not.toBeNull()
+      const popup = screen.getByRole('alertdialog')
+      expect(trigger.hasAttribute('data-popup-open')).toBe(true)
+      expect(handle.isOpen).toBe(true)
 
-    shouldCancel = false
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(reasons).toEqual([REASONS.escapeKey, REASONS.escapeKey])
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-  })
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-  it('supports controlled mode and keeps data-popup-open and handle.isOpen when close is vetoed', () => {
-    const handle = AlertDialog.createHandle()
-    const [open, setOpen] = createSignal(false)
-
-    render(() => (
-      <AlertDialog.Root
-        handle={handle}
-        open={open()}
-        onOpenChange={(nextOpen) => {
-          if (nextOpen) {
-            setOpen(true)
-          }
-        }}
-      >
-        <AlertDialog.Trigger>Open</AlertDialog.Trigger>
-        <AlertDialog.Portal>
-          <AlertDialog.Popup>
-            <AlertDialog.Title>Confirm</AlertDialog.Title>
-            <AlertDialog.Close>Cancel</AlertDialog.Close>
-          </AlertDialog.Popup>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
-    ))
-
-    const trigger = screen.getByRole('button', { name: 'Open' })
-    fireEvent.click(trigger)
-
-    const popup = screen.getByRole('alertdialog')
-    expect(trigger.hasAttribute('data-popup-open')).toBe(true)
-    expect(handle.isOpen).toBe(true)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-
-    expect(popup.hasAttribute('data-open')).toBe(true)
-    expect(trigger.hasAttribute('data-popup-open')).toBe(true)
-    expect(handle.isOpen).toBe(true)
+      expect(popup.hasAttribute('data-open')).toBe(true)
+      expect(trigger.hasAttribute('data-popup-open')).toBe(true)
+      expect(handle.isOpen).toBe(true)
+    })
   })
 
   it('supports imperative close via actionsRef', () => {

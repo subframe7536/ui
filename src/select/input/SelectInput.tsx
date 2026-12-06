@@ -103,13 +103,13 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
     return -1
   }
 
-  function highlightByIndex(index: number) {
+  function highlightByIndex(index: number, event?: Event) {
     const list = untrack(ctx.items)
     const item = list[index]
     if (!item || item.disabled()) {
       return
     }
-    ctx.setHighlightedId(item.id)
+    ctx.setHighlightedId(item.id, REASONS.keyboard, event)
     const itemEl = item.element()
     const container = untrack(ctx.listElement) ?? untrack(ctx.popupElement)
     if (itemEl && container) {
@@ -336,9 +336,9 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
           event.stopPropagation()
           const next = findNextEnabledIndex(currentIndex, 1, shouldWrap)
           if (next >= 0) {
-            highlightByIndex(next)
+            highlightByIndex(next, event)
           } else if (!shouldWrap) {
-            ctx.setHighlightedId(undefined)
+            ctx.setHighlightedId(undefined, REASONS.keyboard, event)
           }
           return
         }
@@ -349,9 +349,9 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
           const start = currentIndex < 0 ? (shouldWrap ? 0 : list.length) : currentIndex
           const next = findNextEnabledIndex(start, -1, shouldWrap)
           if (next >= 0) {
-            highlightByIndex(next)
+            highlightByIndex(next, event)
           } else if (!shouldWrap) {
-            ctx.setHighlightedId(undefined)
+            ctx.setHighlightedId(undefined, REASONS.keyboard, event)
           }
           return
         }

@@ -273,15 +273,19 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     }
   })
 
+  const [focusWithin, setFocusWithin] = createSignal(false)
+
   const composite = createCompositeNavigation<RadioCompositeItem>({
     orientation: () => 'both',
     direction,
     loop: () => true,
     manageFocus: () => true,
     defaultActiveIndex: (items) => items.findIndex((item) => item.checked()),
+    preserveActiveIndex: focusWithin,
   })
 
   const setActiveItem = (item: RadioCompositeItem): void => {
+    setFocusWithin(true)
     const idx = untrack(composite.items).indexOf(item)
     if (idx >= 0) {
       composite.setActiveIndex(idx)
@@ -305,6 +309,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
   ): void => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setFocusWithin(false)
       setTouched(false)
       field.setTouched(true)
       field.setFocused(false)

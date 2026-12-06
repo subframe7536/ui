@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../internals/button-behavior'
 import { createControllableValue } from '../internals/controllable-value'
@@ -95,13 +95,24 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     },
   })
 
+  const [el, setEl] = createSignal<HTMLElement | null>(null)
+
   const behavior = createButtonBehavior({
     disabled,
     nativeButton: isNativeButton,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : undefined,
+    tabIndex: () => {
+      if (typeof props.tabindex === 'number' || typeof props.tabindex === 'string') {
+        return props.tabindex
+      }
+      if (groupContext?.activeElement) {
+        const active = groupContext.activeElement()
+        const node = el()
+        if (node) {
+          return active === node ? 0 : -1
+        }
+      }
+      return undefined
+    },
   })
 
   const state = (): ToggleState => ({
@@ -132,6 +143,7 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     'onPointerDown',
     'onKeyDown',
     'onKeyUp',
+    'ref',
   )
 
   const Render = (p: RenderElementProps<'button'>): JSX.Element => {
@@ -161,6 +173,7 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
       data-disabled={behavior.dataDisabled()}
       tabindex={behavior.tabIndex()}
       {...rest}
+      ref={[props.ref, (node) => setEl(node as HTMLElement)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {

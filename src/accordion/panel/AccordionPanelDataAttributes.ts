@@ -8,10 +8,6 @@ export const index = 'data-index'
  */
 export const open = 'data-open'
 /**
- * Present when the accordion panel is closed.
- */
-export const closed = 'data-closed'
-/**
  * Indicates the orientation of the accordion.
  */
 export const orientation = 'data-orientation'

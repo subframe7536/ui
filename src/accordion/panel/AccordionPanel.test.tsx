@@ -33,7 +33,7 @@ describe('<Accordion.Panel />', () => {
     expect(panel.getAttribute('role')).toBe('region')
     expect(panel.getAttribute('aria-labelledby')).toBe('trigger-a')
     expect(panel.hasAttribute(AccordionPanelDataAttributes.open)).toBe(true)
-    expect(panel.hasAttribute(AccordionPanelDataAttributes.closed)).toBe(false)
+    expect(panel.hasAttribute('data-closed')).toBe(false)
     expect(panel.getAttribute(AccordionPanelDataAttributes.orientation)).toBe('horizontal')
     expect(panel.getAttribute(AccordionPanelDataAttributes.index)).toBe('0')
     expect(panel.style.getPropertyValue(AccordionPanelCssVars.accordionPanelHeight)).toMatch(
@@ -78,7 +78,7 @@ describe('<Accordion.Panel />', () => {
 
     const panel = screen.getByText(PANEL_CONTENT)
     expect(panel.hasAttribute('hidden')).toBe(true)
-    expect(panel.hasAttribute(AccordionPanelDataAttributes.closed)).toBe(true)
+    expect(panel.hasAttribute('data-closed')).toBe(true)
   })
 
   it('passes root hiddenUntilFound to closed panels and allows panel overrides', () => {
@@ -117,6 +117,28 @@ describe('<Accordion.Panel />', () => {
     ))
 
     expect(screen.getByText(PANEL_CONTENT).getAttribute('hidden')).toBe('until-found')
+    expect(screen.getByText(PANEL_CONTENT).hasAttribute('data-starting-style')).toBe(true)
+  })
+
+  it('persists data-starting-style when closing a hiddenUntilFound panel so collapsed height stays 0', () => {
+    render(() => (
+      <Accordion.Root hiddenUntilFound defaultValue={['a']}>
+        <Accordion.Item value="a">
+          <Accordion.Header>
+            <Accordion.Trigger>Toggle</Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Panel>{PANEL_CONTENT}</Accordion.Panel>
+        </Accordion.Item>
+      </Accordion.Root>
+    ))
+
+    const panel = screen.getByText(PANEL_CONTENT)
+    expect(panel.hasAttribute('hidden')).toBe(false)
+    expect(panel.hasAttribute('data-starting-style')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle' }))
+    expect(panel.getAttribute('hidden')).toBe('until-found')
+    expect(panel.hasAttribute('data-starting-style')).toBe(true)
   })
 
   it('supports string and function render props with reactive state and functional class/style', () => {

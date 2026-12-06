@@ -100,15 +100,15 @@ describe('<ScrollArea.Root />', () => {
     ))
 
     const root = screen.getByTestId('root')
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(false)
+    expect(root.hasAttribute('data-hovering')).toBe(false)
 
     fireEvent.pointerEnter(root, { pointerType: 'mouse' })
     flush()
-    expect(root.getAttribute(ScrollAreaRootDataAttributes.hovering)).toBe('')
+    expect(root.getAttribute('data-hovering')).toBe('')
 
     fireEvent.pointerLeave(root, { pointerType: 'mouse' })
     flush()
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(false)
+    expect(root.hasAttribute('data-hovering')).toBe(false)
   })
 
   it('does not set data-hovering for touch pointer enter or move', () => {
@@ -122,7 +122,7 @@ describe('<ScrollArea.Root />', () => {
     fireEvent.pointerEnter(root, { pointerType: 'touch' })
     fireEvent.pointerMove(root, { pointerType: 'touch' })
     flush()
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(false)
+    expect(root.hasAttribute('data-hovering')).toBe(false)
   })
 
   it('sets data-hovering on mouse pointerMove inside root', () => {
@@ -136,7 +136,7 @@ describe('<ScrollArea.Root />', () => {
     const viewport = screen.getByTestId('viewport')
     fireEvent.pointerMove(viewport, { pointerType: 'mouse' })
     flush()
-    expect(root.hasAttribute(ScrollAreaRootDataAttributes.hovering)).toBe(true)
+    expect(root.hasAttribute('data-hovering')).toBe(true)
   })
 
   it('composes user pointer handlers with internal pointer tracking', () => {

@@ -12,7 +12,15 @@ import {
 } from '@floating-ui/dom'
 import type { Coords, Middleware, Placement, ReferenceElement } from '@floating-ui/dom'
 import type { Accessor } from 'solid-js'
-import { createEffect, createRoot, flush, getOwner, onCleanup, runWithOwner } from 'solid-js'
+import {
+  createEffect,
+  createRoot,
+  flush,
+  getOwner,
+  onCleanup,
+  runWithOwner,
+  untrack,
+} from 'solid-js'
 
 import { useOptionalDirectionContext } from '../direction-context'
 import type { CollisionAvoidance, CollisionBoundary, PositionMethod } from '../types'
@@ -178,7 +186,9 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
             for (const property of ownedStyles.keys()) {
               restoreStyle(property)
             }
-            floating.style.visibility = 'hidden'
+            if (!untrack(options.open)) {
+              floating.style.visibility = 'hidden'
+            }
             publishPositioned(false)
           })
 

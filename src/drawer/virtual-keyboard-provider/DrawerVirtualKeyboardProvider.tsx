@@ -23,6 +23,8 @@ const KEYBOARD_INPUT_TYPES = new Set([
   'url',
 ])
 
+export interface DrawerVirtualKeyboardProviderState {}
+
 export interface DrawerVirtualKeyboardProviderProps {
   children?: JSX.Element
 }
@@ -202,5 +204,6 @@ export function DrawerVirtualKeyboardProvider(
 }
 
 export namespace DrawerVirtualKeyboardProvider {
+  export type State = DrawerVirtualKeyboardProviderState
   export type Props = DrawerVirtualKeyboardProviderProps
 }

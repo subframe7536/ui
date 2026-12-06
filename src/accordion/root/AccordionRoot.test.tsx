@@ -1041,7 +1041,7 @@ describe('<Accordion.Root />', () => {
 
     const panel = screen.getByText(PANEL_1)
     expect(panel.getAttribute('hidden')).toBe('until-found')
-    expect(panel.hasAttribute(AccordionPanelDataAttributes.closed)).toBe(true)
+    expect(panel.hasAttribute('data-closed')).toBe(true)
 
     fireEvent(panel, new Event('beforematch', { bubbles: true, cancelable: false }))
 

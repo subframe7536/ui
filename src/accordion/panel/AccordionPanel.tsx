@@ -106,7 +106,11 @@ export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
         data-disabled={itemContext.state().disabled ? '' : undefined}
         data-orientation={itemContext.state().orientation}
         data-index={itemContext.state().index >= 0 ? String(itemContext.state().index) : undefined}
-        data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
+        data-starting-style={
+          collapsible.transitionStatus() === 'starting' || panel.persistStartingStyle()
+            ? ''
+            : undefined
+        }
         data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}

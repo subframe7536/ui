@@ -1,14 +1,21 @@
-import { Portal } from '@solidjs/web'
+import { Portal, dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show } from 'solid-js'
+import { Show, omit, untrack } from 'solid-js'
 
+import type {
+  BaseUIComponentProps,
+  ElementPropsOf,
+  IntrinsicElementTag,
+  RenderElementProps,
+} from '../../internals/types'
+import { EMPTY_STATE } from '../../internals/utils'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 
 import { TooltipPortalProvider } from './TooltipPortalContext'
 
-export interface TooltipPortalState {}
+export interface TooltipPortalState extends Record<string, unknown> {}
 
-export interface TooltipPortalProps {
+export interface TooltipPortalProps extends BaseUIComponentProps<'div', TooltipPortalState> {
   /**
    * Whether to keep the portal mounted in the DOM while the popup is hidden.
    * @default false
@@ -18,7 +25,6 @@ export interface TooltipPortalProps {
    * A parent element to render the portal element into.
    */
   container?: Element | ShadowRoot | null | undefined
-  children?: JSX.Element
 }
 
 /**
@@ -32,11 +38,35 @@ export function TooltipPortal(props: TooltipPortalProps): JSX.Element {
   const ctx = useTooltipRootContext()
   const keepMounted = () => Boolean(props.keepMounted)
   const shouldRender = () => keepMounted() || ctx.mounted()
+  const rest = omit(props, 'container', 'keepMounted', 'render', 'class', 'style', 'ref')
+
+  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
+    if (typeof props.render === 'function') {
+      return untrack(() =>
+        (props.render as (p: Record<string, unknown>, s: TooltipPortalState) => JSX.Element)(
+          p as Record<string, unknown>,
+          EMPTY_STATE,
+        ),
+      )
+    }
+    if (typeof props.render === 'string') {
+      const Tag = dynamic(() => props.render as IntrinsicElementTag)
+      return <Tag {...(p as Record<string, unknown>)} />
+    }
+    return <div {...(p as ElementPropsOf<'div'>)} />
+  }
 
   return (
     <Show when={shouldRender()}>
       <TooltipPortalProvider value={keepMounted}>
-        <Portal mount={props.container ?? undefined}>{props.children}</Portal>
+        <Portal mount={props.container ?? undefined}>
+          <Render
+            {...rest}
+            ref={props.ref}
+            class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
+            style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+          />
+        </Portal>
       </TooltipPortalProvider>
     </Show>
   )

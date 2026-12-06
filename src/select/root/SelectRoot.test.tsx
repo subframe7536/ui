@@ -1177,6 +1177,34 @@ describe('select.Root', () => {
       flush()
       expect(screen.getByRole('listbox')).toBeTruthy()
     })
+
+    it('supports preventUnmountOnClose() followed by actionsRef.unmount()', () => {
+      let actions: SelectRootActions | undefined
+      render(() => (
+        <BasicSelect
+          rootProps={{
+            defaultOpen: true,
+            onOpenChange: (nextOpen, details) => {
+              if (!nextOpen) {
+                details.preventUnmountOnClose()
+              }
+            },
+            actionsRef: (a) => {
+              actions = a
+            },
+          }}
+        />
+      ))
+
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      actions?.close()
+      flush()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+
+      actions?.unmount()
+      flush()
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
   })
 
   describe('prop: id', () => {
@@ -2418,7 +2446,10 @@ describe('select.Root', () => {
     it('reports initial highlighted item and index on open', () => {
       const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
       render(() => <BasicSelect rootProps={{ defaultOpen: true, onItemHighlighted }} />)
-      expect(onItemHighlighted).toHaveBeenCalledWith('apple', { index: 0 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'apple',
+        expect.objectContaining({ index: 0, reason: 'none' }),
+      )
     })
 
     it('reports highlighted value and index on ArrowDown and ArrowUp', () => {
@@ -2428,10 +2459,16 @@ describe('select.Root', () => {
 
       const listbox = screen.getByRole('listbox')
       fireEvent.keyDown(listbox, { key: 'ArrowDown' })
-      expect(onItemHighlighted).toHaveBeenCalledWith('banana', { index: 1 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'banana',
+        expect.objectContaining({ index: 1, reason: 'keyboard' }),
+      )
 
       fireEvent.keyDown(listbox, { key: 'ArrowUp' })
-      expect(onItemHighlighted).toHaveBeenCalledWith('apple', { index: 0 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'apple',
+        expect.objectContaining({ index: 0, reason: 'keyboard' }),
+      )
     })
 
     it('reports highlighted value and index on Home and End', () => {
@@ -2441,10 +2478,16 @@ describe('select.Root', () => {
 
       const listbox = screen.getByRole('listbox')
       fireEvent.keyDown(listbox, { key: 'End' })
-      expect(onItemHighlighted).toHaveBeenCalledWith('cherry', { index: 2 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'cherry',
+        expect.objectContaining({ index: 2, reason: 'keyboard' }),
+      )
 
       fireEvent.keyDown(listbox, { key: 'Home' })
-      expect(onItemHighlighted).toHaveBeenCalledWith('apple', { index: 0 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'apple',
+        expect.objectContaining({ index: 0, reason: 'keyboard' }),
+      )
     })
 
     it('reports highlighted value and index on pointerMove hover', () => {
@@ -2453,7 +2496,10 @@ describe('select.Root', () => {
       onItemHighlighted.mockClear()
 
       fireEvent.pointerMove(screen.getByRole('option', { name: 'Cherry' }))
-      expect(onItemHighlighted).toHaveBeenCalledWith('cherry', { index: 2 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'cherry',
+        expect.objectContaining({ index: 2, reason: 'pointer' }),
+      )
     })
 
     it('reports undefined and index -1 on pointerLeave', () => {
@@ -2464,7 +2510,10 @@ describe('select.Root', () => {
       onItemHighlighted.mockClear()
 
       fireEvent.pointerLeave(cherry)
-      expect(onItemHighlighted).toHaveBeenCalledWith(undefined, { index: -1 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        undefined,
+        expect.objectContaining({ index: -1, reason: 'pointer' }),
+      )
     })
 
     it('reports undefined and index -1 when popup closes', () => {
@@ -2474,7 +2523,10 @@ describe('select.Root', () => {
 
       fireEvent.keyDown(document, { key: 'Escape' })
       flush()
-      expect(onItemHighlighted).toHaveBeenCalledWith(undefined, { index: -1 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        undefined,
+        expect.objectContaining({ index: -1, reason: 'none' }),
+      )
     })
 
     it('skips disabled items and reports actual DOM index of highlighted item', () => {
@@ -2492,7 +2544,10 @@ describe('select.Root', () => {
       onItemHighlighted.mockClear()
 
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowDown' })
-      expect(onItemHighlighted).toHaveBeenCalledWith('cherry', { index: 2 })
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        'cherry',
+        expect.objectContaining({ index: 2, reason: 'keyboard' }),
+      )
     })
 
     it('does not fire duplicate callbacks when the same item remains highlighted', () => {

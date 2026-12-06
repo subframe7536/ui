@@ -9,6 +9,7 @@ export interface ToggleGroupContextValue {
   disabled: Accessor<boolean>
   loopFocus: Accessor<boolean>
   orientation: Accessor<Orientation>
+  activeElement?: Accessor<HTMLElement | null>
 }
 
 export const [ToggleGroupContextProvider, useToggleGroupContext, useOptionalToggleGroupContext] =

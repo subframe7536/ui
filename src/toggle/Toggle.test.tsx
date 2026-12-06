@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { REASONS } from '../internals/reasons'
 import { ToggleGroupContextProvider } from '../internals/toggle-group-context'
+import { ToggleGroup } from '../toggle-group'
 
 import { Toggle, ToggleDataAttributes } from './index'
 
@@ -332,6 +333,28 @@ describe('<Toggle />', () => {
       expect(button.classList.contains('is-pressed')).toBe(true)
       expect(button.style.opacity).toBe('1')
       expect(button.getAttribute('data-state-pressed')).toBe('true')
+    })
+  })
+
+  describe('prop: render', () => {
+    it('passes composite props from ToggleGroup', () => {
+      const renderSpy = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <ToggleGroup defaultValue={['left']}>
+          <Toggle
+            value="left"
+            render={(renderProps) => {
+              renderSpy(renderProps)
+              return <button type="button" {...renderProps} />
+            }}
+          >
+            Left
+          </Toggle>
+        </ToggleGroup>
+      ))
+
+      expect(renderSpy.mock.lastCall?.[0]).toHaveProperty('tabindex', 0)
     })
   })
 })

@@ -140,7 +140,7 @@ export function ToggleGroup<Value extends string = string>(
   const orientation = (): Orientation => props.orientation ?? 'horizontal'
 
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
-  let activeElement: HTMLElement | null = null
+  const [activeElement, setActiveElement] = createSignal<HTMLElement | null>(null)
 
   const [groupValue, setGroupValueState] = createControllableValue<
     ReadonlyArray<Value>,
@@ -198,19 +198,16 @@ export function ToggleGroup<Value extends string = string>(
     }
 
     let target: HTMLElement | undefined
+    const prevActive = untrack(activeElement)
     if (preferred && items.includes(preferred) && !isElementDisabled(preferred)) {
       target = preferred
-    } else if (
-      activeElement &&
-      items.includes(activeElement) &&
-      !isElementDisabled(activeElement)
-    ) {
-      target = activeElement
+    } else if (prevActive && items.includes(prevActive) && !isElementDisabled(prevActive)) {
+      target = prevActive
     } else {
       target = items.find((item) => !isElementDisabled(item))
     }
 
-    activeElement = target ?? null
+    setActiveElement(target ?? null)
     for (const item of items) {
       if (isElementDisabled(item)) {
         if (!(item instanceof HTMLButtonElement) || !item.disabled) {
@@ -344,6 +341,7 @@ export function ToggleGroup<Value extends string = string>(
     disabled,
     loopFocus,
     orientation,
+    activeElement,
   }
 
   const rest = omit(

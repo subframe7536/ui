@@ -1,8 +1,4 @@
 /**
- * Present when the pointer is over the scroll area.
- */
-export const hovering = 'data-hovering'
-/**
  * Present when the user scrolls inside the scroll area.
  */
 export const scrolling = 'data-scrolling'

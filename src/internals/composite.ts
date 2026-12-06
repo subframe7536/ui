@@ -258,6 +258,7 @@ export interface CreateCompositeNavigationOptions<T extends CompositeItem> {
    * Used when no explicit keyboard/pointer override is active for the current default value.
    */
   defaultActiveIndex?: (items: ReadonlyArray<T>) => number
+  preserveActiveIndex?: Accessor<boolean>
   onActiveIndexChange?: (index: number, item: T | undefined) => void
 }
 
@@ -288,7 +289,7 @@ export function createCompositeNavigation<T extends CompositeItem>(
   const activeIndex = createMemo(() => {
     const def = defaultIndex()
     const override = overrideState()
-    if (override !== null && override.forDefault === def) {
+    if (override !== null && (override.forDefault === def || options.preserveActiveIndex?.())) {
       return override.index
     }
     return def

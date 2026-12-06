@@ -18,6 +18,7 @@ import {
   useOptionalSelectGroupContext,
   useSelectContext,
 } from '../root/SelectRootContext'
+import type { SelectRootHighlightEventReason } from '../root/SelectRootContext'
 
 export interface SelectItemState extends Record<string, unknown> {
   /**
@@ -112,12 +113,12 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     return filterCtx.matchesQuery(text)
   })
 
-  function highlightSelf() {
+  function highlightSelf(reason: SelectRootHighlightEventReason = REASONS.none, event?: Event) {
     if (!ctx.open() || disabled()) {
       return
     }
     if (ctx.highlightedId() !== id()) {
-      ctx.setHighlightedId(id())
+      ctx.setHighlightedId(id(), reason, event)
     }
   }
 
@@ -233,14 +234,14 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
               event.preventDefault()
             }
           })}
-          onFocus={composeHandlers(props.onFocus, () => {
-            highlightSelf()
+          onFocus={composeHandlers(props.onFocus, (event) => {
+            highlightSelf(REASONS.none, event)
           })}
-          onPointerDown={composeHandlers(props.onPointerDown, () => {
+          onPointerDown={composeHandlers(props.onPointerDown, (event) => {
             if (filterCtx) {
               filterCtx.setKeyboardModality(false)
             }
-            highlightSelf()
+            highlightSelf(REASONS.pointer, event)
           })}
           onPointerMove={composeHandlers(props.onPointerMove, (event) => {
             if (event.pointerType === 'touch' || !ctx.highlightItemOnHover()) {
@@ -249,7 +250,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
             if (filterCtx) {
               filterCtx.setKeyboardModality(false)
             }
-            highlightSelf()
+            highlightSelf(REASONS.pointer, event)
           })}
           onPointerLeave={composeHandlers(props.onPointerLeave, (event) => {
             if (
@@ -268,13 +269,13 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
             ) {
               return
             }
-            ctx.setHighlightedId(undefined)
+            ctx.setHighlightedId(undefined, REASONS.pointer, event)
           })}
           onClick={composeHandlers(props.onClick, (event) => {
             if (disabled() || ctx.readOnly()) {
               return
             }
-            highlightSelf()
+            highlightSelf(REASONS.pointer, event)
             const details = createChangeEventDetails(
               REASONS.itemPress,
               event,

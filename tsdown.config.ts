@@ -45,6 +45,7 @@ const componentEntries = {
   'toggle-group': './src/toggle-group/index.ts',
   toolbar: './src/toolbar/index.ts',
   tooltip: './src/tooltip/index.ts',
+  'unstable-use-media-query': './src/unstable-use-media-query/index.ts',
 }
 
 const entry = {

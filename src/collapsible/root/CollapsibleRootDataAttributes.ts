@@ -7,10 +7,6 @@ export const open = 'data-open'
  */
 export const closed = 'data-closed'
 /**
- * Present when the collapsible is disabled.
- */
-export const disabled = 'data-disabled'
-/**
  * Present when the collapsible begins animating in.
  */
 export const startingStyle = 'data-starting-style'

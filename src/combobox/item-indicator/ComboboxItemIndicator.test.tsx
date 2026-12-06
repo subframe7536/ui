@@ -5,6 +5,34 @@ import { describe, expect, it } from 'vitest'
 import { Combobox } from '../index'
 
 describe('<Combobox.ItemIndicator />', () => {
+  it('hides the indicator when the item comparator returns undefined', () => {
+    render(() => (
+      <Combobox.Root
+        value="apple"
+        // @ts-expect-error JavaScript comparators can return undefined for a non-match.
+        isItemEqualToValue={(item, value) => (item === value ? true : undefined)}
+      >
+        <Combobox.List>
+          <Combobox.Item value="apple">
+            Apple
+            <Combobox.ItemIndicator data-testid="selected" />
+          </Combobox.Item>
+          <Combobox.Item value="banana">
+            Banana
+            <Combobox.ItemIndicator data-testid="unselected" />
+          </Combobox.Item>
+        </Combobox.List>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(screen.getByTestId('selected').hasAttribute('data-selected')).toBe(true)
+    expect(screen.getByRole('option', { name: 'Banana' }).getAttribute('aria-selected')).toBe(
+      'false',
+    )
+    expect(screen.queryByTestId('unselected')).toBeNull()
+  })
+
   it('updates a mounted indicator when its item becomes unselected', () => {
     render(() => (
       <Combobox.Root defaultOpen defaultValue="apple">

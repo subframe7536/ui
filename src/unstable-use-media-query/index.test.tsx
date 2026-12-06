@@ -1,0 +1,69 @@
+import { render, screen } from '@solidjs/testing-library'
+import { flush } from 'solid-js'
+import { describe, expect, it, vi } from 'vitest'
+
+import { useMediaQuery } from './index'
+
+function createMatchMedia(initialMatches: boolean) {
+  const listeners = new Set<() => void>()
+  const mediaQueryList = {
+    matches: initialMatches,
+    addEventListener: vi.fn<(_type: string, listener: () => void) => void>(
+      (_type: string, listener: () => void) => {
+        listeners.add(listener)
+      },
+    ),
+    removeEventListener: vi.fn<(_type: string, listener: () => void) => void>(
+      (_type: string, listener: () => void) => {
+        listeners.delete(listener)
+      },
+    ),
+  }
+  const matchMedia = vi.fn<() => typeof mediaQueryList>(
+    () => mediaQueryList,
+  ) as unknown as typeof window.matchMedia
+
+  return {
+    matchMedia,
+    listeners,
+    setMatches(matches: boolean) {
+      mediaQueryList.matches = matches
+      listeners.forEach((listener) => listener())
+    },
+  }
+}
+
+describe('useMediaQuery', () => {
+  function Test(props: { query: string; options: useMediaQuery.Options }) {
+    const matches = useMediaQuery(() => props.query, props.options)
+    return <span data-testid="result">{String(matches())}</span>
+  }
+
+  it('returns defaultMatches when matchMedia is unavailable', () => {
+    render(() => <Test query="(min-width: 600px)" options={{ matchMedia: null! }} />)
+    expect(screen.getByTestId('result').textContent).toBe('false')
+
+    render(() => (
+      <Test query="(min-width: 600px)" options={{ matchMedia: null!, defaultMatches: true }} />
+    ))
+    expect(screen.getAllByTestId('result')[1]!.textContent).toBe('true')
+  })
+
+  it('subscribes to the provided matchMedia and updates on change', () => {
+    const media = createMatchMedia(false)
+
+    const { unmount } = render(() => (
+      <Test query="@media (min-width: 600px)" options={{ matchMedia: media.matchMedia }} />
+    ))
+
+    expect(media.matchMedia).toHaveBeenCalledWith('(min-width: 600px)')
+    expect(screen.getByTestId('result').textContent).toBe('false')
+
+    media.setMatches(true)
+    flush()
+    expect(screen.getByTestId('result').textContent).toBe('true')
+
+    unmount()
+    expect(media.listeners.size).toBe(0)
+  })
+})

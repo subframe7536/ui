@@ -11,14 +11,6 @@ export const closed = 'data-closed'
  */
 export const anchorHidden = 'data-anchor-hidden'
 /**
- * Present when the select popup is animating in.
- */
-export const startingStyle = 'data-starting-style'
-/**
- * Present when the select popup is animating out.
- */
-export const endingStyle = 'data-ending-style'
-/**
  * Indicates which side the popup is positioned relative to the trigger.
  * @type {'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start'}
  */

@@ -29,7 +29,7 @@ describe('<Accordion.Item />', () => {
     expect(item0.getAttribute(AccordionItemDataAttributes.index)).toBe('0')
     expect(item1.getAttribute(AccordionItemDataAttributes.index)).toBe('1')
     expect(header0.getAttribute(AccordionHeaderDataAttributes.index)).toBe('0')
-    expect(item0.hasAttribute(AccordionItemDataAttributes.closed)).toBe(true)
+    expect(item0.hasAttribute('data-closed')).toBe(true)
 
     fireEvent.click(screen.getByRole('button', { name: 'First' }))
 

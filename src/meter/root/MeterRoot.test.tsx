@@ -268,5 +268,22 @@ describe('<Meter.Root />', () => {
 
       expect(screen.getByTestId('value').textContent).toBe(expectedValue)
     })
+
+    it('updates formatted aria-valuetext when locale switches from en-US to de-DE', () => {
+      const format: Intl.NumberFormatOptions = { maximumFractionDigits: 1 }
+      const [locale, setLocale] = createSignal('en-US')
+
+      render(() => <Meter.Root value={1234.5} max={2000} format={format} locale={locale()} />)
+
+      expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe(
+        (1234.5).toLocaleString('en-US', format),
+      )
+
+      setLocale('de-DE')
+      flush()
+      expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe(
+        (1234.5).toLocaleString('de-DE', format),
+      )
+    })
   })
 })

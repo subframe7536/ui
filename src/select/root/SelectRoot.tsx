@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
-import { createChangeEventDetails } from '../../internals/event-details'
+import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import { getFilter } from '../../internals/filter'
 import { useFormContext } from '../../internals/form-context'
@@ -33,25 +33,30 @@ import type {
   SelectRegisteredItem,
   SelectRootChangeEventDetails,
   SelectRootChangeEventReason,
+  SelectRootHighlightEventDetails,
+  SelectRootHighlightEventReason,
+  SelectRootOpenChangeEventDetails,
 } from './SelectRootContext'
 
-export type { SelectRootChangeEventDetails, SelectRootChangeEventReason }
+export type {
+  SelectRootChangeEventDetails,
+  SelectRootChangeEventReason,
+  SelectRootHighlightEventDetails,
+  SelectRootHighlightEventReason,
+  SelectRootOpenChangeEventDetails,
+}
 
 export interface SelectRootState {}
 
 export interface SelectRootActions {
   /**
-   * Imperatively closes the select popup.
-   */
-  close: () => void
-  /**
    * Imperatively unmounts the select popup.
    */
   unmount: () => void
-}
-
-export interface SelectItemHighlightedEventDetails {
-  index: number
+  /**
+   * Imperatively closes the select popup.
+   */
+  close: () => void
 }
 
 export type SelectItemsInput<Value> =
@@ -86,7 +91,7 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
    * Callback fired when an item is highlighted or unhighlighted.
    */
   onItemHighlighted?:
-    | ((value: Value | undefined, eventDetails: SelectItemHighlightedEventDetails) => void)
+    | ((value: Value | undefined, eventDetails: SelectRootHighlightEventDetails) => void)
     | undefined
   /**
    * When `true`, multiple items can be selected at once.
@@ -107,7 +112,9 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
   /**
    * Event handler called when the select popup is opened or closed.
    */
-  onOpenChange?: ((open: boolean, eventDetails: SelectRootChangeEventDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, eventDetails: SelectRootOpenChangeEventDetails) => void)
+    | undefined
   /**
    * Event handler called after any animations complete when the select popup is opened or closed.
    */
@@ -235,12 +242,21 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     },
   })
 
-  const [open, setOpenState] = createControllableValue<boolean, SelectRootChangeEventDetails>({
+  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
+  const preventUnmountFlag = new WeakSet<SelectRootOpenChangeEventDetails>()
+
+  const [open, setOpenState] = createControllableValue<boolean, SelectRootOpenChangeEventDetails>({
     value: () => props.open,
     defaultValue: () => props.defaultOpen ?? false,
     onChange(nextOpen, eventDetails) {
       props.onOpenChange?.(nextOpen, eventDetails)
     },
+  })
+
+  createEffect(open, (isOpen) => {
+    if (isOpen) {
+      setUnmountPrevented(false)
+    }
   })
 
   const transition = createTransitionStatus({
@@ -249,6 +265,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
       props.onOpenChangeComplete?.(nextOpen)
     },
   })
+
+  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
 
   const defaultListId = createId(() => (props.id ? `${props.id}-list` : undefined), 'select-list')
   const [listId, setListId] = createSignal(() => defaultListId())
@@ -268,14 +286,21 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 
   const items = () => sortItemsByDomOrder(registeredItems())
 
-  function setHighlightedId(nextId: string | undefined) {
+  function setHighlightedId(
+    nextId: string | undefined,
+    reason: SelectRootHighlightEventReason = REASONS.none,
+    event?: Event,
+  ) {
     const prevId = untrack(highlightedId)
     setHighlightedIdState(nextId)
     if (prevId !== nextId && props.onItemHighlighted) {
       const list = untrack(items)
       const index = nextId ? list.findIndex((item) => item.id === nextId) : -1
       const item = index >= 0 ? list[index] : undefined
-      props.onItemHighlighted(item ? (item.value as Value) : undefined, { index })
+      const details = createGenericEventDetails(reason, event as never, {
+        index,
+      }) as SelectRootHighlightEventDetails
+      props.onItemHighlighted(item ? (item.value as Value) : undefined, details)
     }
   }
 
@@ -455,7 +480,19 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     if (nextOpen && disabled()) {
       return
     }
-    setOpenState(nextOpen, eventDetails)
+    const openDetails: SelectRootOpenChangeEventDetails = Object.assign(eventDetails, {
+      preventUnmountOnClose() {
+        preventUnmountFlag.add(openDetails)
+      },
+    })
+    setOpenState(nextOpen, openDetails)
+    if (!openDetails.isCanceled) {
+      if (!nextOpen && preventUnmountFlag.has(openDetails)) {
+        setUnmountPrevented(true)
+      } else if (nextOpen) {
+        setUnmountPrevented(false)
+      }
+    }
   }
 
   function lookupItemsLabel(itemValue: unknown): JSX.Element | undefined {
@@ -558,6 +595,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
           setOpen(false, createChangeEventDetails(REASONS.imperativeAction))
         },
         unmount() {
+          setUnmountPrevented(false)
           if (untrack(open)) {
             setOpen(false, createChangeEventDetails(REASONS.imperativeAction))
           }
@@ -583,7 +621,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 
   const contextValue: SelectContextValue = {
     open,
-    mounted: transition.mounted,
+    mounted,
     transitionStatus: transition.transitionStatus,
     transition,
     value,
@@ -721,4 +759,7 @@ export namespace SelectRoot {
   export type Actions = SelectRootActions
   export type ChangeEventReason = SelectRootChangeEventReason
   export type ChangeEventDetails = SelectRootChangeEventDetails
+  export type OpenChangeEventDetails = SelectRootOpenChangeEventDetails
+  export type HighlightEventReason = SelectRootHighlightEventReason
+  export type HighlightEventDetails = SelectRootHighlightEventDetails
 }

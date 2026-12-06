@@ -35,8 +35,35 @@ export interface CollapsiblePanelController {
   panelId: Accessor<string>
   shouldRender: Accessor<boolean>
   isHidden: Accessor<boolean>
+  persistStartingStyle: Accessor<boolean>
   dimensions: Accessor<CollapsiblePanelDimensions>
   setPanelEl: (el: HTMLElement | null) => void
+}
+
+function hasNonZeroDuration(duration: string | undefined): boolean {
+  if (!duration) {
+    return false
+  }
+  return duration.split(',').some((value) => {
+    const parsed = Number.parseFloat(value.trim())
+    return Number.isFinite(parsed) && parsed > 0
+  })
+}
+
+function isCssKeyframeAnimation(element: HTMLElement): boolean {
+  const win = element.ownerDocument.defaultView
+  if (!win || typeof win.getComputedStyle !== 'function') {
+    return false
+  }
+  const styles = win.getComputedStyle(element)
+  if (hasNonZeroDuration(styles.transitionDuration)) {
+    return false
+  }
+  const hasAnimationName = styles.animationName
+    .split(',')
+    .map((name) => name.trim())
+    .some((name) => name !== '' && name !== 'none')
+  return hasAnimationName && hasNonZeroDuration(styles.animationDuration)
 }
 
 function getDimensions(element: HTMLElement): CollapsiblePanelDimensions {
@@ -94,6 +121,7 @@ export function createCollapsiblePanel(
   const { context, id: idProp, hiddenUntilFound, keepMounted } = options
 
   const [panelEl, setPanelEl] = createSignal<HTMLElement | null>(null)
+  const [isKeyframeAnim, setIsKeyframeAnim] = createSignal(false)
   const [dimensions, setDimensions] = createSignal<CollapsiblePanelDimensions>({
     height: undefined,
     width: undefined,
@@ -120,6 +148,8 @@ export function createCollapsiblePanel(
     Boolean(keepMounted() || hiddenUntilFound() || context.mounted() || context.open())
 
   const isHidden = (): boolean => !context.open() && !context.mounted()
+  const persistStartingStyle = (): boolean =>
+    Boolean(hiddenUntilFound() && isHidden() && !isKeyframeAnim())
 
   createEffect(
     () => ({
@@ -132,6 +162,7 @@ export function createCollapsiblePanel(
       if (!el) {
         return
       }
+      setIsKeyframeAnim(isCssKeyframeAnimation(el))
       if (open && status === 'starting') {
         const restoreLayoutStyles = resetLayoutStyles(el)
         setDimensions(getDimensions(el))
@@ -179,8 +210,13 @@ export function createCollapsiblePanel(
         }
         return
       }
+      const hadStartingStyle = el.hasAttribute('data-starting-style')
       const eventDetails = createChangeEventDetails(REASONS.none, event)
       context.setOpen(true, eventDetails)
+
+      if (!eventDetails.isCanceled && hadStartingStyle) {
+        el.removeAttribute('data-starting-style')
+      }
 
       if (eventDetails.isCanceled || !untrack(context.open)) {
         if (revertTimeoutId !== undefined) {
@@ -189,6 +225,9 @@ export function createCollapsiblePanel(
         revertTimeoutId = setTimeout(() => {
           revertTimeoutId = undefined
           if (!untrack(context.open) && untrack(hiddenUntilFound)) {
+            if (hadStartingStyle) {
+              el.setAttribute('data-starting-style', '')
+            }
             el.setAttribute('hidden', 'until-found')
           }
         }, 0)
@@ -208,6 +247,7 @@ export function createCollapsiblePanel(
     panelId,
     shouldRender,
     isHidden,
+    persistStartingStyle,
     dimensions,
     setPanelEl,
   }
@@ -333,7 +373,9 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
         data-open={context.open() ? '' : undefined}
         data-closed={context.open() ? undefined : ''}
         data-disabled={context.disabled() ? '' : undefined}
-        data-starting-style={context.transitionStatus() === 'starting' ? '' : undefined}
+        data-starting-style={
+          context.transitionStatus() === 'starting' || panel.persistStartingStyle() ? '' : undefined
+        }
         data-ending-style={context.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}

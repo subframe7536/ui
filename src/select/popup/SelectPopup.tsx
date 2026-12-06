@@ -83,8 +83,13 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     return -1
   }
 
-  function highlightItem(itemId: string, itemEl: HTMLElement | undefined) {
-    ctx.setHighlightedId(itemId)
+  function highlightItem(
+    itemId: string,
+    itemEl: HTMLElement | undefined,
+    reason: 'keyboard' | 'pointer' | 'none' = REASONS.none,
+    event?: Event,
+  ) {
+    ctx.setHighlightedId(itemId, reason, event)
     if (itemEl) {
       if (!filterCtx) {
         focusWithoutScrolling(itemEl)
@@ -96,13 +101,17 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     }
   }
 
-  function highlightByIndex(index: number) {
+  function highlightByIndex(
+    index: number,
+    reason: 'keyboard' | 'pointer' | 'none' = REASONS.none,
+    event?: Event,
+  ) {
     const list = untrack(ctx.items)
     const item = list[index]
     if (!item || untrack(item.disabled)) {
       return
     }
-    highlightItem(item.id, untrack(item.element))
+    highlightItem(item.id, untrack(item.element), reason, event)
   }
 
   let focusedInputForOpen = false
@@ -266,7 +275,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       return untrack(ctx.items).findIndex((item) => item.id === id)
     },
     onMatch(_item, index) {
-      highlightByIndex(index)
+      highlightByIndex(index, REASONS.keyboard)
     },
   })
 
@@ -330,7 +339,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const next = findNextEnabledIndex(currentIndex, 1)
           if (next >= 0) {
-            highlightByIndex(next)
+            highlightByIndex(next, REASONS.keyboard, event)
           }
           return
         }
@@ -339,7 +348,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const next = findNextEnabledIndex(currentIndex < 0 ? 0 : currentIndex, -1)
           if (next >= 0) {
-            highlightByIndex(next)
+            highlightByIndex(next, REASONS.keyboard, event)
           }
           return
         }
@@ -348,7 +357,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const first = list.findIndex((item) => !item.disabled())
           if (first >= 0) {
-            highlightByIndex(first)
+            highlightByIndex(first, REASONS.keyboard, event)
           }
           return
         }
@@ -357,7 +366,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           for (let i = list.length - 1; i >= 0; i -= 1) {
             if (!list[i]!.disabled()) {
-              highlightByIndex(i)
+              highlightByIndex(i, REASONS.keyboard, event)
               break
             }
           }

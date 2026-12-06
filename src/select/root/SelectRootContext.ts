@@ -2,7 +2,10 @@ import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
-import type { BaseUIChangeEventDetails } from '../../internals/event-details'
+import type {
+  BaseUIChangeEventDetails,
+  BaseUIHighlightEventDetails,
+} from '../../internals/event-details'
 import type { FieldRootState } from '../../internals/field-root-context'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import type { REASONS } from '../../internals/reasons'
@@ -25,6 +28,27 @@ export type SelectRootChangeEventReason =
   | typeof REASONS.none
 
 export type SelectRootChangeEventDetails = BaseUIChangeEventDetails<SelectRootChangeEventReason>
+
+export type SelectRootOpenChangeEventDetails = SelectRootChangeEventDetails & {
+  /** Prevents the popup from unmounting until the `unmount` action is called. */
+  preventUnmountOnClose: () => void
+}
+
+export type SelectRootHighlightEventReason =
+  | typeof REASONS.keyboard
+  | typeof REASONS.pointer
+  | typeof REASONS.none
+
+export type SelectRootHighlightEventDetails = BaseUIHighlightEventDetails<
+  SelectRootHighlightEventReason,
+  {
+    /**
+     * The index of the highlighted item among the rendered items, or `-1` when no item is
+     * highlighted. In a filterable select, only the items that match the query are rendered.
+     */
+    index: number
+  }
+>
 
 export interface SelectRegisteredItem {
   id: string
@@ -53,7 +77,11 @@ export interface SelectContextValue {
   setOpen: (nextOpen: boolean, eventDetails: SelectRootChangeEventDetails) => void
   getLabelForValue: (itemValue: unknown) => JSX.Element | undefined
   highlightedId: Accessor<string | undefined>
-  setHighlightedId: (id: string | undefined) => void
+  setHighlightedId: (
+    id: string | undefined,
+    reason?: SelectRootHighlightEventReason,
+    event?: Event,
+  ) => void
   items: Accessor<Array<SelectRegisteredItem>>
   registerItem: (item: SelectRegisteredItem) => () => void
   rootId: Accessor<string | undefined>

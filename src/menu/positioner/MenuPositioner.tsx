@@ -151,9 +151,21 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   })
 
   const isContextMenuRoot = createMemo(() => ctx.parent().type === 'context-menu')
-  const requestedSide = createMemo<Side>(() => props.side ?? (ctx.nested() ? 'right' : 'bottom'))
+  const requestedSide = createMemo<Side>(() => {
+    if (props.side !== undefined) {
+      return props.side
+    }
+    const p = ctx.parent()
+    if (p.type === 'menu') {
+      return 'right'
+    }
+    if (p.type === 'menubar') {
+      return p.context.orientation() === 'vertical' ? 'right' : 'bottom'
+    }
+    return 'bottom'
+  })
   const requestedAlign = createMemo<Align>(
-    () => props.align ?? (ctx.nested() || isContextMenuRoot() ? 'start' : 'center'),
+    () => props.align ?? (ctx.parent().type !== undefined ? 'start' : 'center'),
   )
 
   createEffect(
