@@ -17,7 +17,7 @@ import { useLabelableContext, useLabelableId } from '../internals/labelable-prov
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../internals/types'
-import { createId } from '../internals/utils'
+import { createGetterState, createId } from '../internals/utils'
 
 import { RadioGroupContextProvider } from './RadioGroupContext'
 import type { RadioCompositeItem, RadioGroupContextValue } from './RadioGroupContext'
@@ -398,7 +398,16 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'readOnly',
+          'required',
+        ])}
         id={props.id}
         role="radiogroup"
         aria-required={required() ? 'true' : undefined}

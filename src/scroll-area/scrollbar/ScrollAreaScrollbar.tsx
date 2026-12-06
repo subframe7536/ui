@@ -208,7 +208,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
     root.handlePointerDown(event)
   }
 
-  const state = (): ScrollAreaScrollbarState => ({
+  const state: ScrollAreaScrollbarState = {
     get scrolling() {
       return scrolling()
     },
@@ -239,7 +239,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
     get orientation() {
       return orientation()
     },
-  })
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const isVertical = vertical()
@@ -264,7 +264,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
             [ScrollAreaScrollbarCssVars.scrollAreaThumbWidth]: `${thumb.width}px`,
           }),
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     return mergeStyles(baseStyle, userStyle)
   }
 
@@ -313,7 +313,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
           })}
           onPointerUp={composeHandlers(props.onPointerUp, root.handlePointerUp)}
           onPointerCancel={composeHandlers(props.onPointerCancel, root.handlePointerUp)}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
+          class={typeof props.class === 'function' ? props.class(state) : props.class}
           style={resolvedStyle()}
         />
       </ScrollAreaScrollbarContextProvider>

@@ -3,6 +3,7 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeClassValue } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { SCROLL_AREA_CONTENT_CLASS_NAME } from '../constants'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
@@ -80,7 +81,16 @@ export function ScrollAreaContent(props: ScrollAreaContentProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={root.viewportState}
+      state={createGetterState(root.viewportState, [
+        'scrolling',
+        'hasOverflowX',
+        'hasOverflowY',
+        'overflowXStart',
+        'overflowXEnd',
+        'overflowYStart',
+        'overflowYEnd',
+        'cornerHidden',
+      ])}
       role="presentation"
       data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
       data-has-overflow-x={!root.hiddenState().x ? '' : undefined}

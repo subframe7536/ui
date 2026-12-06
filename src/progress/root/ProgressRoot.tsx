@@ -4,6 +4,7 @@ import { createMemo, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 
 import { ProgressRootProvider, formatRangeValue } from './ProgressRootContext'
 import type { ProgressRootContextValue } from './ProgressRootContext'
@@ -163,7 +164,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, ['status'])}
         role="progressbar"
         aria-labelledby={labelId()}
         aria-valuemax={max()}

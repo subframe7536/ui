@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 
@@ -24,7 +25,7 @@ export function ProgressTrack(props: ProgressTrackProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={ctx.state}
+      state={createGetterState(ctx.state, ['status'])}
       data-complete={ctx.status() === 'complete' ? '' : undefined}
       data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
       data-progressing={ctx.status() === 'progressing' ? '' : undefined}

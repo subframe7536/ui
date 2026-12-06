@@ -5,6 +5,7 @@ import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { RadioRootState } from '../root/RadioRoot'
 import { useRadioRootContext } from '../root/RadioRootContext'
 
@@ -55,11 +56,18 @@ export function RadioIndicator(props: RadioIndicatorProps): JSX.Element {
       <Render
         defaultTag="span"
         render={props.render}
-        state={
-          new Proxy({} as RadioIndicatorState, {
-            get: (_, key) => state()[key as keyof RadioIndicatorState],
-          })
-        }
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'checked',
+          'readOnly',
+          'required',
+          'transitionStatus',
+        ])}
         data-checked={state().checked ? '' : undefined}
         data-unchecked={state().checked ? undefined : ''}
         data-disabled={state().disabled ? '' : undefined}

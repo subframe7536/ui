@@ -3,7 +3,7 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 
@@ -43,7 +43,7 @@ export function ProgressLabel(props: ProgressLabelProps): JSX.Element {
     <Render
       defaultTag="span"
       render={props.render}
-      state={ctx.state}
+      state={createGetterState(ctx.state, ['status'])}
       role="presentation"
       data-complete={ctx.status() === 'complete' ? '' : undefined}
       data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}

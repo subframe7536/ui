@@ -16,7 +16,7 @@ import {
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import { useRadioGroupContext } from '../../radio-group/RadioGroupContext'
 import type { RadioCompositeItem } from '../../radio-group/RadioGroupContext'
 
@@ -383,11 +383,17 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       <Render
         defaultTag="span"
         render={props.render}
-        state={
-          new Proxy({} as RadioRootState, {
-            get: (_, key) => state()[key as keyof RadioRootState],
-          })
-        }
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'checked',
+          'readOnly',
+          'required',
+        ])}
         id={rootId()}
         role="radio"
         {...(isNativeButton()

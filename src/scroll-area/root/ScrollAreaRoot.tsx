@@ -6,7 +6,7 @@ import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import { DISABLE_SCROLLBAR_CSS, SCROLL_AREA_CONTENT_CSS, SCROLL_TIMEOUT } from '../constants'
 import * as ScrollAreaScrollbarDataAttributes from '../scrollbar/ScrollAreaScrollbarDataAttributes'
 import { containsElement, getOffset, mergeStyles } from '../utils/getOffset'
@@ -377,7 +377,16 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'scrolling',
+          'hasOverflowX',
+          'hasOverflowY',
+          'overflowXStart',
+          'overflowXEnd',
+          'overflowYStart',
+          'overflowYEnd',
+          'cornerHidden',
+        ])}
         role="presentation"
         data-hovering={hovering() ? '' : undefined}
         data-scrolling={scrolling() ? '' : undefined}
