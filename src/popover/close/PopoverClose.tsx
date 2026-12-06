@@ -1,16 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, untrack } from 'solid-js'
+import { createEffect, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 import { usePopoverContext } from '../root/PopoverRootContext'
 
@@ -51,24 +45,10 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PopoverCloseState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}
       tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}

@@ -1,15 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 
@@ -83,24 +76,11 @@ export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PreviewCardArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={reactiveState}
       aria-hidden="true"
       data-open={ctx.open() ? '' : undefined}
       data-closed={ctx.open() ? undefined : ''}

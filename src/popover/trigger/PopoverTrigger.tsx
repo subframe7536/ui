@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalPopoverContext } from '../root/PopoverRootContext'
 import type { PopoverHandle } from '../store/PopoverHandle'
@@ -194,22 +188,6 @@ export function PopoverTrigger<Payload = unknown>(
     'onMouseLeave',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PopoverTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   function activate(event: MouseEvent | KeyboardEvent) {
     const ctx = resolvedCtx()
     if (!ctx || disabled()) {
@@ -245,6 +223,9 @@ export function PopoverTrigger<Payload = unknown>(
 
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={state}
       id={triggerId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}

@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, Show, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, Show } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 import { useOptionalPasswordFieldToggleContext } from '../toggle/PasswordFieldToggleContext'
 
@@ -82,27 +77,12 @@ export function PasswordFieldToggleIndicator(
 
   const rest = omit(props, 'match', 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (
-          props.render as (
-            p: Record<string, unknown>,
-            s: PasswordFieldToggleIndicatorState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state()),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <Show when={transition.mounted()}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={state}
         aria-hidden="true"
         data-revealed={revealed() ? '' : undefined}
         data-disabled={disabled() ? '' : undefined}

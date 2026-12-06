@@ -1,16 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
 import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
@@ -93,24 +86,11 @@ export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PreviewCardPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={reactiveState}
       tabindex={-1}
       hidden={keepMounted() && !ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}

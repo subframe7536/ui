@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
 import { PasswordFieldToggleContextProvider } from './PasswordFieldToggleContext'
@@ -110,25 +104,12 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PasswordFieldToggleState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <PasswordFieldToggleContextProvider value={disabled}>
       <Render
+        defaultTag="button"
+        render={props.render}
+        state={state}
         aria-pressed={revealed() ? 'true' : 'false'}
         aria-controls={root.inputId()}
         data-revealed={revealed() ? '' : undefined}

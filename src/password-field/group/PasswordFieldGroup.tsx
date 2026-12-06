@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { PasswordFieldRoot } from '../root/PasswordFieldRoot'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
@@ -29,24 +24,11 @@ export function PasswordFieldGroup(props: PasswordFieldGroupProps): JSX.Element 
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PasswordFieldGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={root.state}
       data-revealed={root.state().revealed ? '' : undefined}
       data-disabled={root.state().disabled ? '' : undefined}
       data-valid={root.state().valid === true ? '' : undefined}
