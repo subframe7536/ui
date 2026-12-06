@@ -317,7 +317,7 @@ export function ToggleGroup<Value extends string = string>(
     nextItem.focus()
   }
 
-  const state = (): ToggleGroupState => ({
+  const state: ToggleGroupState = {
     get disabled() {
       return disabled()
     },
@@ -327,7 +327,7 @@ export function ToggleGroup<Value extends string = string>(
     get orientation() {
       return orientation()
     },
-  })
+  }
 
   const contextValue: ToggleGroupContextValue = {
     value: groupValue,
@@ -367,8 +367,8 @@ export function ToggleGroup<Value extends string = string>(
         data-orientation={orientation()}
         {...rest}
         ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
         onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
       />

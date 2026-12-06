@@ -183,14 +183,14 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     composite.handleKeyDown(event)
   }
 
-  const state = (): ToolbarRootState => ({
+  const state: ToolbarRootState = {
     get disabled() {
       return disabled()
     },
     get orientation() {
       return orientation()
     },
-  })
+  }
 
   const contextValue: ToolbarRootContextValue = {
     disabled,
@@ -225,8 +225,8 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />

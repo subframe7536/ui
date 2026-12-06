@@ -35,14 +35,14 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
     disabled,
   }
 
-  const state = (): ToolbarGroupState => ({
+  const state: ToolbarGroupState = {
     get disabled() {
       return disabled()
     },
     get orientation() {
       return orientation()
     },
-  })
+  }
 
   const rest = omit(props, 'disabled', 'render', 'class', 'style')
 
@@ -56,8 +56,8 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         data-orientation={orientation()}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </ToolbarGroupContextProvider>
   )

@@ -85,7 +85,7 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
     }
   }
 
-  const state = (): ToolbarInputState => ({
+  const state: ToolbarInputState = {
     get disabled() {
       return disabled()
     },
@@ -95,7 +95,7 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
     get focusable() {
       return focusableWhenDisabled()
     },
-  })
+  }
 
   const tabIndex = (): number | string =>
     typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
@@ -129,8 +129,8 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
       tabindex={tabIndex()}
       {...rest}
       ref={[props.ref, assignRef]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event) => {
         if (disabled()) {
           event.preventDefault()

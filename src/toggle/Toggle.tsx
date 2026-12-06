@@ -109,14 +109,14 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     },
   })
 
-  const state = (): ToggleState => ({
+  const state: ToggleState = {
     get disabled() {
       return disabled()
     },
     get pressed() {
       return pressed()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -155,8 +155,8 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
       tabindex={behavior.tabIndex()}
       {...rest}
       ref={[props.ref, (node) => setEl(node as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event) => {
         // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, () => {

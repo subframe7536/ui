@@ -42,11 +42,11 @@ export function ToolbarLink(props: ToolbarLinkProps): JSX.Element {
     return rootContext.registerItem(compositeItem)
   })
 
-  const state = (): ToolbarLinkState => ({
+  const state: ToolbarLinkState = {
     get orientation() {
       return orientation()
     },
-  })
+  }
 
   const tabIndex = (): number | string =>
     typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
@@ -64,8 +64,8 @@ export function ToolbarLink(props: ToolbarLinkProps): JSX.Element {
       tabindex={tabIndex()}
       {...rest}
       ref={[props.ref, (el) => setLinkElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

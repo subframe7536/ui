@@ -80,7 +80,7 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
         : undefined,
   })
 
-  const state = (): ToolbarButtonState => ({
+  const state: ToolbarButtonState = {
     get disabled() {
       return disabled()
     },
@@ -90,7 +90,7 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
     get focusable() {
       return focusableWhenDisabled()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -125,8 +125,8 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       tabindex={behavior.tabIndex()}
       {...rest}
       ref={[props.ref, (el) => setButtonElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event) => {
         if (untrack(disabled)) {
           event.preventDefault()
