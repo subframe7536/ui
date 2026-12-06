@@ -49,12 +49,7 @@ export function ToastContent(props: ToastContentProps): JSX.Element {
 
   const behind = () => rootCtx.visibleIndex() > 0
 
-  const state = (): ToastContentState => ({
-    expanded: rootCtx.expanded(),
-    behind: behind(),
-  })
-
-  const renderState: ToastContentState = {
+  const state: ToastContentState = {
     get expanded() {
       return rootCtx.expanded()
     },
@@ -63,19 +58,16 @@ export function ToastContent(props: ToastContentProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={renderState}
+      state={state}
       data-expanded={rootCtx.expanded() ? '' : undefined}
       data-behind={behind() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     />
   )
 }

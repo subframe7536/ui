@@ -45,11 +45,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
     type: () => (props.type ?? actionProps()?.type) as 'button' | 'submit' | 'reset' | undefined,
   })
 
-  const state = (): ToastActionState => ({
-    type: rootCtx.toast().type,
-  })
-
-  const renderState: ToastActionState = {
+  const state: ToastActionState = {
     get type() {
       return rootCtx.toast().type
     },
@@ -57,9 +53,6 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'disabled',
     'nativeButton',
     'children',
@@ -93,8 +86,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
     <Show when={shouldRender()}>
       <Render
         defaultTag="button"
-        render={props.render}
-        state={renderState}
+        state={state}
         data-type={rootCtx.toast().type}
         {...rest}
         {...mergedActionRest()}
@@ -105,8 +97,6 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
         role={button.role()}
         tabindex={button.tabIndex()}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onClick={composeHandlers(props.onClick, (event) => {
           button.handleClick(event, (ev) => {
             const actionOnClick = actionProps()?.onClick

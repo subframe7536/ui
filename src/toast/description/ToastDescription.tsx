@@ -49,30 +49,23 @@ export function ToastDescription(props: ToastDescriptionProps): JSX.Element {
     },
   )
 
-  const state = (): ToastDescriptionState => ({
-    type: rootCtx.toast().type,
-  })
-
-  const renderState: ToastDescriptionState = {
+  const state: ToastDescriptionState = {
     get type() {
       return rootCtx.toast().type
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'id', 'children', 'ref')
+  const rest = omit(props, 'id', 'children', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
         defaultTag="p"
-        render={props.render}
-        state={renderState}
+        state={state}
         data-type={rootCtx.toast().type}
         {...rest}
         id={id()}
         ref={[props.ref, (node) => setEl(node as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {resolvedChildren()}
       </Render>

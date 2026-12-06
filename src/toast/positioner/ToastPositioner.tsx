@@ -186,13 +186,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     setArrowEl(node)
   }
 
-  const state = (): ToastPositionerState => ({
-    side: side(),
-    align: align(),
-    anchorHidden: anchorHidden(),
-  })
-
-  const renderState: ToastPositionerState = {
+  const state: ToastPositionerState = {
     get side() {
       return side()
     },
@@ -204,7 +198,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? positionerProps()?.positionMethod ?? 'absolute'
     const toastIdx = toast().transitionStatus === 'ending' ? domIndex() : visibleIndex()
     const baseStyle: JSX.CSSProperties = {
@@ -213,20 +207,14 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
       left: '0',
       [ToastRootCssVars.index]: toastIdx,
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:${pos};top:0;left:0;${ToastRootCssVars.index}:${toastIdx};${userStyle}`
-    }
     return {
       ...baseStyle,
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
     'toast',
-    'render',
     'anchor',
     'positionMethod',
     'side',
@@ -238,8 +226,6 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     'arrowPadding',
     'sticky',
     'disableAnchorTracking',
-    'class',
-    'style',
     'ref',
     'collisionAvoidance',
   )
@@ -256,16 +242,14 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     >
       <Render
         defaultTag="div"
-        render={props.render}
-        state={renderState}
+        state={state}
         role="presentation"
         data-side={side()}
         data-align={align()}
         data-anchor-hidden={anchorHidden() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </ToastPositionerContext>
   )

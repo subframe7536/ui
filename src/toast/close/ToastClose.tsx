@@ -42,11 +42,7 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
     type: () => props.type as 'button' | 'submit' | 'reset' | undefined,
   })
 
-  const state = (): ToastCloseState => ({
-    type: rootCtx.toast().type,
-  })
-
-  const renderState: ToastCloseState = {
+  const state: ToastCloseState = {
     get type() {
       return rootCtx.toast().type
     },
@@ -54,9 +50,6 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'disabled',
     'nativeButton',
     'ref',
@@ -72,8 +65,7 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
   return (
     <Render
       defaultTag="button"
-      render={props.render}
-      state={renderState}
+      state={state}
       aria-hidden={!rootCtx.expanded() && !hasFocus() ? 'true' : 'false'}
       data-type={rootCtx.toast().type}
       {...rest}
@@ -84,8 +76,6 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
       role={button.role()}
       tabindex={button.tabIndex()}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         button.handleClick(event, () => {
           ctx.closeToast(untrack(() => rootCtx.toast().id))

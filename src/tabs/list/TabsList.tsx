@@ -145,22 +145,12 @@ export function TabsList(props: TabsListProps): JSX.Element {
     },
   }
 
-  const rest = omit(
-    props,
-    'activateOnFocus',
-    'loopFocus',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'onKeyDown',
-  )
+  const rest = omit(props, 'activateOnFocus', 'loopFocus', 'ref', 'onKeyDown')
 
   return (
     <TabsListContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="tablist"
         aria-orientation={root.orientation() === 'vertical' ? 'vertical' : undefined}
@@ -168,8 +158,6 @@ export function TabsList(props: TabsListProps): JSX.Element {
         data-activation-direction={root.tabActivationDirection()}
         {...rest}
         ref={[props.ref, (el) => setTabsListElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onKeyDown={
           composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'div'>['onKeyDown']
         }

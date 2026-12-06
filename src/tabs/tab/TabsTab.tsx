@@ -229,9 +229,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     'id',
     'type',
     'tabindex',
-    'render',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onFocus',
@@ -243,7 +240,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       state={state}
       role="tab"
       id={id()}
@@ -259,8 +255,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
       data-activation-direction={root.tabActivationDirection()}
       {...rest}
       ref={[props.ref, (el) => setTabElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'button'>['onClick']}
       onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'button'>['onFocus']}
       onPointerDown={

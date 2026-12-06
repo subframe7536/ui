@@ -107,23 +107,12 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
     },
   }
 
-  const rest = omit(
-    props,
-    'value',
-    'keepMounted',
-    'id',
-    'tabindex',
-    'render',
-    'class',
-    'style',
-    'ref',
-  )
+  const rest = omit(props, 'value', 'keepMounted', 'id', 'tabindex', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="tabpanel"
         id={id()}
@@ -139,8 +128,6 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setPanelElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

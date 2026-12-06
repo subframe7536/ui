@@ -398,30 +398,17 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     },
   }
 
-  const rest = omit(
-    props,
-    'value',
-    'defaultValue',
-    'orientation',
-    'onValueChange',
-    'render',
-    'class',
-    'style',
-    'ref',
-  )
+  const rest = omit(props, 'value', 'defaultValue', 'orientation', 'onValueChange', 'ref')
 
   return (
     <TabsRootContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         data-orientation={orientation()}
         data-activation-direction={tabActivationDirection()}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </TabsRootContextProvider>
   )
