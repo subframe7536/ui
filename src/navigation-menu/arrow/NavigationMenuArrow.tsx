@@ -1,15 +1,9 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, onCleanup, untrack } from 'solid-js'
+import { omit, onCleanup } from 'solid-js'
 
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
@@ -78,25 +72,11 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       aria-hidden="true"
       data-open={root.open() ? '' : undefined}
       data-closed={root.open() ? undefined : ''}

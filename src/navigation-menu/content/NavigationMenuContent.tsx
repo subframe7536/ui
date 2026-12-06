@@ -1,19 +1,15 @@
-import { Portal, dynamic } from '@solidjs/web'
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import type { NavigationMenuActivationDirection } from '../root/NavigationMenuRootContext'
@@ -140,26 +136,12 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuContentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   const renderContent = (isHidden: boolean): JSX.Element => (
     <NavigationMenuCompositeProvider value={composite}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         hidden={isHidden ? true : undefined}
         inert={!open() && mounted() && !focusInside() ? true : undefined}
         data-open={open() ? '' : undefined}

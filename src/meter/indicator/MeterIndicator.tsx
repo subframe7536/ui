@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 import type { MeterRootState } from '../root/MeterRoot'
 import { useMeterRootContext } from '../root/MeterRootContext'
@@ -41,24 +36,10 @@ export function MeterIndicator(props: MeterIndicatorProps): JSX.Element {
     return userStyle ? { ...baseStyle, ...userStyle } : baseStyle
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MeterIndicatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
       {...rest}
       class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
       style={mergedStyle()}

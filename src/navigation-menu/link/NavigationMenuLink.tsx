@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import type { CompositeItem } from '../../internals/composite'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import { useOptionalNavigationMenuCompositeContext } from '../utils/compositeContext'
 import { useFocusOutClose } from '../utils/useFocusOutClose'
@@ -102,25 +97,11 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element 
     'onBlur',
   )
 
-  const Render = (p: RenderElementProps<'a'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuLinkState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <a {...(p as ElementPropsOf<'a'>)} />
-  }
-
   return (
     <Render
+      defaultTag="a"
+      render={props.render}
+      state={state}
       aria-current={active() ? 'page' : undefined}
       data-active={active() ? '' : undefined}
       {...rest}

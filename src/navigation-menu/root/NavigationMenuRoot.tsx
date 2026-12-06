@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
@@ -13,19 +12,14 @@ import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type {
   TransitionStatus,
   TransitionStatusController,
 } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { BaseUIComponentProps, Side } from '../../internals/types'
 import * as NavigationMenuPositionerCssVars from '../positioner/NavigationMenuPositionerCssVars'
 import { CLOSE_DELAY, OPEN_DELAY } from '../utils/constants'
 import { setSharedFixedSize } from '../utils/setSharedFixedSize'
@@ -762,31 +756,14 @@ export function NavigationMenuRoot<Value = any>(
     'ref',
   )
 
-  const Render = (p: RenderElementProps<'nav'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    if (nested()) {
-      return <div {...(p as ElementPropsOf<'div'>)} />
-    }
-    return <nav {...(p as ElementPropsOf<'nav'>)} />
-  }
-
   return (
     <NavigationMenuRootProvider value={contextValue}>
       <Render
+        defaultTag={nested() ? 'div' : 'nav'}
+        render={props.render}
+        state={state}
         {...rest}
-        ref={[props.ref, (el) => setRootElement(el as HTMLElement)]}
+        ref={[props.ref, (el: HTMLElement) => setRootElement(el)]}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />

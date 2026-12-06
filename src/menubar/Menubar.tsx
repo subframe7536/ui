@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import { findBoundaryEnabledIndex, findNextEnabledIndex } from '../internals/com
 import { useDirection } from '../internals/direction-context'
 import { composeHandlers } from '../internals/events'
 import { REASONS } from '../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../internals/types'
+import { Render } from '../internals/render'
+import type { BaseUIComponentProps } from '../internals/types'
 import { createId } from '../internals/utils'
 import type { MenuRootChangeEventReason, MenuRootOrientation } from '../menu/root/MenuRootContext'
 
@@ -261,25 +256,12 @@ export function Menubar(props: MenubarProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenubarState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <MenubarProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="menubar"
         id={id()}
         aria-orientation={orientation()}

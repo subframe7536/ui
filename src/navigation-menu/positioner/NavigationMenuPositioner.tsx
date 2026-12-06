@@ -1,5 +1,4 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -10,14 +9,13 @@ import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/ove
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
   Align,
   BaseUIComponentProps,
   CollisionAvoidance,
   ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useNavigationMenuPortalContext } from '../portal/NavigationMenuPortalContext'
@@ -353,25 +351,6 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     'onMouseLeave',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (
-          renderProp as (
-            p: Record<string, unknown>,
-            s: NavigationMenuPositionerState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state()),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <NavigationMenuPositionerProvider
       value={{
@@ -384,6 +363,9 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
       }}
     >
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="presentation"
         hidden={!root.mounted() ? true : undefined}
         inert={!root.open() ? true : undefined}

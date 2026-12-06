@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
@@ -40,25 +35,11 @@ export function NavigationMenuIcon(props: NavigationMenuIconProps): JSX.Element 
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'children')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuIconState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <Render
+      defaultTag="span"
+      render={props.render}
+      state={state}
       aria-hidden="true"
       data-popup-open={isActiveItem() ? '' : undefined}
       {...rest}
