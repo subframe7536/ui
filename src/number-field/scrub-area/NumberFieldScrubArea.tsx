@@ -177,7 +177,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
   // Register global scrubbing pointer listeners while actively scrubbing.
   createEffect(
-    () => [isScrubbing(), root.state().disabled, root.state().readOnly] as const,
+    () => [isScrubbing(), root.disabled(), root.readOnly()] as const,
     ([scrubbing, disabled, readOnly]) => {
       if (!root.inputRef.current || disabled || readOnly || !scrubbing) {
         return
@@ -295,7 +295,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
   // Prevent touch scrolling while scrubbing.
   createEffect(
-    () => [scrubAreaEl(), root.state().disabled, root.state().readOnly] as const,
+    () => [scrubAreaEl(), root.disabled(), root.readOnly()] as const,
     ([el, disabled, readOnly]) => {
       if (!el || disabled || readOnly) {
         return
