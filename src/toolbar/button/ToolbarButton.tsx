@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers, ensureBaseUIEvent } from '../../internals/events'
@@ -7,8 +7,7 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
-import { useToolbarRootContext } from '../root/ToolbarRootContext'
-import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
+import { useToolbarCompositeItem, useToolbarRootContext } from '../root/ToolbarRootContext'
 
 export interface ToolbarButtonState extends ToolbarRootState {
   /**
@@ -51,26 +50,17 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
 
   const [buttonElement, setButtonElement] = createSignal<HTMLElement | null>(null)
 
-  const compositeItem: ToolbarCompositeItem = {
-    element: () => buttonElement() ?? undefined,
-    disabled: () => disabled() && !focusableWhenDisabled(),
-  }
-
-  createEffect(buttonElement, (el) => {
-    if (!el) {
-      return
-    }
-    return rootContext.registerItem(compositeItem)
-  })
+  const { tabIndex } = useToolbarCompositeItem(
+    buttonElement,
+    () => disabled() && !focusableWhenDisabled(),
+    () => props.tabindex,
+  )
 
   const behavior = createButtonBehavior({
     disabled,
     focusableWhenDisabled,
     nativeButton: isNativeButton,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : rootContext.getItemTabIndex(compositeItem),
+    tabIndex,
     type: () =>
       props.type === 'button' || props.type === 'submit' || props.type === 'reset'
         ? props.type

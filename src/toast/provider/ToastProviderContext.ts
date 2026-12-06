@@ -3,8 +3,6 @@ import { createMemo, createSignal, createStore, untrack } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
-import { createTimeout } from '../../internals/timeout-manager'
-import type { TimeoutController } from '../../internals/timeout-manager'
 import { generateToastId } from '../createToastManager'
 import type {
   ToastManagerAddOptions,
@@ -12,6 +10,7 @@ import type {
   ToastManagerUpdateOptions,
   ToastObject,
 } from '../useToastManager'
+import { createToastTimerPool } from '../utils/createToastTimerPool'
 import { isFocusVisible } from '../utils/focusVisible'
 import { resolvePromiseOptions } from '../utils/resolvePromiseOptions'
 
@@ -30,17 +29,6 @@ export interface ToastMetadata {
   domIndex: number
   visibleIndex: number
   offsetY: number
-}
-
-interface TimerInfo {
-  timeout?: TimeoutController | undefined
-  /** Timestamp of the last time the timeout started running. */
-  start: number
-  /** Full timeout duration, used to restart a timer that elapsed while throttled. */
-  delay: number
-  /** Time left before the toast auto-dismisses, excluding any paused time. */
-  remaining: number
-  callback: () => void
 }
 
 function createToastMetadata(toasts: ReadonlyArray<StoredToast>): Map<string, ToastMetadata> {
@@ -179,10 +167,16 @@ export function createToastProviderState(
   const isEmpty = createMemo(() => store.toasts.length === 0)
   const expanded = createMemo(() => hovering() || focused())
 
-  const timers = new Map<string, TimerInfo>()
   const endingIds = new Set<string>()
-  let areTimersPaused = false
-  let areTimersSuspended = false
+  const {
+    hasTimer,
+    scheduleTimer,
+    pauseTimers,
+    resumeTimers,
+    clearTimer,
+    clearTimers,
+    dispose: disposeTimers,
+  } = createToastTimerPool({ isExpandedOrOutOfFocusNow })
 
   function setToastElement(id: string, el: HTMLElement | null) {
     if (el) {
@@ -206,90 +200,6 @@ export function createToastProviderState(
 
   function getToastOffsetY(id: string): number {
     return toastMetadata().get(id)?.offsetY ?? 0
-  }
-
-  function resetPausedStateIfNoTimersRemain() {
-    if (timers.size === 0) {
-      areTimersPaused = false
-    }
-  }
-
-  function handleTimerFired(id: string) {
-    timers.delete(id)
-    resetPausedStateIfNoTimersRemain()
-  }
-
-  function stopTimers() {
-    timers.forEach((timer) => {
-      if (timer.timeout?.isStarted()) {
-        timer.timeout.clear()
-        timer.remaining = Math.max(timer.remaining - (Date.now() - timer.start), 0)
-      }
-    })
-  }
-
-  function startTimers() {
-    timers.forEach((timer, id) => {
-      timer.remaining = timer.remaining > 0 ? timer.remaining : timer.delay
-      timer.timeout ??= createTimeout()
-      timer.timeout.start(timer.remaining, () => {
-        handleTimerFired(id)
-        timer.callback()
-      })
-      timer.start = Date.now()
-    })
-  }
-
-  function pauseTimers() {
-    if (areTimersPaused) {
-      return
-    }
-    areTimersPaused = true
-    stopTimers()
-  }
-
-  function resumeTimers() {
-    if (!areTimersPaused) {
-      return
-    }
-    areTimersPaused = false
-    if (!areTimersSuspended) {
-      startTimers()
-    }
-  }
-
-  function clearTimers() {
-    timers.forEach((timer) => {
-      timer.timeout?.clear()
-    })
-    timers.clear()
-    areTimersPaused = false
-  }
-
-  function clearTimer(id: string) {
-    const timer = timers.get(id)
-    timer?.timeout?.clear()
-    timers.delete(id)
-    resetPausedStateIfNoTimersRemain()
-  }
-
-  function scheduleTimer(id: string, delay: number, callback: () => void) {
-    const start = Date.now()
-    const shouldStartActive = !areTimersSuspended && !isExpandedOrOutOfFocusNow()
-    const currentTimeout = shouldStartActive ? createTimeout() : undefined
-
-    currentTimeout?.start(delay, () => {
-      handleTimerFired(id)
-      callback()
-    })
-
-    timers.set(id, {
-      timeout: currentTimeout,
-      start,
-      delay,
-      remaining: delay,
-      callback,
-    })
   }
 
   function syncProviderProps(nextTimeout: number, nextLimit: number) {
@@ -386,17 +296,17 @@ export function createToastProviderState(
         nextType !== 'loading' &&
         nextTimeoutVal > 0
 
-      const hasTimer = timers.has(id)
+      const timerPresent = hasTimer(id)
       const timeoutChanged = prevTimeoutVal !== nextTimeoutVal
 
-      if (!shouldHaveTimer && hasTimer) {
+      if (!shouldHaveTimer && timerPresent) {
         clearTimer(id)
         return
       }
 
       if (
         shouldHaveTimer &&
-        (!hasTimer || timeoutChanged || timeoutUpdated || wasLoading || resetTimer)
+        (!timerPresent || timeoutChanged || timeoutUpdated || wasLoading || resetTimer)
       ) {
         clearTimer(id)
         scheduleTimer(id, nextTimeoutVal, () => closeToast(id))
@@ -634,12 +544,6 @@ export function createToastProviderState(
     resumeTimers()
     setHovering(false)
     setFocused(false)
-  }
-
-  function disposeTimers() {
-    areTimersSuspended = true
-    stopTimers()
-    clearTimers()
   }
 
   return {

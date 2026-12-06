@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -53,8 +54,14 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   const triggerId = createId(() => props.id, 'dialog-trigger')
   const [el, setEl] = createSignal<HTMLElement>()
   const disabled = () => Boolean(props.disabled)
-  const isNativeButton = () =>
-    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
+  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+
+  const button = createButtonBehavior({
+    disabled,
+    nativeButton: isNativeButton,
+    tabIndex: () => props.tabindex as number | string | undefined,
+    type: () => props.type as 'button' | 'submit' | 'reset' | undefined,
+  })
 
   const resolvedCtx = createMemo(() => {
     const handle = props.handle
@@ -131,6 +138,8 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     'disabled',
     'handle',
     'payload',
+    'type',
+    'tabindex',
     'ref',
     'id',
     'onClick',
@@ -168,23 +177,25 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       defaultTag="button"
       state={state}
       id={props.id}
-      type={isNativeButton() ? (props.type ?? 'button') : undefined}
-      role={isNativeButton() ? undefined : 'button'}
-      tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
-      disabled={isNativeButton() ? disabled() : undefined}
-      aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
+      type={button.type()}
+      role={button.role()}
+      tabindex={button.tabIndex()}
+      disabled={button.disabled()}
+      aria-disabled={button.ariaDisabled()}
       aria-haspopup="dialog"
       aria-expanded={isTriggerOpen() ? 'true' : 'false'}
       aria-controls={isTriggerOpen() ? resolvedCtx()?.popupId() : undefined}
       data-popup-open={isTriggerOpen() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-disabled={button.dataDisabled()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return
         }
-        activate(event)
+        if (button.handleClick(event)) {
+          activate(event)
+        }
       })}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (disabled() || isNativeButton()) {

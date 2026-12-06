@@ -1,11 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import type { ToolbarRoot } from '../root/ToolbarRoot'
-import { useToolbarRootContext } from '../root/ToolbarRootContext'
-import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
+import { useToolbarCompositeItem, useToolbarRootContext } from '../root/ToolbarRootContext'
 
 export interface ToolbarLinkState extends Record<string, unknown> {
   /**
@@ -29,29 +28,18 @@ export function ToolbarLink(props: ToolbarLinkProps): JSX.Element {
 
   const [linkElement, setLinkElement] = createSignal<HTMLElement | null>(null)
 
-  const compositeItem: ToolbarCompositeItem = {
-    element: () => linkElement() ?? undefined,
+  const { tabIndex } = useToolbarCompositeItem(
+    linkElement,
     // Links cannot be disabled, but they still occupy a focusable composite item slot.
-    disabled: () => false,
-  }
-
-  createEffect(linkElement, (el) => {
-    if (!el) {
-      return
-    }
-    return rootContext.registerItem(compositeItem)
-  })
+    () => false,
+    () => props.tabindex,
+  )
 
   const state: ToolbarLinkState = {
     get orientation() {
       return orientation()
     },
   }
-
-  const tabIndex = (): number | string =>
-    typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-      ? props.tabindex
-      : rootContext.getItemTabIndex(compositeItem)
 
   const rest = omit(props, 'ref', 'tabindex')
 

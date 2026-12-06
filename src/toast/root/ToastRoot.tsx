@@ -3,26 +3,15 @@ import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
-import {
-  applyDirectionalDamping,
-  getDismissDirection,
-  getDisplacement,
-  getElementTransform,
-  shouldCancelReverseSwipe,
-  updateSwipeCancelBaseline,
-} from '../../internals/overlay/swipe-math'
 import type { SwipeDirection } from '../../internals/overlay/swipe-math'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import type { ToastObject as ToastObjectType } from '../useToastManager'
+import { createToastSwipe } from '../utils/createToastSwipe'
 
 import { ToastRootContext } from './ToastRootContext'
 import * as ToastRootCssVars from './ToastRootCssVars'
-
-const SWIPE_THRESHOLD = 40
-const MIN_DRAG_THRESHOLD = 1
-const TOAST_SWIPE_IGNORE_SELECTOR = '[data-base-ui-swipe-ignore],[data-swipe-ignore]'
 
 export type ToastRootToastObject<Data extends object = any> = ToastObjectType<Data>
 
@@ -95,44 +84,34 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     return Array.isArray(dir) ? dir : [dir]
   })
 
-  const swipeEnabled = () => swipeDirections().length > 0
-
-  const [currentSwipeDirection, setCurrentSwipeDirection] = createSignal<
-    SwipeDirection | undefined
-  >(undefined)
-  const [isSwiping, setIsSwiping] = createSignal(false)
-  const [isRealSwipe, setIsRealSwipe] = createSignal(false)
-  const [dragOffset, setDragOffset] = createSignal({ x: 0, y: 0 })
-  const [initialTransform, setInitialTransform] = createSignal({ x: 0, y: 0, scale: 1 })
   const [titleId, setTitleId] = createSignal<string | undefined>(undefined)
   const [descriptionId, setDescriptionId] = createSignal<string | undefined>(undefined)
-  const [lockedDirection, setLockedDirection] = createSignal<'horizontal' | 'vertical' | null>(null)
   const [el, setEl] = createSignal<HTMLDivElement | null>(null)
 
   let lastToastId: string | undefined
-  let dragStartPos = { x: 0, y: 0 }
-  let initialTransformSnapshot = { x: 0, y: 0, scale: 1 }
-  let intendedSwipeDirection: SwipeDirection | undefined
-  let maxSwipeDisplacement = 0
-  let cancelledSwipe = false
-  let swipeCancelBaseline = { x: 0, y: 0 }
-  let isFirstPointerMove = false
-  let dragOffsetSnapshot = { x: 0, y: 0 }
-  let activePointerId: number | null = null
-  let dragAbortController: AbortController | null = null
 
   const domIndex = createMemo(() => ctx.getToastIndex(toast().id))
   const visibleIndex = createMemo(() => ctx.getToastVisibleIndex(toast().id))
   const offsetY = createMemo(() => ctx.getToastOffsetY(toast().id))
 
-  function setResolvedDragOffset(nextDragOffset: { x: number; y: number }) {
-    dragOffsetSnapshot = nextDragOffset
-    setDragOffset(nextDragOffset)
-  }
+  const {
+    currentSwipeDirection,
+    isSwiping,
+    dragOffset,
+    initialTransform,
+    resetSwipe,
+    handlePointerDown,
+    handlePointerMove,
+    handleSwipeEnd,
+  } = createToastSwipe({
+    element: el,
+    swipeDirections,
+    onDismiss: () => ctx.closeToast(untrack(() => toast().id)),
+    onPauseTimers: ctx.pauseTimers,
+    onSetHovering: ctx.setHovering,
+  })
 
   onCleanup(() => {
-    dragAbortController?.abort()
-    dragAbortController = null
     if (lastToastId) {
       ctx.setToastElement(lastToastId, null)
     }
@@ -244,212 +223,13 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
       }
 
       if (lastToastId !== undefined) {
-        setCurrentSwipeDirection(undefined)
-        setInitialTransform({ x: 0, y: 0, scale: 1 })
-        setResolvedDragOffset({ x: 0, y: 0 })
+        resetSwipe()
       }
 
       lastToastId = id
       recalculateHeight()
     },
   )
-
-  // Non-passive touchmove listener blocks native scrolling while dragging on iOS.
-  createEffect(
-    () => [swipeEnabled(), el()] as const,
-    ([enabled, element]) => {
-      if (!enabled || !element) {
-        return
-      }
-
-      function preventDefaultTouchMove(event: TouchEvent) {
-        const target = (event.composedPath()[0] ?? event.target) as Node | null
-        if (activePointerId === null || !target || !containsComposed(element!, target)) {
-          return
-        }
-        event.preventDefault()
-      }
-
-      element.addEventListener('touchmove', preventDefaultTouchMove, { passive: false })
-      return () => {
-        element.removeEventListener('touchmove', preventDefaultTouchMove)
-      }
-    },
-  )
-
-  function handleSwipeEnd(event: PointerEvent) {
-    if (event.pointerId !== activePointerId) {
-      return
-    }
-
-    activePointerId = null
-    dragAbortController?.abort()
-    dragAbortController = null
-    setIsSwiping(false)
-    setIsRealSwipe(false)
-    setLockedDirection(null)
-
-    const deltaX = dragOffsetSnapshot.x - initialTransformSnapshot.x
-    const deltaY = dragOffsetSnapshot.y - initialTransformSnapshot.y
-    const dirs = untrack(swipeDirections)
-    const dismissDirection =
-      event.type === 'pointercancel' || cancelledSwipe
-        ? undefined
-        : getDismissDirection(dirs, deltaX, deltaY, SWIPE_THRESHOLD)
-
-    if (dismissDirection) {
-      setCurrentSwipeDirection(dismissDirection)
-      ctx.closeToast(untrack(() => toast().id))
-    } else {
-      setResolvedDragOffset({ x: initialTransformSnapshot.x, y: initialTransformSnapshot.y })
-      setCurrentSwipeDirection(undefined)
-    }
-  }
-
-  function handlePointerDown(event: PointerEvent) {
-    if (!untrack(swipeEnabled)) {
-      return
-    }
-    if (event.button !== 0) {
-      return
-    }
-
-    if (event.pointerType === 'touch') {
-      ctx.pauseTimers()
-    }
-
-    const target = (event.composedPath()[0] ?? event.target) as HTMLElement | null
-    const isInteractiveElement =
-      target &&
-      typeof target.closest === 'function' &&
-      target.closest(`button,a,input,textarea,[role="button"],${TOAST_SWIPE_IGNORE_SELECTOR}`)
-
-    if (isInteractiveElement) {
-      return
-    }
-
-    cancelledSwipe = false
-    intendedSwipeDirection = undefined
-    maxSwipeDisplacement = 0
-    activePointerId = event.pointerId
-    dragStartPos = { x: event.clientX, y: event.clientY }
-    swipeCancelBaseline = dragStartPos
-
-    const element = event.currentTarget as HTMLElement
-    const transform = getElementTransform(element)
-    initialTransformSnapshot = transform
-    setInitialTransform(transform)
-    setResolvedDragOffset({ x: transform.x, y: transform.y })
-
-    ctx.setHovering(true)
-    setIsSwiping(true)
-    setIsRealSwipe(false)
-    setLockedDirection(null)
-    isFirstPointerMove = true
-
-    dragAbortController?.abort()
-    const controller = new AbortController()
-    dragAbortController = controller
-
-    const doc = element.ownerDocument
-    doc.addEventListener('pointerup', handleSwipeEnd, { signal: controller.signal })
-    doc.addEventListener('pointercancel', handleSwipeEnd, { signal: controller.signal })
-
-    if (typeof element.setPointerCapture === 'function') {
-      try {
-        element.setPointerCapture(event.pointerId)
-      } catch {
-        // Ignore NotFoundError for synthetic PointerEvents in tests.
-      }
-    }
-  }
-
-  function handlePointerMove(event: PointerEvent) {
-    if (!untrack(swipeEnabled) || event.pointerId !== activePointerId) {
-      return
-    }
-
-    event.preventDefault()
-
-    if (isFirstPointerMove) {
-      dragStartPos = { x: event.clientX, y: event.clientY }
-      isFirstPointerMove = false
-    }
-
-    const { clientY, clientX, movementX, movementY } = event
-
-    swipeCancelBaseline = updateSwipeCancelBaseline(
-      swipeCancelBaseline,
-      { x: clientX, y: clientY },
-      { x: movementX ?? 0, y: movementY ?? 0 },
-    )
-
-    const deltaX = clientX - dragStartPos.x
-    const deltaY = clientY - dragStartPos.y
-    const cancelDeltaY = clientY - swipeCancelBaseline.y
-    const cancelDeltaX = clientX - swipeCancelBaseline.x
-
-    const dirs = untrack(swipeDirections)
-    const hasHorizontal = dirs.includes('left') || dirs.includes('right')
-    const hasVertical = dirs.includes('up') || dirs.includes('down')
-    let resolvedLockedDirection = untrack(lockedDirection)
-
-    if (!untrack(isRealSwipe) && Math.hypot(deltaX, deltaY) >= MIN_DRAG_THRESHOLD) {
-      setIsRealSwipe(true)
-      if (hasHorizontal && hasVertical) {
-        resolvedLockedDirection = Math.abs(deltaX) > Math.abs(deltaY) ? 'horizontal' : 'vertical'
-        setLockedDirection(resolvedLockedDirection)
-      }
-    }
-
-    if (!intendedSwipeDirection) {
-      let candidate: SwipeDirection | undefined
-      if (resolvedLockedDirection === 'vertical') {
-        if (deltaY !== 0) {
-          candidate = deltaY > 0 ? 'down' : 'up'
-        }
-      } else if (resolvedLockedDirection === 'horizontal') {
-        if (deltaX !== 0) {
-          candidate = deltaX > 0 ? 'right' : 'left'
-        }
-      } else if (Math.abs(deltaX) >= Math.abs(deltaY)) {
-        candidate = deltaX > 0 ? 'right' : 'left'
-      } else {
-        candidate = deltaY > 0 ? 'down' : 'up'
-      }
-
-      if (candidate && dirs.includes(candidate)) {
-        intendedSwipeDirection = candidate
-        maxSwipeDisplacement = getDisplacement(candidate, deltaX, deltaY)
-        setCurrentSwipeDirection(candidate)
-      }
-    } else {
-      const direction = intendedSwipeDirection
-      const currentDisplacement = getDisplacement(direction, cancelDeltaX, cancelDeltaY)
-      maxSwipeDisplacement = Math.max(maxSwipeDisplacement, currentDisplacement)
-
-      if (currentDisplacement > SWIPE_THRESHOLD) {
-        cancelledSwipe = false
-        setCurrentSwipeDirection(direction)
-      } else if (shouldCancelReverseSwipe(dirs, maxSwipeDisplacement, currentDisplacement)) {
-        cancelledSwipe = true
-      }
-    }
-
-    const dampedDelta = applyDirectionalDamping(deltaX, deltaY, dirs)
-    let newOffsetX = initialTransformSnapshot.x
-    let newOffsetY = initialTransformSnapshot.y
-
-    if (resolvedLockedDirection !== 'vertical' && hasHorizontal) {
-      newOffsetX += dampedDelta.x
-    }
-
-    if (resolvedLockedDirection !== 'horizontal' && hasVertical) {
-      newOffsetY += dampedDelta.y
-    }
-
-    setResolvedDragOffset({ x: newOffsetX, y: newOffsetY })
-  }
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
@@ -494,7 +274,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     const swipingNow = isSwiping()
     const currentToast = toast()
 
-    const baseStyle: JSX.CSSProperties = {
+    return {
       transition: swipingNow ? 'none' : undefined,
       transform: swipingNow
         ? `translateX(${offset.x}px) translateY(${offset.y}px) scale(${init.scale})`
@@ -505,9 +285,6 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         currentToast.transitionStatus === 'ending' ? domIndex() : visibleIndex(),
       [ToastRootCssVars.offsetY]: `${offsetY()}px`,
       ...(currentToast.height ? { [ToastRootCssVars.height]: `${currentToast.height}px` } : {}),
-    }
-    return {
-      ...baseStyle,
     }
   }
 

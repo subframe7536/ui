@@ -95,17 +95,21 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     manageFocus: () => true,
   })
 
+  const findTargetItemIndex = (target: Node): number => {
+    const list = untrack(composite.items)
+    return list.findIndex((item) => {
+      const el = untrack(item.element)
+      return el === target || Boolean(el?.contains(target))
+    })
+  }
+
   const handleFocusIn = (event: FocusEvent): void => {
     const target = event.target
     if (!rootElement || !(target instanceof Node)) {
       return
     }
 
-    const list = untrack(composite.items)
-    const focusedIndex = list.findIndex((item) => {
-      const el = untrack(item.element)
-      return el === target || Boolean(el?.contains(target))
-    })
+    const focusedIndex = findTargetItemIndex(target)
 
     if (focusedIndex !== -1) {
       composite.setActiveIndex(focusedIndex)
@@ -162,11 +166,7 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     }
 
     if (target instanceof Node) {
-      const list = untrack(composite.items)
-      const targetIndex = list.findIndex((item) => {
-        const el = untrack(item.element)
-        return el === target || Boolean(el?.contains(target))
-      })
+      const targetIndex = findTargetItemIndex(target)
       if (targetIndex !== -1 && targetIndex !== untrack(composite.activeIndex)) {
         composite.setActiveIndex(targetIndex)
       }

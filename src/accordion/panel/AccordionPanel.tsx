@@ -1,8 +1,10 @@
 import type { JSX } from '@solidjs/web'
 import { Show, omit } from 'solid-js'
 
-import { createCollapsiblePanel, mergePanelStyle } from '../../collapsible/panel/CollapsiblePanel'
-import { useCollapsibleRootContext } from '../../collapsible/root/CollapsibleRootContext'
+import {
+  createCollapsiblePanel,
+  getPanelDimensionsStyle,
+} from '../../collapsible/panel/CollapsiblePanel'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -35,7 +37,7 @@ export interface AccordionPanelProps
 export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
   const rootContext = useAccordionRootContext()
   const itemContext = useAccordionItemContext()
-  const collapsible = useCollapsibleRootContext()
+  const { collapsible } = itemContext
 
   const hiddenUntilFound = (): boolean => props.hiddenUntilFound ?? rootContext.hiddenUntilFound()
   const keepMounted = (): boolean => props.keepMounted ?? rootContext.keepMounted()
@@ -53,16 +55,7 @@ export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
     },
   })
 
-  const mergedStyle = (): JSX.CSSProperties | string =>
-    mergePanelStyle(
-      AccordionPanelCssVars.accordionPanelHeight,
-      AccordionPanelCssVars.accordionPanelWidth,
-      panel.dimensions(),
-      props.style,
-      state,
-    )
-
-  const rest = omit(props, 'style', 'ref', 'id', 'hiddenUntilFound', 'keepMounted')
+  const rest = omit(props, 'ref', 'id', 'hiddenUntilFound', 'keepMounted')
 
   return (
     <Show when={panel.shouldRender()}>
@@ -86,7 +79,11 @@ export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
         data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}
-        style={mergedStyle()}
+        baseStyle={getPanelDimensionsStyle(
+          AccordionPanelCssVars.accordionPanelHeight,
+          AccordionPanelCssVars.accordionPanelWidth,
+          panel.dimensions(),
+        )}
       />
     </Show>
   )

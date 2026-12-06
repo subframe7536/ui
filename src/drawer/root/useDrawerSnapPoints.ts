@@ -1,10 +1,8 @@
-import { createEffect, createMemo, createSignal } from 'solid-js'
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
-import { useDialogContext } from '../../dialog/root/DialogRootContext'
 import { clamp, ownerDocument, ownerWindow } from '../utils/swipe-dismiss'
 
-import { useDrawerRootContext } from './DrawerRootContext'
 import type { DrawerRootContextValue, DrawerSnapPoint } from './DrawerRootContext'
 
 export interface ResolvedDrawerSnapPoint {
@@ -92,16 +90,26 @@ export interface DrawerSnapPointsController {
   viewportHeight: Accessor<number>
   resolvedSnapPoints: Accessor<Array<ResolvedDrawerSnapPoint>>
   activeSnapPointOffset: Accessor<number | null>
+  measureViewportHeight: (viewportEl?: HTMLElement | undefined) => void
 }
 
-export function createDrawerSnapPoints(): DrawerSnapPointsController {
-  const dialogCtx = useDialogContext()
-  const drawerCtx = useDrawerRootContext()
+export interface CreateDrawerSnapPointsOptions {
+  snapPoints: Accessor<Array<DrawerSnapPoint> | undefined>
+  activeSnapPoint: Accessor<DrawerSnapPoint | null>
+  setActiveSnapPoint: DrawerRootContextValue['setActiveSnapPoint']
+  popupHeight: Accessor<number>
+  viewportElement: Accessor<HTMLElement | undefined>
+}
 
+export function createDrawerSnapPoints(
+  options: CreateDrawerSnapPointsOptions,
+): DrawerSnapPointsController {
   const [viewportHeight, setViewportHeight] = createSignal(0)
   const [rootFontSize, setRootFontSize] = createSignal(16)
 
-  function measureViewportHeight(viewportEl: HTMLElement | undefined) {
+  function measureViewportHeight(
+    viewportEl: HTMLElement | undefined = untrack(options.viewportElement),
+  ) {
     const doc = ownerDocument(viewportEl)
     const html = doc.documentElement
     const win = ownerWindow(viewportEl)
@@ -114,31 +122,24 @@ export function createDrawerSnapPoints(): DrawerSnapPointsController {
     }
   }
 
-  createEffect(
-    () => ({
-      viewportEl: drawerCtx.viewportElement(),
-      mounted: dialogCtx.mounted(),
-      open: dialogCtx.open(),
-    }),
-    ({ viewportEl }) => {
-      measureViewportHeight(viewportEl)
+  createEffect(options.viewportElement, (viewportEl) => {
+    measureViewportHeight(viewportEl)
 
-      if (!viewportEl || typeof ResizeObserver !== 'function') {
-        return
-      }
+    if (!viewportEl || typeof ResizeObserver !== 'function') {
+      return
+    }
 
-      const resizeObserver = new ResizeObserver(() => measureViewportHeight(viewportEl))
-      resizeObserver.observe(viewportEl)
-      return () => {
-        resizeObserver.disconnect()
-      }
-    },
-  )
+    const resizeObserver = new ResizeObserver(() => measureViewportHeight(viewportEl))
+    resizeObserver.observe(viewportEl)
+    return () => {
+      resizeObserver.disconnect()
+    }
+  })
 
   const resolvedSnapPoints = createMemo<Array<ResolvedDrawerSnapPoint>>(() => {
-    const snapPoints = drawerCtx.snapPoints()
+    const snapPoints = options.snapPoints()
     const vpHeight = viewportHeight()
-    const pHeight = drawerCtx.popupHeight()
+    const pHeight = options.popupHeight()
     const fontSize = rootFontSize()
 
     if (!snapPoints || snapPoints.length === 0 || vpHeight <= 0 || pHeight <= 0) {
@@ -189,7 +190,7 @@ export function createDrawerSnapPoints(): DrawerSnapPointsController {
   })
 
   const resolvedActiveSnapPoint = createMemo<ResolvedDrawerSnapPoint | undefined>(() => {
-    const active = drawerCtx.activeSnapPoint()
+    const active = options.activeSnapPoint()
     if (active === null) {
       return undefined
     }
@@ -201,7 +202,7 @@ export function createDrawerSnapPoints(): DrawerSnapPointsController {
     }
 
     const vpHeight = viewportHeight()
-    const pHeight = drawerCtx.popupHeight()
+    const pHeight = options.popupHeight()
     const maxHeight = Math.min(pHeight, vpHeight)
     const resolvedHeight = resolveSnapPointValue(active, vpHeight, rootFontSize())
     if (resolvedHeight === null) {
@@ -221,12 +222,13 @@ export function createDrawerSnapPoints(): DrawerSnapPointsController {
   )
 
   return {
-    snapPoints: drawerCtx.snapPoints,
-    activeSnapPoint: drawerCtx.activeSnapPoint,
-    setActiveSnapPoint: drawerCtx.setActiveSnapPoint,
-    popupHeight: drawerCtx.popupHeight,
+    snapPoints: options.snapPoints,
+    activeSnapPoint: options.activeSnapPoint,
+    setActiveSnapPoint: options.setActiveSnapPoint,
+    popupHeight: options.popupHeight,
     viewportHeight,
     resolvedSnapPoints,
     activeSnapPointOffset,
+    measureViewportHeight,
   }
 }

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -32,36 +32,41 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
   const root = useScrollAreaRootContext()
   const scrollbar = useScrollAreaScrollbarContext()
 
-  const [thumbEl, setThumbEl] = createSignal<HTMLDivElement | null>(null)
+  let thumbEl: HTMLDivElement | null = null
 
   const vertical = (): boolean => scrollbar.orientation() === 'vertical'
   const scrolling = (): boolean => (vertical() ? root.scrollingY() : root.scrollingX())
 
-  createEffect(
-    () => ({
-      el: thumbEl(),
-      isVertical: vertical(),
-    }),
-    ({ el, isVertical }) => {
-      if (!el) {
-        return
+  createEffect(vertical, (isVertical) => {
+    if (!thumbEl) {
+      return
+    }
+    if (isVertical) {
+      root.thumbYRef.current = thumbEl
+    } else {
+      root.thumbXRef.current = thumbEl
+    }
+    return () => {
+      if (isVertical && root.thumbYRef.current === thumbEl) {
+        root.thumbYRef.current = null
+      } else if (!isVertical && root.thumbXRef.current === thumbEl) {
+        root.thumbXRef.current = null
       }
+    }
+  })
 
-      if (isVertical) {
-        root.thumbYRef.current = el
-      } else {
-        root.thumbXRef.current = el
-      }
-
-      return () => {
-        if (isVertical && root.thumbYRef.current === el) {
-          root.thumbYRef.current = null
-        } else if (!isVertical && root.thumbXRef.current === el) {
-          root.thumbXRef.current = null
-        }
-      }
-    },
-  )
+  onCleanup(() => {
+    if (!thumbEl) {
+      return
+    }
+    if (root.thumbYRef.current === thumbEl) {
+      root.thumbYRef.current = null
+    }
+    if (root.thumbXRef.current === thumbEl) {
+      root.thumbXRef.current = null
+    }
+    thumbEl = null
+  })
 
   const state: ScrollAreaThumbState = {
     get scrolling() {
@@ -101,7 +106,12 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
       ref={[
         props.ref,
         (el) => {
-          setThumbEl(el as HTMLDivElement)
+          thumbEl = el as HTMLDivElement
+          if (untrack(vertical)) {
+            root.thumbYRef.current = thumbEl
+          } else {
+            root.thumbXRef.current = thumbEl
+          }
         },
       ]}
       onPointerDown={composeHandlers(props.onPointerDown, root.handlePointerDown)}

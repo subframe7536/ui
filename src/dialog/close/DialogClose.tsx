@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
+import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -31,8 +32,14 @@ export interface DialogCloseProps
 export function DialogClose(props: DialogCloseProps): JSX.Element {
   const ctx = useDialogContext()
   const disabled = () => Boolean(props.disabled)
-  const isNativeButton = () =>
-    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
+  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+
+  const button = createButtonBehavior({
+    disabled,
+    nativeButton: isNativeButton,
+    tabIndex: () => props.tabindex as number | string | undefined,
+    type: () => props.type as 'button' | 'submit' | 'reset' | undefined,
+  })
 
   const state: DialogCloseState = {
     get disabled() {
@@ -40,40 +47,41 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'nativeButton', 'disabled', 'onClick', 'onKeyDown')
+  const rest = omit(
+    props,
+    'nativeButton',
+    'disabled',
+    'type',
+    'tabindex',
+    'onClick',
+    'onKeyDown',
+    'onKeyUp',
+  )
 
   return (
     <Render
       defaultTag="button"
       state={state}
-      type={isNativeButton() ? (props.type ?? 'button') : undefined}
-      role={isNativeButton() ? undefined : 'button'}
-      tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
-      disabled={isNativeButton() ? disabled() : undefined}
-      aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      type={button.type()}
+      role={button.role()}
+      tabindex={button.tabIndex()}
+      disabled={button.disabled()}
+      aria-disabled={button.ariaDisabled()}
+      data-disabled={button.dataDisabled()}
       {...rest}
       onClick={composeHandlers(props.onClick, (event) => {
-        if (disabled() || !ctx.open()) {
-          return
-        }
-        ctx.setOpen(
-          false,
-          createChangeEventDetails(REASONS.closePress, event, event.currentTarget as Element),
-        )
-      })}
-      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        if (disabled() || !ctx.open() || isNativeButton()) {
-          return
-        }
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
+        button.handleClick(event, (e) => {
+          if (!untrack(ctx.open)) {
+            return
+          }
           ctx.setOpen(
             false,
-            createChangeEventDetails(REASONS.closePress, event, event.currentTarget as Element),
+            createChangeEventDetails(REASONS.closePress, e, e.currentTarget as Element),
           )
-        }
+        })
       })}
+      onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}
+      onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
     />
   )
 }

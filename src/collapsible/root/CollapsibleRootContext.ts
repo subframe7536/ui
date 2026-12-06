@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { createSignal, untrack } from 'solid-js'
+import { createEffect, createSignal, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createContextProvider } from '../../internals/create-context-provider'
@@ -97,21 +97,11 @@ export function createCollapsibleRoot(
 
   const transition = createTransitionStatus({ open })
 
-  const defaultPanelId = createId(undefined, 'collapsible-panel')
-  const [registeredPanelId, setRegisteredPanelId] = createSignal<string | null | undefined>(
-    undefined,
-  )
-
-  const panelId = (): string | undefined => {
-    const reg = registeredPanelId()
-    return reg === null ? undefined : (reg ?? defaultPanelId())
-  }
-
-  const setPanelId = (
-    updater: (prev: string | null | undefined) => string | null | undefined,
-  ): void => {
-    setRegisteredPanelId((prev) => updater(prev))
-  }
+  const {
+    defaultId: defaultPanelId,
+    id: panelId,
+    setId: setPanelId,
+  } = createManagedId('collapsible-panel')
 
   const setOpen = (nextOpen: boolean, eventDetails: CollapsibleRootChangeEventDetails): boolean =>
     setOpenState(nextOpen, eventDetails)
@@ -151,6 +141,51 @@ export function createCollapsibleRoot(
     state,
     transitionStatus: transition.transitionStatus,
   }
+}
+
+/**
+ * Shared managed-ID pair used by `Collapsible` (panel ID) and `Accordion.Item` (trigger ID).
+ * @internal
+ */
+export function createManagedId(prefix: string): {
+  defaultId: Accessor<string>
+  id: Accessor<string | undefined>
+  setId: (updater: (prev: string | null | undefined) => string | null | undefined) => void
+} {
+  const defaultId = createId(undefined, prefix)
+  const [registeredId, setRegisteredId] = createSignal<string | null | undefined>(undefined)
+
+  const id = (): string | undefined => {
+    const reg = registeredId()
+    return reg === null ? undefined : (reg ?? defaultId())
+  }
+
+  const setId = (updater: (prev: string | null | undefined) => string | null | undefined): void => {
+    setRegisteredId((prev) => updater(prev))
+  }
+
+  return { defaultId, id, setId }
+}
+
+/**
+ * Registers an optional user/component DOM ID against a parent `createManagedId` owner.
+ * @internal
+ */
+export function useManagedIdRegistration(
+  idProp: Accessor<string | undefined>,
+  defaultId: Accessor<string>,
+  setId: (updater: (prev: string | null | undefined) => string | null | undefined) => void,
+): Accessor<string> {
+  const registeredId = (): string | undefined => idProp() || undefined
+
+  createEffect(registeredId, (regId) => {
+    setId((currentId) => regId ?? (currentId === null ? undefined : currentId))
+    return () => {
+      setId((currentId) => (currentId === regId ? null : currentId))
+    }
+  })
+
+  return () => registeredId() ?? defaultId()
 }
 
 /**

@@ -5,6 +5,7 @@ import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { mergeGetterState } from '../../internals/utils'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import * as ScrollAreaRootCssVars from '../root/ScrollAreaRootCssVars'
@@ -208,30 +209,9 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
     root.handlePointerDown(event)
   }
 
-  const state: ScrollAreaScrollbarState = {
+  const state: ScrollAreaScrollbarState = mergeGetterState(root.viewportState, {
     get scrolling() {
       return scrolling()
-    },
-    get hasOverflowX() {
-      return !root.hiddenState().x
-    },
-    get hasOverflowY() {
-      return !root.hiddenState().y
-    },
-    get overflowXStart() {
-      return root.overflowEdges().xStart
-    },
-    get overflowXEnd() {
-      return root.overflowEdges().xEnd
-    },
-    get overflowYStart() {
-      return root.overflowEdges().yStart
-    },
-    get overflowYEnd() {
-      return root.overflowEdges().yEnd
-    },
-    get cornerHidden() {
-      return root.hiddenState().corner
     },
     get hovering() {
       return root.hovering()
@@ -239,7 +219,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
     get orientation() {
       return orientation()
     },
-  }
+  })
 
   const baseStyle = (): JSX.CSSProperties | undefined => {
     const isVertical = vertical()

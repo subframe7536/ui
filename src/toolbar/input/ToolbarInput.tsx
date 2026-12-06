@@ -1,13 +1,12 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit, untrack } from 'solid-js'
 
 import { ensureBaseUIEvent } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
-import { useToolbarRootContext } from '../root/ToolbarRootContext'
-import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
+import { useToolbarCompositeItem, useToolbarRootContext } from '../root/ToolbarRootContext'
 
 function serializeDefaultValue(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value)
@@ -56,17 +55,11 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
 
-  const compositeItem: ToolbarCompositeItem = {
-    element: () => inputElement() ?? undefined,
-    disabled: () => disabled() && !focusableWhenDisabled(),
-  }
-
-  createEffect(inputElement, (el) => {
-    if (!el) {
-      return
-    }
-    return rootContext.registerItem(compositeItem)
-  })
+  const { tabIndex } = useToolbarCompositeItem(
+    inputElement,
+    () => disabled() && !focusableWhenDisabled(),
+    () => props.tabindex,
+  )
 
   const assignRef = (el: HTMLInputElement): void => {
     setInputElement(el)
@@ -93,11 +86,6 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
       return focusableWhenDisabled()
     },
   }
-
-  const tabIndex = (): number | string =>
-    typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-      ? props.tabindex
-      : rootContext.getItemTabIndex(compositeItem)
 
   const rest = omit(
     props,

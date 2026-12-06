@@ -81,23 +81,11 @@ export interface TabsRootProps extends BaseUIComponentProps<'div', TabsRootState
     | undefined
 }
 
-function findTabElement(
-  tabs: ReadonlyArray<TabsTabRegistration>,
-  value: TabsTabValue,
-): HTMLElement | null {
-  for (const tab of tabs) {
-    if (untrack(tab.value) === value) {
-      return untrack(tab.element) ?? null
-    }
-  }
-  return null
-}
-
 function computeActivationDirection(
   oldValue: TabsTabValue | null,
   newValue: TabsTabValue | null,
   orientation: TabsRootOrientation,
-  tabs: ReadonlyArray<TabsTabRegistration>,
+  tabsByValue: ReadonlyMap<TabsTabValue, TabsTabRegistration>,
 ): TabsTabActivationDirection {
   if (oldValue === undefined || oldValue === null || newValue === undefined || newValue === null) {
     return 'none'
@@ -108,8 +96,8 @@ function computeActivationDirection(
       ? (['left', 'left', 'right'] as const)
       : (['top', 'up', 'down'] as const)
 
-  const oldTab = findTabElement(tabs, oldValue)
-  const newTab = findTabElement(tabs, newValue)
+  const oldTab = untrack(() => tabsByValue.get(oldValue)?.element() ?? null)
+  const newTab = untrack(() => tabsByValue.get(newValue)?.element() ?? null)
 
   if (oldTab === undefined || oldTab === null || newTab === undefined || newTab === null) {
     if (
@@ -168,13 +156,24 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
   let didRegisterTabs = false
   let lastKnownTabElement: HTMLElement | undefined
 
+  const tabByValueMap = createMemo(() => {
+    const map = new Map<TabsTabValue, TabsTabRegistration>()
+    for (const tab of tabsCollection.items()) {
+      const val = tab.value()
+      if (!map.has(val)) {
+        map.set(val, tab)
+      }
+    }
+    return map
+  })
+
   createEffect(
     () => ({
       currentValue: value(),
       currentOrientation: orientation(),
-      currentTabs: tabsCollection.items(),
+      tabsByValue: tabByValueMap(),
     }),
-    ({ currentValue, currentOrientation, currentTabs }) => {
+    ({ currentValue, currentOrientation, tabsByValue }) => {
       if (Object.is(previousValue, currentValue)) {
         return
       }
@@ -183,7 +182,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         previousValue,
         currentValue,
         currentOrientation,
-        currentTabs,
+        tabsByValue,
       )
       setTabActivationDirection(direction)
 
@@ -192,7 +191,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         previousValue !== null &&
         currentValue !== undefined &&
         currentValue !== null &&
-        findTabElement(currentTabs, currentValue) === null
+        untrack(() => tabsByValue.get(currentValue)?.element() ?? null) === null
 
       if (!incomplete) {
         previousValue = currentValue
@@ -209,7 +208,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       currentValue,
       newValue,
       untrack(orientation),
-      untrack(tabsCollection.items),
+      untrack(tabByValueMap),
     )
 
     eventDetails.activationDirection = activationDirection
@@ -344,29 +343,11 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     }
   }
 
-  const getTabElementBySelectedValue = (selectedValue: TabsTabValue): HTMLElement | null => {
-    const currentTabs = tabsCollection.items()
-    for (const tab of currentTabs) {
-      if (tab.value() === selectedValue) {
-        return tab.element() ?? null
-      }
-    }
-    return null
-  }
+  const getTabElementBySelectedValue = (selectedValue: TabsTabValue): HTMLElement | null =>
+    tabByValueMap().get(selectedValue)?.element() ?? null
 
   const getTabPanelIdByValue = (tabValue: TabsTabValue): string | undefined =>
     mountedTabPanels().get(tabValue)
-
-  const tabByValueMap = createMemo(() => {
-    const map = new Map<TabsTabValue, TabsTabRegistration>()
-    for (const tab of tabsCollection.items()) {
-      const val = tab.value()
-      if (!map.has(val)) {
-        map.set(val, tab)
-      }
-    }
-    return map
-  })
 
   const getTabIdByPanelValue = (tabPanelValue: TabsTabValue): string | undefined =>
     tabByValueMap().get(tabPanelValue)?.id()
@@ -380,6 +361,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     orientation,
     tabActivationDirection,
     tabs: tabsCollection.items,
+    tabsCollection,
     registerTab: tabsCollection.registerItem,
     getTabElementBySelectedValue,
     getTabIdByPanelValue,

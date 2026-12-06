@@ -56,7 +56,7 @@ export function DrawerVirtualKeyboardProvider(
   const ctx = useDialogContext()
   const drawerCtx = useDrawerRootContext()
 
-  const nestedDrawerOpen = createMemo(() => drawerCtx.nestedOpenDrawerCount() > 0)
+  const nestedDrawerOpen = createMemo(() => drawerCtx.nestedChannel.openCount() > 0)
 
   let pendingKeyboardFocusMoved = false
   let keyboardTouchStart: { x: number; y: number } | null = null

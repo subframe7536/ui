@@ -98,6 +98,7 @@ export function TabsList(props: TabsListProps): JSX.Element {
   }
 
   const composite = createCompositeNavigation<TabsTabRegistration>({
+    collection: root.tabsCollection,
     orientation: root.orientation,
     direction,
     loop: loopFocus,
@@ -107,15 +108,6 @@ export function TabsList(props: TabsListProps): JSX.Element {
       return items.findIndex((item) => Object.is(item.value(), activeValue) && !item.disabled?.())
     },
   })
-
-  const registerCompositeItem = (item: TabsTabRegistration): (() => void) => {
-    const unregisterComposite = composite.registerItem(item)
-    const unregisterRoot = root.registerTab(item)
-    return () => {
-      unregisterComposite()
-      unregisterRoot()
-    }
-  }
 
   const handleKeyDown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented) {
@@ -129,7 +121,7 @@ export function TabsList(props: TabsListProps): JSX.Element {
     registerIndicatorUpdateListener,
     registerTabResizeObserverElement,
     tabsListElement,
-    registerCompositeItem,
+    registerCompositeItem: composite.registerItem,
     getItemTabIndex: composite.getItemTabIndex,
     activeIndex: composite.activeIndex,
     setActiveIndex: composite.setActiveIndex,

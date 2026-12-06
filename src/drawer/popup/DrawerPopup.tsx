@@ -1,31 +1,20 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import { createDialogPopupBehavior } from '../../dialog/popup/createDialogPopupBehavior'
 import type { FocusTarget } from '../../dialog/popup/DialogPopup'
 import { useDialogPortalContext } from '../../dialog/portal/DialogPortalContext'
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
-import { createChangeEventDetails } from '../../internals/event-details'
-import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
-import {
-  containFocusInContainer,
-  focusTrigger,
-  focusWithoutScrolling,
-} from '../../internals/overlay/focus'
-import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
-import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
-import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
 import type { DrawerSwipeDirection } from '../root/DrawerRootContext'
-import { createDrawerSnapPoints, getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
+import { getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
 
 import * as DrawerPopupCssVars from './DrawerPopupCssVars'
-
-const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'])
 
 // Module-level flag to ensure we only register the CSS properties once,
 // regardless of how many Drawer components are mounted.
@@ -82,16 +71,6 @@ function removeCSSVariableInheritance() {
   }
 
   drawerSwipeVarsRegistered = true
-}
-
-function resolveTarget(target: FocusTarget): HTMLElement | undefined {
-  if (typeof target === 'function') {
-    return target() ?? undefined
-  }
-  if (target instanceof HTMLElement) {
-    return target
-  }
-  return undefined
 }
 
 export interface DrawerPopupState extends Record<string, unknown> {
@@ -159,36 +138,22 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   const drawerCtx = useDrawerRootContext()
   useDialogPortalContext()
   const swipe = drawerCtx.viewportSwipe
-  const { snapPoints, activeSnapPoint, activeSnapPointOffset } = createDrawerSnapPoints()
+  const { snapPoints, activeSnapPoint, activeSnapPointOffset } = drawerCtx.snapPointsController
 
-  const [el, setEl] = createSignal<HTMLElement>()
+  const { el, setEl, handleKeyDown } = createDialogPopupBehavior({
+    ctx,
+    id: () => (typeof props.id === 'string' ? props.id : undefined),
+    initialFocus: () => props.initialFocus,
+    finalFocus: () => props.finalFocus,
+    defaultInitialFocus: 'popup',
+    isOutsidePressEnabled: () => drawerCtx.outsidePressEnabledRef.current,
+  })
   const [popupHeight, setPopupHeight] = createSignal(0)
   let popupHeightRef = 0
 
-  const nestedDrawerOpen = createMemo(() => drawerCtx.nestedOpenDrawerCount() > 0)
+  const nestedDrawerOpen = createMemo(() => drawerCtx.nestedChannel.openCount() > 0)
   const swiping = () => swipe()?.swiping() ?? false
   const swipeStrength = () => swipe()?.swipeStrength() ?? null
-
-  createEffect(
-    () => props.id,
-    (id) => {
-      if (typeof id === 'string' && id) {
-        ctx.setPopupId(id)
-      }
-    },
-  )
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    const releaseTransition = ctx.transition.registerElement(node)
-    return () => {
-      releaseTransition()
-      ctx.setPopupElement(undefined)
-    }
-  })
 
   function measureHeight(node: HTMLElement | undefined) {
     if (!node) {
@@ -197,7 +162,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
 
     const offsetHeight = node.offsetHeight
     const frontmost = untrack(drawerCtx.frontmostHeight)
-    const hasNested = untrack(drawerCtx.hasNestedDrawer)
+    const hasNested = untrack(drawerCtx.nestedChannel.hasNestedDrawer)
 
     // Only skip while the element is still actually stretched beyond its last measured height.
     if (popupHeightRef > 0 && frontmost > popupHeightRef && offsetHeight > popupHeightRef) {
@@ -252,7 +217,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   )
 
   createEffect(
-    () => ({ node: el(), progress: drawerCtx.nestedSwipeProgress() }),
+    () => ({ node: el(), progress: drawerCtx.nestedChannel.swipeProgress() }),
     ({ node, progress }) => {
       if (!node) {
         return
@@ -273,9 +238,9 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       if (!isOpen) {
         return
       }
-      drawerCtx.notifyParentFrontmostHeight?.(frontmost)
+      drawerCtx.nestedChannel.parent?.reportFrontmostHeight(frontmost)
       return () => {
-        drawerCtx.notifyParentFrontmostHeight?.(0)
+        drawerCtx.nestedChannel.parent?.reportFrontmostHeight(0)
       }
     },
   )
@@ -283,127 +248,14 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   createEffect(
     () => ({ isOpen: ctx.open(), status: ctx.transitionStatus() }),
     ({ isOpen, status }) => {
-      if (!drawerCtx.notifyParentHasNestedDrawer) {
+      const parentChannel = drawerCtx.nestedChannel.parent
+      if (!parentChannel) {
         return
       }
       const present = isOpen || status === 'ending'
-      drawerCtx.notifyParentHasNestedDrawer(present)
+      parentChannel.reportPresence(present)
       return () => {
-        drawerCtx.notifyParentHasNestedDrawer?.(false)
-      }
-    },
-  )
-
-  // Focus management: Drawer defaults initialFocus to the popup element itself.
-  let previouslyFocused: HTMLElement | undefined
-  createEffect(
-    () => ({ isOpen: ctx.open(), node: el() }),
-    ({ isOpen, node }) => {
-      if (!isOpen || !node) {
-        return
-      }
-      const doc = node.ownerDocument
-      previouslyFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
-
-      const initFocus = untrack(() => props.initialFocus)
-      if (initFocus !== false) {
-        const custom = resolveTarget(initFocus)
-        if (custom) {
-          focusWithoutScrolling(custom)
-        } else {
-          focusWithoutScrolling(node)
-        }
-      }
-
-      return () => {
-        const finFocus = untrack(() => props.finalFocus)
-        if (finFocus === false) {
-          return
-        }
-        const customFinal = resolveTarget(finFocus)
-        if (customFinal) {
-          focusWithoutScrolling(customFinal)
-          return
-        }
-        const trigger = untrack(ctx.triggerElement)
-        if (trigger && focusTrigger(trigger)) {
-          return
-        }
-        if (previouslyFocused && previouslyFocused.isConnected) {
-          focusWithoutScrolling(previouslyFocused)
-        }
-      }
-    },
-  )
-
-  // Escape key & outside-press dismissal
-  createEffect(
-    () => ({ isOpen: ctx.open(), node: el() }),
-    ({ isOpen, node }) => {
-      if (!isOpen || !node) {
-        return
-      }
-      const doc = node.ownerDocument
-
-      const releaseKeyDown = attachEventListener(doc, 'keydown', (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented) {
-          return
-        }
-        if (!isTopOverlay(ctx.layerEntry)) {
-          return
-        }
-        const details = createChangeEventDetails(
-          REASONS.escapeKey,
-          event,
-          untrack(ctx.triggerElement),
-        )
-        ctx.setOpen(false, details)
-        if (!details.isCanceled && !details.isPropagationAllowed) {
-          event.stopPropagation()
-        }
-      })
-
-      const outsidePress = createOutsidePressHandlers({
-        isEnabled: () =>
-          drawerCtx.outsidePressEnabledRef.current &&
-          !untrack(ctx.disablePointerDismissal) &&
-          isTopOverlay(ctx.layerEntry),
-        isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
-        onPress: (event) => {
-          ctx.setOpen(
-            false,
-            createChangeEventDetails(REASONS.outsidePress, event, untrack(ctx.triggerElement)),
-          )
-        },
-      })
-
-      const releasePointerDown = attachEventListener(
-        doc,
-        'pointerdown',
-        outsidePress.pointerdown,
-        true,
-      )
-      const releasePointerMove = attachEventListener(
-        doc,
-        'pointermove',
-        outsidePress.pointermove,
-        true,
-      )
-      const releasePointerUp = attachEventListener(doc, 'pointerup', outsidePress.pointerup, true)
-      const releasePointerCancel = attachEventListener(
-        doc,
-        'pointercancel',
-        outsidePress.pointercancel,
-        true,
-      )
-
-      return () => {
-        releaseKeyDown()
-        releasePointerDown()
-        releasePointerMove()
-        releasePointerUp()
-        releasePointerCancel()
-        outsidePress.dispose()
+        parentChannel.reportPresence(false)
       }
     },
   )
@@ -425,7 +277,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       return nestedDrawerOpen()
     },
     get nestedDrawerSwiping() {
-      return drawerCtx.nestedSwiping()
+      return drawerCtx.nestedChannel.swiping()
     },
     get swipeDirection() {
       return drawerCtx.swipeDirection()
@@ -442,8 +294,8 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
     const pHeight = popupHeight()
     const frontmost = drawerCtx.frontmostHeight()
     const status = ctx.transitionStatus()
-    const hasNested = drawerCtx.hasNestedDrawer()
-    const nestedCount = drawerCtx.nestedOpenDrawerCount()
+    const hasNested = drawerCtx.nestedChannel.hasNestedDrawer()
+    const nestedCount = drawerCtx.nestedChannel.openCount()
     const isSwiping = swiping()
     const strength = swipeStrength()
 
@@ -486,7 +338,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       }
     }
 
-    const baseStyle: Record<string, string | number | undefined> = {
+    return {
       ...dragStyles,
       [DrawerBackdropCssVars.swipeProgress]: '0',
       [DrawerPopupCssVars.nestedDrawers]: String(nestedCount),
@@ -498,9 +350,6 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
         typeof strength === 'number' && Number.isFinite(strength) && strength > 0
           ? `${strength}`
           : '1',
-    }
-    return {
-      ...baseStyle,
     } as JSX.CSSProperties
   }
 
@@ -521,23 +370,13 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       data-nested={drawerCtx.nested() ? '' : undefined}
       data-expanded={activeSnapPoint() === 1 ? '' : undefined}
       data-nested-drawer-open={nestedDrawerOpen() ? '' : undefined}
-      data-nested-drawer-swiping={drawerCtx.nestedSwiping() ? '' : undefined}
+      data-nested-drawer-swiping={drawerCtx.nestedChannel.swiping() ? '' : undefined}
       data-swipe-direction={drawerCtx.swipeDirection()}
       data-swiping={swiping() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       baseStyle={baseStyle()}
-      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        if (COMPOSITE_KEYS.has(event.key)) {
-          event.stopPropagation()
-        }
-        if (event.key === 'Tab' && ctx.modal() !== false) {
-          const node = el()
-          if (node) {
-            containFocusInContainer(event, node)
-          }
-        }
-      })}
+      onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
     />
   )
 }

@@ -1,11 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
-import { useToastRootContext } from '../root/ToastRootContext'
-import { isRenderableNode } from '../utils/isRenderableNode'
+import { renderToastLabelPart } from '../utils/createToastLabelPart'
 
 export interface ToastTitleState extends Record<string, unknown> {
   /**
@@ -23,53 +19,14 @@ export interface ToastTitleProps extends BaseUIComponentProps<'h2', ToastTitleSt
  * Documentation: [Base UI Toast](https://base-ui.com/react/components/toast)
  */
 export function ToastTitle(props: ToastTitleProps): JSX.Element {
-  const rootCtx = useToastRootContext()
-  const id = createId(() => props.id, 'toast-title')
-  const [el, setEl] = createSignal<HTMLElement | null>(null)
-
-  const resolvedChildren = () => props.children ?? rootCtx.toast().title
-  const shouldRender = () => isRenderableNode(resolvedChildren())
-
-  createEffect(
-    () => [shouldRender(), el(), id(), props.render] as const,
-    ([visible, node]) => {
-      if (!visible || !node) {
-        return
-      }
-      const domId = node.getAttribute('id') || undefined
-      if (domId) {
-        rootCtx.setTitleId(domId)
-      }
-      return () => {
-        if (domId && untrack(rootCtx.titleId) === domId) {
-          rootCtx.setTitleId(undefined)
-        }
-      }
-    },
-  )
-
-  const state: ToastTitleState = {
-    get type() {
-      return rootCtx.toast().type
-    },
-  }
-
-  const rest = omit(props, 'id', 'children', 'ref')
-
-  return (
-    <Show when={shouldRender()}>
-      <Render
-        defaultTag="h2"
-        state={state}
-        data-type={rootCtx.toast().type}
-        {...rest}
-        id={id()}
-        ref={[props.ref, (node) => setEl(node as HTMLElement)]}
-      >
-        {resolvedChildren()}
-      </Render>
-    </Show>
-  )
+  return renderToastLabelPart({
+    defaultTag: 'h2',
+    idPrefix: 'toast-title',
+    getDefaultContent: (ctx) => ctx.toast().title,
+    getContextId: (ctx) => ctx.titleId,
+    setContextId: (ctx, value) => ctx.setTitleId(value),
+    props,
+  })
 }
 
 export namespace ToastTitle {

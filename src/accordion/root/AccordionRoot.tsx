@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, untrack } from 'solid-js'
+import { createEffect, DEV, omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation, createDomCollection } from '../../internals/composite'
 import type { CompositeItem } from '../../internals/composite'
@@ -100,7 +100,7 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
   createEffect(
     () => Boolean(props.hiddenUntilFound) && props.keepMounted === false,
     (shouldWarn) => {
-      if (shouldWarn && !hasWarnedKeepMounted) {
+      if (DEV && shouldWarn && !hasWarnedKeepMounted) {
         hasWarnedKeepMounted = true
         console.warn(
           'Base UI: The `keepMounted={false}` prop on `Accordion.Root` is ignored when `hiddenUntilFound` is enabled, since panels must remain mounted while closed.',

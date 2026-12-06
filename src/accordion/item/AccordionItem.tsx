@@ -2,8 +2,8 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit } from 'solid-js'
 
 import {
-  CollapsibleRootContext,
   createCollapsibleRoot,
+  createManagedId,
 } from '../../collapsible/root/CollapsibleRootContext'
 import type { CollapsibleRootChangeEventDetails } from '../../collapsible/root/CollapsibleRootContext'
 import type { CompositeItem } from '../../internals/composite'
@@ -106,21 +106,11 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
     onOpenChange: handleOpenChange,
   })
 
-  const defaultTriggerId = createId(undefined, 'accordion-trigger')
-  const [registeredTriggerId, setRegisteredTriggerId] = createSignal<string | null | undefined>(
-    undefined,
-  )
-
-  const triggerId = (): string | undefined => {
-    const reg = registeredTriggerId()
-    return reg === null ? undefined : (reg ?? defaultTriggerId())
-  }
-
-  const setTriggerId = (
-    updater: (prev: string | null | undefined) => string | null | undefined,
-  ): void => {
-    setRegisteredTriggerId((prev) => updater(prev))
-  }
+  const {
+    defaultId: defaultTriggerId,
+    id: triggerId,
+    setId: setTriggerId,
+  } = createManagedId('accordion-trigger')
 
   const state: AccordionItemState = mergeGetterState(rootContext.state, {
     get hidden() {
@@ -138,8 +128,8 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
   })
 
   const itemContext: AccordionItemContextValue = {
+    collapsible,
     defaultTriggerId,
-    open: isOpen,
     state,
     setTriggerId,
     triggerId,
@@ -148,23 +138,21 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
   const rest = omit(props, 'ref', 'disabled', 'value', 'onOpenChange')
 
   return (
-    <CollapsibleRootContext value={collapsible}>
-      <AccordionItemContext value={itemContext}>
-        <Render
-          defaultTag="div"
-          state={state}
-          data-open={isOpen() ? '' : undefined}
-          data-closed={isOpen() ? undefined : ''}
-          data-disabled={disabled() ? '' : undefined}
-          data-orientation={rootContext.orientation()}
-          data-index={index() >= 0 ? String(index()) : undefined}
-          data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
-          data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
-          {...rest}
-          ref={[props.ref, (el) => setItemEl(el as HTMLElement)]}
-        />
-      </AccordionItemContext>
-    </CollapsibleRootContext>
+    <AccordionItemContext value={itemContext}>
+      <Render
+        defaultTag="div"
+        state={state}
+        data-open={isOpen() ? '' : undefined}
+        data-closed={isOpen() ? undefined : ''}
+        data-disabled={disabled() ? '' : undefined}
+        data-orientation={rootContext.orientation()}
+        data-index={index() >= 0 ? String(index()) : undefined}
+        data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
+        data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
+        {...rest}
+        ref={[props.ref, (el) => setItemEl(el as HTMLElement)]}
+      />
+    </AccordionItemContext>
   )
 }
 

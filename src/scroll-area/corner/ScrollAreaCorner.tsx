@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit } from 'solid-js'
+import { Show, createEffect, omit, onCleanup } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -18,28 +18,20 @@ export interface ScrollAreaCornerProps extends BaseUIComponentProps<'div', Scrol
 export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
   const root = useScrollAreaRootContext()
 
-  const [cornerEl, setCornerEl] = createSignal<HTMLDivElement | null>(null)
+  let cornerEl: HTMLDivElement | null = null
   const shouldRender = (): boolean => !root.hiddenState().corner
 
-  createEffect(
-    () => ({
-      el: cornerEl(),
-      rendered: shouldRender(),
-    }),
-    ({ el, rendered }) => {
-      if (!el || !rendered) {
-        return
-      }
+  createEffect(shouldRender, (rendered) => {
+    if (!rendered && cornerEl && root.cornerRef.current === cornerEl) {
+      root.cornerRef.current = null
+    }
+  })
 
-      root.cornerRef.current = el
-
-      return () => {
-        if (root.cornerRef.current === el) {
-          root.cornerRef.current = null
-        }
-      }
-    },
-  )
+  onCleanup(() => {
+    if (cornerEl && root.cornerRef.current === cornerEl) {
+      root.cornerRef.current = null
+    }
+  })
 
   const baseStyle = (): JSX.CSSProperties | undefined => {
     const size = root.cornerSize()
@@ -64,7 +56,8 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
         ref={[
           props.ref,
           (el) => {
-            setCornerEl(el as HTMLDivElement)
+            cornerEl = el as HTMLDivElement
+            root.cornerRef.current = cornerEl
           },
         ]}
         baseStyle={baseStyle()}

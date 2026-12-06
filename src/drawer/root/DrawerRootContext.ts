@@ -5,6 +5,20 @@ import { createContextProvider } from '../../internals/create-context-provider'
 import type { SwipeDirection } from '../utils/swipe-dismiss'
 
 import type { DrawerRootSnapPointChangeEventDetails } from './DrawerRoot'
+import type { DrawerSnapPointsController } from './useDrawerSnapPoints'
+
+export interface DrawerNestedChannel {
+  hasNestedDrawer: Accessor<boolean>
+  openCount: Accessor<number>
+  swiping: Accessor<boolean>
+  swipeProgress: Accessor<number>
+  registerOpen: () => () => void
+  reportPresence: (present: boolean) => void
+  reportFrontmostHeight: (height: number) => void
+  reportSwiping: (swiping: boolean) => void
+  reportSwipeProgress: (progress: number) => void
+  parent?: DrawerNestedChannel | undefined
+}
 
 export type DrawerSwipeDirection = SwipeDirection
 export type DrawerSnapPoint = number | string
@@ -55,19 +69,6 @@ export interface DrawerRootContextValue {
    */
   popupHeight: Accessor<number>
   /**
-   * Whether the current drawer has a nested drawer mounted in its stack (including while it is
-   * transitioning out).
-   */
-  hasNestedDrawer: Accessor<boolean>
-  /**
-   * The number of nested drawers currently open inside this drawer (excluding plain Dialogs/AlertDialogs).
-   */
-  nestedOpenDrawerCount: Accessor<number>
-  /**
-   * Registers an open nested drawer and returns a cleanup function.
-   */
-  registerNestedDrawerOpen: () => () => void
-  /**
    * Whether this drawer is nested inside a parent drawer.
    */
   nested: Accessor<boolean>
@@ -76,51 +77,9 @@ export interface DrawerRootContextValue {
    */
   onPopupHeightChange: (height: number) => void
   /**
-   * Whether a nested drawer is currently being swiped.
+   * Shared parent/child communication channel for nested drawers.
    */
-  nestedSwiping: Accessor<boolean>
-  /**
-   * Provides nested swipe progress as a reactive accessor.
-   */
-  nestedSwipeProgress: Accessor<number>
-  /**
-   * Called by a nested drawer to report whether it is still present (open or transitioning out).
-   */
-  onNestedDrawerPresenceChange: (present: boolean) => void
-  /**
-   * Called by a nested drawer to report the frontmost height of its own stack.
-   */
-  onNestedFrontmostHeightChange: (height: number) => void
-  /**
-   * Called by a nested drawer to report whether it's being swiped.
-   */
-  onNestedSwipingChange: (swiping: boolean) => void
-  /**
-   * Called by a nested drawer to report its swipe progress.
-   */
-  onNestedSwipeProgressChange: (progress: number) => void
-  /**
-   * Provided to nested drawers so they can report their frontmost height to the parent drawer.
-   */
-  notifyParentFrontmostHeight?: ((height: number) => void) | undefined
-  /**
-   * Provided to nested drawers so they can report swiping to the parent drawer.
-   */
-  notifyParentSwipingChange?: ((swiping: boolean) => void) | undefined
-  /**
-   * Provided to nested drawers so they can report swipe progress to the parent drawer.
-   */
-  notifyParentSwipeProgressChange?: ((progress: number) => void) | undefined
-  /**
-   * Provided to nested drawers so they can report whether they are still present (open or
-   * transitioning out) to the parent drawer.
-   */
-  notifyParentHasNestedDrawer?: ((present: boolean) => void) | undefined
-  /**
-   * DOM element of `<Drawer.Backdrop>`, used to synchronize swipe progress and `data-swiping`.
-   */
-  backdropElement: Accessor<HTMLElement | undefined>
-  setBackdropElement: (el: HTMLElement | undefined) => void
+  nestedChannel: DrawerNestedChannel
   /**
    * DOM element of `<Drawer.Viewport>`, used for snap point measurement and touch listeners.
    */
@@ -128,6 +87,7 @@ export interface DrawerRootContextValue {
   setViewportElement: (el: HTMLElement | undefined) => void
   viewportSwipe: Accessor<DrawerViewportSwipeContextValue | undefined>
   setViewportSwipe: (swipe: DrawerViewportSwipeContextValue | undefined) => void
+  snapPointsController: DrawerSnapPointsController
 }
 
 const [DrawerRootProvider, _useDrawerRootContext, useOptionalDrawerRootContext] =

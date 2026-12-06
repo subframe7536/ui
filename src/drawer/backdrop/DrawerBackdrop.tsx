@@ -6,7 +6,6 @@ import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
-import { useDrawerRootContext } from '../root/DrawerRootContext'
 
 import * as DrawerBackdropCssVars from './DrawerBackdropCssVars'
 
@@ -37,20 +36,19 @@ export interface DrawerBackdropProps extends BaseUIComponentProps<'div', DrawerB
  */
 export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
   const ctx = useDialogContext()
-  const drawerCtx = useDrawerRootContext()
   const [el, setEl] = createSignal<HTMLElement>()
 
   const shouldRender = () => Boolean(props.forceRender) || !ctx.nested()
 
   createEffect(el, (node) => {
-    drawerCtx.setBackdropElement(node)
+    ctx.setBackdropElement(node)
     if (!node) {
       return
     }
     const releaseTransition = ctx.transition.registerElement(node)
     return () => {
       releaseTransition()
-      drawerCtx.setBackdropElement(undefined)
+      ctx.setBackdropElement(undefined)
     }
   })
 
@@ -65,18 +63,14 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
 
   const rest = omit(props, 'forceRender', 'ref')
 
-  const baseStyle = (): JSX.CSSProperties => {
-    const base: JSX.CSSProperties = {
+  const baseStyle = (): JSX.CSSProperties =>
+    ({
       'pointer-events': !ctx.open() ? 'none' : undefined,
       'user-select': 'none',
       '-webkit-user-select': 'none',
       [DrawerBackdropCssVars.swipeProgress]: '0',
       [DrawerPopupCssVars.swipeStrength]: '1',
-    } as JSX.CSSProperties
-    return {
-      ...base,
-    }
-  }
+    }) as JSX.CSSProperties
 
   return (
     <Show when={shouldRender()}>

@@ -231,7 +231,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
     }
     popupElement.style.transition = 'none'
 
-    const backdropElement = untrack(drawerCtx.backdropElement)
+    const backdropElement = untrack(ctx.backdropElement)
     if (backdropElement) {
       backdropElement.setAttribute(DrawerPopupDataAttributes.swiping, '')
       swipeBackdropElement = backdropElement

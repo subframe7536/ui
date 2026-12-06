@@ -260,6 +260,7 @@ export function resolveCompositeNavigationKey(
 }
 
 export interface CreateCompositeNavigationOptions<T extends CompositeItem> {
+  collection?: DomCollection<T> | undefined
   orientation?: Accessor<CompositeOrientation>
   direction?: Accessor<TextDirection>
   loop?: Accessor<boolean>
@@ -295,7 +296,7 @@ export interface CompositeNavigation<T extends CompositeItem> {
 export function createCompositeNavigation<T extends CompositeItem>(
   options: CreateCompositeNavigationOptions<T> = {},
 ): CompositeNavigation<T> {
-  const collection = createDomCollection<T>()
+  const collection = options.collection ?? createDomCollection<T>()
   const defaultIndex = createMemo(() => options.defaultActiveIndex?.(collection.items()) ?? -1)
   const [overrideState, setOverrideState] = createSignal<{
     index: number

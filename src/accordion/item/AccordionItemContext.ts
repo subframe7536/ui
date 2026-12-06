@@ -1,12 +1,13 @@
 import type { Accessor } from 'solid-js'
 
+import type { CollapsibleRootContextValue } from '../../collapsible/root/CollapsibleRootContext'
 import { createContextProvider } from '../../internals/create-context-provider'
 
 import type { AccordionItemState } from './AccordionItem'
 
 export interface AccordionItemContextValue {
+  collapsible: CollapsibleRootContextValue
   defaultTriggerId: Accessor<string>
-  open: Accessor<boolean>
   state: AccordionItemState
   setTriggerId: (updater: (prev: string | null | undefined) => string | null | undefined) => void
   triggerId: Accessor<string | undefined>

@@ -198,14 +198,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     cleanupPointerListeners = handlePointerEnd
   }
 
-  const handleKeyDown = (event: KeyboardEvent): void => {
-    button.handleKeyDown(event)
-  }
-
-  const handleKeyUp = (event: KeyboardEvent): void => {
-    button.handleKeyUp(event)
-  }
-
   const state: TabsTabState = {
     get disabled() {
       return disabled()
@@ -264,9 +256,14 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
         ) as ElementPropsOf<'button'>['onPointerDown']
       }
       onKeyDown={
-        composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'button'>['onKeyDown']
+        composeHandlers(
+          props.onKeyDown,
+          button.handleKeyDown,
+        ) as ElementPropsOf<'button'>['onKeyDown']
       }
-      onKeyUp={composeHandlers(props.onKeyUp, handleKeyUp) as ElementPropsOf<'button'>['onKeyUp']}
+      onKeyUp={
+        composeHandlers(props.onKeyUp, button.handleKeyUp) as ElementPropsOf<'button'>['onKeyUp']
+      }
     />
   )
 }

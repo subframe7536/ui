@@ -15,11 +15,13 @@ import { isAndroid, ownerWindow } from '../utils/swipe-dismiss'
 
 import { DrawerRootProvider, useDrawerRootContext } from './DrawerRootContext'
 import type {
+  DrawerNestedChannel,
   DrawerRootContextValue,
   DrawerSnapPoint,
   DrawerSwipeDirection,
   DrawerViewportSwipeContextValue,
 } from './DrawerRootContext'
+import { createDrawerSnapPoints } from './useDrawerSnapPoints'
 
 export interface DrawerRootState {}
 
@@ -153,7 +155,15 @@ function DrawerProviderReporter(props: {
   const dialogCtx = useDialogContext()
   const drawerCtx = useDrawerRootContext()
 
-  const isTopmost = createMemo(() => drawerCtx.nestedOpenDrawerCount() === 0)
+  const isTopmost = createMemo(() => drawerCtx.nestedChannel.openCount() === 0)
+
+  // Re-measure snap points when mount/open changes so viewport layout is current.
+  createEffect(
+    () => [dialogCtx.mounted(), dialogCtx.open()] as const,
+    () => {
+      drawerCtx.snapPointsController.measureViewportHeight()
+    },
+  )
 
   // Register open state with Drawer.Provider
   createEffect(dialogCtx.open, (isOpen) => {
@@ -177,7 +187,7 @@ function DrawerProviderReporter(props: {
     if (!isOpen || !props.parentDrawerCtx) {
       return
     }
-    return props.parentDrawerCtx.registerNestedDrawerOpen()
+    return props.parentDrawerCtx.nestedChannel.registerOpen()
   })
 
   function handleCancel(event: Event) {
@@ -252,7 +262,6 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   const [hasNestedDrawer, setHasNestedDrawer] = createSignal(false)
   const [nestedOpenDrawerCount, setNestedOpenDrawerCount] = createSignal(0)
   const [nestedSwiping, setNestedSwiping] = createSignal(false)
-  const [backdropElement, setBackdropElement] = createSignal<HTMLElement | undefined>(undefined)
   const [viewportElement, setViewportElement] = createSignal<HTMLElement | undefined>(undefined)
   const [viewportSwipe, setViewportSwipe] = createSignal<
     DrawerViewportSwipeContextValue | undefined
@@ -317,40 +326,51 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
     }
   }
 
-  function onNestedFrontmostHeightChange(height: number) {
-    if (height > 0) {
-      isNestedDrawerOpen = true
-      setFrontmostHeight(height)
-      return
-    }
+  const nestedChannel: DrawerNestedChannel = {
+    hasNestedDrawer,
+    openCount: nestedOpenDrawerCount,
+    swiping: nestedSwiping,
+    swipeProgress: nestedSwipeProgress,
+    registerOpen: () => {
+      setNestedOpenDrawerCount((count) => count + 1)
+      return () => {
+        setNestedOpenDrawerCount((count) => Math.max(0, count - 1))
+      }
+    },
+    reportPresence: (present) => {
+      setHasNestedDrawer(present)
+    },
+    reportFrontmostHeight: (height) => {
+      if (height > 0) {
+        isNestedDrawerOpen = true
+        setFrontmostHeight(height)
+        return
+      }
 
-    isNestedDrawerOpen = false
-    const ownHeight = untrack(popupHeight)
-    if (ownHeight > 0) {
-      setFrontmostHeight(ownHeight)
-    }
+      isNestedDrawerOpen = false
+      const ownHeight = untrack(popupHeight)
+      if (ownHeight > 0) {
+        setFrontmostHeight(ownHeight)
+      }
+    },
+    reportSwiping: (swiping) => {
+      setNestedSwiping(swiping)
+      parentDrawerRootContext?.nestedChannel.reportSwiping(swiping)
+    },
+    reportSwipeProgress: (progress) => {
+      setNestedSwipeProgress(Number.isFinite(progress) ? progress : 0)
+      parentDrawerRootContext?.nestedChannel.reportSwipeProgress(progress)
+    },
+    parent: parentDrawerRootContext?.nestedChannel,
   }
 
-  function onNestedDrawerPresenceChange(present: boolean) {
-    setHasNestedDrawer(present)
-  }
-
-  function onNestedSwipeProgressChange(progress: number) {
-    setNestedSwipeProgress(Number.isFinite(progress) ? progress : 0)
-    parentDrawerRootContext?.onNestedSwipeProgressChange(progress)
-  }
-
-  function onNestedSwipingChange(swiping: boolean) {
-    setNestedSwiping(swiping)
-    parentDrawerRootContext?.onNestedSwipingChange(swiping)
-  }
-
-  function registerNestedDrawerOpen(): () => void {
-    setNestedOpenDrawerCount((count) => count + 1)
-    return () => {
-      setNestedOpenDrawerCount((count) => Math.max(0, count - 1))
-    }
-  }
+  const snapPointsController = createDrawerSnapPoints({
+    snapPoints,
+    activeSnapPoint: resolvedActiveSnapPoint,
+    setActiveSnapPoint,
+    popupHeight,
+    viewportElement,
+  })
 
   function handleOpenChange(nextOpen: boolean, eventDetails: DrawerRootChangeEventDetails) {
     props.onOpenChange?.(nextOpen, eventDetails)
@@ -382,27 +402,14 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
     setActiveSnapPoint,
     frontmostHeight,
     popupHeight,
-    hasNestedDrawer,
-    nestedOpenDrawerCount,
-    registerNestedDrawerOpen,
     nested: () => parentDrawerRootContext !== undefined,
-    nestedSwiping,
-    nestedSwipeProgress,
-    onNestedDrawerPresenceChange,
     onPopupHeightChange,
-    onNestedFrontmostHeightChange,
-    onNestedSwipingChange,
-    onNestedSwipeProgressChange,
-    notifyParentFrontmostHeight: parentDrawerRootContext?.onNestedFrontmostHeightChange,
-    notifyParentSwipingChange: parentDrawerRootContext?.onNestedSwipingChange,
-    notifyParentSwipeProgressChange: parentDrawerRootContext?.onNestedSwipeProgressChange,
-    notifyParentHasNestedDrawer: parentDrawerRootContext?.onNestedDrawerPresenceChange,
-    backdropElement,
-    setBackdropElement,
+    nestedChannel,
     viewportElement,
     setViewportElement,
     viewportSwipe,
     setViewportSwipe,
+    snapPointsController,
   }
 
   const handleActionsRef = (actions: { close: () => void }) => {

@@ -17,11 +17,7 @@ import * as DrawerPopupDataAttributes from '../popup/DrawerPopupDataAttributes'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
 import type { DrawerRootSnapPointChangeEventDetails } from '../root/DrawerRoot'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
-import {
-  closestSnapPointIndex,
-  createDrawerSnapPoints,
-  getSnapPointSwipeMovement,
-} from '../root/useDrawerSnapPoints'
+import { closestSnapPointIndex, getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
 import type { ResolvedDrawerSnapPoint } from '../root/useDrawerSnapPoints'
 import {
   BASE_UI_SWIPE_IGNORE_ATTRIBUTE,
@@ -115,7 +111,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     activeSnapPointOffset,
     setActiveSnapPoint,
     popupHeight,
-  } = createDrawerSnapPoints()
+  } = drawerCtx.snapPointsController
 
   const [el, setEl] = createSignal<HTMLElement>()
   const [swipeRelease, setSwipeRelease] = createSignal<number | null>(null)
@@ -128,7 +124,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
   })
 
   const visualStateStore = providerContext?.visualStateStore
-  const nestedDrawerOpen = createMemo(() => drawerCtx.nestedOpenDrawerCount() > 0)
+  const nestedDrawerOpen = createMemo(() => drawerCtx.nestedChannel.openCount() > 0)
   const scrollAxis = createMemo<ScrollAxis>(() => {
     const dir = drawerCtx.swipeDirection()
     return dir === 'left' || dir === 'right' ? 'horizontal' : 'vertical'
@@ -182,10 +178,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
 
   function setSwipeDismissed(dismissed: boolean) {
     untrack(ctx.popupElement)?.toggleAttribute(DrawerPopupDataAttributes.swipeDismiss, dismissed)
-    untrack(drawerCtx.backdropElement)?.toggleAttribute(
-      DrawerPopupDataAttributes.swipeDismiss,
-      dismissed,
-    )
+    untrack(ctx.backdropElement)?.toggleAttribute(DrawerPopupDataAttributes.swipeDismiss, dismissed)
   }
 
   function clearSwipeRelease() {
@@ -195,7 +188,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
   }
 
   createEffect(
-    () => ({ backdrop: drawerCtx.backdropElement(), release: swipeRelease() }),
+    () => ({ backdrop: ctx.backdropElement(), release: swipeRelease() }),
     ({ backdrop, release }) => {
       backdrop?.style.setProperty(DrawerPopupCssVars.swipeStrength, `${release ?? 1}`)
     },
@@ -206,7 +199,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       return
     }
     nestedSwipeActive = false
-    drawerCtx.notifyParentSwipingChange?.(false)
+    drawerCtx.nestedChannel.parent?.reportSwiping(false)
   }
 
   function applySwipeProgress(
@@ -221,8 +214,8 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     const swipeProgress = isActive ? resolvedProgress : 0
     const nestedSwipeProgress = isOpen && shouldTrackProgress ? resolvedProgress : 0
 
-    if (notifyParent && drawerCtx.notifyParentSwipeProgressChange) {
-      drawerCtx.notifyParentSwipeProgressChange(nestedSwipeProgress)
+    if (notifyParent && drawerCtx.nestedChannel.parent) {
+      drawerCtx.nestedChannel.parent.reportSwipeProgress(nestedSwipeProgress)
       if (nestedSwipeProgress <= 0) {
         finishNestedSwipe()
       }
@@ -233,7 +226,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       frontmostHeight: swipeProgress > 0 ? frontmost : 0,
     })
 
-    const backdropElement = untrack(drawerCtx.backdropElement)
+    const backdropElement = untrack(ctx.backdropElement)
     if (!backdropElement) {
       return
     }
@@ -315,7 +308,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       return
     }
     nestedSwipeActive = true
-    drawerCtx.notifyParentSwipingChange?.(true)
+    drawerCtx.nestedChannel.parent?.reportSwiping(true)
   }
 
   const settleInPlace = () => {
@@ -364,9 +357,9 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     },
     onSwipingChange(swiping) {
       swipingRef = swiping
-      setBackdropSwipingAttribute(untrack(drawerCtx.backdropElement), swiping)
+      setBackdropSwipingAttribute(untrack(ctx.backdropElement), swiping)
 
-      if (!swiping && !drawerCtx.notifyParentSwipeProgressChange) {
+      if (!swiping && !drawerCtx.nestedChannel.parent) {
         finishNestedSwipe()
       }
     },
@@ -448,7 +441,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       }
 
       if (!swiping) {
-        drawerCtx.notifyParentSwipeProgressChange?.(0)
+        drawerCtx.nestedChannel.parent?.reportSwipeProgress(0)
         finishNestedSwipe()
       }
 
@@ -656,7 +649,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     onDismiss(event) {
       visualStateStore?.set({ swipeProgress: 0, frontmostHeight: 0 })
 
-      const backdropElement = untrack(drawerCtx.backdropElement)
+      const backdropElement = untrack(ctx.backdropElement)
       if (backdropElement) {
         backdropElement.style.setProperty(DrawerBackdropCssVars.swipeProgress, '0')
         backdropElement.style.removeProperty(DrawerPopupCssVars.height)
@@ -852,14 +845,15 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
 
   // Clear parent nested swipe progress when closing or unmounting
   createEffect(ctx.open, (isOpen) => {
-    if (!drawerCtx.notifyParentSwipeProgressChange) {
+    const parentChannel = drawerCtx.nestedChannel.parent
+    if (!parentChannel) {
       return
     }
     if (!isOpen) {
-      drawerCtx.notifyParentSwipeProgressChange(0)
+      parentChannel.reportSwipeProgress(0)
     }
     return () => {
-      drawerCtx.notifyParentSwipeProgressChange?.(0)
+      parentChannel.reportSwipeProgress(0)
     }
   })
 
@@ -875,7 +869,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
 
   // Cleanup on unmount
   createEffect(
-    () => drawerCtx.backdropElement(),
+    () => ctx.backdropElement(),
     (backdrop) => {
       return () => {
         if (controlledDismissFrameId !== null) {
@@ -884,7 +878,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
         }
         visualStateStore?.set({ swipeProgress: 0, frontmostHeight: 0 })
         setBackdropSwipingAttribute(backdrop, false)
-        const currentBackdrop = untrack(drawerCtx.backdropElement)
+        const currentBackdrop = untrack(ctx.backdropElement)
         if (currentBackdrop !== backdrop) {
           setBackdropSwipingAttribute(currentBackdrop, false)
         }

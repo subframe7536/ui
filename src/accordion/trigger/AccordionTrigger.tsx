@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit } from 'solid-js'
 
-import { useCollapsibleRootContext } from '../../collapsible/root/CollapsibleRootContext'
+import { useManagedIdRegistration } from '../../collapsible/root/CollapsibleRootContext'
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import type { CompositeItem } from '../../internals/composite'
 import { composeHandlers } from '../../internals/events'
@@ -26,7 +26,7 @@ export interface AccordionTriggerProps
 export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
   const rootContext = useAccordionRootContext()
   const itemContext = useAccordionItemContext()
-  const collapsible = useCollapsibleRootContext()
+  const { collapsible } = itemContext
 
   const disabled = (): boolean => Boolean(props.disabled || collapsible.disabled())
   const isNativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
@@ -44,16 +44,11 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
     return rootContext.registerTrigger(triggerItem)
   })
 
-  const registeredId = (): string | undefined =>
-    typeof props.id === 'string' && props.id ? props.id : undefined
-  const id = (): string => registeredId() ?? itemContext.defaultTriggerId()
-
-  createEffect(registeredId, (regId) => {
-    itemContext.setTriggerId((currentId) => regId ?? (currentId === null ? undefined : currentId))
-    return () => {
-      itemContext.setTriggerId((currentId) => (currentId === regId ? null : currentId))
-    }
-  })
+  const id = useManagedIdRegistration(
+    () => (typeof props.id === 'string' && props.id ? props.id : undefined),
+    itemContext.defaultTriggerId,
+    itemContext.setTriggerId,
+  )
 
   const button = createButtonBehavior({
     disabled,

@@ -103,8 +103,6 @@ export interface ToastPositionerProps extends BaseUIComponentProps<'div', ToastP
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const anchorHidden = (): boolean => false
-
 /**
  * Positions the toast against the anchor.
  * Renders a `<div>` element.
@@ -193,22 +191,17 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     get align() {
       return align()
     },
-    get anchorHidden() {
-      return anchorHidden()
-    },
+    anchorHidden: false,
   }
 
   const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? positionerProps()?.positionMethod ?? 'absolute'
     const toastIdx = toast().transitionStatus === 'ending' ? domIndex() : visibleIndex()
-    const baseStyle: JSX.CSSProperties = {
+    return {
       position: pos,
       top: '0',
       left: '0',
       [ToastRootCssVars.index]: toastIdx,
-    }
-    return {
-      ...baseStyle,
     }
   }
 
@@ -246,7 +239,6 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
         role="presentation"
         data-side={side()}
         data-align={align()}
-        data-anchor-hidden={anchorHidden() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
         baseStyle={baseStyle()}

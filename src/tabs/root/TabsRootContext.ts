@@ -1,6 +1,6 @@
 import type { Accessor } from 'solid-js'
 
-import type { CompositeItem } from '../../internals/composite'
+import type { CompositeItem, DomCollection } from '../../internals/composite'
 import { createContextProvider } from '../../internals/create-context-provider'
 import type { TabsTabActivationDirection, TabsTabValue } from '../tab/TabsTab'
 
@@ -35,6 +35,10 @@ export interface TabsRootContextValue {
    * Registered tabs in DOM order.
    */
   tabs: Accessor<Array<TabsTabRegistration>>
+  /**
+   * Shared DOM-ordered collection of registered Tabs.
+   */
+  tabsCollection: DomCollection<TabsTabRegistration>
   /**
    * Registers a Tab element with the Root for value lookup, activation direction, and aria-labelledby.
    */

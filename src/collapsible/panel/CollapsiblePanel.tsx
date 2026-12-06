@@ -6,10 +6,9 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type { BaseUIComponentProps, StyleProp } from '../../internals/types'
-import { mergeGetterState } from '../../internals/utils'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
-import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
+import { useCollapsibleRootContext, useManagedIdRegistration } from '../root/CollapsibleRootContext'
 import type { CollapsibleRootContextValue } from '../root/CollapsibleRootContext'
 
 import * as CollapsiblePanelCssVars from './CollapsiblePanelCssVars'
@@ -127,15 +126,7 @@ export function createCollapsiblePanel(
     },
   )
 
-  const registeredId = (): string | undefined => idProp() || undefined
-  const panelId = (): string => registeredId() ?? context.defaultPanelId()
-
-  createEffect(registeredId, (regId) => {
-    context.setPanelId((currentId) => regId ?? (currentId === null ? undefined : currentId))
-    return () => {
-      context.setPanelId((currentId) => (currentId === regId ? null : currentId))
-    }
-  })
+  const panelId = useManagedIdRegistration(idProp, context.defaultPanelId, context.setPanelId)
 
   const shouldRender = (): boolean =>
     Boolean(keepMounted() || hiddenUntilFound() || context.mounted() || context.open())
@@ -255,28 +246,18 @@ export function createCollapsiblePanel(
 }
 
 /**
- * Merges panel CSS variable styles with a user-supplied `style` prop (object, string, or function).
+ * Returns panel CSS custom-property styles for height and width dimensions.
  * @internal
  */
-export function mergePanelStyle<State>(
+export function getPanelDimensionsStyle(
   heightVar: string,
   widthVar: string,
   dims: CollapsiblePanelDimensions,
-  userStyleProp: StyleProp<State>,
-  state: State,
-): JSX.CSSProperties | string {
-  const heightValue = dims.height === undefined ? 'auto' : `${dims.height}px`
-  const widthValue = dims.width === undefined ? 'auto' : `${dims.width}px`
-  const baseStyle: JSX.CSSProperties = {
-    [heightVar]: heightValue,
-    [widthVar]: widthValue,
+): JSX.CSSProperties {
+  return {
+    [heightVar]: dims.height === undefined ? 'auto' : `${dims.height}px`,
+    [widthVar]: dims.width === undefined ? 'auto' : `${dims.width}px`,
   }
-
-  const userStyle = typeof userStyleProp === 'function' ? userStyleProp(state) : userStyleProp
-  if (typeof userStyle === 'string') {
-    return `${heightVar}: ${heightValue}; ${widthVar}: ${widthValue}; ${userStyle}`
-  }
-  return userStyle ? { ...baseStyle, ...userStyle } : baseStyle
 }
 
 export interface CollapsiblePanelState extends CollapsibleRootState {
@@ -323,28 +304,13 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
     keepMounted,
   })
 
-  const state: CollapsiblePanelState = mergeGetterState(context.state, {
-    get transitionStatus() {
-      return context.transitionStatus()
-    },
-  })
-
-  const mergedStyle = (): JSX.CSSProperties | string =>
-    mergePanelStyle(
-      CollapsiblePanelCssVars.collapsiblePanelHeight,
-      CollapsiblePanelCssVars.collapsiblePanelWidth,
-      panel.dimensions(),
-      props.style,
-      state,
-    )
-
-  const rest = omit(props, 'style', 'ref', 'id', 'hiddenUntilFound', 'keepMounted')
+  const rest = omit(props, 'ref', 'id', 'hiddenUntilFound', 'keepMounted')
 
   return (
     <Show when={panel.shouldRender()}>
       <Render
         defaultTag="div"
-        state={state}
+        state={context.state}
         id={panel.panelId()}
         hidden={panel.isHidden() ? (hiddenUntilFound() ? 'until-found' : true) : undefined}
         data-open={context.open() ? '' : undefined}
@@ -356,7 +322,11 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
         data-ending-style={context.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}
-        style={mergedStyle()}
+        baseStyle={getPanelDimensionsStyle(
+          CollapsiblePanelCssVars.collapsiblePanelHeight,
+          CollapsiblePanelCssVars.collapsiblePanelWidth,
+          panel.dimensions(),
+        )}
       />
     </Show>
   )
