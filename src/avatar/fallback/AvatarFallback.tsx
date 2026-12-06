@@ -54,19 +54,11 @@ export function AvatarFallback(props: AvatarFallbackProps): JSX.Element {
 
   const shouldRender = () => imageLoadingStatus() !== 'loaded' && (delay() === 0 || delayPassed())
 
-  const rest = omit(props, 'render', 'delay', 'class', 'style', 'ref')
+  const rest = omit(props, 'delay', 'ref')
 
   return (
     <Show when={shouldRender()}>
-      <Render
-        defaultTag="span"
-        render={props.render}
-        state={state}
-        {...rest}
-        ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
-      />
+      <Render defaultTag="span" state={state} {...rest} ref={props.ref} />
     </Show>
   )
 }

@@ -7,7 +7,7 @@ import type { AccordionItemState } from './AccordionItem'
 export interface AccordionItemContextValue {
   defaultTriggerId: Accessor<string>
   open: Accessor<boolean>
-  state: Accessor<AccordionItemState>
+  state: AccordionItemState
   setTriggerId: (updater: (prev: string | null | undefined) => string | null | undefined) => void
   triggerId: Accessor<string | undefined>
 }

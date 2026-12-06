@@ -7,7 +7,6 @@ import { createControllableValue } from '../../internals/controllable-value'
 import { useDirection } from '../../internals/direction-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 
 import { AccordionRootContext } from './AccordionRootContext'
 import type {
@@ -182,11 +181,17 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
     setValue(nextValue, details)
   }
 
-  const state = (): AccordionRootState<Value> => ({
-    value: value(),
-    disabled: disabled(),
-    orientation: orientation(),
-  })
+  const state: AccordionRootState<Value> = {
+    get value() {
+      return value()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get orientation() {
+      return orientation()
+    },
+  }
 
   const contextValue: AccordionRootContextValue<Value> = {
     disabled,
@@ -205,9 +210,6 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'value',
     'defaultValue',
     'disabled',
@@ -223,13 +225,10 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
     <AccordionRootContext value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, ['value', 'disabled', 'orientation'])}
+        state={state}
         data-disabled={disabled() ? '' : undefined}
         data-orientation={orientation()}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </AccordionRootContext>
   )

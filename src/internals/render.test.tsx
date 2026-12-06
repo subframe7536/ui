@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Render } from './render'
 import type { ComponentRenderProp, HTMLProps } from './types'
+import { mergeGetterState } from './utils'
 
 describe('internals/Render', () => {
   it('renders the defaultTag with forwarded attributes and children', () => {
@@ -114,6 +115,110 @@ describe('internals/Render', () => {
     setCount(1)
     flush()
     expect(countReads).toBe(0)
+  })
+
+  it('resolves functional class and style props reactively and merges baseClass/baseStyle', () => {
+    const [open, setOpen] = createSignal(false)
+    const state = {
+      get open() {
+        return open()
+      },
+    }
+
+    const { container } = render(() => (
+      <Render
+        defaultTag="div"
+        state={state}
+        baseClass="internal-base"
+        baseStyle={{ position: 'relative', opacity: '0.5' }}
+        class={(s) => (s.open ? 'is-open' : 'is-closed')}
+        style={(s) => (s.open ? { opacity: '1' } : 'color: red')}
+      />
+    ))
+
+    const el = container.firstElementChild as HTMLElement
+    expect(el.className).toBe('internal-base is-closed')
+    expect(el.style.position).toBe('relative')
+    expect(el.style.color).toBe('red')
+
+    setOpen(true)
+    flush()
+    expect(el.className).toBe('internal-base is-open')
+    expect(el.style.position).toBe('relative')
+    expect(el.style.opacity).toBe('1')
+  })
+
+  it('passes resolved class and style to custom render(props, state) functions', () => {
+    const [active, setActive] = createSignal(false)
+    const state = {
+      get active() {
+        return active()
+      },
+    }
+    const renderSpy = vi.fn<(p: HTMLProps, s: { active: boolean }) => JSX.Element>((p) => (
+      <article {...p} />
+    ))
+
+    const { container } = render(() => (
+      <Render
+        defaultTag="div"
+        state={state}
+        render={renderSpy}
+        class={(s) => (s.active ? 'active' : 'idle')}
+        style={(s) => ({ opacity: s.active ? '1' : '0.4' })}
+      />
+    ))
+
+    const el = container.firstElementChild as HTMLElement
+    expect(el.tagName).toBe('ARTICLE')
+    expect(el.className).toBe('idle')
+    expect(el.style.opacity).toBe('0.4')
+    expect(renderSpy).toHaveBeenCalledTimes(1)
+
+    setActive(true)
+    flush()
+    expect(el.className).toBe('active')
+    expect(el.style.opacity).toBe('1')
+    expect(renderSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('mergeGetterState preserves lazy getter reactivity without eager reads', () => {
+    const [disabled, setDisabled] = createSignal(false)
+    const [checked, setChecked] = createSignal(false)
+    let unusedReads = 0
+
+    const base = {
+      get disabled() {
+        return disabled()
+      },
+      get unused() {
+        unusedReads += 1
+        return 'never'
+      },
+    }
+    const merged = mergeGetterState(base, {
+      get checked() {
+        return checked()
+      },
+      get disabled() {
+        return disabled() || checked()
+      },
+    })
+
+    expect(unusedReads).toBe(0)
+    expect(merged.disabled).toBe(false)
+    expect(merged.checked).toBe(false)
+
+    setChecked(true)
+    flush()
+    expect(merged.checked).toBe(true)
+    expect(merged.disabled).toBe(true)
+    expect(unusedReads).toBe(0)
+
+    setDisabled(true)
+    flush()
+    expect(merged.disabled).toBe(true)
+    expect(unusedReads).toBe(0)
   })
 
   it('supports switching reactively between string tag and render function', () => {

@@ -11,7 +11,7 @@ import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 import type { AccordionRootState } from '../root/AccordionRoot'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
 
@@ -122,12 +122,19 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
     setRegisteredTriggerId((prev) => updater(prev))
   }
 
-  const state = (): AccordionItemState => ({
-    ...rootContext.state(),
-    hidden: !isOpen() && !collapsible.mounted(),
-    index: index(),
-    disabled: disabled(),
-    open: isOpen(),
+  const state: AccordionItemState = mergeGetterState(rootContext.state, {
+    get hidden() {
+      return !isOpen() && !collapsible.mounted()
+    },
+    get index() {
+      return index()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get open() {
+      return isOpen()
+    },
   })
 
   const itemContext: AccordionItemContextValue = {
@@ -138,22 +145,14 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
     triggerId,
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'disabled', 'value', 'onOpenChange')
+  const rest = omit(props, 'ref', 'disabled', 'value', 'onOpenChange')
 
   return (
     <CollapsibleRootContext value={collapsible}>
       <AccordionItemContext value={itemContext}>
         <Render
           defaultTag="div"
-          render={props.render}
-          state={createGetterState(state, [
-            'value',
-            'disabled',
-            'orientation',
-            'hidden',
-            'index',
-            'open',
-          ])}
+          state={state}
           data-open={isOpen() ? '' : undefined}
           data-closed={isOpen() ? undefined : ''}
           data-disabled={disabled() ? '' : undefined}
@@ -163,8 +162,6 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
           data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
           {...rest}
           ref={[props.ref, (el) => setItemEl(el as HTMLElement)]}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
-          style={typeof props.style === 'function' ? props.style(state()) : props.style}
         />
       </AccordionItemContext>
     </CollapsibleRootContext>

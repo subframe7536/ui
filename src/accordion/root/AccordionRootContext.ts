@@ -39,7 +39,7 @@ export interface AccordionRootContextValue<Value = any> {
   hiddenUntilFound: Accessor<boolean>
   keepMounted: Accessor<boolean>
   orientation: Accessor<Orientation>
-  state: Accessor<AccordionRootState<Value>>
+  state: AccordionRootState<Value>
   value: Accessor<AccordionValue<Value>>
   registerItem: (item: CompositeItem) => () => void
   getItemIndex: (item: CompositeItem) => number
