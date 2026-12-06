@@ -9,7 +9,7 @@ import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 
 export interface FieldErrorState extends FieldRootState, Record<string, unknown> {
   /**
@@ -169,7 +169,15 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'transitionStatus',
+        ])}
         data-disabled={fieldState().disabled ? '' : undefined}
         data-valid={fieldState().valid === true ? '' : undefined}
         data-invalid={fieldState().valid === false ? '' : undefined}

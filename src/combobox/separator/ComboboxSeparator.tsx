@@ -31,9 +31,11 @@ export interface ComboboxSeparatorProps extends BaseUIComponentProps<
 export function ComboboxSeparator(props: ComboboxSeparatorProps): JSX.Element {
   const orientation = (): Orientation => props.orientation ?? 'horizontal'
 
-  const state = (): ComboboxSeparatorState => ({
-    orientation: orientation(),
-  })
+  const state: ComboboxSeparatorState = {
+    get orientation() {
+      return orientation()
+    },
+  }
 
   const rest = omit(props, 'render', 'orientation', 'class', 'style')
 
@@ -46,8 +48,8 @@ export function ComboboxSeparator(props: ComboboxSeparatorProps): JSX.Element {
       aria-orientation={orientation()}
       data-orientation={orientation()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

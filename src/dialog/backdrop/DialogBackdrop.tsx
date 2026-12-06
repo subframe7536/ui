@@ -49,15 +49,19 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
     }
   })
 
-  const state = (): DialogBackdropState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: DialogBackdropState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
   const rest = omit(props, 'render', 'forceRender', 'class', 'style', 'ref')
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `user-select:none;-webkit-user-select:none;${userStyle}`
     }
@@ -79,7 +83,7 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
         {...ctx.transition.dataAttrs}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
       />
     </Show>

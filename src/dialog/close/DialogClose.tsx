@@ -34,9 +34,11 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
   const isNativeButton = () =>
     props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
 
-  const state = (): DialogCloseState => ({
-    disabled: disabled(),
-  })
+  const state: DialogCloseState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -61,8 +63,8 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (disabled() || !ctx.open()) {
           return

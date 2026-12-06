@@ -7,6 +7,7 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabel } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 
 export interface FieldLabelState extends FieldRootState, Record<string, unknown> {}
 
@@ -48,7 +49,14 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
     <Render
       defaultTag="label"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+      ])}
       id={labelProps.id}
       for={labelProps.for}
       data-disabled={state().disabled ? '' : undefined}

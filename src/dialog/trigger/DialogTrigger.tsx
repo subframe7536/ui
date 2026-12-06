@@ -116,10 +116,14 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     return !props.handle
   })
 
-  const state = (): DialogTriggerState => ({
-    open: isTriggerOpen(),
-    disabled: disabled(),
-  })
+  const state: DialogTriggerState = {
+    get open() {
+      return isTriggerOpen()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -180,8 +184,8 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

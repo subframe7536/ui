@@ -218,15 +218,29 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     },
   )
 
-  const state = (): ComboboxPopupState => ({
-    open: ctx.open(),
-    side: ctx.side(),
-    align: ctx.align(),
-    transitionStatus: ctx.transitionStatus(),
-    anchorHidden: ctx.anchorHidden(),
-    empty: empty(),
-    instant: undefined,
-  })
+  const state: ComboboxPopupState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get anchorHidden() {
+      return ctx.anchorHidden()
+    },
+    get empty() {
+      return empty()
+    },
+    get instant() {
+      return undefined
+    },
+  }
 
   const rest = omit(props, 'render', 'id', 'initialFocus', 'finalFocus', 'class', 'style', 'ref')
 
@@ -246,8 +260,8 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

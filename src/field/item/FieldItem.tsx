@@ -6,6 +6,7 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 
 import { FieldItemContextProvider } from './FieldItemContext'
 
@@ -43,7 +44,14 @@ export function FieldItem(props: FieldItemProps): JSX.Element {
         <Render
           defaultTag="div"
           render={props.render}
-          state={state}
+          state={createGetterState(state, [
+            'disabled',
+            'touched',
+            'dirty',
+            'valid',
+            'filled',
+            'focused',
+          ])}
           data-disabled={disabled() ? '' : undefined}
           data-valid={state().valid === true ? '' : undefined}
           data-invalid={state().valid === false ? '' : undefined}

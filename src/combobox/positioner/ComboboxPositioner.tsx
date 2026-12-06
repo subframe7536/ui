@@ -193,18 +193,30 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     onPositionedChange() {},
   })
 
-  const state = (): ComboboxPositionerState => ({
-    open: ctx.open(),
-    side: ctx.side(),
-    align: ctx.align(),
-    anchorHidden: ctx.anchorHidden(),
-    empty: empty(),
-    instant: undefined,
-  })
+  const state: ComboboxPositionerState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get anchorHidden() {
+      return ctx.anchorHidden()
+    },
+    get empty() {
+      return empty()
+    },
+    get instant() {
+      return undefined
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `position:${pos};top:0;left:0;${userStyle}`
     }
@@ -266,7 +278,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
       />
     </ComboboxPositionerContextProvider>

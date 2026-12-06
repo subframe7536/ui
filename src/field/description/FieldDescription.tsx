@@ -6,7 +6,7 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import { useFieldItemContext } from '../item/FieldItemContext'
 
 export interface FieldDescriptionState extends FieldRootState, Record<string, unknown> {}
@@ -57,7 +57,14 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
     <Render
       defaultTag="p"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+      ])}
       data-disabled={disabled() ? '' : undefined}
       data-valid={fieldRootContext.valid() === true ? '' : undefined}
       data-invalid={fieldRootContext.valid() === false ? '' : undefined}

@@ -8,6 +8,7 @@ import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-r
 import type { FieldRootState } from '../../internals/field-root-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useListEmpty, usePopupSide } from '../utils/parts'
 
@@ -121,7 +122,19 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
     <Render
       defaultTag="button"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'open',
+        'popupSide',
+        'listEmpty',
+        'readOnly',
+        'placeholder',
+      ])}
       type={buttonBehavior.type()}
       disabled={buttonBehavior.disabled()}
       aria-disabled={buttonBehavior.ariaDisabled()}

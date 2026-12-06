@@ -36,12 +36,20 @@ export function DialogViewport(props: DialogViewportProps): JSX.Element {
   const ctx = useDialogContext()
   useDialogPortalContext()
 
-  const state = (): DialogViewportState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-    nested: ctx.nested(),
-    nestedDialogOpen: ctx.nestedOpenDialogCount() > 0,
-  })
+  const state: DialogViewportState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get nested() {
+      return ctx.nested()
+    },
+    get nestedDialogOpen() {
+      return ctx.nestedOpenDialogCount() > 0
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style')
 
@@ -56,8 +64,8 @@ export function DialogViewport(props: DialogViewportProps): JSX.Element {
       data-nested={ctx.nested() ? '' : undefined}
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

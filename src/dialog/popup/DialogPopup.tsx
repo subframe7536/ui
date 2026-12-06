@@ -240,12 +240,20 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     },
   )
 
-  const state = (): DialogPopupState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-    nested: ctx.nested(),
-    nestedDialogOpen: ctx.nestedOpenDialogCount() > 0,
-  })
+  const state: DialogPopupState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get nested() {
+      return ctx.nested()
+    },
+    get nestedDialogOpen() {
+      return ctx.nestedOpenDialogCount() > 0
+    },
+  }
 
   const rest = omit(
     props,
@@ -276,8 +284,8 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (COMPOSITE_KEYS.has(event.key)) {
           event.stopPropagation()
