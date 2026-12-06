@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useToastRootContext } from '../root/ToastRootContext'
 
 export interface ToastContentState extends Record<string, unknown> {
@@ -70,24 +65,11 @@ export function ToastContent(props: ToastContentProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastContentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={renderState}
       data-expanded={rootCtx.expanded() ? '' : undefined}
       data-behind={behind() ? '' : undefined}
       {...rest}

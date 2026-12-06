@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import type { ToastObject as ToastObjectType } from '../useToastManager'
 import {
@@ -550,22 +545,6 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ToastRootContext
       value={{
@@ -580,6 +559,9 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
       }}
     >
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={renderState}
         role={isHighPriority() ? 'alertdialog' : 'dialog'}
         tabindex={0}
         aria-modal="false"

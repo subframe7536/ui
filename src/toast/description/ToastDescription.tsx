@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useToastRootContext } from '../root/ToastRootContext'
 import { isRenderableNode } from '../utils/isRenderableNode'
@@ -66,25 +61,12 @@ export function ToastDescription(props: ToastDescriptionProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id', 'children', 'ref')
 
-  const Render = (p: RenderElementProps<'p'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastDescriptionState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <p {...(p as ElementPropsOf<'p'>)} />
-  }
-
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="p"
+        render={props.render}
+        state={renderState}
         data-type={rootCtx.toast().type}
         {...rest}
         id={id()}

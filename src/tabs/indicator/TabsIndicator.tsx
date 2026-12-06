@@ -1,15 +1,10 @@
 /* oxlint-disable subf/solid-no-innerhtml -- inlines the static, trusted pre-hydration script */
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useTabsListContext } from '../list/TabsListContext'
 import type { TabsRootOrientation, TabsRootState } from '../root/TabsRoot'
 import { useTabsRootContext } from '../root/TabsRootContext'
@@ -377,25 +372,12 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
 
   const rest = omit(props, 'renderBeforeHydration', 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TabsIndicatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <Show when={root.value() !== undefined && root.value() !== null}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={state}
         role="presentation"
         hidden={!displayIndicator()}
         data-orientation={root.orientation()}
