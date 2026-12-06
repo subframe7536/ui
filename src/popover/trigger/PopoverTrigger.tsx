@@ -163,10 +163,14 @@ export function PopoverTrigger<Payload = unknown>(
     return ctx.openReason() === REASONS.triggerPress
   })
 
-  const state = (): PopoverTriggerState => ({
-    disabled: disabled(),
-    open: isTriggerOpen(),
-  })
+  const state: PopoverTriggerState = {
+    get disabled() {
+      return disabled()
+    },
+    get open() {
+      return isTriggerOpen()
+    },
+  }
 
   const rest = omit(
     props,
@@ -240,8 +244,8 @@ export function PopoverTrigger<Payload = unknown>(
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

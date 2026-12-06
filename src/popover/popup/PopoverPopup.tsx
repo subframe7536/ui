@@ -236,13 +236,23 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
     },
   )
 
-  const state = (): PopoverPopupState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    transitionStatus: ctx.transitionStatus(),
-    instant: ctx.instantType(),
-  })
+  const state: PopoverPopupState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return positioner.side()
+    },
+    get align() {
+      return positioner.align()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const rest = omit(
     props,
@@ -274,8 +284,8 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const modal = ctx.modal()
         const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())

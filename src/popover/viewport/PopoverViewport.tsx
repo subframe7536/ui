@@ -39,11 +39,17 @@ export function PopoverViewport(props: PopoverViewportProps): JSX.Element {
   const ctx = usePopoverContext()
   usePopoverPositionerContext()
 
-  const state = (): PopoverViewportState => ({
-    activationDirection: ctx.activationDirection(),
-    transitioning: false,
-    instant: ctx.instantType(),
-  })
+  const state: PopoverViewportState = {
+    get activationDirection() {
+      return ctx.activationDirection()
+    },
+    get transitioning() {
+      return false
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'children')
 
@@ -55,8 +61,8 @@ export function PopoverViewport(props: PopoverViewportProps): JSX.Element {
       data-activation-direction={ctx.activationDirection()}
       data-instant={ctx.instantType()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       <div data-current="">{props.children}</div>
     </Render>

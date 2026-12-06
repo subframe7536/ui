@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { PasswordFieldRoot } from '../root/PasswordFieldRoot'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
@@ -28,7 +29,15 @@ export function PasswordFieldGroup(props: PasswordFieldGroupProps): JSX.Element 
     <Render
       defaultTag="div"
       render={props.render}
-      state={root.state}
+      state={createGetterState(root.state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'revealed',
+      ])}
       data-revealed={root.state().revealed ? '' : undefined}
       data-disabled={root.state().disabled ? '' : undefined}
       data-valid={root.state().valid === true ? '' : undefined}

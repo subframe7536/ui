@@ -69,11 +69,17 @@ export function PasswordFieldToggleIndicator(
     },
   )
 
-  const state = (): PasswordFieldToggleIndicatorState => ({
-    revealed: revealed(),
-    disabled: disabled(),
-    transitionStatus: transition.transitionStatus(),
-  })
+  const state: PasswordFieldToggleIndicatorState = {
+    get revealed() {
+      return revealed()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
+  }
 
   const rest = omit(props, 'match', 'render', 'class', 'style', 'ref')
 
@@ -90,8 +96,8 @@ export function PasswordFieldToggleIndicator(
         data-ending-style={transition.dataAttrs['data-ending-style']}
         {...rest}
         ref={[props.ref, (el) => setIndicatorElement(el as HTMLSpanElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

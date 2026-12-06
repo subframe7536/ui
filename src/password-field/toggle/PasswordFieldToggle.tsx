@@ -60,10 +60,14 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     type: () => 'button',
   })
 
-  const state = (): PasswordFieldToggleState => ({
-    revealed: revealed(),
-    disabled: disabled(),
-  })
+  const state: PasswordFieldToggleState = {
+    get revealed() {
+      return revealed()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   // A pointer press on the toggle keeps focus (and the caret) on a focused input, so the
   // user can keep typing. Keyboard activation has no `mousedown` and focuses the toggle.
@@ -121,8 +125,8 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
         {...rest}
         type={button.type()}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
         onClick={composeHandlers(props.onClick, handleClick)}
         onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}

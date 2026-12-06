@@ -208,17 +208,27 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
     setArrowEl(node)
   }
 
-  const state = (): PopoverPositionerState => ({
-    open: ctx.open(),
-    side: props.side ?? ctx.side(),
-    align: props.align ?? ctx.align(),
-    anchorHidden: anchorHidden(),
-    instant: ctx.instantType(),
-  })
+  const state: PopoverPositionerState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return props.side ?? ctx.side()
+    },
+    get align() {
+      return props.align ?? ctx.align()
+    },
+    get anchorHidden() {
+      return anchorHidden()
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `position:${pos};top:0;left:0;${userStyle}`
     }
@@ -276,7 +286,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
         data-anchor-hidden={anchorHidden() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
       />
     </PopoverPositionerProvider>

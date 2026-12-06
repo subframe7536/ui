@@ -19,6 +19,7 @@ import {
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import {
   getOTPValidationConfig,
   normalizeOTPValue,
@@ -718,7 +719,19 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'complete',
+          'length',
+          'readOnly',
+          'required',
+          'value',
+        ])}
         role="group"
         aria-describedby={ariaDescribedBy()}
         aria-labelledby={ariaLabelledBy()}
