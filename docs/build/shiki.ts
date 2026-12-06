@@ -2,6 +2,12 @@ import { transformerStyleToClass } from '@shikijs/transformers'
 import type { Highlighter, ShikiTransformer } from 'shiki'
 import { createHighlighter } from 'shiki'
 
+import {
+  createCodeEmphasisTransformer,
+  hasDisplayCommentsMeta,
+  preprocessCodeEmphasis,
+} from './code-emphasis.ts'
+
 const GLOBAL_SHIKI_KEY = Symbol.for('subf.ui.docs.shikiStyleToClass')
 
 type ShikiGlobal = typeof globalThis & {
@@ -107,6 +113,9 @@ export async function highlightCode(
   }
 
   const title = parseCodeTitle(meta)
+  const displayComments = hasDisplayCommentsMeta(meta)
+  const emphasis = preprocessCodeEmphasis(code, { displayComments })
+
   const transformers: Array<ShikiTransformer> = [
     {
       name: 'subf-ui:no-tabindex',
@@ -115,9 +124,10 @@ export async function highlightCode(
       },
     },
     docsShikiStyleToClass,
+    createCodeEmphasisTransformer(emphasis),
   ]
 
-  const html = highlighter.codeToHtml(code, {
+  const html = highlighter.codeToHtml(emphasis.code, {
     lang,
     tabindex: false,
     themes: {
@@ -128,5 +138,5 @@ export async function highlightCode(
     transformers,
   })
 
-  return { html, code, lang, title }
+  return { html, code: emphasis.code, lang, title }
 }
