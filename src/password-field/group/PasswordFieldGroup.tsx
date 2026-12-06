@@ -3,7 +3,6 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { PasswordFieldRoot } from '../root/PasswordFieldRoot'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
@@ -23,33 +22,22 @@ export interface PasswordFieldGroupProps extends BaseUIComponentProps<
 export function PasswordFieldGroup(props: PasswordFieldGroupProps): JSX.Element {
   const root = usePasswordFieldRootContext()
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(root.state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'revealed',
-      ])}
-      data-revealed={root.state().revealed ? '' : undefined}
-      data-disabled={root.state().disabled ? '' : undefined}
-      data-valid={root.state().valid === true ? '' : undefined}
-      data-invalid={root.state().valid === false ? '' : undefined}
-      data-touched={root.state().touched ? '' : undefined}
-      data-dirty={root.state().dirty ? '' : undefined}
-      data-filled={root.state().filled ? '' : undefined}
-      data-focused={root.state().focused ? '' : undefined}
+      state={root.state}
+      data-revealed={root.state.revealed ? '' : undefined}
+      data-disabled={root.state.disabled ? '' : undefined}
+      data-valid={root.state.valid === true ? '' : undefined}
+      data-invalid={root.state.valid === false ? '' : undefined}
+      data-touched={root.state.touched ? '' : undefined}
+      data-dirty={root.state.dirty ? '' : undefined}
+      data-filled={root.state.filled ? '' : undefined}
+      data-focused={root.state.focused ? '' : undefined}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(root.state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(root.state()) : props.style}
     />
   )
 }

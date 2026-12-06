@@ -48,9 +48,9 @@ export function PasswordFieldToggleIndicator(
   const root = usePasswordFieldRootContext()
   const toggleDisabled = useOptionalPasswordFieldToggleContext()
 
-  const revealed = (): boolean => root.state().revealed
+  const revealed = (): boolean => root.state.revealed
   // Inside a toggle, the indicator follows the toggle's own `disabled` prop too.
-  const disabled = (): boolean => (toggleDisabled ? toggleDisabled() : root.state().disabled)
+  const disabled = (): boolean => (toggleDisabled ? toggleDisabled() : root.state.disabled)
 
   // Without `match`, the indicator always renders and reflects the state through `data-revealed`.
   const rendered = (): boolean => props.match === undefined || (props.match === 'on') === revealed()
@@ -81,13 +81,12 @@ export function PasswordFieldToggleIndicator(
     },
   }
 
-  const rest = omit(props, 'match', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'match', 'ref')
 
   return (
     <Show when={transition.mounted()}>
       <Render
         defaultTag="span"
-        render={props.render}
         state={state}
         aria-hidden="true"
         data-revealed={revealed() ? '' : undefined}
@@ -96,8 +95,6 @@ export function PasswordFieldToggleIndicator(
         data-ending-style={transition.dataAttrs['data-ending-style']}
         {...rest}
         ref={[props.ref, (el) => setIndicatorElement(el as HTMLSpanElement)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

@@ -13,6 +13,7 @@ import { useCSPContext } from '../../internals/csp-context'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { mergeGetterState } from '../../internals/utils'
 import { PASSWORD_FORM_RESET_REASON, PASSWORD_FORM_SUBMIT_REASON } from '../root/PasswordFieldRoot'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
@@ -69,8 +70,8 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
   const labelable = useLabelableContext()
   const csp = useCSPContext()
 
-  const revealed = (): boolean => root.state().revealed
-  const disabled = (): boolean => root.state().disabled
+  const revealed = (): boolean => root.state.revealed
+  const disabled = (): boolean => root.state.disabled
 
   // A field that starts revealed mounts as `type="password"` and switches to text once mounted.
   // WebKit, Blink and Gecko all remember that a field has been a password field and keep
@@ -83,10 +84,13 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   let lastInput: HTMLInputElement | null = null
 
-  const state = (): PasswordFieldInputState => ({
-    ...field.state(),
-    disabled: disabled(),
-    revealed: revealed(),
+  const state: PasswordFieldInputState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
+    get revealed() {
+      return revealed()
+    },
   })
 
   // The input's form is read when the events fire, so a late or changed form owner is followed.
@@ -183,7 +187,7 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
   const resolvedRender = (): InputProps['render'] => {
     if (typeof props.render === 'function') {
       const renderFn = props.render
-      return (p) => untrack(() => renderFn(p, state()))
+      return (p) => untrack(() => renderFn(p, state))
     }
     return props.render
   }
@@ -213,9 +217,9 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
         render={resolvedRender()}
         class={[
           HIDE_NATIVE_REVEAL_CLASS_NAME,
-          typeof props.class === 'function' ? props.class(state()) : props.class,
+          typeof props.class === 'function' ? props.class(state) : props.class,
         ]}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </>
   )

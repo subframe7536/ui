@@ -5,7 +5,6 @@ import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 export interface PopoverCloseState extends Record<string, unknown> {}
@@ -34,21 +33,11 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
     () => ctx.registerClosePart(),
   )
 
-  const rest = omit(
-    props,
-    'render',
-    'nativeButton',
-    'disabled',
-    'class',
-    'style',
-    'onClick',
-    'onKeyDown',
-  )
+  const rest = omit(props, 'nativeButton', 'disabled', 'onClick', 'onKeyDown')
 
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}
       tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
@@ -56,8 +45,6 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (disabled() || !ctx.open()) {
           return

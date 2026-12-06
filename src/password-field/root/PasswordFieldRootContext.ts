@@ -9,7 +9,7 @@ export interface PasswordFieldRootContextValue {
    * The Root's state, the single source of truth for the visibility, the disabled state and the
    * Field state that every part reads.
    */
-  state: Accessor<PasswordFieldRoot.State>
+  state: PasswordFieldRoot.State
   /**
    * Requests a visibility change for the reason: the toggle flips it, a form submit hides it and a
    * form reset restores the initial visibility. Runs `onRevealedChange` and respects cancellation.

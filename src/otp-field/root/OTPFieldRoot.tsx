@@ -19,7 +19,7 @@ import {
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import {
   getOTPValidationConfig,
   normalizeOTPValue,
@@ -603,16 +603,31 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     return index === 0 ? currentId : `${currentId}-${index + 1}`
   }
 
-  const state = (): OTPFieldRootState => ({
-    ...field.state(),
-    complete: complete(),
-    disabled: disabled(),
-    filled: filled(),
-    focused: focused(),
-    length: length(),
-    readOnly: readOnly(),
-    required: required(),
-    value: value(),
+  const state: OTPFieldRootState = mergeGetterState(field.state, {
+    get complete() {
+      return complete()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get filled() {
+      return filled()
+    },
+    get focused() {
+      return focused()
+    },
+    get length() {
+      return length()
+    },
+    get readOnly() {
+      return readOnly()
+    },
+    get required() {
+      return required()
+    },
+    get value() {
+      return value()
+    },
   })
 
   const contextValue: OTPFieldRootContextValue = {
@@ -688,9 +703,6 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'id',
     'autoComplete',
@@ -718,20 +730,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     <OTPFieldRootContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'complete',
-          'length',
-          'readOnly',
-          'required',
-          'value',
-        ])}
+        state={state}
         role="group"
         aria-describedby={ariaDescribedBy()}
         aria-labelledby={ariaLabelledBy()}
@@ -739,16 +738,14 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}
         data-required={required() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
         data-filled={filled() ? '' : undefined}
         data-focused={focused() ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
       <Show when={hasValidLength()}>
         <input

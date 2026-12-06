@@ -49,8 +49,8 @@ export interface PasswordFieldToggleProps
 export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Element {
   const root = usePasswordFieldRootContext()
 
-  const disabled = (): boolean => Boolean(root.state().disabled || props.disabled)
-  const revealed = (): boolean => root.state().revealed
+  const disabled = (): boolean => Boolean(root.state.disabled || props.disabled)
+  const revealed = (): boolean => root.state.revealed
   const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
 
   const button = createButtonBehavior({
@@ -97,9 +97,6 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     props,
     'disabled',
     'nativeButton',
-    'render',
-    'class',
-    'style',
     'ref',
     'tabindex',
     'onMouseDown',
@@ -112,7 +109,6 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     <PasswordFieldToggleContextProvider value={disabled}>
       <Render
         defaultTag="button"
-        render={props.render}
         state={state}
         aria-pressed={revealed() ? 'true' : 'false'}
         aria-controls={root.inputId()}
@@ -125,8 +121,6 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
         {...rest}
         type={button.type()}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
         onClick={composeHandlers(props.onClick, handleClick)}
         onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}

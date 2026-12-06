@@ -8,7 +8,7 @@ import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
-import { createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 
 import { PasswordFieldRootContextProvider } from './PasswordFieldRootContext'
 import type { PasswordFieldRootContextValue } from './PasswordFieldRootContext'
@@ -153,10 +153,13 @@ export function PasswordFieldRoot(props: PasswordFieldRootProps): JSX.Element {
     }
   }
 
-  const state = (): PasswordFieldRootState => ({
-    ...field.state(),
-    disabled: disabled(),
-    revealed: revealed(),
+  const state: PasswordFieldRootState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
+    get revealed() {
+      return revealed()
+    },
   })
 
   const contextValue: PasswordFieldRootContextValue = {
