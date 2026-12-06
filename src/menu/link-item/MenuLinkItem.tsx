@@ -114,9 +114,11 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuLinkItemState => ({
-    highlighted: highlighted(),
-  })
+  const state: MenuLinkItemState = {
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
@@ -145,8 +147,8 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
       data-highlighted={highlighted() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, handleClick)}
       onPointerMove={composeHandlers(props.onPointerMove, handlePointerMove)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}

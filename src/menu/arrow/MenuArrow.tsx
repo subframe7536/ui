@@ -45,16 +45,24 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
     }
   })
 
-  const state = (): MenuArrowState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    uncentered: positioner.arrowUncentered(),
-  })
+  const state: MenuArrowState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return positioner.side()
+    },
+    get align() {
+      return positioner.align()
+    },
+    get uncentered() {
+      return positioner.arrowUncentered()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const arrowStyles = positioner.arrowStyles()
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `position:absolute;${userStyle}`
     }
@@ -79,7 +87,7 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )

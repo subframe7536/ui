@@ -41,10 +41,14 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
     return ctx.transition.registerElement(node)
   })
 
-  const state = (): MenuBackdropState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: MenuBackdropState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const baseStyle: JSX.CSSProperties = {
@@ -52,7 +56,7 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
       'user-select': 'none',
       '-webkit-user-select': 'none',
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       const pointerPart = ctx.openReason() === REASONS.triggerHover ? 'pointer-events:none;' : ''
       return `${pointerPart}user-select:none;-webkit-user-select:none;${userStyle}`
@@ -75,7 +79,7 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )

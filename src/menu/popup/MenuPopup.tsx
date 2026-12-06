@@ -203,14 +203,26 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
     ctx.handlePopupKeyDown(event)
   }
 
-  const state = (): MenuPopupState => ({
-    transitionStatus: ctx.transitionStatus(),
-    side: positioner.side(),
-    align: positioner.align(),
-    open: ctx.open(),
-    nested: ctx.nested(),
-    instant: ctx.instantType(),
-  })
+  const state: MenuPopupState = {
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get side() {
+      return positioner.side()
+    },
+    get align() {
+      return positioner.align()
+    },
+    get open() {
+      return ctx.open()
+    },
+    get nested() {
+      return ctx.nested()
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const rest = omit(
     props,
@@ -244,8 +256,8 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}

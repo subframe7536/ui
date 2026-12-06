@@ -34,9 +34,11 @@ export function FieldsetRoot(props: FieldsetRootProps): JSX.Element {
 
   const disabled = (): boolean => Boolean(props.disabled) || Boolean(parentFieldset?.disabled())
 
-  const state = (): FieldsetRootState => ({
-    disabled: disabled(),
-  })
+  const state: FieldsetRootState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const contextValue: FieldsetRootContextValue = {
     legendId,
@@ -56,8 +58,8 @@ export function FieldsetRoot(props: FieldsetRootProps): JSX.Element {
         aria-labelledby={props['aria-labelledby'] ?? legendId()}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </FieldsetRootProvider>
   )

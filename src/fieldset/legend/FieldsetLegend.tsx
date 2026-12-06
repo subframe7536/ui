@@ -41,9 +41,11 @@ export function FieldsetLegend(props: FieldsetLegendProps): JSX.Element {
     },
   )
 
-  const state = (): FieldsetLegendState => ({
-    disabled: disabled(),
-  })
+  const state: FieldsetLegendState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'id', 'ref')
 
@@ -56,8 +58,8 @@ export function FieldsetLegend(props: FieldsetLegendProps): JSX.Element {
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

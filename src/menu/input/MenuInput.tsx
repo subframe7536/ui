@@ -153,9 +153,11 @@ export function MenuInput(props: MenuInputProps): JSX.Element {
     filterCtx.setInputFocusVisible(false)
   }
 
-  const state = (): MenuInputState => ({
-    highlighted: highlighted(),
-  })
+  const state: MenuInputState = {
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
@@ -196,8 +198,8 @@ export function MenuInput(props: MenuInputProps): JSX.Element {
       name="search"
       form={NO_FORM_ID}
       ref={[props.ref, (node) => setEl(node as HTMLInputElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onInput={composeHandlers(props.onInput as any, handleInput)}
       onCompositionStart={composeHandlers(props.onCompositionStart, handleCompositionStart)}
       onCompositionEnd={composeHandlers(props.onCompositionEnd, handleCompositionEnd)}

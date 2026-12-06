@@ -17,6 +17,7 @@ import type { FormValidationMode } from '../../internals/form-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
 
 import { useFieldValidation } from './useFieldValidation'
@@ -303,7 +304,14 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+        ])}
         data-disabled={disabled() ? '' : undefined}
         data-touched={touched() ? '' : undefined}
         data-dirty={dirty() ? '' : undefined}

@@ -63,9 +63,11 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
     untrack(filterCtx.focusOwnerElement)?.focus({ preventScroll: true })
   }
 
-  const state = (): MenuClearState => ({
-    disabled: disabled(),
-  })
+  const state: MenuClearState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -94,8 +96,8 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
         aria-disabled={button.ariaDisabled()}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {

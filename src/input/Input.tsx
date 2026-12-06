@@ -13,6 +13,7 @@ import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import { createTimeout } from '../internals/timeout-manager'
 import type { BaseUIComponentProps, BaseUIEvent, ElementPropsOf } from '../internals/types'
+import { createGetterState } from '../internals/utils'
 
 function serializeValue(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value)
@@ -354,7 +355,14 @@ export function Input(props: InputProps): JSX.Element {
     <Render
       defaultTag="input"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+      ])}
       id={id()}
       name={name()}
       disabled={disabled()}

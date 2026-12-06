@@ -195,11 +195,17 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuCheckboxItemState => ({
-    disabled: disabled(),
-    highlighted: highlighted(),
-    checked: checked(),
-  })
+  const state: MenuCheckboxItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+    get checked() {
+      return checked()
+    },
+  }
 
   const rest = omit(
     props,
@@ -241,8 +247,8 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {
             event.preventDefault()

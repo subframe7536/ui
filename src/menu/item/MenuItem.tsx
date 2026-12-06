@@ -150,10 +150,14 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuItemState => ({
-    disabled: disabled(),
-    highlighted: highlighted(),
-  })
+  const state: MenuItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
@@ -188,8 +192,8 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()
