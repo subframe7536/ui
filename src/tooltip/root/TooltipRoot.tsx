@@ -343,23 +343,24 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   )
 
   // Coordinate with Tooltip.Provider delay group.
-  createEffect(
-    () => providerCtx,
-    (group) => {
-      if (!group) {
-        return
-      }
-      return group.registerTooltip(rootId, () => {
+  if (providerCtx) {
+    onCleanup(
+      providerCtx.registerTooltip(rootId, () => {
         if (untrack(open)) {
           setInstantType('delay')
           setOpen(false, createTooltipChangeEventDetails(REASONS.none))
         }
-      })
-    },
-  )
+      }),
+    )
+  }
 
   let prevOpenForProvider = untrack(open)
   createEffect(open, (isOpen) => {
+    if (!isOpen) {
+      stopSafePolygonTracking()
+      openTimer.clear()
+      closeTimer.clear()
+    }
     if (!providerCtx) {
       prevOpenForProvider = isOpen
       return

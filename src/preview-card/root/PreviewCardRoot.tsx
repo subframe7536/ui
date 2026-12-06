@@ -433,9 +433,12 @@ export function PreviewCardRoot<Payload = unknown>(
     },
   )
 
-  // Clear inline hover coords when closed externally (e.g., controlled open -> false).
+  // Clear inline hover coords, timers, and safe-polygon tracking when closed externally.
   createEffect(open, (isOpen) => {
     if (!isOpen) {
+      stopSafePolygonTracking()
+      openTimer.clear()
+      closeTimer.clear()
       setInlineRectCoords(undefined)
       openedByHover = false
     }
