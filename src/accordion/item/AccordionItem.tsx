@@ -1,6 +1,5 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import {
   CollapsibleRootContext,
@@ -10,12 +9,8 @@ import type { CollapsibleRootChangeEventDetails } from '../../collapsible/root/C
 import type { CompositeItem } from '../../internals/composite'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import type { AccordionRootState } from '../root/AccordionRoot'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
@@ -145,28 +140,17 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'disabled', 'value', 'onOpenChange')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AccordionItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as AccordionItemState, {
-            get: (_, key) => state()[key as keyof AccordionItemState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <CollapsibleRootContext value={collapsible}>
       <AccordionItemContext value={itemContext}>
         <Render
+          defaultTag="div"
+          render={props.render}
+          state={
+            new Proxy({} as AccordionItemState, {
+              get: (_, key) => state()[key as keyof AccordionItemState],
+            })
+          }
           data-open={isOpen() ? '' : undefined}
           data-closed={isOpen() ? undefined : ''}
           data-disabled={disabled() ? '' : undefined}

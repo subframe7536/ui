@@ -1,18 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { useCollapsibleRootContext } from '../../collapsible/root/CollapsibleRootContext'
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import type { CompositeItem } from '../../internals/composite'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
@@ -96,26 +90,15 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
     'onMouseUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AccordionTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as AccordionTriggerState, {
-            get: (_, key) => state()[key as keyof AccordionTriggerState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={
+        new Proxy({} as AccordionTriggerState, {
+          get: (_, key) => state()[key as keyof AccordionTriggerState],
+        })
+      }
       id={id()}
       type={button.type()}
       disabled={button.disabled()}

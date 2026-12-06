@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 
@@ -25,26 +20,15 @@ export function AccordionHeader(props: AccordionHeaderProps): JSX.Element {
   const itemContext = useAccordionItemContext()
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'h3'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AccordionHeaderState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as AccordionHeaderState, {
-            get: (_, key) => itemContext.state()[key as keyof AccordionHeaderState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <h3 {...(p as ElementPropsOf<'h3'>)} />
-  }
-
   return (
     <Render
+      defaultTag="h3"
+      render={props.render}
+      state={
+        new Proxy({} as AccordionHeaderState, {
+          get: (_, key) => itemContext.state()[key as keyof AccordionHeaderState],
+        })
+      }
       data-open={itemContext.state().open ? '' : undefined}
       data-closed={itemContext.state().open ? undefined : ''}
       data-disabled={itemContext.state().disabled ? '' : undefined}

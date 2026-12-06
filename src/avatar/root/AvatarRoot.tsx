@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 import { AvatarRootProvider } from './AvatarRootContext'
 import type { AvatarRootContextValue } from './AvatarRootContext'
@@ -43,25 +38,12 @@ export function AvatarRoot(props: AvatarRootProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AvatarRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <AvatarRootProvider value={contextValue}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={state}
         {...rest}
         ref={props.ref}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}

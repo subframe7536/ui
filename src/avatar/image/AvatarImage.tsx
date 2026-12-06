@@ -1,16 +1,12 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit, onCleanup } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import type { AvatarRootState, ImageLoadingStatus } from '../root/AvatarRoot'
 import { useAvatarRootContext } from '../root/AvatarRootContext'
 
@@ -205,25 +201,12 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
     return result
   }
 
-  const Render = (p: RenderElementProps<'img'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AvatarImageState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <img {...(p as ElementPropsOf<'img'>)} />
-  }
-
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="img"
+        render={props.render}
+        state={state}
         {...rest}
         {...sourceProps()}
         ref={[props.ref, (node) => setImageEl(node)]}

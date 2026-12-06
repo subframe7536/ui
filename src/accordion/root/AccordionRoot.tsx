@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
@@ -6,13 +5,8 @@ import { createCompositeNavigation, createDomCollection } from '../../internals/
 import type { CompositeItem } from '../../internals/composite'
 import { createControllableValue } from '../../internals/controllable-value'
 import { useDirection } from '../../internals/direction-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  Orientation,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Orientation } from '../../internals/types'
 
 import { AccordionRootContext } from './AccordionRootContext'
 import type {
@@ -224,27 +218,16 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
     'orientation',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AccordionRootState<Value>) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as AccordionRootState<Value>, {
-            get: (_, key) => state()[key as keyof AccordionRootState<Value>],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <AccordionRootContext value={contextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={
+          new Proxy({} as AccordionRootState<Value>, {
+            get: (_, key) => state()[key as keyof AccordionRootState<Value>],
+          })
+        }
         data-disabled={disabled() ? '' : undefined}
         data-orientation={orientation()}
         {...rest}
