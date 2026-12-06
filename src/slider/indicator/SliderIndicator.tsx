@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { valueToPercent } from '../utils/helpers'
@@ -86,7 +87,22 @@ export function SliderIndicator(props: SliderIndicatorProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'activeThumbIndex',
+        'dragging',
+        'max',
+        'min',
+        'minStepsBetweenValues',
+        'orientation',
+        'step',
+        'values',
+      ])}
       data-dragging={state().dragging ? '' : undefined}
       data-orientation={state().orientation}
       data-disabled={state().disabled ? '' : undefined}

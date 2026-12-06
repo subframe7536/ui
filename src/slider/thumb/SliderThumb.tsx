@@ -8,7 +8,7 @@ import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-r
 import { useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, BaseUIEvent } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
@@ -483,7 +483,22 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={thumbState}
+      state={createGetterState(thumbState, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'activeThumbIndex',
+        'dragging',
+        'max',
+        'min',
+        'minStepsBetweenValues',
+        'orientation',
+        'step',
+        'values',
+      ])}
       id={id()}
       data-index={index()}
       data-dragging={thumbState().dragging ? '' : undefined}

@@ -14,7 +14,7 @@ import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import { asc } from '../utils/asc'
 import { getSliderValue } from '../utils/getSliderValue'
 import { SLIDER_REASONS, areArraysEqual, clamp } from '../utils/helpers'
@@ -622,7 +622,22 @@ export function SliderRoot<
       <Render
         defaultTag="div"
         render={props.render}
-        state={state}
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'activeThumbIndex',
+          'dragging',
+          'max',
+          'min',
+          'minStepsBetweenValues',
+          'orientation',
+          'step',
+          'values',
+        ])}
         id={id()}
         role="group"
         aria-labelledby={ariaLabelledby()}

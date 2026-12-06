@@ -7,6 +7,7 @@ import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
@@ -562,7 +563,22 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={root.state}
+      state={createGetterState(root.state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'activeThumbIndex',
+        'dragging',
+        'max',
+        'min',
+        'minStepsBetweenValues',
+        'orientation',
+        'step',
+        'values',
+      ])}
       data-dragging={root.state().dragging ? '' : undefined}
       data-orientation={root.state().orientation}
       data-disabled={root.state().disabled ? '' : undefined}

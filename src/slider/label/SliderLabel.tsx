@@ -5,6 +5,7 @@ import { createEffect, omit, onCleanup } from 'solid-js'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { SliderRoot } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 
@@ -60,7 +61,22 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'activeThumbIndex',
+        'dragging',
+        'max',
+        'min',
+        'minStepsBetweenValues',
+        'orientation',
+        'step',
+        'values',
+      ])}
       id={rootLabelId()}
       data-dragging={state().dragging ? '' : undefined}
       data-orientation={state().orientation}

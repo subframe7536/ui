@@ -51,10 +51,14 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
 
   const isPlaceholder = createMemo(() => !ctx.hasValue() && nullItemLabel() === undefined)
 
-  const state = (): SelectValueState => ({
-    value: ctx.value(),
-    placeholder: isPlaceholder(),
-  })
+  const state: SelectValueState = {
+    get value() {
+      return ctx.value()
+    },
+    get placeholder() {
+      return isPlaceholder()
+    },
+  }
 
   const content = createMemo<JSX.Element>(() => {
     const current = ctx.value()
@@ -106,8 +110,8 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
       data-placeholder={isPlaceholder() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       {content()}
     </Render>

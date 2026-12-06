@@ -27,7 +27,11 @@ export interface SeparatorProps extends BaseUIComponentProps<'div', SeparatorSta
  */
 export function Separator(props: SeparatorProps): JSX.Element {
   const orientation = (): Orientation => props.orientation ?? 'horizontal'
-  const state = (): SeparatorState => ({ orientation: orientation() })
+  const state: SeparatorState = {
+    get orientation() {
+      return orientation()
+    },
+  }
 
   const rest = omit(props, 'render', 'orientation', 'class', 'style')
 
@@ -40,8 +44,8 @@ export function Separator(props: SeparatorProps): JSX.Element {
       aria-orientation={orientation()}
       data-orientation={orientation()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

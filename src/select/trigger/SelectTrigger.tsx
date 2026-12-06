@@ -7,6 +7,7 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import { createTypeahead } from '../../internals/typeahead'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectTriggerState extends Record<string, unknown> {
@@ -82,7 +83,20 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     <Render
       defaultTag="button"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'open',
+        'readOnly',
+        'required',
+        'placeholder',
+        'value',
+        'popupSide',
+      ])}
       id={props.id ?? ctx.rootId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={props.role ?? 'combobox'}
