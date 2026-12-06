@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
@@ -44,8 +44,6 @@ export function AvatarFallback(props: AvatarFallbackProps): JSX.Element {
     }
   })
 
-  onCleanup(() => timeout.clear())
-
   const state: AvatarFallbackState = {
     get imageLoadingStatus() {
       return imageLoadingStatus()
@@ -54,11 +52,11 @@ export function AvatarFallback(props: AvatarFallbackProps): JSX.Element {
 
   const shouldRender = () => imageLoadingStatus() !== 'loaded' && (delay() === 0 || delayPassed())
 
-  const rest = omit(props, 'delay', 'ref')
+  const rest = omit(props, 'delay')
 
   return (
     <Show when={shouldRender()}>
-      <Render defaultTag="span" state={state} {...rest} ref={props.ref} />
+      <Render defaultTag="span" state={state} {...rest} />
     </Show>
   )
 }

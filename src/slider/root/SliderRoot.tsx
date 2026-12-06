@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useFieldsetRootContext } from '../../fieldset/root/FieldsetRootContext'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
@@ -7,7 +7,11 @@ import type {
   BaseUIChangeEventDetails,
   BaseUIGenericEventDetails,
 } from '../../internals/event-details'
-import { useFieldRootContext } from '../../internals/field-root-context'
+import {
+  createFieldValueSync,
+  useFieldRootContext,
+  useRegisterFieldControl,
+} from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
@@ -16,9 +20,8 @@ import { compareDomPosition } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
-import { asc } from '../utils/asc'
 import { getSliderValue } from '../utils/getSliderValue'
-import { SLIDER_REASONS, areArraysEqual, clamp } from '../utils/helpers'
+import { SLIDER_REASONS, areArraysEqual, asc, clamp } from '../utils/helpers'
 import type { ThumbCollisionBehavior } from '../utils/resolveThumbCollision'
 import { validateMinimumDistance } from '../utils/validateMinimumDistance'
 
@@ -337,54 +340,27 @@ export function SliderRoot<
     range() ? values() : values()[0]!,
   )
 
-  const controlSource = Symbol('slider-control')
-  createEffect(
-    () => ({
-      enabled: !disabled(),
-      id: id(),
-      name: nameProp(),
-      value: fieldValue(),
-    }),
-    ({ enabled, id: currentId, name: currentPropName, value: currentValue }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
-      }
-      field.registerFieldControl(controlSource, {
-        controlRef: field.validation.inputRef,
-        id: currentId,
-        name: currentPropName,
-        value: currentValue,
-      })
-    },
-  )
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
+  useRegisterFieldControl({
+    field,
+    enabled: () => !disabled(),
+    id,
+    name: nameProp,
+    value: fieldValue,
+    controlRef: field.validation.inputRef,
   })
 
-  let previousFieldValue = untrack(fieldValue)
-  createEffect(
-    () => fieldValue(),
-    (nextValue) => {
-      if (areValuesEqual(nextValue, previousFieldValue)) {
-        return
-      }
-      previousFieldValue = nextValue
-      formContext.clearErrors(untrack(name))
-      field.validation.change(nextValue)
-
-      const initialValue = untrack(field.validityData).initialValue as
-        | number
-        | ReadonlyArray<number>
-        | undefined
-      const isDirty =
-        Array.isArray(nextValue) && Array.isArray(initialValue)
-          ? !areArraysEqual(nextValue, initialValue)
-          : nextValue !== initialValue
-      field.setDirty(isDirty)
+  createFieldValueSync({
+    field,
+    value: fieldValue,
+    name,
+    equals: areValuesEqual,
+    isDirty: (nextValue, rawInitial) => {
+      const initialValue = rawInitial as number | ReadonlyArray<number> | undefined
+      return Array.isArray(nextValue) && Array.isArray(initialValue)
+        ? !areArraysEqual(nextValue, initialValue)
+        : nextValue !== initialValue
     },
-  )
+  })
 
   // Native <form> reset support for uncontrolled sliders.
   createFormResetListener(sliderEl, (event) => {

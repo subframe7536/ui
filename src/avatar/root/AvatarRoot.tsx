@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit } from 'solid-js'
+import { createSignal } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -38,11 +38,9 @@ export function AvatarRoot(props: AvatarRootProps): JSX.Element {
     setImageLoadingStatus,
   }
 
-  const rest = omit(props, 'ref')
-
   return (
     <AvatarRootProvider value={contextValue}>
-      <Render defaultTag="span" state={state} {...rest} ref={props.ref} />
+      <Render defaultTag="span" state={state} {...props} />
     </AvatarRootProvider>
   )
 }

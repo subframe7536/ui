@@ -1,12 +1,16 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createSignal, omit, untrack } from 'solid-js'
 
 import { isEligibleInput } from '../field/root/useFieldValidation'
 import { useFieldsetRootContext } from '../fieldset/root/FieldsetRootContext'
 import { createControllableValue } from '../internals/controllable-value'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
-import { useFieldRootContext } from '../internals/field-root-context'
+import {
+  createFieldValueSync,
+  useFieldRootContext,
+  useRegisterFieldControl,
+} from '../internals/field-root-context'
 import type { FieldRootState } from '../internals/field-root-context'
 import { useFormContext } from '../internals/form-context'
 import { createFormResetListener } from '../internals/form-reset'
@@ -78,19 +82,14 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     Boolean(fieldset?.disabled() || field.disabled() || props.disabled)
   const allValues = (): Array<string> | undefined => props.allValues
 
-  const [value, setValueState] = createControllableValue<
-    Array<string>,
-    CheckboxGroupChangeEventDetails
-  >({
-    value: () => props.value,
-    defaultValue: () => props.defaultValue ?? EMPTY_ARRAY,
-    onChange: (next, details) => props.onValueChange?.(next, details),
-    equals: areArraysEqual,
-  })
-
-  const setValue = (v: Array<string>, eventDetails: CheckboxGroupChangeEventDetails): void => {
-    setValueState(v, eventDetails)
-  }
+  const [value, setValue] = createControllableValue<Array<string>, CheckboxGroupChangeEventDetails>(
+    {
+      value: () => props.value,
+      defaultValue: () => props.defaultValue ?? EMPTY_ARRAY,
+      onChange: (next, details) => props.onValueChange?.(next, details),
+      equals: areArraysEqual,
+    },
+  )
 
   const parent = useCheckboxGroupParent({
     allValues,
@@ -103,7 +102,6 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
 
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'checkbox-group')
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
-  const controlSource = Symbol('checkbox-group-control')
 
   const controlRef: { current: HTMLElement | null } = {
     get current() {
@@ -133,61 +131,29 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     return currentValue.filter((inputValue) => successfulValues.has(inputValue))
   }
 
-  createEffect(
-    () => ({
-      enabled: Boolean(field.name()) && !disabled(),
-      id: id(),
-      name: field.name(),
-      value: value(),
-    }),
-    ({ enabled, id: currentId, name: currentName, value: currentValue }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
-      }
-      field.registerFieldControl(controlSource, {
-        controlRef,
-        id: currentId,
-        name: currentName,
-        getValue: getFormValue,
-        value: currentValue,
-      })
-    },
-  )
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
+  useRegisterFieldControl({
+    field,
+    enabled: () => Boolean(field.name()) && !disabled(),
+    id,
+    name: field.name,
+    value,
+    controlRef,
+    getValue: getFormValue,
   })
 
-  createEffect(
-    () => value(),
-    (currentValue) => {
-      field.setFilled(currentValue.length > 0)
-    },
-  )
-
-  let prevValue = untrack(value)
-  createEffect(
-    () => value(),
-    (nextValue) => {
-      if (areArraysEqual(prevValue, nextValue)) {
-        return
-      }
-      prevValue = nextValue
-
-      const fieldName = untrack(field.name)
-      if (fieldName) {
-        form.clearErrors(fieldName)
-      }
-
-      const rawInitial = untrack(field.validityData).initialValue
+  createFieldValueSync({
+    field,
+    value,
+    name: field.name,
+    equals: areArraysEqual,
+    isFilled: (v) => v.length > 0,
+    isDirty: (nextValue, rawInitial) => {
       const initialValue = Array.isArray(rawInitial)
         ? (rawInitial as ReadonlyArray<string>)
         : EMPTY_ARRAY
-      field.setDirty(!areArraysEqual(nextValue, initialValue))
-      field.validation.change(nextValue)
+      return !areArraysEqual(nextValue, initialValue)
     },
-  )
+  })
 
   createFormResetListener(groupElement, (event) => {
     if (untrack(() => props.value !== undefined)) {

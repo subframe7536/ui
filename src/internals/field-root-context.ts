@@ -1,8 +1,11 @@
+import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { createEffect, untrack } from 'solid-js'
+import { createEffect, onCleanup, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
-import type { FormValidationMode } from './form-context'
+import { useFormContext } from './form-context'
+import type { FormErrors, FormValidationMode } from './form-context'
+import { useLabelableContext } from './labelable-provider'
 import type { MaybeAccessor } from './types'
 
 /**
@@ -133,6 +136,14 @@ export interface FieldRegisteredInput {
 export type FieldRegisteredInputs = Map<HTMLInputElement, FieldRegisteredInput>
 
 /**
+ * Narrowed ARIA attributes derived from field validation and labelable description relationships.
+ */
+export interface FieldAriaProps {
+  'aria-invalid'?: 'true' | undefined
+  'aria-describedby'?: string | undefined
+}
+
+/**
  * Validation controller exposed on `FieldRootContextValue` for committing values,
  * registering native `<input>` elements, and computing validation attributes.
  */
@@ -141,10 +152,10 @@ export interface FieldValidation {
    * Returns merged validation-related DOM attributes (such as `aria-invalid` and `aria-describedby`)
    * for a control within the field.
    */
-  getValidationProps: (
+  getValidationProps: <TProps extends Record<string, unknown> = Record<string, never>>(
     disabled: boolean,
-    props?: Record<string, unknown>,
-  ) => Record<string, unknown>
+    props?: TProps,
+  ) => TProps & FieldAriaProps
   /**
    * Mutable reference to the primary native `<input>` element used for constraint validation.
    */
@@ -318,8 +329,10 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
   state: DEFAULT_FIELD_ROOT_STATE,
   registerFieldControl: NOOP,
   validation: {
-    getValidationProps: (_disabled: boolean, props: Record<string, unknown> = EMPTY_OBJECT) =>
-      props,
+    getValidationProps: (<TProps extends Record<string, unknown> = Record<string, never>>(
+      _disabled: boolean,
+      props: TProps = EMPTY_OBJECT as TProps,
+    ) => props as TProps & FieldAriaProps) as FieldValidation['getValidationProps'],
     inputRef: { current: null },
     registeredInputs: new Map(),
     registerInput: NOOP,
@@ -410,4 +423,225 @@ export function useSetFieldFocused(
   )
 
   return setFieldFocused
+}
+
+/**
+ * Looks up external `<Form>` errors for a field `name` safely using `Object.hasOwn`.
+ */
+export function getFormError(
+  errors: FormErrors,
+  fieldName: string | undefined,
+): string | Array<string> | null {
+  return fieldName && Object.hasOwn(errors, fieldName) ? (errors[fieldName] ?? null) : null
+}
+
+/**
+ * Registers or removes a field message element's resolved DOM `id` on `<LabelableProvider>`.
+ */
+export function useFieldMessageId(
+  element: Accessor<HTMLElement | undefined>,
+  id: Accessor<string>,
+  active: Accessor<boolean> = () => true,
+  render?: Accessor<unknown>,
+): void {
+  const { setMessageIds } = useLabelableContext()
+
+  createEffect(
+    () => ({
+      isActive: active(),
+      node: element(),
+      id: id(),
+      render: render?.(),
+    }),
+    ({ isActive, node }) => {
+      if (!isActive) {
+        return
+      }
+      const domId = node?.getAttribute('id') || undefined
+      if (!domId) {
+        return
+      }
+
+      setMessageIds((prev) => (prev.includes(domId) ? prev : [...prev, domId]))
+
+      return () => {
+        setMessageIds((prev) => prev.filter((item) => item !== domId))
+      }
+    },
+  )
+}
+
+/**
+ * Attaches an imperative `actionsRef` callback or `{ current }` ref to a component's actions API.
+ */
+export function bindActionsRef<T extends object>(
+  source: { actionsRef?: ((actions: T) => void) | { current: T | null } | undefined },
+  actions: T,
+): void {
+  createEffect(
+    () => source.actionsRef,
+    (ref) => {
+      if (!ref) {
+        return
+      }
+      if (typeof ref === 'function') {
+        ref(actions)
+        return
+      }
+      ref.current = actions
+      return () => {
+        if (ref.current === actions) {
+          ref.current = null
+        }
+      }
+    },
+  )
+}
+
+export interface UseRegisterFieldControlOptions {
+  enabled: Accessor<boolean>
+  id: Accessor<string | undefined>
+  name?: Accessor<string | undefined> | undefined
+  value: Accessor<unknown>
+  controlRef: { current: HTMLElement | null }
+  getValue?: (() => unknown) | undefined
+  field?: FieldRootContextValue | undefined
+  onCleanup?: (() => void) | undefined
+}
+
+/**
+ * Registers the active control with `<Field.Root>` when enabled and cleans up on unmount or disable.
+ */
+export function useRegisterFieldControl(options: UseRegisterFieldControlOptions): void {
+  const field = options.field ?? useFieldRootContext(true)
+  const controlSource = Symbol('field-control')
+
+  createEffect(
+    () => ({
+      enabled: options.enabled(),
+      id: options.id(),
+      name: options.name?.(),
+      value: options.value(),
+    }),
+    ({ enabled, id, name, value }) => {
+      if (!enabled) {
+        field.registerFieldControl(controlSource, undefined)
+        return
+      }
+      field.registerFieldControl(controlSource, {
+        controlRef: options.controlRef,
+        id,
+        name,
+        getValue: options.getValue,
+        value,
+      })
+    },
+  )
+
+  onCleanup(() => {
+    field.registerFieldControl(controlSource, undefined)
+    options.onCleanup?.()
+  })
+}
+
+export interface CreateFieldValueSyncOptions<T> {
+  value: Accessor<T>
+  name: Accessor<string | undefined>
+  isDirty: (value: T, initialValue: unknown) => boolean
+  isFilled?: ((value: T) => boolean) | undefined
+  equals?: ((prev: T, next: T) => boolean) | undefined
+  enabled?: Accessor<boolean> | undefined
+  validation?: FieldValidation | undefined
+  field?: FieldRootContextValue | undefined
+  onValueUpdated?: ((nextValue: T) => void) | undefined
+}
+
+/**
+ * Synchronizes a control's `filled` and `dirty` state, clears matching form errors,
+ * and triggers field validation whenever its value changes.
+ */
+export function createFieldValueSync<T>(options: CreateFieldValueSyncOptions<T>): void {
+  const field = options.field ?? useFieldRootContext(true)
+  const form = useFormContext()
+
+  if (options.isFilled) {
+    createEffect(
+      () => [options.value(), options.enabled ? options.enabled() : true] as const,
+      ([val, isEnabled]) => {
+        if (isEnabled) {
+          field.setFilled(options.isFilled!(val))
+        }
+      },
+    )
+  }
+
+  const equals = options.equals ?? Object.is
+  let previousValue = untrack(options.value)
+  createEffect(options.value, (nextValue) => {
+    if (equals(previousValue, nextValue)) {
+      return
+    }
+    previousValue = nextValue
+    options.onValueUpdated?.(nextValue)
+    if (options.enabled && !untrack(options.enabled)) {
+      return
+    }
+    form.clearErrors(untrack(options.name))
+    field.setDirty(options.isDirty(nextValue, untrack(field.validityData).initialValue))
+    ;(options.validation ?? field.validation).change(nextValue)
+  })
+}
+
+export interface ResolveFieldAriaPropsOptions<TInvalid = JSX.AriaAttributes['aria-invalid']> {
+  validation: FieldValidation
+  disabled: Accessor<boolean>
+  stateInvalid: () => boolean
+  externalAriaInvalid: Accessor<TInvalid>
+  externalAriaDescribedBy: Accessor<unknown>
+  getAriaDescribedBy: (ext?: string) => string | undefined
+}
+
+/**
+ * Computes normalized `aria-invalid` and `aria-describedby` accessors for form controls.
+ */
+export function resolveFieldAriaProps<TInvalid = JSX.AriaAttributes['aria-invalid']>(
+  options: ResolveFieldAriaPropsOptions<TInvalid>,
+): {
+  ariaInvalid: () => TInvalid | 'true' | undefined
+  ariaDescribedBy: () => string | undefined
+} {
+  const extDescribedBy = (): string | undefined => {
+    const val = options.externalAriaDescribedBy()
+    return typeof val === 'string' ? val : undefined
+  }
+  const validationProps = () =>
+    options.validation.getValidationProps(options.disabled(), {
+      'aria-invalid': options.externalAriaInvalid(),
+      'aria-describedby': options.getAriaDescribedBy(extDescribedBy()),
+    })
+
+  const ariaInvalid = (): TInvalid | 'true' | undefined => {
+    const fromValidation = validationProps()['aria-invalid']
+    if (fromValidation !== undefined) {
+      return ((fromValidation as unknown) === true ? 'true' : fromValidation) as
+        | TInvalid
+        | 'true'
+        | undefined
+    }
+    const ext = options.externalAriaInvalid()
+    if (ext !== undefined) {
+      return ext
+    }
+    return options.stateInvalid() && !options.disabled() ? 'true' : undefined
+  }
+
+  const ariaDescribedBy = (): string | undefined => {
+    const fromValidation = validationProps()['aria-describedby']
+    if (typeof fromValidation === 'string' && fromValidation) {
+      return fromValidation
+    }
+    return options.getAriaDescribedBy(extDescribedBy())
+  }
+
+  return { ariaInvalid, ariaDescribedBy }
 }

@@ -3,6 +3,7 @@ import { untrack } from 'solid-js'
 
 import { DEFAULT_VALIDITY_STATE } from '../../internals/field-root-context'
 import type {
+  FieldAriaProps,
   FieldRegisteredInput,
   FieldRegisteredInputs,
   FieldRootState,
@@ -245,7 +246,10 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     }
   }
 
-  const getValidationProps = (disabled: boolean, ext: Record<string, unknown> = {}) => {
+  const getValidationProps = <TProps extends Record<string, unknown> = Record<string, never>>(
+    disabled: boolean,
+    ext: TProps = {} as TProps,
+  ): TProps & FieldAriaProps => {
     const describedBy = getAriaDescribedBy(
       typeof ext['aria-describedby'] === 'string' ? ext['aria-describedby'] : undefined,
     )
@@ -254,8 +258,8 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     return {
       ...ext,
       ...(describedBy !== undefined ? { 'aria-describedby': describedBy } : undefined),
-      ...(inv ? { 'aria-invalid': 'true' } : undefined),
-    }
+      ...(inv ? { 'aria-invalid': 'true' as const } : undefined),
+    } as TProps & FieldAriaProps
   }
 
   return {

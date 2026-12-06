@@ -3,7 +3,7 @@ import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack }
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
-import { useFieldRootContext } from '../../internals/field-root-context'
+import { useFieldRootContext, useRegisterFieldControl } from '../../internals/field-root-context'
 import { getFilter } from '../../internals/filter'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
@@ -718,32 +718,22 @@ export function AriaCombobox<
     },
   )
 
-  const controlSource = Symbol('combobox-field-control')
-  const controlRefObj: { current: HTMLElement | null } = { current: null }
-
-  createEffect(
-    () => ({
-      el: inputElement() ?? triggerElement() ?? hiddenInputElement() ?? null,
-      currentId: id(),
-      currentName: name(),
-      mode: selectionMode(),
-      val: selectionMode() === 'none' ? inputValue() : selectedValue(),
-    }),
-    ({ el, currentId, currentName, val }) => {
-      controlRefObj.current = el
-      fieldCtx.registerFieldControl(controlSource, {
-        controlRef: controlRefObj,
-        id: currentId,
-        name: currentName,
-        getValue: () =>
-          untrack(selectionMode) === 'none' ? untrack(inputValue) : untrack(selectedValue),
-        value: val,
-      })
+  const controlRefObj: { current: HTMLElement | null } = {
+    get current() {
+      return untrack(inputElement) ?? untrack(triggerElement) ?? untrack(hiddenInputElement) ?? null
     },
-  )
+    set current(_el: HTMLElement | null) {},
+  }
 
-  onCleanup(() => {
-    fieldCtx.registerFieldControl(controlSource, undefined)
+  useRegisterFieldControl({
+    field: fieldCtx,
+    enabled: () => true,
+    id,
+    name,
+    value: () => (selectionMode() === 'none' ? inputValue() : selectedValue()),
+    controlRef: controlRefObj,
+    getValue: () =>
+      untrack(selectionMode) === 'none' ? untrack(inputValue) : untrack(selectedValue),
   })
 
   // Form reset listener

@@ -5,9 +5,13 @@ import { useFieldItemContext } from '../../field/item/FieldItemContext'
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
+import {
+  resolveFieldAriaProps,
+  useFieldRootContext,
+  useSetFieldFocused,
+} from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import { HiddenInput } from '../../internals/hidden-input'
+import { dispatchClickWithModifiers, HiddenInput } from '../../internals/hidden-input'
 import {
   useAriaLabelledBy,
   useLabelableContext,
@@ -21,24 +25,6 @@ import { useRadioGroupContext } from '../../radio-group/RadioGroupContext'
 import type { RadioCompositeItem } from '../../radio-group/RadioGroupContext'
 
 import { RadioRootContextProvider } from './RadioRootContext'
-
-function dispatchClickWithModifiers(input: HTMLInputElement, event: MouseEvent): void {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-    input.dispatchEvent(
-      new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true,
-        altKey: event.altKey,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        shiftKey: event.shiftKey,
-      }),
-    )
-    return
-  }
-
-  input.click()
-}
 
 function serializeValue(value: unknown): string {
   return typeof value === 'string' ? value : String(value)
@@ -331,35 +317,14 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     field.setTouched(true)
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined
-
-  const validationProps = (): Record<string, unknown> =>
-    validation.getValidationProps(disabled(), {
-      'aria-invalid': props['aria-invalid'],
-      'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
-    })
-
-  const ariaInvalid = (): ElementPropsOf<'span'>['aria-invalid'] => {
-    const fromValidation = validationProps()['aria-invalid']
-    if (fromValidation !== undefined) {
-      return (
-        fromValidation === true ? 'true' : fromValidation
-      ) as ElementPropsOf<'span'>['aria-invalid']
-    }
-    if (props['aria-invalid'] !== undefined) {
-      return props['aria-invalid']
-    }
-    return state.valid === false && !disabled() ? 'true' : undefined
-  }
-
-  const ariaDescribedBy = (): string | undefined => {
-    const fromValidation = validationProps()['aria-describedby']
-    if (typeof fromValidation === 'string' && fromValidation) {
-      return fromValidation
-    }
-    return labelable.getAriaDescribedBy(externalAriaDescribedBy())
-  }
+  const { ariaInvalid, ariaDescribedBy } = resolveFieldAriaProps({
+    validation,
+    disabled,
+    stateInvalid: () => state.valid === false,
+    externalAriaInvalid: () => props['aria-invalid'],
+    externalAriaDescribedBy: () => props['aria-describedby'],
+    getAriaDescribedBy: labelable.getAriaDescribedBy,
+  })
 
   const rest = omit(
     props,

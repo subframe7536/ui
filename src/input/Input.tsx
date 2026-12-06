@@ -1,10 +1,15 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import { composeHandlers } from '../internals/events'
-import { useFieldRootContext, useSetFieldFocused } from '../internals/field-root-context'
+import {
+  resolveFieldAriaProps,
+  useFieldRootContext,
+  useRegisterFieldControl,
+  useSetFieldFocused,
+} from '../internals/field-root-context'
 import type { FieldRootState } from '../internals/field-root-context'
 import { useFormContext } from '../internals/form-context'
 import { createFormResetListener } from '../internals/form-reset'
@@ -72,7 +77,6 @@ export function Input(props: InputProps): JSX.Element {
 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const inputRefObj: { current: HTMLInputElement | null } = { current: null }
-  const controlSource = Symbol('input-control')
   const enterValidationTimeout = createTimeout()
 
   let uncontrolledValue = serializeValue(untrack(() => props.defaultValue)) ?? ''
@@ -86,35 +90,20 @@ export function Input(props: InputProps): JSX.Element {
     },
   })
 
-  createEffect(
-    () => ({
-      enabled: !disabled(),
-      id: id(),
-      name: propName(),
-      value: serializedValue(),
-    }),
-    ({ enabled, id: currentId, name: currentPropName, value: currentValue }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
+  useRegisterFieldControl({
+    field,
+    enabled: () => !disabled(),
+    id,
+    name: propName,
+    value: serializedValue,
+    controlRef: inputRefObj,
+    getValue: () => inputRefObj.current?.value,
+    onCleanup() {
+      if (inputRefObj.current && field.validation.inputRef.current === inputRefObj.current) {
+        field.validation.inputRef.current = null
       }
-
-      field.registerFieldControl(controlSource, {
-        controlRef: inputRefObj,
-        id: currentId,
-        name: currentPropName,
-        getValue: () => inputRefObj.current?.value,
-        value: currentValue,
-      })
+      inputRefObj.current = null
     },
-  )
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
-    if (inputRefObj.current && field.validation.inputRef.current === inputRefObj.current) {
-      field.validation.inputRef.current = null
-    }
-    inputRefObj.current = null
   })
 
   createEffect(
@@ -235,12 +224,6 @@ export function Input(props: InputProps): JSX.Element {
     }
   }
 
-  const handleInput = (
-    event: InputEvent & { currentTarget: HTMLInputElement; target: Element },
-  ): void => {
-    handleValueEvent(event)
-  }
-
   const handleChange = (
     event: Event & { currentTarget: HTMLInputElement; target: Element },
   ): void => {
@@ -300,35 +283,14 @@ export function Input(props: InputProps): JSX.Element {
     }
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    toOptionalString(props['aria-describedby'])
-
-  const validationProps = (): Record<string, unknown> =>
-    field.validation.getValidationProps(disabled(), {
-      'aria-invalid': props['aria-invalid'],
-      'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
-    })
-
-  const ariaInvalid = (): ElementPropsOf<'input'>['aria-invalid'] => {
-    const fromValidation = validationProps()['aria-invalid']
-    if (fromValidation !== undefined) {
-      return (
-        fromValidation === true ? 'true' : fromValidation
-      ) as ElementPropsOf<'input'>['aria-invalid']
-    }
-    if (props['aria-invalid'] !== undefined) {
-      return props['aria-invalid']
-    }
-    return state.valid === false && !disabled() ? 'true' : undefined
-  }
-
-  const ariaDescribedBy = (): string | undefined => {
-    const fromValidation = validationProps()['aria-describedby']
-    if (typeof fromValidation === 'string' && fromValidation) {
-      return fromValidation
-    }
-    return labelable.getAriaDescribedBy(externalAriaDescribedBy())
-  }
+  const { ariaInvalid, ariaDescribedBy } = resolveFieldAriaProps({
+    validation: field.validation,
+    disabled,
+    stateInvalid: () => state.valid === false,
+    externalAriaInvalid: () => props['aria-invalid'],
+    externalAriaDescribedBy: () => props['aria-describedby'],
+    getAriaDescribedBy: labelable.getAriaDescribedBy,
+  })
 
   const rest = omit(
     props,
@@ -368,7 +330,9 @@ export function Input(props: InputProps): JSX.Element {
       data-focused={state.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignRef]}
-      onInput={composeHandlers(props.onInput, handleInput) as ElementPropsOf<'input'>['onInput']}
+      onInput={
+        composeHandlers(props.onInput, handleValueEvent) as ElementPropsOf<'input'>['onInput']
+      }
       onChange={
         composeHandlers(props.onChange, handleChange) as ElementPropsOf<'input'>['onChange']
       }

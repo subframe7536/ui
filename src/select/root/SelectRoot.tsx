@@ -1,9 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
-import { useFieldRootContext } from '../../internals/field-root-context'
+import {
+  createFieldValueSync,
+  useFieldRootContext,
+  useRegisterFieldControl,
+} from '../../internals/field-root-context'
 import { getFilter } from '../../internals/filter'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
@@ -664,46 +668,29 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     layerEntry,
   }
 
-  const controlSource = Symbol('select-control')
-  const triggerRefObj: { current: HTMLElement | null } = { current: null }
+  const triggerRefObj: { current: HTMLElement | null } = {
+    get current() {
+      return untrack(triggerElement) ?? null
+    },
+    set current(_el: HTMLElement | null) {},
+  }
 
-  createEffect(triggerElement, (el) => {
-    triggerRefObj.current = el ?? null
+  useRegisterFieldControl({
+    field,
+    enabled: () => !disabled(),
+    id: () => rootId() || triggerElement()?.id || 'select-control',
+    name: effectiveName,
+    value,
+    controlRef: triggerRefObj,
+    getValue: () => untrack(value),
   })
 
-  createEffect(
-    () => ({
-      enabled: !disabled(),
-      id: rootId() || triggerElement()?.id || 'select-control',
-      name: effectiveName(),
-      val: value(),
-      filled: hasValue(),
-    }),
-    ({ enabled, id: currentId, name: currentName, val, filled }) => {
-      field.setFilled(filled)
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
-      }
-      field.registerFieldControl(controlSource, {
-        controlRef: triggerRefObj,
-        id: currentId,
-        name: currentName,
-        getValue: () => untrack(value),
-        value: val,
-      })
-    },
-  )
-
-  let prevSelectVal = untrack(value)
-  createEffect(value, (nextVal) => {
-    if (Object.is(nextVal, prevSelectVal)) {
-      return
-    }
-    prevSelectVal = nextVal
-    form.clearErrors(untrack(effectiveName))
-    field.setDirty(!Object.is(nextVal, untrack(field.validityData).initialValue))
-    field.validation.change(nextVal)
+  createFieldValueSync({
+    field,
+    value,
+    name: effectiveName,
+    isFilled: () => untrack(hasValue),
+    isDirty: (nextVal, init) => !Object.is(nextVal, init),
   })
 
   createFormResetListener(triggerElement, (event) => {
@@ -716,10 +703,6 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     setValueState(defaultVal, details)
     field.setDirty(false)
     form.clearErrors(untrack(effectiveName))
-  })
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
   })
 
   return (

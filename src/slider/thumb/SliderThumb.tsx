@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
-import { composeHandlers } from '../../internals/events'
+import { composeHandlers, invokeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import { useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
@@ -11,9 +11,8 @@ import type { BaseUIComponentProps, BaseUIEvent } from '../../internals/types'
 import { createId, mergeGetterState, VISUALLY_HIDDEN_STYLE } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
-import { getMidpoint } from '../utils/getMidpoint'
 import { getSliderValue } from '../utils/getSliderValue'
-import { clamp, formatSliderNumber, valueToPercent } from '../utils/helpers'
+import { clamp, formatSliderNumber, getMidpoint, valueToPercent } from '../utils/helpers'
 import { getDecimalPrecision, roundValueToStep } from '../utils/roundValueToStep'
 
 const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'Home', 'End'])
@@ -260,13 +259,6 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     },
   })
 
-  const baseStyle = (): JSX.CSSProperties => {
-    const base = thumbStyle()
-    return {
-      ...base,
-    }
-  }
-
   const ariaLabel = (): string | undefined =>
     typeof props.getAriaLabel === 'function'
       ? props.getAriaLabel(index())
@@ -472,7 +464,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
       data-focused={thumbState.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignThumbRef]}
-      baseStyle={baseStyle()}
+      baseStyle={thumbStyle()}
       onPointerDown={composeHandlers(props.onPointerDown, handleThumbPointerDown)}
     >
       {props.children}
@@ -500,9 +492,9 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
         aria-invalid={!disabled() && field.invalid() ? 'true' : undefined}
         style={inputStyle()}
         onChange={handleRangeChange}
-        onFocus={(event) => composeHandlers(props.onFocus, handleInputFocus)(event)}
-        onBlur={(event) => composeHandlers(props.onBlur, handleInputBlur)(event)}
-        onKeyDown={(event) => composeHandlers(props.onKeyDown, handleInputKeyDown)(event)}
+        onFocus={(event) => invokeHandlers(event, props.onFocus, handleInputFocus)}
+        onBlur={(event) => invokeHandlers(event, props.onBlur, handleInputBlur)}
+        onKeyDown={(event) => invokeHandlers(event, props.onKeyDown, handleInputKeyDown)}
       />
     </Render>
   )

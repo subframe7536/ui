@@ -1,15 +1,20 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
+import {
+  resolveFieldAriaProps,
+  useFieldRootContext,
+  useRegisterFieldControl,
+  useSetFieldFocused,
+} from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { formatNumber } from '../../internals/number-format'
 import { Render } from '../../internals/render'
-import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -34,10 +39,6 @@ const NAVIGATE_KEYS = new Set([
   'Enter',
   'Escape',
 ])
-
-function toOptionalString(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
 
 export interface NumberFieldInputState extends NumberFieldRootState {}
 
@@ -66,45 +67,30 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   const labelable = useLabelableContext()
 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
-  const controlSource = Symbol('number-field-input')
   const setFocused = useSetFieldFocused(() => root.state.disabled, inputElement)
 
   const blockRevalidationRef = { current: false }
   const pendingCaretRef: { current: number | null } = { current: null }
 
-  createEffect(
-    () => ({
-      enabled: !root.state.disabled,
-      id: root.id(),
-      name: root.nameProp(),
-      value: root.state.value,
-    }),
-    ({ enabled, id: currentId, name: currentPropName, value: currentValue }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
+  useRegisterFieldControl({
+    field,
+    enabled: () => !root.state.disabled,
+    id: root.id,
+    name: root.nameProp,
+    value: () => root.state.value,
+    controlRef: {
+      get current() {
+        return untrack(inputElement)
+      },
+    },
+    onCleanup() {
+      if (isServer) {
         return
       }
-      field.registerFieldControl(controlSource, {
-        controlRef: {
-          get current() {
-            return untrack(inputElement)
-          },
-        },
-        id: currentId,
-        name: currentPropName,
-        value: currentValue,
-      })
+      if (untrack(root.inputElement) === untrack(inputElement)) {
+        root.setInputElement(null)
+      }
     },
-  )
-
-  onCleanup(() => {
-    if (isServer) {
-      return
-    }
-    field.registerFieldControl(controlSource, undefined)
-    if (untrack(root.inputElement) === untrack(inputElement)) {
-      root.setInputElement(null)
-    }
   })
 
   // Keep DOM input value synchronized with reactive `inputValue`, and restore caret after paste.
@@ -467,35 +453,14 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     }
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    toOptionalString(props['aria-describedby'])
-
-  const validationProps = (): Record<string, unknown> =>
-    field.validation.getValidationProps(root.state.disabled, {
-      'aria-invalid': props['aria-invalid'],
-      'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
-    })
-
-  const ariaInvalid = (): ElementPropsOf<'input'>['aria-invalid'] => {
-    const fromValidation = validationProps()['aria-invalid']
-    if (fromValidation !== undefined) {
-      return (
-        fromValidation === true ? 'true' : fromValidation
-      ) as ElementPropsOf<'input'>['aria-invalid']
-    }
-    if (props['aria-invalid'] !== undefined) {
-      return props['aria-invalid']
-    }
-    return !root.state.disabled && field.invalid() ? 'true' : undefined
-  }
-
-  const ariaDescribedBy = (): string | undefined => {
-    const fromValidation = validationProps()['aria-describedby']
-    if (typeof fromValidation === 'string' && fromValidation) {
-      return fromValidation
-    }
-    return labelable.getAriaDescribedBy(externalAriaDescribedBy())
-  }
+  const { ariaInvalid, ariaDescribedBy } = resolveFieldAriaProps({
+    validation: field.validation,
+    disabled: () => root.state.disabled,
+    stateInvalid: () => Boolean(field.invalid()),
+    externalAriaInvalid: () => props['aria-invalid'],
+    externalAriaDescribedBy: () => props['aria-describedby'],
+    getAriaDescribedBy: labelable.getAriaDescribedBy,
+  })
 
   const rest = omit(
     props,

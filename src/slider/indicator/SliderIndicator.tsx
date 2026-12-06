@@ -63,13 +63,6 @@ export function SliderIndicator(props: SliderIndicatorProps): JSX.Element {
     return getIndicatorStyles(vertical, range, isInset, start, end)
   }
 
-  const baseStyle = (): JSX.CSSProperties => {
-    const base = computedStyle()
-    return {
-      ...base,
-    }
-  }
-
   return (
     <Render
       defaultTag="div"
@@ -83,7 +76,7 @@ export function SliderIndicator(props: SliderIndicatorProps): JSX.Element {
       data-dirty={state.dirty ? '' : undefined}
       data-focused={state.focused ? '' : undefined}
       {...props}
-      baseStyle={baseStyle()}
+      baseStyle={computedStyle()}
     />
   )
 }

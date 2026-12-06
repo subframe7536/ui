@@ -46,7 +46,7 @@ export function useCheckboxGroupParent(
   const childIds = new Map<string, ReadonlyArray<string>>()
 
   let uncontrolledState = untrack(params.value)
-  const [status, setStatus] = createSignal<'on' | 'off' | 'mixed'>('mixed')
+  let status: 'on' | 'off' | 'mixed' = 'mixed'
   const [childIdsVersion, setChildIdsVersion] = createSignal(0)
 
   const checked = (): boolean =>
@@ -95,12 +95,11 @@ export function useCheckboxGroupParent(
 
         let nextStatus: 'on' | 'off' | 'mixed' = 'mixed'
         let nextValue = uncontrolledState
-        const currentStatus = untrack(status)
 
-        if (currentStatus === 'mixed') {
+        if (status === 'mixed') {
           nextStatus = 'on'
           nextValue = all
-        } else if (currentStatus === 'on') {
+        } else if (status === 'on') {
           nextStatus = 'off'
           nextValue = none
         }
@@ -108,7 +107,7 @@ export function useCheckboxGroupParent(
         params.onValueChange?.(nextValue, eventDetails)
 
         if (!eventDetails.isCanceled) {
-          setStatus(nextStatus)
+          status = nextStatus
         }
       },
     }
@@ -136,7 +135,7 @@ export function useCheckboxGroupParent(
 
       if (!eventDetails.isCanceled) {
         uncontrolledState = newValue
-        setStatus('mixed')
+        status = 'mixed'
       }
     },
   })

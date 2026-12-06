@@ -1,16 +1,21 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack, Show } from 'solid-js'
+import { createEffect, createSignal, omit, untrack, Show } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
+import {
+  createFieldValueSync,
+  resolveFieldAriaProps,
+  useFieldRootContext,
+  useRegisterFieldControl,
+  useSetFieldFocused,
+} from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
-import { HiddenInput } from '../../internals/hidden-input'
+import { dispatchClickWithModifiers, HiddenInput } from '../../internals/hidden-input'
 import {
   useAriaLabelledBy,
   useLabelableContext,
@@ -22,24 +27,6 @@ import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types
 import { createId, mergeGetterState } from '../../internals/utils'
 
 import { SwitchRootContext } from './SwitchRootContext'
-
-function dispatchClickWithModifiers(input: HTMLInputElement, event: MouseEvent): void {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-    input.dispatchEvent(
-      new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true,
-        altKey: event.altKey,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        shiftKey: event.shiftKey,
-      }),
-    )
-    return
-  }
-
-  input.click()
-}
 
 export interface SwitchRootState extends FieldRootState, Record<string, unknown> {
   /**
@@ -147,7 +134,6 @@ export interface SwitchRootProps extends Omit<
  */
 export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   const field = useFieldRootContext(true)
-  const form = useFormContext()
   const labelable = useLabelableContext()
 
   const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
@@ -174,7 +160,6 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const switchRefObj: { current: HTMLElement | null } = { current: null }
   const inputRefObj: { current: HTMLInputElement | null } = { current: null }
-  const controlSource = Symbol('switch-control')
 
   const setFocused = useSetFieldFocused(disabled, switchElement)
 
@@ -211,44 +196,22 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     },
   })
 
-  createEffect(
-    () => ({
-      enabled: !disabled(),
-      id: rootId(),
-      name: propName(),
-      value: checked(),
-    }),
-    ({ enabled, id: currentId, name: currentPropName, value: currentChecked }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
+  useRegisterFieldControl({
+    field,
+    enabled: () => !disabled(),
+    id: rootId,
+    name: propName,
+    value: checked,
+    controlRef: switchRefObj,
+    getValue: () => untrack(checked),
+    onCleanup() {
+      if (inputRefObj.current && field.validation.inputRef.current === inputRefObj.current) {
+        field.validation.inputRef.current = null
       }
-
-      field.registerFieldControl(controlSource, {
-        controlRef: switchRefObj,
-        id: currentId,
-        name: currentPropName,
-        getValue: () => untrack(checked),
-        value: currentChecked,
-      })
+      switchRefObj.current = null
+      inputRefObj.current = null
     },
-  )
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
-    if (inputRefObj.current && field.validation.inputRef.current === inputRefObj.current) {
-      field.validation.inputRef.current = null
-    }
-    switchRefObj.current = null
-    inputRefObj.current = null
   })
-
-  createEffect(
-    () => checked(),
-    (isChecked) => {
-      field.setFilled(isChecked)
-    },
-  )
 
   createEffect(
     () => [checked(), inputElement()] as const,
@@ -259,19 +222,13 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     },
   )
 
-  let previousChecked = untrack(checked)
-  createEffect(
-    () => checked(),
-    (nextChecked) => {
-      if (nextChecked === previousChecked) {
-        return
-      }
-      previousChecked = nextChecked
-      form.clearErrors(untrack(name))
-      field.setDirty(nextChecked !== Boolean(untrack(field.validityData).initialValue))
-      field.validation.change(nextChecked)
-    },
-  )
+  createFieldValueSync({
+    field,
+    value: checked,
+    name,
+    isFilled: (isChecked) => isChecked,
+    isDirty: (nextChecked, init) => nextChecked !== Boolean(init),
+  })
 
   createFormResetListener(inputElement, (event) => {
     if (untrack(() => props.checked) !== undefined) {
@@ -361,35 +318,14 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     }
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined
-
-  const validationProps = (): Record<string, unknown> =>
-    field.validation.getValidationProps(disabled(), {
-      'aria-invalid': props['aria-invalid'],
-      'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
-    })
-
-  const ariaInvalid = (): ElementPropsOf<'span'>['aria-invalid'] => {
-    const fromValidation = validationProps()['aria-invalid']
-    if (fromValidation !== undefined) {
-      return (
-        fromValidation === true ? 'true' : fromValidation
-      ) as ElementPropsOf<'span'>['aria-invalid']
-    }
-    if (props['aria-invalid'] !== undefined) {
-      return props['aria-invalid']
-    }
-    return state.valid === false && !disabled() ? 'true' : undefined
-  }
-
-  const ariaDescribedBy = (): string | undefined => {
-    const fromValidation = validationProps()['aria-describedby']
-    if (typeof fromValidation === 'string' && fromValidation) {
-      return fromValidation
-    }
-    return labelable.getAriaDescribedBy(externalAriaDescribedBy())
-  }
+  const { ariaInvalid, ariaDescribedBy } = resolveFieldAriaProps({
+    validation: field.validation,
+    disabled,
+    stateInvalid: () => state.valid === false,
+    externalAriaInvalid: () => props['aria-invalid'],
+    externalAriaDescribedBy: () => props['aria-describedby'],
+    getAriaDescribedBy: labelable.getAriaDescribedBy,
+  })
 
   const rest = omit(
     props,

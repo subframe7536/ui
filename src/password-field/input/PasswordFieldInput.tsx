@@ -1,6 +1,5 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, Show, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, Show, untrack } from 'solid-js'
 
 import { Input } from '../../input/Input'
 import type {
@@ -113,9 +112,6 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
 
       root.inputRef.current = input
 
-      // Publish rendered id so the toggle's `aria-controls` tracks it.
-      root.setRenderedInputId(input.id || undefined)
-
       // A native input that replaces another one while revealed is created as text. Making it a
       // password field once gives it the same classification as the first one.
       if (input !== lastInput && input.type !== 'password') {
@@ -147,25 +143,22 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
         if (root.inputRef.current === input) {
           root.inputRef.current = null
         }
-        root.setRenderedInputId(undefined)
       }
     },
   )
 
-  onCleanup(() => {
-    if (!isServer) {
-      root.setRenderedInputId(undefined)
-    }
-  })
-
   const resolvedId = (): string | undefined => props.id ?? root.fallbackInputId()
 
-  // Keep renderedInputId synced when `props.id`, `Root` id, or Field `controlId` changes reactively.
+  // Publish rendered id and keep renderedInputId synced when `props.id`, `Root` id, or Field `controlId` changes.
   createEffect(
-    () => [resolvedId(), labelable.controlId(), inputElement()] as const,
-    ([, , input]) => {
-      if (input) {
-        root.setRenderedInputId(input.id || undefined)
+    () => [inputElement(), resolvedId(), labelable.controlId()] as const,
+    ([input]) => {
+      if (!input) {
+        return
+      }
+      root.setRenderedInputId(input.id || undefined)
+      return () => {
+        root.setRenderedInputId(undefined)
       }
     },
   )

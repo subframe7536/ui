@@ -4,6 +4,7 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 import { createGenericEventDetails } from '../internals/event-details'
 import type { BaseUIGenericEventDetails } from '../internals/event-details'
 import { composeHandlers } from '../internals/events'
+import { bindActionsRef, getFormError } from '../internals/field-root-context'
 import { FormContextProvider } from '../internals/form-context'
 import type {
   FormContextValue,
@@ -99,10 +100,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     let firstControl: HTMLElement | null = null
     const currentErrors = untrack(errors)
     for (const field of formRef.current.fields.values()) {
-      const externalError =
-        field.name !== undefined && Object.hasOwn(currentErrors, field.name)
-          ? currentErrors[field.name]
-          : undefined
+      const externalError = getFormError(currentErrors, field.name)
       const hasExternalError = Boolean(
         Array.isArray(externalError) ? externalError.length : externalError,
       )
@@ -160,23 +158,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     },
   }
 
-  createEffect(
-    () => props.actionsRef,
-    (ref) => {
-      if (typeof ref === 'function') {
-        ref(actions)
-        return
-      }
-      if (ref) {
-        ref.current = actions
-        return () => {
-          if (ref.current === actions) {
-            ref.current = null
-          }
-        }
-      }
-    },
-  )
+  bindActionsRef(props, actions)
 
   const clearErrors = (name: string | undefined) => {
     let updatedErrors: FormErrors | undefined

@@ -11,12 +11,13 @@ import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
+import { HiddenInput } from '../../internals/hidden-input'
 import { useLabelableId } from '../../internals/labelable-provider'
 import { formatNumber } from '../../internals/number-format'
 import { getActiveElement, isIOSPlatform } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { VISUALLY_HIDDEN_INPUT_STYLE, mergeGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
 import {
   BASE_NON_NUMERIC_SYMBOLS,
@@ -40,7 +41,6 @@ import { NumberFieldRootContextProvider } from './NumberFieldRootContext'
 import type { InputMode, NumberFieldRootContextValue } from './NumberFieldRootContext'
 
 const NUMBER_FIELD_HIDDEN_INPUT_STYLE: JSX.CSSProperties = {
-  ...VISUALLY_HIDDEN_INPUT_STYLE,
   position: 'fixed',
   top: '-1px',
   left: 0,
@@ -702,7 +702,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       >
         {props.children}
       </Render>
-      <input
+      <HiddenInput
         ref={[props.inputRef, assignHiddenInputRef]}
         type="number"
         form={form()}

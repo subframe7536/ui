@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack, Show } from 'solid-js'
+import { createEffect, createSignal, omit, untrack, Show } from 'solid-js'
 
 import { useCheckboxGroupContext } from '../../checkbox-group/CheckboxGroupContext'
 import { useFieldItemContext } from '../../field/item/FieldItemContext'
@@ -8,11 +8,16 @@ import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
+import {
+  createFieldValueSync,
+  resolveFieldAriaProps,
+  useFieldRootContext,
+  useRegisterFieldControl,
+  useSetFieldFocused,
+} from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
-import { HiddenInput } from '../../internals/hidden-input'
+import { dispatchClickWithModifiers, HiddenInput } from '../../internals/hidden-input'
 import {
   useAriaLabelledBy,
   useLabelableContext,
@@ -26,24 +31,6 @@ import { createId, mergeGetterState } from '../../internals/utils'
 import { CheckboxRootContextProvider } from './CheckboxRootContext'
 
 export const PARENT_CHECKBOX = 'data-parent'
-
-function dispatchClickWithModifiers(input: HTMLInputElement, event: MouseEvent): void {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-    input.dispatchEvent(
-      new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true,
-        altKey: event.altKey,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        shiftKey: event.shiftKey,
-      }),
-    )
-    return
-  }
-
-  input.click()
-}
 
 function getDefaultFormSubmitter(form: HTMLFormElement | null): HTMLElement | null {
   if (!form) {
@@ -182,7 +169,6 @@ export interface CheckboxRootProps extends Omit<
 export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
   const field = useFieldRootContext(true)
   const fieldItem = useFieldItemContext()
-  const form = useFormContext()
   const labelable = useLabelableContext()
   const groupContext = useCheckboxGroupContext()
 
@@ -249,11 +235,6 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     defaultValue: () => Boolean(props.defaultChecked),
   })
 
-  const computedChecked = (): boolean => {
-    const gp = groupProps()
-    return gp !== undefined ? Boolean(gp.checked) : checked()
-  }
-
   const computedIndeterminate = (): boolean => {
     const gp = groupProps()
     const groupIndeterminate =
@@ -267,7 +248,6 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const controlRefObj: { current: HTMLElement | null } = { current: null }
   const inputRefObj: { current: HTMLInputElement | null } = { current: null }
-  const controlSource = Symbol('checkbox-control')
 
   const setFocused = useSetFieldFocused(disabled, controlElement)
 
@@ -291,7 +271,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
   const state: CheckboxRootState = mergeGetterState(field.state, {
     get checked() {
-      return computedChecked()
+      return checked()
     },
     get disabled() {
       return disabled()
@@ -307,28 +287,19 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     },
   })
 
-  createEffect(
-    () => ({
-      enabled: !groupContext && !disabled(),
-      id: rootId(),
-      name: propName(),
-      value: checked(),
-    }),
-    ({ enabled, id: currentId, name: currentPropName, value: currentChecked }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
-      }
-
-      field.registerFieldControl(controlSource, {
-        controlRef: controlRefObj,
-        id: currentId,
-        name: currentPropName,
-        getValue: () => untrack(checked),
-        value: currentChecked,
-      })
+  useRegisterFieldControl({
+    field,
+    enabled: () => !groupContext && !disabled(),
+    id: rootId,
+    name: propName,
+    value: checked,
+    controlRef: controlRefObj,
+    getValue: () => untrack(checked),
+    onCleanup() {
+      controlRefObj.current = null
+      inputRefObj.current = null
     },
-  )
+  })
 
   createEffect(
     () => [inputElement(), isParent(), value()] as const,
@@ -372,7 +343,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
   let initializedInput: HTMLInputElement | null = null
   createEffect(
-    () => [computedChecked(), computedIndeterminate(), inputElement()] as const,
+    () => [checked(), computedIndeterminate(), inputElement()] as const,
     ([isChecked, isIndeterminate, el]) => {
       if (el) {
         if (initializedInput !== el) {
@@ -386,28 +357,18 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         }
         el.indeterminate = isIndeterminate
       }
-      if (!groupContext) {
-        field.setFilled(isChecked)
-      }
     },
   )
 
-  let previousChecked = untrack(checked)
-  createEffect(
-    () => checked(),
-    (nextChecked) => {
-      if (nextChecked === previousChecked) {
-        return
-      }
-      previousChecked = nextChecked
-      if (groupContext) {
-        return
-      }
-      form.clearErrors(untrack(name))
-      field.setDirty(nextChecked !== Boolean(untrack(field.validityData).initialValue))
-      validation.change(nextChecked)
-    },
-  )
+  createFieldValueSync({
+    field,
+    enabled: () => !groupContext,
+    value: checked,
+    name,
+    validation,
+    isFilled: (isChecked) => isChecked,
+    isDirty: (nextChecked, init) => nextChecked !== Boolean(init),
+  })
 
   createFormResetListener(inputElement, (event) => {
     if (groupContext || untrack(() => props.checked) !== undefined) {
@@ -425,12 +386,6 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     if (el) {
       el.checked = untrack(checked)
     }
-  })
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
-    controlRefObj.current = null
-    inputRefObj.current = null
   })
 
   const assignRootRef = (el: HTMLElement): void => {
@@ -512,7 +467,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     }
     if (untrack(readOnly) || untrack(disabled)) {
       event.preventDefault()
-      event.currentTarget.checked = untrack(computedChecked)
+      event.currentTarget.checked = untrack(checked)
       return
     }
 
@@ -521,14 +476,14 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
     props.onCheckedChange?.(nextChecked, details)
     if (details.isCanceled) {
-      event.currentTarget.checked = untrack(computedChecked)
+      event.currentTarget.checked = untrack(checked)
       return
     }
 
     const gp = untrack(groupProps)
     gp?.onCheckedChange(nextChecked, details)
     if (details.isCanceled) {
-      event.currentTarget.checked = untrack(computedChecked)
+      event.currentTarget.checked = untrack(checked)
       return
     }
 
@@ -548,40 +503,19 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       groupContext.setValue(nextGroupValue, details)
     }
 
-    if (event.currentTarget.checked !== untrack(computedChecked)) {
-      event.currentTarget.checked = untrack(computedChecked)
+    if (event.currentTarget.checked !== untrack(checked)) {
+      event.currentTarget.checked = untrack(checked)
     }
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined
-
-  const validationProps = (): Record<string, unknown> =>
-    validation.getValidationProps(disabled(), {
-      'aria-invalid': props['aria-invalid'],
-      'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
-    })
-
-  const ariaInvalid = (): ElementPropsOf<'span'>['aria-invalid'] => {
-    const fromValidation = validationProps()['aria-invalid']
-    if (fromValidation !== undefined) {
-      return (
-        fromValidation === true ? 'true' : fromValidation
-      ) as ElementPropsOf<'span'>['aria-invalid']
-    }
-    if (props['aria-invalid'] !== undefined) {
-      return props['aria-invalid']
-    }
-    return state.valid === false && !disabled() ? 'true' : undefined
-  }
-
-  const ariaDescribedBy = (): string | undefined => {
-    const fromValidation = validationProps()['aria-describedby']
-    if (typeof fromValidation === 'string' && fromValidation) {
-      return fromValidation
-    }
-    return labelable.getAriaDescribedBy(externalAriaDescribedBy())
-  }
+  const { ariaInvalid, ariaDescribedBy } = resolveFieldAriaProps({
+    validation,
+    disabled,
+    stateInvalid: () => state.valid === false,
+    externalAriaInvalid: () => props['aria-invalid'],
+    externalAriaDescribedBy: () => props['aria-describedby'],
+    getAriaDescribedBy: labelable.getAriaDescribedBy,
+  })
 
   const ariaControls = (): string | undefined => {
     const gp = groupProps()
@@ -632,7 +566,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
           ? ({ type: button.type(), disabled: button.disabled() } as Record<string, unknown>)
           : {})}
         tabindex={button.tabIndex()}
-        aria-checked={computedIndeterminate() ? 'mixed' : computedChecked() ? 'true' : 'false'}
+        aria-checked={computedIndeterminate() ? 'mixed' : checked() ? 'true' : 'false'}
         aria-disabled={button.ariaDisabled()}
         aria-readonly={readOnly() ? 'true' : undefined}
         aria-required={required() ? 'true' : undefined}
@@ -641,8 +575,8 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         aria-describedby={ariaDescribedBy()}
         aria-controls={ariaControls()}
         data-parent={isParent() ? '' : undefined}
-        data-checked={computedChecked() && !computedIndeterminate() ? '' : undefined}
-        data-unchecked={!computedChecked() && !computedIndeterminate() ? '' : undefined}
+        data-checked={checked() && !computedIndeterminate() ? '' : undefined}
+        data-unchecked={!checked() && !computedIndeterminate() ? '' : undefined}
         data-indeterminate={computedIndeterminate() ? '' : undefined}
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}
@@ -666,11 +600,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       />
       <Show
         when={
-          !computedChecked() &&
-          !groupContext &&
-          name() &&
-          !isParent() &&
-          props.uncheckedValue !== undefined
+          !checked() && !groupContext && name() && !isParent() && props.uncheckedValue !== undefined
         }
         fallback={null}
       >
@@ -684,7 +614,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       </Show>
       <HiddenInput
         type="checkbox"
-        checked={computedChecked()}
+        checked={checked()}
         disabled={disabled()}
         form={props.form}
         id={hiddenInputId()}
@@ -695,7 +625,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         aria-invalid={ariaInvalid()}
         aria-describedby={ariaDescribedBy()}
         {...(props.value !== undefined
-          ? { value: (groupContext ? computedChecked() && props.value : props.value) || '' }
+          ? { value: (groupContext ? checked() && props.value : props.value) || '' }
           : {})}
         ref={[props.inputRef, assignInputRef]}
         onChange={handleInputChange}

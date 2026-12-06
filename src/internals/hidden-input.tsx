@@ -8,6 +8,24 @@ export interface HiddenInputProps extends Omit<JSX.InputHTMLAttributes<HTMLInput
   visuallyHidden?: boolean
 }
 
+export function dispatchClickWithModifiers(input: HTMLInputElement, event: MouseEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    input.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        altKey: event.altKey,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+      }),
+    )
+    return
+  }
+
+  input.click()
+}
+
 export function HiddenInput(props: HiddenInputProps): JSX.Element {
   const rest = omit(props, 'style', 'visuallyHidden')
 

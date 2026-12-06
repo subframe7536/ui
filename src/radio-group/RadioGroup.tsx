@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit, untrack } from 'solid-js'
 
 import { isEligibleInput } from '../field/root/useFieldValidation'
 import { useFieldsetRootContext } from '../fieldset/root/FieldsetRootContext'
@@ -9,7 +9,12 @@ import { useDirection } from '../internals/direction-context'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import { composeHandlers } from '../internals/events'
-import { useFieldRootContext } from '../internals/field-root-context'
+import {
+  createFieldValueSync,
+  resolveFieldAriaProps,
+  useFieldRootContext,
+  useRegisterFieldControl,
+} from '../internals/field-root-context'
 import type { FieldRootState } from '../internals/field-root-context'
 import { useFormContext } from '../internals/form-context'
 import { createFormResetListener } from '../internals/form-reset'
@@ -127,15 +132,10 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     return touchedFlag
   }
 
-  const setCheckedValue = (value: Value, eventDetails: RadioGroupChangeEventDetails): void => {
-    setCheckedValueState(value, eventDetails)
-  }
-
   useLabelableId({ id: null })
 
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'radio-group')
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
-  const controlSource = Symbol('radio-group-control')
 
   const controlRef: { current: HTMLElement | null } = {
     get current() {
@@ -201,51 +201,23 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     return null
   }
 
-  createEffect(
-    () => ({
-      enabled: !disabled(),
-      id: id(),
-      name: props.name,
-      value: checkedValue(),
-    }),
-    ({ enabled, id: currentId, name: currentName, value: currentValue }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
-      }
-      field.registerFieldControl(controlSource, {
-        controlRef,
-        id: currentId,
-        name: currentName,
-        getValue: getFormValue,
-        value: currentValue ?? null,
-      })
-      return () => {
-        field.registerFieldControl(controlSource, undefined)
-      }
-    },
-  )
+  useRegisterFieldControl({
+    field,
+    enabled: () => !disabled(),
+    id,
+    name: () => props.name,
+    value: () => checkedValue() ?? null,
+    controlRef,
+    getValue: getFormValue,
+  })
 
-  createEffect(
-    () => checkedValue(),
-    (currentValue) => {
-      field.setFilled(currentValue !== undefined && currentValue !== null)
-    },
-  )
-
-  let prevValue = untrack(checkedValue)
-  createEffect(
-    () => checkedValue(),
-    (nextValue) => {
-      if (Object.is(prevValue, nextValue)) {
-        return
-      }
-      prevValue = nextValue
-
-      form.clearErrors(untrack(name))
-      field.setDirty(!Object.is(nextValue, untrack(field.validityData).initialValue))
-      field.validation.change(nextValue)
-
+  createFieldValueSync({
+    field,
+    value: checkedValue,
+    name,
+    isFilled: (currentValue) => currentValue !== undefined && currentValue !== null,
+    isDirty: (nextValue, init) => !Object.is(nextValue, init),
+    onValueUpdated(nextValue) {
       if (
         (nextValue === undefined || nextValue === null) &&
         firstEnabledInputEl &&
@@ -254,7 +226,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
         setForwardedInput(firstEnabledInputEl)
       }
     },
-  )
+  })
 
   createFormResetListener(groupElement, (event) => {
     if (untrack(() => props.value !== undefined)) {
@@ -334,7 +306,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     form: formAttr,
     name,
     checkedValue,
-    setCheckedValue,
+    setCheckedValue: setCheckedValueState,
     touched,
     setTouched,
     validation: field.validation,
@@ -345,35 +317,14 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     registerControlId: labelable.registerControlId,
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined
-
-  const validationProps = (): Record<string, unknown> =>
-    field.validation.getValidationProps(disabled(), {
-      'aria-invalid': props['aria-invalid'],
-      'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
-    })
-
-  const ariaInvalid = (): ElementPropsOf<'div'>['aria-invalid'] => {
-    const fromValidation = validationProps()['aria-invalid']
-    if (fromValidation !== undefined) {
-      return (
-        fromValidation === true ? 'true' : fromValidation
-      ) as ElementPropsOf<'div'>['aria-invalid']
-    }
-    if (props['aria-invalid'] !== undefined) {
-      return props['aria-invalid']
-    }
-    return state.valid === false && !disabled() ? 'true' : undefined
-  }
-
-  const ariaDescribedBy = (): string | undefined => {
-    const fromValidation = validationProps()['aria-describedby']
-    if (typeof fromValidation === 'string' && fromValidation) {
-      return fromValidation
-    }
-    return labelable.getAriaDescribedBy(externalAriaDescribedBy())
-  }
+  const { ariaInvalid, ariaDescribedBy } = resolveFieldAriaProps({
+    validation: field.validation,
+    disabled,
+    stateInvalid: () => state.valid === false,
+    externalAriaInvalid: () => props['aria-invalid'],
+    externalAriaDescribedBy: () => props['aria-describedby'],
+    getAriaDescribedBy: labelable.getAriaDescribedBy,
+  })
 
   const rest = omit(
     props,

@@ -3,8 +3,10 @@ import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useFieldsetRootContext } from '../../fieldset/root/FieldsetRootContext'
 import {
+  bindActionsRef,
   DEFAULT_VALIDITY_STATE,
   FieldRootContextProvider,
+  getFormError,
 } from '../../internals/field-root-context'
 import type {
   FieldControlRegistration,
@@ -130,9 +132,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     if (props.invalid === true) {
       return true
     }
-    const n = effectiveName()
-    const errs = errors()
-    const e = n && Object.hasOwn(errs, n) ? errs[n] : null
+    const e = getFormError(errors(), effectiveName())
     return Boolean(Array.isArray(e) ? e.length : e)
   }
   const valid = (): boolean | null => !invalid() && (disabled() ? null : validityData().state.valid)
@@ -244,25 +244,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
   )
   onCleanup(() => deleteReg())
 
-  createEffect(
-    () => props.actionsRef,
-    (ref) => {
-      if (!ref) {
-        return
-      }
-      const actions: FieldRootActions = { validate: validateFieldControl }
-      if (typeof ref === 'function') {
-        ref(actions)
-      } else {
-        ref.current = actions
-      }
-      return () => {
-        if (typeof ref !== 'function') {
-          ref.current = null
-        }
-      }
-    },
-  )
+  bindActionsRef(props, { validate: validateFieldControl })
 
   const contextValue: FieldRootContextValue = {
     invalid,

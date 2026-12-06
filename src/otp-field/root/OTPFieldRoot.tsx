@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, Show, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, Show, untrack } from 'solid-js'
 
 import { createDomCollection } from '../../internals/composite'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
@@ -7,10 +7,11 @@ import type {
   BaseUIChangeEventDetails,
   BaseUIGenericEventDetails,
 } from '../../internals/event-details'
-import { useFieldRootContext } from '../../internals/field-root-context'
+import { useFieldRootContext, useRegisterFieldControl } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
+import { HiddenInput } from '../../internals/hidden-input'
 import {
   useAriaLabelledBy,
   useLabelableContext,
@@ -20,7 +21,7 @@ import { getActiveElement } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { VISUALLY_HIDDEN_INPUT_STYLE, clamp, mergeGetterState } from '../../internals/utils'
+import { clamp, mergeGetterState } from '../../internals/utils'
 import {
   getOTPValidationConfig,
   normalizeOTPValue,
@@ -34,8 +35,7 @@ import type { OTPFieldRootContextValue, OTPFieldSlotItem } from './OTPFieldRootC
 
 export const OTP_INPUT_PASTE_REASON = 'input-paste' as const
 
-const VISUALLY_HIDDEN_INPUT_PINNED_STYLE: JSX.CSSProperties = {
-  ...VISUALLY_HIDDEN_INPUT_STYLE,
+const PIN_TOP_ZERO_STYLE: JSX.CSSProperties = {
   top: 0,
   left: 0,
   'pointer-events': 'none',
@@ -318,37 +318,20 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     return focused() ? Math.min(focusedIndex(), maxIndex) : Math.min(value().length, maxIndex)
   }
 
-  const controlSource = Symbol('otp-field-control')
-
-  createEffect(
-    () => ({
-      enabled: !disabled(),
-      id: id(),
-      name: props.name,
-      value: value(),
-    }),
-    ({ enabled, id: currentId, name: currentPropName, value: currentValue }) => {
-      if (!enabled) {
-        field.registerFieldControl(controlSource, undefined)
-        return
+  useRegisterFieldControl({
+    field,
+    enabled: () => !disabled(),
+    id,
+    name: () => props.name,
+    value,
+    controlRef: firstInputRefObj,
+    getValue: () => untrack(value),
+    onCleanup() {
+      const hiddenEl = untrack(hiddenInputElement)
+      if (hiddenEl && field.validation.inputRef.current === hiddenEl) {
+        field.validation.inputRef.current = null
       }
-
-      field.registerFieldControl(controlSource, {
-        controlRef: firstInputRefObj,
-        id: currentId,
-        name: currentPropName,
-        getValue: () => untrack(value),
-        value: currentValue,
-      })
     },
-  )
-
-  onCleanup(() => {
-    field.registerFieldControl(controlSource, undefined)
-    const hiddenEl = untrack(hiddenInputElement)
-    if (hiddenEl && field.validation.inputRef.current === hiddenEl) {
-      field.validation.inputRef.current = null
-    }
   })
 
   createEffect(
@@ -750,7 +733,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
         ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
       />
       <Show when={hasValidLength()}>
-        <input
+        <HiddenInput
           ref={(el) => {
             field.validation.inputRef.current = el
             setHiddenInputElement(el)
@@ -773,7 +756,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
           required={required()}
           aria-hidden="true"
           tabindex={-1}
-          style={name() ? VISUALLY_HIDDEN_INPUT_STYLE : VISUALLY_HIDDEN_INPUT_PINNED_STYLE}
+          style={name() ? undefined : PIN_TOP_ZERO_STYLE}
           onFocus={() => focusInput(0)}
           onInput={handleHiddenInputValueChange}
           onChange={handleHiddenInputValueChange}

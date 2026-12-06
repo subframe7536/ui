@@ -1,10 +1,13 @@
 import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import { useFieldRootContext } from '../../internals/field-root-context'
+import {
+  getFormError,
+  useFieldMessageId,
+  useFieldRootContext,
+} from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
-import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
@@ -39,18 +42,13 @@ export interface FieldErrorProps extends BaseUIComponentProps<'div', FieldErrorS
  */
 export function FieldError(props: FieldErrorProps): JSX.Element {
   const { validityData, state: fieldState, name } = useFieldRootContext(false)
-  const { setMessageIds } = useLabelableContext()
   const { errors } = useFormContext()
 
   const defaultId = createId(() => props.id, 'field-error')
   const resolvedId = () => (props.id === '' ? '' : defaultId())
   const [el, setEl] = createSignal<HTMLElement>()
 
-  const formError = () => {
-    const fieldName = name()
-    const formErrors = errors()
-    return fieldName && Object.hasOwn(formErrors, fieldName) ? formErrors[fieldName] : null
-  }
+  const formError = () => getFormError(errors(), name())
 
   const hasFormError = () => {
     const err = formError()
@@ -84,24 +82,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     return transition.registerElement(node)
   })
 
-  createEffect(
-    () => ({ isRendered: rendered(), node: el(), id: resolvedId(), render: props.render }),
-    ({ isRendered, node }) => {
-      if (!isRendered) {
-        return
-      }
-      const domId = node?.getAttribute('id') || undefined
-      if (!domId) {
-        return
-      }
-
-      setMessageIds((prev) => (prev.includes(domId) ? prev : [...prev, domId]))
-
-      return () => {
-        setMessageIds((prev) => prev.filter((item) => item !== domId))
-      }
-    },
-  )
+  useFieldMessageId(el, resolvedId, rendered, () => props.render)
 
   const resolvedError = createMemo<string | Array<string> | null | undefined>(() => {
     const vd = validityData()

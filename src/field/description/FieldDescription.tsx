@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
-import { useFieldRootContext } from '../../internals/field-root-context'
+import { useFieldMessageId, useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
@@ -22,7 +21,6 @@ export interface FieldDescriptionProps extends BaseUIComponentProps<'p', FieldDe
 export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
   const fieldRootContext = useFieldRootContext(false)
   const fieldItemContext = useFieldItemContext()
-  const { setMessageIds } = useLabelableContext()
 
   const defaultId = createId(() => props.id, 'field-description')
   const resolvedId = () => (props.id === '' ? '' : defaultId())
@@ -36,21 +34,7 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
     },
   })
 
-  createEffect(
-    () => ({ node: el(), id: resolvedId(), render: props.render }),
-    ({ node }) => {
-      const domId = node?.getAttribute('id') || undefined
-      if (!domId) {
-        return
-      }
-
-      setMessageIds((prev) => (prev.includes(domId) ? prev : [...prev, domId]))
-
-      return () => {
-        setMessageIds((prev) => prev.filter((item) => item !== domId))
-      }
-    },
-  )
+  useFieldMessageId(el, resolvedId, undefined, () => props.render)
 
   const rest = omit(props, 'id', 'ref')
 

@@ -1,5 +1,4 @@
-import { asc } from './asc'
-import { clamp } from './helpers'
+import { asc, clamp } from './helpers'
 
 export function getSliderValue(
   valueInput: number,

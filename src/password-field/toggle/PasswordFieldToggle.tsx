@@ -3,16 +3,13 @@ import { omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
+import { getActiveElement } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
 import { PasswordFieldToggleContextProvider } from './PasswordFieldToggleContext'
-
-function isShadowRoot(node: Node | null | undefined): node is ShadowRoot {
-  return typeof ShadowRoot !== 'undefined' && node instanceof ShadowRoot
-}
 
 export interface PasswordFieldToggleState extends Record<string, unknown> {
   /**
@@ -77,12 +74,7 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
       return
     }
 
-    const rootNode = input.getRootNode()
-    const active = isShadowRoot(rootNode)
-      ? rootNode.activeElement
-      : (input.ownerDocument ?? document).activeElement
-
-    if (active === input) {
+    if (getActiveElement(input.ownerDocument ?? document) === input) {
       event.preventDefault()
     }
   }
