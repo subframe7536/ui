@@ -7,7 +7,7 @@ import { composeHandlers } from '../../internals/events'
 import { createPressAndHold } from '../../internals/press-and-hold'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import {
   CHANGE_VALUE_TICK_DELAY,
   NUMBER_FIELD_REASONS,
@@ -42,15 +42,15 @@ export function useNumberFieldStepperButton(
   const root = useNumberFieldRootContext()
 
   const isAtBoundary = (): boolean => {
-    const val = root.state().value
+    const val = root.state.value
     if (val === undefined || val === null) {
       return false
     }
     return isIncrement ? val >= root.maxWithDefault() : val <= root.minWithDefault()
   }
 
-  const disabled = (): boolean => Boolean(props.disabled || root.state().disabled || isAtBoundary())
-  const readOnly = (): boolean => root.state().readOnly
+  const disabled = (): boolean => Boolean(props.disabled || root.state.disabled || isAtBoundary())
+  const readOnly = (): boolean => root.state.readOnly
   const isNative = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
 
   const pressReason: NumberFieldRoot.ChangeEventReason = isIncrement
@@ -99,7 +99,7 @@ export function useNumberFieldStepperButton(
     }
 
     const parsedValue = parseNumber(
-      untrack(() => root.state().inputValue),
+      untrack(() => root.state.inputValue),
       untrack(root.locale),
       root.formatOptionsRef.current,
     )
@@ -145,7 +145,7 @@ export function useNumberFieldStepperButton(
   }
 
   createEffect(
-    () => Boolean(props.disabled || root.state().disabled || readOnly()),
+    () => Boolean(props.disabled || root.state.disabled || readOnly()),
     (isInactive) => {
       if (isInactive && isHolding) {
         cancelHold()
@@ -239,27 +239,14 @@ export function useNumberFieldStepperButton(
     }
   }
 
-  const buttonState = (): NumberFieldRootState => ({
-    ...root.state(),
-    disabled: disabled(),
+  const buttonState: NumberFieldRootState = mergeGetterState(root.state, {
+    get disabled() {
+      return disabled()
+    },
   })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(buttonState()) : props.style
-    if (typeof userStyle === 'string') {
-      return `user-select:none;-webkit-user-select:none;${userStyle}`
-    }
-    return {
-      ...SELECT_NONE_STYLE,
-      ...userStyle,
-    }
-  }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'disabled',
     'nativeButton',
     'tabindex',
@@ -275,20 +262,7 @@ export function useNumberFieldStepperButton(
   return (
     <Render
       defaultTag="button"
-      render={props.render}
-      state={createGetterState(buttonState, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'value',
-        'inputValue',
-        'required',
-        'readOnly',
-        'scrubbing',
-      ])}
+      state={buttonState}
       type={buttonBehavior.type()}
       role={buttonBehavior.role()}
       disabled={isNative() ? disabled() || readOnly() : undefined}
@@ -296,19 +270,18 @@ export function useNumberFieldStepperButton(
       aria-label={props['aria-label'] ?? (isIncrement ? 'Increase' : 'Decrease')}
       aria-controls={root.id()}
       tabindex={props.tabindex ?? -1}
-      data-scrubbing={buttonState().scrubbing ? '' : undefined}
+      data-scrubbing={buttonState.scrubbing ? '' : undefined}
       data-disabled={disabled() ? '' : undefined}
       data-readonly={readOnly() ? '' : undefined}
-      data-required={buttonState().required ? '' : undefined}
-      data-valid={buttonState().valid === true ? '' : undefined}
-      data-invalid={buttonState().valid === false ? '' : undefined}
-      data-touched={buttonState().touched ? '' : undefined}
-      data-dirty={buttonState().dirty ? '' : undefined}
-      data-filled={buttonState().filled ? '' : undefined}
-      data-focused={buttonState().focused ? '' : undefined}
+      data-required={buttonState.required ? '' : undefined}
+      data-valid={buttonState.valid === true ? '' : undefined}
+      data-invalid={buttonState.valid === false ? '' : undefined}
+      data-touched={buttonState.touched ? '' : undefined}
+      data-dirty={buttonState.dirty ? '' : undefined}
+      data-filled={buttonState.filled ? '' : undefined}
+      data-focused={buttonState.focused ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(buttonState()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={SELECT_NONE_STYLE}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
       onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}

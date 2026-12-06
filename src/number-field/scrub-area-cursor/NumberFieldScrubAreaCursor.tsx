@@ -4,7 +4,6 @@ import { Show, omit, onCleanup } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { useNumberFieldScrubAreaContext } from '../scrub-area/NumberFieldScrubAreaContext'
@@ -56,53 +55,28 @@ export function NumberFieldScrubAreaCursor(props: NumberFieldScrubAreaCursorProp
     scrubAreaCursorRef.current = null
   })
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:fixed;top:0;left:0;pointer-events:none;${userStyle}`
-    }
-    return {
-      ...CURSOR_STYLE,
-      ...userStyle,
-    }
-  }
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Portal mount={typeof document !== 'undefined' ? document.body : undefined}>
         <Render
           defaultTag="span"
-          render={props.render}
-          state={createGetterState(state, [
-            'disabled',
-            'touched',
-            'dirty',
-            'valid',
-            'filled',
-            'focused',
-            'value',
-            'inputValue',
-            'required',
-            'readOnly',
-            'scrubbing',
-          ])}
+          state={state}
           role="presentation"
-          data-scrubbing={state().scrubbing ? '' : undefined}
-          data-disabled={state().disabled ? '' : undefined}
-          data-readonly={state().readOnly ? '' : undefined}
-          data-required={state().required ? '' : undefined}
-          data-valid={state().valid === true ? '' : undefined}
-          data-invalid={state().valid === false ? '' : undefined}
-          data-touched={state().touched ? '' : undefined}
-          data-dirty={state().dirty ? '' : undefined}
-          data-filled={state().filled ? '' : undefined}
-          data-focused={state().focused ? '' : undefined}
+          data-scrubbing={state.scrubbing ? '' : undefined}
+          data-disabled={state.disabled ? '' : undefined}
+          data-readonly={state.readOnly ? '' : undefined}
+          data-required={state.required ? '' : undefined}
+          data-valid={state.valid === true ? '' : undefined}
+          data-invalid={state.valid === false ? '' : undefined}
+          data-touched={state.touched ? '' : undefined}
+          data-dirty={state.dirty ? '' : undefined}
+          data-filled={state.filled ? '' : undefined}
+          data-focused={state.focused ? '' : undefined}
           {...rest}
           ref={[props.ref, assignRef]}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
-          style={resolvedStyle()}
+          baseStyle={CURSOR_STYLE}
         />
       </Portal>
     </Show>

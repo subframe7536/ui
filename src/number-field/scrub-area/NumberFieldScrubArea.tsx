@@ -8,7 +8,6 @@ import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -328,7 +327,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   const handlePointerDown = async (
     event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element },
   ): Promise<void> => {
-    const currentState = untrack(root.state)
+    const currentState = root.state
     if (event.defaultPrevented || currentState.readOnly || event.button || currentState.disabled) {
       return
     }
@@ -367,22 +366,8 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     }
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(root.state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `touch-action:none;-webkit-user-select:none;user-select:none;${userStyle}`
-    }
-    return {
-      ...SCRUB_AREA_STYLE,
-      ...userStyle,
-    }
-  }
-
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'direction',
     'pixelSensitivity',
@@ -401,35 +386,21 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     <NumberFieldScrubAreaContextProvider value={contextValue}>
       <Render
         defaultTag="span"
-        render={props.render}
-        state={createGetterState(root.state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'value',
-          'inputValue',
-          'required',
-          'readOnly',
-          'scrubbing',
-        ])}
+        state={root.state}
         role="presentation"
-        data-scrubbing={root.state().scrubbing ? '' : undefined}
-        data-disabled={root.state().disabled ? '' : undefined}
-        data-readonly={root.state().readOnly ? '' : undefined}
-        data-required={root.state().required ? '' : undefined}
-        data-valid={root.state().valid === true ? '' : undefined}
-        data-invalid={root.state().valid === false ? '' : undefined}
-        data-touched={root.state().touched ? '' : undefined}
-        data-dirty={root.state().dirty ? '' : undefined}
-        data-filled={root.state().filled ? '' : undefined}
-        data-focused={root.state().focused ? '' : undefined}
+        data-scrubbing={root.state.scrubbing ? '' : undefined}
+        data-disabled={root.state.disabled ? '' : undefined}
+        data-readonly={root.state.readOnly ? '' : undefined}
+        data-required={root.state.required ? '' : undefined}
+        data-valid={root.state.valid === true ? '' : undefined}
+        data-invalid={root.state.valid === false ? '' : undefined}
+        data-touched={root.state.touched ? '' : undefined}
+        data-dirty={root.state.dirty ? '' : undefined}
+        data-filled={root.state.filled ? '' : undefined}
+        data-focused={root.state.focused ? '' : undefined}
         {...rest}
         ref={[props.ref, assignRef]}
-        class={typeof props.class === 'function' ? props.class(root.state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={SCRUB_AREA_STYLE}
         onPointerDown={composeHandlers(props.onPointerDown, (e) => {
           void handlePointerDown(e)
         })}

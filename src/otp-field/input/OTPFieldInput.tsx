@@ -8,10 +8,10 @@ import { useSetFieldFocused } from '../../internals/field-root-context'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import { OTP_INPUT_PASTE_REASON } from '../root/OTPFieldRoot'
 import type { OTPFieldRootState } from '../root/OTPFieldRoot'
-import { getOTPFieldInputState, useOTPFieldRootContext } from '../root/OTPFieldRootContext'
+import { useOTPFieldRootContext } from '../root/OTPFieldRootContext'
 import type { OTPFieldSlotItem } from '../root/OTPFieldRootContext'
 import {
   isAndroidPlatform,
@@ -90,8 +90,17 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
 
   const slotValue = (): string => root.value()[index()] ?? ''
   const displayedValue = (): string => composingValue() ?? slotValue()
-  const inputState = (): OTPFieldInputState =>
-    getOTPFieldInputState(root.state(), slotValue(), index())
+  const inputState: OTPFieldInputState = mergeGetterState(root.state, {
+    get value() {
+      return slotValue()
+    },
+    get index() {
+      return index()
+    },
+    get filled() {
+      return slotValue() !== ''
+    },
+  })
 
   const ariaLabel = (): string | undefined =>
     index() === 0
@@ -390,9 +399,6 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'aria-label',
     'aria-labelledby',
@@ -410,21 +416,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   return (
     <Render
       defaultTag="input"
-      render={props.render}
-      state={createGetterState(inputState, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'complete',
-        'length',
-        'readOnly',
-        'required',
-        'index',
-        'value',
-      ])}
+      state={inputState}
       id={root.getInputId(index())}
       value={displayedValue()}
       type={root.mask() ? 'password' : 'text'}
@@ -445,20 +437,18 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       }
       aria-invalid={!root.disabled() && root.invalid() ? 'true' : undefined}
       aria-label={ariaLabel()}
-      data-complete={inputState().complete ? '' : undefined}
-      data-filled={inputState().filled ? '' : undefined}
-      data-disabled={inputState().disabled ? '' : undefined}
-      data-readonly={inputState().readOnly ? '' : undefined}
-      data-required={inputState().required ? '' : undefined}
-      data-valid={inputState().valid === true ? '' : undefined}
-      data-invalid={inputState().valid === false ? '' : undefined}
-      data-touched={inputState().touched ? '' : undefined}
-      data-dirty={inputState().dirty ? '' : undefined}
-      data-focused={inputState().focused ? '' : undefined}
+      data-complete={inputState.complete ? '' : undefined}
+      data-filled={inputState.filled ? '' : undefined}
+      data-disabled={inputState.disabled ? '' : undefined}
+      data-readonly={inputState.readOnly ? '' : undefined}
+      data-required={inputState.required ? '' : undefined}
+      data-valid={inputState.valid === true ? '' : undefined}
+      data-invalid={inputState.valid === false ? '' : undefined}
+      data-touched={inputState.touched ? '' : undefined}
+      data-dirty={inputState.dirty ? '' : undefined}
+      data-focused={inputState.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, (el) => setInputElement(el as HTMLInputElement)]}
-      class={typeof props.class === 'function' ? props.class(inputState()) : props.class}
-      style={typeof props.style === 'function' ? props.style(inputState()) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
       onFocus={composeHandlers(props.onFocus as any, handleFocus)}
       onBlur={composeHandlers(props.onBlur as any, handleBlur)}
