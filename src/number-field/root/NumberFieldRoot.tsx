@@ -15,7 +15,7 @@ import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
 import { formatNumber } from '../utils/formatNumber'
 import {
@@ -630,14 +630,25 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     hiddenInputRefObj.current = null
   })
 
-  const state = (): NumberFieldRootState => ({
-    ...field.state(),
-    disabled: disabled(),
-    readOnly: readOnly(),
-    required: required(),
-    value: value(),
-    inputValue: inputValue(),
-    scrubbing: isScrubbing(),
+  const state: NumberFieldRootState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
+    get readOnly() {
+      return readOnly()
+    },
+    get required() {
+      return required()
+    },
+    get value() {
+      return value()
+    },
+    get inputValue() {
+      return inputValue()
+    },
+    get scrubbing() {
+      return isScrubbing()
+    },
   })
 
   const contextValue: NumberFieldRootContextValue = {
@@ -711,9 +722,6 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     'format',
     'locale',
     'inputRef',
-    'render',
-    'class',
-    'style',
     'children',
   )
 
@@ -721,33 +729,18 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     <NumberFieldRootContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'value',
-          'inputValue',
-          'required',
-          'readOnly',
-          'scrubbing',
-        ])}
+        state={state}
         data-scrubbing={isScrubbing() ? '' : undefined}
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}
         data-required={required() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {props.children}
       </Render>

@@ -9,7 +9,6 @@ import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -78,7 +77,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       enabled: !root.disabled(),
       id: root.id(),
       name: root.nameProp(),
-      value: root.state().value,
+      value: root.state.value,
     }),
     ({ enabled, id: currentId, name: currentPropName, value: currentValue }) => {
       if (!enabled) {
@@ -107,7 +106,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
 
   // Keep DOM input value synchronized with reactive `inputValue`, and restore caret after paste.
   createEffect(
-    () => [root.state().inputValue, inputElement()] as const,
+    () => [root.state.inputValue, inputElement()] as const,
     ([currentInputValue, el]) => {
       if (!el) {
         return
@@ -128,9 +127,9 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   )
 
   // Revalidate and clear form errors when the numeric value changes.
-  let previousValue = untrack(() => root.state().value)
+  let previousValue = untrack(() => root.state.value)
   createEffect(
-    () => root.state().value,
+    () => root.state.value,
     (nextValue) => {
       if (Object.is(nextValue, previousValue)) {
         return
@@ -151,13 +150,13 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     root.inputRef.current = el
     root.setInputElement(el)
     setInputElement(el)
-    el.value = untrack(() => root.state().inputValue)
+    el.value = untrack(() => root.state.inputValue)
   }
 
   const handleFocus = (
     event: FocusEvent & { currentTarget: HTMLInputElement; target: Element },
   ): void => {
-    if (event.defaultPrevented || untrack(() => root.state().disabled)) {
+    if (event.defaultPrevented || untrack(() => root.state.disabled)) {
       return
     }
     setFocused(true)
@@ -166,7 +165,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   const handleBlur = (
     event: FocusEvent & { currentTarget: HTMLInputElement; target: Element },
   ): void => {
-    const currentState = untrack(root.state)
+    const currentState = root.state
     if (event.defaultPrevented || currentState.disabled) {
       return
     }
@@ -257,7 +256,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     }
 
     const targetValue = event.currentTarget.value
-    const currentInputValue = untrack(() => root.state().inputValue)
+    const currentInputValue = untrack(() => root.state.inputValue)
 
     if (targetValue.trim() === '') {
       root.allowInputSyncRef.current = false
@@ -304,7 +303,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   const handleChange = (
     event: Event & { currentTarget: HTMLInputElement; target: Element },
   ): void => {
-    if (event.currentTarget.value !== untrack(() => root.state().inputValue)) {
+    if (event.currentTarget.value !== untrack(() => root.state.inputValue)) {
       handleTextUpdate(event)
     }
   }
@@ -312,7 +311,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   const handleKeyDown = (
     event: KeyboardEvent & { currentTarget: HTMLInputElement; target: Element },
   ): void => {
-    const currentState = untrack(root.state)
+    const currentState = root.state
     if (event.defaultPrevented || currentState.readOnly || currentState.disabled) {
       return
     }
@@ -435,7 +434,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   const handlePaste = (
     event: ClipboardEvent & { currentTarget: HTMLInputElement; target: Element },
   ): void => {
-    const currentState = untrack(root.state)
+    const currentState = root.state
     if (event.defaultPrevented || currentState.readOnly || currentState.disabled) {
       return
     }
@@ -474,7 +473,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     toOptionalString(props['aria-describedby'])
 
   const validationProps = (): Record<string, unknown> =>
-    field.validation.getValidationProps(root.state().disabled, {
+    field.validation.getValidationProps(root.state.disabled, {
       'aria-invalid': props['aria-invalid'],
       'aria-describedby': labelable.getAriaDescribedBy(externalAriaDescribedBy()),
     })
@@ -489,7 +488,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     if (props['aria-invalid'] !== undefined) {
       return props['aria-invalid']
     }
-    return !root.state().disabled && field.invalid() ? 'true' : undefined
+    return !root.state.disabled && field.invalid() ? 'true' : undefined
   }
 
   const ariaDescribedBy = (): string | undefined => {
@@ -502,9 +501,6 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'id',
     'form',
@@ -532,27 +528,14 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   return (
     <Render
       defaultTag="input"
-      render={props.render}
-      state={createGetterState(root.state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'value',
-        'inputValue',
-        'required',
-        'readOnly',
-        'scrubbing',
-      ])}
+      state={root.state}
       id={props.id ?? root.id()}
       form={props.form ?? root.form()}
-      required={props.required ?? root.state().required}
-      disabled={props.disabled ?? root.state().disabled}
-      readonly={props.readonly ?? root.state().readOnly}
+      required={props.required ?? root.state.required}
+      disabled={props.disabled ?? root.state.disabled}
+      readonly={props.readonly ?? root.state.readOnly}
       inputmode={props.inputmode ?? root.inputMode()}
-      value={root.state().inputValue}
+      value={root.state.inputValue}
       type={props.type ?? 'text'}
       autocomplete={props.autocomplete ?? 'off'}
       autocorrect={props.autocorrect ?? 'off'}
@@ -561,20 +544,18 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       aria-invalid={ariaInvalid()}
       aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}
       aria-describedby={ariaDescribedBy()}
-      data-scrubbing={root.state().scrubbing ? '' : undefined}
-      data-disabled={root.state().disabled ? '' : undefined}
-      data-readonly={root.state().readOnly ? '' : undefined}
-      data-required={root.state().required ? '' : undefined}
-      data-valid={root.state().valid === true ? '' : undefined}
-      data-invalid={root.state().valid === false ? '' : undefined}
-      data-touched={root.state().touched ? '' : undefined}
-      data-dirty={root.state().dirty ? '' : undefined}
-      data-filled={root.state().filled ? '' : undefined}
-      data-focused={root.state().focused ? '' : undefined}
+      data-scrubbing={root.state.scrubbing ? '' : undefined}
+      data-disabled={root.state.disabled ? '' : undefined}
+      data-readonly={root.state.readOnly ? '' : undefined}
+      data-required={root.state.required ? '' : undefined}
+      data-valid={root.state.valid === true ? '' : undefined}
+      data-invalid={root.state.valid === false ? '' : undefined}
+      data-touched={root.state.touched ? '' : undefined}
+      data-dirty={root.state.dirty ? '' : undefined}
+      data-filled={root.state.filled ? '' : undefined}
+      data-focused={root.state.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignRef]}
-      class={typeof props.class === 'function' ? props.class(root.state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(root.state()) : props.style}
       onFocus={composeHandlers(props.onFocus as any, handleFocus)}
       onBlur={composeHandlers(props.onBlur as any, handleBlur)}
       onInput={composeHandlers(props.onInput as any, handleInput)}

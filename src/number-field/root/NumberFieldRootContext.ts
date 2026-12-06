@@ -34,7 +34,7 @@ export interface NumberFieldRootContextValue {
   setInputValue: Setter<string>
   locale: Accessor<Intl.LocalesArgument | undefined>
   setIsScrubbing: Setter<boolean>
-  state: Accessor<NumberFieldRootState>
+  state: NumberFieldRootState
   onValueCommitted: (value: number | null, eventDetails: NumberFieldRoot.CommitEventDetails) => void
 }
 
