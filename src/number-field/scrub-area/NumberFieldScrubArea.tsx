@@ -1,17 +1,13 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
@@ -393,22 +389,6 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     'onPointerDown',
   )
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NumberFieldScrubAreaState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   const contextValue: NumberFieldScrubAreaContextValue = {
     isScrubbing,
     isTouchInput,
@@ -419,6 +399,9 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   return (
     <NumberFieldScrubAreaContextProvider value={contextValue}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={root.state}
         role="presentation"
         data-scrubbing={root.state().scrubbing ? '' : undefined}
         data-disabled={root.state().disabled ? '' : undefined}

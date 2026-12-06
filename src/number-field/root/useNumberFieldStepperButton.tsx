@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
@@ -6,13 +5,8 @@ import { createButtonBehavior, resolveIsNativeButton } from '../../internals/but
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { createPressAndHold } from '../../internals/press-and-hold'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import {
   CHANGE_VALUE_TICK_DELAY,
   NUMBER_FIELD_REASONS,
@@ -277,24 +271,11 @@ export function useNumberFieldStepperButton(
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NumberFieldRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          buttonState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={buttonState}
       type={buttonBehavior.type()}
       role={buttonBehavior.role()}
       disabled={isNative() ? disabled() || readOnly() : undefined}

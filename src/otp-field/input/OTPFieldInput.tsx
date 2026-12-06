@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -7,12 +6,8 @@ import { createChangeEventDetails, createGenericEventDetails } from '../../inter
 import { composeHandlers } from '../../internals/events'
 import { useSetFieldFocused } from '../../internals/field-root-context'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { OTP_INPUT_PASTE_REASON } from '../root/OTPFieldRoot'
 import type { OTPFieldRootState } from '../root/OTPFieldRoot'
 import { getOTPFieldInputState, useOTPFieldRootContext } from '../root/OTPFieldRootContext'
@@ -411,24 +406,11 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     'onPaste',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: OTPFieldInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          inputState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      render={props.render}
+      state={inputState}
       id={root.getInputId(index())}
       value={displayedValue()}
       type={root.mask() ? 'password' : 'text'}
