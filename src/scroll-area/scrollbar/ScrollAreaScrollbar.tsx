@@ -8,7 +8,7 @@ import type { BaseUIComponentProps } from '../../internals/types'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import * as ScrollAreaRootCssVars from '../root/ScrollAreaRootCssVars'
-import { containsElement, getEventTarget, getOffset, mergeStyles } from '../utils/getOffset'
+import { containsElement, getEventTarget, getOffset } from '../utils/getOffset'
 
 import { ScrollAreaScrollbarContextProvider } from './ScrollAreaScrollbarContext'
 import type { ScrollAreaScrollbarOrientation } from './ScrollAreaScrollbarContext'
@@ -241,7 +241,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     const isVertical = vertical()
     const thumb = root.thumbSize()
     const baseStyle: JSX.CSSProperties = {
@@ -264,15 +264,11 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
             [ScrollAreaScrollbarCssVars.scrollAreaThumbWidth]: `${thumb.width}px`,
           }),
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    return mergeStyles(baseStyle, userStyle)
+    return baseStyle
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'orientation',
     'keepMounted',
@@ -287,7 +283,6 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
       <ScrollAreaScrollbarContextProvider value={{ orientation }}>
         <Render
           defaultTag="div"
-          render={props.render}
           state={state}
           data-id={`${root.rootId()}-scrollbar`}
           aria-hidden="true"
@@ -313,8 +308,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
           })}
           onPointerUp={composeHandlers(props.onPointerUp, root.handlePointerUp)}
           onPointerCancel={composeHandlers(props.onPointerCancel, root.handlePointerUp)}
-          class={typeof props.class === 'function' ? props.class(state) : props.class}
-          style={resolvedStyle()}
+          baseStyle={baseStyle()}
         />
       </ScrollAreaScrollbarContextProvider>
     </Show>

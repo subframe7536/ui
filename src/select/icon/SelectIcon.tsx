@@ -24,18 +24,15 @@ export function SelectIcon(props: SelectIconProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'children')
+  const rest = omit(props, 'children')
 
   return (
     <Render
       defaultTag="span"
-      render={props.render}
       state={state}
       aria-hidden="true"
       data-popup-open={ctx.open() ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       {props.children ?? '▼'}
     </Render>

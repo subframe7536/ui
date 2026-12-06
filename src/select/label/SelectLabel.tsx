@@ -4,7 +4,7 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectLabelState extends Record<string, unknown> {
@@ -42,31 +42,22 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
     },
   )
 
-  const state = (): SelectLabelState => ({
-    ...ctx.fieldState(),
-    disabled: ctx.disabled(),
+  const state: SelectLabelState = mergeGetterState(ctx.fieldState, {
+    get disabled() {
+      return ctx.disabled()
+    },
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'id', 'ref', 'onClick')
+  const rest = omit(props, 'id', 'ref', 'onClick')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-      ])}
+      state={state}
       data-disabled={ctx.disabled() ? '' : undefined}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, () => {
         ctx.triggerElement()?.focus()
       })}

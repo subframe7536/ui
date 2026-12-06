@@ -3,7 +3,6 @@ import { createEffect, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { useSelectItemContext } from '../root/SelectRootContext'
 
 export interface SelectItemTextState extends Record<string, unknown> {}
@@ -31,18 +30,9 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
-  return (
-    <Render
-      defaultTag="div"
-      render={props.render}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-    />
-  )
+  return <Render defaultTag="div" {...rest} ref={[props.ref, (node) => setEl(node)]} />
 }
 
 export namespace SelectItemText {

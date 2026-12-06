@@ -112,11 +112,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
     }
   }
 
-  const state = (): SelectInputState => ({
-    highlighted: highlighted(),
-  })
-
-  const reactiveState: SelectInputState = {
+  const state: SelectInputState = {
     get highlighted() {
       return highlighted()
     },
@@ -124,10 +120,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'disabled',
-    'class',
-    'style',
     'ref',
     'id',
     'type',
@@ -145,8 +138,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
   return (
     <Render
       defaultTag="input"
-      render={props.render}
-      state={reactiveState}
+      state={state}
       id={id()}
       type={props.type ?? 'text'}
       role="searchbox"
@@ -164,8 +156,6 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
       name="search"
       form={NO_FORM_ID}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onCompositionStart={composeHandlers(props.onCompositionStart, (event) => {
         isComposing = true
         setComposingValue(event.currentTarget.value)

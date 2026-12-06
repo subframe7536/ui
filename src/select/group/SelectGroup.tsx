@@ -3,7 +3,6 @@ import { createMemo, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { SelectGroupProvider } from '../root/SelectRootContext'
 
@@ -32,19 +31,16 @@ export function SelectGroup(props: SelectGroupProps): JSX.Element {
       filterCtx !== null && filterCtx.effectiveQuery().trim() !== '' && visibleItemCount() === 0,
   )
 
-  const rest = omit(props, 'render', 'class', 'style', 'hidden')
+  const rest = omit(props, 'hidden')
 
   return (
     <SelectGroupProvider value={{ labelId, setLabelId, registerVisibleItem }}>
       <Render
         defaultTag="div"
-        render={props.render}
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelId()}
         hidden={hiddenByFilter() || props.hidden || undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
       />
     </SelectGroupProvider>
   )

@@ -37,19 +37,16 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
     transitionStatus: 'idle',
   }
 
-  const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
+  const rest = omit(props, 'keepMounted', 'children')
 
   return (
     <Show when={shouldRender()}>
       <Render
         defaultTag="span"
-        render={props.render}
         state={state}
         aria-hidden="true"
         data-selected={itemCtx.selected() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       >
         {props.children ?? '✓'}
       </Render>

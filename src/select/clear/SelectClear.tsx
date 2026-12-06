@@ -44,34 +44,20 @@ export function SelectClear(props: SelectClearProps): JSX.Element {
 
   // `visible` is deliberately absent from the state: the component renders nothing when it is
   // false, so a `data-visible` attribute would be present on every rendered instance.
-  const state = (): SelectClearState => ({
-    disabled: disabled(),
-  })
 
-  const reactiveState: SelectClearState = {
+  const state: SelectClearState = {
     get disabled() {
       return disabled()
     },
   }
 
-  const rest = omit(
-    props,
-    'render',
-    'nativeButton',
-    'disabled',
-    'class',
-    'style',
-    'type',
-    'onMouseDown',
-    'onClick',
-  )
+  const rest = omit(props, 'nativeButton', 'disabled', 'type', 'onMouseDown', 'onClick')
 
   return (
     <Show when={visible()}>
       <Render
         defaultTag="button"
-        render={props.render}
-        state={reactiveState}
+        state={state}
         type={isNativeButton() ? (props.type ?? 'button') : undefined}
         role={!isNativeButton() ? 'button' : undefined}
         tabindex={-1}
@@ -80,8 +66,6 @@ export function SelectClear(props: SelectClearProps): JSX.Element {
         aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           // Avoid stealing focus from the input on pointer interaction.
           event.preventDefault()

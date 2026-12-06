@@ -172,13 +172,10 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
 
   const rest = omit(
     props,
-    'render',
     'value',
     'label',
     'disabled',
     'nativeButton',
-    'class',
-    'style',
     'ref',
     'id',
     'onFocus',
@@ -202,7 +199,6 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
       <Show when={visible()}>
         <Render
           defaultTag="div"
-          render={props.render}
           state={state}
           role="option"
           aria-selected={selected() ? 'true' : 'false'}
@@ -214,8 +210,6 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           {...rest}
           id={id()}
           ref={[props.ref, (node) => setEl(node)]}
-          class={typeof props.class === 'function' ? props.class(state) : props.class}
-          style={typeof props.style === 'function' ? props.style(state) : props.style}
           onMouseDown={composeHandlers(props.onMouseDown, (event) => {
             if (filterCtx) {
               // In a filterable select, the input holds real focus; prevent stealing it on click.

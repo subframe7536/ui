@@ -5,8 +5,7 @@ import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
-import type { BaseUIComponentProps, NativeClassValue } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { DISABLE_SCROLLBAR_CLASS_NAME, MIN_THUMB_SIZE } from '../constants'
 import type { HiddenState, ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
@@ -16,8 +15,6 @@ import {
   getFiniteAnimations,
   getOffset,
   isWebKit,
-  mergeClass,
-  mergeStyles,
   normalizeScrollOffset,
 } from '../utils/getOffset'
 
@@ -397,23 +394,8 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
     })
   }
 
-  const resolvedClass = (): NativeClassValue => {
-    const userClass =
-      typeof props.class === 'function' ? props.class(root.viewportState()) : props.class
-    return mergeClass(DISABLE_SCROLLBAR_CLASS_NAME, userClass)
-  }
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle =
-      typeof props.style === 'function' ? props.style(root.viewportState()) : props.style
-    return mergeStyles({ overflow: 'scroll' }, userStyle)
-  }
-
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onScroll',
     'onWheel',
@@ -426,17 +408,7 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
     <ScrollAreaViewportContextProvider value={{ computeThumbPosition }}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(root.viewportState, [
-          'scrolling',
-          'hasOverflowX',
-          'hasOverflowY',
-          'overflowXStart',
-          'overflowXEnd',
-          'overflowYStart',
-          'overflowYEnd',
-          'cornerHidden',
-        ])}
+        state={root.viewportState}
         data-id={`${root.rootId()}-viewport`}
         tabindex={root.hiddenState().x && root.hiddenState().y ? -1 : 0}
         data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
@@ -460,8 +432,8 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
         onPointerMove={composeHandlers(props.onPointerMove, handleUserInteraction)}
         onPointerEnter={composeHandlers(props.onPointerEnter, handleUserInteraction)}
         onKeyDown={composeHandlers(props.onKeyDown, handleUserInteraction)}
-        class={resolvedClass()}
-        style={resolvedStyle()}
+        baseClass={DISABLE_SCROLLBAR_CLASS_NAME}
+        baseStyle={{ overflow: 'scroll' }}
       />
     </ScrollAreaViewportContextProvider>
   )

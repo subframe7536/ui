@@ -8,7 +8,6 @@ import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import { useScrollAreaScrollbarContext } from '../scrollbar/ScrollAreaScrollbarContext'
 import type { ScrollAreaScrollbarOrientation } from '../scrollbar/ScrollAreaScrollbarContext'
 import * as ScrollAreaScrollbarCssVars from '../scrollbar/ScrollAreaScrollbarCssVars'
-import { mergeStyles } from '../utils/getOffset'
 
 export interface ScrollAreaThumbState extends Record<string, unknown> {
   /**
@@ -73,22 +72,18 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     const baseStyle: JSX.CSSProperties = {
       visibility: root.hasMeasuredScrollbar() ? undefined : 'hidden',
       ...(vertical()
         ? { height: `var(${ScrollAreaScrollbarCssVars.scrollAreaThumbHeight})` }
         : { width: `var(${ScrollAreaScrollbarCssVars.scrollAreaThumbWidth})` }),
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    return mergeStyles(baseStyle, userStyle)
+    return baseStyle
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onPointerDown',
     'onPointerMove',
@@ -99,7 +94,6 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       data-orientation={scrollbar.orientation()}
       data-scrolling={scrolling() ? '' : undefined}
@@ -114,8 +108,7 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
       onPointerMove={composeHandlers(props.onPointerMove, root.handlePointerMove)}
       onPointerUp={composeHandlers(props.onPointerUp, root.handlePointerUp)}
       onPointerCancel={composeHandlers(props.onPointerCancel, root.handlePointerUp)}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }
