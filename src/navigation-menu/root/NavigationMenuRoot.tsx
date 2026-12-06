@@ -735,10 +735,14 @@ export function NavigationMenuRoot<Value = any>(
     onChildHoverLeave,
   }
 
-  const state = (): NavigationMenuRootState => ({
-    open: open(),
-    nested: nested(),
-  })
+  const state: NavigationMenuRootState = {
+    get open() {
+      return open()
+    },
+    get nested() {
+      return nested()
+    },
+  }
 
   const rest = omit(
     props,
@@ -764,8 +768,8 @@ export function NavigationMenuRoot<Value = any>(
         state={state}
         {...rest}
         ref={[props.ref, (el: HTMLElement) => setRootElement(el)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </NavigationMenuRootProvider>
   )

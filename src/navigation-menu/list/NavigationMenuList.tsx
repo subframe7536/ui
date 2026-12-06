@@ -58,9 +58,11 @@ export function NavigationMenuList(props: NavigationMenuListProps): JSX.Element 
     }
   }
 
-  const state = (): NavigationMenuListState => ({
-    open: root.open(),
-  })
+  const state: NavigationMenuListState = {
+    get open() {
+      return root.open()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
 
@@ -71,8 +73,8 @@ export function NavigationMenuList(props: NavigationMenuListProps): JSX.Element 
       state={state}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={
         composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'ul'>['onKeyDown']
       }

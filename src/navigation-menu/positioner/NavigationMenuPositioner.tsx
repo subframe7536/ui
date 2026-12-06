@@ -279,18 +279,28 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     setArrowEl(node)
   }
 
-  const state = (): NavigationMenuPositionerState => ({
-    open: root.open(),
-    side: side(),
-    align: align(),
-    anchorHidden: anchorHidden(),
-    instant: instant(),
-  })
+  const state: NavigationMenuPositionerState = {
+    get open() {
+      return root.open()
+    },
+    get side() {
+      return side()
+    },
+    get align() {
+      return align()
+    },
+    get anchorHidden() {
+      return anchorHidden()
+    },
+    get instant() {
+      return instant()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const pos = props.positionMethod ?? 'absolute'
     const disableTransition = !hasPositioned() || root.transitionStatus() === 'starting'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       const transitionPrefix = disableTransition ? 'transition:none;' : ''
       return `position:${pos};${transitionPrefix}${userStyle}`
@@ -377,7 +387,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         data-instant={instant() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => root.setPositionerElement(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
         onMouseEnter={
           composeHandlers(

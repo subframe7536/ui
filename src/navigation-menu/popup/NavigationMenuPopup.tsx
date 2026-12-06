@@ -159,13 +159,23 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     },
   )
 
-  const state = (): NavigationMenuPopupState => ({
-    open: root.open(),
-    transitionStatus: root.transitionStatus(),
-    side: positioning.side(),
-    align: positioning.align(),
-    anchorHidden: positioning.anchorHidden(),
-  })
+  const state: NavigationMenuPopupState = {
+    get open() {
+      return root.open()
+    },
+    get transitionStatus() {
+      return root.transitionStatus()
+    },
+    get side() {
+      return positioning.side()
+    },
+    get align() {
+      return positioning.align()
+    },
+    get anchorHidden() {
+      return positioning.anchorHidden()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
     const side: string = positioning.side()
@@ -182,7 +192,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       : {}
     const disableTransition =
       root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       const originPrefix = isOriginSide
         ? `position:absolute;${side === 'top' ? 'bottom' : 'top'}:0;${isPhysicalLeft ? 'right' : 'left'}:0;`
@@ -212,7 +222,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       data-anchor-hidden={positioning.anchorHidden() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => root.setPopupElement(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )
