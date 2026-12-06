@@ -34,9 +34,7 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
     get selected() {
       return itemCtx.selected()
     },
-    get transitionStatus() {
-      return 'idle'
-    },
+    transitionStatus: 'idle',
   }
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
