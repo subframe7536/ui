@@ -106,10 +106,13 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     let firstControl: HTMLElement | null = null
     const currentErrors = untrack(errors)
     for (const field of formRef.current.fields.values()) {
-      const hasExternalError =
-        field.name !== undefined &&
-        Object.hasOwn(currentErrors, field.name) &&
-        Boolean(currentErrors[field.name])
+      const externalError =
+        field.name !== undefined && Object.hasOwn(currentErrors, field.name)
+          ? currentErrors[field.name]
+          : undefined
+      const hasExternalError = Boolean(
+        Array.isArray(externalError) ? externalError.length : externalError,
+      )
       if (field.validityData.state.valid !== false && !hasExternalError) {
         continue
       }
@@ -150,9 +153,12 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   const actions: FormActions = {
     validate(fieldName?: string) {
       if (fieldName) {
-        Array.from(formRef.current.fields.values())
-          .find((field) => field.name === fieldName)
-          ?.validate()
+        for (const field of formRef.current.fields.values()) {
+          if (field.name === fieldName) {
+            field.validate()
+            break
+          }
+        }
       } else {
         formRef.current.fields.forEach((field) => {
           field.validate()
@@ -161,14 +167,23 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     },
   }
 
-  untrack(() => {
-    const ref = props.actionsRef
-    if (typeof ref === 'function') {
-      ref(actions)
-    } else if (ref) {
-      ref.current = actions
-    }
-  })
+  createEffect(
+    () => props.actionsRef,
+    (ref) => {
+      if (typeof ref === 'function') {
+        ref(actions)
+        return
+      }
+      if (ref) {
+        ref.current = actions
+        return () => {
+          if (ref.current === actions) {
+            ref.current = null
+          }
+        }
+      }
+    },
+  )
 
   const clearErrors = (name: string | undefined) => {
     let updatedErrors: FormErrors | undefined

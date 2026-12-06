@@ -215,10 +215,7 @@ export function Menubar(props: MenubarProps): JSX.Element {
 
     const activeEl =
       document.activeElement instanceof HTMLElement ? document.activeElement : undefined
-    const items = getSortedTriggers()
-    const isTriggerFocused = Boolean(
-      activeEl && items.some((entry) => untrack(entry.element) === activeEl),
-    )
+    const isTriggerFocused = Boolean(activeEl && triggerMap.has(activeEl))
     if (!isTriggerFocused) {
       return
     }

@@ -116,7 +116,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
   })
 
   const defaultPopupId = createId(undefined, 'dialog-popup')
-  const [popupId, setPopupId] = createSignal(defaultPopupId())
+  const [popupId, setPopupId] = createSignal(untrack(defaultPopupId))
   const [titleId, setTitleId] = createSignal<string | undefined>(undefined)
   const [descriptionId, setDescriptionId] = createSignal<string | undefined>(undefined)
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
@@ -317,7 +317,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     activeTriggerId: resolvedActiveTriggerId,
     setActiveTriggerId,
     payload,
-    setPayload,
+    setPayload: (nextPayload: Payload | undefined) => setPayload(() => nextPayload),
     registerTrigger,
     popupElement,
     setPopupElement,
