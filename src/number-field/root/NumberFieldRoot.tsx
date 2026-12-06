@@ -312,9 +312,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   )
 
   const isControlled = (): boolean => props.value !== undefined
-  const value = createMemo<number | null>(() =>
-    isControlled() ? (props.value ?? null) : uncontrolledValue(),
-  )
+  const value = (): number | null => (isControlled() ? (props.value ?? null) : uncontrolledValue())
 
   const inputRef: { current: HTMLInputElement | null } = { current: null }
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
@@ -348,14 +346,14 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     untrack(() => formatNumber(value(), locale(), format())),
   )
 
-  const inputMode = createMemo<InputMode>(() => {
+  const inputMode = (): InputMode => {
     if (!isIOSPlatform()) {
       return 'numeric'
     }
     // iOS numeric software keyboard doesn't have a minus key, so use 'text' when negatives are allowed,
     // and 'decimal' when only non-negative numbers are allowed.
     return minWithDefault() >= 0 ? 'decimal' : 'text'
-  })
+  }
 
   const onValueCommitted = (
     nextValue: number | null,
@@ -365,9 +363,9 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     props.onValueCommitted?.(nextValue, eventDetails)
   }
 
-  const getAllowedNonNumericKeys = (): Set<string> => {
-    const currentLocale = untrack(locale)
-    const currentFormat = untrack(format)
+  const allowedNonNumericKeysMemo = createMemo<Set<string>>(() => {
+    const currentLocale = locale()
+    const currentFormat = format()
     const formatStyle = currentFormat?.style
     const parts = getAllFormatParts(currentLocale, currentFormat)
 
@@ -413,7 +411,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     }
 
     addAll(PLUS_SIGNS_WITH_ASCII)
-    if (untrack(minWithDefault) < 0 || untrack(allowOutOfRange)) {
+    if (minWithDefault() < 0 || allowOutOfRange()) {
       addAll(MINUS_SIGNS_WITH_ASCII)
       if (currentFormat?.currencySign === 'accounting') {
         addAll(['(', ')'])
@@ -421,7 +419,9 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     }
 
     return keys
-  }
+  })
+
+  const getAllowedNonNumericKeys = (): Set<string> => untrack(allowedNonNumericKeysMemo)
 
   const getStepAmount = (event?: EventWithOptionalKeyState): number => {
     if (event?.altKey) {
@@ -650,6 +650,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     minWithDefault,
     maxWithDefault,
     disabled,
+    readOnly,
     id,
     form,
     setValue,
