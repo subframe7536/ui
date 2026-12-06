@@ -1,11 +1,11 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
+import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
-import { composeHandlers } from '../../internals/events'
-import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
+import { containsComposed, isElement } from '../../internals/overlay/dom'
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
@@ -60,25 +60,24 @@ export interface NavigationMenuPopupProps extends BaseUIComponentProps<
 export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Element {
   const root = useNavigationMenuRootContext()
   const positioning = useNavigationMenuPositionerContext()
-  const [el, setEl] = createSignal<HTMLElement>()
+  const direction = useDirection()
 
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-popup')
 
-  createEffect(el, (node) => {
-    root.setPopupElement(node)
+  onCleanup(() => {
+    root.setPopupElement(undefined)
+  })
+
+  createEffect(root.popupElement, (node) => {
     if (!node) {
       return
     }
-    const releaseTransition = root.transition.registerElement(node)
-    return () => {
-      releaseTransition()
-      root.setPopupElement(undefined)
-    }
+    return root.transition.registerElement(node)
   })
 
   // Escape key & outside-press dismissal.
   createEffect(
-    () => ({ isOpen: root.open(), node: el() }),
+    () => ({ isOpen: root.open(), node: root.popupElement() }),
     ({ isOpen, node }) => {
       if (!isOpen || !node) {
         return
@@ -109,8 +108,8 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
           if (isInsideOverlayLayer(root.layerEntry, target)) {
             return true
           }
-          const rootEl = untrack(root.rootElement)
-          if (rootEl && containsComposed(rootEl, target)) {
+          const triggerEl = untrack(root.activeTriggerElement)
+          if (triggerEl && containsComposed(triggerEl, target)) {
             return true
           }
           if (root.descendantContains(target)) {
@@ -173,21 +172,27 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
   })
 
   const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
-    const side = positioning.side()
-    const isOriginSide = side === 'top' || side === 'left'
+    const side: string = positioning.side()
+    // Ensure popup size transitions correctly when anchored to `bottom` (side=top) or `right` (side=left).
+    const isPhysicalLeft =
+      side === 'left' || side === (direction() === 'rtl' ? 'inline-end' : 'inline-start')
+    const isOriginSide = side === 'top' || isPhysicalLeft
     const baseStyle: JSX.CSSProperties = isOriginSide
       ? {
           position: 'absolute',
           [side === 'top' ? 'bottom' : 'top']: '0',
-          [side === 'left' ? 'right' : 'left']: '0',
+          [isPhysicalLeft ? 'right' : 'left']: '0',
         }
       : {}
     const disableTransition =
       root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (typeof userStyle === 'string') {
-      const prefix = disableTransition ? 'transition:none;' : ''
-      return `${prefix}${userStyle}`
+      const originPrefix = isOriginSide
+        ? `position:absolute;${side === 'top' ? 'bottom' : 'top'}:0;${isPhysicalLeft ? 'right' : 'left'}:0;`
+        : ''
+      const transitionPrefix = disableTransition ? 'transition:none;' : ''
+      return `${originPrefix}${transitionPrefix}${userStyle}`
     }
     return {
       ...baseStyle,
@@ -196,18 +201,19 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     }
   }
 
-  const rest = omit(props, 'id', 'render', 'class', 'style', 'ref', 'onMouseEnter', 'onMouseLeave')
+  const rest = omit(props, 'id', 'render', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'nav'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NavigationMenuPopupState) => JSX.Element)(
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuPopupState) => JSX.Element)(
           p as Record<string, unknown>,
           state(),
         ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }
@@ -223,32 +229,9 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       data-align={positioning.align()}
       data-anchor-hidden={positioning.anchorHidden() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, (node) => root.setPopupElement(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={resolvedStyle()}
-      onMouseEnter={composeHandlers(props.onMouseEnter, () => {
-        root.cancelHoverClose()
-        root.restoreOutsidePointerEvents()
-      })}
-      onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
-        if (!untrack(root.open)) {
-          return
-        }
-        const related = event.relatedTarget
-        const rootEl = untrack(root.rootElement)
-        const popupEl = el()
-        if (
-          isNode(related) &&
-          ((popupEl && containsComposed(popupEl, related)) ||
-            (rootEl && containsComposed(rootEl, related)) ||
-            root.descendantContains(related))
-        ) {
-          return
-        }
-        if (untrack(root.openReason) === REASONS.triggerHover) {
-          root.scheduleHoverClose(untrack(root.closeDelay), event)
-        }
-      })}
     />
   )
 }

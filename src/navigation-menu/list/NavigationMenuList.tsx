@@ -70,15 +70,16 @@ export function NavigationMenuList(props: NavigationMenuListProps): JSX.Element 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
 
   const Render = (p: RenderElementProps<'ul'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NavigationMenuListState) => JSX.Element)(
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuListState) => JSX.Element)(
           p as Record<string, unknown>,
           state(),
         ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }

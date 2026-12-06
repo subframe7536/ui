@@ -64,17 +64,16 @@ export function NavigationMenuBackdrop(props: NavigationMenuBackdropProps): JSX.
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (
-          props.render as (
-            p: Record<string, unknown>,
-            s: NavigationMenuBackdropState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state()),
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuBackdropState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }

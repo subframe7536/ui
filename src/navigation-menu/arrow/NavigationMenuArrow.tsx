@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { omit, onCleanup, untrack } from 'solid-js'
 
 import type {
   Align,
@@ -46,13 +46,9 @@ export interface NavigationMenuArrowProps extends BaseUIComponentProps<
 export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Element {
   const root = useNavigationMenuRootContext()
   const positioning = useNavigationMenuPositionerContext()
-  const [el, setEl] = createSignal<HTMLElement>()
 
-  createEffect(el, (node) => {
-    positioning.setArrowElement(node)
-    return () => {
-      positioning.setArrowElement(undefined)
-    }
+  onCleanup(() => {
+    positioning.setArrowElement(undefined)
   })
 
   const state = (): NavigationMenuArrowState => ({
@@ -81,15 +77,16 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NavigationMenuArrowState) => JSX.Element)(
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuArrowState) => JSX.Element)(
           p as Record<string, unknown>,
           state(),
         ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }
@@ -105,7 +102,7 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
       data-align={positioning.align()}
       data-uncentered={positioning.arrowUncentered() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, (node) => positioning.setArrowElement(node)]}
       class={typeof props.class === 'function' ? props.class(state()) : props.class}
       style={resolvedStyle()}
     />

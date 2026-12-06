@@ -2,11 +2,12 @@ import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
+import type { Point } from '../../internals/overlay/safe-polygon'
 import type {
   TransitionStatus,
   TransitionStatusController,
 } from '../../internals/transition-status'
-import type { Align, Side } from '../../internals/types'
+import type { Side } from '../../internals/types'
 
 import type {
   NavigationMenuRoot,
@@ -47,11 +48,11 @@ export interface NavigationMenuRootContextValue<Value = any> {
   viewportTargetElement: Accessor<HTMLElement | undefined>
   setViewportTargetElement: (element: HTMLElement | undefined) => void
   activeTriggerElement: Accessor<HTMLElement | undefined>
-  setActiveTriggerElement: (element: HTMLElement | undefined) => void
+  registerTrigger: (itemValue: Accessor<any>, element: HTMLElement) => () => void
   prevTriggerElement: () => Element | null | undefined
   setPrevTriggerElement: (element: Element | null | undefined) => void
-  currentContentElement: () => HTMLDivElement | null
-  setCurrentContentElement: (element: HTMLDivElement | null) => void
+  currentContentElement: Accessor<HTMLDivElement | null>
+  registerContent: (itemValue: Accessor<any>, element: HTMLDivElement) => () => void
   activationDirection: Accessor<NavigationMenuActivationDirection>
   setActivationDirection: (direction: NavigationMenuActivationDirection) => void
   nested: Accessor<boolean>
@@ -61,10 +62,9 @@ export interface NavigationMenuRootContextValue<Value = any> {
   viewportInert: Accessor<boolean>
   setViewportInert: (inert: boolean) => void
   side: Accessor<Side>
-  setSide: (side: Side) => void
-  align: Accessor<Align>
-  setAlign: (align: Align) => void
+  setSideGetter: (getter: Accessor<Side> | undefined) => void
   openReason: Accessor<NavigationMenuRootChangeEventReason | undefined>
+  setOpenReason: (reason: NavigationMenuRootChangeEventReason | undefined) => void
   beforeInsideRef: { current: HTMLSpanElement | null }
   afterInsideRef: { current: HTMLSpanElement | null }
   beforeOutsideRef: { current: HTMLSpanElement | null }
@@ -84,6 +84,8 @@ export interface NavigationMenuRootContextValue<Value = any> {
     scopeElement: HTMLElement,
     triggerEl: HTMLElement,
     floatingEl: HTMLElement,
+    safeSide?: Side,
+    originPointer?: Point,
   ) => void
   restoreOutsidePointerEvents: () => void
   registerChildRoot: (child: NavigationMenuChildNode) => () => void

@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, flush, omit, onCleanup, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import type { CompositeItem } from '../../internals/composite'
@@ -9,6 +9,7 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
+import type { Point } from '../../internals/overlay/safe-polygon'
 import { REASONS } from '../../internals/reasons'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
@@ -17,6 +18,7 @@ import type {
   IntrinsicElementTag,
   NativeButtonProps,
   RenderElementProps,
+  Side,
 } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
 import * as NavigationMenuPopupCssVars from '../popup/NavigationMenuPopupCssVars'
@@ -27,16 +29,16 @@ import { NAVIGATION_MENU_TRIGGER_IDENTIFIER, PATIENT_CLICK_THRESHOLD } from '../
 import {
   FOCUS_GUARD_ATTR,
   VISUALLY_HIDDEN_STYLE,
-  getAdjacentTabbable,
+  getNextTabbable,
+  getPreviousTabbable,
+  getTabbableNearElement,
   isOutsideFocusEvent,
 } from '../utils/focusGuards'
-import { isOutsideMenuEvent } from '../utils/isOutsideMenuEvent'
+import { getCssDimensions } from '../utils/getCssDimensions'
+import { setPopupSize, setPositionerSize, setSharedFixedSize } from '../utils/setSharedFixedSize'
+import { useFocusOutClose } from '../utils/useFocusOutClose'
 
-function measureElementSize(element: HTMLElement): { width: number; height: number } {
-  const width = element.offsetWidth || element.getBoundingClientRect().width || 0
-  const height = element.offsetHeight || element.getBoundingClientRect().height || 0
-  return { width, height }
-}
+const DEFAULT_SIZE = { width: 0, height: 0 }
 
 export interface NavigationMenuTriggerState extends Record<string, unknown> {
   /**
@@ -58,22 +60,111 @@ export interface NavigationMenuTriggerProps
   disabled?: boolean | undefined
 }
 
-// Sync popup and positioner CSS dimension variables when active
-const syncPopupDimensions = (popup: HTMLElement, positioner: HTMLElement): void => {
+function setAutoSizes(element: HTMLElement): void {
+  element.style.setProperty(NavigationMenuPopupCssVars.popupWidth, 'auto')
+  element.style.setProperty(NavigationMenuPopupCssVars.popupHeight, 'auto')
+}
+
+function measureWithoutFixedSizes(
+  popup: HTMLElement,
+  positioner: HTMLElement,
+): { width: number; height: number } {
   popup.style.removeProperty(NavigationMenuPopupCssVars.popupWidth)
   popup.style.removeProperty(NavigationMenuPopupCssVars.popupHeight)
-  const { width, height } = measureElementSize(popup)
-  if (width > 0 || height > 0) {
-    popup.style.setProperty(NavigationMenuPopupCssVars.popupWidth, `${width}px`)
-    popup.style.setProperty(NavigationMenuPopupCssVars.popupHeight, `${height}px`)
-    positioner.style.setProperty(NavigationMenuPositionerCssVars.positionerWidth, `${width}px`)
-    positioner.style.setProperty(NavigationMenuPositionerCssVars.positionerHeight, `${height}px`)
+  positioner.style.removeProperty(NavigationMenuPositionerCssVars.positionerWidth)
+  positioner.style.removeProperty(NavigationMenuPositionerCssVars.positionerHeight)
+  return getCssDimensions(popup)
+}
+
+function getPlacementFromElements(anchorElement: Element, positionerElement: HTMLElement): Side {
+  const reference = anchorElement.getBoundingClientRect()
+  const floating = positionerElement.getBoundingClientRect()
+  const deltaX = floating.left + floating.width / 2 - (reference.left + reference.width / 2)
+  const deltaY = floating.top + floating.height / 2 - (reference.top + reference.height / 2)
+
+  if (Math.abs(deltaX) >= Math.abs(deltaY)) {
+    return deltaX >= 0 ? 'right' : 'left'
+  }
+
+  return deltaY >= 0 ? 'bottom' : 'top'
+}
+
+interface AnimationFrameHandle {
+  request: (fn: () => void) => void
+  cancel: () => void
+}
+
+function createAnimationFrameHandle(): AnimationFrameHandle {
+  let frameId: number | undefined
+  return {
+    request(fn) {
+      if (frameId !== undefined && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(frameId)
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        frameId = requestAnimationFrame(() => {
+          frameId = undefined
+          fn()
+        })
+      } else {
+        fn()
+      }
+    },
+    cancel() {
+      if (frameId !== undefined && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(frameId)
+        frameId = undefined
+      }
+    },
   }
 }
 
-const getScopeElement = (el: HTMLElement): HTMLElement => {
-  const closestList = el.closest('ul')
-  return closestList ?? el.ownerDocument.body
+function runOnceAnimationsFinish(
+  element: HTMLElement,
+  fnToExecute: () => void,
+  signal?: AbortSignal,
+): void {
+  const onDone = () => {
+    if (signal?.aborted) {
+      return
+    }
+    fnToExecute()
+  }
+
+  if (typeof element.getAnimations !== 'function') {
+    onDone()
+    return
+  }
+
+  const executeCheck = () => {
+    if (signal?.aborted) {
+      return
+    }
+    const animations = element.getAnimations().filter((a) => {
+      const t = a.effect?.getComputedTiming()
+      return t ? Number.isFinite(t.duration) : true
+    })
+    if (animations.length === 0) {
+      onDone()
+      return
+    }
+    void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+      onDone()
+    })
+  }
+
+  if (typeof requestAnimationFrame === 'function') {
+    const id = requestAnimationFrame(executeCheck)
+    signal?.addEventListener(
+      'abort',
+      () => {
+        cancelAnimationFrame(id)
+      },
+      { once: true },
+    )
+  } else {
+    queueMicrotask(executeCheck)
+  }
 }
 
 /**
@@ -88,16 +179,29 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
   const item = useNavigationMenuItemContext()
   const composite = useOptionalNavigationMenuCompositeContext()
   const direction = useDirection()
+  const handleBlur = useFocusOutClose()
 
   const disabled = (): boolean => Boolean(props.disabled)
   const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
   const isActiveItem = (): boolean => root.open() && root.value() === item.value()
+  const interactionsEnabled = (): boolean =>
+    (root.positionerElement() !== undefined || !root.open()) && !disabled()
+  const hoverPopupElement = (): HTMLElement | undefined =>
+    root.positionerElement() ?? root.viewportElement()
+  const hoverInteractionsEnabled = (): boolean =>
+    (hoverPopupElement() !== undefined || !root.open()) && !disabled()
 
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement>()
-  const [pointerType, setPointerType] = createSignal<'mouse' | 'touch' | 'pen' | ''>('')
-  const [stickIfOpen, setStickIfOpen] = createSignal(false)
+  let pointerType: 'mouse' | 'touch' | 'pen' | '' = ''
+  let stickIfOpen = true
 
   const stickIfOpenTimeout = createTimeout()
+  const mutationFrame = createAnimationFrameHandle()
+  const resizeFrame = createAnimationFrameHandle()
+  const sizeFrame = createAnimationFrameHandle()
+
+  let prevSize = DEFAULT_SIZE
+  let skipAutoSizeSync = false
 
   const compositeItem: CompositeItem = {
     element: triggerElement,
@@ -105,116 +209,423 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
   }
 
   createEffect(triggerElement, (el) => {
-    if (!el || !composite) {
+    if (!el) {
       return
     }
-    return composite.registerItem(compositeItem)
+    const unregisterTrigger = root.registerTrigger(item.value, el)
+    const unregisterComposite = composite?.registerItem(compositeItem)
+    return () => {
+      unregisterTrigger()
+      unregisterComposite?.()
+    }
   })
 
-  // Track active trigger element in root context
-  createEffect(
-    () => ({ active: isActiveItem(), el: triggerElement() }),
-    ({ active, el }) => {
-      if (active && el) {
-        root.setActiveTriggerElement(el)
-        root.setPrevTriggerElement(el)
+  const cancelAutoSizeReset = (force = false): void => {
+    if (!force && root.popupAutoSizeResetRef.owner !== untrack(item.value)) {
+      return
+    }
+    root.popupAutoSizeResetRef.abortController?.abort()
+    root.popupAutoSizeResetRef.abortController = null
+    root.popupAutoSizeResetRef.owner = null
+  }
+
+  const scheduleAutoSizeReset = (popup: HTMLElement): void => {
+    cancelAutoSizeReset(true)
+
+    const abortController = new AbortController()
+    root.popupAutoSizeResetRef.abortController = abortController
+    root.popupAutoSizeResetRef.owner = untrack(item.value)
+
+    runOnceAnimationsFinish(
+      popup,
+      () => {
+        root.popupAutoSizeResetRef.abortController = null
+        root.popupAutoSizeResetRef.owner = null
+        setAutoSizes(popup)
+      },
+      abortController.signal,
+    )
+  }
+
+  const handleValueChange = (
+    popup: HTMLElement,
+    positioner: HTMLElement,
+    currentWidth: number,
+    currentHeight: number,
+  ): void => {
+    cancelAutoSizeReset(true)
+
+    const { width, height } = measureWithoutFixedSizes(popup, positioner)
+    const measuredWidth = width || prevSize.width
+    const measuredHeight = height || prevSize.height
+
+    let startWidth = currentWidth
+    let startHeight = currentHeight
+    if (startHeight === 0 || startWidth === 0) {
+      startWidth = measuredWidth
+      startHeight = measuredHeight
+    }
+
+    setPopupSize(popup, startWidth, startHeight)
+    setPositionerSize(positioner, measuredWidth, measuredHeight)
+
+    sizeFrame.request(() => {
+      if (!untrack(isActiveItem)) {
+        return
       }
-    },
-  )
+      setPopupSize(popup, measuredWidth, measuredHeight)
+      scheduleAutoSizeReset(popup)
+    })
+  }
+
+  const handleInterruptedMutationResize = (
+    popup: HTMLElement,
+    positioner: HTMLElement,
+    currentWidth: number,
+    currentHeight: number,
+  ): void => {
+    sizeFrame.cancel()
+    mutationFrame.cancel()
+    cancelAutoSizeReset(true)
+
+    if (currentWidth === 0 || currentHeight === 0) {
+      return
+    }
+
+    setSharedFixedSize(popup, positioner, currentWidth, currentHeight)
+
+    mutationFrame.request(() => {
+      mutationFrame.request(() => {
+        const { width, height } = measureWithoutFixedSizes(popup, positioner)
+        const measuredWidth = width || currentWidth
+        const measuredHeight = height || currentHeight
+
+        setSharedFixedSize(popup, positioner, currentWidth, currentHeight)
+
+        sizeFrame.request(() => {
+          if (!untrack(isActiveItem)) {
+            return
+          }
+          setSharedFixedSize(popup, positioner, measuredWidth, measuredHeight)
+          scheduleAutoSizeReset(popup)
+        })
+      })
+    })
+  }
+
+  const syncCurrentSize = (popup: HTMLElement, positioner: HTMLElement): void => {
+    sizeFrame.cancel()
+    cancelAutoSizeReset(true)
+
+    const { width, height } = measureWithoutFixedSizes(popup, positioner)
+
+    if (width === 0 || height === 0) {
+      return
+    }
+
+    prevSize = { width, height }
+    setAutoSizes(popup)
+    setPositionerSize(positioner, width, height)
+  }
+
+  createEffect(isActiveItem, (active) => {
+    if (!active) {
+      mutationFrame.cancel()
+      sizeFrame.cancel()
+      cancelAutoSizeReset()
+    }
+  })
 
   // Reset per-open state when menu closes
   createEffect(root.open, (isOpen) => {
     if (!isOpen) {
       stickIfOpenTimeout.clear()
-      setStickIfOpen(false)
-      setPointerType('')
+      mutationFrame.cancel()
+      sizeFrame.cancel()
+      cancelAutoSizeReset(true)
+      skipAutoSizeSync = false
+      pointerType = ''
+    }
+  })
+
+  createEffect(root.mounted, (isMounted) => {
+    if (!isMounted) {
+      prevSize = DEFAULT_SIZE
+    }
+  })
+
+  createEffect(root.popupElement, (popup) => {
+    if (!popup || typeof ResizeObserver !== 'function') {
+      return
+    }
+    const resizeObserver = new ResizeObserver(() => {
+      prevSize = {
+        width: popup.offsetWidth,
+        height: popup.offsetHeight,
+      }
+    })
+    resizeObserver.observe(popup)
+    return () => {
+      resizeObserver.disconnect()
     }
   })
 
   createEffect(
     () => ({
-      active: isActiveItem(),
       isOpen: root.open(),
+      active: isActiveItem(),
       popup: root.popupElement(),
       positioner: root.positionerElement(),
     }),
-    ({ active, isOpen, popup, positioner }) => {
-      if (!active || !isOpen || !popup || !positioner) {
+    ({ isOpen, active, popup, positioner }) => {
+      if (!isOpen || !active || !popup || !positioner) {
         return
       }
-      syncPopupDimensions(popup, positioner)
-
       const win = positioner.ownerDocument.defaultView ?? window
       const releaseResize = attachEventListener(win, 'resize', () => {
-        syncPopupDimensions(popup, positioner)
+        resizeFrame.request(() => syncCurrentSize(popup, positioner))
       })
-
-      let observer: MutationObserver | undefined
-      const contentEl = root.currentContentElement()
-      if (contentEl && typeof MutationObserver === 'function') {
-        observer = new MutationObserver(() => {
-          syncPopupDimensions(popup, positioner)
-        })
-        observer.observe(contentEl, {
-          childList: true,
-          subtree: true,
-          characterData: true,
-          attributes: true,
-          attributeFilter: ['hidden'],
-        })
-      }
-
       return () => {
+        resizeFrame.cancel()
         releaseResize()
-        observer?.disconnect()
       }
     },
   )
 
+  createEffect(
+    () => ({
+      active: isActiveItem(),
+      popup: root.popupElement(),
+      positioner: root.positionerElement(),
+      contentEl: root.currentContentElement(),
+      status: root.transitionStatus(),
+    }),
+    ({ active, popup, positioner, contentEl, status }) => {
+      if (
+        !active ||
+        !popup ||
+        !positioner ||
+        !contentEl ||
+        typeof MutationObserver !== 'function'
+      ) {
+        return
+      }
+
+      const mutationObserver = new MutationObserver(() => {
+        if (status === 'starting' || popup.hasAttribute('data-starting-style')) {
+          syncCurrentSize(popup, positioner)
+          return
+        }
+
+        const popupWidth = popup.style.getPropertyValue(NavigationMenuPopupCssVars.popupWidth)
+        const popupHeight = popup.style.getPropertyValue(NavigationMenuPopupCssVars.popupHeight)
+
+        const isResizing =
+          popupWidth !== '' && popupWidth !== 'auto' && popupHeight !== '' && popupHeight !== 'auto'
+
+        if (isResizing) {
+          handleInterruptedMutationResize(
+            popup,
+            positioner,
+            popup.offsetWidth || prevSize.width,
+            popup.offsetHeight || prevSize.height,
+          )
+        } else {
+          handleValueChange(popup, positioner, prevSize.width, prevSize.height)
+        }
+      })
+
+      mutationObserver.observe(contentEl, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        // `keepMounted` submenu switches update dimensions by toggling hidden
+        // content rather than inserting or removing content nodes.
+        attributes: true,
+        attributeFilter: ['hidden'],
+      })
+
+      return () => {
+        mutationObserver.disconnect()
+      }
+    },
+  )
+
+  createEffect(
+    () => ({
+      isOpen: root.open(),
+      popup: root.popupElement(),
+      positioner: root.positionerElement(),
+      status: root.transitionStatus(),
+      contentEl: root.currentContentElement(),
+    }),
+    ({ isOpen, popup, positioner }) => {
+      if (!untrack(isActiveItem) || !isOpen || !popup || !positioner) {
+        return
+      }
+      if (skipAutoSizeSync) {
+        skipAutoSizeSync = false
+        return
+      }
+      const { width, height } = getCssDimensions(popup)
+      handleValueChange(popup, positioner, width, height)
+    },
+  )
+
   onCleanup(() => {
+    mutationFrame.cancel()
+    resizeFrame.cancel()
+    sizeFrame.cancel()
+    cancelAutoSizeReset()
     stickIfOpenTimeout.clear()
     if (untrack(isActiveItem)) {
       root.restoreOutsidePointerEvents()
     }
   })
 
-  const updateActivationDirection = (): void => {
-    const prevTrigger = root.prevTriggerElement()
-    const currentEl = untrack(triggerElement)
-    if (!untrack(root.mounted) || !prevTrigger || !currentEl || prevTrigger === currentEl) {
-      return
+  const getScope = (el: HTMLElement): HTMLElement | null => {
+    if (untrack(root.nested) && untrack(root.positionerElement)) {
+      return null
     }
-    const prevRect = prevTrigger.getBoundingClientRect()
-    const nextRect = currentEl.getBoundingClientRect()
-    const orientation = untrack(root.orientation)
-
-    if (orientation === 'horizontal' && nextRect.left !== prevRect.left) {
-      root.setActivationDirection(nextRect.left > prevRect.left ? 'right' : 'left')
-    } else if (orientation === 'vertical' && nextRect.top !== prevRect.top) {
-      root.setActivationDirection(nextRect.top > prevRect.top ? 'down' : 'up')
-    }
+    return el.closest('ul')
   }
 
-  const applySafePolygonLock = (el: HTMLElement): void => {
-    if (untrack(pointerType) === 'touch') {
+  const resolveSafePolygonSide = (anchorEl: HTMLElement, hoverPopup: HTMLElement): Side => {
+    if (untrack(root.positionerElement)) {
+      return untrack(root.side)
+    }
+    if (untrack(root.nested)) {
+      return getPlacementFromElements(anchorEl, hoverPopup)
+    }
+    if (untrack(root.orientation) === 'vertical') {
+      return untrack(direction) === 'rtl' ? 'left' : 'right'
+    }
+    return 'bottom'
+  }
+
+  let lastEnterPoint: Point | undefined
+
+  const applySafePolygonLock = (el: HTMLElement, originPointer?: Point): void => {
+    if (pointerType === 'touch') {
       return
     }
-    const hoverPopup = untrack(root.positionerElement) ?? untrack(root.viewportElement)
+    const hoverPopup = untrack(hoverPopupElement)
     if (!hoverPopup) {
       return
     }
     if (untrack(root.nested) && untrack(root.positionerElement)) {
       return
     }
-    const scope = getScopeElement(el)
-    root.blockOutsidePointerEvents(scope, el, hoverPopup)
+    const scope = getScope(el) ?? el.ownerDocument.body
+    root.blockOutsidePointerEvents(
+      scope,
+      el,
+      hoverPopup,
+      resolveSafePolygonSide(el, hoverPopup),
+      originPointer ?? lastEnterPoint,
+    )
   }
 
-  const startStickIfOpenTimer = (): void => {
-    setStickIfOpen(true)
-    stickIfOpenTimeout.start(PATIENT_CLICK_THRESHOLD, () => {
-      setStickIfOpen(false)
+  const startStickIfOpenTimer = (duration = PATIENT_CLICK_THRESHOLD): void => {
+    stickIfOpen = true
+    stickIfOpenTimeout.start(duration, () => {
+      stickIfOpen = false
     })
+  }
+
+  const handleActivation = (event: MouseEvent | KeyboardEvent): void => {
+    const currentTarget = event.currentTarget as HTMLElement
+    const prevTrigger = root.prevTriggerElement()
+    const currentEl = untrack(triggerElement)
+    const prevTriggerRect = prevTrigger?.getBoundingClientRect()
+
+    if (untrack(root.mounted) && prevTriggerRect && currentEl) {
+      const nextTriggerRect = currentEl.getBoundingClientRect()
+      const orientation = untrack(root.orientation)
+
+      if (orientation === 'horizontal' && nextTriggerRect.left !== prevTriggerRect.left) {
+        root.setActivationDirection(nextTriggerRect.left > prevTriggerRect.left ? 'right' : 'left')
+      } else if (orientation === 'vertical' && nextTriggerRect.top !== prevTriggerRect.top) {
+        root.setActivationDirection(nextTriggerRect.top > prevTriggerRect.top ? 'down' : 'up')
+      }
+    }
+
+    const currentValue = untrack(root.value)
+    const hasCurrentValue = currentValue !== undefined && currentValue !== null
+    const itemVal = untrack(item.value)
+
+    // Reset the open reason when the active item changes via hover so that
+    // `click` -> `hover` on new trigger -> `hover` back to old trigger doesn't
+    // cause the popup to remain stuck open when leaving the old trigger.
+    if (event.type !== 'click' && hasCurrentValue) {
+      root.setOpenReason(REASONS.triggerHover)
+    }
+
+    if (pointerType === 'touch' && event.type !== 'click') {
+      return
+    }
+
+    // Keyboard open events reach this activation path after `onKeyDown` has already set
+    // the value with the `listNavigation` reason.
+    if (hasCurrentValue && event.type !== 'keydown') {
+      root.setValue(
+        itemVal,
+        createChangeEventDetails(
+          event.type === 'mouseenter' ? REASONS.triggerHover : REASONS.triggerPress,
+          event,
+          currentTarget,
+        ),
+      )
+    }
+
+    const hoverPopup = untrack(hoverPopupElement)
+    if (
+      event.type === 'mouseenter' &&
+      pointerType !== 'touch' &&
+      (!untrack(root.nested) || !untrack(root.positionerElement)) &&
+      hoverPopup
+    ) {
+      const applyPointerEventsMutation = () => {
+        applySafePolygonLock(currentTarget, lastEnterPoint)
+      }
+
+      if (hasCurrentValue && currentValue !== itemVal) {
+        queueMicrotask(applyPointerEventsMutation)
+      } else {
+        applyPointerEventsMutation()
+      }
+    }
+  }
+
+  const handleOpenEvent = (event: MouseEvent | KeyboardEvent): void => {
+    if (untrack(disabled)) {
+      return
+    }
+
+    const popup = untrack(root.popupElement)
+    const positioner = untrack(root.positionerElement)
+
+    if (!popup || !positioner) {
+      handleActivation(event)
+      return
+    }
+
+    const { width, height } = getCssDimensions(popup)
+    const currentValue = untrack(root.value)
+    const itemVal = untrack(item.value)
+    const shouldSkipAutoSizeSync =
+      currentValue !== undefined &&
+      currentValue !== null &&
+      currentValue !== itemVal &&
+      (event.type === 'click' || pointerType !== 'touch')
+
+    handleActivation(event)
+
+    if (shouldSkipAutoSizeSync) {
+      skipAutoSizeSync = true
+    }
+
+    handleValueChange(popup, positioner, width, height)
   }
 
   const button = createButtonBehavior({
@@ -230,19 +641,21 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
   })
 
   const handlePointerEnter = (event: PointerEvent): void => {
-    setPointerType(event.pointerType as 'mouse' | 'touch' | 'pen' | '')
+    pointerType = event.pointerType as 'mouse' | 'touch' | 'pen' | ''
   }
 
   const handlePointerDown = (event: PointerEvent): void => {
-    setPointerType(event.pointerType as 'mouse' | 'touch' | 'pen' | '')
+    pointerType = event.pointerType as 'mouse' | 'touch' | 'pen' | ''
     root.restoreOutsidePointerEvents()
   }
 
   const handleMouseEnter = (event: MouseEvent): void => {
-    if (untrack(disabled) || untrack(pointerType) === 'touch') {
+    if (untrack(disabled) || !untrack(hoverInteractionsEnabled) || pointerType === 'touch') {
       return
     }
     const el = event.currentTarget as HTMLElement
+    lastEnterPoint =
+      event.clientX !== 0 || event.clientY !== 0 ? [event.clientX, event.clientY] : undefined
     root.cancelHoverClose()
 
     const alreadyOpen = untrack(root.open)
@@ -250,27 +663,20 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
 
     if (alreadyOpen) {
       if (untrack(root.value) !== itemVal) {
-        updateActivationDirection()
         startStickIfOpenTimer()
-        root.setValue(itemVal, createChangeEventDetails(REASONS.triggerHover, event, el))
-        queueMicrotask(() => applySafePolygonLock(el))
-      } else {
-        applySafePolygonLock(el)
       }
+      handleOpenEvent(event)
       return
     }
 
-    const delayMs = untrack(root.delay)
+    const delayMs =
+      untrack(root.mounted) && untrack(root.positionerElement) ? 0 : untrack(root.delay)
     root.scheduleHoverOpen(itemVal, delayMs, event, el)
     if (delayMs <= 0) {
       startStickIfOpenTimer()
-      applySafePolygonLock(el)
+      applySafePolygonLock(el, lastEnterPoint)
     } else {
-      // Mark stickIfOpen once opened via hover
-      setStickIfOpen(true)
-      stickIfOpenTimeout.start(delayMs + PATIENT_CLICK_THRESHOLD, () => {
-        setStickIfOpen(false)
-      })
+      startStickIfOpenTimer(delayMs + PATIENT_CLICK_THRESHOLD)
     }
   }
 
@@ -280,7 +686,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
       active: isActiveItem(),
       reason: root.openReason(),
       el: triggerElement(),
-      floating: root.positionerElement() ?? root.viewportElement(),
+      floating: hoverPopupElement(),
     }),
     ({ active, reason, el, floating }) => {
       if (active && reason === REASONS.triggerHover && el && floating) {
@@ -295,15 +701,17 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
       root.restoreOutsidePointerEvents()
       return
     }
-    if (!untrack(isActiveItem)) {
+    if (!untrack(isActiveItem) || !untrack(interactionsEnabled)) {
       return
     }
     const related = event.relatedTarget
     const popupEl = untrack(root.popupElement)
+    const positionerEl = untrack(root.positionerElement)
     const viewportEl = untrack(root.viewportElement)
     if (
       isNode(related) &&
       ((popupEl && containsComposed(popupEl, related)) ||
+        (positionerEl && containsComposed(positionerEl, related)) ||
         (viewportEl && containsComposed(viewportEl, related)) ||
         root.descendantContains(related) ||
         (isElement(related) && related.closest(`[${NAVIGATION_MENU_TRIGGER_IDENTIFIER}]`)))
@@ -323,18 +731,26 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
       root.cancelHoverClose()
 
       if (untrack(isActiveItem)) {
-        if (untrack(stickIfOpen)) {
+        if (!untrack(interactionsEnabled)) {
+          return
+        }
+        if (untrack(root.openReason) === REASONS.triggerHover && stickIfOpen) {
           return
         }
         root.setValue(null, createChangeEventDetails(REASONS.triggerPress, ev, el))
-        setPointerType('')
+        pointerType = ''
         return
       }
 
-      updateActivationDirection()
-      setStickIfOpen(false)
+      stickIfOpen = false
       stickIfOpenTimeout.clear()
-      root.setValue(itemVal, createChangeEventDetails(REASONS.triggerPress, ev, el))
+
+      if (untrack(root.open)) {
+        handleOpenEvent(ev)
+      } else {
+        root.setValue(itemVal, createChangeEventDetails(REASONS.triggerPress, ev, el))
+        handleOpenEvent(ev)
+      }
     })
   }
 
@@ -352,6 +768,9 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
 
   const handleKeyDown = (event: KeyboardEvent): void => {
     button.handleKeyDown(event)
+    // For nested (submenu) triggers, don't intercept arrow keys that are used for
+    // navigation in the parent content. The arrow keys should be handled by the
+    // parent's CompositeRoot for navigating between items.
     if (untrack(disabled) || untrack(root.nested)) {
       return
     }
@@ -362,44 +781,19 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     const openVertical = orientation === 'vertical' && event.key === verticalOpenKey
 
     if (openHorizontal || openVertical) {
+      stickIfOpen = false
+      root.setValue(
+        untrack(item.value),
+        createChangeEventDetails(REASONS.listNavigation, event, event.currentTarget as Element),
+      )
+      handleOpenEvent(event)
       event.preventDefault()
       event.stopPropagation()
-      const itemVal = untrack(item.value)
-      if (untrack(root.value) !== itemVal) {
-        updateActivationDirection()
-        setStickIfOpen(false)
-        root.setValue(
-          itemVal,
-          createChangeEventDetails(REASONS.listNavigation, event, event.currentTarget as Element),
-        )
-      }
     }
   }
 
   const handleKeyUp = (event: KeyboardEvent): void => {
     button.handleKeyUp(event)
-  }
-
-  const handleBlur = (event: FocusEvent): void => {
-    const positionerEl = untrack(root.positionerElement)
-    const popupEl = untrack(root.popupElement)
-    if (
-      positionerEl &&
-      popupEl &&
-      isOutsideMenuEvent(
-        {
-          currentTarget: event.currentTarget as HTMLElement | null,
-          relatedTarget: event.relatedTarget,
-        },
-        {
-          popupElement: popupEl,
-          rootElement: untrack(root.rootElement),
-          descendantContains: root.descendantContains,
-        },
-      )
-    ) {
-      root.setValue(null, createChangeEventDetails(REASONS.focusOut, event))
-    }
   }
 
   const state = (): NavigationMenuTriggerState => ({
@@ -429,21 +823,21 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
   )
 
   const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (
-          props.render as (p: Record<string, unknown>, s: NavigationMenuTriggerState) => JSX.Element
-        )(p as Record<string, unknown>, state()),
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuTriggerState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }
     return <button {...(p as ElementPropsOf<'button'>)} />
   }
-
-  const referenceElement = () => root.positionerElement() ?? root.viewportElement()
 
   return (
     <>
@@ -505,11 +899,11 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
             root.beforeOutsideRef.current = node
           }}
           onFocus={(event) => {
-            const refEl = untrack(referenceElement)
-            if (refEl && isOutsideFocusEvent(event, refEl)) {
+            const hoverPopup = untrack(hoverPopupElement)
+            if (hoverPopup && isOutsideFocusEvent(event, hoverPopup)) {
               root.beforeInsideRef.current?.focus()
             } else {
-              getAdjacentTabbable(untrack(triggerElement), -1)?.focus()
+              getPreviousTabbable(untrack(triggerElement))?.focus()
             }
           }}
         />
@@ -523,14 +917,27 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
             root.afterOutsideRef.current = node
           }}
           onFocus={(event) => {
-            const refEl = untrack(referenceElement)
-            if (refEl && isOutsideFocusEvent(event, refEl)) {
+            const hoverPopup = untrack(hoverPopupElement)
+            if (hoverPopup && isOutsideFocusEvent(event, hoverPopup)) {
               root.setViewportInert(false)
+              flush()
               const target = root.afterInsideRef.current ?? untrack(triggerElement)
               target?.focus()
             } else {
-              const nextTabbable = getAdjacentTabbable(untrack(triggerElement), 1)
+              let nextTabbable = getNextTabbable(untrack(triggerElement))
+
+              if (
+                untrack(root.nested) &&
+                !untrack(root.positionerElement) &&
+                hoverPopup &&
+                nextTabbable &&
+                containsComposed(hoverPopup, nextTabbable)
+              ) {
+                nextTabbable = getTabbableNearElement(root.afterInsideRef.current, 1)
+              }
+
               nextTabbable?.focus()
+
               const rootEl = untrack(root.rootElement)
               if (
                 (!untrack(root.nested) || untrack(root.positionerElement)) &&

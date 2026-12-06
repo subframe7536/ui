@@ -1719,6 +1719,76 @@ describe('<NavigationMenu.Root />', () => {
       )
     })
 
+    it('restores nested inline list pointer events when pointer moves outside safe polygon onto a sibling item', () => {
+      vi.useFakeTimers()
+      try {
+        render(() => (
+          <NavigationMenu.Root defaultValue="top-1">
+            <NavigationMenu.List>
+              <NavigationMenu.Item value="top-1">
+                <NavigationMenu.Trigger>Top 1</NavigationMenu.Trigger>
+                <NavigationMenu.Content>
+                  <NavigationMenu.Root orientation="vertical" defaultValue="nested-1">
+                    <NavigationMenu.List data-testid="nested-list">
+                      <NavigationMenu.Item value="nested-1">
+                        <NavigationMenu.Trigger data-testid="nested-trigger-1">
+                          Nested 1
+                        </NavigationMenu.Trigger>
+                        <NavigationMenu.Content data-testid="nested-content-1">
+                          Nested Content 1
+                        </NavigationMenu.Content>
+                      </NavigationMenu.Item>
+                      <NavigationMenu.Item value="nested-2">
+                        <NavigationMenu.Trigger data-testid="nested-trigger-2">
+                          Nested 2
+                        </NavigationMenu.Trigger>
+                        <NavigationMenu.Content data-testid="nested-content-2">
+                          Nested Content 2
+                        </NavigationMenu.Content>
+                      </NavigationMenu.Item>
+                    </NavigationMenu.List>
+                    <NavigationMenu.Viewport data-testid="nested-viewport" />
+                  </NavigationMenu.Root>
+                </NavigationMenu.Content>
+              </NavigationMenu.Item>
+            </NavigationMenu.List>
+            <NavigationMenu.Portal>
+              <NavigationMenu.Positioner>
+                <NavigationMenu.Popup>
+                  <NavigationMenu.Viewport />
+                </NavigationMenu.Popup>
+              </NavigationMenu.Positioner>
+            </NavigationMenu.Portal>
+          </NavigationMenu.Root>
+        ))
+
+        const nestedList = screen.getByTestId('nested-list')
+        const trigger1 = screen.getByTestId('nested-trigger-1')
+        const trigger2 = screen.getByTestId('nested-trigger-2')
+        const viewport = screen.getByTestId('nested-viewport')
+
+        trigger1.getBoundingClientRect = () =>
+          ({ left: 0, top: 0, right: 160, bottom: 40, width: 160, height: 40 }) as DOMRect
+        viewport.getBoundingClientRect = () =>
+          ({ left: 200, top: 0, right: 500, bottom: 240, width: 300, height: 240 }) as DOMRect
+
+        fireEvent.mouseEnter(trigger1, { clientX: 80, clientY: 20 })
+        flush()
+        expect(nestedList.style.pointerEvents).toBe('none')
+
+        // Move straight down onto sibling trigger 2 (outside right-ward corridor polygon)
+        fireEvent.mouseMove(document, { clientX: 40, clientY: 60 })
+        expect(nestedList.style.pointerEvents).toBe('')
+
+        fireEvent.mouseEnter(trigger2, { clientX: 40, clientY: 60 })
+        vi.advanceTimersByTime(OPEN_DELAY)
+        flush()
+        expect(screen.getByTestId('nested-content-2')).toBeTruthy()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     it('passes nested: true in state to class callback on nested Root', () => {
       render(() => (
         <NavigationMenu.Root
@@ -2347,6 +2417,145 @@ describe('<NavigationMenu.Root />', () => {
       } finally {
         anchor.remove()
       }
+    })
+  })
+
+  describe('base UI implementation parity', () => {
+    it('does not call onOpenChangeComplete(true) when opening, only false on close', () => {
+      const onOpenChangeComplete = vi.fn<(...args: Array<any>) => any>()
+      render(() => <BasicMenu onOpenChangeComplete={onOpenChangeComplete} />)
+
+      fireEvent.click(screen.getByTestId('trigger-1'))
+      flush()
+      expect(onOpenChangeComplete).not.toHaveBeenCalled()
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      flush()
+      expect(onOpenChangeComplete).toHaveBeenCalledTimes(1)
+      expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
+    })
+
+    it('closes on outsidePress when clicking non-trigger area inside NavigationMenu.Root', () => {
+      const onValueChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => <BasicMenu defaultValue="item-1" onValueChange={onValueChange} />)
+      const root = screen.getByTestId('root')
+
+      fireEvent.pointerDown(root, { button: 0, pointerType: 'mouse' })
+      fireEvent.pointerUp(root, { button: 0, pointerType: 'mouse' })
+      flush()
+
+      expect(screen.queryByTestId('content-1')).toBeNull()
+      expect(onValueChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: REASONS.outsidePress }),
+      )
+    })
+
+    it('anchors Popup to right:0 for side="left" and preserves string style', () => {
+      render(() => (
+        <NavigationMenu.Root defaultValue="a">
+          <NavigationMenu.List>
+            <NavigationMenu.Item value="a">
+              <NavigationMenu.Trigger>A</NavigationMenu.Trigger>
+              <NavigationMenu.Content>Panel</NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <NavigationMenu.Portal>
+            <NavigationMenu.Positioner side="left">
+              <NavigationMenu.Popup data-testid="popup" style="background:red">
+                <NavigationMenu.Viewport />
+              </NavigationMenu.Popup>
+            </NavigationMenu.Positioner>
+          </NavigationMenu.Portal>
+        </NavigationMenu.Root>
+      ))
+
+      const popup = screen.getByTestId('popup')
+      expect(popup.style.position).toBe('absolute')
+      expect(popup.style.top).toBe('0px')
+      expect(popup.style.right).toBe('0px')
+      expect(popup.style.background).toBe('red')
+    })
+
+    it('disables and re-enables focus inside Positioner on outside focusout/focusin', () => {
+      render(() => (
+        <div>
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+          <BasicMenu defaultValue="item-1" />
+        </div>
+      ))
+
+      const positioner = screen.getByTestId('positioner')
+      const link = screen.getByText('Link 1')
+      const outside = screen.getByTestId('outside')
+
+      // Focus leaves positioner to outside element -> tabbables inside get tabindex="-1"
+      fireEvent.focusOut(positioner, { relatedTarget: outside })
+      flush()
+      expect(link.getAttribute('tabindex')).toBe('-1')
+      expect(link.hasAttribute('data-tabindex')).toBe(true)
+
+      // Focus enters positioner from outside -> tabindex is restored
+      fireEvent.focusIn(positioner, { relatedTarget: outside })
+      flush()
+      expect(link.hasAttribute('tabindex')).toBe(false)
+      expect(link.hasAttribute('data-tabindex')).toBe(false)
+    })
+
+    it('returns focus to the trigger when Shift+Tab hits beforeOutside focus guard from popup', () => {
+      render(() => (
+        <div>
+          <button type="button" data-testid="before-nav">
+            Before
+          </button>
+          <BasicMenu defaultValue="item-1" />
+        </div>
+      ))
+
+      const trigger1 = screen.getByTestId('trigger-1')
+      const popup = screen.getByTestId('popup')
+      const guards = trigger1.parentElement?.querySelectorAll('[data-base-ui-focus-guard]') ?? []
+      const beforeOutsideGuard = guards[0] as HTMLElement
+
+      expect(beforeOutsideGuard).toBeTruthy()
+      beforeOutsideGuard.focus()
+      fireEvent.focus(beforeOutsideGuard, { relatedTarget: popup })
+      flush()
+
+      expect(document.activeElement).toBe(trigger1)
+    })
+
+    it('keeps inline viewport open on active trigger click and switches on sibling click', () => {
+      render(() => (
+        <NavigationMenu.Root defaultValue="item-1">
+          <NavigationMenu.List>
+            <NavigationMenu.Item value="item-1">
+              <NavigationMenu.Trigger data-testid="t1">One</NavigationMenu.Trigger>
+              <NavigationMenu.Content data-testid="c1">Content 1</NavigationMenu.Content>
+            </NavigationMenu.Item>
+            <NavigationMenu.Item value="item-2">
+              <NavigationMenu.Trigger data-testid="t2">Two</NavigationMenu.Trigger>
+              <NavigationMenu.Content data-testid="c2">Content 2</NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <NavigationMenu.Viewport data-testid="inline-viewport" />
+        </NavigationMenu.Root>
+      ))
+
+      expect(screen.getByTestId('c1')).toBeTruthy()
+
+      // Clicking the already-active trigger in an inline viewport (no Positioner) keeps it open
+      fireEvent.click(screen.getByTestId('t1'))
+      flush()
+      expect(screen.getByTestId('c1')).toBeTruthy()
+
+      // Clicking a sibling trigger switches to the sibling content
+      fireEvent.click(screen.getByTestId('t2'))
+      flush()
+      expect(screen.queryByTestId('c1')).toBeNull()
+      expect(screen.getByTestId('c2')).toBeTruthy()
     })
   })
 })

@@ -1,6 +1,6 @@
 import { Portal, dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
@@ -63,7 +63,6 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
   const open = () => root.mounted() && root.value() === item.value()
 
   const [el, setEl] = createSignal<HTMLDivElement>()
-  const [hasMountedInPortal, setHasMountedInPortal] = createSignal(false)
   const [focusInside, setFocusInside] = createSignal(false)
 
   const contentTransition = createTransitionStatus({ open })
@@ -74,27 +73,18 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
     if (!node) {
       return
     }
-    return contentTransition.registerElement(node)
+    const releaseTransition = contentTransition.registerElement(node)
+    const unregisterContent = root.registerContent(item.value, node)
+    return () => {
+      releaseTransition()
+      unregisterContent()
+    }
   })
-
-  createEffect(
-    () => ({ isOpen: open(), node: el() }),
-    ({ isOpen, node }) => {
-      if (isOpen && node) {
-        root.setCurrentContentElement(node)
-      }
-    },
-  )
 
   const portalContainer = () => root.viewportTargetElement() ?? root.viewportElement()
 
-  createEffect(
-    () => ({ km: keepMounted(), container: portalContainer() }),
-    ({ km, container }) => {
-      if (km && container && !untrack(hasMountedInPortal)) {
-        setHasMountedInPortal(true)
-      }
-    },
+  const hasMountedInPortal = createMemo<boolean>((prev) =>
+    Boolean(prev || (keepMounted() && portalContainer())),
   )
 
   const composite = createCompositeNavigation({
@@ -163,14 +153,16 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (
-          props.render as (p: Record<string, unknown>, s: NavigationMenuContentState) => JSX.Element
-        )(p as Record<string, unknown>, state()),
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuContentState) => JSX.Element)(
+          p as Record<string, unknown>,
+          state(),
+        ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }

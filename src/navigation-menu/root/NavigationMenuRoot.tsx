@@ -1,13 +1,17 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
+import { attachEventListener } from '../../internals/event-listener'
 import { containsComposed, getActiveElement, isHTMLElement } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
+import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
+import type { Point } from '../../internals/overlay/safe-polygon'
 import { REASONS } from '../../internals/reasons'
 import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -16,7 +20,6 @@ import type {
   TransitionStatusController,
 } from '../../internals/transition-status'
 import type {
-  Align,
   BaseUIComponentProps,
   ElementPropsOf,
   IntrinsicElementTag,
@@ -43,23 +46,6 @@ const blockedReturnFocusReasons = new Set<string>([
   REASONS.outsidePress,
   REASONS.focusOut,
 ])
-
-function getPositionerFixedSize(positionerElement: HTMLElement) {
-  const width =
-    Number.parseFloat(
-      positionerElement.style.getPropertyValue(NavigationMenuPositionerCssVars.positionerWidth),
-    ) || 0
-  const height =
-    Number.parseFloat(
-      positionerElement.style.getPropertyValue(NavigationMenuPositionerCssVars.positionerHeight),
-    ) || 0
-
-  if (width <= 0 || height <= 0) {
-    return null
-  }
-
-  return { width, height }
-}
 
 export interface NavigationMenuRootState extends Record<string, unknown> {
   /**
@@ -186,17 +172,94 @@ export function NavigationMenuRoot<Value = any>(
   const [popupElement, setPopupElement] = createSignal<HTMLElement>()
   const [viewportElement, setViewportElement] = createSignal<HTMLElement>()
   const [viewportTargetElement, setViewportTargetElement] = createSignal<HTMLElement>()
-  const [activeTriggerElement, setActiveTriggerElement] = createSignal<HTMLElement>()
   const [activationDirection, setActivationDirection] =
     createSignal<NavigationMenuActivationDirection>(null)
-  const [viewportInert, setViewportInert] = createSignal(false)
-  const [side, setSide] = createSignal<Side>('bottom')
-  const [align, setAlign] = createSignal<Align>('center')
+  const [inertForValue, setInertForValue] = createSignal<{ v: Value | null } | null>(null)
   const [openReason, setOpenReason] = createSignal<NavigationMenuRootChangeEventReason>()
+
+  const viewportInert = (): boolean => {
+    const entry = inertForValue()
+    return entry !== null && entry.v === value()
+  }
+  const setViewportInert = (inert: boolean): void => {
+    setInertForValue(inert ? { v: untrack(value) } : null)
+  }
+
+  let sideGetter: Accessor<Side> | undefined
+  const side = (): Side => (sideGetter ? sideGetter() : 'bottom')
+  const setSideGetter = (getter: Accessor<Side> | undefined): void => {
+    sideGetter = getter
+  }
+
+  // Trigger & content registries so `activeTriggerElement` and `currentContentElement`
+  // derive synchronously from `value()` via `createMemo` without effect relay tears.
+  const triggerEntries = new Set<{ getValue: Accessor<any>; element: HTMLElement }>()
+  const [triggerVersion, setTriggerVersion] = createSignal(0)
+  const registerTrigger = (getValue: Accessor<any>, element: HTMLElement): (() => void) => {
+    const entry = { getValue, element }
+    triggerEntries.add(entry)
+    setTriggerVersion((v) => v + 1)
+    return () => {
+      triggerEntries.delete(entry)
+      setTriggerVersion((v) => v + 1)
+    }
+  }
+
+  const activeTriggerElement = createMemo<HTMLElement | undefined>(() => {
+    triggerVersion()
+    const current = value()
+    if (current === undefined || current === null) {
+      return undefined
+    }
+    for (const entry of triggerEntries) {
+      if (entry.getValue() === current) {
+        return entry.element
+      }
+    }
+    return undefined
+  })
+
+  const contentEntries = new Set<{ getValue: Accessor<any>; element: HTMLDivElement }>()
+  const [contentVersion, setContentVersion] = createSignal(0)
+  const registerContent = (getValue: Accessor<any>, element: HTMLDivElement): (() => void) => {
+    const entry = { getValue, element }
+    contentEntries.add(entry)
+    setContentVersion((v) => v + 1)
+    return () => {
+      contentEntries.delete(entry)
+      setContentVersion((v) => v + 1)
+    }
+  }
+
+  const currentContentElement = createMemo<HTMLDivElement | null>(() => {
+    contentVersion()
+    const current = value()
+    if (current === undefined || current === null) {
+      return null
+    }
+    for (const entry of contentEntries) {
+      if (entry.getValue() === current) {
+        return entry.element
+      }
+    }
+    return null
+  })
 
   let closeReason: NavigationMenuRootChangeEventReason | undefined
   let prevTriggerEl: Element | null | undefined = null
-  let currentContentEl: HTMLDivElement | null = null
+  let lastPopupEl: HTMLElement | undefined
+
+  createEffect(activeTriggerElement, (el) => {
+    if (el) {
+      prevTriggerEl = el
+    }
+  })
+
+  createEffect(popupElement, (el) => {
+    if (el) {
+      lastPopupEl = el
+    }
+  })
 
   const beforeInsideRef: { current: HTMLSpanElement | null } = { current: null }
   const afterInsideRef: { current: HTMLSpanElement | null } = { current: null }
@@ -207,16 +270,21 @@ export function NavigationMenuRoot<Value = any>(
     owner: null,
   }
 
-  const [preventUnmountOnClose, setPreventUnmountOnClose] = createSignal(false)
-  const [forceUnmounted, setForceUnmounted] = createSignal(false)
+  const openSession = createMemo<number>((prev) => {
+    const isOpen = open()
+    if (prev === undefined) {
+      return 0
+    }
+    return isOpen ? prev + 1 : prev
+  })
+  const [preventUnmountSession, setPreventUnmountSession] = createSignal(-1)
+  const [forceUnmountSession, setForceUnmountSession] = createSignal(-1)
+
+  const preventUnmountOnClose = (): boolean => !open() && preventUnmountSession() === openSession()
+  const forceUnmounted = (): boolean => !open() && forceUnmountSession() === openSession()
 
   const baseTransition = createTransitionStatus({
     open,
-    onOpenChangeComplete(nextOpen) {
-      if (nextOpen) {
-        props.onOpenChangeComplete?.(true)
-      }
-    },
   })
 
   const mounted = (): boolean => {
@@ -258,7 +326,7 @@ export function NavigationMenuRoot<Value = any>(
 
   const runUnmountCleanup = (): void => {
     const rootEl = untrack(rootElement)
-    const popupEl = untrack(popupElement)
+    const popupEl = untrack(popupElement) ?? lastPopupEl
     const doc = rootEl?.ownerDocument ?? popupEl?.ownerDocument ?? document
     const activeEl = getActiveElement(doc)
 
@@ -267,12 +335,10 @@ export function NavigationMenuRoot<Value = any>(
     if (
       !isReturnFocusBlocked &&
       isHTMLElement(prevTriggerEl) &&
-      (activeEl === doc.body ||
-        (popupEl !== undefined &&
-          popupEl !== null &&
-          activeEl !== undefined &&
-          activeEl !== null &&
-          containsComposed(popupEl, activeEl)))
+      popupEl !== undefined &&
+      popupEl !== null &&
+      (activeEl === (popupEl.ownerDocument ?? doc).body ||
+        (activeEl !== undefined && activeEl !== null && containsComposed(popupEl, activeEl)))
     ) {
       try {
         prevTriggerEl.focus({ preventScroll: true })
@@ -284,8 +350,8 @@ export function NavigationMenuRoot<Value = any>(
 
     props.onOpenChangeComplete?.(false)
     setActivationDirection(null)
-    currentContentEl = null
     closeReason = undefined
+    lastPopupEl = undefined
   }
 
   let prevMounted = untrack(mounted)
@@ -296,16 +362,6 @@ export function NavigationMenuRoot<Value = any>(
     prevMounted = isMounted
   })
 
-  // Reset forceUnmounted / preventUnmountOnClose when reopening
-  createEffect(open, (isOpen) => {
-    if (isOpen) {
-      setForceUnmounted(false)
-      setPreventUnmountOnClose(false)
-    } else {
-      setActivationDirection(null)
-    }
-  })
-
   // Preserve last fixed positioner size when closing so exit transitions animate from a stable size
   createEffect(
     () => ({ isOpen: open(), popup: popupElement(), positioner: positionerElement() }),
@@ -313,17 +369,17 @@ export function NavigationMenuRoot<Value = any>(
       if (isOpen || !popup || !positioner) {
         return
       }
-      const closeTransitionSize = getPositionerFixedSize(positioner)
-      if (!closeTransitionSize) {
-        return
+      const width = Number.parseFloat(
+        positioner.style.getPropertyValue(NavigationMenuPositionerCssVars.positionerWidth),
+      )
+      const height = Number.parseFloat(
+        positioner.style.getPropertyValue(NavigationMenuPositionerCssVars.positionerHeight),
+      )
+      if (width > 0 && height > 0) {
+        setSharedFixedSize(popup, positioner, width, height)
       }
-      setSharedFixedSize(popup, positioner, closeTransitionSize.width, closeTransitionSize.height)
     },
   )
-
-  createEffect(value, () => {
-    setViewportInert(false)
-  })
 
   // Register viewportTargetElement with transition controller when present
   createEffect(viewportTargetElement, (node) => {
@@ -403,8 +459,11 @@ export function NavigationMenuRoot<Value = any>(
   let blockedScopeEl: HTMLElement | null = null
   let blockedTriggerEl: HTMLElement | null = null
   let blockedFloatingEl: HTMLElement | null = null
+  let releaseBlockedMoveListener: (() => void) | undefined
 
   const restoreOutsidePointerEvents = (): void => {
+    releaseBlockedMoveListener?.()
+    releaseBlockedMoveListener = undefined
     if (blockedScopeEl) {
       blockedScopeEl.style.pointerEvents = ''
       blockedScopeEl = null
@@ -423,6 +482,8 @@ export function NavigationMenuRoot<Value = any>(
     scopeElement: HTMLElement,
     triggerEl: HTMLElement,
     floatingEl: HTMLElement,
+    safeSide: Side = 'bottom',
+    originPointer?: Point,
   ): void => {
     restoreOutsidePointerEvents()
     blockedScopeEl = scopeElement
@@ -431,6 +492,39 @@ export function NavigationMenuRoot<Value = any>(
     scopeElement.style.pointerEvents = 'none'
     triggerEl.style.pointerEvents = 'auto'
     floatingEl.style.pointerEvents = 'auto'
+
+    const doc = scopeElement.ownerDocument
+    releaseBlockedMoveListener = attachEventListener(
+      doc,
+      'mousemove',
+      (event) => {
+        const target = event.target as Node | null
+        if (target && containsComposed(floatingEl, target)) {
+          restoreOutsidePointerEvents()
+          return
+        }
+        const triggerRect = triggerEl.getBoundingClientRect()
+        const inTrigger =
+          triggerRect.width > 0 &&
+          triggerRect.height > 0 &&
+          event.clientX >= triggerRect.left &&
+          event.clientX <= triggerRect.right &&
+          event.clientY >= triggerRect.top &&
+          event.clientY <= triggerRect.bottom
+        if (inTrigger) {
+          return
+        }
+        const floatingRect = floatingEl.getBoundingClientRect()
+        if (floatingRect.width <= 0 && floatingRect.height <= 0) {
+          restoreOutsidePointerEvents()
+          return
+        }
+        if (!isPointerInSafeArea(event, safeSide, triggerEl, floatingEl, originPointer, 2)) {
+          restoreOutsidePointerEvents()
+        }
+      },
+      true,
+    )
   }
 
   onCleanup(() => {
@@ -453,8 +547,6 @@ export function NavigationMenuRoot<Value = any>(
   ): void => {
     if (nextValue === undefined || nextValue === null) {
       closeReason = eventDetails.reason
-    } else {
-      setOpenReason(eventDetails.reason)
     }
 
     let unmountPrevented = false
@@ -474,9 +566,11 @@ export function NavigationMenuRoot<Value = any>(
 
     if (nextValue === undefined || nextValue === null) {
       if (currentValue !== undefined && currentValue !== null) {
-        setPreventUnmountOnClose(unmountPrevented)
+        setPreventUnmountSession(unmountPrevented ? untrack(openSession) : -1)
       }
       setActivationDirection(null)
+    } else {
+      setOpenReason(eventDetails.reason)
     }
 
     if (
@@ -560,8 +654,8 @@ export function NavigationMenuRoot<Value = any>(
     if (untrack(open)) {
       return
     }
-    setPreventUnmountOnClose(false)
-    setForceUnmounted(true)
+    setPreventUnmountSession(-1)
+    setForceUnmountSession(untrack(openSession))
   }
 
   const actions: NavigationMenuRootActions = {
@@ -609,15 +703,13 @@ export function NavigationMenuRoot<Value = any>(
     viewportTargetElement,
     setViewportTargetElement,
     activeTriggerElement,
-    setActiveTriggerElement,
+    registerTrigger,
     prevTriggerElement: () => prevTriggerEl,
     setPrevTriggerElement: (el) => {
       prevTriggerEl = el
     },
-    currentContentElement: () => currentContentEl,
-    setCurrentContentElement: (el) => {
-      currentContentEl = el
-    },
+    currentContentElement,
+    registerContent,
     activationDirection: contextActivationDirection,
     setActivationDirection,
     nested,
@@ -627,10 +719,9 @@ export function NavigationMenuRoot<Value = any>(
     viewportInert,
     setViewportInert,
     side,
-    setSide,
-    align,
-    setAlign,
+    setSideGetter,
     openReason,
+    setOpenReason,
     beforeInsideRef,
     afterInsideRef,
     beforeOutsideRef,
@@ -672,15 +763,16 @@ export function NavigationMenuRoot<Value = any>(
   )
 
   const Render = (p: RenderElementProps<'nav'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NavigationMenuRootState) => JSX.Element)(
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuRootState) => JSX.Element)(
           p as Record<string, unknown>,
           state(),
         ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }

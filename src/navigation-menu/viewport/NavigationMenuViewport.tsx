@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
@@ -17,8 +17,8 @@ import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import {
   FOCUS_GUARD_ATTR,
   VISUALLY_HIDDEN_STYLE,
-  getFirstTabbableIn,
-  getLastTabbableIn,
+  getNextTabbable,
+  getPreviousTabbable,
   isOutsideFocusEvent,
 } from '../utils/focusGuards'
 
@@ -41,65 +41,57 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
   const hasPositioner = Boolean(positioning)
 
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-viewport')
-  const [el, setEl] = createSignal<HTMLElement>()
 
-  createEffect(el, (node) => {
-    root.setViewportElement(node)
-    return () => {
-      root.setViewportElement(undefined)
-    }
+  onCleanup(() => {
+    root.setViewportElement(undefined)
+    root.setViewportTargetElement(undefined)
   })
-
-  createEffect(
-    () => root.activeTriggerElement(),
-    (triggerEl) => {
-      if (triggerEl) {
-        root.setPrevTriggerElement(triggerEl)
-      }
-    },
-  )
 
   const referenceElement = () => root.positionerElement() ?? root.viewportElement()
   const showGuards = () => hasPositioner || root.open()
 
   const renderGuards = (inner: JSX.Element): JSX.Element => (
-    <Show when={showGuards()} fallback={inner}>
-      <span
-        tabindex={0}
-        aria-hidden="true"
-        {...{ [FOCUS_GUARD_ATTR]: '' }}
-        style={VISUALLY_HIDDEN_STYLE}
-        ref={(node) => {
-          root.beforeInsideRef.current = node
-        }}
-        onFocus={(event) => {
-          const refEl = untrack(referenceElement)
-          if (refEl && isOutsideFocusEvent(event, refEl)) {
-            getFirstTabbableIn(refEl)?.focus()
-          } else {
-            root.beforeOutsideRef.current?.focus()
-          }
-        }}
-      />
+    <>
+      <Show when={showGuards()}>
+        <span
+          tabindex={0}
+          aria-hidden="true"
+          {...{ [FOCUS_GUARD_ATTR]: '' }}
+          style={VISUALLY_HIDDEN_STYLE}
+          ref={(node) => {
+            root.beforeInsideRef.current = node
+          }}
+          onFocus={(event) => {
+            const refEl = untrack(referenceElement)
+            if (refEl && isOutsideFocusEvent(event, refEl)) {
+              getNextTabbable(refEl)?.focus()
+            } else {
+              root.beforeOutsideRef.current?.focus()
+            }
+          }}
+        />
+      </Show>
       {inner}
-      <span
-        tabindex={0}
-        aria-hidden="true"
-        {...{ [FOCUS_GUARD_ATTR]: '' }}
-        style={VISUALLY_HIDDEN_STYLE}
-        ref={(node) => {
-          root.afterInsideRef.current = node
-        }}
-        onFocus={(event) => {
-          const refEl = untrack(referenceElement)
-          if (refEl && isOutsideFocusEvent(event, refEl)) {
-            getLastTabbableIn(refEl)?.focus()
-          } else {
-            root.afterOutsideRef.current?.focus()
-          }
-        }}
-      />
-    </Show>
+      <Show when={showGuards()}>
+        <span
+          tabindex={0}
+          aria-hidden="true"
+          {...{ [FOCUS_GUARD_ATTR]: '' }}
+          style={VISUALLY_HIDDEN_STYLE}
+          ref={(node) => {
+            root.afterInsideRef.current = node
+          }}
+          onFocus={(event) => {
+            const refEl = untrack(referenceElement)
+            if (refEl && isOutsideFocusEvent(event, refEl)) {
+              getPreviousTabbable(refEl)?.focus()
+            } else {
+              root.afterOutsideRef.current?.focus()
+            }
+          }}
+        />
+      </Show>
+    </>
   )
 
   const handleBlur = (event: FocusEvent): void => {
@@ -129,7 +121,7 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
     }
     const related = event.relatedTarget
     const rootEl = untrack(root.rootElement)
-    const viewportEl = el()
+    const viewportEl = untrack(root.viewportElement)
     if (
       isNode(related) &&
       ((viewportEl && containsComposed(viewportEl, related)) ||
@@ -157,17 +149,16 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (
-          props.render as (
-            p: Record<string, unknown>,
-            s: NavigationMenuViewportState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, EMPTY_STATE),
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuViewportState) => JSX.Element)(
+          p as Record<string, unknown>,
+          EMPTY_STATE,
+        ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }
@@ -179,7 +170,7 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
       id={id()}
       inert={!hasPositioner && root.viewportInert() ? true : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, (node) => root.setViewportElement(node)]}
       class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
       style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
       onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}

@@ -1,12 +1,15 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { attachEventListener } from '../../internals/event-listener'
+import { composeHandlers } from '../../internals/events'
+import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import { REASONS } from '../../internals/reasons'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
   Align,
@@ -19,6 +22,7 @@ import type {
 } from '../../internals/types'
 import { useNavigationMenuPortalContext } from '../portal/NavigationMenuPortalContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
+import { disableFocusInside, enableFocusInside, isOutsideFocusEvent } from '../utils/focusGuards'
 
 import { NavigationMenuPositionerProvider } from './NavigationMenuPositionerContext'
 
@@ -122,6 +126,18 @@ export interface NavigationMenuPositionerProps extends BaseUIComponentProps<
 
 const anchorHidden = (): boolean => false
 
+const POPUP_COLLISION_AVOIDANCE: CollisionAvoidance = {
+  side: 'flip',
+  align: 'shift',
+  fallbackAxisSide: 'start',
+}
+
+const DROPDOWN_COLLISION_AVOIDANCE: CollisionAvoidance = {
+  side: 'flip',
+  align: 'shift',
+  fallbackAxisSide: 'none',
+}
+
 /**
  * Positions the navigation menu against the currently active trigger.
  * Renders a `<div>` element.
@@ -133,9 +149,20 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   // Enforce placement inside <NavigationMenu.Portal>.
   useNavigationMenuPortalContext()
 
-  const [el, setEl] = createSignal<HTMLElement>()
   const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
   const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
+  const [positionedWhileMounted, setPositionedWhileMounted] = createSignal(false)
+  const [placedSide, setPlacedSide] = createSignal<Side>()
+  const [placedAlign, setPlacedAlign] = createSignal<Align>()
+
+  const hasPositioned = (): boolean => root.mounted() && positionedWhileMounted()
+
+  const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
+  const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
+  const side = (): Side => placedSide() ?? requestedSide()
+  const align = (): Align => placedAlign() ?? requestedAlign()
+
+  root.setSideGetter(() => untrack(side))
 
   const initialInstantTimeout = createTimeout()
   const resizeTimeout = createTimeout()
@@ -145,26 +172,40 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   const [instant, setInstant] = createSignal(untrack(root.open))
   let needsInitialInstantReset = untrack(root.open)
 
-  createEffect(el, (node) => {
-    root.setPositionerElement(node)
+  onCleanup(() => {
+    initialInstantTimeout.clear()
+    resizeTimeout.clear()
+    root.setSideGetter(undefined)
+    root.setPositionerElement(undefined)
+  })
+
+  createEffect(root.positionerElement, (node) => {
+    if (!node) {
+      return
+    }
+
+    // Make sure elements inside the portal element are tabbable only when the
+    // portal has already been focused, either by tabbing into a focus trap
+    // element outside or using the mouse.
+    const onFocus = (event: FocusEvent): void => {
+      if (isOutsideFocusEvent(event)) {
+        const manageFocus = event.type === 'focusin' ? enableFocusInside : disableFocusInside
+        manageFocus(node)
+      }
+    }
+
+    // Listen on the capture phase so they run before the focus trap elements' onFocus prop.
+    const releaseFocusIn = attachEventListener(node, 'focusin', onFocus, true)
+    const releaseFocusOut = attachEventListener(node, 'focusout', onFocus, true)
+
     return () => {
-      root.setPositionerElement(undefined)
+      releaseFocusIn()
+      releaseFocusOut()
     }
   })
 
-  const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
-  const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
-
   createEffect(
-    () => ({ s: requestedSide(), a: requestedAlign() }),
-    ({ s, a }) => {
-      root.setSide(s)
-      root.setAlign(a)
-    },
-  )
-
-  createEffect(
-    () => ({ isOpen: root.open(), node: el() }),
+    () => ({ isOpen: root.open(), node: root.positionerElement() }),
     ({ isOpen, node }) => {
       if (!isOpen) {
         return
@@ -189,20 +230,9 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     },
   )
 
-  const resolvedCollisionPadding = createMemo(() => {
-    const pad = props.collisionPadding
-    if (typeof pad === 'number') {
-      return pad
-    }
-    if (pad && typeof pad === 'object') {
-      return pad.top ?? pad.right ?? pad.bottom ?? pad.left ?? 5
-    }
-    return 5
-  })
-
   useFloatingPosition({
     open: root.mounted,
-    floatingElement: el,
+    floatingElement: root.positionerElement,
     contentElement: root.popupElement,
     arrowElement: arrowEl,
     arrowPadding: () => props.arrowPadding,
@@ -218,22 +248,31 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     placement: () => resolveFloatingPlacement(requestedSide(), requestedAlign()),
     gutter: () => props.sideOffset ?? 0,
     shift: () => props.alignOffset ?? 0,
-    overflowPadding: resolvedCollisionPadding,
+    overflowPadding: () => props.collisionPadding ?? 5,
     positionMethod: () => props.positionMethod,
     collisionBoundary: () => props.collisionBoundary,
-    collisionAvoidance: () => props.collisionAvoidance,
+    collisionAvoidance: () =>
+      props.collisionAvoidance ??
+      (root.nested() ? POPUP_COLLISION_AVOIDANCE : DROPDOWN_COLLISION_AVOIDANCE),
     disableAnchorTracking: () => Boolean(props.disableAnchorTracking),
     flip: () => true,
     slide: () => true,
     overlap: () => Boolean(props.sticky),
     sameWidth: () => false,
+    useOffsetPosition: () => true,
     onArrowPositionChange: setArrowData,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
-      root.setSide(parsed.side)
-      root.setAlign(parsed.align)
+      setPlacedSide(parsed.side)
+      setPlacedAlign(parsed.align)
     },
-    onPositionedChange() {},
+    onPositionedChange(isPositioned) {
+      if (isPositioned) {
+        setPositionedWhileMounted(true)
+      } else if (!untrack(root.mounted)) {
+        setPositionedWhileMounted(false)
+      }
+    },
   })
 
   const arrowStyles = createMemo<JSX.CSSProperties>(() => getFloatingArrowStyles(arrowData()))
@@ -244,23 +283,51 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
 
   const state = (): NavigationMenuPositionerState => ({
     open: root.open(),
-    side: root.side(),
-    align: root.align(),
+    side: side(),
+    align: align(),
     anchorHidden: anchorHidden(),
     instant: instant(),
   })
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const pos = props.positionMethod ?? 'absolute'
+    const disableTransition = !hasPositioned() || root.transitionStatus() === 'starting'
     const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (typeof userStyle === 'string') {
-      return `position:${pos};top:0;left:0;${userStyle}`
+      const transitionPrefix = disableTransition ? 'transition:none;' : ''
+      return `position:${pos};${transitionPrefix}${userStyle}`
     }
     return {
       position: pos,
-      top: '0',
-      left: '0',
+      ...(disableTransition ? { transition: 'none' } : undefined),
       ...userStyle,
+    }
+  }
+
+  const handleMouseEnter = (): void => {
+    root.cancelHoverClose()
+    root.restoreOutsidePointerEvents()
+  }
+
+  const handleMouseLeave = (event: MouseEvent): void => {
+    if (!untrack(root.open)) {
+      return
+    }
+    const related = event.relatedTarget
+    const rootEl = untrack(root.rootElement)
+    const positionerEl = untrack(root.positionerElement)
+    const popupEl = untrack(root.popupElement)
+    if (
+      isNode(related) &&
+      ((positionerEl && containsComposed(positionerEl, related)) ||
+        (popupEl && containsComposed(popupEl, related)) ||
+        (rootEl && containsComposed(rootEl, related)) ||
+        root.descendantContains(related))
+    ) {
+      return
+    }
+    if (untrack(root.openReason) === REASONS.triggerHover) {
+      root.scheduleHoverClose(untrack(root.closeDelay), event)
     }
   }
 
@@ -282,20 +349,23 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     'style',
     'ref',
     'collisionAvoidance',
+    'onMouseEnter',
+    'onMouseLeave',
   )
 
   const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
         (
-          props.render as (
+          renderProp as (
             p: Record<string, unknown>,
             s: NavigationMenuPositionerState,
           ) => JSX.Element
         )(p as Record<string, unknown>, state()),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }
@@ -305,8 +375,8 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   return (
     <NavigationMenuPositionerProvider
       value={{
-        side: root.side,
-        align: root.align,
+        side,
+        align,
         anchorHidden,
         arrowUncentered,
         arrowStyles,
@@ -319,14 +389,26 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         inert={!root.open() ? true : undefined}
         data-open={root.open() ? '' : undefined}
         data-closed={root.open() ? undefined : ''}
-        data-side={root.side()}
-        data-align={root.align()}
+        data-side={side()}
+        data-align={align()}
         data-anchor-hidden={anchorHidden() ? '' : undefined}
         data-instant={instant() ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, (node) => root.setPositionerElement(node)]}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
         style={resolvedStyle()}
+        onMouseEnter={
+          composeHandlers(
+            props.onMouseEnter,
+            handleMouseEnter,
+          ) as ElementPropsOf<'div'>['onMouseEnter']
+        }
+        onMouseLeave={
+          composeHandlers(
+            props.onMouseLeave,
+            handleMouseLeave,
+          ) as ElementPropsOf<'div'>['onMouseLeave']
+        }
       />
     </NavigationMenuPositionerProvider>
   )

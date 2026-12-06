@@ -39,15 +39,16 @@ export function NavigationMenuItem(props: NavigationMenuItemProps): JSX.Element 
   const rest = omit(props, 'value', 'render', 'class', 'style', 'ref')
 
   const Render = (p: RenderElementProps<'li'>): JSX.Element => {
-    if (typeof props.render === 'function') {
+    const renderProp = untrack(() => props.render)
+    if (typeof renderProp === 'function') {
       return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NavigationMenuItemState) => JSX.Element)(
+        (renderProp as (p: Record<string, unknown>, s: NavigationMenuItemState) => JSX.Element)(
           p as Record<string, unknown>,
           EMPTY_STATE,
         ),
       )
     }
-    if (typeof props.render === 'string') {
+    if (typeof renderProp === 'string') {
       const Tag = dynamic(() => props.render as IntrinsicElementTag)
       return <Tag {...(p as Record<string, unknown>)} />
     }
