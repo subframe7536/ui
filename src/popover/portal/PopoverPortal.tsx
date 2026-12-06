@@ -4,7 +4,6 @@ import { Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 import { PopoverPortalProvider } from './PopoverPortalContext'
@@ -32,20 +31,13 @@ export function PopoverPortal(props: PopoverPortalProps): JSX.Element {
   const ctx = usePopoverContext()
   const keepMounted = () => Boolean(props.keepMounted)
   const shouldRender = () => keepMounted() || ctx.mounted()
-  const rest = omit(props, 'container', 'keepMounted', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'container', 'keepMounted', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <PopoverPortalProvider value={{ keepMounted }}>
         <Portal mount={props.container ?? undefined}>
-          <Render
-            defaultTag="div"
-            render={props.render}
-            {...rest}
-            ref={props.ref}
-            class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-            style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-          />
+          <Render defaultTag="div" {...rest} ref={props.ref} />
         </Portal>
       </PopoverPortalProvider>
     </Show>

@@ -102,15 +102,9 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
     },
   )
 
-  const state = (): PreviewCardViewportState => ({
-    activationDirection: activationDirection(),
-    transitioning: transitioning(),
-    instant: ctx.instantType(),
-  })
+  const rest = omit(props, 'ref', 'children')
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'children')
-
-  const reactiveState: PreviewCardViewportState = {
+  const state: PreviewCardViewportState = {
     get activationDirection() {
       return activationDirection()
     },
@@ -125,15 +119,12 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={reactiveState}
+      state={state}
       data-activation-direction={activationDirection()}
       data-transitioning={transitioning() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     >
       <div data-current="">{props.children}</div>
     </Render>

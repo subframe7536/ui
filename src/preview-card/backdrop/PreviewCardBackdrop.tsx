@@ -39,30 +39,9 @@ export function PreviewCardBackdrop(props: PreviewCardBackdropProps): JSX.Elemen
     return ctx.transition.registerElement(node)
   })
 
-  const state = (): PreviewCardBackdropState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const rest = omit(props, 'ref')
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const baseStyle: JSX.CSSProperties = {
-      'pointer-events': 'none',
-      'user-select': 'none',
-      '-webkit-user-select': 'none',
-    }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `pointer-events:none;user-select:none;-webkit-user-select:none;${userStyle}`
-    }
-    return {
-      ...baseStyle,
-      ...userStyle,
-    }
-  }
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const reactiveState: PreviewCardBackdropState = {
+  const state: PreviewCardBackdropState = {
     get open() {
       return ctx.open()
     },
@@ -74,15 +53,13 @@ export function PreviewCardBackdrop(props: PreviewCardBackdropProps): JSX.Elemen
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={reactiveState}
+      state={state}
       role="presentation"
       hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={{ 'pointer-events': 'none', 'user-select': 'none', '-webkit-user-select': 'none' }}
     />
   )
 }

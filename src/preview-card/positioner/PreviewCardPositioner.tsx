@@ -255,34 +255,19 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     ctx.handleSubtreeMouseLeave(event)
   }
 
-  const state = (): PreviewCardPositionerState => ({
-    open: ctx.open(),
-    side: resolvedSide(),
-    align: resolvedAlign(),
-    anchorHidden: anchorHidden(),
-    instant: ctx.instantType(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     const pointerEvents = !ctx.open() ? 'none' : undefined
-    if (typeof userStyle === 'string') {
-      const pe = pointerEvents ? `pointer-events:${pointerEvents};` : ''
-      return `position:${pos};top:0;left:0;${pe}${userStyle}`
-    }
     return {
       position: pos,
       top: '0',
       left: '0',
       ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'anchor',
     'positionMethod',
     'side',
@@ -295,15 +280,13 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     'sticky',
     'hideWhenDetached',
     'disableAnchorTracking',
-    'class',
-    'style',
     'ref',
     'onMouseEnter',
     'onMouseLeave',
     'collisionAvoidance',
   )
 
-  const reactiveState: PreviewCardPositionerState = {
+  const state: PreviewCardPositionerState = {
     get open() {
       return ctx.open()
     },
@@ -325,8 +308,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     <PreviewCardPositionerProvider value={positionerContextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={reactiveState}
+        state={state}
         role="presentation"
         hidden={keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}
@@ -337,8 +319,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
       />

@@ -347,15 +347,8 @@ export function PreviewCardTrigger<Payload = unknown>(
     }
   }
 
-  const state = (): PreviewCardTriggerState => ({
-    open: isOpenedByThisTrigger(),
-  })
-
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'handle',
     'payload',
@@ -371,7 +364,7 @@ export function PreviewCardTrigger<Payload = unknown>(
     'onBlur',
   )
 
-  const reactiveState: PreviewCardTriggerState = {
+  const state: PreviewCardTriggerState = {
     get open() {
       return isOpenedByThisTrigger()
     },
@@ -380,14 +373,11 @@ export function PreviewCardTrigger<Payload = unknown>(
   return (
     <Render
       defaultTag="a"
-      render={props.render}
-      state={reactiveState}
+      state={state}
       id={triggerId()}
       data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setTriggerEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}

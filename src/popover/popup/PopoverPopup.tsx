@@ -256,11 +256,8 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'initialFocus',
     'finalFocus',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
     'onMouseEnter',
@@ -270,7 +267,6 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={props.id ?? ctx.popupId()}
       role="dialog"
@@ -284,8 +280,6 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const modal = ctx.modal()
         const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())

@@ -174,7 +174,6 @@ export function PopoverTrigger<Payload = unknown>(
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'handle',
@@ -182,8 +181,6 @@ export function PopoverTrigger<Payload = unknown>(
     'openOnHover',
     'delay',
     'closeDelay',
-    'class',
-    'style',
     'ref',
     'id',
     'onClick',
@@ -228,7 +225,6 @@ export function PopoverTrigger<Payload = unknown>(
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       state={state}
       id={triggerId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
@@ -244,8 +240,6 @@ export function PopoverTrigger<Payload = unknown>(
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return
