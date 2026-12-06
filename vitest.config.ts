@@ -23,7 +23,7 @@ export default defineConfig({
   plugins: [solid({ solid: { hydratable: true } })],
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
+    include: ['src/**/*.{test,spec}.?(c|m)[jt]s?(x)', 'docs/build/**/*.{test,spec}.ts'],
     exclude: [...configDefaults.exclude],
     setupFiles: ['./src/test-util/jsdom-exit-animation.ts'],
     globals: true,
