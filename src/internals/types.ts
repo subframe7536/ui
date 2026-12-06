@@ -54,11 +54,33 @@ export type StyleProp<State> =
   | ((state: State) => JSX.CSSProperties | string | undefined)
   | undefined
 
+/**
+ * Merges `Source` with `Override`, allowing keys in `Override` to replace keys in `Source`.
+ */
+export type OverrideProps<
+  Source extends Record<string, unknown> = Record<string, never>,
+  Override extends Record<string, unknown> = Record<string, never>,
+> = Omit<Source, keyof Override> & Override
+
+/**
+ * Maps an HTML tag name or element type to its concrete DOM element interface.
+ */
+export type ElementOf<T> = T extends HTMLElement
+  ? T
+  : T extends keyof HTMLElementTagNameMap
+    ? HTMLElementTagNameMap[T]
+    : HTMLElement
+
+/**
+ * Standard HTML attributes passed to `render={(props, state) => ...}` callbacks.
+ */
+export type HTMLProps<T = any> = JSX.HTMLAttributes<T> & Record<string, unknown>
+
 export type ComponentRenderFn<Props, State> = (props: Props, state: State) => JSX.Element
 
 export type IntrinsicElementTag = keyof JSX.IntrinsicElements
 
-export type ComponentRenderProp<Props = Record<string, unknown>, State = Record<string, unknown>> =
+export type ComponentRenderProp<Props = HTMLProps, State = Record<string, unknown>> =
   | IntrinsicElementTag
   | ComponentRenderFn<Props, State>
 
@@ -78,14 +100,27 @@ export type RenderElementProps<Tag extends IntrinsicElementTag> = WithBaseUIEven
   ElementPropsOf<Tag>
 >
 
+/**
+ * Helper type for wrapper components that want to expose polymorphic HTML tag typing
+ * alongside a component's own props.
+ */
+export type PolymorphicRenderProps<
+  Tag extends IntrinsicElementTag,
+  Props extends Record<string, unknown> = Record<string, never>,
+> = OverrideProps<
+  Omit<WithBaseUIEvents<ElementPropsOf<Tag>>, 'class' | 'style' | 'children'>,
+  Props
+>
+
 export type BaseUIComponentProps<
   Tag extends IntrinsicElementTag,
   State extends Record<string, unknown> = Record<string, never>,
-  RenderProps extends Record<string, unknown> = Record<string, unknown>,
+  RenderProps extends Record<string, unknown> = HTMLProps,
 > = Omit<WithBaseUIEvents<ElementPropsOf<Tag>>, 'class' | 'style' | 'children'> & {
   /**
    * Allows replacing the default rendered element with an HTML tag name (e.g. `render="a"`)
    * or a render function receiving merged DOM props and component state.
+   * Supports reactive tag switching (e.g. `render={isLink() ? 'a' : 'button'}`).
    */
   render?: ComponentRenderProp<RenderProps, State> | undefined
   /**

@@ -6,6 +6,7 @@ import { omit, untrack } from 'solid-js'
 import type {
   ComponentRenderProp,
   ElementPropsOf,
+  HTMLProps,
   IntrinsicElementTag,
   MaybeAccessor,
   RenderElementProps,
@@ -15,9 +16,10 @@ import { EMPTY_STATE } from './utils'
 export type RenderProps<
   Tag extends IntrinsicElementTag = IntrinsicElementTag,
   State extends Record<string, unknown> = Record<string, never>,
+  RenderFnProps extends Record<string, unknown> = HTMLProps,
 > = RenderElementProps<Tag> & {
   defaultTag: Tag
-  render?: ComponentRenderProp<any, State> | undefined
+  render?: ComponentRenderProp<RenderFnProps, State> | undefined
   state?: MaybeAccessor<State> | undefined
 }
 
@@ -42,45 +44,40 @@ const INTRINSIC_RENDERERS: Partial<
   output: (p) => <output {...(p as ElementPropsOf<'output'>)} />,
 }
 
-function renderFallbackTag(tag: IntrinsicElementTag, p: Record<string, unknown>): JSX.Element {
-  const Tag = dynamic(() => tag)
-  return <Tag {...p} />
-}
-
 /**
  * Shared internal element renderer for Base UI parts.
- * Dispatches synchronously on mount between a custom render function (executed
- * inside `untrack`), a replacement HTML tag name, or the part's default intrinsic tag.
+ * Reactively dispatches between a custom render function (executed inside `untrack`
+ * so state updates do not recreate the DOM subtree), a replacement HTML tag name,
+ * or the part's default intrinsic tag.
  *
  * `@refresh skip` keeps this low-level dispatcher out of dev HMR memo wrappers so
- * default-tag rendering and context-guard error propagation stay synchronous.
+ * context-guard error propagation stays synchronous.
  */
 export function Render<
   Tag extends IntrinsicElementTag,
   State extends Record<string, unknown> = Record<string, never>,
->(props: RenderProps<Tag, State>): JSX.Element {
+  RenderFnProps extends Record<string, unknown> = HTMLProps,
+>(props: RenderProps<Tag, State, RenderFnProps>): JSX.Element {
   const rest = omit(props, 'defaultTag', 'render', 'state') as Record<string, unknown>
-  const renderProp = untrack(() => props.render)
 
-  const element: JSX.Element =
-    typeof renderProp === 'function'
-      ? untrack(() => {
+  const Component = dynamic(() => {
+    const renderProp = props.render
+    if (typeof renderProp === 'function') {
+      return (p: Record<string, unknown>) =>
+        untrack(() => {
           const resolvedState =
             typeof props.state === 'function'
               ? (props.state as () => State)()
               : ((props.state ?? EMPTY_STATE) as State)
-          return renderProp(rest, resolvedState)
+          return renderProp(p as RenderFnProps, resolvedState)
         })
-      : typeof renderProp === 'string'
-        ? renderFallbackTag(renderProp, rest)
-        : (
-            INTRINSIC_RENDERERS[untrack(() => props.defaultTag)] ??
-            ((p) =>
-              renderFallbackTag(
-                untrack(() => props.defaultTag),
-                p,
-              ))
-          )(rest)
+    }
+    if (typeof renderProp === 'string') {
+      return INTRINSIC_RENDERERS[renderProp] ?? renderProp
+    }
+    const defaultTag = props.defaultTag
+    return INTRINSIC_RENDERERS[defaultTag] ?? defaultTag
+  })
 
-  return element
+  return <Component {...rest} />
 }
