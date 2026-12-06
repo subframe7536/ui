@@ -19,7 +19,7 @@ import {
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 
 import { SwitchRootContext } from './SwitchRootContext'
 
@@ -420,11 +420,17 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
       <Render
         defaultTag="span"
         render={props.render}
-        state={
-          new Proxy({} as SwitchRootState, {
-            get: (_, key) => state()[key as keyof SwitchRootState],
-          })
-        }
+        state={createGetterState(state, [
+          'disabled',
+          'touched',
+          'dirty',
+          'valid',
+          'filled',
+          'focused',
+          'checked',
+          'readOnly',
+          'required',
+        ])}
         id={rootId()}
         role={props.role ?? 'switch'}
         {...(isNativeButton()

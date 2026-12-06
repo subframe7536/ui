@@ -92,7 +92,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
 
   const panelIndex = (): number => root.getPanelIndex(panelItem)
 
-  const state = (): TabsPanelState => ({
+  const state: TabsPanelState = {
     get hidden() {
       return hidden()
     },
@@ -105,7 +105,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
     get transitionStatus() {
       return transition.transitionStatus()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -139,8 +139,8 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setPanelElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

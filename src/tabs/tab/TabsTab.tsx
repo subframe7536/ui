@@ -206,7 +206,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     button.handleKeyUp(event)
   }
 
-  const state = (): TabsTabState => ({
+  const state: TabsTabState = {
     get disabled() {
       return disabled()
     },
@@ -219,7 +219,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     get tabActivationDirection() {
       return root.tabActivationDirection()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -259,8 +259,8 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
       data-activation-direction={root.tabActivationDirection()}
       {...rest}
       ref={[props.ref, (el) => setTabElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'button'>['onClick']}
       onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'button'>['onFocus']}
       onPointerDown={

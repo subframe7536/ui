@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { SwitchRootState } from '../root/SwitchRoot'
 import { useSwitchRootContext } from '../root/SwitchRootContext'
 
@@ -24,11 +25,17 @@ export function SwitchThumb(props: SwitchThumbProps): JSX.Element {
     <Render
       defaultTag="span"
       render={props.render}
-      state={
-        new Proxy({} as SwitchThumbState, {
-          get: (_, key) => context.state()[key as keyof SwitchThumbState],
-        })
-      }
+      state={createGetterState(context.state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'checked',
+        'readOnly',
+        'required',
+      ])}
       data-checked={context.state().checked ? '' : undefined}
       data-unchecked={context.state().checked ? undefined : ''}
       data-disabled={context.state().disabled ? '' : undefined}

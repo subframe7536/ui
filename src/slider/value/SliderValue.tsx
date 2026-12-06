@@ -4,6 +4,7 @@ import { createMemo, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { formatSliderNumber } from '../utils/helpers'
@@ -59,7 +60,22 @@ export function SliderValue(props: SliderValueProps): JSX.Element {
     <Render
       defaultTag="output"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'activeThumbIndex',
+        'dragging',
+        'max',
+        'min',
+        'minStepsBetweenValues',
+        'orientation',
+        'step',
+        'values',
+      ])}
       aria-live={props['aria-live'] ?? 'off'}
       for={outputFor()}
       data-dragging={state().dragging ? '' : undefined}

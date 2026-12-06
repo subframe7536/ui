@@ -350,7 +350,7 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     }
   }
 
-  const state = (): TabsIndicatorState => ({
+  const state: TabsIndicatorState = {
     get orientation() {
       return root.orientation()
     },
@@ -363,10 +363,10 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     get activeTabSize() {
       return activeTabSize()
     },
-  })
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     return mergeIndicatorStyle(indicatorVarsStyle(), userStyle)
   }
 
@@ -384,7 +384,7 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
         data-activation-direction={root.tabActivationDirection()}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
       />
       <Show when={Boolean(props.renderBeforeHydration)}>

@@ -136,14 +136,14 @@ export function TabsList(props: TabsListProps): JSX.Element {
     compositeItems: composite.items,
   }
 
-  const state = (): TabsListState => ({
+  const state: TabsListState = {
     get orientation() {
       return root.orientation()
     },
     get tabActivationDirection() {
       return root.tabActivationDirection()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -168,8 +168,8 @@ export function TabsList(props: TabsListProps): JSX.Element {
         data-activation-direction={root.tabActivationDirection()}
         {...rest}
         ref={[props.ref, (el) => setTabsListElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onKeyDown={
           composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'div'>['onKeyDown']
         }

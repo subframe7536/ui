@@ -389,14 +389,14 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     getPanelIndex,
   }
 
-  const state = (): TabsRootState => ({
+  const state: TabsRootState = {
     get orientation() {
       return orientation()
     },
     get tabActivationDirection() {
       return tabActivationDirection()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -420,8 +420,8 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         data-activation-direction={tabActivationDirection()}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </TabsRootContextProvider>
   )
