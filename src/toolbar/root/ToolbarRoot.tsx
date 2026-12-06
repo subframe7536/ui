@@ -200,24 +200,12 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     setActiveItem,
   }
 
-  const rest = omit(
-    props,
-    'disabled',
-    'loopFocus',
-    'orientation',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'onFocusIn',
-    'onKeyDown',
-  )
+  const rest = omit(props, 'disabled', 'loopFocus', 'orientation', 'ref', 'onFocusIn', 'onKeyDown')
 
   return (
     <ToolbarRootContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="toolbar"
         aria-orientation={orientation()}
@@ -225,8 +213,6 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />

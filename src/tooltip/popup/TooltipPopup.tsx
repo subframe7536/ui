@@ -93,17 +93,9 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
     }
   }
 
-  const state = (): TooltipPopupState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    instant: ctx.instantType(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const rest = omit(props, 'ref', 'onMouseEnter', 'onMouseLeave')
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onMouseEnter', 'onMouseLeave')
-
-  const reactiveState: TooltipPopupState = {
+  const state: TooltipPopupState = {
     get open() {
       return ctx.open()
     },
@@ -124,8 +116,7 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={reactiveState}
+      state={state}
       tabindex={-1}
       hidden={keepMounted() && !ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
@@ -134,8 +125,6 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
       onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
     />

@@ -227,38 +227,23 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     arrowStyles,
   }
 
-  const state = (): TooltipPositionerState => ({
-    open: ctx.open(),
-    side: resolvedSide(),
-    align: resolvedAlign(),
-    anchorHidden: anchorHidden(),
-    instant: instant(),
-  })
-
   const isInert = createMemo(
     () => !ctx.open() || ctx.trackCursorAxis() === 'both' || ctx.disableHoverablePopup(),
   )
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     const pointerEvents = isInert() ? 'none' : undefined
-    if (typeof userStyle === 'string') {
-      const pe = pointerEvents ? `pointer-events:${pointerEvents};` : ''
-      return `position:${pos};top:0;left:0;${pe}${userStyle}`
-    }
     return {
       position: pos,
       top: '0',
       left: '0',
       ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'side',
     'align',
     'sideOffset',
@@ -269,15 +254,13 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     'arrowPadding',
     'hideWhenDetached',
     'anchor',
-    'class',
-    'style',
     'ref',
     'positionMethod',
     'disableAnchorTracking',
     'collisionAvoidance',
   )
 
-  const reactiveState: TooltipPositionerState = {
+  const state: TooltipPositionerState = {
     get open() {
       return ctx.open()
     },
@@ -299,8 +282,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     <TooltipPositionerProvider value={positionerContextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={reactiveState}
+        state={state}
         role="presentation"
         hidden={keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}
@@ -311,8 +293,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
         data-instant={instant()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </TooltipPositionerProvider>
   )

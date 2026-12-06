@@ -374,15 +374,8 @@ export function TooltipTrigger<Payload = unknown>(
     ctx.setOpen(false, createTooltipChangeEventDetails(REASONS.triggerFocus, event))
   }
 
-  const state = (): TooltipTriggerState => ({
-    open: isOpenedByThisTrigger(),
-  })
-
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'handle',
     'payload',
@@ -401,7 +394,7 @@ export function TooltipTrigger<Payload = unknown>(
     'onBlur',
   )
 
-  const reactiveState: TooltipTriggerState = {
+  const state: TooltipTriggerState = {
     get open() {
       return isOpenedByThisTrigger()
     },
@@ -410,8 +403,7 @@ export function TooltipTrigger<Payload = unknown>(
   return (
     <Render
       defaultTag="button"
-      render={props.render}
-      state={reactiveState}
+      state={state}
       type={props.render === undefined ? 'button' : undefined}
       id={triggerId()}
       data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
@@ -419,8 +411,6 @@ export function TooltipTrigger<Payload = unknown>(
       {...{ [TOOLTIP_TRIGGER_IDENTIFIER]: disabled() ? undefined : '' }}
       {...rest}
       ref={[props.ref, (node) => setTriggerEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
