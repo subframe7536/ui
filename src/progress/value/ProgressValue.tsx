@@ -40,15 +40,7 @@ export function ProgressValue(props: ProgressValueProps): JSX.Element {
   }
 
   return (
-    <Render
-      defaultTag="span"
-      state={ctx.state}
-      aria-hidden="true"
-      data-complete={ctx.status() === 'complete' ? '' : undefined}
-      data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
-      data-progressing={ctx.status() === 'progressing' ? '' : undefined}
-      {...rest}
-    >
+    <Render defaultTag="span" state={ctx.state} aria-hidden="true" {...ctx.dataAttrs} {...rest}>
       {content()}
     </Render>
   )

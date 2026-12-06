@@ -50,10 +50,10 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
       return ctx.open()
     },
     get side() {
-      return positioner.side()
+      return ctx.side()
     },
     get align() {
-      return positioner.align()
+      return ctx.align()
     },
     get uncentered() {
       return positioner.arrowUncentered()
@@ -76,8 +76,8 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
       aria-hidden="true"
       data-open={ctx.open() ? '' : undefined}
       data-closed={ctx.open() ? undefined : ''}
-      data-side={positioner.side()}
-      data-align={positioner.align()}
+      data-side={ctx.side()}
+      data-align={ctx.align()}
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}

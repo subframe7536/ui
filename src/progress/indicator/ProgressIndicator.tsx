@@ -38,9 +38,7 @@ export function ProgressIndicator(props: ProgressIndicatorProps): JSX.Element {
     <Render
       defaultTag="div"
       state={ctx.state}
-      data-complete={ctx.status() === 'complete' ? '' : undefined}
-      data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
-      data-progressing={ctx.status() === 'progressing' ? '' : undefined}
+      {...ctx.dataAttrs}
       {...props}
       baseStyle={baseStyle()}
     />

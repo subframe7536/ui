@@ -10,19 +10,15 @@ export type InputMode = 'numeric' | 'decimal' | 'text'
 export interface NumberFieldRootContextValue {
   minWithDefault: Accessor<number>
   maxWithDefault: Accessor<number>
-  disabled: Accessor<boolean>
-  readOnly: Accessor<boolean>
   id: Accessor<string | undefined>
   form: Accessor<string | undefined>
   setValue: (value: number | null, details: NumberFieldRoot.ChangeEventDetails) => boolean
   getStepAmount: (event?: EventWithOptionalKeyState) => number
   incrementValue: (amount: number, params: IncrementValueParameters) => boolean
-  inputRef: { current: HTMLInputElement | null }
+  inputElement: Accessor<HTMLInputElement | null>
   setInputElement: Setter<HTMLInputElement | null>
   focusInput: () => void
   allowInputSyncRef: { current: boolean }
-  formatOptionsRef: { current: Intl.NumberFormatOptions | undefined }
-  valueRef: { current: number | null }
   lastChangedValueRef: { current: number | null }
   hasPendingCommitRef: { current: boolean }
   name: Accessor<string | undefined>
@@ -33,6 +29,7 @@ export interface NumberFieldRootContextValue {
   max: Accessor<number | undefined>
   setInputValue: Setter<string>
   locale: Accessor<Intl.LocalesArgument | undefined>
+  format: Accessor<Intl.NumberFormatOptions | undefined>
   setIsScrubbing: Setter<boolean>
   state: NumberFieldRootState
   onValueCommitted: (value: number | null, eventDetails: NumberFieldRoot.CommitEventDetails) => void

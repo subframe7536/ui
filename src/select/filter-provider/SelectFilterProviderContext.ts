@@ -3,6 +3,7 @@ import type { Accessor } from 'solid-js'
 import { createContextProvider } from '../../internals/create-context-provider'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
+import { useOptionalSelectContext } from '../root/SelectRootContext'
 
 export const SELECT_FILTER_POPUP_CLOSE_REASON = 'popup-close' as const
 
@@ -113,14 +114,8 @@ export interface SelectFilterContextValue {
   setKeyboardModality: (value: boolean) => void
 }
 
-export const [SelectFilterContextProvider, useSelectFilterContext, useOptionalSelectFilterContext] =
-  createContextProvider<SelectFilterContextValue | null>('SelectFilter', null)
-
-/**
- * Throws when a filter part renders in a select that isn't wrapped in `Select.FilterProvider`.
- */
 export function useSelectFilterPart(part: string): SelectFilterContextValue {
-  const ctx = useOptionalSelectFilterContext()
+  const ctx = useOptionalSelectContext()?.filter ?? null
   if (!ctx) {
     throw new Error(
       `Base UI: <Select.${part}> must be placed in a select wrapped in <Select.FilterProvider>. ` +

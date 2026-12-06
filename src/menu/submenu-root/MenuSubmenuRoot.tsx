@@ -7,8 +7,6 @@ import type {
   MenuRootProps,
 } from '../root/MenuRoot'
 
-import { MenuSubmenuRootProvider } from './MenuSubmenuRootContext'
-
 export interface MenuSubmenuRootState {}
 
 export type MenuSubmenuRootChangeEventReason = MenuRootChangeEventReason
@@ -43,11 +41,7 @@ export interface MenuSubmenuRootProps extends Omit<
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuSubmenuRoot(props: MenuSubmenuRootProps): JSX.Element {
-  return (
-    <MenuSubmenuRootProvider value={{ isSubmenu: true }}>
-      <MenuRootInternal {...props} isSubmenu />
-    </MenuSubmenuRootProvider>
-  )
+  return <MenuRootInternal {...props} isSubmenu />
 }
 
 export namespace MenuSubmenuRoot {

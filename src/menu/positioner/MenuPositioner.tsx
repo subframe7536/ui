@@ -336,8 +336,6 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   return (
     <MenuPositionerProvider
       value={{
-        side: ctx.side,
-        align: ctx.align,
         arrowUncentered,
         arrowStyles,
         setArrowElement,

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
 import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import {
@@ -30,7 +30,6 @@ import {
   useOptionalMenuFilterProviderContext,
 } from '../filter-provider/MenuFilterProviderContext'
 import type { MenuFilterProviderChangeEventDetails } from '../filter-provider/MenuFilterProviderOptions'
-import { MenuFilterContextProvider } from '../filter-root/MenuFilterContext'
 import type {
   MenuFilterContextValue,
   MenuFilterItemRegistration,
@@ -395,7 +394,6 @@ export function MenuRootInternal<Payload = unknown>(
     closeDelay: 0,
   })
   const [stickIfOpen, setStickIfOpen] = createSignal(false)
-  const allowMouseUpTrigger = { current: false }
 
   const localTriggers = new Map<string, MenuTriggerRegistration<Payload>>()
   const childSubmenus = new Map<
@@ -811,22 +809,6 @@ export function MenuRootInternal<Payload = unknown>(
     })
   })
 
-  // Wire ContextMenuRootContext actionsRef & positionerRef
-  createEffect(
-    () => ({ p: parent(), posEl: positionerElement() }),
-    ({ p, posEl }) => {
-      if (p.type !== 'context-menu') {
-        return
-      }
-      p.context.positionerRef.current = posEl
-      p.context.actionsRef.current = {
-        setOpen(nextOpen, details) {
-          setOpen(nextOpen, details.reason, details.event)
-        },
-      }
-    },
-  )
-
   // Expose imperative actionsRef
   createEffect(
     () => props.actionsRef,
@@ -1146,6 +1128,7 @@ export function MenuRootInternal<Payload = unknown>(
     closeParentOnEsc,
     parent,
     nested,
+    isSubmenu: Boolean(untrack(() => props.isSubmenu)),
     rootId,
     popupId,
     setPopupId,
@@ -1171,10 +1154,8 @@ export function MenuRootInternal<Payload = unknown>(
     instantType,
     activationDirection,
     activeHoverConfig,
-    setActiveHoverConfig,
     stickIfOpen,
     setStickIfOpen,
-    allowMouseUpTrigger,
     virtualFocus: () => hasFilter,
     get filterContext() {
       return filterContextValue
@@ -1199,7 +1180,6 @@ export function MenuRootInternal<Payload = unknown>(
     closeOtherSubmenus,
     closeAllSubmenus,
     containsInTree,
-    isTopInOverlayStack: () => isTopOverlay(layerEntry),
     unmount,
   }
 
@@ -1233,24 +1213,11 @@ export function MenuRootInternal<Payload = unknown>(
   }
 
   return (
-    <Show
-      when={hasFilter}
-      fallback={
-        <MenuFilterContextProvider value={null}>
-          <MenuRootProvider value={contextValue as MenuRootContextValue}>
-            {renderChildren()}
-          </MenuRootProvider>
-        </MenuFilterContextProvider>
-      }
-    >
-      <MenuFilterProviderContextProvider value={null}>
-        <MenuFilterContextProvider value={filterContextValue}>
-          <MenuRootProvider value={contextValue as MenuRootContextValue}>
-            {renderChildren()}
-          </MenuRootProvider>
-        </MenuFilterContextProvider>
-      </MenuFilterProviderContextProvider>
-    </Show>
+    <MenuFilterProviderContextProvider value={null}>
+      <MenuRootProvider value={contextValue as MenuRootContextValue}>
+        {renderChildren()}
+      </MenuRootProvider>
+    </MenuFilterProviderContextProvider>
   )
 }
 

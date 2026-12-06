@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
-import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed } from '../../internals/overlay/dom'
@@ -9,7 +8,6 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuRootContext } from '../../menu/root/MenuRootContext'
-import type { MenuRootChangeEventDetails } from '../../menu/root/MenuRootContext'
 import { findRootOwnerId } from '../../menu/utils/findRootOwnerId'
 import { useContextMenuRootContext } from '../root/ContextMenuRootContext'
 
@@ -26,25 +24,6 @@ export interface ContextMenuTriggerProps extends BaseUIComponentProps<
   'div',
   ContextMenuTriggerState
 > {}
-
-function makeDetails(
-  reason: MenuRootChangeEventDetails['reason'],
-  event: Event,
-): MenuRootChangeEventDetails {
-  const base = createChangeEventDetails(reason, event)
-  return {
-    ...base,
-    cancel: base.cancel,
-    allowPropagation: base.allowPropagation,
-    get isCanceled() {
-      return base.isCanceled
-    },
-    get isPropagationAllowed() {
-      return base.isPropagationAllowed
-    },
-    preventUnmountOnClose() {},
-  } as unknown as MenuRootChangeEventDetails
-}
 
 /**
  * An area that opens the menu on right click or long press.
@@ -86,7 +65,6 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
   function handleLongPress(x: number, y: number, event: MouseEvent | TouchEvent) {
     const isTouchEvent = event.type.startsWith('touch')
     const size = isTouchEvent ? 10 : 0
-    ctxMenu.initialCursorPoint.current = { x, y }
     ctxMenu.setAnchor({
       getBoundingClientRect() {
         return {
@@ -106,7 +84,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     })
 
     allowMouseUp = false
-    ctxMenu.actionsRef.current?.setOpen(true, makeDetails(REASONS.triggerPress, event))
+    menuCtx.setOpen(true, REASONS.triggerPress, event)
 
     clearAllowMouseUpTimer()
     allowMouseUpTimer = setTimeout(() => {
@@ -119,7 +97,6 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     if (untrack(menuCtx.disabled)) {
       return
     }
-    ctxMenu.allowMouseUpTrigger.current = true
     event.preventDefault()
     event.stopPropagation()
     handleLongPress(event.clientX, event.clientY, event)
@@ -131,7 +108,6 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     document.addEventListener(
       'mouseup',
       (mouseEvent) => {
-        ctxMenu.allowMouseUpTrigger.current = false
         if (!allowMouseUp) {
           return
         }
@@ -139,11 +115,8 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
         allowMouseUp = false
 
         const target = mouseEvent.target as Node | null
-        if (
-          ctxMenu.positionerRef.current &&
-          target &&
-          containsComposed(ctxMenu.positionerRef.current, target)
-        ) {
+        const posEl = untrack(menuCtx.positionerElement)
+        if (posEl && target && containsComposed(posEl, target)) {
           return
         }
         const rootId = untrack(ctxMenu.rootId)
@@ -151,7 +124,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
           return
         }
 
-        ctxMenu.actionsRef.current?.setOpen(false, makeDetails(REASONS.cancelOpen, mouseEvent))
+        menuCtx.setOpen(false, REASONS.cancelOpen, mouseEvent)
       },
       { once: true, signal: controller.signal },
     )
@@ -167,7 +140,6 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
       cancelLongPress()
       return
     }
-    ctxMenu.allowMouseUpTrigger.current = false
     if (event.touches.length !== 1) {
       cancelLongPress()
       return

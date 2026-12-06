@@ -4,13 +4,13 @@ import { createContextProvider } from '../../internals/create-context-provider'
 
 import type { ProgressRootState, ProgressStatus } from './ProgressRoot'
 
+export interface ProgressRootDataAttrs {
+  readonly 'data-complete': '' | undefined
+  readonly 'data-indeterminate': '' | undefined
+  readonly 'data-progressing': '' | undefined
+}
+
 export interface ProgressRootContextValue {
-  /**
-   * The value clamped to the range. `null` while the progress is indeterminate.
-   */
-  clampedValue: Accessor<number | null>
-  format: Accessor<Intl.NumberFormatOptions | undefined>
-  locale: Accessor<Intl.LocalesArgument | undefined>
   /**
    * The value normalized to a `0`–`100` percentage of the range, clamped to those bounds.
    * `null` while the progress is indeterminate.
@@ -40,6 +40,10 @@ export interface ProgressRootContextValue {
    * Returns the current component state.
    */
   state: ProgressRootState
+  /**
+   * Shared `data-*` attributes reflecting the progress status.
+   */
+  dataAttrs: ProgressRootDataAttrs
 }
 
 /**

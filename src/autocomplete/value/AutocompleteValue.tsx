@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 
-import { useComboboxInputValueContext } from '../../combobox/root/ComboboxRootContext'
+import { useComboboxRootContext } from '../../combobox/root/ComboboxRootContext'
 
 export interface AutocompleteValueState {}
 
@@ -15,7 +15,7 @@ export interface AutocompleteValueProps {
  * Documentation: [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete)
  */
 export function AutocompleteValue(props: AutocompleteValueProps): JSX.Element {
-  const inputValue = useComboboxInputValueContext()
+  const { inputValue } = useComboboxRootContext()
 
   const content = (): JSX.Element => {
     const children = props.children

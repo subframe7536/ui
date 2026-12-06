@@ -17,16 +17,7 @@ export interface ProgressTrackProps extends BaseUIComponentProps<'div', Progress
  */
 export function ProgressTrack(props: ProgressTrackProps): JSX.Element {
   const ctx = useProgressRootContext()
-  return (
-    <Render
-      defaultTag="div"
-      state={ctx.state}
-      data-complete={ctx.status() === 'complete' ? '' : undefined}
-      data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
-      data-progressing={ctx.status() === 'progressing' ? '' : undefined}
-      {...props}
-    />
-  )
+  return <Render defaultTag="div" state={ctx.state} {...ctx.dataAttrs} {...props} />
 }
 
 export namespace ProgressTrack {

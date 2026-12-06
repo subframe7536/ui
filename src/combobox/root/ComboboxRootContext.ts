@@ -153,6 +153,7 @@ export interface ComboboxRootContextValue {
   setInputFocused: (focused: boolean) => void
   // Store items (for ComboboxValue label resolution when items are not projected)
   storeItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
+  filteredItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>>>
   // Selection event ref for keyboard Enter -> item.click() attribution
   selectionEventRef: { current: MouseEvent | PointerEvent | KeyboardEvent | null }
   // Clear selection / input helper
@@ -163,22 +164,3 @@ export interface ComboboxRootContextValue {
 
 export const [ComboboxRootContextProvider, useComboboxRootContext, useOptionalComboboxRootContext] =
   createContextProvider<ComboboxRootContextValue>('ComboboxRoot')
-
-export interface ComboboxDerivedItemsContextValue {
-  filteredItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>>>
-  items: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
-  hasItems: Accessor<boolean>
-  isGrouped: Accessor<boolean>
-}
-
-export const [
-  ComboboxDerivedItemsContextProvider,
-  useComboboxDerivedItemsContext,
-  useOptionalComboboxDerivedItemsContext,
-] = createContextProvider<ComboboxDerivedItemsContextValue>('ComboboxDerivedItems')
-
-export const [
-  ComboboxInputValueContextProvider,
-  useComboboxInputValueContext,
-  useOptionalComboboxInputValueContext,
-] = createContextProvider<Accessor<string>>('ComboboxInputValue')

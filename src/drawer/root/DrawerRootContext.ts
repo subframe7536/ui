@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
@@ -8,9 +9,10 @@ import type { DrawerRootSnapPointChangeEventDetails } from './DrawerRoot'
 export type DrawerSwipeDirection = SwipeDirection
 export type DrawerSnapPoint = number | string
 
-export interface DrawerNestedSwipeProgressStore {
-  getSnapshot: () => number
-  subscribe: (listener: () => void) => () => void
+export interface DrawerViewportSwipeContextValue {
+  swiping: Accessor<boolean>
+  getDragStyles: () => JSX.CSSProperties
+  swipeStrength: Accessor<number | null>
 }
 
 export interface DrawerRootContextValue {
@@ -78,9 +80,9 @@ export interface DrawerRootContextValue {
    */
   nestedSwiping: Accessor<boolean>
   /**
-   * Provides nested swipe progress without re-rendering the drawer tree.
+   * Provides nested swipe progress as a reactive accessor.
    */
-  nestedSwipeProgressStore: DrawerNestedSwipeProgressStore
+  nestedSwipeProgress: Accessor<number>
   /**
    * Called by a nested drawer to report whether it is still present (open or transitioning out).
    */
@@ -124,6 +126,8 @@ export interface DrawerRootContextValue {
    */
   viewportElement: Accessor<HTMLElement | undefined>
   setViewportElement: (el: HTMLElement | undefined) => void
+  viewportSwipe: Accessor<DrawerViewportSwipeContextValue | undefined>
+  setViewportSwipe: (swipe: DrawerViewportSwipeContextValue | undefined) => void
 }
 
 const [DrawerRootProvider, _useDrawerRootContext, useOptionalDrawerRootContext] =

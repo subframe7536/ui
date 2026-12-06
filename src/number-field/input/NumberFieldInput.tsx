@@ -67,14 +67,14 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const controlSource = Symbol('number-field-input')
-  const setFocused = useSetFieldFocused(root.disabled, inputElement)
+  const setFocused = useSetFieldFocused(() => root.state.disabled, inputElement)
 
   const blockRevalidationRef = { current: false }
   const pendingCaretRef: { current: number | null } = { current: null }
 
   createEffect(
     () => ({
-      enabled: !root.disabled(),
+      enabled: !root.state.disabled,
       id: root.id(),
       name: root.nameProp(),
       value: root.state.value,
@@ -85,7 +85,11 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
         return
       }
       field.registerFieldControl(controlSource, {
-        controlRef: root.inputRef,
+        controlRef: {
+          get current() {
+            return untrack(inputElement)
+          },
+        },
         id: currentId,
         name: currentPropName,
         value: currentValue,
@@ -98,8 +102,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       return
     }
     field.registerFieldControl(controlSource, undefined)
-    if (root.inputRef.current === untrack(inputElement)) {
-      root.inputRef.current = null
+    if (untrack(root.inputElement) === untrack(inputElement)) {
       root.setInputElement(null)
     }
   })
@@ -147,7 +150,6 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   )
 
   const assignRef = (el: HTMLInputElement): void => {
-    root.inputRef.current = el
     root.setInputElement(el)
     setInputElement(el)
     el.value = untrack(() => root.state.inputValue)
@@ -204,7 +206,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       return
     }
 
-    const formatOptions = root.formatOptionsRef.current
+    const formatOptions = untrack(root.format)
 
     let committed = hadManualInput
       ? parseNumber(currentInputValue, currentLocale, formatOptions)
@@ -281,11 +283,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     }
 
     root.allowInputSyncRef.current = false
-    const parsedValue = parseNumber(
-      targetValue,
-      untrack(root.locale),
-      root.formatOptionsRef.current,
-    )
+    const parsedValue = parseNumber(targetValue, untrack(root.locale), untrack(root.format))
 
     root.setInputValue(targetValue)
 
@@ -323,7 +321,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     const currentLocale = untrack(root.locale)
     const { decimal, currency, percentSign } = getNumberLocaleDetails(
       currentLocale,
-      root.formatOptionsRef.current,
+      untrack(root.format),
     )
 
     const currentInputValue = currentState.inputValue
@@ -395,7 +393,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     }
 
     const currentValue = hadManualInput
-      ? parseNumber(currentInputValue, currentLocale, root.formatOptionsRef.current)
+      ? parseNumber(currentInputValue, currentLocale, untrack(root.format))
       : null
 
     const amount = root.getStepAmount(event)
@@ -411,7 +409,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     }
     if (isStepKey) {
       if (!hadManualInput) {
-        root.lastChangedValueRef.current = root.valueRef.current
+        root.lastChangedValueRef.current = untrack(() => root.state.value)
       }
       changed = root.incrementValue(amount, {
         direction: event.key === 'ArrowUp' ? 1 : -1,
@@ -456,7 +454,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       pastedData +
       currentState.inputValue.slice(selectionEnd)
 
-    const parsedValue = parseNumber(nextText, untrack(root.locale), root.formatOptionsRef.current)
+    const parsedValue = parseNumber(nextText, untrack(root.locale), untrack(root.format))
 
     if (parsedValue !== null) {
       root.allowInputSyncRef.current = false

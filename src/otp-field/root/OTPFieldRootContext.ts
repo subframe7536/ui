@@ -13,10 +13,8 @@ export interface OTPFieldSlotItem extends CompositeItem {
 export interface OTPFieldRootContextValue {
   activeIndex: Accessor<number>
   autoComplete: Accessor<string | undefined>
-  disabled: Accessor<boolean>
   form: Accessor<string | undefined>
   focusInput: (index: number) => void
-  queueFocusInput: (index: number, value: string) => void
   getInputId: (index: number) => string | undefined
   handleInputBlur: (event: FocusEvent) => void
   handleInputFocus: (index: number, event: FocusEvent & { currentTarget: HTMLInputElement }) => void
@@ -27,14 +25,17 @@ export interface OTPFieldRootContextValue {
   mask: Accessor<boolean>
   pattern: Accessor<string | undefined>
   reportValueInvalid: (value: string, details: OTPFieldRoot.InvalidEventDetails) => void
-  readOnly: Accessor<boolean>
-  required: Accessor<boolean>
-  normalizeValue: Accessor<((value: string) => string) | undefined>
+  normalizeInput: (
+    rawValue: string,
+    replaceAtIndex?: number,
+  ) => readonly [normalizedDigits: string, nextValue: string, didRejectCharacters: boolean]
   setFocused: Setter<boolean>
-  setValue: (value: string, details: OTPFieldRoot.ChangeEventDetails) => string | null
+  setValue: (
+    value: string,
+    details: OTPFieldRoot.ChangeEventDetails,
+    focusIndex?: number,
+  ) => string | null
   state: OTPFieldRootState
-  validationType: Accessor<OTPFieldRoot.ValidationType>
-  value: Accessor<string>
   registerInput: (item: OTPFieldSlotItem) => () => void
   getInputIndex: (item: OTPFieldSlotItem) => number
 }

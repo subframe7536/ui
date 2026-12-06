@@ -143,7 +143,7 @@ export function createToastProviderState(
   const [viewport, setViewport] = createSignal<HTMLElement | null>(null)
   const [prevFocusElement, setPrevFocusElement] = createSignal<HTMLElement | null>(null)
 
-  // Synchronous mirrors for immediate timer pause/resume checks before Solid 2 flushes memos.
+  // Synchronous mirrors for immediate timer pause/resume checks before Solid 2 flushes signals.
   let hoveringNow = false
   let focusedNow = false
   let windowFocusedNow = true

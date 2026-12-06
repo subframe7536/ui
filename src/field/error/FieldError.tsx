@@ -114,20 +114,9 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     return vd.error
   })
 
-  const [lastError, setLastError] = createSignal<string | Array<string> | null | undefined>(
-    untrack(resolvedError),
+  const displayError = createMemo<string | Array<string> | null | undefined>((prev) =>
+    rendered() ? resolvedError() : (prev ?? untrack(resolvedError)),
   )
-
-  createEffect(
-    () => ({ isRendered: rendered(), err: resolvedError() }),
-    ({ isRendered, err }) => {
-      if (isRendered) {
-        setLastError(err)
-      }
-    },
-  )
-
-  const displayError = () => (rendered() ? resolvedError() : lastError())
 
   const state: FieldErrorState = mergeGetterState(fieldState, {
     get transitionStatus() {

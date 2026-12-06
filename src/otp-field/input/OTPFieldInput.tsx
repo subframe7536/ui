@@ -13,12 +13,7 @@ import { OTP_INPUT_PASTE_REASON } from '../root/OTPFieldRoot'
 import type { OTPFieldRootState } from '../root/OTPFieldRoot'
 import { useOTPFieldRootContext } from '../root/OTPFieldRootContext'
 import type { OTPFieldSlotItem } from '../root/OTPFieldRootContext'
-import {
-  isAndroidPlatform,
-  normalizeOTPValueWithDetails,
-  removeOTPCharacter,
-  replaceOTPValue,
-} from '../utils/otp'
+import { isAndroidPlatform, removeOTPCharacter } from '../utils/otp'
 
 export interface OTPFieldInputState extends Omit<OTPFieldRootState, 'filled' | 'value'> {
   /**
@@ -71,7 +66,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
         return
       }
       defaultValueInitialized = true
-      el.defaultValue = untrack(root.value)[idx] ?? ''
+      el.defaultValue = untrack(() => root.state.value)[idx] ?? ''
     },
   )
 
@@ -80,7 +75,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     return idx >= 0 ? idx : 0
   }
 
-  const setFocused = useSetFieldFocused(root.disabled, inputElement, root.setFocused)
+  const setFocused = useSetFieldFocused(() => root.state.disabled, inputElement, root.setFocused)
 
   // While an IME composition is active, Safari exposes the in-progress text through `input`/`change`
   // as an accumulating string (`d`, then `dd`, then `ddd`). Committing those intermediate values
@@ -88,7 +83,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   // and committed once on `compositionend`.
   const [composingValue, setComposingValue] = createSignal<string | null>(null)
 
-  const slotValue = (): string => root.value()[index()] ?? ''
+  const slotValue = (): string => root.state.value[index()] ?? ''
   const displayedValue = (): string => composingValue() ?? slotValue()
   const inputState: OTPFieldInputState = mergeGetterState(root.state, {
     get value() {
@@ -131,18 +126,11 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     event: Event & { currentTarget: HTMLInputElement },
   ): void {
     const currentLength = untrack(root.length)
-    const currentValidationType = untrack(root.validationType)
-    const currentNormalizeValue = untrack(root.normalizeValue)
-    const currentValue = untrack(root.value)
+    const currentValue = untrack(() => root.state.value)
     const currentIndex = untrack(index)
     const currentSlotValue = untrack(slotValue)
 
-    const [nextDigits, didRejectCharacters] = normalizeOTPValueWithDetails(
-      rawValue,
-      currentLength,
-      currentValidationType,
-      currentNormalizeValue,
-    )
+    const [nextDigits, nextValue, didRejectCharacters] = root.normalizeInput(rawValue, currentIndex)
 
     if (didRejectCharacters) {
       root.reportValueInvalid(rawValue, createGenericEventDetails(reason, event))
@@ -171,23 +159,12 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     }
 
     const committedValue = root.setValue(
-      replaceOTPValue(
-        currentValue,
-        currentIndex,
-        nextDigits,
-        currentLength,
-        currentValidationType,
-        currentNormalizeValue,
-      ),
+      nextValue,
       createChangeEventDetails(reason, event),
+      Math.min(currentIndex + nextDigits.length, currentLength - 1),
     )
 
-    if (committedValue !== undefined && committedValue !== null) {
-      root.queueFocusInput(
-        Math.min(currentIndex + nextDigits.length, currentLength - 1),
-        committedValue,
-      )
-    } else {
+    if (committedValue === undefined || committedValue === null) {
       const restored = untrack(slotValue)
       if (event.currentTarget.value !== restored) {
         event.currentTarget.value = restored
@@ -196,7 +173,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   }
 
   const handleMouseDown = (event: MouseEvent & { currentTarget: HTMLInputElement }): void => {
-    if (event.defaultPrevented || untrack(root.disabled)) {
+    if (event.defaultPrevented || untrack(() => root.state.disabled)) {
       return
     }
 
@@ -205,7 +182,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   }
 
   const handleFocus = (event: FocusEvent & { currentTarget: HTMLInputElement }): void => {
-    if (event.defaultPrevented || untrack(root.disabled)) {
+    if (event.defaultPrevented || untrack(() => root.state.disabled)) {
       return
     }
 
@@ -240,13 +217,17 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
 
     setComposingValue(null)
 
-    if (!untrack(root.disabled) && !untrack(root.readOnly)) {
+    if (!untrack(() => root.state.disabled) && !untrack(() => root.state.readOnly)) {
       commitValue(event.currentTarget.value, REASONS.inputChange, event)
     }
   }
 
   const handleInputOrChange = (event: Event & { currentTarget: HTMLInputElement }): void => {
-    if (event.defaultPrevented || untrack(root.disabled) || untrack(root.readOnly)) {
+    if (
+      event.defaultPrevented ||
+      untrack(() => root.state.disabled) ||
+      untrack(() => root.state.readOnly)
+    ) {
       return
     }
 
@@ -281,14 +262,14 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     // The IME owns editing until `compositionend`, so OTP commands must not run on them.
     if (
       event.defaultPrevented ||
-      untrack(root.disabled) ||
+      untrack(() => root.state.disabled) ||
       (untrack(composingValue) !== undefined && untrack(composingValue) !== null)
     ) {
       return
     }
 
     const currentLength = untrack(root.length)
-    const currentValue = untrack(root.value)
+    const currentValue = untrack(() => root.state.value)
     const currentIndex = untrack(index)
     const currentSlotValue = untrack(slotValue)
 
@@ -328,19 +309,12 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       return
     }
 
-    if (untrack(root.readOnly)) {
+    if (untrack(() => root.state.readOnly)) {
       return
     }
 
     function setKeyboardValue(nextValue: string, targetIndex: number): void {
-      const committedValue = root.setValue(
-        nextValue,
-        createChangeEventDetails(REASONS.keyboard, event),
-      )
-
-      if (committedValue !== undefined && committedValue !== null) {
-        root.queueFocusInput(targetIndex, committedValue)
-      }
+      root.setValue(nextValue, createChangeEventDetails(REASONS.keyboard, event), targetIndex)
     }
 
     if (event.key === 'Backspace' && hasBoundaryModifier) {
@@ -381,7 +355,11 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   }
 
   const handlePaste = (event: ClipboardEvent & { currentTarget: HTMLInputElement }): void => {
-    if (event.defaultPrevented || untrack(root.disabled) || untrack(root.readOnly)) {
+    if (
+      event.defaultPrevented ||
+      untrack(() => root.state.disabled) ||
+      untrack(() => root.state.readOnly)
+    ) {
       return
     }
 
@@ -427,15 +405,15 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       enterkeyhint={index() === root.length() - 1 ? 'done' : 'next'}
       maxlength={index() === 0 ? root.length() : undefined}
       tabindex={root.activeIndex() === index() ? 0 : -1}
-      disabled={root.disabled()}
+      disabled={root.state.disabled}
       form={root.form()}
       pattern={root.pattern()}
-      readonly={root.readOnly()}
-      required={root.required()}
+      readonly={root.state.readOnly}
+      required={root.state.required}
       aria-labelledby={
         ariaLabel() === undefined || ariaLabel() === null ? inheritedLabel() : undefined
       }
-      aria-invalid={!root.disabled() && root.invalid() ? 'true' : undefined}
+      aria-invalid={!root.state.disabled && root.invalid() ? 'true' : undefined}
       aria-label={ariaLabel()}
       data-complete={inputState.complete ? '' : undefined}
       data-filled={inputState.filled ? '' : undefined}

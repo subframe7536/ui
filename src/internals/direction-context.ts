@@ -9,15 +9,22 @@ export interface DirectionContextValue {
 }
 
 const DEFAULT_DIRECTION: Accessor<TextDirection> = () => 'ltr'
+const DEFAULT_DIRECTION_CONTEXT: DirectionContextValue = {
+  direction: DEFAULT_DIRECTION,
+}
 
-export const [DirectionContextProvider, , useOptionalDirectionContext] =
-  createContextProvider<DirectionContextValue>('Direction')
+export const [DirectionContextProvider, useDirectionContext] =
+  createContextProvider<DirectionContextValue>('Direction', DEFAULT_DIRECTION_CONTEXT)
+
+export function useOptionalDirectionContext(): DirectionContextValue | undefined {
+  const context = useDirectionContext()
+  return context === DEFAULT_DIRECTION_CONTEXT ? undefined : context
+}
 
 /**
  * Returns a reactive accessor for the text direction provided by the nearest `<DirectionProvider>`,
  * defaulting to `'ltr'` when rendered outside a provider.
  */
 export function useDirection(): Accessor<TextDirection> {
-  const context = useOptionalDirectionContext()
-  return context ? context.direction : DEFAULT_DIRECTION
+  return useDirectionContext().direction
 }

@@ -1,7 +1,7 @@
 import { untrack } from 'solid-js'
 
 import type { Side } from '../../internals/types'
-import { useComboboxDerivedItemsContext } from '../root/ComboboxRootContext'
+import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import type { ComboboxRootContextValue } from '../root/ComboboxRootContext'
 
 /**
@@ -19,7 +19,7 @@ export function usePopupSide(ctx: ComboboxRootContextValue): Side | null {
  * Whether the filtered list has no items to show.
  */
 export function useListEmpty(): boolean {
-  return useComboboxDerivedItemsContext().filteredItems().length === 0
+  return useComboboxRootContext().filteredItems().length === 0
 }
 
 /**

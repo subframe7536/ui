@@ -20,7 +20,6 @@ import type {
   Side,
 } from '../../internals/types'
 import { clamp } from '../../internals/utils'
-import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPositionerState extends Record<string, unknown> {
@@ -153,7 +152,7 @@ function clearAlignStyles(positioner: HTMLElement | undefined, popup: HTMLElemen
  */
 export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   const ctx = useSelectContext()
-  const filterCtx = useOptionalSelectFilterContext() ?? null
+  const filterCtx = ctx.filter
   const directionCtx = useOptionalDirectionContext()
   const [el, setEl] = createSignal<HTMLElement>()
   const [positioned, setPositioned] = createSignal(false)

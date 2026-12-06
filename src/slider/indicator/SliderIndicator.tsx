@@ -50,16 +50,16 @@ export interface SliderIndicatorProps extends BaseUIComponentProps<'div', Slider
  * Documentation: [Base UI Slider](https://base-ui.com/react/components/slider)
  */
 export function SliderIndicator(props: SliderIndicatorProps): JSX.Element {
-  const { indicatorPosition, inset, max, min, orientation, state, values } = useSliderRootContext()
+  const { indicatorPosition, inset, state } = useSliderRootContext()
 
   const computedStyle = (): JSX.CSSProperties => {
-    const vertical = orientation() === 'vertical'
-    const currentValues = values()
+    const vertical = state.orientation === 'vertical'
+    const currentValues = state.values
     const range = currentValues.length > 1
     const isInset = inset()
     const pos = indicatorPosition()
-    const start = isInset ? pos[0] : valueToPercent(currentValues[0]!, min(), max())
-    const end = isInset ? pos[1] : valueToPercent(currentValues.at(-1)!, min(), max())
+    const start = isInset ? pos[0] : valueToPercent(currentValues[0]!, state.min, state.max)
+    const end = isInset ? pos[1] : valueToPercent(currentValues.at(-1)!, state.min, state.max)
     return getIndicatorStyles(vertical, range, isInset, start, end)
   }
 

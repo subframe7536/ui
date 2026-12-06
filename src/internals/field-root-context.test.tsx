@@ -50,11 +50,6 @@ function createMockFieldContext(options?: {
     validityData,
     setValidityData,
     disabled,
-    valid,
-    dirty,
-    touched,
-    filled,
-    focused,
     setTouched,
     setDirty,
     setFilled,
@@ -119,11 +114,11 @@ describe('field-root-context', () => {
     expect(captured!.name()).toBeUndefined()
     expect(captured!.disabled()).toBeUndefined()
     expect(captured!.invalid()).toBeUndefined()
-    expect(captured!.valid()).toBeNull()
-    expect(captured!.dirty()).toBe(false)
-    expect(captured!.touched()).toBe(false)
-    expect(captured!.filled()).toBe(false)
-    expect(captured!.focused()).toBe(false)
+    expect(captured!.state.valid).toBeNull()
+    expect(captured!.state.dirty).toBe(false)
+    expect(captured!.state.touched).toBe(false)
+    expect(captured!.state.filled).toBe(false)
+    expect(captured!.state.focused).toBe(false)
     expect(captured!.validationMode()).toBe('onSubmit')
     expect(captured!.shouldValidateOnChange()).toBe(false)
     expect(captured!.state).toEqual(DEFAULT_FIELD_ROOT_STATE)
@@ -271,7 +266,7 @@ describe('field-root-context', () => {
 
     function Status() {
       const ctx = useFieldRootContext(false)
-      return <div data-testid="focused">{String(ctx.focused())}</div>
+      return <div data-testid="focused">{String(ctx.state.focused)}</div>
     }
 
     render(() => (

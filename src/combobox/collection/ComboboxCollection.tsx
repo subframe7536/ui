@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { For, untrack } from 'solid-js'
 
-import { useComboboxDerivedItemsContext } from '../root/ComboboxRootContext'
-
-import { useGroupCollectionContext } from './GroupCollectionContext'
+import { useOptionalComboboxGroupContext } from '../group/ComboboxGroupContext'
+import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxCollectionState {}
 
@@ -20,10 +19,10 @@ export interface ComboboxCollectionProps {
  * Documentation: [Base UI Combobox](https://base-ui.com/react/components/combobox)
  */
 export function ComboboxCollection(props: ComboboxCollectionProps): JSX.Element {
-  const derived = useComboboxDerivedItemsContext()
-  const groupCtx = useGroupCollectionContext()
+  const rootCtx = useComboboxRootContext()
+  const groupCtx = useOptionalComboboxGroupContext()
 
-  const itemsToRender = () => (groupCtx ? groupCtx.items() : derived.filteredItems())
+  const itemsToRender = () => groupCtx?.items?.() ?? rootCtx.filteredItems()
 
   return <For each={itemsToRender()}>{(item, index) => props.children(item, untrack(index))}</For>
 }

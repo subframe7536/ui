@@ -420,7 +420,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   )
 
   return (
-    <SwitchRootContext value={{ state }}>
+    <SwitchRootContext value={state}>
       <Render
         defaultTag="span"
         state={state}

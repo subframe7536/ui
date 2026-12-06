@@ -8,7 +8,7 @@ import type { BaseUIComponentProps } from '../../internals/types'
 import { VISUALLY_HIDDEN_STYLE, clamp, valueToPercent } from '../../internals/utils'
 
 import { ProgressRootProvider } from './ProgressRootContext'
-import type { ProgressRootContextValue } from './ProgressRootContext'
+import type { ProgressRootContextValue, ProgressRootDataAttrs } from './ProgressRootContext'
 
 export type ProgressStatus = 'indeterminate' | 'progressing' | 'complete'
 
@@ -115,10 +115,19 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
       : current.defaultAriaValueText
   }
 
+  const dataAttrs: ProgressRootDataAttrs = {
+    get 'data-complete'() {
+      return status() === 'complete' ? '' : undefined
+    },
+    get 'data-indeterminate'() {
+      return status() === 'indeterminate' ? '' : undefined
+    },
+    get 'data-progressing'() {
+      return status() === 'progressing' ? '' : undefined
+    },
+  }
+
   const contextValue: ProgressRootContextValue = {
-    clampedValue: () => metrics().clampedValue,
-    format: () => props.format,
-    locale: () => props.locale,
     percentageValue: () => metrics().percentageValue,
     value: () => props.value,
     formattedValue: () => metrics().formattedValue,
@@ -126,6 +135,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     labelId,
     setLabelId,
     state,
+    dataAttrs,
   }
 
   const rest = omit(
@@ -150,9 +160,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
         aria-valuemin={min()}
         aria-valuenow={metrics().clampedValue ?? undefined}
         aria-valuetext={ariaValueText()}
-        data-complete={status() === 'complete' ? '' : undefined}
-        data-indeterminate={status() === 'indeterminate' ? '' : undefined}
-        data-progressing={status() === 'progressing' ? '' : undefined}
+        {...dataAttrs}
         {...rest}
       >
         {props.children}

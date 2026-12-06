@@ -148,12 +148,12 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
       data-readonly={ctx.readOnly() ? '' : undefined}
       data-popup-side={popupSide() ?? undefined}
       data-required={ctx.required() ? '' : undefined}
-      data-valid={fieldCtx.valid() === true ? '' : undefined}
-      data-invalid={fieldCtx.valid() === false ? '' : undefined}
-      data-touched={fieldCtx.touched() ? '' : undefined}
-      data-dirty={fieldCtx.dirty() ? '' : undefined}
-      data-filled={fieldCtx.filled() ? '' : undefined}
-      data-focused={fieldCtx.focused() ? '' : undefined}
+      data-valid={fieldCtx.state.valid === true ? '' : undefined}
+      data-invalid={fieldCtx.state.valid === false ? '' : undefined}
+      data-touched={fieldCtx.state.touched ? '' : undefined}
+      data-dirty={fieldCtx.state.dirty ? '' : undefined}
+      data-filled={fieldCtx.state.filled ? '' : undefined}
+      data-focused={fieldCtx.state.focused ? '' : undefined}
       data-list-empty={listEmpty() ? '' : undefined}
       data-placeholder={ctx.selectionMode() !== 'none' && placeholder() ? '' : undefined}
       {...rest}

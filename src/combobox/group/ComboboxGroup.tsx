@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, Show } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { GroupCollectionContextProvider } from '../collection/GroupCollectionContext'
 
 import { ComboboxGroupContextProvider } from './ComboboxGroupContext'
 
@@ -27,18 +26,10 @@ export function ComboboxGroup(props: ComboboxGroupProps): JSX.Element {
 
   const rest = omit(props, 'items')
 
-  const renderGroup = () => (
-    <ComboboxGroupContextProvider value={{ labelId, setLabelId }}>
+  return (
+    <ComboboxGroupContextProvider value={{ labelId, setLabelId, items: () => props.items }}>
       <Render defaultTag="div" role="group" aria-labelledby={labelId()} {...rest} />
     </ComboboxGroupContextProvider>
-  )
-
-  return (
-    <Show when={props.items !== undefined} fallback={renderGroup()}>
-      <GroupCollectionContextProvider value={{ items: () => props.items ?? [] }}>
-        {renderGroup()}
-      </GroupCollectionContextProvider>
-    </Show>
   )
 }
 

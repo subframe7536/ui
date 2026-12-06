@@ -1,7 +1,7 @@
 import type { Accessor } from 'solid-js'
 
-import { createContextProvider } from '../../internals/create-context-provider'
 import type { MenuFilterProviderChangeEventDetails } from '../filter-provider/MenuFilterProviderOptions'
+import { useOptionalMenuRootContext } from '../root/MenuRootContext'
 
 export interface MenuFilterItemRegistration {
   id: string
@@ -26,13 +26,8 @@ export interface MenuFilterContextValue {
   isFilteringDisabled: Accessor<boolean>
 }
 
-const [MenuFilterContextProvider, useMenuFilterContext, useOptionalMenuFilterContext] =
-  createContextProvider<MenuFilterContextValue | null>(
-    'Base UI: MenuFilterContext is missing. Wrap the menu root in <Menu.FilterProvider>.',
-  )
-
 export function useMenuFilterPart(partName: string): MenuFilterContextValue {
-  const ctx = useOptionalMenuFilterContext()
+  const ctx = useOptionalMenuRootContext()?.filterContext ?? null
   if (!ctx) {
     throw new Error(
       `Base UI: <Menu.${partName}> requires the menu to be wrapped in <Menu.FilterProvider>.`,
@@ -40,5 +35,3 @@ export function useMenuFilterPart(partName: string): MenuFilterContextValue {
   }
   return ctx
 }
-
-export { MenuFilterContextProvider, useMenuFilterContext, useOptionalMenuFilterContext }

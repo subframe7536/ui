@@ -43,8 +43,6 @@ import type {
 } from '../utils/swipe-dismiss'
 import { useDrawerVirtualKeyboardContext } from '../virtual-keyboard-provider/DrawerVirtualKeyboardContext'
 
-import { DrawerViewportProvider } from './DrawerViewportContext'
-
 const MIN_SWIPE_THRESHOLD = 10
 const FAST_SWIPE_VELOCITY = 0.5
 const SNAP_VELOCITY_THRESHOLD = 0.5
@@ -716,6 +714,20 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     },
   })
 
+  const viewportSwipe = {
+    swiping: swipe.swiping,
+    getDragStyles: swipe.getDragStyles,
+    swipeStrength: swipeRelease,
+  }
+  createEffect(el, (node) => {
+    drawerCtx.setViewportSwipe(node ? viewportSwipe : undefined)
+    return () => {
+      if (untrack(drawerCtx.viewportSwipe) === viewportSwipe) {
+        drawerCtx.setViewportSwipe(undefined)
+      }
+    }
+  })
+
   // Non-passive document touchmove listener for scroll arbitration while open
   createEffect(
     () => ({
@@ -1064,16 +1076,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
         swipe.onTouchCancel(event)
       })}
     >
-      <DrawerViewportProvider
-        value={{
-          swiping: swipe.swiping,
-          getDragStyles: swipe.getDragStyles,
-          swipeStrength: swipeRelease,
-          setSwipeDismissed,
-        }}
-      >
-        {props.children}
-      </DrawerViewportProvider>
+      {props.children}
     </Render>
   )
 }

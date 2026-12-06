@@ -3,8 +3,7 @@ import { createMemo, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
-import { SelectGroupProvider } from '../root/SelectRootContext'
+import { SelectGroupProvider, useOptionalSelectContext } from '../root/SelectRootContext'
 
 export interface SelectGroupState extends Record<string, unknown> {}
 
@@ -15,7 +14,7 @@ export interface SelectGroupProps extends BaseUIComponentProps<'div', SelectGrou
  * Renders a `<div>` element.
  */
 export function SelectGroup(props: SelectGroupProps): JSX.Element {
-  const filterCtx = useOptionalSelectFilterContext() ?? null
+  const filterCtx = useOptionalSelectContext()?.filter ?? null
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const [visibleItemCount, setVisibleItemCount] = createSignal(0)
 

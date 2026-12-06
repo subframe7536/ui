@@ -18,11 +18,8 @@ export interface MenubarContextValue {
   orientation: Accessor<MenuRootOrientation>
   loopFocus: Accessor<boolean>
   contentElement: Accessor<HTMLElement | undefined>
-  setContentElement: (element: HTMLElement | undefined) => void
   hasSubmenuOpen: Accessor<boolean>
-  setHasSubmenuOpen: (open: boolean) => void
   rootId: Accessor<string>
-  allowMouseUpTrigger: { current: boolean }
   registerTrigger: (entry: MenubarTriggerEntry) => () => void
   navigateTriggers: (
     fromElement: HTMLElement | undefined,
@@ -36,7 +33,6 @@ export interface MenubarContextValue {
     reason: MenuRootChangeEventReason,
     event?: Event,
   ) => void
-  closeOtherMenus: (exceptMenuKey: object, reason: MenuRootChangeEventReason, event?: Event) => void
 }
 
 const [MenubarProvider, useMenubarContext, useOptionalMenubarContext] =

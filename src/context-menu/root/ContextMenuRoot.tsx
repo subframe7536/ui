@@ -85,11 +85,7 @@ export function ContextMenuRoot(props: ContextMenuRootProps): JSX.Element {
   const contextValue: ContextMenuRootContextValue = {
     anchor,
     setAnchor,
-    actionsRef: { current: undefined },
     backdropRef: { current: undefined },
-    positionerRef: { current: undefined },
-    allowMouseUpTrigger: { current: true },
-    initialCursorPoint: { current: null },
     rootId,
   }
 

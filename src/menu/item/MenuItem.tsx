@@ -7,7 +7,6 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 
@@ -54,7 +53,7 @@ export interface MenuItemProps extends BaseUIComponentProps<'div', MenuItemState
  */
 export function MenuItem(props: MenuItemProps): JSX.Element {
   const ctx = useMenuRootContext()
-  const filterCtx = useOptionalMenuFilterContext()
+  const filterCtx = ctx.filterContext
   const groupCtx = useOptionalMenuGroupContext()
   const id = createId(() => props.id, 'menu-item')
   const [el, setEl] = createSignal<HTMLElement>()

@@ -9,12 +9,10 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuRootChangeEventDetails, MenuRootChangeEventReason } from '../root/MenuRootContext'
-
-import { MenuCheckboxItemProvider } from './MenuCheckboxItemContext'
+import { MenuCheckableItemProvider } from '../utils/MenuCheckableItemContext'
 
 export type MenuCheckboxItemChangeEventReason = MenuRootChangeEventReason
 export type MenuCheckboxItemChangeEventDetails = MenuRootChangeEventDetails
@@ -83,7 +81,7 @@ export interface MenuCheckboxItemProps extends BaseUIComponentProps<'div', MenuC
  */
 export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
   const ctx = useMenuRootContext()
-  const filterCtx = useOptionalMenuFilterContext()
+  const filterCtx = ctx.filterContext
   const groupCtx = useOptionalMenuGroupContext()
   const id = createId(() => props.id, 'menu-checkbox-item')
   const [el, setEl] = createSignal<HTMLElement>()
@@ -227,7 +225,7 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
   )
 
   return (
-    <MenuCheckboxItemProvider value={{ checked, disabled, highlighted }}>
+    <MenuCheckableItemProvider value={{ kind: 'checkbox', checked, disabled, highlighted }}>
       <Render
         defaultTag="div"
         state={state}
@@ -260,7 +258,7 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
         onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
         onFocus={composeHandlers(props.onFocus, handleFocus)}
       />
-    </MenuCheckboxItemProvider>
+    </MenuCheckableItemProvider>
   )
 }
 

@@ -6,7 +6,7 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { ComboboxCollection } from '../collection/ComboboxCollection'
 import { useComboboxPositionerContext } from '../positioner/ComboboxPositionerContext'
-import { useComboboxDerivedItemsContext, useComboboxRootContext } from '../root/ComboboxRootContext'
+import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { clickHighlightedItem } from '../utils/parts'
 
 export interface ComboboxListState extends Record<string, unknown> {
@@ -32,10 +32,9 @@ export interface ComboboxListProps extends Omit<
 export function ComboboxList(props: ComboboxListProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const hasPositionerContext = Boolean(useComboboxPositionerContext(true))
-  const derived = useComboboxDerivedItemsContext()
 
   const [el, setEl] = createSignal<HTMLElement>()
-  const empty = createMemo(() => derived.filteredItems().length === 0)
+  const empty = createMemo(() => ctx.filteredItems().length === 0)
 
   createEffect(
     () => props.id,

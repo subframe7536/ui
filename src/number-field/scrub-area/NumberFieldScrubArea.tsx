@@ -96,6 +96,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
   const [isTouchInput, setIsTouchInput] = createSignal(false)
   const [isPointerLockDenied, setIsPointerLockDenied] = createSignal(false)
+  // Per-scrub-area state so only the active scrub area renders its custom cursor.
   const [isScrubbing, setIsScrubbing] = createSignal(false)
 
   function onScrub({ movementX, movementY }: PointerEvent): void {
@@ -147,9 +148,10 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
   // Register global scrubbing pointer listeners while actively scrubbing.
   createEffect(
-    () => [isScrubbing(), root.disabled(), root.readOnly()] as const,
+    () => [isScrubbing(), root.state.disabled, root.state.readOnly] as const,
     ([scrubbing, disabled, readOnly]) => {
-      if (!root.inputRef.current || disabled || readOnly || !scrubbing) {
+      const inputEl = untrack(root.inputElement)
+      if (!inputEl || disabled || readOnly || !scrubbing) {
         return
       }
 
@@ -166,12 +168,12 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
             isScrubbingRef.current = false
             onScrubbingChange(false, event)
             root.onValueCommitted(
-              root.lastChangedValueRef.current ?? root.valueRef.current,
+              root.lastChangedValueRef.current ?? untrack(() => root.state.value),
               createGenericEventDetails(NUMBER_FIELD_REASONS.scrub, event as never),
             )
 
             const pointerDownTarget = pointerDownTargetRef.current
-            const input = root.inputRef.current
+            const input = untrack(root.inputElement)
             if (
               !didMoveRef.current &&
               pointerDownTarget !== undefined &&
@@ -237,7 +239,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
         }
       }
 
-      const win = root.inputRef.current.ownerDocument?.defaultView ?? window
+      const win = inputEl.ownerDocument?.defaultView ?? window
       const unsubUp = attachEventListener(win, 'pointerup', handleScrubPointerUp, true)
       const unsubMove = attachEventListener(win, 'pointermove', handleScrubPointerMove, true)
 
@@ -265,7 +267,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
   // Prevent touch scrolling while scrubbing.
   createEffect(
-    () => [scrubAreaEl(), root.disabled(), root.readOnly()] as const,
+    () => [scrubAreaEl(), root.state.disabled, root.state.readOnly] as const,
     ([el, disabled, readOnly]) => {
       if (!el || disabled || readOnly) {
         return

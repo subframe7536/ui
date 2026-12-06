@@ -6,7 +6,6 @@ import { composeHandlers, ensureBaseUIEvent } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
-import { useToolbarGroupContext } from '../group/ToolbarGroupContext'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
 import { useToolbarRootContext } from '../root/ToolbarRootContext'
 import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
@@ -44,10 +43,8 @@ export interface ToolbarButtonProps
  */
 export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
   const rootContext = useToolbarRootContext()
-  const groupContext = useToolbarGroupContext()
 
-  const disabled = (): boolean =>
-    Boolean(rootContext.disabled() || groupContext?.disabled() || props.disabled)
+  const disabled = (): boolean => Boolean(rootContext.disabled() || props.disabled)
   const focusableWhenDisabled = (): boolean => props.focusableWhenDisabled ?? true
   const orientation = () => rootContext.orientation()
   const isNativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)

@@ -5,7 +5,6 @@ import { ensureBaseUIEvent } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
-import { useToolbarGroupContext } from '../group/ToolbarGroupContext'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
 import { useToolbarRootContext } from '../root/ToolbarRootContext'
 import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
@@ -50,10 +49,8 @@ export interface ToolbarInputProps extends BaseUIComponentProps<'input', Toolbar
  */
 export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
   const rootContext = useToolbarRootContext()
-  const groupContext = useToolbarGroupContext()
 
-  const disabled = (): boolean =>
-    Boolean(rootContext.disabled() || groupContext?.disabled() || props.disabled)
+  const disabled = (): boolean => Boolean(rootContext.disabled() || props.disabled)
   const focusableWhenDisabled = (): boolean => props.focusableWhenDisabled ?? true
   const orientation = () => rootContext.orientation()
 

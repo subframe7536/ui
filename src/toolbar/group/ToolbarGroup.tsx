@@ -4,10 +4,7 @@ import { omit } from 'solid-js'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
-import { useToolbarRootContext } from '../root/ToolbarRootContext'
-
-import { ToolbarGroupContextProvider } from './ToolbarGroupContext'
-import type { ToolbarGroupContextValue } from './ToolbarGroupContext'
+import { ToolbarRootContextProvider, useToolbarRootContext } from '../root/ToolbarRootContext'
 
 export interface ToolbarGroupState extends ToolbarRootState {}
 
@@ -31,10 +28,6 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
   const disabled = (): boolean => Boolean(rootContext.disabled() || props.disabled)
   const orientation = () => rootContext.orientation()
 
-  const contextValue: ToolbarGroupContextValue = {
-    disabled,
-  }
-
   const state: ToolbarGroupState = {
     get disabled() {
       return disabled()
@@ -47,7 +40,7 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
   const rest = omit(props, 'disabled')
 
   return (
-    <ToolbarGroupContextProvider value={contextValue}>
+    <ToolbarRootContextProvider value={{ ...rootContext, disabled }}>
       <Render
         defaultTag="div"
         state={state}
@@ -56,7 +49,7 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
         data-orientation={orientation()}
         {...rest}
       />
-    </ToolbarGroupContextProvider>
+    </ToolbarRootContextProvider>
   )
 }
 

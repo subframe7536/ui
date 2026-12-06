@@ -60,7 +60,6 @@ export function MeterRoot(props: MeterRootProps): JSX.Element {
   const max = () => props.max ?? 100
   const value = () => props.value
   const format = () => props.format
-  const locale = () => props.locale
   const formatLocale = () => props.locale ?? (isServer ? 'en-US' : undefined)
 
   const percentageValue = createMemo(() => {
@@ -84,11 +83,8 @@ export function MeterRoot(props: MeterRootProps): JSX.Element {
   })
 
   const contextValue: MeterRootContextValue = {
-    clampedValue,
-    format,
     formattedValue,
     labelId,
-    locale,
     percentageValue,
     setLabelId,
     value,

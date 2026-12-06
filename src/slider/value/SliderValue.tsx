@@ -27,7 +27,7 @@ export interface SliderValueProps extends Omit<
  * Documentation: [Base UI Slider](https://base-ui.com/react/components/slider)
  */
 export function SliderValue(props: SliderValueProps): JSX.Element {
-  const { thumbEntries, state, values, format, locale } = useSliderRootContext()
+  const { thumbEntries, state, format, locale } = useSliderRootContext()
 
   const formatLocale = () => locale() ?? (isServer ? 'en-US' : undefined)
 
@@ -43,12 +43,12 @@ export function SliderValue(props: SliderValueProps): JSX.Element {
   const formattedValues = createMemo<ReadonlyArray<string>>(() => {
     const loc = formatLocale()
     const fmt = format()
-    return values().map((v) => formatSliderNumber(v, loc, fmt))
+    return state.values.map((v) => formatSliderNumber(v, loc, fmt))
   })
 
   const renderedChildren = (): JSX.Element => {
     if (typeof props.children === 'function') {
-      return props.children(formattedValues(), values())
+      return props.children(formattedValues(), state.values)
     }
     return formattedValues().join(' – ')
   }

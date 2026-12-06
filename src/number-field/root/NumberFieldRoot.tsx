@@ -280,15 +280,12 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   const isControlled = (): boolean => props.value !== undefined
   const value = (): number | null => (isControlled() ? (props.value ?? null) : uncontrolledValue())
 
-  const inputRef: { current: HTMLInputElement | null } = { current: null }
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const [hiddenInputElement, setHiddenInputElement] = createSignal<HTMLInputElement | null>(null)
   const hiddenInputRefObj: { current: HTMLInputElement | null } = { current: null }
 
+  // Synchronous mirror of the latest value across press-and-hold ticks before Solid 2 flushes signals.
   const valueRef: { current: number | null } = { current: untrack(value) }
-  const formatOptionsRef: { current: Intl.NumberFormatOptions | undefined } = {
-    current: untrack(format),
-  }
   const hasPendingCommitRef = { current: false }
   const allowInputSyncRef = { current: true }
   const lastChangedValueRef: { current: number | null } = { current: null }
@@ -298,13 +295,6 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     (currentValue) => {
       valueRef.current = currentValue
       field.setFilled(currentValue !== null)
-    },
-  )
-
-  createEffect(
-    () => format(),
-    (currentFormat) => {
-      formatOptionsRef.current = currentFormat
     },
   )
 
@@ -417,7 +407,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       untrack(minWithDefault),
       untrack(maxWithDefault),
       untrack(minWithZeroDefault),
-      formatOptionsRef.current,
+      untrack(format),
       untrack(snapOnStep),
       eventWithOptionalKeyState?.altKey ?? false,
       shouldClampValue,
@@ -491,15 +481,17 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     if (untrack(isControlled)) {
       const expectedText = untrack(inputValue)
       const expectedHidden = untrack(value) === null ? '' : String(untrack(value))
-      if (inputRef.current) {
-        inputRef.current.value = expectedText
+      const inputEl = untrack(inputElement)
+      if (inputEl) {
+        inputEl.value = expectedText
       }
       if (hiddenInputRefObj.current) {
         hiddenInputRefObj.current.value = expectedHidden
       }
       queueMicrotask(() => {
-        if (inputRef.current) {
-          inputRef.current.value = untrack(inputValue)
+        const currentInputEl = untrack(inputElement)
+        if (currentInputEl) {
+          currentInputEl.value = untrack(inputValue)
         }
         if (hiddenInputRefObj.current) {
           const v = untrack(value)
@@ -528,7 +520,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   })
 
   const focusInput = (): void => {
-    const input = inputRef.current
+    const input = untrack(inputElement)
     if (!input) {
       return
     }
@@ -621,21 +613,17 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   })
 
   const contextValue: NumberFieldRootContextValue = {
-    inputRef,
+    inputElement,
     setInputElement,
     focusInput,
     minWithDefault,
     maxWithDefault,
-    disabled,
-    readOnly,
     id,
     form,
     setValue,
     incrementValue,
     getStepAmount,
     allowInputSyncRef,
-    formatOptionsRef,
-    valueRef,
     lastChangedValueRef,
     hasPendingCommitRef,
     name,
@@ -646,6 +634,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     max,
     setInputValue,
     locale,
+    format,
     setIsScrubbing,
     state,
     onValueCommitted,

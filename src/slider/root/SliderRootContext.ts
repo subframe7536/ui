@@ -1,8 +1,6 @@
 import type { Accessor, Setter } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
-import type { FieldValidation } from '../../internals/field-root-context'
-import type { Orientation } from '../../internals/types'
 import type { ThumbCollisionBehavior } from '../utils/resolveThumbCollision'
 
 import type { SliderRoot, SliderRootState } from './SliderRoot'
@@ -15,17 +13,10 @@ export interface RegisteredThumb {
 
 export interface SliderRootContextValue {
   /**
-   * The index of the active thumb.
-   */
-  active: Accessor<number>
-  /**
    * The index of the most recently interacted thumb.
    */
   lastUsedThumbIndex: Accessor<number>
   controlRef: { current: HTMLElement | null }
-  dragging: Accessor<boolean>
-  disabled: Accessor<boolean>
-  validation: FieldValidation
   /**
    * Options to format the value.
    */
@@ -50,18 +41,6 @@ export interface SliderRootContextValue {
    * The locale used by `Intl.NumberFormat` when formatting the value.
    */
   locale: Accessor<Intl.LocalesArgument | undefined>
-  /**
-   * The maximum allowed value of the slider.
-   */
-  max: Accessor<number>
-  /**
-   * The minimum allowed value of the slider.
-   */
-  min: Accessor<number>
-  /**
-   * The minimum steps between values in a range slider.
-   */
-  minStepsBetweenValues: Accessor<number>
   form: Accessor<string | undefined>
   name: Accessor<string | undefined>
   /**
@@ -71,15 +50,8 @@ export interface SliderRootContextValue {
     newValue: number | ReadonlyArray<number>,
     data: SliderRoot.CommitEventDetails,
   ) => void
-  /**
-   * The component orientation.
-   * @default 'horizontal'
-   */
-  orientation: Accessor<Orientation>
   pressedThumbCenterOffsetRef: { current: number | null }
   pressedThumbIndexRef: { current: number }
-  pressedValuesRef: { current: ReadonlyArray<number> | null }
-  registerFieldControlRef: (element: HTMLElement | null) => void
   setActive: (index: number) => void
   setDragging: Setter<boolean>
   setIndicatorPosition: Setter<Array<number | undefined>>
@@ -90,20 +62,11 @@ export interface SliderRootContextValue {
    */
   setValue: (newValue: number | Array<number>, details: SliderRoot.ChangeEventDetails) => boolean
   state: SliderRootState
-  /**
-   * The step increment of the slider.
-   * @default 1
-   */
-  step: Accessor<number>
   thumbCollisionBehavior: Accessor<ThumbCollisionBehavior>
   thumbEntries: Accessor<Array<RegisteredThumb>>
   registerThumb: (entry: RegisteredThumb) => void
   unregisterThumb: (id: symbol) => void
   thumbRefs: { current: Array<HTMLElement | null> }
-  /**
-   * The value(s) of the slider.
-   */
-  values: Accessor<ReadonlyArray<number>>
 }
 
 export const [SliderRootContextProvider, useSliderRootContext] =

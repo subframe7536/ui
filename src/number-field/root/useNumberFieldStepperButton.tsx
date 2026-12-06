@@ -66,6 +66,7 @@ export function useNumberFieldStepperButton(
   })
 
   let lastTriggerEvent: PointerEvent | MouseEvent | undefined
+  let pendingRawValue: number | null = null
   let skipNextClick = false
   let attachedReleaseWindow: Window | undefined
   let isHolding = false
@@ -81,37 +82,40 @@ export function useNumberFieldStepperButton(
 
   const performStep = (): void => {
     const triggerEvent = lastTriggerEvent
+    const currentValue = pendingRawValue ?? undefined
+    pendingRawValue = null
     const amount = root.getStepAmount(triggerEvent as EventWithOptionalKeyState)
     root.incrementValue(amount, {
       direction: isIncrement ? 1 : -1,
+      currentValue,
       event: triggerEvent,
       reason: pressReason,
     })
   }
 
-  function commitValue(nativeEvent: MouseEvent): void {
+  function commitValue(nativeEvent: MouseEvent): number | null {
     const shouldCommitInputValue = !root.allowInputSyncRef.current
     root.allowInputSyncRef.current = true
 
     if (!shouldCommitInputValue) {
-      root.lastChangedValueRef.current = root.valueRef.current
-      return
+      root.lastChangedValueRef.current = untrack(() => root.state.value)
+      return null
     }
 
     const parsedValue = parseNumber(
       untrack(() => root.state.inputValue),
       untrack(root.locale),
-      root.formatOptionsRef.current,
+      untrack(root.format),
     )
 
     if (parsedValue !== null) {
       const details = createChangeEventDetails(pressReason, nativeEvent as never)
       root.setValue(parsedValue, details)
-
       if (!details.isCanceled) {
-        root.valueRef.current = parsedValue
+        return parsedValue
       }
     }
+    return null
   }
 
   const pressAndHold = createPressAndHold({
@@ -140,7 +144,7 @@ export function useNumberFieldStepperButton(
 
   const handlePointerRelease = (nativeEvent: PointerEvent): void => {
     cancelHold()
-    const committed = root.lastChangedValueRef.current ?? root.valueRef.current
+    const committed = root.lastChangedValueRef.current ?? untrack(() => root.state.value)
     root.onValueCommitted(committed, createGenericEventDetails(pressReason, nativeEvent as never))
   }
 
@@ -168,7 +172,7 @@ export function useNumberFieldStepperButton(
       return
     }
 
-    commitValue(event)
+    pendingRawValue = commitValue(event)
     root.lastChangedValueRef.current = null
     root.focusInput()
 
@@ -222,18 +226,19 @@ export function useNumberFieldStepperButton(
       return
     }
 
-    commitValue(event)
+    const rawValue = commitValue(event)
 
     const amount = root.getStepAmount(event)
-    const prev = root.valueRef.current
+    const prev = untrack(() => root.state.value)
 
     root.incrementValue(amount, {
       direction: isIncrement ? 1 : -1,
+      currentValue: rawValue ?? undefined,
       event,
       reason: pressReason,
     })
 
-    const committed = root.lastChangedValueRef.current ?? root.valueRef.current
+    const committed = root.lastChangedValueRef.current ?? untrack(() => root.state.value)
     if (committed !== prev) {
       root.onValueCommitted(committed, createGenericEventDetails(pressReason, event as never))
     }

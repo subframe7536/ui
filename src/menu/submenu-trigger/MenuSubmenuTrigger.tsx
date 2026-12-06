@@ -8,8 +8,7 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
-import { useMenuRootContext } from '../root/MenuRootContext'
-import { useMenuSubmenuRootContext } from '../submenu-root/MenuSubmenuRootContext'
+import { useOptionalMenuRootContext } from '../root/MenuRootContext'
 
 export interface MenuSubmenuTriggerState extends Record<string, unknown> {
   /**
@@ -73,8 +72,13 @@ export interface MenuSubmenuTriggerProps extends BaseUIComponentProps<
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element {
-  useMenuSubmenuRootContext()
-  const ctx = useMenuRootContext()
+  const maybeCtx = useOptionalMenuRootContext()
+  if (!maybeCtx?.isSubmenu) {
+    throw new Error(
+      'Base UI: MenuSubmenuRootContext is missing. Submenu parts must be placed within <Menu.SubmenuRoot>.',
+    )
+  }
+  const ctx = maybeCtx
   const groupCtx = useOptionalMenuGroupContext()
   const id = createId(() => props.id, 'menu-submenu-trigger')
   const [el, setEl] = createSignal<HTMLElement>()
@@ -129,9 +133,6 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
               ctx.setHighlightedIndex(firstEnabled, REASONS.keyboard, event, true)
             }
           })
-        },
-        closeSubmenu(reason, event) {
-          ctx.setOpen(false, reason, event, untrack(el))
         },
       })
     },

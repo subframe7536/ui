@@ -127,9 +127,9 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   const defaultInputId = createId(undefined, 'slider-input')
   const labelableId = useLabelableId()
 
-  const disabled = (): boolean => Boolean(props.disabled || root.disabled())
-  const range = (): boolean => root.values().length > 1
-  const vertical = (): boolean => root.orientation() === 'vertical'
+  const disabled = (): boolean => Boolean(props.disabled || root.state.disabled)
+  const range = (): boolean => root.state.values.length > 1
+  const vertical = (): boolean => root.state.orientation === 'vertical'
   const rtl = (): boolean => direction() === 'rtl'
   const formatLocale = () => root.locale() ?? (isServer ? 'en-US' : undefined)
 
@@ -154,8 +154,8 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     if (!isServer) {
       root.unregisterThumb(thumbSymbol)
     }
-    if (inputRef.current && root.validation.inputRef.current === inputRef.current) {
-      root.validation.inputRef.current = null
+    if (inputRef.current && field.validation.inputRef.current === inputRef.current) {
+      field.validation.inputRef.current = null
     }
   })
 
@@ -165,9 +165,11 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   })
 
   const index = createMemo(() => (!range() ? 0 : (props.index ?? registeredIndex())))
-  const last = createMemo(() => index() === root.values().length - 1)
-  const thumbValue = createMemo(() => root.values()[index()] ?? root.min())
-  const thumbValuePercent = createMemo(() => valueToPercent(thumbValue(), root.min(), root.max()))
+  const last = createMemo(() => index() === root.state.values.length - 1)
+  const thumbValue = createMemo(() => root.state.values[index()] ?? root.state.min)
+  const thumbValuePercent = createMemo(() =>
+    valueToPercent(thumbValue(), root.state.min, root.state.max),
+  )
 
   const [positionPercent, setPositionPercent] = createSignal<number | undefined>(undefined)
 
@@ -219,9 +221,9 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     const startEdge = isVertical ? 'bottom' : 'inset-inline-start'
     const crossEdge = isVertical ? 'left' : 'top'
     const idx = index()
-    const activeIdx = root.active()
+    const activeIdx = root.state.activeThumbIndex
     const lastUsed = root.lastUsedThumbIndex()
-    const safeLastUsed = lastUsed >= 0 && lastUsed < root.values().length ? lastUsed : -1
+    const safeLastUsed = lastUsed >= 0 && lastUsed < root.state.values.length ? lastUsed : -1
 
     let zIndex: number | undefined
     if (range()) {
@@ -284,7 +286,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     }
     return (
       (typeof props['aria-valuetext'] === 'string' ? props['aria-valuetext'] : undefined) ??
-      getDefaultAriaValueText(root.values(), idx, root.format(), formatLocale())
+      getDefaultAriaValueText(root.state.values, idx, root.format(), formatLocale())
     )
   }
 
@@ -295,7 +297,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
 
   const assignInputRef = (el: HTMLInputElement): void => {
     inputRef.current = el
-    root.validation.inputRef.current = el
+    field.validation.inputRef.current = el
     setInputElement(el)
   }
 
@@ -337,14 +339,14 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     setFocused(false)
 
     if (untrack(field.validationMode) === 'onBlur') {
-      void root.validation.commit(
+      void field.validation.commit(
         getSliderValue(
           untrack(thumbValue),
           untrack(index),
-          untrack(root.min),
-          untrack(root.max),
+          untrack(() => root.state.min),
+          untrack(() => root.state.max),
           untrack(root.isArrayValue),
-          untrack(root.values),
+          untrack(() => root.state.values),
         ),
       )
     }
@@ -363,15 +365,15 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
       event.stopPropagation()
     }
 
-    const currentStep = untrack(root.step)
+    const currentStep = untrack(() => root.state.step)
     const currentLargeStep = untrack(root.largeStep)
-    const currentMin = untrack(root.min)
-    const currentMax = untrack(root.max)
-    const currentValues = untrack(root.values)
+    const currentMin = untrack(() => root.state.min)
+    const currentMax = untrack(() => root.state.max)
+    const currentValues = untrack(() => root.state.values)
     const currentIndex = untrack(index)
     const isRange = untrack(range)
     const isRtl = untrack(rtl)
-    const minSteps = untrack(root.minStepsBetweenValues)
+    const minSteps = untrack(() => root.state.minStepsBetweenValues)
 
     let newValue: number | null = null
     let dir = 0
@@ -480,9 +482,9 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
         id={inputId()}
         name={root.name()}
         form={root.form()}
-        min={root.min()}
-        max={root.max()}
-        step={root.step()}
+        min={root.state.min}
+        max={root.state.max}
+        step={root.state.step}
         value={thumbValue()}
         disabled={disabled()}
         tabindex={props.tabIndex ?? props.tabindex}
@@ -492,7 +494,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
           (ariaLabel() === undefined || ariaLabel() === null ? root.labelId() : undefined)
         }
         aria-describedby={props['aria-describedby']}
-        aria-orientation={root.orientation()}
+        aria-orientation={root.state.orientation}
         aria-valuenow={thumbValue()}
         aria-valuetext={ariaValueText()}
         aria-invalid={!disabled() && field.invalid() ? 'true' : undefined}

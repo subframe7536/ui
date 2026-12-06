@@ -4,7 +4,7 @@ import { createMemo, createSignal } from 'solid-js'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
+import { useOptionalMenuRootContext } from '../root/MenuRootContext'
 
 import { MenuGroupProvider } from './MenuGroupContext'
 
@@ -24,7 +24,7 @@ export interface MenuGroupProps extends BaseUIComponentProps<'div', MenuGroupSta
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuGroup(props: MenuGroupProps): JSX.Element {
-  const filterCtx = useOptionalMenuFilterContext()
+  const filterCtx = useOptionalMenuRootContext()?.filterContext ?? null
   const groupId = createId(() => props.id, 'menu-group')
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
 

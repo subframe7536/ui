@@ -8,13 +8,11 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
 import { useMenuRadioGroupContext } from '../radio-group/MenuRadioGroupContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuRootChangeEventDetails } from '../root/MenuRootContext'
-
-import { MenuRadioItemProvider } from './MenuRadioItemContext'
+import { MenuCheckableItemProvider } from '../utils/MenuCheckableItemContext'
 
 export interface MenuRadioItemState extends Record<string, unknown> {
   /**
@@ -69,7 +67,7 @@ export interface MenuRadioItemProps extends BaseUIComponentProps<'div', MenuRadi
 export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
   const ctx = useMenuRootContext()
   const radioGroup = useMenuRadioGroupContext()
-  const filterCtx = useOptionalMenuFilterContext()
+  const filterCtx = ctx.filterContext
   const groupCtx = useOptionalMenuGroupContext()
   const id = createId(() => props.id, 'menu-radio-item')
   const [el, setEl] = createSignal<HTMLElement>()
@@ -203,7 +201,7 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
   )
 
   return (
-    <MenuRadioItemProvider value={{ checked, disabled, highlighted }}>
+    <MenuCheckableItemProvider value={{ kind: 'radio', checked, disabled, highlighted }}>
       <Render
         defaultTag="div"
         state={state}
@@ -236,7 +234,7 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
         onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
         onFocus={composeHandlers(props.onFocus, handleFocus)}
       />
-    </MenuRadioItemProvider>
+    </MenuCheckableItemProvider>
   )
 }
 

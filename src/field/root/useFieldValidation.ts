@@ -63,7 +63,7 @@ export interface UseFieldValidationParameters {
   validityData: Accessor<FieldValidityData>
   validationDebounceTime: Accessor<number>
   invalid: Accessor<boolean>
-  markedDirtyRef: { current: boolean }
+  isMarkedDirty: () => boolean
   state: FieldRootState
   shouldValidateOnChange: () => boolean
   validationMode: Accessor<FormValidationMode>
@@ -156,7 +156,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
           return s
         }
       }
-      if (onlyMissing && !params.markedDirtyRef.current) {
+      if (onlyMissing && !params.isMarkedDirty()) {
         s.valid = true
         s.valueMissing = false
       }

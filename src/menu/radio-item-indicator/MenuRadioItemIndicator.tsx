@@ -5,7 +5,7 @@ import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { useMenuRadioItemContext } from '../radio-item/MenuRadioItemContext'
+import { useMenuCheckableItemContext } from '../utils/MenuCheckableItemContext'
 
 export interface MenuRadioItemIndicatorState extends Record<string, unknown> {
   /**
@@ -44,7 +44,7 @@ export interface MenuRadioItemIndicatorProps extends BaseUIComponentProps<
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.Element {
-  const item = useMenuRadioItemContext()
+  const item = useMenuCheckableItemContext('radio')
   const [el, setEl] = createSignal<HTMLElement>()
 
   const transition = createTransitionStatus({ open: item.checked })

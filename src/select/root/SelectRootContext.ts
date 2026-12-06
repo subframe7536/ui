@@ -14,6 +14,7 @@ import type {
   TransitionStatusController,
 } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
+import type { SelectFilterContextValue } from '../filter-provider/SelectFilterProviderContext'
 
 export type SelectRootChangeEventReason =
   | typeof REASONS.triggerPress
@@ -110,11 +111,12 @@ export interface SelectContextValue {
   alignItemWithTriggerActive: Accessor<boolean>
   setAlignItemWithTriggerActive: (active: boolean) => void
   instant: Accessor<'click' | 'dismiss' | undefined>
+  filter: SelectFilterContextValue | null
   fieldState: FieldRootState
   layerEntry: OverlayStackEntry
 }
 
-export const [SelectProvider, useSelectContext] =
+export const [SelectProvider, useSelectContext, useOptionalSelectContext] =
   createContextProvider<SelectContextValue>('Select')
 
 export interface SelectItemContextValue {

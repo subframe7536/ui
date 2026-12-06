@@ -1,6 +1,6 @@
 /* oxlint-disable subf/solid-no-innerhtml -- inlines the static, trusted pre-hydration script */
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
 import { Render } from '../../internals/render'
@@ -281,10 +281,6 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     setActiveTabSize({ width, height })
   }
 
-  onSettled(() => {
-    untrack(measure)
-  })
-
   createEffect(
     () => ({
       value: root.value(),
@@ -297,10 +293,7 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     },
   )
 
-  createEffect(
-    () => true,
-    () => list.registerIndicatorUpdateListener(() => untrack(measure)),
-  )
+  onCleanup(list.registerIndicatorUpdateListener(() => untrack(measure)))
 
   const displayIndicator = (): boolean => {
     const pos = activeTabPosition()

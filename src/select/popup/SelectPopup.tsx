@@ -13,7 +13,6 @@ import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import { createTypeahead } from '../../internals/typeahead'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
-import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPopupState extends Record<string, unknown> {
@@ -44,7 +43,7 @@ const LIST_FUNCTIONAL_STYLES: JSX.CSSProperties = {
  */
 export function SelectPopup(props: SelectPopupProps): JSX.Element {
   const ctx = useSelectContext()
-  const filterCtx = useOptionalSelectFilterContext() ?? null
+  const filterCtx = ctx.filter
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(

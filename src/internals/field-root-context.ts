@@ -251,26 +251,6 @@ export interface FieldRootContextValue {
    */
   disabled: Accessor<boolean | undefined>
   /**
-   * Whether the field is valid (`true`), invalid (`false`), or not yet validated (`null`).
-   */
-  valid: Accessor<boolean | null>
-  /**
-   * Whether the field value has changed from its initial value.
-   */
-  dirty: Accessor<boolean>
-  /**
-   * Whether the field has been touched.
-   */
-  touched: Accessor<boolean>
-  /**
-   * Whether the field currently has a value.
-   */
-  filled: Accessor<boolean>
-  /**
-   * Whether a control inside the field is currently focused.
-   */
-  focused: Accessor<boolean>
-  /**
    * Updates whether the field has been touched.
    */
   setTouched: FieldStateSetter<boolean>
@@ -328,11 +308,6 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
   validityData: () => DEFAULT_FIELD_VALIDITY_DATA,
   setValidityData: NOOP,
   disabled: () => undefined,
-  valid: () => null,
-  dirty: () => false,
-  touched: () => false,
-  filled: () => false,
-  focused: () => false,
   setTouched: NOOP,
   setDirty: NOOP,
   setFilled: NOOP,

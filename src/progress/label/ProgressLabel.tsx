@@ -44,9 +44,7 @@ export function ProgressLabel(props: ProgressLabelProps): JSX.Element {
       defaultTag="span"
       state={ctx.state}
       role="presentation"
-      data-complete={ctx.status() === 'complete' ? '' : undefined}
-      data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
-      data-progressing={ctx.status() === 'progressing' ? '' : undefined}
+      {...ctx.dataAttrs}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}

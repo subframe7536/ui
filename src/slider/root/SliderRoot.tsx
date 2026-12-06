@@ -282,7 +282,6 @@ export function SliderRoot<
   const thumbRefs: { current: Array<HTMLElement | null> } = { current: [] }
   const pressedThumbCenterOffsetRef: { current: number | null } = { current: null }
   const pressedThumbIndexRef = { current: -1 }
-  const pressedValuesRef: { current: ReadonlyArray<number> | null } = { current: null }
   const lastChangeReasonRef: { current: SliderRoot.ChangeEventReason } = {
     current: SLIDER_REASONS.none,
   }
@@ -300,12 +299,6 @@ export function SliderRoot<
     setActiveState(index)
     if (index !== -1) {
       setLastUsedThumbIndex(index)
-    }
-  }
-
-  const registerFieldControlRef = (element: HTMLElement | null): void => {
-    if (element) {
-      controlRef.current = element
     }
   }
 
@@ -554,11 +547,7 @@ export function SliderRoot<
   })
 
   const contextValue: SliderRootContextValue = {
-    active,
     controlRef,
-    disabled,
-    dragging,
-    validation: field.validation,
     format,
     handleInputChange,
     indicatorPosition,
@@ -571,29 +560,21 @@ export function SliderRoot<
     lastChangeReasonRef,
     form,
     locale,
-    max,
-    min,
-    minStepsBetweenValues,
     name,
     onValueCommitted,
-    orientation,
     pressedThumbCenterOffsetRef,
     pressedThumbIndexRef,
-    pressedValuesRef,
-    registerFieldControlRef,
     setActive,
     setDragging,
     setIndicatorPosition,
     setLabelId,
     setValue,
     state,
-    step,
     thumbCollisionBehavior,
     thumbEntries,
     registerThumb,
     unregisterThumb,
     thumbRefs,
-    values,
   }
 
   const assignRef = (el: HTMLDivElement): void => {

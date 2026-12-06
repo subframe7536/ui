@@ -59,12 +59,12 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
       defaultTag="p"
       state={state}
       data-disabled={disabled() ? '' : undefined}
-      data-valid={fieldRootContext.valid() === true ? '' : undefined}
-      data-invalid={fieldRootContext.valid() === false ? '' : undefined}
-      data-touched={fieldRootContext.touched() ? '' : undefined}
-      data-dirty={fieldRootContext.dirty() ? '' : undefined}
-      data-filled={fieldRootContext.filled() ? '' : undefined}
-      data-focused={fieldRootContext.focused() ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-filled={state.filled ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
       {...rest}
       id={resolvedId()}
       ref={[props.ref, (node) => setEl(node)]}

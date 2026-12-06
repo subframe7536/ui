@@ -73,7 +73,6 @@ export interface MenuItemEntry {
   visible?: Accessor<boolean>
   isSubmenuTrigger?: boolean
   openSubmenu?: (reason: MenuRootChangeEventReason, event?: Event) => void
-  closeSubmenu?: (reason: MenuRootChangeEventReason, event?: Event) => void
 }
 
 export interface MenuTriggerRegistration<Payload = unknown> {
@@ -103,6 +102,7 @@ export interface MenuRootContextValue<Payload = unknown> {
   closeParentOnEsc: Accessor<boolean>
   parent: Accessor<MenuParent>
   nested: Accessor<boolean>
+  isSubmenu: boolean
   rootId: Accessor<string>
   popupId: Accessor<string>
   setPopupId: (id: string) => void
@@ -128,10 +128,8 @@ export interface MenuRootContextValue<Payload = unknown> {
   instantType: Accessor<MenuInstantType>
   activationDirection: Accessor<string | undefined>
   activeHoverConfig: Accessor<MenuHoverConfig>
-  setActiveHoverConfig: (config: MenuHoverConfig) => void
   stickIfOpen: Accessor<boolean>
   setStickIfOpen: (value: boolean) => void
-  allowMouseUpTrigger: { current: boolean }
   virtualFocus: Accessor<boolean>
   filterContext: MenuFilterContextValue | null
   highlightedIndex: Accessor<number | null>
@@ -181,7 +179,6 @@ export interface MenuRootContextValue<Payload = unknown> {
   closeOtherSubmenus: (exceptId: string, reason: MenuRootChangeEventReason, event?: Event) => void
   closeAllSubmenus: (reason: MenuRootChangeEventReason, event?: Event) => void
   containsInTree: (target: EventTarget | null) => boolean
-  isTopInOverlayStack: () => boolean
   unmount: () => void
 }
 

@@ -5,7 +5,7 @@ import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { useMenuCheckboxItemContext } from '../checkbox-item/MenuCheckboxItemContext'
+import { useMenuCheckableItemContext } from '../utils/MenuCheckableItemContext'
 
 export interface MenuCheckboxItemIndicatorState extends Record<string, unknown> {
   /**
@@ -44,7 +44,7 @@ export interface MenuCheckboxItemIndicatorProps extends BaseUIComponentProps<
  * Documentation: [Base UI Menu](https://base-ui.com/react/components/menu)
  */
 export function MenuCheckboxItemIndicator(props: MenuCheckboxItemIndicatorProps): JSX.Element {
-  const item = useMenuCheckboxItemContext()
+  const item = useMenuCheckableItemContext('checkbox')
   const [el, setEl] = createSignal<HTMLElement>()
 
   const transition = createTransitionStatus({ open: item.checked })

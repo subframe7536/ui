@@ -16,22 +16,22 @@ export interface SwitchThumbProps extends BaseUIComponentProps<'span', SwitchThu
  * Documentation: [Base UI Switch](https://base-ui.com/react/components/switch)
  */
 export function SwitchThumb(props: SwitchThumbProps): JSX.Element {
-  const context = useSwitchRootContext()
+  const state = useSwitchRootContext()
   return (
     <Render
       defaultTag="span"
-      state={context.state}
-      data-checked={context.state.checked ? '' : undefined}
-      data-unchecked={context.state.checked ? undefined : ''}
-      data-disabled={context.state.disabled ? '' : undefined}
-      data-readonly={context.state.readOnly ? '' : undefined}
-      data-required={context.state.required ? '' : undefined}
-      data-valid={context.state.valid === true ? '' : undefined}
-      data-invalid={context.state.valid === false ? '' : undefined}
-      data-dirty={context.state.dirty ? '' : undefined}
-      data-touched={context.state.touched ? '' : undefined}
-      data-filled={context.state.filled ? '' : undefined}
-      data-focused={context.state.focused ? '' : undefined}
+      state={state}
+      data-checked={state.checked ? '' : undefined}
+      data-unchecked={state.checked ? undefined : ''}
+      data-disabled={state.disabled ? '' : undefined}
+      data-readonly={state.readOnly ? '' : undefined}
+      data-required={state.required ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-filled={state.filled ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
       {...props}
     />
   )

@@ -29,11 +29,7 @@ import { createId } from '../../internals/utils'
 import { findCollectionItem } from '../items/itemCollection'
 import type { ComboboxItemCollection, ItemCollection } from '../items/itemCollection'
 
-import {
-  ComboboxDerivedItemsContextProvider,
-  ComboboxInputValueContextProvider,
-  ComboboxRootContextProvider,
-} from './ComboboxRootContext'
+import { ComboboxRootContextProvider } from './ComboboxRootContext'
 import type {
   ComboboxAutoCompleteMode,
   ComboboxChangeEventDetails,
@@ -1252,16 +1248,10 @@ export function AriaCombobox<
     inputFocused,
     setInputFocused,
     storeItems,
+    filteredItems,
     selectionEventRef,
     handleClear,
     navigateList,
-  }
-
-  const derivedItemsValue = {
-    filteredItems,
-    items,
-    hasItems,
-    isGrouped,
   }
 
   onCleanup(() => {
@@ -1270,60 +1260,56 @@ export function AriaCombobox<
 
   return (
     <ComboboxRootContextProvider value={rootContextValue}>
-      <ComboboxDerivedItemsContextProvider value={derivedItemsValue}>
-        <ComboboxInputValueContextProvider value={inputValue}>
-          {props.children}
-          <Show when={Boolean(name()) && selectionMode() !== 'none'}>
-            <Show
-              when={multiple()}
-              fallback={
+      {props.children}
+      <Show when={Boolean(name()) && selectionMode() !== 'none'}>
+        <Show
+          when={multiple()}
+          fallback={
+            <HiddenInput
+              ref={(el) => {
+                setHiddenInputElement(el)
+                hiddenInputs.set(el, () => untrack(serializedHiddenValues)[0] ?? '')
+              }}
+              name={name()}
+              form={form()}
+              value={serializedHiddenValues()[0] ?? ''}
+              disabled={disabled()}
+              required={required()}
+            />
+          }
+        >
+          <Show
+            when={serializedHiddenValues().length > 0}
+            fallback={
+              <HiddenInput
+                ref={(el) => setHiddenInputElement(el)}
+                name={name()}
+                form={form()}
+                value=""
+                disabled={disabled()}
+                required={required()}
+              />
+            }
+          >
+            <For each={serializedHiddenValues()}>
+              {(val, idx) => (
                 <HiddenInput
                   ref={(el) => {
-                    setHiddenInputElement(el)
-                    hiddenInputs.set(el, () => untrack(serializedHiddenValues)[0] ?? '')
+                    if (idx() === 0) {
+                      setHiddenInputElement(el)
+                    }
+                    hiddenInputs.set(el, () => val)
                   }}
                   name={name()}
                   form={form()}
-                  value={serializedHiddenValues()[0] ?? ''}
+                  value={val}
                   disabled={disabled()}
-                  required={required()}
                 />
-              }
-            >
-              <Show
-                when={serializedHiddenValues().length > 0}
-                fallback={
-                  <HiddenInput
-                    ref={(el) => setHiddenInputElement(el)}
-                    name={name()}
-                    form={form()}
-                    value=""
-                    disabled={disabled()}
-                    required={required()}
-                  />
-                }
-              >
-                <For each={serializedHiddenValues()}>
-                  {(val, idx) => (
-                    <HiddenInput
-                      ref={(el) => {
-                        if (idx() === 0) {
-                          setHiddenInputElement(el)
-                        }
-                        hiddenInputs.set(el, () => val)
-                      }}
-                      name={name()}
-                      form={form()}
-                      value={val}
-                      disabled={disabled()}
-                    />
-                  )}
-                </For>
-              </Show>
-            </Show>
+              )}
+            </For>
           </Show>
-        </ComboboxInputValueContextProvider>
-      </ComboboxDerivedItemsContextProvider>
+        </Show>
+      </Show>
     </ComboboxRootContextProvider>
   )
 }

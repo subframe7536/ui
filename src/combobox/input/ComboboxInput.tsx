@@ -204,12 +204,12 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
       data-readonly={readOnly() ? '' : undefined}
       data-popup-side={popupSide() ?? undefined}
       data-required={required() ? '' : undefined}
-      data-valid={fieldCtx.valid() === true ? '' : undefined}
-      data-invalid={fieldCtx.valid() === false ? '' : undefined}
-      data-touched={fieldCtx.touched() ? '' : undefined}
-      data-dirty={fieldCtx.dirty() ? '' : undefined}
-      data-filled={fieldCtx.filled() ? '' : undefined}
-      data-focused={ctx.inputFocused() || fieldCtx.focused() ? '' : undefined}
+      data-valid={fieldCtx.state.valid === true ? '' : undefined}
+      data-invalid={fieldCtx.state.valid === false ? '' : undefined}
+      data-touched={fieldCtx.state.touched ? '' : undefined}
+      data-dirty={fieldCtx.state.dirty ? '' : undefined}
+      data-filled={fieldCtx.state.filled ? '' : undefined}
+      data-focused={ctx.inputFocused() || fieldCtx.state.focused ? '' : undefined}
       data-list-empty={listEmpty() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}

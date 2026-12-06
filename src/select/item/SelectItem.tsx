@@ -7,7 +7,6 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import {
   SelectItemProvider,
   useOptionalSelectGroupContext,
@@ -60,7 +59,7 @@ export interface SelectItemProps<Value = unknown> extends BaseUIComponentProps<
  */
 export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.Element {
   const ctx = useSelectContext()
-  const filterCtx = useOptionalSelectFilterContext() ?? null
+  const filterCtx = ctx.filter
   const groupCtx = useOptionalSelectGroupContext()
   const id = createId(() => props.id, 'select-item')
   const [el, setEl] = createSignal<HTMLElement>()

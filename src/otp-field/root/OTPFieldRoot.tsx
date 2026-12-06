@@ -25,6 +25,7 @@ import {
   getOTPValidationConfig,
   normalizeOTPValue,
   normalizeOTPValueWithDetails,
+  replaceOTPValue,
 } from '../utils/otp'
 import type { OTPValidationType } from '../utils/otp'
 
@@ -488,7 +489,39 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     },
   )
 
-  const setValue = (nextValue: string, details: OTPFieldRoot.ChangeEventDetails): string | null => {
+  const normalizeInput = (
+    rawValue: string,
+    replaceAtIndex?: number,
+  ): readonly [normalizedDigits: string, nextValue: string, didRejectCharacters: boolean] => {
+    const currentLength = untrack(length)
+    const currentValidationType = untrack(validationType)
+    const currentNormalizeValue = untrack(normalizeValue)
+    const [nextDigits, didRejectCharacters] = normalizeOTPValueWithDetails(
+      rawValue,
+      currentLength,
+      currentValidationType,
+      currentNormalizeValue,
+    )
+    const nextValue =
+      replaceAtIndex !== undefined && nextDigits !== ''
+        ? replaceOTPValue(
+            untrack(value),
+            replaceAtIndex,
+            nextDigits,
+            currentLength,
+            currentValidationType,
+            currentNormalizeValue,
+          )
+        : nextDigits
+
+    return [nextDigits, nextValue, didRejectCharacters]
+  }
+
+  const setValue = (
+    nextValue: string,
+    details: OTPFieldRoot.ChangeEventDetails,
+    focusIndex?: number,
+  ): string | null => {
     const currentLength = untrack(length)
     const currentValue = untrack(value)
     const normalizedValue = normalizeOTPValue(
@@ -531,6 +564,10 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
 
     if (!untrack(isControlled)) {
       setUncontrolledValue(normalizedValue)
+    }
+
+    if (focusIndex !== undefined) {
+      queueFocusInput(focusIndex, normalizedValue)
     }
 
     return normalizedValue
@@ -610,10 +647,8 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
   const contextValue: OTPFieldRootContextValue = {
     activeIndex,
     autoComplete,
-    disabled,
     form,
     focusInput,
-    queueFocusInput,
     getInputId,
     handleInputBlur,
     handleInputFocus,
@@ -624,14 +659,10 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     mask,
     pattern,
     reportValueInvalid,
-    readOnly,
-    required,
-    normalizeValue,
+    normalizeInput,
     setFocused,
     setValue,
     state,
-    validationType,
-    value,
     registerInput: collection.registerItem,
     getInputIndex: (item) => collection.items().indexOf(item),
   }
@@ -644,12 +675,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     }
 
     const raw = event.currentTarget.value
-    const [normalizedValue, didRejectCharacters] = normalizeOTPValueWithDetails(
-      raw,
-      untrack(length),
-      untrack(validationType),
-      untrack(normalizeValue),
-    )
+    const [normalizedValue, , didRejectCharacters] = normalizeInput(raw)
 
     if (didRejectCharacters) {
       reportValueInvalid(raw, createGenericEventDetails(REASONS.inputChange, event))
@@ -658,11 +684,10 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     const committedValue = setValue(
       normalizedValue,
       createChangeEventDetails(REASONS.inputChange, event),
+      normalizedValue !== '' ? normalizedValue.length - 1 : undefined,
     )
 
-    if (committedValue !== undefined && committedValue !== null && committedValue !== '') {
-      queueFocusInput(committedValue.length - 1, committedValue)
-    } else {
+    if (committedValue === undefined || committedValue === null || committedValue === '') {
       const currentVal = untrack(value)
       if (event.currentTarget.value !== currentVal) {
         event.currentTarget.value = currentVal

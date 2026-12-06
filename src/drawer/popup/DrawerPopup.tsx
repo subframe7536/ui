@@ -22,7 +22,6 @@ import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
 import type { DrawerSwipeDirection } from '../root/DrawerRootContext'
 import { createDrawerSnapPoints, getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
-import { useDrawerViewportContext } from '../viewport/DrawerViewportContext'
 
 import * as DrawerPopupCssVars from './DrawerPopupCssVars'
 
@@ -159,7 +158,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   const ctx = useDialogContext()
   const drawerCtx = useDrawerRootContext()
   useDialogPortalContext()
-  const swipe = useDrawerViewportContext()
+  const swipe = drawerCtx.viewportSwipe
   const { snapPoints, activeSnapPoint, activeSnapPointOffset } = createDrawerSnapPoints()
 
   const [el, setEl] = createSignal<HTMLElement>()
@@ -167,8 +166,8 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   let popupHeightRef = 0
 
   const nestedDrawerOpen = createMemo(() => drawerCtx.nestedOpenDrawerCount() > 0)
-  const swiping = () => swipe?.swiping() ?? false
-  const swipeStrength = () => swipe?.swipeStrength() ?? null
+  const swiping = () => swipe()?.swiping() ?? false
+  const swipeStrength = () => swipe()?.swipeStrength() ?? null
 
   createEffect(
     () => props.id,
@@ -252,28 +251,21 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
     },
   )
 
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-
-    const store = drawerCtx.nestedSwipeProgressStore
-    const syncNestedSwipeProgress = () => {
-      const progress = store.getSnapshot()
-      if (progress > 0) {
-        node.style.setProperty(DrawerBackdropCssVars.swipeProgress, `${progress}`)
-      } else {
+  createEffect(
+    () => ({ node: el(), progress: drawerCtx.nestedSwipeProgress() }),
+    ({ node, progress }) => {
+      if (!node) {
+        return
+      }
+      node.style.setProperty(
+        DrawerBackdropCssVars.swipeProgress,
+        progress > 0 ? `${progress}` : '0',
+      )
+      return () => {
         node.style.setProperty(DrawerBackdropCssVars.swipeProgress, '0')
       }
-    }
-
-    syncNestedSwipeProgress()
-    const unsubscribe = store.subscribe(syncNestedSwipeProgress)
-    return () => {
-      unsubscribe()
-      node.style.setProperty(DrawerBackdropCssVars.swipeProgress, '0')
-    }
-  })
+    },
+  )
 
   createEffect(
     () => ({ isOpen: ctx.open(), frontmost: drawerCtx.frontmostHeight() }),
@@ -468,8 +460,9 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       snapPointOffsetValue = dir === 'up' ? -offset : offset
     }
 
-    let dragStyles: Record<string, string | number | undefined> = swipe
-      ? { ...(swipe.getDragStyles() as Record<string, string | number | undefined>) }
+    const currentSwipe = swipe()
+    let dragStyles: Record<string, string | number | undefined> = currentSwipe
+      ? { ...(currentSwipe.getDragStyles() as Record<string, string | number | undefined>) }
       : {}
 
     if (shouldApplySnapPoints && dir === 'down') {

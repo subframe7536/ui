@@ -142,8 +142,6 @@ describe('<Toggle />', () => {
             value: () => [],
             setGroupValue,
             disabled: () => false,
-            loopFocus: () => true,
-            orientation: () => 'horizontal',
           }}
         >
           <Toggle
@@ -206,8 +204,6 @@ describe('<Toggle />', () => {
             value: groupValue,
             setGroupValue,
             disabled: () => false,
-            loopFocus: () => true,
-            orientation: () => 'horizontal',
           }}
         >
           <Toggle value="left">Left</Toggle>
@@ -263,8 +259,6 @@ describe('<Toggle />', () => {
             value: () => [],
             setGroupValue,
             disabled: () => true,
-            loopFocus: () => true,
-            orientation: () => 'horizontal',
           }}
         >
           <Toggle value="one">Group Disabled</Toggle>

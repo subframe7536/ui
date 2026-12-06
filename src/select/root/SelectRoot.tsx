@@ -19,7 +19,6 @@ import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import {
   SELECT_FILTER_POPUP_CLOSE_REASON,
-  SelectFilterContextProvider,
   SelectFilterProviderContextProvider,
   useOptionalSelectFilterProviderContext,
 } from '../filter-provider/SelectFilterProviderContext'
@@ -660,6 +659,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     alignItemWithTriggerActive,
     setAlignItemWithTriggerActive,
     instant: () => undefined,
+    filter: filterContextValue,
     fieldState: field.state,
     layerEntry,
   }
@@ -724,22 +724,20 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 
   return (
     <SelectFilterProviderContextProvider value={null}>
-      <SelectFilterContextProvider value={filterContextValue}>
-        <SelectProvider value={contextValue}>
-          {props.children}
-          <Show when={effectiveName() !== undefined}>
-            <HiddenInput
-              name={effectiveName()}
-              value={serializedFormValue()}
-              disabled={disabled()}
-              required={required() && !hasValue()}
-              autocomplete={props.autoComplete}
-              form={props.form}
-              ref={props.inputRef}
-            />
-          </Show>
-        </SelectProvider>
-      </SelectFilterContextProvider>
+      <SelectProvider value={contextValue}>
+        {props.children}
+        <Show when={effectiveName() !== undefined}>
+          <HiddenInput
+            name={effectiveName()}
+            value={serializedFormValue()}
+            disabled={disabled()}
+            required={required() && !hasValue()}
+            autocomplete={props.autoComplete}
+            form={props.form}
+            ref={props.inputRef}
+          />
+        </Show>
+      </SelectProvider>
     </SelectFilterProviderContextProvider>
   )
 }

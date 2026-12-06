@@ -634,15 +634,9 @@ export function PreviewCardRoot<Payload = unknown>(
   }
 
   // Register with parent PreviewCardRoot if nested.
-  createEffect(
-    () => parentCtx,
-    (parent) => {
-      if (!parent) {
-        return
-      }
-      return parent.registerChild(contextValue as unknown as PreviewCardContextValue)
-    },
-  )
+  if (parentCtx) {
+    onCleanup(parentCtx.registerChild(contextValue as unknown as PreviewCardContextValue))
+  }
 
   const rootAdapter = {
     context: contextValue,

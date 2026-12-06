@@ -7,7 +7,6 @@ import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
-import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 import type { MenuInstantType } from '../root/MenuRootContext'
@@ -65,8 +64,8 @@ export interface MenuPopupProps extends BaseUIComponentProps<'div', MenuPopupSta
  */
 export function MenuPopup(props: MenuPopupProps): JSX.Element {
   const ctx = useMenuRootContext()
-  const positioner = useMenuPositionerContext()
-  const filterCtx = useOptionalMenuFilterContext()
+  useMenuPositionerContext()
+  const filterCtx = ctx.filterContext
   const [el, setEl] = createSignal<HTMLElement>()
 
   const resolvedId = createId(() => props.id, 'menu-popup')
@@ -208,10 +207,10 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
       return ctx.transitionStatus()
     },
     get side() {
-      return positioner.side()
+      return ctx.side()
     },
     get align() {
-      return positioner.align()
+      return ctx.align()
     },
     get open() {
       return ctx.open()
@@ -245,8 +244,8 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
         role() === 'menu' && ctx.orientation() === 'horizontal' ? 'horizontal' : undefined
       }
       aria-labelledby={role() === 'menu' ? ariaLabelledBy() : props['aria-labelledby']}
-      data-side={positioner.side()}
-      data-align={positioner.align()}
+      data-side={ctx.side()}
+      data-align={ctx.align()}
       data-nested={ctx.nested() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...ctx.transition.dataAttrs}

@@ -69,7 +69,6 @@ export function Menubar(props: MenubarProps): JSX.Element {
 
   const [contentElement, setContentElement] = createSignal<HTMLElement | undefined>(undefined)
   const [hasSubmenuOpen, setHasSubmenuOpen] = createSignal(false)
-  const allowMouseUpTrigger = { current: false }
   const openMenus = new Set<object>()
   const triggerMap = new Map<HTMLElement, MenubarTriggerEntry>()
 
@@ -212,15 +211,11 @@ export function Menubar(props: MenubarProps): JSX.Element {
     orientation,
     loopFocus,
     contentElement,
-    setContentElement,
     hasSubmenuOpen,
-    setHasSubmenuOpen,
     rootId: id,
-    allowMouseUpTrigger,
     registerTrigger,
     navigateTriggers,
     onSubmenuOpenChange,
-    closeOtherMenus,
   }
 
   const state: MenubarState = {

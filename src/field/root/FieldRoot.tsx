@@ -104,15 +104,8 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
   const validationMode = (): FormValidationMode => props.validationMode ?? formMode()
   const validationDebounceTime = () => props.validationDebounceTime ?? 0
 
-  const markedDirtyRef = { current: untrack(dirty) }
-  createEffect(
-    () => props.dirty,
-    (d) => {
-      if (d !== undefined) {
-        markedDirtyRef.current = d
-      }
-    },
-  )
+  let markedDirty = untrack(dirty)
+  const isMarkedDirty = () => Boolean(untrack(() => props.dirty) ?? markedDirty)
 
   const setDirty: FieldRootContextValue['setDirty'] = (v) => {
     if (props.dirty !== undefined) {
@@ -120,7 +113,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     }
     const next = typeof v === 'function' ? v(untrack(dirtyState)) : v
     if (next) {
-      markedDirtyRef.current = true
+      markedDirty = true
     }
     setDirtyState(next)
   }
@@ -170,7 +163,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     validityData,
     validationDebounceTime,
     invalid,
-    markedDirtyRef,
+    isMarkedDirty,
     state,
     shouldValidateOnChange,
     validationMode,
@@ -184,7 +177,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
   const getRegValue = (r: FieldControlRegistration) =>
     r.value === undefined ? getValueForForm() : r.value
   const validateFieldControl = () => {
-    markedDirtyRef.current = true
+    markedDirty = true
     void validation.commit(reg ? getRegValue(reg) : untrack(validityData).value)
   }
   const syncFormField = (nameOverride: string | undefined, vd: FieldValidityData, inv: boolean) => {
@@ -277,11 +270,6 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     validityData,
     setValidityData,
     disabled,
-    valid,
-    dirty,
-    touched,
-    filled,
-    focused,
     setTouched,
     setDirty,
     setFilled,

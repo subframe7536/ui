@@ -15,10 +15,10 @@ import { isAndroid, ownerWindow } from '../utils/swipe-dismiss'
 
 import { DrawerRootProvider, useDrawerRootContext } from './DrawerRootContext'
 import type {
-  DrawerNestedSwipeProgressStore,
   DrawerRootContextValue,
   DrawerSnapPoint,
   DrawerSwipeDirection,
+  DrawerViewportSwipeContextValue,
 } from './DrawerRootContext'
 
 export interface DrawerRootState {}
@@ -146,36 +146,6 @@ export interface DrawerRootProps<Payload = unknown> {
     | undefined
 }
 
-interface NestedSwipeProgressStore extends DrawerNestedSwipeProgressStore {
-  set: (progress: number) => void
-}
-
-function createNestedSwipeProgressStore(): NestedSwipeProgressStore {
-  let progress = 0
-  const listeners = new Set<() => void>()
-
-  return {
-    getSnapshot: () => progress,
-    set(nextProgress) {
-      const resolved = Number.isFinite(nextProgress) ? nextProgress : 0
-      if (resolved === progress) {
-        return
-      }
-
-      progress = resolved
-      listeners.forEach((listener) => {
-        listener()
-      })
-    },
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
-      }
-    },
-  }
-}
-
 function DrawerProviderReporter(props: {
   parentDrawerCtx: DrawerRootContextValue | undefined
 }): JSX.Element | null {
@@ -284,7 +254,10 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   const [nestedSwiping, setNestedSwiping] = createSignal(false)
   const [backdropElement, setBackdropElement] = createSignal<HTMLElement | undefined>(undefined)
   const [viewportElement, setViewportElement] = createSignal<HTMLElement | undefined>(undefined)
-  const nestedSwipeProgressStore = createNestedSwipeProgressStore()
+  const [viewportSwipe, setViewportSwipe] = createSignal<
+    DrawerViewportSwipeContextValue | undefined
+  >(undefined)
+  const [nestedSwipeProgress, setNestedSwipeProgress] = createSignal(0)
 
   const resolvedDefaultSnapPoint = createMemo<DrawerSnapPoint | null>(() =>
     props.defaultSnapPoint !== undefined ? props.defaultSnapPoint : (props.snapPoints?.[0] ?? null),
@@ -363,7 +336,7 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   }
 
   function onNestedSwipeProgressChange(progress: number) {
-    nestedSwipeProgressStore.set(progress)
+    setNestedSwipeProgress(Number.isFinite(progress) ? progress : 0)
     parentDrawerRootContext?.onNestedSwipeProgressChange(progress)
   }
 
@@ -414,7 +387,7 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
     registerNestedDrawerOpen,
     nested: () => parentDrawerRootContext !== undefined,
     nestedSwiping,
-    nestedSwipeProgressStore,
+    nestedSwipeProgress,
     onNestedDrawerPresenceChange,
     onPopupHeightChange,
     onNestedFrontmostHeightChange,
@@ -428,6 +401,8 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
     setBackdropElement,
     viewportElement,
     setViewportElement,
+    viewportSwipe,
+    setViewportSwipe,
   }
 
   const handleActionsRef = (actions: { close: () => void }) => {
