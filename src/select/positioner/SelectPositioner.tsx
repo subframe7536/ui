@@ -142,6 +142,7 @@ function unsetTransformStyles(popupElement: HTMLElement) {
 
 function clearAlignStyles(positioner: HTMLElement | undefined, popup: HTMLElement | undefined) {
   if (positioner) {
+    positioner.style.transform = ''
     positioner.style.top = '0'
     positioner.style.left = '0'
     positioner.style.bottom = ''
@@ -265,7 +266,6 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
         valueEl: ctx.valueElement(),
         textElement: selectedItem?.textElement?.() ?? selectedItem?.element(),
         dir: directionCtx?.direction() ?? 'ltr',
-        status: ctx.transitionStatus(),
       }
     },
     ({
@@ -279,33 +279,38 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
       valueEl,
       textElement,
       dir,
-      status,
     }) => {
       if (!open || !active || !isPositioned || !positioner || !popup || !trigger) {
         return
       }
-      if (status === 'ending') {
+      if (untrack(ctx.transitionStatus) === 'ending') {
         return
       }
 
       const doc = positioner.ownerDocument
       const win = doc.defaultView ?? window
+      const scroller = list ?? popup
 
       // Temporarily unset any CSS transforms (e.g. data-[starting-style]:scale-95) so measurements are accurate.
       const restoreTransformStyles = unsetTransformStyles(popup)
 
       try {
-        // Clear any residual transform from Floating UI so measurements are accurate.
+        // Clear any residual positioning/size styles and scroll offset before measuring natural geometry.
         positioner.style.transform = 'none'
         positioner.style.top = '0px'
         positioner.style.left = '0px'
         positioner.style.bottom = ''
+        positioner.style.height = ''
+        positioner.style.maxHeight = ''
+        positioner.style.marginTop = ''
+        positioner.style.marginBottom = ''
+        popup.style.height = ''
+        scroller.scrollTop = 0
 
         const triggerRect = trigger.getBoundingClientRect()
         const positionerRect = positioner.getBoundingClientRect()
         const positionerStyles = win.getComputedStyle(positioner)
         const popupStyles = win.getComputedStyle(popup)
-        const scroller = list ?? popup
 
         const borderBottom = Number.parseFloat(popupStyles.borderBottomWidth) || 0
         const marginTop = Number.parseFloat(positionerStyles.marginTop) || 10
@@ -352,8 +357,16 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
             viewportHeight - triggerRect.bottom + triggerRect.height
           const idealHeight = availableSpaceBeneathTrigger + offsetY + marginBottom + borderBottom
           let height = Math.min(viewportHeight, idealHeight)
+          const maxHeight = viewportHeight - marginTop - marginBottom
           const scrollTop = Math.max(0, idealHeight - height)
           const scrollHeight = scroller.scrollHeight
+
+          positioner.style.left = `${clampedLeft}px`
+          positioner.style.height = `${height}px`
+          positioner.style.maxHeight = 'none'
+          positioner.style.marginTop = `${marginTop}px`
+          positioner.style.marginBottom = `${marginBottom}px`
+          popup.style.height = '100%'
 
           const maxScrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
           const isTopPositioned = scrollTop >= maxScrollTop - SCROLL_EDGE_TOLERANCE_PX
@@ -374,26 +387,15 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
             return
           }
 
-          positioner.style.left = `${clampedLeft}px`
-          positioner.style.marginTop = `${marginTop}px`
-          positioner.style.marginBottom = `${marginBottom}px`
-          positioner.style.maxHeight = 'none'
-
-          const desiredTop = clamp(
-            triggerRect.top - offsetY - marginTop,
-            0,
-            Math.max(0, viewportHeight - Math.max(height, positionerRect.height)),
-          )
-
           if (isTopPositioned) {
-            positioner.style.top = `${desiredTop}px`
+            const topOffset = Math.max(0, viewportHeight - idealHeight)
+            positioner.style.top = positionerRect.height >= maxHeight ? '0px' : `${topOffset}px`
             positioner.style.bottom = ''
+            positioner.style.height = `${height}px`
+            scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
           } else {
-            const cappedHeight =
-              positionerRect.height > 0 ? Math.min(height, positionerRect.height) : height
-            positioner.style.top = `${Math.max(0, triggerRect.top - offsetY - marginTop)}px`
-            positioner.style.height = `${Math.max(minHeight, cappedHeight)}px`
-            popup.style.height = '100%'
+            positioner.style.top = ''
+            positioner.style.bottom = '0px'
             scroller.scrollTop = scrollTop
           }
         } else {

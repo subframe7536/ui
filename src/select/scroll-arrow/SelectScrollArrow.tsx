@@ -141,8 +141,14 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
       }
       syncVisibility()
       const releaseScroll = attachEventListener(container, 'scroll', syncVisibility)
+      let resizeObserver: ResizeObserver | undefined
+      if (typeof ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(syncVisibility)
+        resizeObserver.observe(container)
+      }
       return () => {
         releaseScroll()
+        resizeObserver?.disconnect()
         stopAutoScroll()
       }
     },
@@ -160,6 +166,17 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
     side: ctx.side(),
     align: ctx.align(),
   })
+
+  const resolvedStyle = (): JSX.CSSProperties | string => {
+    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    if (typeof userStyle === 'string') {
+      return `position:absolute;${userStyle}`
+    }
+    return {
+      position: 'absolute',
+      ...userStyle,
+    }
+  }
 
   const rest = omit(
     props,
@@ -199,7 +216,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
         data-align={ctx.align()}
         {...rest}
         class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        style={resolvedStyle()}
         onMouseMove={composeHandlers(props.onMouseMove, (event) => {
           if (
             event.movementX === 0 &&
