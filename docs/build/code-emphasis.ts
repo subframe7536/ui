@@ -1025,7 +1025,7 @@ function propagateHlToMarks(children: Array<HastElementContent>, hlValue: string
   for (const child of children) {
     if (child.type === 'element') {
       if (child.tagName === 'mark') {
-        child.properties = child.properties ?? {}
+        child.properties ??= {}
         child.properties['data-hl'] = hlValue
       }
       if (child.children) {
