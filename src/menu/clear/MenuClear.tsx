@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createMemo, omit, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuFilterPart } from '../filter-root/MenuFilterContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
 
@@ -85,25 +80,12 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
     'onMouseDown',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuClearState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Show when={visible()}>
       <Render
+        defaultTag="button"
+        render={props.render}
+        state={state}
         type={nativeButton() ? (props.type ?? 'button') : undefined}
         role={button.role()}
         tabindex={-1}

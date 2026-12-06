@@ -1,17 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabel } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 export interface FieldLabelState extends FieldRootState, Record<string, unknown> {}
 
@@ -49,24 +44,11 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
     'onPointerDown',
   )
 
-  const Render = (p: RenderElementProps<'label'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FieldLabelState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <label {...(p as ElementPropsOf<'label'>)} />
-  }
-
   return (
     <Render
+      defaultTag="label"
+      render={props.render}
+      state={state}
       id={labelProps.id}
       for={labelProps.for}
       data-disabled={state().disabled ? '' : undefined}

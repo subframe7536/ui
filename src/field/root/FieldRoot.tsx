@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -16,12 +15,8 @@ import type {
 import { useFormContext } from '../../internals/form-context'
 import type { FormValidationMode } from '../../internals/form-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { getCombinedFieldValidityData } from '../utils/getCombinedFieldValidityData'
 
 import { useFieldValidation } from './useFieldValidation'
@@ -303,25 +298,12 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     'actionsRef',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FieldRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <FieldRootContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         data-disabled={disabled() ? '' : undefined}
         data-touched={touched() ? '' : undefined}
         data-dirty={dirty() ? '' : undefined}

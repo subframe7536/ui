@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -13,12 +12,8 @@ import type {
   FormValidationMode,
 } from '../internals/form-context'
 import { REASONS } from '../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../internals/types'
+import { Render } from '../internals/render'
+import type { BaseUIComponentProps } from '../internals/types'
 import { EMPTY_STATE } from '../internals/utils'
 
 const EMPTY_ERRORS: FormErrors = Object.freeze({})
@@ -234,25 +229,11 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     'actionsRef',
   )
 
-  const Render = (p: RenderElementProps<'form'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FormState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <form {...(p as ElementPropsOf<'form'>)} />
-  }
-
   return (
     <FormContextProvider value={contextValue}>
       <Render
+        defaultTag="form"
+        render={props.render}
         novalidate={props.noValidate ?? props.novalidate ?? true}
         {...rest}
         ref={[
