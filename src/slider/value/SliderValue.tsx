@@ -1,13 +1,9 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit, untrack } from 'solid-js'
+import { createMemo, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { formatSliderNumber } from '../utils/helpers'
@@ -59,24 +55,11 @@ export function SliderValue(props: SliderValueProps): JSX.Element {
 
   const rest = omit(props, 'aria-live', 'render', 'class', 'style', 'children')
 
-  const Render = (p: RenderElementProps<'output'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SliderValueState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <output {...(p as ElementPropsOf<'output'>)} />
-  }
-
   return (
     <Render
+      defaultTag="output"
+      render={props.render}
+      state={state}
       aria-live={props['aria-live'] ?? 'off'}
       for={outputFor()}
       data-dragging={state().dragging ? '' : undefined}

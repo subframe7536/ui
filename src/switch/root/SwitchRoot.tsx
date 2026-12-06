@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack, Show } from 'solid-js'
 
@@ -18,12 +17,8 @@ import {
   useLabelableId,
 } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { createId } from '../../internals/utils'
 
 import { SwitchRootContext } from './SwitchRootContext'
@@ -420,27 +415,16 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SwitchRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as SwitchRootState, {
-            get: (_, key) => state()[key as keyof SwitchRootState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <SwitchRootContext value={{ state }}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={
+          new Proxy({} as SwitchRootState, {
+            get: (_, key) => state()[key as keyof SwitchRootState],
+          })
+        }
         id={rootId()}
         role={props.role ?? 'switch'}
         {...(isNativeButton()

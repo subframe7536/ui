@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
@@ -563,24 +558,11 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'onPointerDown')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SliderControlState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={root.state}
       data-dragging={root.state().dragging ? '' : undefined}
       data-orientation={root.state().orientation}
       data-disabled={root.state().disabled ? '' : undefined}

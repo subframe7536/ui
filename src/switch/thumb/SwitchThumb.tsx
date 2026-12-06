@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { SwitchRootState } from '../root/SwitchRoot'
 import { useSwitchRootContext } from '../root/SwitchRootContext'
 
@@ -25,26 +20,15 @@ export function SwitchThumb(props: SwitchThumbProps): JSX.Element {
   const context = useSwitchRootContext()
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SwitchThumbState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as SwitchThumbState, {
-            get: (_, key) => context.state()[key as keyof SwitchThumbState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <Render
+      defaultTag="span"
+      render={props.render}
+      state={
+        new Proxy({} as SwitchThumbState, {
+          get: (_, key) => context.state()[key as keyof SwitchThumbState],
+        })
+      }
       data-checked={context.state().checked ? '' : undefined}
       data-unchecked={context.state().checked ? undefined : ''}
       data-disabled={context.state().disabled ? '' : undefined}

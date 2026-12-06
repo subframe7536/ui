@@ -1,4 +1,4 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -6,13 +6,8 @@ import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import { useLabelableId } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  BaseUIEvent,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, BaseUIEvent } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
@@ -484,24 +479,11 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     'tabindex',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SliderThumbState) => JSX.Element)(
-          p as Record<string, unknown>,
-          thumbState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={thumbState}
       id={id()}
       data-index={index()}
       data-dragging={thumbState().dragging ? '' : undefined}
