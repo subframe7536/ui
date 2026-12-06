@@ -1,1 +1,0 @@
-import{r as e}from"./render-ByRckYYp.js";function t(e){let t=e;if(typeof t.preventBaseUIHandler!=`function`){let e=!1;Object.defineProperties(t,{preventBaseUIHandler:{configurable:!0,value(){e=!0}},baseUIHandlerPrevented:{configurable:!0,get(){return e}}})}return t}function n(n,r){return n?i=>{let a=t(i);e(a,n),a.baseUIHandlerPrevented||r(a)}:r}export{t as n,n as t};
