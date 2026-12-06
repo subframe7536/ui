@@ -4,7 +4,6 @@ import { Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectPortalState extends Record<string, unknown> {}
@@ -29,19 +28,12 @@ export interface SelectPortalProps extends BaseUIComponentProps<'div', SelectPor
 export function SelectPortal(props: SelectPortalProps): JSX.Element {
   const ctx = useSelectContext()
   const shouldRender = () => Boolean(props.keepMounted) || ctx.mounted()
-  const rest = omit(props, 'container', 'keepMounted', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'container', 'keepMounted', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Portal mount={props.container ?? undefined}>
-        <Render
-          defaultTag="div"
-          render={props.render}
-          {...rest}
-          ref={props.ref}
-          class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-          style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-        />
+        <Render defaultTag="div" {...rest} ref={props.ref} />
       </Portal>
     </Show>
   )

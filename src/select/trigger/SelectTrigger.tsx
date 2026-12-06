@@ -7,7 +7,7 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import { createTypeahead } from '../../internals/typeahead'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectTriggerState extends Record<string, unknown> {
@@ -44,15 +44,28 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const isNativeButton = () =>
     props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
 
-  const state = (): SelectTriggerState => ({
-    ...ctx.fieldState(),
-    open: ctx.open(),
-    disabled: disabled(),
-    readOnly: ctx.readOnly(),
-    required: ctx.required(),
-    placeholder: !ctx.hasValue(),
-    value: ctx.value(),
-    popupSide: ctx.side(),
+  const state: SelectTriggerState = mergeGetterState(ctx.fieldState, {
+    get open() {
+      return ctx.open()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get readOnly() {
+      return ctx.readOnly()
+    },
+    get required() {
+      return ctx.required()
+    },
+    get placeholder() {
+      return !ctx.hasValue()
+    },
+    get value() {
+      return ctx.value()
+    },
+    get popupSide() {
+      return ctx.side()
+    },
   })
 
   const closedTypeahead = createTypeahead({
@@ -65,38 +78,12 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     },
   })
 
-  const rest = omit(
-    props,
-    'render',
-    'nativeButton',
-    'disabled',
-    'class',
-    'style',
-    'ref',
-    'id',
-    'onClick',
-    'onKeyDown',
-    'role',
-  )
+  const rest = omit(props, 'nativeButton', 'disabled', 'ref', 'id', 'onClick', 'onKeyDown', 'role')
 
   return (
     <Render
       defaultTag="button"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'open',
-        'readOnly',
-        'required',
-        'placeholder',
-        'value',
-        'popupSide',
-      ])}
+      state={state}
       id={props.id ?? ctx.rootId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={props.role ?? 'combobox'}
@@ -117,8 +104,6 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       data-placeholder={!ctx.hasValue() ? '' : undefined}
       {...rest}
       ref={[props.ref, ctx.setTriggerElement]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (disabled()) {
           return

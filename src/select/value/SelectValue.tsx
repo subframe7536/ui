@@ -100,18 +100,15 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     return ctx.getLabelForValue(current)
   })
 
-  const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style', 'ref')
+  const rest = omit(props, 'placeholder', 'children', 'ref')
 
   return (
     <Render
       defaultTag="span"
-      render={props.render}
       state={state}
       data-placeholder={isPlaceholder() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       {content()}
     </Render>

@@ -453,33 +453,23 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const alignActive = alignItemWithTriggerActive()
     const position = alignActive ? 'fixed' : (props.positionMethod ?? 'absolute')
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (alignActive) {
-      if (typeof userStyle === 'string') {
-        return `position:fixed;${userStyle}`
-      }
       return {
         position: 'fixed',
-        ...userStyle,
       }
-    }
-    if (typeof userStyle === 'string') {
-      return `position:${position};top:0;left:0;${userStyle}`
     }
     return {
       position,
       top: '0',
       left: '0',
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'side',
     'align',
     'sideOffset',
@@ -493,15 +483,12 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     'alignItemWithTrigger',
     'positionMethod',
     'anchor',
-    'class',
-    'style',
     'ref',
   )
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       role="presentation"
       {...ctx.transition.dataAttrs}
@@ -510,8 +497,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
       data-instant={ctx.instant()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

@@ -33,19 +33,16 @@ export function Separator(props: SeparatorProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'orientation', 'class', 'style')
+  const rest = omit(props, 'orientation')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       role="separator"
       aria-orientation={orientation()}
       data-orientation={orientation()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

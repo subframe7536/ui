@@ -110,7 +110,7 @@ export interface SelectContextValue {
   alignItemWithTriggerActive: Accessor<boolean>
   setAlignItemWithTriggerActive: (active: boolean) => void
   instant: Accessor<'click' | 'dismiss' | undefined>
-  fieldState: Accessor<FieldRootState>
+  fieldState: FieldRootState
   layerEntry: OverlayStackEntry
 }
 
