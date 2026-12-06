@@ -135,6 +135,8 @@ export default defineConfig<PresetWind4Theme>({
   --color-popup: #ffffff;
   --color-selection: hsl(0deg 0% 92%);
   --color-line-highlight: hsl(205deg 100% 96%);
+  --color-line-highlight-strong: hsl(205deg 100% 90%);
+  --color-line-highlight-strong-mark: hsl(205deg 100% 80%);
   --color-trigger-hover: hsl(0deg 0% 99%);
   --color-open-trigger-shadow: var(--gray-c3);
 
@@ -206,6 +208,8 @@ export default defineConfig<PresetWind4Theme>({
   --color-popup: var(--gray-s1);
   --color-selection: hsl(0deg 0% 18%);
   --color-line-highlight: hsl(205deg 45% 12%);
+  --color-line-highlight-strong: hsl(205deg 55% 16%);
+  --color-line-highlight-strong-mark: hsl(205deg 65% 20%);
   --color-trigger-hover: hsl(0deg 0% 9%);
   --color-open-trigger-shadow: hsl(0deg 0% 5%);
 
@@ -401,6 +405,40 @@ button:hover > .demo-collapse-pill {
   min-height: 1.25rem;
   padding-inline: 0.75rem;
   white-space: pre;
+}
+
+.shiki .line[data-hl] {
+  background-color: var(--color-line-highlight);
+}
+
+.shiki .line[data-hl='strong'] {
+  background-color: var(--color-line-highlight-strong);
+}
+
+.shiki mark {
+  display: inline-flex;
+  background-color: var(--color-line-highlight);
+  color: var(--color-blue);
+}
+
+.shiki mark > *,
+.shiki mark span,
+.dark .shiki mark,
+.dark .shiki mark > *,
+.dark .shiki mark span {
+  color: var(--color-blue);
+}
+
+.shiki mark[data-hl] {
+  background-color: var(--color-line-highlight-strong);
+}
+
+.shiki mark[data-hl='strong'] {
+  background-color: var(--color-line-highlight-strong-mark);
+}
+
+.demo-code-collapsed .shiki[data-has-focus] .line:not([data-focus-visible]) {
+  display: none;
 }
 
 /* Subtle thin scrollbars for sidebars */
