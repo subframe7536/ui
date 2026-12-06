@@ -809,9 +809,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     'nativeButton',
     'type',
     'tabindex',
-    'render',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseEnter',
@@ -828,7 +825,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     <>
       <Render
         defaultTag="button"
-        render={props.render}
         state={state}
         type={button.type()}
         disabled={button.disabled()}
@@ -843,8 +839,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
         {...{ [NAVIGATION_MENU_TRIGGER_IDENTIFIER]: '' }}
         {...rest}
         ref={[props.ref, (el) => setTriggerElement(el as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'button'>['onClick']}
         onMouseEnter={
           composeHandlers(

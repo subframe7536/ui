@@ -754,9 +754,6 @@ export function NavigationMenuRoot<Value = any>(
     'closeDelay',
     'orientation',
     'onOpenChangeComplete',
-    'render',
-    'class',
-    'style',
     'ref',
   )
 
@@ -764,12 +761,9 @@ export function NavigationMenuRoot<Value = any>(
     <NavigationMenuRootProvider value={contextValue}>
       <Render
         defaultTag={nested() ? 'div' : 'nav'}
-        render={props.render}
         state={state}
         {...rest}
         ref={[props.ref, (el: HTMLElement) => setRootElement(el)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </NavigationMenuRootProvider>
   )
