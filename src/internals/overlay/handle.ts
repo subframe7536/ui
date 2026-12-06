@@ -1,5 +1,6 @@
+import { isServer } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { createSignal } from 'solid-js'
+import { createSignal, untrack } from 'solid-js'
 
 export interface OverlayHandleTriggerEntry<Payload = unknown> {
   id: string
@@ -63,6 +64,9 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
    * @internal
    */
   registerRootSync(adapter: OverlayHandleRootAdapter<TContext, Payload>): void {
+    if (isServer) {
+      return
+    }
     if (!this.roots.includes(adapter)) {
       this.roots.push(adapter)
     }
@@ -92,7 +96,7 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
    */
   hasMatchingTrigger(predicate: (element: HTMLElement) => boolean): boolean {
     for (const entry of this.triggers.values()) {
-      const el = entry.element()
+      const el = untrack(entry.element)
       if (el && predicate(el)) {
         return true
       }

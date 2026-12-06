@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js'
+import { createEffect, createMemo, createSignal, getOwner, onCleanup, untrack } from 'solid-js'
 
 export type TransitionStatus = 'starting' | 'idle' | 'ending'
 
@@ -37,8 +37,14 @@ export function createTransitionStatus(
   let rafId: number | undefined
   let version = 0
 
-  const hasWebAnimations = (): boolean =>
-    Array.from(elements).some((el) => typeof el.getAnimations === 'function')
+  const hasWebAnimations = (): boolean => {
+    for (const el of elements) {
+      if (typeof el.getAnimations === 'function') {
+        return true
+      }
+    }
+    return false
+  }
 
   const openState = createMemo<{ isOpen: boolean; gen: number }>((prev) => {
     const isOpen = options.open()
@@ -82,11 +88,13 @@ export function createTransitionStatus(
     }
   }
 
-  onCleanup(() => {
-    version += 1
-    cancelPendingFrame()
-    elements.clear()
-  })
+  if (getOwner()) {
+    onCleanup(() => {
+      version += 1
+      cancelPendingFrame()
+      elements.clear()
+    })
+  }
 
   createEffect(openState, ({ isOpen, gen }) => {
     if (gen === 0) {
@@ -105,10 +113,10 @@ export function createTransitionStatus(
             return
           }
           setSettledGen(gen)
-          options.onOpenChangeComplete?.(true)
+          untrack(() => options.onOpenChangeComplete?.(true))
         })
       } else {
-        options.onOpenChangeComplete?.(true)
+        untrack(() => options.onOpenChangeComplete?.(true))
       }
       return
     }
@@ -118,11 +126,11 @@ export function createTransitionStatus(
         return
       }
       setSettledGen(gen)
-      options.onOpenChangeComplete?.(false)
+      untrack(() => options.onOpenChangeComplete?.(false))
     }
 
     if (!hasWebAnimations()) {
-      options.onOpenChangeComplete?.(false)
+      untrack(() => options.onOpenChangeComplete?.(false))
       return
     }
 
