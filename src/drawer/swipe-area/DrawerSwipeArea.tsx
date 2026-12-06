@@ -415,30 +415,20 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const base: JSX.CSSProperties = {
       'pointer-events': !enabled() ? 'none' : undefined,
       'touch-action': resolveTouchAction(resolvedSwipeDirection()),
     }
-
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const pe = !enabled() ? 'pointer-events: none; ' : ''
-      return `${pe}touch-action: ${resolveTouchAction(resolvedSwipeDirection())}; ${userStyle}`
-    }
     return {
       ...base,
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'disabled',
     'swipeDirection',
-    'class',
-    'style',
     'ref',
     'id',
     'onPointerDown',
@@ -454,7 +444,6 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={swipeAreaId()}
       role="presentation"
@@ -466,8 +455,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
       onPointerDown={composeHandlers(props.onPointerDown, (event) => {
         if (event.pointerType === 'touch') {
           return

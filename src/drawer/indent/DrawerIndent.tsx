@@ -67,30 +67,17 @@ export function DrawerIndent(props: DrawerIndentProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      return `${DrawerBackdropCssVars.swipeProgress}: 0; ${userStyle}`
-    }
-    return {
-      [DrawerBackdropCssVars.swipeProgress]: '0',
-      ...userStyle,
-    } as JSX.CSSProperties
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       data-active={active() ? '' : undefined}
       data-inactive={!active() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={{ [DrawerBackdropCssVars.swipeProgress]: '0' } as JSX.CSSProperties}
     />
   )
 }

@@ -1,5 +1,4 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -33,18 +32,13 @@ export function DrawerIndentBackground(props: DrawerIndentBackgroundProps): JSX.
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style')
-
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       data-active={active() ? '' : undefined}
       data-inactive={!active() ? '' : undefined}
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
+      {...props}
     />
   )
 }

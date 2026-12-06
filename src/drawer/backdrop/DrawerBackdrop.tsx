@@ -63,9 +63,9 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'forceRender', 'class', 'style', 'ref')
+  const rest = omit(props, 'forceRender', 'ref')
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const base: JSX.CSSProperties = {
       'pointer-events': !ctx.open() ? 'none' : undefined,
       'user-select': 'none',
@@ -73,15 +73,8 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
       [DrawerBackdropCssVars.swipeProgress]: '0',
       [DrawerPopupCssVars.swipeStrength]: '1',
     } as JSX.CSSProperties
-
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const pe = !ctx.open() ? 'pointer-events: none; ' : ''
-      return `${pe}user-select: none; -webkit-user-select: none; ${DrawerBackdropCssVars.swipeProgress}: 0; ${DrawerPopupCssVars.swipeStrength}: 1; ${userStyle}`
-    }
     return {
       ...base,
-      ...userStyle,
     }
   }
 
@@ -89,15 +82,13 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
     <Show when={shouldRender()}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="presentation"
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </Show>
   )

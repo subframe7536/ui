@@ -443,7 +443,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const dir = drawerCtx.swipeDirection()
     const points = snapPoints()
     const offset = activeSnapPointOffset()
@@ -506,37 +506,16 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
           ? `${strength}`
           : '1',
     }
-
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const cssVars = Object.entries(baseStyle)
-        .filter(([, v]) => v !== undefined)
-        .map(([k, v]) => `${k}: ${v}`)
-        .join('; ')
-      return cssVars ? `${cssVars}; ${userStyle}` : userStyle
-    }
-
     return {
       ...baseStyle,
-      ...userStyle,
     } as JSX.CSSProperties
   }
 
-  const rest = omit(
-    props,
-    'render',
-    'initialFocus',
-    'finalFocus',
-    'class',
-    'style',
-    'ref',
-    'onKeyDown',
-  )
+  const rest = omit(props, 'initialFocus', 'finalFocus', 'ref', 'onKeyDown')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={props.id ?? ctx.popupId()}
       role={ctx.role()}
@@ -554,8 +533,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       data-swiping={swiping() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (COMPOSITE_KEYS.has(event.key)) {
           event.stopPropagation()
