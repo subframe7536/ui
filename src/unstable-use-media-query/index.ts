@@ -73,23 +73,24 @@ export function useMediaQuery(
 
   const [matches, setMatches] = createSignal<boolean>(getInitialValue())
 
-  if (!isServer) {
-    createEffect(normalizeQuery, (q) => {
-      if (matchMedia === null) {
-        setMatches(defaultMatches)
-        return
-      }
-      const mediaQueryList = matchMedia(q)
+  createEffect(normalizeQuery, (q) => {
+    if (isServer) {
+      return
+    }
+    if (matchMedia === null) {
+      setMatches(defaultMatches)
+      return
+    }
+    const mediaQueryList = matchMedia(q)
+    setMatches(mediaQueryList.matches)
+    const listener = () => {
       setMatches(mediaQueryList.matches)
-      const listener = () => {
-        setMatches(mediaQueryList.matches)
-      }
-      mediaQueryList.addEventListener('change', listener)
-      return () => {
-        mediaQueryList.removeEventListener('change', listener)
-      }
-    })
-  }
+    }
+    mediaQueryList.addEventListener('change', listener)
+    return () => {
+      mediaQueryList.removeEventListener('change', listener)
+    }
+  })
 
   return matches
 }
