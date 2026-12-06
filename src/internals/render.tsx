@@ -44,14 +44,23 @@ const INTRINSIC_RENDERERS: Partial<
   output: (p) => <output {...(p as ElementPropsOf<'output'>)} />,
 }
 
+function renderIntrinsicTag(tag: IntrinsicElementTag, p: Record<string, unknown>): JSX.Element {
+  const renderer = INTRINSIC_RENDERERS[tag]
+  if (renderer) {
+    return renderer(p)
+  }
+  const Tag = dynamic(() => tag)
+  return <Tag {...p} />
+}
+
 /**
  * Shared internal element renderer for Base UI parts.
- * Reactively dispatches between a custom render function (executed inside `untrack`
- * so state updates do not recreate the DOM subtree), a replacement HTML tag name,
- * or the part's default intrinsic tag.
+ * Dispatches synchronously on mount between a custom render function (executed
+ * inside `untrack`), a replacement HTML tag name, or the part's default intrinsic tag.
  *
- * `@refresh skip` keeps this low-level dispatcher out of dev HMR memo wrappers so
- * context-guard error propagation stays synchronous.
+ * Unlike wrapping every element in `<Dynamic>`, synchronous mount-time dispatch avoids
+ * per-part `createMemo` overhead and preserves synchronous context-guard error propagation
+ * in SolidJS 2.0. `@refresh skip` keeps dev HMR from re-introducing a memo wrapper.
  */
 export function Render<
   Tag extends IntrinsicElementTag,
@@ -59,25 +68,23 @@ export function Render<
   RenderFnProps extends Record<string, unknown> = HTMLProps,
 >(props: RenderProps<Tag, State, RenderFnProps>): JSX.Element {
   const rest = omit(props, 'defaultTag', 'render', 'state') as Record<string, unknown>
+  const renderProp = untrack(() => props.render)
 
-  const Component = dynamic(() => {
-    const renderProp = props.render
-    if (typeof renderProp === 'function') {
-      return (p: Record<string, unknown>) =>
-        untrack(() => {
+  const element: JSX.Element =
+    typeof renderProp === 'function'
+      ? untrack(() => {
           const resolvedState =
             typeof props.state === 'function'
               ? (props.state as () => State)()
               : ((props.state ?? EMPTY_STATE) as State)
-          return renderProp(p as RenderFnProps, resolvedState)
+          return renderProp(rest as RenderFnProps, resolvedState)
         })
-    }
-    if (typeof renderProp === 'string') {
-      return INTRINSIC_RENDERERS[renderProp] ?? renderProp
-    }
-    const defaultTag = props.defaultTag
-    return INTRINSIC_RENDERERS[defaultTag] ?? defaultTag
-  })
+      : typeof renderProp === 'string'
+        ? renderIntrinsicTag(renderProp, rest)
+        : renderIntrinsicTag(
+            untrack(() => props.defaultTag),
+            rest,
+          )
 
-  return <Component {...rest} />
+  return element
 }
