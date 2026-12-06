@@ -28,13 +28,17 @@ export interface ComboboxBackdropProps extends BaseUIComponentProps<'div', Combo
 export function ComboboxBackdrop(props: ComboboxBackdropProps): JSX.Element {
   const ctx = useComboboxRootContext()
 
-  const state = (): ComboboxBackdropState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: ComboboxBackdropState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
   const resolvedStyle = createMemo<JSX.CSSProperties | string>(() => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     const baseStyle: JSX.CSSProperties = {
       'user-select': 'none',
       '-webkit-user-select': 'none',
@@ -59,7 +63,7 @@ export function ComboboxBackdrop(props: ComboboxBackdropProps): JSX.Element {
       hidden={!ctx.mounted()}
       {...ctx.transition.dataAttrs}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )

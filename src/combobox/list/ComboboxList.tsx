@@ -61,9 +61,11 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
     }
   })
 
-  const state = (): ComboboxListState => ({
-    empty: empty(),
-  })
+  const state: ComboboxListState = {
+    get empty() {
+      return empty()
+    },
+  }
 
   const rest = omit(
     props,
@@ -89,8 +91,8 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
       aria-readonly={!ctx.grid() && ctx.readOnly() ? 'true' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
         if (!untrack(ctx.keepHighlight) && untrack(ctx.autoHighlight) !== 'always') {
           ctx.setActiveIndex(null, 'pointer', event)

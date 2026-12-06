@@ -47,12 +47,20 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
     }
   })
 
-  const state = (): ComboboxArrowState => ({
-    open: ctx.open(),
-    side: posCtx.side(),
-    align: posCtx.align(),
-    uncentered: posCtx.arrowUncentered(),
-  })
+  const state: ComboboxArrowState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return posCtx.side()
+    },
+    get align() {
+      return posCtx.align()
+    },
+    get uncentered() {
+      return posCtx.arrowUncentered()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
@@ -69,8 +77,8 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
       data-uncentered={posCtx.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

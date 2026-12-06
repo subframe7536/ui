@@ -74,9 +74,11 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
     return eventDetails
   }
 
-  const state = (): ComboboxChipRemoveState => ({
-    disabled: disabled(),
-  })
+  const state: ComboboxChipRemoveState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -103,8 +105,8 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
       role={buttonBehavior.role()}
       tabindex={buttonBehavior.tabIndex()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {
         event.preventDefault()
       })}

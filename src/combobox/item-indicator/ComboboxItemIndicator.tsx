@@ -50,10 +50,14 @@ export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.El
     return transition.registerElement(node)
   })
 
-  const state = (): ComboboxItemIndicatorState => ({
-    selected: itemCtx.selected(),
-    transitionStatus: transition.transitionStatus(),
-  })
+  const state: ComboboxItemIndicatorState = {
+    get selected() {
+      return itemCtx.selected()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
+  }
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'ref')
 
@@ -69,8 +73,8 @@ export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.El
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

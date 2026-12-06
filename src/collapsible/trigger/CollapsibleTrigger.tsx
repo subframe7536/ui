@@ -5,6 +5,7 @@ import { createButtonBehavior, resolveIsNativeButton } from '../../internals/but
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 
@@ -61,11 +62,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
     <Render
       defaultTag="button"
       render={props.render}
-      state={
-        new Proxy({} as CollapsibleTriggerState, {
-          get: (_, key) => state()[key as keyof CollapsibleTriggerState],
-        })
-      }
+      state={createGetterState(state, ['open', 'disabled'])}
       type={button.type()}
       disabled={button.disabled()}
       role={button.role()}

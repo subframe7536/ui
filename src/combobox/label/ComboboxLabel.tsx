@@ -5,7 +5,7 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxLabelState extends Record<string, unknown> {
@@ -49,7 +49,14 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
     <Render
       defaultTag="label"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+      ])}
       id={id()}
       for={ctx.id()}
       {...rest}

@@ -76,11 +76,17 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
     },
   )
 
-  const state = (): ComboboxItemState => ({
-    disabled: disabled(),
-    selected: selected(),
-    highlighted: highlighted(),
-  })
+  const state: ComboboxItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get selected() {
+      return selected()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
@@ -114,8 +120,8 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           // Keep focus on the input when clicking items
           event.preventDefault()

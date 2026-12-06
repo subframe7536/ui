@@ -90,12 +90,20 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
         : undefined,
   })
 
-  const state = (): ComboboxClearState => ({
-    open: ctx.open(),
-    disabled: disabled(),
-    visible: visible(),
-    transitionStatus: transition.transitionStatus(),
-  })
+  const state: ComboboxClearState = {
+    get open() {
+      return ctx.open()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get visible() {
+      return visible()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
+  }
 
   const rest = omit(
     props,
@@ -131,8 +139,8 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           event.preventDefault()
         })}

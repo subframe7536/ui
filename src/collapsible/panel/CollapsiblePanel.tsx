@@ -7,6 +7,7 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps, StyleProp } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 import type { CollapsibleRootContextValue } from '../root/CollapsibleRootContext'
@@ -352,11 +353,7 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={
-          new Proxy({} as CollapsiblePanelState, {
-            get: (_, key) => state()[key as keyof CollapsiblePanelState],
-          })
-        }
+        state={createGetterState(state, ['open', 'disabled', 'transitionStatus'])}
         id={panel.panelId()}
         hidden={panel.isHidden() ? (hiddenUntilFound() ? 'until-found' : true) : undefined}
         data-open={context.open() ? '' : undefined}

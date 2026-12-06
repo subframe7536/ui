@@ -6,6 +6,7 @@ import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Side } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
 import { useListEmpty, usePopupSide } from '../utils/parts'
@@ -83,7 +84,19 @@ export function ComboboxInputGroup(props: ComboboxInputGroupProps): JSX.Element 
     <Render
       defaultTag="div"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'open',
+        'readOnly',
+        'popupSide',
+        'listEmpty',
+        'placeholder',
+      ])}
       data-popup-open={ctx.open() ? '' : undefined}
       data-pressed={pressed() ? '' : undefined}
       data-disabled={ctx.disabled() ? '' : undefined}

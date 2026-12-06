@@ -9,6 +9,7 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { stringifyAsLabel } from '../../internals/item-equality'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Side } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 import { useComboboxChipsContext } from '../chips/ComboboxChipsContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import {
@@ -166,7 +167,19 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
     <Render
       defaultTag="input"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+        'open',
+        'readOnly',
+        'popupSide',
+        'listEmpty',
+        'required',
+      ])}
       id={props.id ?? ctx.id()}
       type={props.type ?? 'text'}
       role="combobox"

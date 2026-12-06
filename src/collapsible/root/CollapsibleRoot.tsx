@@ -3,6 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { createGetterState } from '../../internals/utils'
 
 import { CollapsibleRootContext, createCollapsibleRoot } from './CollapsibleRootContext'
 import type {
@@ -76,11 +77,7 @@ export function CollapsibleRoot(props: CollapsibleRootProps): JSX.Element {
       <Render
         defaultTag="div"
         render={props.render}
-        state={
-          new Proxy({} as CollapsibleRootState, {
-            get: (_, key) => collapsible.state()[key as keyof CollapsibleRootState],
-          })
-        }
+        state={createGetterState(collapsible.state, ['open', 'disabled'])}
         data-open={collapsible.open() ? '' : undefined}
         data-closed={collapsible.open() ? undefined : ''}
         data-disabled={collapsible.disabled() ? '' : undefined}
