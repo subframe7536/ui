@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
@@ -119,18 +114,17 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuLinkItemState => ({
-    highlighted: highlighted(),
-  })
+  const state: MenuLinkItemState = {
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onPointerMove',
@@ -138,24 +132,10 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
     'onFocus',
   )
 
-  const Render = (p: RenderElementProps<'a'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuLinkItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <a {...(p as ElementPropsOf<'a'>)} />
-  }
-
   return (
     <Render
+      defaultTag="a"
+      state={state}
       id={id()}
       role="menuitem"
       tabindex={highlighted() && !ctx.virtualFocus() ? 0 : -1}
@@ -163,8 +143,6 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
       data-highlighted={highlighted() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, handleClick)}
       onPointerMove={composeHandlers(props.onPointerMove, handlePointerMove)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}

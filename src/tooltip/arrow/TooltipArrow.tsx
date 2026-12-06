@@ -1,15 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipInstantType } from '../root/TooltipRootContext'
@@ -49,32 +42,16 @@ export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
   const ctx = useTooltipRootContext()
   const positioner = useTooltipPositionerContext()
 
-  const state = (): TooltipArrowState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    uncentered: positioner.arrowUncentered(),
-    instant: ctx.instantType(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const arrowStyles = positioner.arrowStyles()
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const base = Object.entries(arrowStyles)
-        .map(([k, v]) => `${k}:${v}`)
-        .join(';')
-      return `${base};${userStyle}`
-    }
     return {
       ...arrowStyles,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
-  const reactiveState: TooltipArrowState = {
+  const state: TooltipArrowState = {
     get open() {
       return ctx.open()
     },
@@ -92,24 +69,10 @@ export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TooltipArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       aria-hidden="true"
       data-open={ctx.open() ? '' : undefined}
       data-closed={ctx.open() ? undefined : ''}
@@ -119,8 +82,7 @@ export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, positioner.arrowRef]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

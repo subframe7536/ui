@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuRadioItemContext } from '../radio-item/MenuRadioItemContext'
 
 export interface MenuRadioItemIndicatorState extends Record<string, unknown> {
@@ -63,36 +58,28 @@ export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.
 
   const shouldRender = () => Boolean(props.keepMounted) || transition.mounted()
 
-  const state = (): MenuRadioItemIndicatorState => ({
-    checked: item.checked(),
-    disabled: item.disabled(),
-    highlighted: item.highlighted(),
-    transitionStatus: transition.transitionStatus(),
-  })
-
-  const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (
-          props.render as (
-            p: Record<string, unknown>,
-            s: MenuRadioItemIndicatorState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state()),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
+  const state: MenuRadioItemIndicatorState = {
+    get checked() {
+      return item.checked()
+    },
+    get disabled() {
+      return item.disabled()
+    },
+    get highlighted() {
+      return item.highlighted()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
   }
+
+  const rest = omit(props, 'keepMounted', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="span"
+        state={state}
         aria-hidden="true"
         data-checked={item.checked() ? '' : undefined}
         data-unchecked={item.checked() ? undefined : ''}
@@ -102,8 +89,6 @@ export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </Show>
   )

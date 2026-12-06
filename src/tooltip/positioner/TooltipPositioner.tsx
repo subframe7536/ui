@@ -1,19 +1,16 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import { Render } from '../../internals/render'
 import type {
   Align,
   BaseUIComponentProps,
   CollisionAvoidance,
   PositionMethod,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
@@ -230,38 +227,23 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     arrowStyles,
   }
 
-  const state = (): TooltipPositionerState => ({
-    open: ctx.open(),
-    side: resolvedSide(),
-    align: resolvedAlign(),
-    anchorHidden: anchorHidden(),
-    instant: instant(),
-  })
-
   const isInert = createMemo(
     () => !ctx.open() || ctx.trackCursorAxis() === 'both' || ctx.disableHoverablePopup(),
   )
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     const pointerEvents = isInert() ? 'none' : undefined
-    if (typeof userStyle === 'string') {
-      const pe = pointerEvents ? `pointer-events:${pointerEvents};` : ''
-      return `position:${pos};top:0;left:0;${pe}${userStyle}`
-    }
     return {
       position: pos,
       top: '0',
       left: '0',
       ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'side',
     'align',
     'sideOffset',
@@ -272,15 +254,13 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     'arrowPadding',
     'hideWhenDetached',
     'anchor',
-    'class',
-    'style',
     'ref',
     'positionMethod',
     'disableAnchorTracking',
     'collisionAvoidance',
   )
 
-  const reactiveState: TooltipPositionerState = {
+  const state: TooltipPositionerState = {
     get open() {
       return ctx.open()
     },
@@ -298,25 +278,11 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TooltipPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <TooltipPositionerProvider value={positionerContextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         role="presentation"
         hidden={keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}
@@ -327,8 +293,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
         data-instant={instant()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </TooltipPositionerProvider>
   )

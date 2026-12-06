@@ -304,7 +304,7 @@ export interface FieldRootContextValue {
    * Lazy accessor returning the combined `FieldRootState` object (`disabled`, `touched`,
    * `dirty`, `valid`, `filled`, `focused`).
    */
-  state: Accessor<FieldRootState>
+  state: FieldRootState
   /**
    * Registers or unregisters the active control inside this field.
    */
@@ -340,7 +340,7 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
   focusOwnerRef: { current: undefined },
   validationMode: () => 'onSubmit',
   shouldValidateOnChange: () => false,
-  state: () => DEFAULT_FIELD_ROOT_STATE,
+  state: DEFAULT_FIELD_ROOT_STATE,
   registerFieldControl: NOOP,
   validation: {
     getValidationProps: (_disabled: boolean, props: Record<string, unknown> = EMPTY_OBJECT) =>

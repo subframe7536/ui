@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import type { TabsRootState } from '../root/TabsRoot'
 import { useTabsRootContext } from '../root/TabsRootContext'
@@ -97,7 +92,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
 
   const panelIndex = (): number => root.getPanelIndex(panelItem)
 
-  const state = (): TabsPanelState => ({
+  const state: TabsPanelState = {
     get hidden() {
       return hidden()
     },
@@ -110,39 +105,15 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
     get transitionStatus() {
       return transition.transitionStatus()
     },
-  })
-
-  const rest = omit(
-    props,
-    'value',
-    'keepMounted',
-    'id',
-    'tabindex',
-    'render',
-    'class',
-    'style',
-    'ref',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TabsPanelState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
   }
+
+  const rest = omit(props, 'value', 'keepMounted', 'id', 'tabindex', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="div"
+        state={state}
         role="tabpanel"
         id={id()}
         aria-labelledby={root.getTabIdByPanelValue(props.value)}
@@ -157,8 +128,6 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setPanelElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </Show>
   )

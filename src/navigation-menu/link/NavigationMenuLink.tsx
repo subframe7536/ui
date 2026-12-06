@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import type { CompositeItem } from '../../internals/composite'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import { useOptionalNavigationMenuCompositeContext } from '../utils/compositeContext'
 import { useFocusOutClose } from '../utils/useFocusOutClose'
@@ -64,9 +59,11 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element 
     return composite.registerItem(compositeItem)
   })
 
-  const state = (): NavigationMenuLinkState => ({
-    active: active(),
-  })
+  const state: NavigationMenuLinkState = {
+    get active() {
+      return active()
+    },
+  }
 
   const handleClick = (event: MouseEvent): void => {
     if (untrack(closeOnClick)) {
@@ -89,44 +86,16 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element 
 
   const handleBlur = useFocusOutClose()
 
-  const rest = omit(
-    props,
-    'active',
-    'closeOnClick',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'onClick',
-    'onFocus',
-    'onBlur',
-  )
-
-  const Render = (p: RenderElementProps<'a'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuLinkState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <a {...(p as ElementPropsOf<'a'>)} />
-  }
+  const rest = omit(props, 'active', 'closeOnClick', 'ref', 'onClick', 'onFocus', 'onBlur')
 
   return (
     <Render
+      defaultTag="a"
+      state={state}
       aria-current={active() ? 'page' : undefined}
       data-active={active() ? '' : undefined}
       {...rest}
       ref={[props.ref, (el) => setLinkElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'a'>['onClick']}
       onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'a'>['onFocus']}
       onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'a'>['onBlur']}

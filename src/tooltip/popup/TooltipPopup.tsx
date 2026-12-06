@@ -1,19 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
 import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
@@ -100,17 +93,9 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
     }
   }
 
-  const state = (): TooltipPopupState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    instant: ctx.instantType(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const rest = omit(props, 'ref', 'onMouseEnter', 'onMouseLeave')
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onMouseEnter', 'onMouseLeave')
-
-  const reactiveState: TooltipPopupState = {
+  const state: TooltipPopupState = {
     get open() {
       return ctx.open()
     },
@@ -128,24 +113,10 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TooltipPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       tabindex={-1}
       hidden={keepMounted() && !ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
@@ -154,8 +125,6 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
       onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
     />

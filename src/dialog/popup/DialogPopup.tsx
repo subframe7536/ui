@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -14,13 +13,9 @@ import {
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useDialogContext } from '../root/DialogRootContext'
 
 const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'])
@@ -245,43 +240,27 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     },
   )
 
-  const state = (): DialogPopupState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-    nested: ctx.nested(),
-    nestedDialogOpen: ctx.nestedOpenDialogCount() > 0,
-  })
-
-  const rest = omit(
-    props,
-    'id',
-    'render',
-    'initialFocus',
-    'finalFocus',
-    'class',
-    'style',
-    'ref',
-    'onKeyDown',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DialogPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
+  const state: DialogPopupState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get nested() {
+      return ctx.nested()
+    },
+    get nestedDialogOpen() {
+      return ctx.nestedOpenDialogCount() > 0
+    },
   }
+
+  const rest = omit(props, 'id', 'initialFocus', 'finalFocus', 'ref', 'onKeyDown')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       id={props.id ?? ctx.popupId()}
       role={ctx.role()}
       hidden={!ctx.mounted() ? true : undefined}
@@ -294,8 +273,6 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (COMPOSITE_KEYS.has(event.key)) {
           event.stopPropagation()

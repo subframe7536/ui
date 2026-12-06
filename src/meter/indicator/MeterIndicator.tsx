@@ -1,14 +1,7 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { MeterRootState } from '../root/MeterRoot'
 import { useMeterRootContext } from '../root/MeterRootContext'
 
@@ -24,46 +17,18 @@ export interface MeterIndicatorProps extends BaseUIComponentProps<'div', MeterIn
  */
 export function MeterIndicator(props: MeterIndicatorProps): JSX.Element {
   const ctx = useMeterRootContext()
-  const rest = omit(props, 'render', 'class', 'style')
-
-  const mergedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pct = ctx.percentageValue()
-    const baseStyle: JSX.CSSProperties = {
+    const internalStyle: JSX.CSSProperties = {
       'inset-inline-start': 0,
       height: 'inherit',
       width: `${pct}%`,
     }
 
-    const userStyle = typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style
-    if (typeof userStyle === 'string') {
-      return `inset-inline-start: 0; height: inherit; width: ${pct}%; ${userStyle}`
-    }
-    return userStyle ? { ...baseStyle, ...userStyle } : baseStyle
+    return internalStyle
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MeterIndicatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
-  return (
-    <Render
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={mergedStyle()}
-    />
-  )
+  return <Render defaultTag="div" {...props} baseStyle={baseStyle()} />
 }
 
 export namespace MeterIndicator {

@@ -1,5 +1,4 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -10,14 +9,13 @@ import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/ove
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
   Align,
   BaseUIComponentProps,
   CollisionAvoidance,
   ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useNavigationMenuPortalContext } from '../portal/NavigationMenuPortalContext'
@@ -281,26 +279,30 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     setArrowEl(node)
   }
 
-  const state = (): NavigationMenuPositionerState => ({
-    open: root.open(),
-    side: side(),
-    align: align(),
-    anchorHidden: anchorHidden(),
-    instant: instant(),
-  })
+  const state: NavigationMenuPositionerState = {
+    get open() {
+      return root.open()
+    },
+    get side() {
+      return side()
+    },
+    get align() {
+      return align()
+    },
+    get anchorHidden() {
+      return anchorHidden()
+    },
+    get instant() {
+      return instant()
+    },
+  }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
     const disableTransition = !hasPositioned() || root.transitionStatus() === 'starting'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const transitionPrefix = disableTransition ? 'transition:none;' : ''
-      return `position:${pos};${transitionPrefix}${userStyle}`
-    }
     return {
       position: pos,
       ...(disableTransition ? { transition: 'none' } : undefined),
-      ...userStyle,
     }
   }
 
@@ -333,7 +335,6 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
 
   const rest = omit(
     props,
-    'render',
     'anchor',
     'positionMethod',
     'side',
@@ -345,32 +346,11 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     'arrowPadding',
     'sticky',
     'disableAnchorTracking',
-    'class',
-    'style',
     'ref',
     'collisionAvoidance',
     'onMouseEnter',
     'onMouseLeave',
   )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (
-          renderProp as (
-            p: Record<string, unknown>,
-            s: NavigationMenuPositionerState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state()),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
 
   return (
     <NavigationMenuPositionerProvider
@@ -384,6 +364,8 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
       }}
     >
       <Render
+        defaultTag="div"
+        state={state}
         role="presentation"
         hidden={!root.mounted() ? true : undefined}
         inert={!root.open() ? true : undefined}
@@ -395,8 +377,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         data-instant={instant() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => root.setPositionerElement(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onMouseEnter={
           composeHandlers(
             props.onMouseEnter,

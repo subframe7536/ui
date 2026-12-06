@@ -1,5 +1,4 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -7,15 +6,8 @@ import { composeHandlers } from '../../internals/events'
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
-import type {
-  Align,
-  BaseUIComponentProps,
-  CollisionAvoidance,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
 import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
@@ -263,34 +255,19 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     ctx.handleSubtreeMouseLeave(event)
   }
 
-  const state = (): PreviewCardPositionerState => ({
-    open: ctx.open(),
-    side: resolvedSide(),
-    align: resolvedAlign(),
-    anchorHidden: anchorHidden(),
-    instant: ctx.instantType(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     const pointerEvents = !ctx.open() ? 'none' : undefined
-    if (typeof userStyle === 'string') {
-      const pe = pointerEvents ? `pointer-events:${pointerEvents};` : ''
-      return `position:${pos};top:0;left:0;${pe}${userStyle}`
-    }
     return {
       position: pos,
       top: '0',
       left: '0',
       ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'anchor',
     'positionMethod',
     'side',
@@ -303,15 +280,13 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     'sticky',
     'hideWhenDetached',
     'disableAnchorTracking',
-    'class',
-    'style',
     'ref',
     'onMouseEnter',
     'onMouseLeave',
     'collisionAvoidance',
   )
 
-  const reactiveState: PreviewCardPositionerState = {
+  const state: PreviewCardPositionerState = {
     get open() {
       return ctx.open()
     },
@@ -329,24 +304,11 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (
-          props.render as (p: Record<string, unknown>, s: PreviewCardPositionerState) => JSX.Element
-        )(p as Record<string, unknown>, reactiveState),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <PreviewCardPositionerProvider value={positionerContextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         role="presentation"
         hidden={keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}
@@ -357,8 +319,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
       />

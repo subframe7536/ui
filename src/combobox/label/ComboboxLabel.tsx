@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
+import { createId, mergeGetterState } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxLabelState extends Record<string, unknown> {
@@ -34,9 +29,10 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const field = useFieldRootContext(true)
   const id = createId(() => props.id, 'combobox-label')
-  const state = (): ComboboxLabelState => ({
-    ...field.state(),
-    disabled: ctx.disabled(),
+  const state: ComboboxLabelState = mergeGetterState(field.state, {
+    get disabled() {
+      return ctx.disabled()
+    },
   })
 
   createEffect(id, (labelId) => {
@@ -48,31 +44,15 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'render', 'id', 'class', 'style', 'onClick')
-
-  const Render = (p: RenderElementProps<'label'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxLabelState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <label {...(p as ElementPropsOf<'label'>)} />
-  }
+  const rest = omit(props, 'id', 'onClick')
 
   return (
     <Render
+      defaultTag="label"
+      state={state}
       id={id()}
       for={ctx.id()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, () => {
         if (!untrack(ctx.disabled)) {
           const input = untrack(ctx.inputElement)

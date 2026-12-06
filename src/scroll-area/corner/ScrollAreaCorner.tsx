@@ -1,16 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
-import { mergeStyles } from '../utils/getOffset'
 
 export interface ScrollAreaCornerState extends Record<string, unknown> {}
 
@@ -48,7 +41,7 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
     },
   )
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     const size = root.cornerSize()
     const baseStyle: JSX.CSSProperties = {
       position: 'absolute',
@@ -57,31 +50,15 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
       width: `${size.width}px`,
       height: `${size.height}px`,
     }
-    const userStyle = typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style
-    return mergeStyles(baseStyle, userStyle)
+    return baseStyle
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaCornerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="div"
         aria-hidden="true"
         {...rest}
         ref={[
@@ -90,8 +67,7 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
             setCornerEl(el as HTMLDivElement)
           },
         ]}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </Show>
   )

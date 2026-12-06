@@ -1,17 +1,12 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Side } from '../../internals/types'
+import { mergeGetterState } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
 import { useListEmpty, usePopupSide } from '../utils/parts'
@@ -73,36 +68,33 @@ export function ComboboxInputGroup(props: ComboboxInputGroupProps): JSX.Element 
     }
   })
 
-  const state = (): ComboboxInputGroupState => ({
-    ...fieldCtx.state(),
-    open: ctx.open(),
-    disabled: ctx.disabled(),
-    readOnly: ctx.readOnly(),
-    popupSide: popupSide(),
-    listEmpty: listEmpty(),
-    placeholder: placeholder(),
+  const state: ComboboxInputGroupState = mergeGetterState(fieldCtx.state, {
+    get open() {
+      return ctx.open()
+    },
+    get disabled() {
+      return ctx.disabled()
+    },
+    get readOnly() {
+      return ctx.readOnly()
+    },
+    get popupSide() {
+      return popupSide()
+    },
+    get listEmpty() {
+      return listEmpty()
+    },
+    get placeholder() {
+      return placeholder()
+    },
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onMouseDown', 'onMouseUp')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxInputGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref', 'onMouseDown', 'onMouseUp')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       data-popup-open={ctx.open() ? '' : undefined}
       data-pressed={pressed() ? '' : undefined}
       data-disabled={ctx.disabled() ? '' : undefined}
@@ -118,8 +110,6 @@ export function ComboboxInputGroup(props: ComboboxInputGroupProps): JSX.Element 
       data-placeholder={ctx.selectionMode() !== 'none' && placeholder() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {
         setPressed(true)
         handleInputPress(event, ctx, untrack(ctx.disabled))

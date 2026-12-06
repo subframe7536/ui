@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { Errored } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Tooltip } from '../index'
@@ -25,24 +26,25 @@ describe('<Tooltip.Popup />', () => {
   })
 
   it('throws when rendered outside Tooltip.Positioner', () => {
-    const spyErr = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const spyWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      expect(() =>
-        render(() => (
-          <Tooltip.Root defaultOpen>
-            <Tooltip.Portal>
-              <Tooltip.Popup>Content</Tooltip.Popup>
-            </Tooltip.Portal>
-          </Tooltip.Root>
-        )),
-      ).toThrow(
-        'Base UI: TooltipPositionerContext is missing. TooltipPositioner parts must be placed within <Tooltip.Positioner>.',
-      )
-    } finally {
-      spyErr.mockRestore()
-      spyWarn.mockRestore()
-    }
+    let caught: unknown
+    render(() => (
+      <Errored
+        fallback={(err) => {
+          caught = err()
+          return null
+        }}
+      >
+        <Tooltip.Root defaultOpen>
+          <Tooltip.Portal>
+            <Tooltip.Popup>Content</Tooltip.Popup>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </Errored>
+    ))
+    expect(caught).toBeInstanceOf(Error)
+    expect((caught as Error).message).toBe(
+      'Base UI: TooltipPositionerContext is missing. TooltipPositioner parts must be placed within <Tooltip.Positioner>.',
+    )
   })
 
   it('supports function class, style, ref composition, and render prop', () => {

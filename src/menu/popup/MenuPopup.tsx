@@ -1,18 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
@@ -210,46 +203,41 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
     ctx.handlePopupKeyDown(event)
   }
 
-  const state = (): MenuPopupState => ({
-    transitionStatus: ctx.transitionStatus(),
-    side: positioner.side(),
-    align: positioner.align(),
-    open: ctx.open(),
-    nested: ctx.nested(),
-    instant: ctx.instantType(),
-  })
+  const state: MenuPopupState = {
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get side() {
+      return positioner.side()
+    },
+    get align() {
+      return positioner.align()
+    },
+    get open() {
+      return ctx.open()
+    },
+    get nested() {
+      return ctx.nested()
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'id',
     'finalFocus',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
     'onPointerEnter',
     'onPointerLeave',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       id={resolvedId()}
       role={role()}
       tabindex={-1}
@@ -264,8 +252,6 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}

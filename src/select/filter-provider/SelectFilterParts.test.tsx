@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { For, createSignal, flush } from 'solid-js'
+import { Errored, For, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Select, SelectClearDataAttributes, SelectInputDataAttributes } from '../index'
@@ -41,26 +41,29 @@ describe('select filter parts', () => {
     )
 
     it('throws when a filter part renders inside a plain Select.Root', () => {
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      try {
-        expect(() =>
-          render(() => (
-            <Select.Root open>
-              <Select.Portal>
-                <Select.Positioner>
-                  <Select.Popup>
-                    <Select.Input aria-label="Filter" />
-                  </Select.Popup>
-                </Select.Positioner>
-              </Select.Portal>
-            </Select.Root>
-          )),
-        ).toThrow(
-          'Base UI: <Select.Input> must be placed in a select wrapped in <Select.FilterProvider>.',
-        )
-      } finally {
-        errorSpy.mockRestore()
-      }
+      let caught: unknown
+      render(() => (
+        <Errored
+          fallback={(err) => {
+            caught = err()
+            return null
+          }}
+        >
+          <Select.Root open>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup>
+                  <Select.Input aria-label="Filter" />
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </Errored>
+      ))
+      expect(caught).toBeInstanceOf(Error)
+      expect((caught as Error).message).toContain(
+        'Base UI: <Select.Input> must be placed in a select wrapped in <Select.FilterProvider>.',
+      )
     })
   })
 

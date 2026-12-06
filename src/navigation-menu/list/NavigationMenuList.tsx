@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { Show, omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import { NavigationMenuCompositeProvider } from '../utils/compositeContext'
 
@@ -63,35 +58,20 @@ export function NavigationMenuList(props: NavigationMenuListProps): JSX.Element 
     }
   }
 
-  const state = (): NavigationMenuListState => ({
-    open: root.open(),
-  })
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
-
-  const Render = (p: RenderElementProps<'ul'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuListState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <ul {...(p as ElementPropsOf<'ul'>)} />
+  const state: NavigationMenuListState = {
+    get open() {
+      return root.open()
+    },
   }
+
+  const rest = omit(props, 'ref', 'onKeyDown')
 
   const renderList = (): JSX.Element => (
     <Render
+      defaultTag="ul"
+      state={state}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onKeyDown={
         composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'ul'>['onKeyDown']
       }
@@ -100,14 +80,12 @@ export function NavigationMenuList(props: NavigationMenuListProps): JSX.Element 
 
   // When nested, skip providing a new composite context so triggers participate
   // in the parent Content's composite navigation context.
-  if (root.nested()) {
-    return renderList()
-  }
-
   return (
-    <NavigationMenuCompositeProvider value={composite}>
-      {renderList()}
-    </NavigationMenuCompositeProvider>
+    <Show when={!root.nested()} fallback={renderList()}>
+      <NavigationMenuCompositeProvider value={composite}>
+        {renderList()}
+      </NavigationMenuCompositeProvider>
+    </Show>
   )
 }
 

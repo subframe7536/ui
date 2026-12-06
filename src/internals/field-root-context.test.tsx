@@ -62,14 +62,26 @@ function createMockFieldContext(options?: {
     focusOwnerRef,
     validationMode,
     shouldValidateOnChange: () => validationMode() === 'onChange',
-    state: () => ({
-      disabled: Boolean(disabled()),
-      touched: touched(),
-      dirty: dirty(),
-      valid: valid(),
-      filled: filled(),
-      focused: focused(),
-    }),
+    state: {
+      get disabled() {
+        return Boolean(disabled())
+      },
+      get touched() {
+        return touched()
+      },
+      get dirty() {
+        return dirty()
+      },
+      get valid() {
+        return valid()
+      },
+      get filled() {
+        return filled()
+      },
+      get focused() {
+        return focused()
+      },
+    },
     registerFieldControl: vi.fn<(...args: Array<any>) => any>(),
     validation: {
       ...DEFAULT_FIELD_ROOT_CONTEXT.validation,
@@ -98,7 +110,7 @@ describe('field-root-context', () => {
 
     function Consumer() {
       captured = useFieldRootContext()
-      return <div data-testid="state">{String(captured.state().valid)}</div>
+      return <div data-testid="state">{String(captured.state.valid)}</div>
     }
 
     render(() => <Consumer />)
@@ -114,7 +126,7 @@ describe('field-root-context', () => {
     expect(captured!.focused()).toBe(false)
     expect(captured!.validationMode()).toBe('onSubmit')
     expect(captured!.shouldValidateOnChange()).toBe(false)
-    expect(captured!.state()).toEqual(DEFAULT_FIELD_ROOT_STATE)
+    expect(captured!.state).toEqual(DEFAULT_FIELD_ROOT_STATE)
     expect(captured!.validityData()).toEqual(DEFAULT_FIELD_VALIDITY_DATA)
     expect(captured!.validityData().state).toEqual(DEFAULT_VALIDITY_STATE)
 
@@ -160,12 +172,12 @@ describe('field-root-context', () => {
           data-testid="consumer"
           data-name={ctx.name() ?? ''}
           data-mode={ctx.validationMode()}
-          data-disabled={String(ctx.state().disabled)}
-          data-dirty={String(ctx.state().dirty)}
-          data-touched={String(ctx.state().touched)}
-          data-filled={String(ctx.state().filled)}
-          data-focused={String(ctx.state().focused)}
-          data-valid={String(ctx.state().valid)}
+          data-disabled={String(ctx.state.disabled)}
+          data-dirty={String(ctx.state.dirty)}
+          data-touched={String(ctx.state.touched)}
+          data-filled={String(ctx.state.filled)}
+          data-focused={String(ctx.state.focused)}
+          data-valid={String(ctx.state.valid)}
           data-error={ctx.validityData().error}
         />
       )

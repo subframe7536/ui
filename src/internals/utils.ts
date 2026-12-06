@@ -1,5 +1,8 @@
+import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 import { createMemo, createUniqueId } from 'solid-js'
+
+import type { NativeClassValue } from './types'
 
 export const EMPTY_STATE: Record<string, never> = Object.freeze({})
 
@@ -46,4 +49,74 @@ export function callHandler<E extends Event = Event, R = unknown>(
     defaultPrevented: event?.defaultPrevented ?? false,
     result,
   }
+}
+
+type MergeGetterState<Base extends object, Extra extends object> = {
+  [K in keyof Base as K extends keyof Extra ? never : K]: Base[K]
+} & Extra
+
+/**
+ * Combines a base getter-backed state object with additional getter or value
+ * descriptors into a single plain object without invoking getters eagerly
+ * and without Proxy overhead.
+ */
+export function mergeGetterState<Base extends object, Extra extends object>(
+  base: Base,
+  extra: Extra,
+): MergeGetterState<Base, Extra> {
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(base),
+      ...Object.getOwnPropertyDescriptors(extra),
+    },
+  ) as MergeGetterState<Base, Extra>
+}
+
+/**
+ * Merges an internal base style object with a user-supplied style object or
+ * CSS text string. User styles take precedence over base styles.
+ */
+export function mergeStyles(
+  baseStyle: JSX.CSSProperties | undefined,
+  userStyle: JSX.CSSProperties | string | undefined,
+): JSX.CSSProperties | string | undefined {
+  if (!baseStyle) {
+    return userStyle
+  }
+  if (!userStyle) {
+    return baseStyle
+  }
+  if (typeof userStyle === 'string') {
+    const baseStr = Object.entries(baseStyle)
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => {
+        const cssKey = key.startsWith('--')
+          ? key
+          : key.replaceAll(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
+        return `${cssKey}: ${String(value)}`
+      })
+      .join('; ')
+    return baseStr ? `${baseStr}; ${userStyle}` : userStyle
+  }
+  return { ...baseStyle, ...userStyle }
+}
+
+/**
+ * Merges an internal base class name with a user-supplied class value.
+ */
+export function mergeClass(
+  baseClass: string | undefined,
+  userClass: NativeClassValue,
+): NativeClassValue {
+  if (!baseClass) {
+    return userClass
+  }
+  if (!userClass) {
+    return baseClass
+  }
+  if (typeof userClass === 'string') {
+    return `${baseClass} ${userClass}`
+  }
+  return [baseClass, userClass]
 }

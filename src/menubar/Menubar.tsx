@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import { findBoundaryEnabledIndex, findNextEnabledIndex } from '../internals/com
 import { useDirection } from '../internals/direction-context'
 import { composeHandlers } from '../internals/events'
 import { REASONS } from '../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../internals/types'
+import { Render } from '../internals/render'
+import type { BaseUIComponentProps } from '../internals/types'
 import { createId } from '../internals/utils'
 import type { MenuRootChangeEventReason, MenuRootOrientation } from '../menu/root/MenuRootContext'
 
@@ -241,11 +236,17 @@ export function Menubar(props: MenubarProps): JSX.Element {
     closeOtherMenus,
   }
 
-  const state = (): MenubarState => ({
-    orientation: orientation(),
-    modal: modal(),
-    hasSubmenuOpen: hasSubmenuOpen(),
-  })
+  const state: MenubarState = {
+    get orientation() {
+      return orientation()
+    },
+    get modal() {
+      return modal()
+    },
+    get hasSubmenuOpen() {
+      return hasSubmenuOpen()
+    },
+  }
 
   const rest = omit(
     props,
@@ -254,32 +255,15 @@ export function Menubar(props: MenubarProps): JSX.Element {
     'modal',
     'disabled',
     'id',
-    'render',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenubarState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <MenubarProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         role="menubar"
         id={id()}
         aria-orientation={orientation()}
@@ -288,8 +272,6 @@ export function Menubar(props: MenubarProps): JSX.Element {
         data-has-submenu-open={hasSubmenuOpen() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setContentElement(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />
     </MenubarProvider>

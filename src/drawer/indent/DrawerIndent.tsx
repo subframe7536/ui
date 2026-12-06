@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
@@ -72,43 +67,17 @@ export function DrawerIndent(props: DrawerIndentProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DrawerIndentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      return `${DrawerBackdropCssVars.swipeProgress}: 0; ${userStyle}`
-    }
-    return {
-      [DrawerBackdropCssVars.swipeProgress]: '0',
-      ...userStyle,
-    } as JSX.CSSProperties
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       data-active={active() ? '' : undefined}
       data-inactive={!active() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={{ [DrawerBackdropCssVars.swipeProgress]: '0' } as JSX.CSSProperties}
     />
   )
 }

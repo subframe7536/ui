@@ -1,4 +1,4 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -6,14 +6,9 @@ import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import { useLabelableId } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  BaseUIEvent,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, BaseUIEvent } from '../../internals/types'
+import { createId, mergeGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
@@ -271,24 +266,16 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     return base
   })
 
-  const thumbState = (): SliderThumbState => ({
-    ...root.state(),
-    disabled: disabled(),
+  const thumbState: SliderThumbState = mergeGetterState(root.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const base = thumbStyle()
-    const userStyle = typeof props.style === 'function' ? props.style(thumbState()) : props.style
-    if (typeof userStyle === 'string') {
-      const baseCss = Object.entries(base)
-        .filter(([, v]) => v !== undefined)
-        .map(([k, v]) => `${k}:${v}`)
-        .join(';')
-      return `${baseCss};${userStyle}`
-    }
     return {
       ...base,
-      ...userStyle,
     }
   }
 
@@ -461,10 +448,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'children',
-    'class',
-    'style',
     'ref',
     'aria-describedby',
     'aria-label',
@@ -484,38 +468,23 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     'tabindex',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SliderThumbState) => JSX.Element)(
-          p as Record<string, unknown>,
-          thumbState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={thumbState}
       id={id()}
       data-index={index()}
-      data-dragging={thumbState().dragging ? '' : undefined}
-      data-orientation={thumbState().orientation}
+      data-dragging={thumbState.dragging ? '' : undefined}
+      data-orientation={thumbState.orientation}
       data-disabled={disabled() ? '' : undefined}
-      data-valid={thumbState().valid === true ? '' : undefined}
-      data-invalid={thumbState().valid === false ? '' : undefined}
-      data-touched={thumbState().touched ? '' : undefined}
-      data-dirty={thumbState().dirty ? '' : undefined}
-      data-focused={thumbState().focused ? '' : undefined}
+      data-valid={thumbState.valid === true ? '' : undefined}
+      data-invalid={thumbState.valid === false ? '' : undefined}
+      data-touched={thumbState.touched ? '' : undefined}
+      data-dirty={thumbState.dirty ? '' : undefined}
+      data-focused={thumbState.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignThumbRef]}
-      class={typeof props.class === 'function' ? props.class(thumbState()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
       onPointerDown={composeHandlers(props.onPointerDown, handleThumbPointerDown)}
     >
       {props.children}

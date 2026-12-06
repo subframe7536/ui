@@ -1,17 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, untrack } from 'solid-js'
+import { createEffect, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 export interface PopoverCloseState extends Record<string, unknown> {}
@@ -40,35 +33,11 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
     () => ctx.registerClosePart(),
   )
 
-  const rest = omit(
-    props,
-    'render',
-    'nativeButton',
-    'disabled',
-    'class',
-    'style',
-    'onClick',
-    'onKeyDown',
-  )
-
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PopoverCloseState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
+  const rest = omit(props, 'nativeButton', 'disabled', 'onClick', 'onKeyDown')
 
   return (
     <Render
+      defaultTag="button"
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}
       tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
@@ -76,8 +45,6 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (disabled() || !ctx.open()) {
           return

@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
@@ -155,21 +150,22 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuItemState => ({
-    disabled: disabled(),
-    highlighted: highlighted(),
-  })
+  const state: MenuItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -179,24 +175,10 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
     'onFocus',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       id={id()}
       role="menuitem"
       tabindex={highlighted() && !ctx.virtualFocus() ? 0 : -1}
@@ -206,8 +188,6 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()

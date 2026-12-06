@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createMemo, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { useSelectFilterPart } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
 
@@ -50,47 +44,20 @@ export function SelectClear(props: SelectClearProps): JSX.Element {
 
   // `visible` is deliberately absent from the state: the component renders nothing when it is
   // false, so a `data-visible` attribute would be present on every rendered instance.
-  const state = (): SelectClearState => ({
-    disabled: disabled(),
-  })
 
-  const reactiveState: SelectClearState = {
+  const state: SelectClearState = {
     get disabled() {
       return disabled()
     },
   }
 
-  const rest = omit(
-    props,
-    'render',
-    'nativeButton',
-    'disabled',
-    'class',
-    'style',
-    'type',
-    'onMouseDown',
-    'onClick',
-  )
-
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectClearState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
+  const rest = omit(props, 'nativeButton', 'disabled', 'type', 'onMouseDown', 'onClick')
 
   return (
     <Show when={visible()}>
       <Render
+        defaultTag="button"
+        state={state}
         type={isNativeButton() ? (props.type ?? 'button') : undefined}
         role={!isNativeButton() ? 'button' : undefined}
         tabindex={-1}
@@ -99,8 +66,6 @@ export function SelectClear(props: SelectClearProps): JSX.Element {
         aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           // Avoid stealing focus from the input on pointer interaction.
           event.preventDefault()

@@ -1,16 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers, ensureBaseUIEvent } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
 import { useToolbarGroupContext } from '../group/ToolbarGroupContext'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
@@ -86,7 +80,7 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
         : undefined,
   })
 
-  const state = (): ToolbarButtonState => ({
+  const state: ToolbarButtonState = {
     get disabled() {
       return disabled()
     },
@@ -96,18 +90,15 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
     get focusable() {
       return focusableWhenDisabled()
     },
-  })
+  }
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'focusableWhenDisabled',
     'type',
     'tabindex',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseDown',
@@ -116,24 +107,10 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToolbarButtonState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      state={state}
       type={behavior.type()}
       role={behavior.role()}
       disabled={behavior.disabled()}
@@ -144,8 +121,6 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       tabindex={behavior.tabIndex()}
       {...rest}
       ref={[props.ref, (el) => setButtonElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {
         if (untrack(disabled)) {
           event.preventDefault()

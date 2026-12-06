@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 
@@ -21,8 +16,6 @@ export interface MenuGroupProps extends BaseUIComponentProps<'div', MenuGroupSta
    */
   children?: JSX.Element
 }
-
-const EMPTY_STATE: MenuGroupState = {}
 
 /**
  * Groups related menu items with the corresponding label.
@@ -42,33 +35,14 @@ export function MenuGroup(props: MenuGroupProps): JSX.Element {
     return filterCtx.hasVisibleItemsInGroup(groupId())
   })
 
-  const rest = omit(props, 'render', 'class', 'style')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <MenuGroupProvider value={{ groupId, labelId, setLabelId }}>
       <Render
+        defaultTag="div"
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelId()}
         hidden={!isVisible() ? true : undefined}
-        {...rest}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
+        {...props}
       />
     </MenuGroupProvider>
   )

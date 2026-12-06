@@ -1,15 +1,9 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, onCleanup, untrack } from 'solid-js'
+import { omit, onCleanup } from 'solid-js'
 
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
@@ -53,50 +47,37 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
     }
   })
 
-  const state = (): NavigationMenuArrowState => ({
-    open: root.open(),
-    side: positioning.side(),
-    align: positioning.align(),
-    uncentered: positioning.arrowUncentered(),
-  })
+  const state: NavigationMenuArrowState = {
+    get open() {
+      return root.open()
+    },
+    get side() {
+      return positioning.side()
+    },
+    get align() {
+      return positioning.align()
+    },
+    get uncentered() {
+      return positioning.arrowUncentered()
+    },
+  }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const arrowStyles = positioning.arrowStyles()
     const disableTransition =
       root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const prefix = disableTransition ? 'transition:none;' : ''
-      return `position:absolute;${prefix}${userStyle}`
-    }
     return {
       ...arrowStyles,
       ...disableTransition,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       aria-hidden="true"
       data-open={root.open() ? '' : undefined}
       data-closed={root.open() ? undefined : ''}
@@ -105,8 +86,7 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
       data-uncentered={positioning.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => positioning.setArrowElement(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createMemo, omit, untrack } from 'solid-js'
 
@@ -6,13 +5,8 @@ import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { findItemIndex } from '../../internals/item-equality'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { useComboboxChipContext } from '../chip/ComboboxChipContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
@@ -80,50 +74,33 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
     return eventDetails
   }
 
-  const state = (): ComboboxChipRemoveState => ({
-    disabled: disabled(),
-  })
+  const state: ComboboxChipRemoveState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'tabindex',
-    'class',
-    'style',
     'onMouseDown',
     'onClick',
     'onKeyDown',
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxChipRemoveState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      state={state}
       type={buttonBehavior.type()}
       disabled={buttonBehavior.disabled()}
       aria-disabled={buttonBehavior.ariaDisabled()}
       role={buttonBehavior.role()}
       tabindex={buttonBehavior.tabIndex()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {
         event.preventDefault()
       })}

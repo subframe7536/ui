@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
 
@@ -68,25 +63,9 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'forceRender', 'class', 'style', 'ref')
+  const rest = omit(props, 'forceRender', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DrawerBackdropState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const base: JSX.CSSProperties = {
       'pointer-events': !ctx.open() ? 'none' : undefined,
       'user-select': 'none',
@@ -94,28 +73,22 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
       [DrawerBackdropCssVars.swipeProgress]: '0',
       [DrawerPopupCssVars.swipeStrength]: '1',
     } as JSX.CSSProperties
-
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const pe = !ctx.open() ? 'pointer-events: none; ' : ''
-      return `${pe}user-select: none; -webkit-user-select: none; ${DrawerBackdropCssVars.swipeProgress}: 0; ${DrawerPopupCssVars.swipeStrength}: 1; ${userStyle}`
-    }
     return {
       ...base,
-      ...userStyle,
     }
   }
 
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="div"
+        state={state}
         role="presentation"
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </Show>
   )

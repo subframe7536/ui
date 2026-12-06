@@ -1,6 +1,5 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../internals/button-behavior'
 import { createControllableValue } from '../internals/controllable-value'
@@ -8,14 +7,9 @@ import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import { composeHandlers, ensureBaseUIEvent } from '../internals/events'
 import { REASONS } from '../internals/reasons'
+import { Render } from '../internals/render'
 import { useOptionalToggleGroupContext } from '../internals/toggle-group-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../internals/types'
+import type { BaseUIComponentProps, NativeButtonProps } from '../internals/types'
 import { callHandler, createId } from '../internals/utils'
 
 export interface ToggleState extends Record<string, unknown> {
@@ -115,18 +109,17 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     },
   })
 
-  const state = (): ToggleState => ({
+  const state: ToggleState = {
     get disabled() {
       return disabled()
     },
     get pressed() {
       return pressed()
     },
-  })
+  }
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'pressed',
@@ -136,8 +129,6 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     'form',
     'type',
     'tabindex',
-    'class',
-    'style',
     'onClick',
     'onMouseDown',
     'onPointerDown',
@@ -146,24 +137,10 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     'ref',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToggleState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      state={state}
       type={behavior.type()}
       role={behavior.role()}
       disabled={behavior.disabled()}
@@ -174,8 +151,6 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
       tabindex={behavior.tabIndex()}
       {...rest}
       ref={[props.ref, (node) => setEl(node as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {
         // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, () => {

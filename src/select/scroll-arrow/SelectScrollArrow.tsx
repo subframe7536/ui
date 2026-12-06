@@ -1,17 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, onCleanup, omit, untrack } from 'solid-js'
 
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectScrollArrowState extends Record<string, unknown> {
@@ -160,63 +153,37 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
 
   const shouldRender = () => Boolean(props.keepMounted) || visible()
 
-  const state = (): SelectScrollArrowState => ({
-    direction: props.direction,
-    visible: visible(),
-    side: ctx.side(),
-    align: ctx.align(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:absolute;${userStyle}`
-    }
-    return {
-      position: 'absolute',
-      ...userStyle,
-    }
+  const state: SelectScrollArrowState = {
+    get direction() {
+      return props.direction
+    },
+    get visible() {
+      return visible()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
   }
 
-  const rest = omit(
-    props,
-    'direction',
-    'keepMounted',
-    'render',
-    'class',
-    'style',
-    'children',
-    'onMouseMove',
-    'onPointerLeave',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectScrollArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'direction', 'keepMounted', 'children', 'onMouseMove', 'onPointerLeave')
 
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="div"
+        state={state}
         aria-hidden="true"
         data-direction={props.direction}
         data-visible={visible() ? '' : undefined}
         data-side={ctx.side()}
         data-align={ctx.align()}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={{
+          position: 'absolute',
+        }}
         onMouseMove={composeHandlers(props.onMouseMove, (event) => {
           if (
             event.movementX === 0 &&

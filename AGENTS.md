@@ -108,7 +108,7 @@ Agent working references (keep up to date on every migration or architectural ch
 - **Direct JSX in every part:** Render native JSX elements directly (`<button>`, `<div>`, `<h2>`, `<p>`, `<span>`), using `omit(props, ...)` to strip consumed props and letting the Solid compiler emit fine-grained attribute updates.
 - **Native `ref` & `class` composition:** Use Solid 2.0's native `ref={[props.ref, internalRef]}` array flattening and native `class` (`JSX.ClassValue` strings/objects/arrays) with inline functional evaluation (`typeof props.class === 'function' ? props.class(state()) : props.class`).
 - **Explicit event chaining:** Use `composeHandlers(props.onClick, internalHandler)` directly on the specific JSX event props a part handles — never scan `Object.keys` dynamically.
-- **No accidental outer tracking in `render` props:** Parameterized `render={(props, state) => ...}` callbacks must execute inside `untrack(...)` via the part's local `<Render>` wrapper.
+- **No accidental outer tracking in `render` props:** Parameterized `render={(props, state) => ...}` callbacks must execute inside `untrack(...)` via the shared `<Render>` component (`src/internals/render.tsx`).
 - **Lazy state accessors:** Use plain getter functions `const state = () => ({ ... })` (or `EMPTY_STATE` for stateless parts) rather than eagerly allocating `createMemo` objects on every component instance.
 
 ### 3. Base UI API, Behavior & DOM Parity

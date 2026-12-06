@@ -89,7 +89,7 @@ export interface SliderRootContextValue {
    * and drag interactions.
    */
   setValue: (newValue: number | Array<number>, details: SliderRoot.ChangeEventDetails) => boolean
-  state: Accessor<SliderRootState>
+  state: SliderRootState
   /**
    * The step increment of the slider.
    * @default 1

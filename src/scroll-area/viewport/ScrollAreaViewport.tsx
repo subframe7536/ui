@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeClassValue,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { DISABLE_SCROLLBAR_CLASS_NAME, MIN_THUMB_SIZE } from '../constants'
 import type { HiddenState, ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
@@ -21,8 +15,6 @@ import {
   getFiniteAnimations,
   getOffset,
   isWebKit,
-  mergeClass,
-  mergeStyles,
   normalizeScrollOffset,
 } from '../utils/getOffset'
 
@@ -402,23 +394,8 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
     })
   }
 
-  const resolvedClass = (): NativeClassValue => {
-    const userClass =
-      typeof props.class === 'function' ? props.class(root.viewportState()) : props.class
-    return mergeClass(DISABLE_SCROLLBAR_CLASS_NAME, userClass)
-  }
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle =
-      typeof props.style === 'function' ? props.style(root.viewportState()) : props.style
-    return mergeStyles({ overflow: 'scroll' }, userStyle)
-  }
-
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onScroll',
     'onWheel',
@@ -427,25 +404,11 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.viewportState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ScrollAreaViewportContextProvider value={{ computeThumbPosition }}>
       <Render
+        defaultTag="div"
+        state={root.viewportState}
         data-id={`${root.rootId()}-viewport`}
         tabindex={root.hiddenState().x && root.hiddenState().y ? -1 : 0}
         data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
@@ -469,8 +432,8 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
         onPointerMove={composeHandlers(props.onPointerMove, handleUserInteraction)}
         onPointerEnter={composeHandlers(props.onPointerEnter, handleUserInteraction)}
         onKeyDown={composeHandlers(props.onKeyDown, handleUserInteraction)}
-        class={resolvedClass()}
-        style={resolvedStyle()}
+        baseClass={DISABLE_SCROLLBAR_CLASS_NAME}
+        baseStyle={{ overflow: 'scroll' }}
       />
     </ScrollAreaViewportContextProvider>
   )

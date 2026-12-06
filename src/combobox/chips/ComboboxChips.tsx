@@ -1,15 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
 
@@ -70,32 +64,15 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onMouseDown')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxChipsState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref', 'onMouseDown')
 
   return (
     <ComboboxChipsContextProvider value={{ chipsRef, registerChip, getChipIndex }}>
       <Render
+        defaultTag="div"
         role={ctx.hasSelectionChips() ? 'toolbar' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           handleInputPress(event, ctx, untrack(ctx.disabled))
         })}

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
 import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import {
@@ -1246,8 +1246,17 @@ export function MenuRootInternal<Payload = unknown>(
     return c
   }
 
-  if (hasFilter) {
-    return (
+  return (
+    <Show
+      when={hasFilter}
+      fallback={
+        <MenuFilterContextProvider value={null}>
+          <MenuRootProvider value={contextValue as MenuRootContextValue}>
+            {renderChildren()}
+          </MenuRootProvider>
+        </MenuFilterContextProvider>
+      }
+    >
       <MenuFilterProviderContextProvider value={null}>
         <MenuFilterContextProvider value={filterContextValue}>
           <MenuRootProvider value={contextValue as MenuRootContextValue}>
@@ -1255,15 +1264,7 @@ export function MenuRootInternal<Payload = unknown>(
           </MenuRootProvider>
         </MenuFilterContextProvider>
       </MenuFilterProviderContextProvider>
-    )
-  }
-
-  return (
-    <MenuFilterContextProvider value={null}>
-      <MenuRootProvider value={contextValue as MenuRootContextValue}>
-        {renderChildren()}
-      </MenuRootProvider>
-    </MenuFilterContextProvider>
+    </Show>
   )
 }
 

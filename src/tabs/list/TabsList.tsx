@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import type { TabsRootState } from '../root/TabsRoot'
 import { useTabsRootContext } from '../root/TabsRootContext'
 import type { TabsTabRegistration } from '../root/TabsRootContext'
@@ -141,53 +136,28 @@ export function TabsList(props: TabsListProps): JSX.Element {
     compositeItems: composite.items,
   }
 
-  const state = (): TabsListState => ({
+  const state: TabsListState = {
     get orientation() {
       return root.orientation()
     },
     get tabActivationDirection() {
       return root.tabActivationDirection()
     },
-  })
-
-  const rest = omit(
-    props,
-    'activateOnFocus',
-    'loopFocus',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'onKeyDown',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TabsListState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
   }
+
+  const rest = omit(props, 'activateOnFocus', 'loopFocus', 'ref', 'onKeyDown')
 
   return (
     <TabsListContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         role="tablist"
         aria-orientation={root.orientation() === 'vertical' ? 'vertical' : undefined}
         data-orientation={root.orientation()}
         data-activation-direction={root.tabActivationDirection()}
         {...rest}
         ref={[props.ref, (el) => setTabsListElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onKeyDown={
           composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'div'>['onKeyDown']
         }

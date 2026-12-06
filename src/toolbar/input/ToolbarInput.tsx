@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { ensureBaseUIEvent } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
 import { useToolbarGroupContext } from '../group/ToolbarGroupContext'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
@@ -90,7 +85,7 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
     }
   }
 
-  const state = (): ToolbarInputState => ({
+  const state: ToolbarInputState = {
     get disabled() {
       return disabled()
     },
@@ -100,7 +95,7 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
     get focusable() {
       return focusableWhenDisabled()
     },
-  })
+  }
 
   const tabIndex = (): number | string =>
     typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
@@ -109,37 +104,20 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'disabled',
     'focusableWhenDisabled',
     'defaultValue',
     'tabindex',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onPointerDown',
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToolbarInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      state={state}
       aria-disabled={disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
       data-orientation={orientation()}
@@ -147,8 +125,6 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
       tabindex={tabIndex()}
       {...rest}
       ref={[props.ref, assignRef]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={(event) => {
         if (disabled()) {
           event.preventDefault()

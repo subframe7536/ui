@@ -1,14 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectListState extends Record<string, unknown> {}
@@ -56,40 +50,20 @@ export function SelectList(props: SelectListProps): JSX.Element {
     },
   )
 
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
-    const userStyle = typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     if (!ctx.alignItemWithTriggerActive()) {
-      return userStyle
-    }
-    if (typeof userStyle === 'string') {
-      return `position:relative;max-height:100%;overflow-x:hidden;overflow-y:auto;${userStyle}`
+      return undefined
     }
     return {
       ...LIST_FUNCTIONAL_STYLES,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectListState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
       id={props.id ?? ctx.listId()}
       role="listbox"
       aria-multiselectable={ctx.multiple() ? 'true' : undefined}
@@ -97,8 +71,7 @@ export function SelectList(props: SelectListProps): JSX.Element {
       aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

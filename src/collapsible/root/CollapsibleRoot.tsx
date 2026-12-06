@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 import { CollapsibleRootContext, createCollapsibleRoot } from './CollapsibleRootContext'
 import type {
@@ -65,46 +60,19 @@ export function CollapsibleRoot(props: CollapsibleRootProps): JSX.Element {
     onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
   })
 
-  const rest = omit(
-    props,
-    'render',
-    'class',
-    'style',
-    'open',
-    'defaultOpen',
-    'onOpenChange',
-    'disabled',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: CollapsibleRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as CollapsibleRootState, {
-            get: (_, key) => collapsible.state()[key as keyof CollapsibleRootState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'open', 'defaultOpen', 'onOpenChange', 'disabled')
 
   return (
     <CollapsibleRootContext value={collapsible}>
       <Render
+        defaultTag="div"
+        state={collapsible.state}
         data-open={collapsible.open() ? '' : undefined}
         data-closed={collapsible.open() ? undefined : ''}
         data-disabled={collapsible.disabled() ? '' : undefined}
         data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(collapsible.state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(collapsible.state()) : props.style}
       />
     </CollapsibleRootContext>
   )

@@ -1,15 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useComboboxPositionerContext } from '../positioner/ComboboxPositionerContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
@@ -54,33 +47,27 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
     }
   })
 
-  const state = (): ComboboxArrowState => ({
-    open: ctx.open(),
-    side: posCtx.side(),
-    align: posCtx.align(),
-    uncentered: posCtx.arrowUncentered(),
-  })
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
+  const state: ComboboxArrowState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return posCtx.side()
+    },
+    get align() {
+      return posCtx.align()
+    },
+    get uncentered() {
+      return posCtx.arrowUncentered()
+    },
   }
+
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       aria-hidden="true"
       data-open={ctx.open() ? '' : undefined}
       data-closed={!ctx.open() ? '' : undefined}
@@ -89,8 +76,6 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
       data-uncentered={posCtx.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     />
   )
 }

@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalDialogContext } from '../root/DialogRootContext'
 import type { DialogHandle } from '../store/DialogHandle'
@@ -122,41 +116,26 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     return !props.handle
   })
 
-  const state = (): DialogTriggerState => ({
-    open: isTriggerOpen(),
-    disabled: disabled(),
-  })
+  const state: DialogTriggerState = {
+    get open() {
+      return isTriggerOpen()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'handle',
     'payload',
-    'class',
-    'style',
     'ref',
     'id',
     'onClick',
     'onKeyDown',
   )
-
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DialogTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
 
   function activate(event: MouseEvent | KeyboardEvent) {
     const ctx = resolvedCtx()
@@ -186,6 +165,8 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
 
   return (
     <Render
+      defaultTag="button"
+      state={state}
       id={props.id}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}
@@ -199,8 +180,6 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useToastRootContext } from '../root/ToastRootContext'
 
 export interface ToastContentState extends Record<string, unknown> {
@@ -54,12 +49,7 @@ export function ToastContent(props: ToastContentProps): JSX.Element {
 
   const behind = () => rootCtx.visibleIndex() > 0
 
-  const state = (): ToastContentState => ({
-    expanded: rootCtx.expanded(),
-    behind: behind(),
-  })
-
-  const renderState: ToastContentState = {
+  const state: ToastContentState = {
     get expanded() {
       return rootCtx.expanded()
     },
@@ -68,32 +58,16 @@ export function ToastContent(props: ToastContentProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastContentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       data-expanded={rootCtx.expanded() ? '' : undefined}
       data-behind={behind() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     />
   )
 }

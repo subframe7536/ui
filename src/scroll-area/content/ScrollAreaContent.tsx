@@ -1,18 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeClassValue,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { SCROLL_AREA_CONTENT_CLASS_NAME } from '../constants'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
-import { mergeClass, mergeStyles } from '../utils/getOffset'
 import { useScrollAreaViewportContext } from '../viewport/ScrollAreaViewportContext'
 
 export interface ScrollAreaContentState extends ScrollAreaRootState {}
@@ -62,44 +55,12 @@ export function ScrollAreaContent(props: ScrollAreaContentProps): JSX.Element {
     },
   )
 
-  const resolvedClass = (): NativeClassValue => {
-    const userClass =
-      typeof props.class === 'function' ? props.class(root.viewportState()) : props.class
-    return mergeClass(SCROLL_AREA_CONTENT_CLASS_NAME, userClass)
-  }
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle =
-      typeof props.style === 'function' ? props.style(root.viewportState()) : props.style
-    return mergeStyles(
-      {
-        'min-width': '100%',
-        display: 'table',
-      },
-      userStyle,
-    )
-  }
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaContentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.viewportState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
+      state={root.viewportState}
       role="presentation"
       data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
       data-has-overflow-x={!root.hiddenState().x ? '' : undefined}
@@ -115,8 +76,11 @@ export function ScrollAreaContent(props: ScrollAreaContentProps): JSX.Element {
           setContentEl(el as HTMLDivElement)
         },
       ]}
-      class={resolvedClass()}
-      style={resolvedStyle()}
+      baseClass={SCROLL_AREA_CONTENT_CLASS_NAME}
+      baseStyle={{
+        'min-width': '100%',
+        display: 'table',
+      }}
     />
   )
 }

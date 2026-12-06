@@ -1,18 +1,13 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { useCollapsibleRootContext } from '../../collapsible/root/CollapsibleRootContext'
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import type { CompositeItem } from '../../internals/composite'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import { mergeGetterState } from '../../internals/utils'
 import type { AccordionItemState } from '../item/AccordionItem'
 import { useAccordionItemContext } from '../item/AccordionItemContext'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
@@ -73,16 +68,14 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
         : undefined,
   })
 
-  const state = (): AccordionTriggerState => ({
-    ...itemContext.state(),
-    disabled: disabled(),
+  const state: AccordionTriggerState = mergeGetterState(itemContext.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'id',
     'disabled',
@@ -96,26 +89,10 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
     'onMouseUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AccordionTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as AccordionTriggerState, {
-            get: (_, key) => state()[key as keyof AccordionTriggerState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      state={state}
       id={id()}
       type={button.type()}
       disabled={button.disabled()}
@@ -126,14 +103,12 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
       aria-expanded={collapsible.open() ? 'true' : 'false'}
       data-panel-open={collapsible.open() ? '' : undefined}
       data-disabled={button.dataDisabled()}
-      data-orientation={itemContext.state().orientation}
-      data-index={itemContext.state().index >= 0 ? String(itemContext.state().index) : undefined}
+      data-orientation={itemContext.state.orientation}
+      data-index={itemContext.state.index >= 0 ? String(itemContext.state.index) : undefined}
       data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
       data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
       {...rest}
       ref={[props.ref, (el) => setTriggerEl(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseUp={props.onMouseUp ? composeHandlers(props.onMouseUp, () => {}) : undefined}
       onClick={composeHandlers(props.onClick, (event) => {
         button.handleClick(event, (e) => collapsible.handleTrigger(e))

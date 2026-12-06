@@ -1,13 +1,9 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 import { ProgressRootProvider, formatRangeValue } from './ProgressRootContext'
 import type { ProgressRootContextValue } from './ProgressRootContext'
@@ -126,7 +122,11 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
   })
 
   const status = createMemo<ProgressStatus>(() => metrics().status)
-  const state = (): ProgressRootState => ({ status: status() })
+  const state: ProgressRootState = {
+    get status() {
+      return status()
+    },
+  }
 
   const ariaValueText = (): string => {
     const current = metrics()
@@ -156,31 +156,14 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     'max',
     'min',
     'value',
-    'render',
-    'class',
-    'style',
     'children',
   )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ProgressRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
 
   return (
     <ProgressRootProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         role="progressbar"
         aria-labelledby={labelId()}
         aria-valuemax={max()}
@@ -191,8 +174,6 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
         data-indeterminate={status() === 'indeterminate' ? '' : undefined}
         data-progressing={status() === 'progressing' ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {props.children}
         <span role="presentation" style={VISUALLY_HIDDEN_STYLE}>

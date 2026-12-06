@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -7,12 +6,8 @@ import { composeHandlers } from '../../internals/events'
 import { focusTrigger } from '../../internals/overlay/focus'
 import { scrollIntoViewWithin } from '../../internals/overlay/scroll-into-view'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useSelectFilterPart } from '../filter-provider/SelectFilterProviderContext'
 import { useSelectContext } from '../root/SelectRootContext'
@@ -117,11 +112,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
     }
   }
 
-  const state = (): SelectInputState => ({
-    highlighted: highlighted(),
-  })
-
-  const reactiveState: SelectInputState = {
+  const state: SelectInputState = {
     get highlighted() {
       return highlighted()
     },
@@ -129,10 +120,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'disabled',
-    'class',
-    'style',
     'ref',
     'id',
     'type',
@@ -147,24 +135,10 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
     'onBlur',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      state={state}
       id={id()}
       type={props.type ?? 'text'}
       role="searchbox"
@@ -182,8 +156,6 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
       name="search"
       form={NO_FORM_ID}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onCompositionStart={composeHandlers(props.onCompositionStart, (event) => {
         isComposing = true
         setComposingValue(event.currentTarget.value)

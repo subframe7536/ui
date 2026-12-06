@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, Show, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, Show } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxItemContext } from '../item/ComboboxItemContext'
 
 export interface ComboboxItemIndicatorState extends Record<string, unknown> {
@@ -55,39 +50,28 @@ export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.El
     return transition.registerElement(node)
   })
 
-  const state = (): ComboboxItemIndicatorState => ({
-    selected: itemCtx.selected(),
-    transitionStatus: transition.transitionStatus(),
-  })
-
-  const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (
-          props.render as (p: Record<string, unknown>, s: ComboboxItemIndicatorState) => JSX.Element
-        )(p as Record<string, unknown>, state()),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
+  const state: ComboboxItemIndicatorState = {
+    get selected() {
+      return itemCtx.selected()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
   }
+
+  const rest = omit(props, 'keepMounted', 'ref')
 
   return (
     <Show when={props.keepMounted || transition.mounted()}>
       <Render
+        defaultTag="span"
+        state={state}
         aria-hidden="true"
         data-selected={itemCtx.selected() ? '' : undefined}
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </Show>
   )

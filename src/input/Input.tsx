@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -11,14 +10,10 @@ import { useFormContext } from '../internals/form-context'
 import { createFormResetListener } from '../internals/form-reset'
 import { useLabelableContext, useLabelableId } from '../internals/labelable-provider'
 import { REASONS } from '../internals/reasons'
+import { Render } from '../internals/render'
 import { createTimeout } from '../internals/timeout-manager'
-import type {
-  BaseUIComponentProps,
-  BaseUIEvent,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../internals/types'
+import type { BaseUIComponentProps, BaseUIEvent, ElementPropsOf } from '../internals/types'
+import { mergeGetterState } from '../internals/utils'
 
 function serializeValue(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value)
@@ -85,9 +80,10 @@ export function Input(props: InputProps): JSX.Element {
 
   const setFocused = useSetFieldFocused(disabled, inputElement)
 
-  const state = (): InputState => ({
-    ...field.state(),
-    disabled: disabled(),
+  const state: InputState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
   createEffect(
@@ -323,7 +319,7 @@ export function Input(props: InputProps): JSX.Element {
     if (props['aria-invalid'] !== undefined) {
       return props['aria-invalid']
     }
-    return state().valid === false && !disabled() ? 'true' : undefined
+    return state.valid === false && !disabled() ? 'true' : undefined
   }
 
   const ariaDescribedBy = (): string | undefined => {
@@ -336,9 +332,6 @@ export function Input(props: InputProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'id',
     'name',
@@ -356,24 +349,10 @@ export function Input(props: InputProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: InputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      state={state}
       id={id()}
       name={name()}
       disabled={disabled()}
@@ -381,16 +360,14 @@ export function Input(props: InputProps): JSX.Element {
       aria-invalid={ariaInvalid()}
       aria-describedby={ariaDescribedBy()}
       data-disabled={disabled() ? '' : undefined}
-      data-valid={state().valid === true ? '' : undefined}
-      data-invalid={state().valid === false ? '' : undefined}
-      data-dirty={state().dirty ? '' : undefined}
-      data-touched={state().touched ? '' : undefined}
-      data-filled={state().filled ? '' : undefined}
-      data-focused={state().focused ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-filled={state.filled ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignRef]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onInput={composeHandlers(props.onInput, handleInput) as ElementPropsOf<'input'>['onInput']}
       onChange={
         composeHandlers(props.onChange, handleChange) as ElementPropsOf<'input'>['onChange']

@@ -1,16 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import { useToastRootContext } from '../root/ToastRootContext'
 
@@ -48,11 +42,7 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
     type: () => props.type as 'button' | 'submit' | 'reset' | undefined,
   })
 
-  const state = (): ToastCloseState => ({
-    type: rootCtx.toast().type,
-  })
-
-  const renderState: ToastCloseState = {
+  const state: ToastCloseState = {
     get type() {
       return rootCtx.toast().type
     },
@@ -60,9 +50,6 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'disabled',
     'nativeButton',
     'ref',
@@ -75,24 +62,10 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastCloseState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      state={state}
       aria-hidden={!rootCtx.expanded() && !hasFocus() ? 'true' : 'false'}
       data-type={rootCtx.toast().type}
       {...rest}
@@ -103,8 +76,6 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
       role={button.role()}
       tabindex={button.tabIndex()}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         button.handleClick(event, () => {
           ctx.closeToast(untrack(() => rootCtx.toast().id))

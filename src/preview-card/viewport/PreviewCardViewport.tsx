@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
@@ -107,15 +102,9 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
     },
   )
 
-  const state = (): PreviewCardViewportState => ({
-    activationDirection: activationDirection(),
-    transitioning: transitioning(),
-    instant: ctx.instantType(),
-  })
+  const rest = omit(props, 'ref', 'children')
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'children')
-
-  const reactiveState: PreviewCardViewportState = {
+  const state: PreviewCardViewportState = {
     get activationDirection() {
       return activationDirection()
     },
@@ -127,31 +116,15 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PreviewCardViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       data-activation-direction={activationDirection()}
       data-transitioning={transitioning() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     >
       <div data-current="">{props.children}</div>
     </Render>

@@ -1,14 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  Orientation,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Orientation } from '../../internals/types'
 
 export interface ComboboxSeparatorState extends Record<string, unknown> {
   /**
@@ -37,36 +31,22 @@ export interface ComboboxSeparatorProps extends BaseUIComponentProps<
 export function ComboboxSeparator(props: ComboboxSeparatorProps): JSX.Element {
   const orientation = (): Orientation => props.orientation ?? 'horizontal'
 
-  const state = (): ComboboxSeparatorState => ({
-    orientation: orientation(),
-  })
-
-  const rest = omit(props, 'render', 'orientation', 'class', 'style')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxSeparatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
+  const state: ComboboxSeparatorState = {
+    get orientation() {
+      return orientation()
+    },
   }
+
+  const rest = omit(props, 'orientation')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       role="separator"
       aria-orientation={orientation()}
       data-orientation={orientation()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     />
   )
 }

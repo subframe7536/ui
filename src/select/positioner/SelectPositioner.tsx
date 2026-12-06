@@ -1,5 +1,4 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -9,6 +8,7 @@ import { attachEventListener } from '../../internals/event-listener'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type {
   Align,
@@ -16,10 +16,7 @@ import type {
   CollisionAvoidance,
   CollisionBoundary,
   CollisionPadding,
-  ElementPropsOf,
-  IntrinsicElementTag,
   PositionMethod,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
@@ -435,42 +432,44 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
 
   const renderedSide = (): Side | 'none' => (alignItemWithTriggerActive() ? 'none' : ctx.side())
 
-  const state = (): SelectPositionerState => ({
-    open: ctx.open(),
-    side: renderedSide(),
-    align: ctx.align(),
-    anchorHidden: false,
-    instant: ctx.instant(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: SelectPositionerState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return renderedSide()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get anchorHidden() {
+      return false
+    },
+    get instant() {
+      return ctx.instant()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const alignActive = alignItemWithTriggerActive()
     const position = alignActive ? 'fixed' : (props.positionMethod ?? 'absolute')
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (alignActive) {
-      if (typeof userStyle === 'string') {
-        return `position:fixed;${userStyle}`
-      }
       return {
         position: 'fixed',
-        ...userStyle,
       }
-    }
-    if (typeof userStyle === 'string') {
-      return `position:${position};top:0;left:0;${userStyle}`
     }
     return {
       position,
       top: '0',
       left: '0',
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'side',
     'align',
     'sideOffset',
@@ -484,29 +483,13 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     'alignItemWithTrigger',
     'positionMethod',
     'anchor',
-    'class',
-    'style',
     'ref',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       role="presentation"
       {...ctx.transition.dataAttrs}
       data-side={renderedSide()}
@@ -514,8 +497,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
       data-instant={ctx.instant()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

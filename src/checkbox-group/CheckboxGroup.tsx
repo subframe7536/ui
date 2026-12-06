@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -13,13 +12,9 @@ import { useFormContext } from '../internals/form-context'
 import { createFormResetListener } from '../internals/form-reset'
 import { useLabelableContext, useLabelableId } from '../internals/labelable-provider'
 import { REASONS } from '../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../internals/types'
-import { createId } from '../internals/utils'
+import { Render } from '../internals/render'
+import type { BaseUIComponentProps } from '../internals/types'
+import { createId, mergeGetterState } from '../internals/utils'
 
 import { CheckboxGroupContextProvider } from './CheckboxGroupContext'
 import type { CheckboxGroupContextValue } from './CheckboxGroupContext'
@@ -217,9 +212,10 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     }
   })
 
-  const state = (): CheckboxGroupState => ({
-    ...field.state(),
-    disabled: disabled(),
+  const state: CheckboxGroupState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
   const contextValue: CheckboxGroupContextValue = {
@@ -238,53 +234,34 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   const rest = omit(
     props,
     'allValues',
-    'class',
     'defaultValue',
     'disabled',
     'id',
     'onValueChange',
-    'render',
-    'style',
     'value',
     'ref',
     'aria-labelledby',
     'aria-describedby',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: CheckboxGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <CheckboxGroupContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         id={props.id}
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}
         aria-describedby={labelable.getAriaDescribedBy(externalAriaDescribedBy())}
         data-disabled={disabled() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </CheckboxGroupContextProvider>
   )

@@ -1,15 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useComboboxRowContext } from '../row/ComboboxRowContext'
@@ -82,21 +76,24 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
     },
   )
 
-  const state = (): ComboboxItemState => ({
-    disabled: disabled(),
-    selected: selected(),
-    highlighted: highlighted(),
-  })
+  const state: ComboboxItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get selected() {
+      return selected()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'value',
     'index',
     'disabled',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseDown',
@@ -104,25 +101,11 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
     'onPointerMove',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ComboboxItemContextProvider value={{ selected, highlighted, disabled }}>
       <Render
+        defaultTag="div"
+        state={state}
         id={id()}
         role={isRow ? 'gridcell' : 'option'}
         tabindex={highlighted() ? 0 : -1}
@@ -133,8 +116,6 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           // Keep focus on the input when clicking items
           event.preventDefault()

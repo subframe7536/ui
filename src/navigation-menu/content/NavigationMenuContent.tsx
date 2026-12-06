@@ -1,19 +1,15 @@
-import { Portal, dynamic } from '@solidjs/web'
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import type { NavigationMenuActivationDirection } from '../root/NavigationMenuRootContext'
@@ -82,11 +78,17 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
     manageFocus: () => true,
   })
 
-  const state = (): NavigationMenuContentState => ({
-    open: open(),
-    transitionStatus: contentTransition.transitionStatus(),
-    activationDirection: root.activationDirection(),
-  })
+  const state: NavigationMenuContentState = {
+    get open() {
+      return open()
+    },
+    get transitionStatus() {
+      return contentTransition.transitionStatus()
+    },
+    get activationDirection() {
+      return root.activationDirection()
+    },
+  }
 
   const handleFocus = (event: FocusEvent): void => {
     const target = event.target
@@ -111,55 +113,25 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
     composite.handleKeyDown(event)
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     const isExiting = !open() && mounted()
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
     if (!isExiting) {
-      return userStyle
-    }
-    if (typeof userStyle === 'string') {
-      return `position:absolute;top:0;left:0;${userStyle}`
+      return undefined
     }
     return {
       position: 'absolute',
       top: '0',
       left: '0',
-      ...userStyle,
     }
   }
 
-  const rest = omit(
-    props,
-    'keepMounted',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'onFocus',
-    'onBlur',
-    'onKeyDown',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuContentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'keepMounted', 'ref', 'onFocus', 'onBlur', 'onKeyDown')
 
   const renderContent = (isHidden: boolean): JSX.Element => (
     <NavigationMenuCompositeProvider value={composite}>
       <Render
+        defaultTag="div"
+        state={state}
         hidden={isHidden ? true : undefined}
         inert={!open() && mounted() && !focusInside() ? true : undefined}
         data-open={open() ? '' : undefined}
@@ -169,8 +141,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
         data-activation-direction={root.activationDirection() ?? undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'div'>['onFocus']}
         onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}
         onKeyDown={

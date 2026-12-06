@@ -1,16 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, untrack } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
 import { useToastRootContext } from '../root/ToastRootContext'
 import { isRenderableNode } from '../utils/isRenderableNode'
@@ -51,11 +45,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
     type: () => (props.type ?? actionProps()?.type) as 'button' | 'submit' | 'reset' | undefined,
   })
 
-  const state = (): ToastActionState => ({
-    type: rootCtx.toast().type,
-  })
-
-  const renderState: ToastActionState = {
+  const state: ToastActionState = {
     get type() {
       return rootCtx.toast().type
     },
@@ -63,15 +53,13 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'disabled',
     'nativeButton',
     'children',
     'ref',
     'type',
     'tabindex',
+    'style',
     'onClick',
     'onKeyDown',
     'onKeyUp',
@@ -87,6 +75,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
       disabled: _d,
       type: _t,
       tabindex: _ti,
+      style: _s,
       onClick: _oc,
       onKeyDown: _okd,
       onKeyUp: _oku,
@@ -95,28 +84,15 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
     return otherActionProps
   }
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastActionState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="button"
+        state={state}
         data-type={rootCtx.toast().type}
         {...rest}
         {...mergedActionRest()}
+        style={actionProps()?.style || props.style}
         type={button.type()}
         disabled={button.disabled()}
         aria-disabled={button.ariaDisabled()}
@@ -124,8 +100,6 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
         role={button.role()}
         tabindex={button.tabIndex()}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onClick={composeHandlers(props.onClick, (event) => {
           button.handleClick(event, (ev) => {
             const actionOnClick = actionProps()?.onClick

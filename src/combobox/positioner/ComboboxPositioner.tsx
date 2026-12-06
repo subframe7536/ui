@@ -1,18 +1,15 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import { Render } from '../../internals/render'
 import type {
   Align,
   BaseUIComponentProps,
   CollisionAvoidance,
   CollisionBoundary,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -196,32 +193,38 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     onPositionedChange() {},
   })
 
-  const state = (): ComboboxPositionerState => ({
-    open: ctx.open(),
-    side: ctx.side(),
-    align: ctx.align(),
-    anchorHidden: ctx.anchorHidden(),
-    empty: empty(),
-    instant: undefined,
-  })
+  const state: ComboboxPositionerState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get anchorHidden() {
+      return ctx.anchorHidden()
+    },
+    get empty() {
+      return empty()
+    },
+    get instant() {
+      return undefined
+    },
+  }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:${pos};top:0;left:0;${userStyle}`
-    }
     return {
       position: pos,
       top: '0',
       left: '0',
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
     'side',
     'align',
     'sideOffset',
@@ -231,29 +234,11 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     'positionMethod',
     'sticky',
     'arrowPadding',
-    'class',
-    'style',
     'ref',
     'collisionBoundary',
     'disableAnchorTracking',
     'collisionAvoidance',
   )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
 
   return (
     <ComboboxPositionerContextProvider
@@ -271,6 +256,8 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
       }}
     >
       <Render
+        defaultTag="div"
+        state={state}
         role="presentation"
         hidden={!ctx.mounted()}
         data-open={ctx.open() ? '' : undefined}
@@ -282,8 +269,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </ComboboxPositionerContextProvider>
   )

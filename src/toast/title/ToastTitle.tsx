@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useToastRootContext } from '../root/ToastRootContext'
 import { isRenderableNode } from '../utils/isRenderableNode'
@@ -53,43 +48,23 @@ export function ToastTitle(props: ToastTitleProps): JSX.Element {
     },
   )
 
-  const state = (): ToastTitleState => ({
-    type: rootCtx.toast().type,
-  })
-
-  const renderState: ToastTitleState = {
+  const state: ToastTitleState = {
     get type() {
       return rootCtx.toast().type
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'id', 'children', 'ref')
-
-  const Render = (p: RenderElementProps<'h2'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastTitleState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <h2 {...(p as ElementPropsOf<'h2'>)} />
-  }
+  const rest = omit(props, 'id', 'children', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="h2"
+        state={state}
         data-type={rootCtx.toast().type}
         {...rest}
         id={id()}
         ref={[props.ref, (node) => setEl(node as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {resolvedChildren()}
       </Render>

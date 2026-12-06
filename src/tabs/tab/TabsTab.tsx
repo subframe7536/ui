@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -6,13 +5,8 @@ import { createButtonBehavior, resolveIsNativeButton } from '../../internals/but
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf, NativeButtonProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useTabsListContext } from '../list/TabsListContext'
 import type { TabsRootOrientation } from '../root/TabsRoot'
@@ -212,7 +206,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     button.handleKeyUp(event)
   }
 
-  const state = (): TabsTabState => ({
+  const state: TabsTabState = {
     get disabled() {
       return disabled()
     },
@@ -225,7 +219,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     get tabActivationDirection() {
       return root.tabActivationDirection()
     },
-  })
+  }
 
   const rest = omit(
     props,
@@ -235,9 +229,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     'id',
     'type',
     'tabindex',
-    'render',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onFocus',
@@ -246,24 +237,10 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TabsTabState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      state={state}
       role="tab"
       id={id()}
       type={button.type()}
@@ -278,8 +255,6 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
       data-activation-direction={root.tabActivationDirection()}
       {...rest}
       ref={[props.ref, (el) => setTabElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'button'>['onClick']}
       onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'button'>['onFocus']}
       onPointerDown={

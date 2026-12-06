@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -14,15 +13,9 @@ import {
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { usePopoverPositionerContext } from '../positioner/PopoverPositionerContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type { PopoverInstantType } from '../root/PopoverRootContext'
@@ -243,45 +236,38 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
     },
   )
 
-  const state = (): PopoverPopupState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    transitionStatus: ctx.transitionStatus(),
-    instant: ctx.instantType(),
-  })
+  const state: PopoverPopupState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return positioner.side()
+    },
+    get align() {
+      return positioner.align()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'initialFocus',
     'finalFocus',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
     'onMouseEnter',
     'onMouseLeave',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PopoverPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       id={props.id ?? ctx.popupId()}
       role="dialog"
       hidden={!ctx.mounted() ? true : undefined}
@@ -294,8 +280,6 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const modal = ctx.modal()
         const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())

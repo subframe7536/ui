@@ -1,20 +1,15 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createMemo, createSignal, omit } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
 import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { DISABLE_SCROLLBAR_CSS, SCROLL_AREA_CONTENT_CSS, SCROLL_TIMEOUT } from '../constants'
 import * as ScrollAreaScrollbarDataAttributes from '../scrollbar/ScrollAreaScrollbarDataAttributes'
-import { containsElement, getOffset, mergeStyles } from '../utils/getOffset'
+import { containsElement, getOffset } from '../utils/getOffset'
 
 import { ScrollAreaRootContextProvider } from './ScrollAreaRootContext'
 import type {
@@ -291,7 +286,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
 
   const scrolling = (): boolean => scrollingX() || scrollingY()
 
-  const state = (): ScrollAreaRootState => ({
+  const state: ScrollAreaRootState = {
     get scrolling() {
       return scrolling()
     },
@@ -316,7 +311,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     get cornerHidden() {
       return hiddenState().corner
     },
-  })
+  }
 
   const contextValue: ScrollAreaRootContextValue = {
     handlePointerDown,
@@ -350,22 +345,18 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     overflowEdgeThreshold,
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     const corner = cornerSize()
     const baseStyle: JSX.CSSProperties = {
       position: 'relative',
       [ScrollAreaRootCssVars.scrollAreaCornerHeight]: `${corner.height}px`,
       [ScrollAreaRootCssVars.scrollAreaCornerWidth]: `${corner.width}px`,
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    return mergeStyles(baseStyle, userStyle)
+    return baseStyle
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'overflowEdgeThreshold',
     'onPointerEnter',
@@ -374,28 +365,14 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     'onPointerLeave',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ScrollAreaRootContextProvider value={contextValue}>
       <Show when={!csp.disableStyleElements()}>
         <style nonce={csp.nonce()}>{DISABLE_SCROLLBAR_CSS + SCROLL_AREA_CONTENT_CSS}</style>
       </Show>
       <Render
+        defaultTag="div"
+        state={state}
         role="presentation"
         data-hovering={hovering() ? '' : undefined}
         data-scrolling={scrolling() ? '' : undefined}
@@ -418,8 +395,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
         onPointerLeave={composeHandlers(props.onPointerLeave, () => {
           setHovering(false)
         })}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
     </ScrollAreaRootContextProvider>
   )

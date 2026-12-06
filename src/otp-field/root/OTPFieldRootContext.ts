@@ -33,7 +33,7 @@ export interface OTPFieldRootContextValue {
   normalizeValue: Accessor<((value: string) => string) | undefined>
   setFocused: Setter<boolean>
   setValue: (value: string, details: OTPFieldRoot.ChangeEventDetails) => string | null
-  state: Accessor<OTPFieldRootState>
+  state: OTPFieldRootState
   validationType: Accessor<OTPFieldRoot.ValidationType>
   value: Accessor<string>
   registerInput: (item: OTPFieldSlotItem) => () => void

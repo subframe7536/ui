@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -7,12 +6,8 @@ import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuRootContext } from '../../menu/root/MenuRootContext'
 import type { MenuRootChangeEventDetails } from '../../menu/root/MenuRootContext'
 import { findRootOwnerId } from '../../menu/utils/findRootOwnerId'
@@ -228,26 +223,14 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     })
   })
 
-  const state = (): ContextMenuTriggerState => ({
-    open: menuCtx.open(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `-webkit-touch-callout:none;${userStyle}`
-    }
-    return {
-      '-webkit-touch-callout': 'none',
-      ...userStyle,
-    }
+  const state: ContextMenuTriggerState = {
+    get open() {
+      return menuCtx.open()
+    },
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onContextMenu',
     'onTouchStart',
@@ -256,30 +239,15 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     'onTouchCancel',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ContextMenuTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       data-popup-open={menuCtx.open() ? '' : undefined}
       data-pressed={menuCtx.open() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={{ '-webkit-touch-callout': 'none' }}
       onContextMenu={composeHandlers(props.onContextMenu, handleContextMenu)}
       onTouchStart={composeHandlers(props.onTouchStart, handleTouchStart)}
       onTouchMove={composeHandlers(props.onTouchMove, handleTouchMove)}

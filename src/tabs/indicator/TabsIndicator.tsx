@@ -1,15 +1,10 @@
 /* oxlint-disable subf/solid-no-innerhtml -- inlines the static, trusted pre-hydration script */
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useTabsListContext } from '../list/TabsListContext'
 import type { TabsRootOrientation, TabsRootState } from '../root/TabsRoot'
 import { useTabsRootContext } from '../root/TabsRootContext'
@@ -208,25 +203,6 @@ function sizesEqual(a: TabsTabSize | null, b: TabsTabSize | null): boolean {
   return a.width === b.width && a.height === b.height
 }
 
-function mergeIndicatorStyle(
-  indicatorVars: JSX.CSSProperties | undefined,
-  userStyle: JSX.CSSProperties | string | undefined,
-): JSX.CSSProperties | string | undefined {
-  if (!indicatorVars) {
-    return userStyle
-  }
-  if (!userStyle) {
-    return indicatorVars
-  }
-  if (typeof userStyle === 'string') {
-    const varsStr = Object.entries(indicatorVars)
-      .map(([k, v]) => `${k}: ${String(v)}`)
-      .join('; ')
-    return `${varsStr}; ${userStyle}`
-  }
-  return { ...indicatorVars, ...userStyle }
-}
-
 /**
  * A visual indicator that can be styled to match the position of the currently active tab.
  * Renders a `<span>` element.
@@ -355,7 +331,7 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     }
   }
 
-  const state = (): TabsIndicatorState => ({
+  const state: TabsIndicatorState = {
     get orientation() {
       return root.orientation()
     },
@@ -368,42 +344,24 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     get activeTabSize() {
       return activeTabSize()
     },
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    return mergeIndicatorStyle(indicatorVarsStyle(), userStyle)
   }
 
-  const rest = omit(props, 'renderBeforeHydration', 'render', 'class', 'style', 'ref')
+  const baseStyle = (): JSX.CSSProperties | undefined => indicatorVarsStyle()
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TabsIndicatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
+  const rest = omit(props, 'renderBeforeHydration', 'ref')
 
   return (
     <Show when={root.value() !== undefined && root.value() !== null}>
       <Render
+        defaultTag="span"
+        state={state}
         role="presentation"
         hidden={!displayIndicator()}
         data-orientation={root.orientation()}
         data-activation-direction={root.tabActivationDirection()}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
       <Show when={Boolean(props.renderBeforeHydration)}>
         <script nonce={csp.nonce()} innerHTML={PREHYDRATION_SCRIPT} />

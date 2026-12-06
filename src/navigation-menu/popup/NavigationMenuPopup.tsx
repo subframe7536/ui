@@ -1,4 +1,4 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
@@ -9,15 +9,9 @@ import { containsComposed, isElement } from '../../internals/overlay/dom'
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
@@ -165,15 +159,25 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     },
   )
 
-  const state = (): NavigationMenuPopupState => ({
-    open: root.open(),
-    transitionStatus: root.transitionStatus(),
-    side: positioning.side(),
-    align: positioning.align(),
-    anchorHidden: positioning.anchorHidden(),
-  })
+  const state: NavigationMenuPopupState = {
+    get open() {
+      return root.open()
+    },
+    get transitionStatus() {
+      return root.transitionStatus()
+    },
+    get side() {
+      return positioning.side()
+    },
+    get align() {
+      return positioning.align()
+    },
+    get anchorHidden() {
+      return positioning.anchorHidden()
+    },
+  }
 
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
+  const baseStyle = (): JSX.CSSProperties => {
     const side: string = positioning.side()
     // Ensure popup size transitions correctly when anchored to `bottom` (side=top) or `right` (side=left).
     const isPhysicalLeft =
@@ -188,42 +192,18 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       : {}
     const disableTransition =
       root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const originPrefix = isOriginSide
-        ? `position:absolute;${side === 'top' ? 'bottom' : 'top'}:0;${isPhysicalLeft ? 'right' : 'left'}:0;`
-        : ''
-      const transitionPrefix = disableTransition ? 'transition:none;' : ''
-      return `${originPrefix}${transitionPrefix}${userStyle}`
-    }
     return {
       ...baseStyle,
       ...disableTransition,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'id', 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'nav'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <nav {...(p as ElementPropsOf<'nav'>)} />
-  }
+  const rest = omit(props, 'id', 'ref')
 
   return (
     <Render
+      defaultTag="nav"
+      state={state}
       id={id()}
       tabindex={-1}
       {...root.transition.dataAttrs}
@@ -232,8 +212,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       data-anchor-hidden={positioning.anchorHidden() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => root.setPopupElement(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

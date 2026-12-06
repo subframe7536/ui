@@ -94,7 +94,7 @@ export interface ProgressRootContextValue {
   /**
    * Returns the current component state.
    */
-  state: () => ProgressRootState
+  state: ProgressRootState
 }
 
 /**

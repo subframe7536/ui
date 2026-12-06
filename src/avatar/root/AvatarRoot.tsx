@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 import { AvatarRootProvider } from './AvatarRootContext'
 import type { AvatarRootContextValue } from './AvatarRootContext'
@@ -32,41 +27,22 @@ export interface AvatarRootProps extends BaseUIComponentProps<'span', AvatarRoot
 export function AvatarRoot(props: AvatarRootProps): JSX.Element {
   const [imageLoadingStatus, setImageLoadingStatus] = createSignal<ImageLoadingStatus>('idle')
 
-  const state = (): AvatarRootState => ({
-    imageLoadingStatus: imageLoadingStatus(),
-  })
+  const state: AvatarRootState = {
+    get imageLoadingStatus() {
+      return imageLoadingStatus()
+    },
+  }
 
   const contextValue: AvatarRootContextValue = {
     imageLoadingStatus,
     setImageLoadingStatus,
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: AvatarRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <AvatarRootProvider value={contextValue}>
-      <Render
-        {...rest}
-        ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
-      />
+      <Render defaultTag="span" state={state} {...rest} ref={props.ref} />
     </AvatarRootProvider>
   )
 }

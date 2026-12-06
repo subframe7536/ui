@@ -1,13 +1,9 @@
-import { Portal, dynamic, isServer } from '@solidjs/web'
+import { Portal, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, onCleanup, untrack } from 'solid-js'
+import { Show, omit, onCleanup } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { NumberFieldRootState } from '../root/NumberFieldRoot'
 import { useNumberFieldRootContext } from '../root/NumberFieldRootContext'
 import { useNumberFieldScrubAreaContext } from '../scrub-area/NumberFieldScrubAreaContext'
@@ -59,56 +55,28 @@ export function NumberFieldScrubAreaCursor(props: NumberFieldScrubAreaCursorProp
     scrubAreaCursorRef.current = null
   })
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:fixed;top:0;left:0;pointer-events:none;${userStyle}`
-    }
-    return {
-      ...CURSOR_STYLE,
-      ...userStyle,
-    }
-  }
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (
-          props.render as (
-            p: Record<string, unknown>,
-            s: NumberFieldScrubAreaCursorState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state()),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Portal mount={typeof document !== 'undefined' ? document.body : undefined}>
         <Render
+          defaultTag="span"
+          state={state}
           role="presentation"
-          data-scrubbing={state().scrubbing ? '' : undefined}
-          data-disabled={state().disabled ? '' : undefined}
-          data-readonly={state().readOnly ? '' : undefined}
-          data-required={state().required ? '' : undefined}
-          data-valid={state().valid === true ? '' : undefined}
-          data-invalid={state().valid === false ? '' : undefined}
-          data-touched={state().touched ? '' : undefined}
-          data-dirty={state().dirty ? '' : undefined}
-          data-filled={state().filled ? '' : undefined}
-          data-focused={state().focused ? '' : undefined}
+          data-scrubbing={state.scrubbing ? '' : undefined}
+          data-disabled={state.disabled ? '' : undefined}
+          data-readonly={state.readOnly ? '' : undefined}
+          data-required={state.required ? '' : undefined}
+          data-valid={state.valid === true ? '' : undefined}
+          data-invalid={state.valid === false ? '' : undefined}
+          data-touched={state.touched ? '' : undefined}
+          data-dirty={state.dirty ? '' : undefined}
+          data-filled={state.filled ? '' : undefined}
+          data-focused={state.focused ? '' : undefined}
           {...rest}
           ref={[props.ref, assignRef]}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
-          style={resolvedStyle()}
+          baseStyle={CURSOR_STYLE}
         />
       </Portal>
     </Show>

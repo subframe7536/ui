@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectValueState extends Record<string, unknown> {
@@ -56,10 +51,14 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
 
   const isPlaceholder = createMemo(() => !ctx.hasValue() && nullItemLabel() === undefined)
 
-  const state = (): SelectValueState => ({
-    value: ctx.value(),
-    placeholder: isPlaceholder(),
-  })
+  const state: SelectValueState = {
+    get value() {
+      return ctx.value()
+    },
+    get placeholder() {
+      return isPlaceholder()
+    },
+  }
 
   const content = createMemo<JSX.Element>(() => {
     const current = ctx.value()
@@ -101,31 +100,15 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     return ctx.getLabelForValue(current)
   })
 
-  const rest = omit(props, 'render', 'placeholder', 'children', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectValueState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
+  const rest = omit(props, 'placeholder', 'children', 'ref')
 
   return (
     <Render
+      defaultTag="span"
+      state={state}
       data-placeholder={isPlaceholder() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
     >
       {content()}
     </Render>

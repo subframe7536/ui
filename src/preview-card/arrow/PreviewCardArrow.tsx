@@ -1,15 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 
@@ -44,31 +37,16 @@ export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
   const positioner = usePreviewCardPositionerContext()
 
-  const state = (): PreviewCardArrowState => ({
-    open: ctx.open(),
-    side: positioner.side(),
-    align: positioner.align(),
-    uncentered: positioner.arrowUncentered(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const arrowStyles = positioner.arrowStyles()
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const base = Object.entries(arrowStyles)
-        .map(([k, v]) => `${k}:${v}`)
-        .join(';')
-      return `${base};${userStyle}`
-    }
     return {
       ...arrowStyles,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
-  const reactiveState: PreviewCardArrowState = {
+  const state: PreviewCardArrowState = {
     get open() {
       return ctx.open()
     },
@@ -83,24 +61,10 @@ export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PreviewCardArrowState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       aria-hidden="true"
       data-open={ctx.open() ? '' : undefined}
       data-closed={ctx.open() ? undefined : ''}
@@ -109,8 +73,7 @@ export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, positioner.arrowRef]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

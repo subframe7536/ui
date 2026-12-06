@@ -1,17 +1,13 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { createId, EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
+import { createId } from '../../internals/utils'
 import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import {
@@ -137,44 +133,15 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
     }
   }
 
-  const rest = omit(
-    props,
-    'id',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'children',
-    'onBlur',
-    'onMouseEnter',
-    'onMouseLeave',
-  )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'id', 'ref', 'children', 'onBlur', 'onMouseEnter', 'onMouseLeave')
 
   const viewportEl = (
     <Render
+      defaultTag="div"
       id={id()}
       inert={!hasPositioner && root.viewportInert() ? true : undefined}
       {...rest}
       ref={[props.ref, (node) => root.setViewportElement(node)]}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
       onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}
       onMouseEnter={
         composeHandlers(

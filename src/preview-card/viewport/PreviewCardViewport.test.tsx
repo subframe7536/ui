@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { Errored } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { PreviewCard } from '../index'
@@ -48,24 +49,24 @@ describe('<PreviewCard.Viewport />', () => {
   })
 
   it('throws a descriptive error when rendered outside <PreviewCard.Positioner>', () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-
-    try {
-      expect(() =>
-        render(() => (
-          <PreviewCard.Root open>
-            <PreviewCard.Portal>
-              <PreviewCard.Viewport />
-            </PreviewCard.Portal>
-          </PreviewCard.Root>
-        )),
-      ).toThrow(
-        'Base UI: PreviewCardPositionerContext is missing. PreviewCardPositioner parts must be placed within <PreviewCard.Positioner>.',
-      )
-    } finally {
-      errorSpy.mockRestore()
-      warnSpy.mockRestore()
-    }
+    let caught: unknown
+    render(() => (
+      <Errored
+        fallback={(err) => {
+          caught = err()
+          return null
+        }}
+      >
+        <PreviewCard.Root open>
+          <PreviewCard.Portal>
+            <PreviewCard.Viewport />
+          </PreviewCard.Portal>
+        </PreviewCard.Root>
+      </Errored>
+    ))
+    expect(caught).toBeInstanceOf(Error)
+    expect((caught as Error).message).toBe(
+      'Base UI: PreviewCardPositionerContext is missing. PreviewCardPositioner parts must be placed within <PreviewCard.Positioner>.',
+    )
   })
 })

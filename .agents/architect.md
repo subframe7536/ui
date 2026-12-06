@@ -9,7 +9,7 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 ## 1. Architectural Principles
 
 1. **1:1 External Parity with Base UI**: Every public component directory, part name, `index.parts.ts` / `index.ts` export surface, prop signature, default value, `REASONS` / cancelable `eventDetails`, ARIA contract, `data-*` attribute (`*DataAttributes.ts`), CSS custom property (`*CssVars.ts`), and keyboard/pointer/touch behavior mirrors `ref/base-ui/packages/react/src/` (`mui/base-ui`).
-2. **100% Native SolidJS 2.0 Internals**: Omit React-only runtime adapters (`merge-props`, `use-render`, `React.cloneElement`, external pub/sub `Store`/`useStore`). Use SolidJS 2.0 signals, memos, `createContextProvider`, `omit()`, native `ref={[...]}`, native `class` (`ClassValue`), explicit `composeHandlers()`, and direct JSX with a local `<Render>` wrapper.
+2. **100% Native SolidJS 2.0 Internals**: Omit React-only runtime adapters (`merge-props`, `use-render`, `React.cloneElement`, external pub/sub `Store`/`useStore`). Use SolidJS 2.0 signals, memos, `createContextProvider`, `omit()`, native `ref={[...]}`, native `class` (`ClassValue`), explicit `composeHandlers()`, and direct JSX with the shared `<Render>` component (`src/internals/render.tsx`).
 3. **Pure Headless (Zero Styling Layer)**: No CSS framework or visual styles in `src/`. Only functional inline styles (Floating UI coordinates, visually-hidden inputs, and Base UI CSS custom properties).
 4. **Dual Package Build (`tsdown`)**: Every public subpath (`src/<component>/index.ts`) emits unbundled compiled ESM (`.mjs`), Solid JSX (`.jsx` under the `"solid"` export condition), and `.d.mts` declarations (`tsrs`). `src/internals/*` is strictly private.
 

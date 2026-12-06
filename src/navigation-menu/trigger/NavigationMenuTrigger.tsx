@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, flush, omit, onCleanup, untrack } from 'solid-js'
 
@@ -11,13 +10,12 @@ import { composeHandlers } from '../../internals/events'
 import { containsComposed, isElement, isNode } from '../../internals/overlay/dom'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type {
   BaseUIComponentProps,
   ElementPropsOf,
-  IntrinsicElementTag,
   NativeButtonProps,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useNavigationMenuItemContext } from '../item/NavigationMenuItemContext'
@@ -796,10 +794,14 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     button.handleKeyUp(event)
   }
 
-  const state = (): NavigationMenuTriggerState => ({
-    open: isActiveItem(),
-    disabled: disabled(),
-  })
+  const state: NavigationMenuTriggerState = {
+    get open() {
+      return isActiveItem()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -807,9 +809,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     'nativeButton',
     'type',
     'tabindex',
-    'render',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseEnter',
@@ -822,26 +821,11 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <>
       <Render
+        defaultTag="button"
+        state={state}
         type={button.type()}
         disabled={button.disabled()}
         role={button.role()}
@@ -855,8 +839,6 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
         {...{ [NAVIGATION_MENU_TRIGGER_IDENTIFIER]: '' }}
         {...rest}
         ref={[props.ref, (el) => setTriggerElement(el as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'button'>['onClick']}
         onMouseEnter={
           composeHandlers(

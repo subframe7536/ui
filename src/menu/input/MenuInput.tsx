@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useMenuFilterPart } from '../filter-root/MenuFilterContext'
 import { useMenuRootContext } from '../root/MenuRootContext'
@@ -158,17 +153,16 @@ export function MenuInput(props: MenuInputProps): JSX.Element {
     filterCtx.setInputFocusVisible(false)
   }
 
-  const state = (): MenuInputState => ({
-    highlighted: highlighted(),
-  })
+  const state: MenuInputState = {
+    get highlighted() {
+      return highlighted()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'id',
     'disabled',
-    'class',
-    'style',
     'ref',
     'onInput',
     'onCompositionStart',
@@ -179,24 +173,10 @@ export function MenuInput(props: MenuInputProps): JSX.Element {
     'onBlur',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      state={state}
       id={id()}
       type="text"
       role="searchbox"
@@ -214,8 +194,6 @@ export function MenuInput(props: MenuInputProps): JSX.Element {
       name="search"
       form={NO_FORM_ID}
       ref={[props.ref, (node) => setEl(node as HTMLInputElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onInput={composeHandlers(props.onInput as any, handleInput)}
       onCompositionStart={composeHandlers(props.onCompositionStart, handleCompositionStart)}
       onCompositionEnd={composeHandlers(props.onCompositionEnd, handleCompositionEnd)}

@@ -1,14 +1,9 @@
-import { Portal, dynamic } from '@solidjs/web'
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, untrack } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 import { ComboboxPortalContextProvider } from './ComboboxPortalContext'
@@ -37,34 +32,13 @@ export interface ComboboxPortalProps extends BaseUIComponentProps<'div', Combobo
 export function ComboboxPortal(props: ComboboxPortalProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const keepMounted = () => Boolean(props.keepMounted)
-  const rest = omit(props, 'container', 'keepMounted', 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxPortalState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'container', 'keepMounted', 'ref')
 
   return (
     <Show when={keepMounted() || ctx.mounted()}>
       <ComboboxPortalContextProvider value={keepMounted}>
         <Portal mount={props.container ?? undefined}>
-          <Render
-            {...rest}
-            ref={props.ref}
-            class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-            style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-          />
+          <Render defaultTag="div" {...rest} ref={props.ref} />
         </Portal>
       </ComboboxPortalContextProvider>
     </Show>

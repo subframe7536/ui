@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -13,13 +12,8 @@ import type {
   FormValidationMode,
 } from '../internals/form-context'
 import { REASONS } from '../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../internals/types'
-import { EMPTY_STATE } from '../internals/utils'
+import { Render } from '../internals/render'
+import type { BaseUIComponentProps } from '../internals/types'
 
 const EMPTY_ERRORS: FormErrors = Object.freeze({})
 
@@ -220,9 +214,6 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'validationMode',
     'errors',
@@ -234,25 +225,10 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     'actionsRef',
   )
 
-  const Render = (p: RenderElementProps<'form'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FormState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <form {...(p as ElementPropsOf<'form'>)} />
-  }
-
   return (
     <FormContextProvider value={contextValue}>
       <Render
+        defaultTag="form"
         novalidate={props.noValidate ?? props.novalidate ?? true}
         {...rest}
         ref={[
@@ -261,8 +237,6 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
             elementRef.current = el
           },
         ]}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
         onSubmit={(event) => {
           submitCountRef.current += 1
           setSubmitAttempted(true)

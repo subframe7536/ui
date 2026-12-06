@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,12 +5,8 @@ import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalMenuFilterContext } from '../filter-root/MenuFilterContext'
 import { useOptionalMenuGroupContext } from '../group/MenuGroupContext'
@@ -178,23 +173,26 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuRadioItemState => ({
-    disabled: disabled(),
-    highlighted: highlighted(),
-    checked: checked(),
-  })
+  const state: MenuRadioItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+    get checked() {
+      return checked()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'value',
     'nativeButton',
     'disabled',
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -204,25 +202,11 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
     'onFocus',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: MenuRadioItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <MenuRadioItemProvider value={{ checked, disabled, highlighted }}>
       <Render
+        defaultTag="div"
+        state={state}
         id={id()}
         role="menuitemradio"
         tabindex={highlighted() && !ctx.virtualFocus() ? 0 : -1}
@@ -235,8 +219,6 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {
             event.preventDefault()

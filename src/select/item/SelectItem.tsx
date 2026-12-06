@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalSelectFilterContext } from '../filter-provider/SelectFilterProviderContext'
 import {
@@ -163,21 +158,24 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     })
   }
 
-  const state = (): SelectItemState => ({
-    selected: selected(),
-    highlighted: highlighted(),
-    disabled: disabled(),
-  })
+  const state: SelectItemState = {
+    get selected() {
+      return selected()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
-    'render',
     'value',
     'label',
     'disabled',
     'nativeButton',
-    'class',
-    'style',
     'ref',
     'id',
     'onFocus',
@@ -187,22 +185,6 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'onPointerLeave',
     'onClick',
   )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
 
   return (
     <SelectItemProvider
@@ -216,6 +198,8 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     >
       <Show when={visible()}>
         <Render
+          defaultTag="div"
+          state={state}
           role="option"
           aria-selected={selected() ? 'true' : 'false'}
           aria-disabled={disabled() ? 'true' : undefined}
@@ -226,8 +210,6 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           {...rest}
           id={id()}
           ref={[props.ref, (node) => setEl(node)]}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
-          style={typeof props.style === 'function' ? props.style(state()) : props.style}
           onMouseDown={composeHandlers(props.onMouseDown, (event) => {
             if (filterCtx) {
               // In a filterable select, the input holds real focus; prevent stealing it on click.

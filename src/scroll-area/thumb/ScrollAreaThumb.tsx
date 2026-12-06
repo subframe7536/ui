@@ -1,19 +1,13 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import { useScrollAreaScrollbarContext } from '../scrollbar/ScrollAreaScrollbarContext'
 import type { ScrollAreaScrollbarOrientation } from '../scrollbar/ScrollAreaScrollbarContext'
 import * as ScrollAreaScrollbarCssVars from '../scrollbar/ScrollAreaScrollbarCssVars'
-import { mergeStyles } from '../utils/getOffset'
 
 export interface ScrollAreaThumbState extends Record<string, unknown> {
   /**
@@ -69,31 +63,27 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
     },
   )
 
-  const state = (): ScrollAreaThumbState => ({
+  const state: ScrollAreaThumbState = {
     get scrolling() {
       return scrolling()
     },
     get orientation() {
       return scrollbar.orientation()
     },
-  })
+  }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties | undefined => {
     const baseStyle: JSX.CSSProperties = {
       visibility: root.hasMeasuredScrollbar() ? undefined : 'hidden',
       ...(vertical()
         ? { height: `var(${ScrollAreaScrollbarCssVars.scrollAreaThumbHeight})` }
         : { width: `var(${ScrollAreaScrollbarCssVars.scrollAreaThumbWidth})` }),
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    return mergeStyles(baseStyle, userStyle)
+    return baseStyle
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'onPointerDown',
     'onPointerMove',
@@ -101,24 +91,10 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
     'onPointerCancel',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaThumbState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      state={state}
       data-orientation={scrollbar.orientation()}
       data-scrolling={scrolling() ? '' : undefined}
       {...rest}
@@ -132,8 +108,7 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
       onPointerMove={composeHandlers(props.onPointerMove, root.handlePointerMove)}
       onPointerUp={composeHandlers(props.onPointerUp, root.handlePointerUp)}
       onPointerCancel={composeHandlers(props.onPointerCancel, root.handlePointerUp)}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

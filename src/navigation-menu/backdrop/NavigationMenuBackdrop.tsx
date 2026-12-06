@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
 export interface NavigationMenuBackdropState extends Record<string, unknown> {
@@ -44,51 +39,27 @@ export function NavigationMenuBackdrop(props: NavigationMenuBackdropProps): JSX.
     return root.transition.registerElement(node)
   })
 
-  const state = (): NavigationMenuBackdropState => ({
-    open: root.open(),
-    transitionStatus: root.transitionStatus(),
-  })
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `user-select:none;-webkit-user-select:none;${userStyle}`
-    }
-    return {
-      'user-select': 'none',
-      '-webkit-user-select': 'none',
-      ...userStyle,
-    }
+  const state: NavigationMenuBackdropState = {
+    get open() {
+      return root.open()
+    },
+    get transitionStatus() {
+      return root.transitionStatus()
+    },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    const renderProp = untrack(() => props.render)
-    if (typeof renderProp === 'function') {
-      return untrack(() =>
-        (renderProp as (p: Record<string, unknown>, s: NavigationMenuBackdropState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof renderProp === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
+  const rest = omit(props, 'ref')
 
   return (
     <Render
+      defaultTag="div"
+      state={state}
       role="presentation"
       hidden={!root.mounted() ? true : undefined}
       {...root.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={{ 'user-select': 'none', '-webkit-user-select': 'none' }}
     />
   )
 }

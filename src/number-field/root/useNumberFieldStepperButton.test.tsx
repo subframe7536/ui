@@ -67,13 +67,7 @@ describe('useNumberFieldStepperButton', () => {
       shiftStep,
       altStep,
     }) => {
-      function Stepper(props: NumberField.Increment.Props) {
-        return isIncrement ? (
-          <NumberField.Increment {...props} />
-        ) : (
-          <NumberField.Decrement {...props} />
-        )
-      }
+      const Stepper = isIncrement ? NumberField.Increment : NumberField.Decrement
 
       function TestNumberField(props: NumberField.Root.Props) {
         return (

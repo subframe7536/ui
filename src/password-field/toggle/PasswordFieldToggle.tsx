@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
 import { PasswordFieldToggleContextProvider } from './PasswordFieldToggleContext'
@@ -55,8 +49,8 @@ export interface PasswordFieldToggleProps
 export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Element {
   const root = usePasswordFieldRootContext()
 
-  const disabled = (): boolean => Boolean(root.state().disabled || props.disabled)
-  const revealed = (): boolean => root.state().revealed
+  const disabled = (): boolean => Boolean(root.state.disabled || props.disabled)
+  const revealed = (): boolean => root.state.revealed
   const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
 
   const button = createButtonBehavior({
@@ -66,10 +60,14 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     type: () => 'button',
   })
 
-  const state = (): PasswordFieldToggleState => ({
-    revealed: revealed(),
-    disabled: disabled(),
-  })
+  const state: PasswordFieldToggleState = {
+    get revealed() {
+      return revealed()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   // A pointer press on the toggle keeps focus (and the caret) on a focused input, so the
   // user can keep typing. Keyboard activation has no `mousedown` and focuses the toggle.
@@ -99,9 +97,6 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     props,
     'disabled',
     'nativeButton',
-    'render',
-    'class',
-    'style',
     'ref',
     'tabindex',
     'onMouseDown',
@@ -110,25 +105,11 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: PasswordFieldToggleState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <PasswordFieldToggleContextProvider value={disabled}>
       <Render
+        defaultTag="button"
+        state={state}
         aria-pressed={revealed() ? 'true' : 'false'}
         aria-controls={root.inputId()}
         data-revealed={revealed() ? '' : undefined}
@@ -140,8 +121,6 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
         {...rest}
         type={button.type()}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
         onClick={composeHandlers(props.onClick, handleClick)}
         onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}

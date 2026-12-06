@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 import { FieldsetRootProvider, useFieldsetRootContext } from './FieldsetRootContext'
 import type { FieldsetRootContextValue } from './FieldsetRootContext'
@@ -39,9 +34,11 @@ export function FieldsetRoot(props: FieldsetRootProps): JSX.Element {
 
   const disabled = (): boolean => Boolean(props.disabled) || Boolean(parentFieldset?.disabled())
 
-  const state = (): FieldsetRootState => ({
-    disabled: disabled(),
-  })
+  const state: FieldsetRootState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const contextValue: FieldsetRootContextValue = {
     legendId,
@@ -49,33 +46,17 @@ export function FieldsetRoot(props: FieldsetRootProps): JSX.Element {
     disabled,
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'disabled', 'aria-labelledby')
-
-  const Render = (p: RenderElementProps<'fieldset'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FieldsetRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <fieldset {...(p as ElementPropsOf<'fieldset'>)} />
-  }
+  const rest = omit(props, 'disabled', 'aria-labelledby')
 
   return (
     <FieldsetRootProvider value={contextValue}>
       <Render
+        defaultTag="fieldset"
+        state={state}
         disabled={disabled()}
         aria-labelledby={props['aria-labelledby'] ?? legendId()}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </FieldsetRootProvider>
   )

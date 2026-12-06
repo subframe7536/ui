@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import { isFocusVisible } from '../utils/focusVisible'
 
@@ -283,37 +278,24 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     }
   }
 
-  const state = (): ToastViewportState => ({
-    expanded: ctx.expanded(),
-  })
-
-  const renderState: ToastViewportState = {
+  const state: ToastViewportState = {
     get expanded() {
       return ctx.expanded()
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const heightVal = frontmostHeight()
     const baseStyle: JSX.CSSProperties = heightVal
       ? { [ToastViewportCssVars.frontmostHeight]: `${heightVal}px` }
       : {}
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const prefix = heightVal ? `${ToastViewportCssVars.frontmostHeight}:${heightVal}px;` : ''
-      return `${prefix}${userStyle}`
-    }
     return {
       ...baseStyle,
-      ...userStyle,
     }
   }
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'children',
     'onMouseEnter',
@@ -327,22 +309,6 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     'onPointerUp',
     'onPointerCancel',
   )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
 
   const showFocusGuard = () => !ctx.isEmpty() && Boolean(ctx.prevFocusElement())
 
@@ -363,6 +329,8 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     <>
       {renderFocusGuard()}
       <Render
+        defaultTag="div"
+        state={state}
         tabindex={-1}
         role="region"
         aria-live="polite"
@@ -372,8 +340,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
         data-expanded={ctx.expanded() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseMove={composeHandlers(props.onMouseMove, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}

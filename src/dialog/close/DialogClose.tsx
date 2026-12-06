@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { useDialogContext } from '../root/DialogRootContext'
 
 export interface DialogCloseState extends Record<string, unknown> {
@@ -40,39 +34,18 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
   const isNativeButton = () =>
     props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
 
-  const state = (): DialogCloseState => ({
-    disabled: disabled(),
-  })
-
-  const rest = omit(
-    props,
-    'render',
-    'nativeButton',
-    'disabled',
-    'class',
-    'style',
-    'onClick',
-    'onKeyDown',
-  )
-
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DialogCloseState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
+  const state: DialogCloseState = {
+    get disabled() {
+      return disabled()
+    },
   }
+
+  const rest = omit(props, 'nativeButton', 'disabled', 'onClick', 'onKeyDown')
 
   return (
     <Render
+      defaultTag="button"
+      state={state}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={isNativeButton() ? undefined : 'button'}
       tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
@@ -80,8 +53,6 @@ export function DialogClose(props: DialogCloseProps): JSX.Element {
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         if (disabled() || !ctx.open()) {
           return

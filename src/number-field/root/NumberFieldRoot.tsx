@@ -1,4 +1,4 @@
-import { dynamic, isServer } from '@solidjs/web'
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -13,12 +13,9 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableId } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
+import { mergeGetterState } from '../../internals/utils'
 import { NUMBER_FIELD_REASONS } from '../utils/constants'
 import { formatNumber } from '../utils/formatNumber'
 import {
@@ -633,14 +630,25 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     hiddenInputRefObj.current = null
   })
 
-  const state = (): NumberFieldRootState => ({
-    ...field.state(),
-    disabled: disabled(),
-    readOnly: readOnly(),
-    required: required(),
-    value: value(),
-    inputValue: inputValue(),
-    scrubbing: isScrubbing(),
+  const state: NumberFieldRootState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
+    get readOnly() {
+      return readOnly()
+    },
+    get required() {
+      return required()
+    },
+    get value() {
+      return value()
+    },
+    get inputValue() {
+      return inputValue()
+    },
+    get scrubbing() {
+      return isScrubbing()
+    },
   })
 
   const contextValue: NumberFieldRootContextValue = {
@@ -714,44 +722,25 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     'format',
     'locale',
     'inputRef',
-    'render',
-    'class',
-    'style',
     'children',
   )
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: NumberFieldRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
 
   return (
     <NumberFieldRootContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        state={state}
         data-scrubbing={isScrubbing() ? '' : undefined}
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}
         data-required={required() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {props.children}
       </Render>

@@ -1,14 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, untrack } from 'solid-js'
+import { Show } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectFilterPart } from '../filter-provider/SelectFilterProviderContext'
 
 export interface SelectEmptyState extends Record<string, unknown> {}
@@ -25,34 +19,9 @@ export interface SelectEmptyProps extends BaseUIComponentProps<'div', SelectEmpt
 export function SelectEmpty(props: SelectEmptyProps): JSX.Element {
   const filterCtx = useSelectFilterPart('Empty')
 
-  const rest = omit(props, 'render', 'class', 'style')
-
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: SelectEmptyState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Show when={filterCtx.isEmpty()}>
-      <Render
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        {...rest}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-      />
+      <Render defaultTag="div" role="status" aria-live="polite" aria-atomic="true" {...props} />
     </Show>
   )
 }
