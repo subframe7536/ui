@@ -91,21 +91,18 @@ export function ComboboxChip(props: ComboboxChipProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown', 'onMouseDown')
+  const rest = omit(props, 'ref', 'onKeyDown', 'onMouseDown')
 
   return (
     <ComboboxChipContextProvider value={{ index }}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         tabindex={props.tabindex ?? -1}
         aria-disabled={ctx.disabled() ? 'true' : undefined}
         aria-readonly={ctx.readOnly() ? 'true' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, () => {})}
         onKeyDown={composeHandlers(props.onKeyDown, (event) => {
           if (event.target !== event.currentTarget) {

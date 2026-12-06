@@ -4,7 +4,6 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { handleInputPress } from '../utils/handleInputPress'
 
@@ -65,18 +64,15 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onMouseDown')
+  const rest = omit(props, 'ref', 'onMouseDown')
 
   return (
     <ComboboxChipsContextProvider value={{ chipsRef, registerChip, getChipIndex }}>
       <Render
         defaultTag="div"
-        render={props.render}
         role={ctx.hasSelectionChips() ? 'toolbar' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           handleInputPress(event, ctx, untrack(ctx.disabled))
         })}

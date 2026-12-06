@@ -77,7 +77,7 @@ export interface CollapsibleRootContextValue {
   /**
    * Returns the current component state.
    */
-  state: Accessor<CollapsibleRootState>
+  state: CollapsibleRootState
   /**
    * The transition status of the component.
    */
@@ -126,11 +126,17 @@ export function createCollapsibleRoot(
     setOpen(nextOpen, eventDetails)
   }
 
-  const state = (): CollapsibleRootState => ({
-    open: open(),
-    disabled: options.disabled(),
-    transitionStatus: transition.transitionStatus(),
-  })
+  const state: CollapsibleRootState = {
+    get open() {
+      return open()
+    },
+    get disabled() {
+      return options.disabled()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
+  }
 
   return {
     defaultPanelId,

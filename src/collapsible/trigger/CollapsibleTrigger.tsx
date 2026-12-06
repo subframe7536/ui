@@ -5,7 +5,7 @@ import { createButtonBehavior, resolveIsNativeButton } from '../../internals/but
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import type { CollapsibleRootState } from '../root/CollapsibleRoot'
 import { useCollapsibleRootContext } from '../root/CollapsibleRootContext'
 
@@ -39,16 +39,14 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
         : undefined,
   })
 
-  const state = (): CollapsibleTriggerState => ({
-    ...context.state(),
-    disabled: disabled(),
+  const state: CollapsibleTriggerState = mergeGetterState(context.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'disabled',
     'nativeButton',
     'tabindex',
@@ -61,8 +59,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
   return (
     <Render
       defaultTag="button"
-      render={props.render}
-      state={createGetterState(state, ['open', 'disabled'])}
+      state={state}
       type={button.type()}
       disabled={button.disabled()}
       role={button.role()}
@@ -75,8 +72,6 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
       data-starting-style={context.transitionStatus() === 'starting' ? '' : undefined}
       data-ending-style={context.transitionStatus() === 'ending' ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, (event) => {
         button.handleClick(event, (e) => context.handleTrigger(e))
       })}

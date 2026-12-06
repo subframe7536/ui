@@ -3,7 +3,6 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 
 import { CollapsibleRootContext, createCollapsibleRoot } from './CollapsibleRootContext'
 import type {
@@ -61,31 +60,19 @@ export function CollapsibleRoot(props: CollapsibleRootProps): JSX.Element {
     onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
   })
 
-  const rest = omit(
-    props,
-    'render',
-    'class',
-    'style',
-    'open',
-    'defaultOpen',
-    'onOpenChange',
-    'disabled',
-  )
+  const rest = omit(props, 'open', 'defaultOpen', 'onOpenChange', 'disabled')
 
   return (
     <CollapsibleRootContext value={collapsible}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(collapsible.state, ['open', 'disabled'])}
+        state={collapsible.state}
         data-open={collapsible.open() ? '' : undefined}
         data-closed={collapsible.open() ? undefined : ''}
         data-disabled={collapsible.disabled() ? '' : undefined}
         data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(collapsible.state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(collapsible.state()) : props.style}
       />
     </CollapsibleRootContext>
   )

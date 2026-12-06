@@ -5,7 +5,7 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
 export interface ComboboxLabelState extends Record<string, unknown> {
@@ -29,9 +29,10 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const field = useFieldRootContext(true)
   const id = createId(() => props.id, 'combobox-label')
-  const state = (): ComboboxLabelState => ({
-    ...field.state(),
-    disabled: ctx.disabled(),
+  const state: ComboboxLabelState = mergeGetterState(field.state, {
+    get disabled() {
+      return ctx.disabled()
+    },
   })
 
   createEffect(id, (labelId) => {
@@ -43,25 +44,15 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'render', 'id', 'class', 'style', 'onClick')
+  const rest = omit(props, 'id', 'onClick')
 
   return (
     <Render
       defaultTag="label"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-      ])}
+      state={state}
       id={id()}
       for={ctx.id()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onClick={composeHandlers(props.onClick, () => {
         if (!untrack(ctx.disabled)) {
           const input = untrack(ctx.inputElement)

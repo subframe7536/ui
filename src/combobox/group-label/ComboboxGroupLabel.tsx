@@ -3,7 +3,7 @@ import { createEffect, omit, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId, EMPTY_STATE } from '../../internals/utils'
+import { createId } from '../../internals/utils'
 import { useComboboxGroupContext } from '../group/ComboboxGroupContext'
 
 export interface ComboboxGroupLabelState extends Record<string, unknown> {}
@@ -32,19 +32,9 @@ export function ComboboxGroupLabel(props: ComboboxGroupLabelProps): JSX.Element 
     }
   })
 
-  const rest = omit(props, 'render', 'id', 'class', 'style')
+  const rest = omit(props, 'id')
 
-  return (
-    <Render
-      defaultTag="div"
-      render={props.render}
-      id={id()}
-      role="presentation"
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-    />
-  )
+  return <Render defaultTag="div" id={id()} role="presentation" {...rest} />
 }
 
 export namespace ComboboxGroupLabel {

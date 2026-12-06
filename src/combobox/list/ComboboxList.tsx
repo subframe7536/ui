@@ -67,22 +67,11 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
     },
   }
 
-  const rest = omit(
-    props,
-    'render',
-    'id',
-    'children',
-    'class',
-    'style',
-    'ref',
-    'onKeyDown',
-    'onMouseLeave',
-  )
+  const rest = omit(props, 'id', 'children', 'ref', 'onKeyDown', 'onMouseLeave')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={props.id ?? ctx.listId()}
       role={ctx.grid() ? 'grid' : 'listbox'}
@@ -91,8 +80,6 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
       aria-readonly={!ctx.grid() && ctx.readOnly() ? 'true' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
         if (!untrack(ctx.keepHighlight) && untrack(ctx.autoHighlight) !== 'always') {
           ctx.setActiveIndex(null, 'pointer', event)

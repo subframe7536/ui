@@ -107,12 +107,9 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'keepMounted',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onMouseDown',
@@ -124,7 +121,6 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
     <Show when={props.keepMounted || transition.mounted()}>
       <Render
         defaultTag="button"
-        render={props.render}
         state={state}
         type={buttonBehavior.type()}
         disabled={buttonBehavior.disabled()}
@@ -139,8 +135,6 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           event.preventDefault()
         })}

@@ -1,5 +1,4 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
@@ -37,34 +36,15 @@ export function ComboboxBackdrop(props: ComboboxBackdropProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = createMemo<JSX.CSSProperties | string>(() => {
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    const baseStyle: JSX.CSSProperties = {
-      'user-select': 'none',
-      '-webkit-user-select': 'none',
-    }
-    if (typeof userStyle === 'string') {
-      return `user-select:none;-webkit-user-select:none;${userStyle}`
-    }
-    return {
-      ...baseStyle,
-      ...userStyle,
-    }
-  })
-
-  const rest = omit(props, 'render', 'class', 'style')
-
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       role="presentation"
       hidden={!ctx.mounted()}
       {...ctx.transition.dataAttrs}
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      {...props}
+      baseStyle={{ 'user-select': 'none', '-webkit-user-select': 'none' }}
     />
   )
 }
