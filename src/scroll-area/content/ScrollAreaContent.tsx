@@ -1,14 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeClassValue,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeClassValue } from '../../internals/types'
 import { SCROLL_AREA_CONTENT_CLASS_NAME } from '../constants'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
@@ -82,24 +76,11 @@ export function ScrollAreaContent(props: ScrollAreaContentProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaContentState) => JSX.Element)(
-          p as Record<string, unknown>,
-          root.viewportState(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={root.viewportState}
       role="presentation"
       data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
       data-has-overflow-x={!root.hiddenState().x ? '' : undefined}

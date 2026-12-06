@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import * as ScrollAreaRootCssVars from '../root/ScrollAreaRootCssVars'
@@ -287,26 +282,13 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
     'onPointerCancel',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaScrollbarState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Show when={shouldRender()}>
       <ScrollAreaScrollbarContextProvider value={{ orientation }}>
         <Render
+          defaultTag="div"
+          render={props.render}
+          state={state}
           data-id={`${root.rootId()}-scrollbar`}
           aria-hidden="true"
           data-orientation={orientation()}

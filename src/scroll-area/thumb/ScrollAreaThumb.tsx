@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
 import { useScrollAreaScrollbarContext } from '../scrollbar/ScrollAreaScrollbarContext'
 import type { ScrollAreaScrollbarOrientation } from '../scrollbar/ScrollAreaScrollbarContext'
@@ -101,24 +96,11 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
     'onPointerCancel',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ScrollAreaThumbState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       data-orientation={scrollbar.orientation()}
       data-scrolling={scrolling() ? '' : undefined}
       {...rest}

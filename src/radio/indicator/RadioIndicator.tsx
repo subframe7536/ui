@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { RadioRootState } from '../root/RadioRoot'
 import { useRadioRootContext } from '../root/RadioRootContext'
 
@@ -55,27 +50,16 @@ export function RadioIndicator(props: RadioIndicatorProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'keepMounted', 'ref')
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: RadioIndicatorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as RadioIndicatorState, {
-            get: (_, key) => state()[key as keyof RadioIndicatorState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <Show when={props.keepMounted || transition.mounted()}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={
+          new Proxy({} as RadioIndicatorState, {
+            get: (_, key) => state()[key as keyof RadioIndicatorState],
+          })
+        }
         data-checked={state().checked ? '' : undefined}
         data-unchecked={state().checked ? undefined : ''}
         data-disabled={state().disabled ? '' : undefined}

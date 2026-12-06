@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -15,12 +14,8 @@ import {
   useLabelableId,
 } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useRadioGroupContext } from '../../radio-group/RadioGroupContext'
 import type { RadioCompositeItem } from '../../radio-group/RadioGroupContext'
@@ -383,27 +378,16 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     'onKeyUp',
   )
 
-  const Render = (p: RenderElementProps<'span'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: RadioRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          new Proxy({} as RadioRootState, {
-            get: (_, key) => state()[key as keyof RadioRootState],
-          }),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <span {...(p as ElementPropsOf<'span'>)} />
-  }
-
   return (
     <RadioRootContextProvider value={state}>
       <Render
+        defaultTag="span"
+        render={props.render}
+        state={
+          new Proxy({} as RadioRootState, {
+            get: (_, key) => state()[key as keyof RadioRootState],
+          })
+        }
         id={rootId()}
         role="radio"
         {...(isNativeButton()
