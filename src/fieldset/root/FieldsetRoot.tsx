@@ -46,20 +46,17 @@ export function FieldsetRoot(props: FieldsetRootProps): JSX.Element {
     disabled,
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'disabled', 'aria-labelledby')
+  const rest = omit(props, 'disabled', 'aria-labelledby')
 
   return (
     <FieldsetRootProvider value={contextValue}>
       <Render
         defaultTag="fieldset"
-        render={props.render}
         state={state}
         disabled={disabled()}
         aria-labelledby={props['aria-labelledby'] ?? legendId()}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </FieldsetRootProvider>
   )

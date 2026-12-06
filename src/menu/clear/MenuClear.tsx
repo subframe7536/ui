@@ -71,11 +71,8 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
-    'class',
-    'style',
     'onClick',
     'onKeyDown',
     'onKeyUp',
@@ -86,7 +83,6 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
     <Show when={visible()}>
       <Render
         defaultTag="button"
-        render={props.render}
         state={state}
         type={nativeButton() ? (props.type ?? 'button') : undefined}
         role={button.role()}
@@ -96,8 +92,6 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
         aria-disabled={button.ariaDisabled()}
         data-disabled={disabled() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {

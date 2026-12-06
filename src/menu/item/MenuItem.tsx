@@ -161,14 +161,11 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -181,7 +178,6 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={id()}
       role="menuitem"
@@ -192,8 +188,6 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()

@@ -50,37 +50,29 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const baseStyle: JSX.CSSProperties = {
       'pointer-events': ctx.openReason() === REASONS.triggerHover ? 'none' : undefined,
       'user-select': 'none',
       '-webkit-user-select': 'none',
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const pointerPart = ctx.openReason() === REASONS.triggerHover ? 'pointer-events:none;' : ''
-      return `${pointerPart}user-select:none;-webkit-user-select:none;${userStyle}`
-    }
     return {
       ...baseStyle,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       role="presentation"
       hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

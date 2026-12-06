@@ -10,8 +10,6 @@ export interface MenuGroupLabelState extends Record<string, unknown> {}
 
 export interface MenuGroupLabelProps extends BaseUIComponentProps<'div', MenuGroupLabelState> {}
 
-const EMPTY_STATE: MenuGroupLabelState = {}
-
 /**
  * An accessible label that is automatically associated with its parent group.
  * Renders a `<div>` element.
@@ -31,19 +29,9 @@ export function MenuGroupLabel(props: MenuGroupLabelProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'render', 'id', 'class', 'style')
+  const rest = omit(props, 'id')
 
-  return (
-    <Render
-      defaultTag="div"
-      render={props.render}
-      id={id()}
-      aria-hidden="true"
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-    />
-  )
+  return <Render defaultTag="div" id={id()} aria-hidden="true" {...rest} />
 }
 
 export namespace MenuGroupLabel {

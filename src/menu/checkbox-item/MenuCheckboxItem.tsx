@@ -209,7 +209,6 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'checked',
     'defaultChecked',
@@ -218,8 +217,6 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -233,7 +230,6 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
     <MenuCheckboxItemProvider value={{ checked, disabled, highlighted }}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         id={id()}
         role="menuitemcheckbox"
@@ -247,8 +243,6 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {
             event.preventDefault()

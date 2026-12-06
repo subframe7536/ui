@@ -122,12 +122,9 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onPointerMove',
@@ -138,7 +135,6 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
   return (
     <Render
       defaultTag="a"
-      render={props.render}
       state={state}
       id={id()}
       role="menuitem"
@@ -147,8 +143,6 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
       data-highlighted={highlighted() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, handleClick)}
       onPointerMove={composeHandlers(props.onPointerMove, handlePointerMove)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
