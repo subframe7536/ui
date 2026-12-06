@@ -6,7 +6,7 @@ export interface SwitchRootContextValue {
   /**
    * Returns the current component state.
    */
-  state: () => SwitchRootState
+  state: SwitchRootState
 }
 
 /**

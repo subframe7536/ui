@@ -203,25 +203,6 @@ function sizesEqual(a: TabsTabSize | null, b: TabsTabSize | null): boolean {
   return a.width === b.width && a.height === b.height
 }
 
-function mergeIndicatorStyle(
-  indicatorVars: JSX.CSSProperties | undefined,
-  userStyle: JSX.CSSProperties | string | undefined,
-): JSX.CSSProperties | string | undefined {
-  if (!indicatorVars) {
-    return userStyle
-  }
-  if (!userStyle) {
-    return indicatorVars
-  }
-  if (typeof userStyle === 'string') {
-    const varsStr = Object.entries(indicatorVars)
-      .map(([k, v]) => `${k}: ${String(v)}`)
-      .join('; ')
-    return `${varsStr}; ${userStyle}`
-  }
-  return { ...indicatorVars, ...userStyle }
-}
-
 /**
  * A visual indicator that can be styled to match the position of the currently active tab.
  * Renders a `<span>` element.
@@ -365,18 +346,14 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    return mergeIndicatorStyle(indicatorVarsStyle(), userStyle)
-  }
+  const baseStyle = (): JSX.CSSProperties | undefined => indicatorVarsStyle()
 
-  const rest = omit(props, 'renderBeforeHydration', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'renderBeforeHydration', 'ref')
 
   return (
     <Show when={root.value() !== undefined && root.value() !== null}>
       <Render
         defaultTag="span"
-        render={props.render}
         state={state}
         role="presentation"
         hidden={!displayIndicator()}
@@ -384,8 +361,7 @@ export function TabsIndicator(props: TabsIndicatorProps): JSX.Element {
         data-activation-direction={root.tabActivationDirection()}
         {...rest}
         ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
       />
       <Show when={Boolean(props.renderBeforeHydration)}>
         <script nonce={csp.nonce()} innerHTML={PREHYDRATION_SCRIPT} />

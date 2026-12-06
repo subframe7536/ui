@@ -8,7 +8,7 @@ import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-r
 import { useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, BaseUIEvent } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
@@ -266,24 +266,16 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     return base
   })
 
-  const thumbState = (): SliderThumbState => ({
-    ...root.state(),
-    disabled: disabled(),
+  const thumbState: SliderThumbState = mergeGetterState(root.state, {
+    get disabled() {
+      return disabled()
+    },
   })
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const base = thumbStyle()
-    const userStyle = typeof props.style === 'function' ? props.style(thumbState()) : props.style
-    if (typeof userStyle === 'string') {
-      const baseCss = Object.entries(base)
-        .filter(([, v]) => v !== undefined)
-        .map(([k, v]) => `${k}:${v}`)
-        .join(';')
-      return `${baseCss};${userStyle}`
-    }
     return {
       ...base,
-      ...userStyle,
     }
   }
 
@@ -456,10 +448,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'children',
-    'class',
-    'style',
     'ref',
     'aria-describedby',
     'aria-label',
@@ -482,37 +471,20 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(thumbState, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'activeThumbIndex',
-        'dragging',
-        'max',
-        'min',
-        'minStepsBetweenValues',
-        'orientation',
-        'step',
-        'values',
-      ])}
+      state={thumbState}
       id={id()}
       data-index={index()}
-      data-dragging={thumbState().dragging ? '' : undefined}
-      data-orientation={thumbState().orientation}
+      data-dragging={thumbState.dragging ? '' : undefined}
+      data-orientation={thumbState.orientation}
       data-disabled={disabled() ? '' : undefined}
-      data-valid={thumbState().valid === true ? '' : undefined}
-      data-invalid={thumbState().valid === false ? '' : undefined}
-      data-touched={thumbState().touched ? '' : undefined}
-      data-dirty={thumbState().dirty ? '' : undefined}
-      data-focused={thumbState().focused ? '' : undefined}
+      data-valid={thumbState.valid === true ? '' : undefined}
+      data-invalid={thumbState.valid === false ? '' : undefined}
+      data-touched={thumbState.touched ? '' : undefined}
+      data-dirty={thumbState.dirty ? '' : undefined}
+      data-focused={thumbState.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignThumbRef]}
-      class={typeof props.class === 'function' ? props.class(thumbState()) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
       onPointerDown={composeHandlers(props.onPointerDown, handleThumbPointerDown)}
     >
       {props.children}

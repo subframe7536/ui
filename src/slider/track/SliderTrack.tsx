@@ -1,9 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 
@@ -20,50 +18,20 @@ export interface SliderTrackProps extends BaseUIComponentProps<'div', SliderTrac
 export function SliderTrack(props: SliderTrackProps): JSX.Element {
   const { state } = useSliderRootContext()
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      return `position:relative;${userStyle}`
-    }
-    return {
-      position: 'relative',
-      ...userStyle,
-    }
-  }
-
-  const rest = omit(props, 'render', 'class', 'style')
-
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'activeThumbIndex',
-        'dragging',
-        'max',
-        'min',
-        'minStepsBetweenValues',
-        'orientation',
-        'step',
-        'values',
-      ])}
-      data-dragging={state().dragging ? '' : undefined}
-      data-orientation={state().orientation}
-      data-disabled={state().disabled ? '' : undefined}
-      data-valid={state().valid === true ? '' : undefined}
-      data-invalid={state().valid === false ? '' : undefined}
-      data-touched={state().touched ? '' : undefined}
-      data-dirty={state().dirty ? '' : undefined}
-      data-focused={state().focused ? '' : undefined}
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      state={state}
+      data-dragging={state.dragging ? '' : undefined}
+      data-orientation={state.orientation}
+      data-disabled={state.disabled ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
+      {...props}
+      baseStyle={{ position: 'relative' }}
     />
   )
 }
