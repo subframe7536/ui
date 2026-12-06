@@ -29,12 +29,20 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
     }
   })
 
-  const state = (): SelectArrowState => ({
-    open: ctx.open(),
-    side: ctx.side(),
-    align: ctx.align(),
-    uncentered: false,
-  })
+  const state: SelectArrowState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get uncentered() {
+      return false
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
@@ -50,8 +58,8 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
       data-align={ctx.align()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

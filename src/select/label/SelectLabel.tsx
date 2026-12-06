@@ -4,7 +4,7 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId } from '../../internals/utils'
+import { createGetterState, createId } from '../../internals/utils'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectLabelState extends Record<string, unknown> {
@@ -53,7 +53,14 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
     <Render
       defaultTag="div"
       render={props.render}
-      state={state}
+      state={createGetterState(state, [
+        'disabled',
+        'touched',
+        'dirty',
+        'valid',
+        'filled',
+        'focused',
+      ])}
       data-disabled={ctx.disabled() ? '' : undefined}
       {...rest}
       id={id()}

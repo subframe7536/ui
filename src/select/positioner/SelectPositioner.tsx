@@ -432,19 +432,31 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
 
   const renderedSide = (): Side | 'none' => (alignItemWithTriggerActive() ? 'none' : ctx.side())
 
-  const state = (): SelectPositionerState => ({
-    open: ctx.open(),
-    side: renderedSide(),
-    align: ctx.align(),
-    anchorHidden: false,
-    instant: ctx.instant(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: SelectPositionerState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return renderedSide()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get anchorHidden() {
+      return false
+    },
+    get instant() {
+      return ctx.instant()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const alignActive = alignItemWithTriggerActive()
     const position = alignActive ? 'fixed' : (props.positionMethod ?? 'absolute')
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (alignActive) {
       if (typeof userStyle === 'string') {
         return `position:fixed;${userStyle}`
@@ -498,7 +510,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
       data-instant={ctx.instant()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )

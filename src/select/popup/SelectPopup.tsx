@@ -281,16 +281,26 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
   const renderedSide = (): Side | 'none' => (ctx.alignItemWithTriggerActive() ? 'none' : ctx.side())
 
-  const state = (): SelectPopupState => ({
-    open: ctx.open(),
-    side: renderedSide(),
-    align: ctx.align(),
-    instant: ctx.instant(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: SelectPopupState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return renderedSide()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get instant() {
+      return ctx.instant()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (!ctx.alignItemWithTriggerActive()) {
       return userStyle
     }
@@ -338,7 +348,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       data-align={ctx.align()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const list = untrack(ctx.items)

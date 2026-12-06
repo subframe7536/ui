@@ -158,11 +158,17 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     })
   }
 
-  const state = (): SelectItemState => ({
-    selected: selected(),
-    highlighted: highlighted(),
-    disabled: disabled(),
-  })
+  const state: SelectItemState = {
+    get selected() {
+      return selected()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -208,8 +214,8 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           {...rest}
           id={id()}
           ref={[props.ref, (node) => setEl(node)]}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
-          style={typeof props.style === 'function' ? props.style(state()) : props.style}
+          class={typeof props.class === 'function' ? props.class(state) : props.class}
+          style={typeof props.style === 'function' ? props.style(state) : props.style}
           onMouseDown={composeHandlers(props.onMouseDown, (event) => {
             if (filterCtx) {
               // In a filterable select, the input holds real focus; prevent stealing it on click.

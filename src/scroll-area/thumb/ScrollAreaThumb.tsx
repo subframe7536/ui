@@ -64,14 +64,14 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
     },
   )
 
-  const state = (): ScrollAreaThumbState => ({
+  const state: ScrollAreaThumbState = {
     get scrolling() {
       return scrolling()
     },
     get orientation() {
       return scrollbar.orientation()
     },
-  })
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const baseStyle: JSX.CSSProperties = {
@@ -80,7 +80,7 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
         ? { height: `var(${ScrollAreaScrollbarCssVars.scrollAreaThumbHeight})` }
         : { width: `var(${ScrollAreaScrollbarCssVars.scrollAreaThumbWidth})` }),
     }
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     return mergeStyles(baseStyle, userStyle)
   }
 
@@ -114,7 +114,7 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
       onPointerMove={composeHandlers(props.onPointerMove, root.handlePointerMove)}
       onPointerUp={composeHandlers(props.onPointerUp, root.handlePointerUp)}
       onPointerCancel={composeHandlers(props.onPointerCancel, root.handlePointerUp)}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )

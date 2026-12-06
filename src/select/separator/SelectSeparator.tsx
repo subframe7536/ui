@@ -25,7 +25,11 @@ export interface SelectSeparatorProps extends BaseUIComponentProps<'div', Select
  */
 export function SelectSeparator(props: SelectSeparatorProps): JSX.Element {
   const orientation = (): Orientation => props.orientation ?? 'horizontal'
-  const state = (): SelectSeparatorState => ({ orientation: orientation() })
+  const state: SelectSeparatorState = {
+    get orientation() {
+      return orientation()
+    },
+  }
   const rest = omit(props, 'render', 'orientation', 'class', 'style')
 
   return (
@@ -36,8 +40,8 @@ export function SelectSeparator(props: SelectSeparatorProps): JSX.Element {
       role="separator"
       aria-orientation={orientation()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

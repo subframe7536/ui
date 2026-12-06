@@ -30,10 +30,14 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
   const itemCtx = useSelectItemContext()
   const shouldRender = () => Boolean(props.keepMounted) || itemCtx.selected()
 
-  const state = (): SelectItemIndicatorState => ({
-    selected: itemCtx.selected(),
-    transitionStatus: 'idle',
-  })
+  const state: SelectItemIndicatorState = {
+    get selected() {
+      return itemCtx.selected()
+    },
+    get transitionStatus() {
+      return 'idle'
+    },
+  }
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'children')
 
@@ -46,8 +50,8 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
         aria-hidden="true"
         data-selected={itemCtx.selected() ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       >
         {props.children ?? '✓'}
       </Render>

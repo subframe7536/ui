@@ -28,10 +28,14 @@ export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
     return ctx.transition.registerElement(node)
   })
 
-  const state = (): SelectBackdropState => ({
-    open: ctx.open(),
-    transitionStatus: ctx.transitionStatus(),
-  })
+  const state: SelectBackdropState = {
+    get open() {
+      return ctx.open()
+    },
+    get transitionStatus() {
+      return ctx.transitionStatus()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'ref')
 
@@ -44,8 +48,8 @@ export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     />
   )
 }

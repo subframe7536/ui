@@ -153,15 +153,23 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
 
   const shouldRender = () => Boolean(props.keepMounted) || visible()
 
-  const state = (): SelectScrollArrowState => ({
-    direction: props.direction,
-    visible: visible(),
-    side: ctx.side(),
-    align: ctx.align(),
-  })
+  const state: SelectScrollArrowState = {
+    get direction() {
+      return props.direction
+    },
+    get visible() {
+      return visible()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `position:absolute;${userStyle}`
     }
@@ -195,7 +203,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
         data-side={ctx.side()}
         data-align={ctx.align()}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
         onMouseMove={composeHandlers(props.onMouseMove, (event) => {
           if (
