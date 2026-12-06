@@ -311,6 +311,10 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       doc.removeEventListener('touchend', handleTouchEnd)
       doc.removeEventListener('touchcancel', handleTouchEnd)
     }
+    if (focusFrameId !== undefined && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(focusFrameId)
+      focusFrameId = undefined
+    }
     touchIdRef.current = null
     root.pressedValuesRef.current = null
     currentInteractionValueRef.current = null
@@ -520,9 +524,14 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     if (pressedOnFocusedThumb) {
       event.preventDefault()
     } else if (typeof requestAnimationFrame === 'function') {
+      if (focusFrameId !== undefined && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(focusFrameId)
+      }
       focusFrameId = requestAnimationFrame(() => {
         focusFrameId = undefined
-        focusThumb(finger.thumbIndex)
+        if (!untrack(root.disabled)) {
+          focusThumb(finger.thumbIndex)
+        }
       })
     } else {
       focusThumb(finger.thumbIndex)
@@ -537,7 +546,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       setValueFromPointer(finger, SLIDER_REASONS.trackPress, event)
     }
 
-    if (event.pointerId && typeof control.setPointerCapture === 'function') {
+    if (typeof event.pointerId === 'number' && typeof control.setPointerCapture === 'function') {
       try {
         control.setPointerCapture(event.pointerId)
       } catch {

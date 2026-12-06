@@ -312,20 +312,33 @@ export function MenuRootInternal<Payload = unknown>(
     }
   }
 
-  const hasVisibleItems = createMemo(() => {
+  const visibleGroupState = createMemo(() => {
     const registered = filterItems()
-    if (registered.length === 0) {
-      return false
+    let anyVisible = false
+    const groupsWithItems = new Set<string>()
+    const groupsWithVisible = new Set<string>()
+    for (const item of registered) {
+      if (item.groupId !== undefined) {
+        groupsWithItems.add(item.groupId)
+      }
+      if (matchesItem(item.getText())) {
+        anyVisible = true
+        if (item.groupId !== undefined) {
+          groupsWithVisible.add(item.groupId)
+        }
+      }
     }
-    return registered.some((item) => matchesItem(item.getText()))
+    return { anyVisible, groupsWithItems, groupsWithVisible }
   })
 
+  const hasVisibleItems = () => visibleGroupState().anyVisible
+
   function hasVisibleItemsInGroup(groupId: string): boolean {
-    const registered = filterItems().filter((item) => item.groupId === groupId)
-    if (registered.length === 0) {
+    const { groupsWithItems, groupsWithVisible } = visibleGroupState()
+    if (!groupsWithItems.has(groupId)) {
       return true
     }
-    return registered.some((item) => matchesItem(item.getText()))
+    return groupsWithVisible.has(groupId)
   }
 
   const transition = createTransitionStatus({
@@ -344,7 +357,7 @@ export function MenuRootInternal<Payload = unknown>(
   const mounted = createMemo(() => transition.mounted() || unmountPrevented())
 
   const defaultPopupId = createId(undefined, 'menu-popup')
-  const [popupId, setPopupId] = createSignal(defaultPopupId())
+  const [popupId, setPopupId] = createSignal(untrack(defaultPopupId))
   const [listId, setListId] = createSignal<string | undefined>(undefined)
   const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
   const [triggerElement, setTriggerElementState] = createSignal<HTMLElement | undefined>(undefined)

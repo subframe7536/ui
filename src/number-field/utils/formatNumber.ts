@@ -11,12 +11,19 @@ function stringifyLocale(locale?: Intl.LocalesArgument): string | undefined {
   return String(locale)
 }
 
+const MAX_FORMATTER_CACHE_SIZE = 200
 const cache = new Map<string, Intl.NumberFormat>()
+let defaultFormatter: Intl.NumberFormat | undefined
 
 export function getFormatter(
   locale?: Intl.LocalesArgument,
   options?: Intl.NumberFormatOptions,
 ): Intl.NumberFormat {
+  if (locale === undefined && options === undefined) {
+    defaultFormatter ??= new Intl.NumberFormat()
+    return defaultFormatter
+  }
+
   const optionsString = JSON.stringify({ locale: stringifyLocale(locale), options })
   const cachedFormatter = cache.get(optionsString)
 
@@ -25,6 +32,12 @@ export function getFormatter(
   }
 
   const formatter = new Intl.NumberFormat(locale, options)
+  if (cache.size >= MAX_FORMATTER_CACHE_SIZE) {
+    const firstKey = cache.keys().next().value
+    if (firstKey !== undefined) {
+      cache.delete(firstKey)
+    }
+  }
   cache.set(optionsString, formatter)
 
   return formatter

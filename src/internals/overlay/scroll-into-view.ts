@@ -1,13 +1,9 @@
 export function scrollIntoViewWithin(element: HTMLElement, boundary: HTMLElement): void {
-  if (!boundary.contains(element)) {
+  if (element === boundary || !boundary.contains(element)) {
     return
   }
 
-  for (
-    let container = element.parentElement;
-    container && boundary.contains(container);
-    container = container.parentElement
-  ) {
+  for (let container = element.parentElement; container; container = container.parentElement) {
     if (container.scrollHeight > container.clientHeight) {
       const item = element.getBoundingClientRect()
       const viewport = container.getBoundingClientRect()

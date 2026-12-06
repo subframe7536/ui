@@ -69,18 +69,6 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
 
   const mounted = () => contentTransition.mounted() && root.mounted()
 
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    const releaseTransition = contentTransition.registerElement(node)
-    const unregisterContent = root.registerContent(item.value, node)
-    return () => {
-      releaseTransition()
-      unregisterContent()
-    }
-  })
-
   const portalContainer = () => root.viewportTargetElement() ?? root.viewportElement()
 
   const hasMountedInPortal = createMemo<boolean>((prev) =>
@@ -195,6 +183,21 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
   const shouldRenderInline = () => keepMounted() && !portalContainer() && !hasMountedInPortal()
 
   const shouldRenderInPortal = () => Boolean(portalContainer()) && (mounted() || keepMounted())
+
+  createEffect(
+    () => (shouldRenderInline() || shouldRenderInPortal() ? el() : undefined),
+    (node) => {
+      if (!node) {
+        return
+      }
+      const releaseTransition = contentTransition.registerElement(node)
+      const unregisterContent = root.registerContent(item.value, node)
+      return () => {
+        releaseTransition()
+        unregisterContent()
+      }
+    },
+  )
 
   return (
     <>

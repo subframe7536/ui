@@ -67,7 +67,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
   }
 
   createEffect(
-    () => panelElement(),
+    () => (shouldRender() ? panelElement() : null),
     (el) => {
       if (!el) {
         return

@@ -53,28 +53,36 @@ export function sortItemsByDOMPosition<T extends CompositeItem>(items: Array<T>)
     return items
   }
 
-  const pairs = items.map((item, index) => [index, item] as const)
-  let changed = false
+  const elements = new Array<HTMLElement | null | undefined>(items.length)
+  let sorted = true
+  let prevEl: HTMLElement | null | undefined
 
-  pairs.sort(([indexA, a], [indexB, b]) => {
-    const elA = untrack(a.element)
-    const elB = untrack(b.element)
+  for (let i = 0; i < items.length; i += 1) {
+    const el = untrack(items[i]!.element)
+    elements[i] = el
+    if (sorted && prevEl && el && prevEl !== el && !isElementPreceding(prevEl, el)) {
+      sorted = false
+    }
+    if (el) {
+      prevEl = el
+    }
+  }
+
+  if (sorted) {
+    return items
+  }
+
+  const indices = items.map((_, index) => index)
+  indices.sort((indexA, indexB) => {
+    const elA = elements[indexA]
+    const elB = elements[indexB]
     if (elA === elB || !elA || !elB) {
-      return 0
+      return indexA - indexB
     }
-    if (isElementPreceding(elA, elB)) {
-      if (indexA > indexB) {
-        changed = true
-      }
-      return -1
-    }
-    if (indexA < indexB) {
-      changed = true
-    }
-    return 1
+    return isElementPreceding(elA, elB) ? -1 : 1
   })
 
-  return changed ? pairs.map(([, item]) => item) : items
+  return indices.map((index) => items[index]!)
 }
 
 export interface CreateDomCollectionOptions<T extends CompositeItem> {
@@ -125,7 +133,15 @@ export function createDomCollection<T extends CompositeItem>(
   }
 
   function sortItems(): void {
-    setItems((prev) => sortItemsByDOMPosition(prev))
+    let changed = false
+    setItems((prev) => {
+      const next = sortItemsByDOMPosition(prev)
+      changed = next !== prev
+      return next
+    })
+    if (changed) {
+      notify()
+    }
   }
 
   return {

@@ -89,11 +89,23 @@ export function acquireAriaHideOutside(
       }
 
       const mutationTarget = record.target
-      if (
-        mutationTarget.nodeType === 1 &&
-        [...hiddenElements].some((element) => containsComposed(element, mutationTarget))
-      ) {
-        continue
+      if (mutationTarget.nodeType === 1) {
+        let insideHidden = false
+        for (
+          let current: Node | null = mutationTarget;
+          current;
+          current =
+            current.parentNode ??
+            (current.nodeType === 11 && 'host' in current ? (current as ShadowRoot).host : null)
+        ) {
+          if (current.nodeType === 1 && hiddenElements.has(current as Element)) {
+            insideHidden = true
+            break
+          }
+        }
+        if (insideHidden) {
+          continue
+        }
       }
 
       for (const addedNode of record.addedNodes) {

@@ -15,6 +15,7 @@ export function stringifyLocale(locale?: Intl.LocalesArgument): string {
   return String(locale)
 }
 
+const MAX_FILTER_CACHE_SIZE = 100
 const filterCache = new Map<string, Filter>()
 
 /**
@@ -78,6 +79,12 @@ export function getFilter(options: GetFilterParameters = {}): Filter {
     },
   }
 
+  if (filterCache.size >= MAX_FILTER_CACHE_SIZE) {
+    const firstKey = filterCache.keys().next().value
+    if (firstKey !== undefined) {
+      filterCache.delete(firstKey)
+    }
+  }
   filterCache.set(cacheKey, filter)
   return filter
 }

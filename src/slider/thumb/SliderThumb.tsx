@@ -170,7 +170,9 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   )
 
   onCleanup(() => {
-    root.unregisterThumb(thumbSymbol)
+    if (!isServer) {
+      root.unregisterThumb(thumbSymbol)
+    }
     if (inputRef.current && root.validation.inputRef.current === inputRef.current) {
       root.validation.inputRef.current = null
     }

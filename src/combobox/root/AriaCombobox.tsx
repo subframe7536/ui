@@ -313,30 +313,29 @@ export function AriaCombobox<
   const popupId = createMemo(() => customPopupId() ?? getComboboxPopupId(id()) ?? `${id()}-popup`)
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
 
-  const selectionMode = createMemo<ComboboxSelectionMode>(() => props.selectionMode)
-  const multiple = createMemo(() => selectionMode() === 'multiple')
-  const single = createMemo(() => selectionMode() === 'single')
-  const disabled = createMemo(() => Boolean(fieldCtx.disabled() || props.disabled))
-  const readOnly = createMemo(() => Boolean(props.readOnly))
-  const required = createMemo(() => Boolean(props.required))
-  const name = createMemo(() => fieldCtx.name() ?? props.name)
-  const form = createMemo(() => props.form)
-  const grid = createMemo(() => Boolean(props.grid))
-  const virtualized = createMemo(() => Boolean(props.virtualized))
-  const inline = createMemo(() => Boolean(props.inline))
-  const modal = createMemo(() => Boolean(props.modal))
-  const openOnInputClick = createMemo(() => props.openOnInputClick ?? true)
-  const keepHighlight = createMemo(() => Boolean(props.keepHighlight))
-  const highlightItemOnHover = createMemo(() => props.highlightItemOnHover ?? true)
-  const loopFocus = createMemo(() => props.loopFocus ?? true)
-  const autoComplete = createMemo<ComboboxAutoCompleteMode>(() => props.autoComplete ?? 'list')
-  const formAutoComplete = createMemo(() => props.formAutoComplete)
-  const fillInputOnItemPress = createMemo(() => props.fillInputOnItemPress ?? true)
-  const submitOnItemClick = createMemo(() => Boolean(props.submitOnItemClick))
-  const limit = createMemo(() => props.limit ?? -1)
-  const isItemEqualToValue = createMemo<ItemEqualityComparer>(
-    () => props.isItemEqualToValue ?? defaultItemEquality,
-  )
+  const selectionMode = (): ComboboxSelectionMode => props.selectionMode
+  const multiple = (): boolean => selectionMode() === 'multiple'
+  const single = (): boolean => selectionMode() === 'single'
+  const disabled = (): boolean => Boolean(fieldCtx.disabled() || props.disabled)
+  const readOnly = (): boolean => Boolean(props.readOnly)
+  const required = (): boolean => Boolean(props.required)
+  const name = (): string | undefined => fieldCtx.name() ?? props.name
+  const form = (): string | undefined => props.form
+  const grid = (): boolean => Boolean(props.grid)
+  const virtualized = (): boolean => Boolean(props.virtualized)
+  const inline = (): boolean => Boolean(props.inline)
+  const modal = (): boolean => Boolean(props.modal)
+  const openOnInputClick = (): boolean => props.openOnInputClick ?? true
+  const keepHighlight = (): boolean => Boolean(props.keepHighlight)
+  const highlightItemOnHover = (): boolean => props.highlightItemOnHover ?? true
+  const loopFocus = (): boolean => props.loopFocus ?? true
+  const autoComplete = (): ComboboxAutoCompleteMode => props.autoComplete ?? 'list'
+  const formAutoComplete = (): string | undefined => props.formAutoComplete
+  const fillInputOnItemPress = (): boolean => props.fillInputOnItemPress ?? true
+  const submitOnItemClick = (): boolean => Boolean(props.submitOnItemClick)
+  const limit = (): number => props.limit ?? -1
+  const isItemEqualToValue = (): ItemEqualityComparer =>
+    props.isItemEqualToValue ?? defaultItemEquality
 
   const autoHighlight = createMemo<false | 'input-change' | 'always'>(() => {
     if (props.autoHighlight === 'always') {
@@ -472,7 +471,35 @@ export function AriaCombobox<
   const [queryChangedAfterOpen, setQueryChangedAfterOpen] = createSignal(false)
   const [closeQuery, setCloseQuery] = createSignal<string | null>(null)
   const [activeIndex, setActiveIndexSignal] = createSignal<number | null>(null)
-  const [registeredItems, setRegisteredItems] = createSignal<Array<ComboboxRegisteredItem>>([])
+  const registeredItemsMap = new Map<string, ComboboxRegisteredItem>()
+  const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0)
+  const registeredItems = createMemo<Array<ComboboxRegisteredItem>>(() => {
+    registeredItemsVersion()
+    const next = Array.from(registeredItemsMap.values())
+    if (next.length < 2) {
+      return next
+    }
+    next.sort((a, b) => {
+      const idxA = untrack(a.index)
+      const idxB = untrack(b.index)
+      if (idxA !== undefined && idxB !== undefined) {
+        return idxA - idxB
+      }
+      const elA = untrack(a.element)
+      const elB = untrack(b.element)
+      if (elA && elB && elA !== elB) {
+        const pos = elA.compareDocumentPosition(elB)
+        if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
+          return -1
+        }
+        if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
+          return 1
+        }
+      }
+      return 0
+    })
+    return next
+  })
 
   // DOM element signals
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | undefined>(undefined)
@@ -941,33 +968,15 @@ export function AriaCombobox<
     return compareItemEquality(resolvedVal, current, eq)
   }
 
-  // Register/unregister DOM items sorted in document order
+  // Register/unregister DOM items sorted lazily in document order
   const registerItem = (item: ComboboxRegisteredItem) => {
-    setRegisteredItems((prev) => {
-      const next = [...prev.filter((entry) => entry.id !== item.id), item]
-      next.sort((a, b) => {
-        const idxA = untrack(a.index)
-        const idxB = untrack(b.index)
-        if (idxA !== undefined && idxB !== undefined) {
-          return idxA - idxB
-        }
-        const elA = untrack(a.element)
-        const elB = untrack(b.element)
-        if (elA && elB && elA !== elB) {
-          const pos = elA.compareDocumentPosition(elB)
-          if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-            return -1
-          }
-          if (pos & Node.DOCUMENT_POSITION_PRECEDING) {
-            return 1
-          }
-        }
-        return 0
-      })
-      return next
-    })
+    registeredItemsMap.set(item.id, item)
+    setRegisteredItemsVersion((v) => v + 1)
     return () => {
-      setRegisteredItems((prev) => prev.filter((entry) => entry.id !== item.id))
+      if (registeredItemsMap.get(item.id) === item) {
+        registeredItemsMap.delete(item.id)
+        setRegisteredItemsVersion((v) => v + 1)
+      }
     }
   }
 
@@ -1278,7 +1287,7 @@ export function AriaCombobox<
   }
 
   onCleanup(() => {
-    setRegisteredItems([])
+    registeredItemsMap.clear()
   })
 
   return (

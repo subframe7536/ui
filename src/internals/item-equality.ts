@@ -73,7 +73,7 @@ export function isSelectedValueDirty(
     )
   }
 
-  return currentValue !== initialValue
+  return !compareItemEquality(currentValue, initialValue, comparer)
 }
 
 /**
@@ -204,7 +204,7 @@ export function serializeValue(value: unknown): string {
     return value
   }
   try {
-    return JSON.stringify(value)
+    return JSON.stringify(value) ?? String(value)
   } catch {
     return String(value)
   }

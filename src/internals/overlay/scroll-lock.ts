@@ -78,7 +78,7 @@ export function acquireBodyScrollLock(referenceElement?: HTMLElement): () => voi
     element && element !== body;
     element = element.parentElement
   ) {
-    if (scrollLocks.has(element) || hasScrollableOverflow(element)) {
+    if (element !== pageScroller && (scrollLocks.has(element) || hasScrollableOverflow(element))) {
       elements.push(element)
     }
   }

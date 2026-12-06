@@ -1,3 +1,4 @@
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, Show, untrack } from 'solid-js'
 
@@ -148,7 +149,9 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
   )
 
   onCleanup(() => {
-    root.setRenderedInputId(undefined)
+    if (!isServer) {
+      root.setRenderedInputId(undefined)
+    }
   })
 
   const resolvedId = (): string | undefined => props.id ?? root.fallbackInputId()

@@ -1,4 +1,4 @@
-import { dynamic } from '@solidjs/web'
+import { dynamic, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -150,7 +150,9 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
   })
 
   onCleanup(() => {
-    setRootImageLoadingStatus('idle')
+    if (!isServer) {
+      setRootImageLoadingStatus('idle')
+    }
   })
 
   const isVisible = () => imageLoadingStatus() === 'loaded'

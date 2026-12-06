@@ -125,7 +125,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     }
   })
 
-  const status = (): ProgressStatus => metrics().status
+  const status = createMemo<ProgressStatus>(() => metrics().status)
   const state = (): ProgressRootState => ({ status: status() })
 
   const ariaValueText = (): string => {

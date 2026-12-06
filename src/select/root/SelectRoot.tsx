@@ -215,16 +215,16 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   props: SelectRootProps<Value, Multiple>,
 ): JSX.Element {
   const filterProvider = useOptionalSelectFilterProviderContext() ?? null
-  const multiple = createMemo(() => Boolean(props.multiple))
+  const multiple = () => Boolean(props.multiple)
   const field = useFieldRootContext(true)
   const form = useFormContext()
-  const disabled = createMemo(() => Boolean(field.disabled() || props.disabled))
-  const effectiveName = createMemo(() => field.name() ?? props.name)
-  const readOnly = createMemo(() => Boolean(props.readOnly))
-  const required = createMemo(() => Boolean(props.required))
-  const modal = createMemo(() => props.modal ?? true)
-  const highlightItemOnHover = createMemo(() => props.highlightItemOnHover ?? true)
-  const rootId = createMemo(() => props.id)
+  const disabled = () => Boolean(field.disabled() || props.disabled)
+  const effectiveName = () => field.name() ?? props.name
+  const readOnly = () => Boolean(props.readOnly)
+  const required = () => Boolean(props.required)
+  const modal = () => props.modal ?? true
+  const highlightItemOnHover = () => props.highlightItemOnHover ?? true
+  const rootId = () => props.id
 
   const itemEquals = (a: unknown, b: unknown): boolean => {
     if (props.isItemEqualToValue) {
@@ -273,7 +273,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const [hasExplicitList, setHasExplicitList] = createSignal(false)
   const [highlightedId, setHighlightedIdState] = createSignal<string | undefined>(undefined)
-  const [registeredItems, setRegisteredItems] = createSignal<Array<SelectRegisteredItem>>([])
+  const registeredItemsMap = new Map<string, SelectRegisteredItem>()
+  const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0)
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [valueElement, setValueElement] = createSignal<HTMLElement | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
@@ -284,7 +285,11 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [align, setAlign] = createSignal<Align>('center')
   const [alignItemWithTriggerActive, setAlignItemWithTriggerActive] = createSignal(false)
 
-  const items = () => sortItemsByDomOrder(registeredItems())
+  const registeredItemsList = createMemo(() => {
+    registeredItemsVersion()
+    return Array.from(registeredItemsMap.values())
+  })
+  const items = () => sortItemsByDomOrder(registeredItemsList())
 
   function setHighlightedId(
     nextId: string | undefined,
@@ -305,9 +310,13 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   }
 
   function registerItem(item: SelectRegisteredItem): () => void {
-    setRegisteredItems((prev) => [...prev.filter((entry) => entry.id !== item.id), item])
+    registeredItemsMap.set(item.id, item)
+    setRegisteredItemsVersion((v) => v + 1)
     return () => {
-      setRegisteredItems((prev) => prev.filter((entry) => entry.id !== item.id))
+      if (registeredItemsMap.get(item.id) === item) {
+        registeredItemsMap.delete(item.id)
+        setRegisteredItemsVersion((v) => v + 1)
+      }
     }
   }
 

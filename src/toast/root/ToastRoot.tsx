@@ -431,6 +431,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     } else {
       const direction = intendedSwipeDirection
       const currentDisplacement = getDisplacement(direction, cancelDeltaX, cancelDeltaY)
+      maxSwipeDisplacement = Math.max(maxSwipeDisplacement, currentDisplacement)
 
       if (currentDisplacement > SWIPE_THRESHOLD) {
         cancelledSwipe = false

@@ -11,6 +11,7 @@ export interface NumberFieldRootContextValue {
   minWithDefault: Accessor<number>
   maxWithDefault: Accessor<number>
   disabled: Accessor<boolean>
+  readOnly: Accessor<boolean>
   id: Accessor<string | undefined>
   form: Accessor<string | undefined>
   setValue: (value: number | null, details: NumberFieldRoot.ChangeEventDetails) => boolean

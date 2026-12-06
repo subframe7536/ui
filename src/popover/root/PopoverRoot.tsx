@@ -507,7 +507,7 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     activeTriggerId: resolvedActiveTriggerId,
     setActiveTriggerId,
     payload,
-    setPayload,
+    setPayload: (nextPayload: Payload | undefined) => setPayload(() => nextPayload),
     registerTrigger,
     popupElement,
     setPopupElement,

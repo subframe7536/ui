@@ -49,7 +49,8 @@ export function useCheckboxGroupParent(
   const [status, setStatus] = createSignal<'on' | 'off' | 'mixed'>('mixed')
   const [childIdsVersion, setChildIdsVersion] = createSignal(0)
 
-  const checked = (): boolean => params.value().length === allValues().length
+  const checked = (): boolean =>
+    allValues().length > 0 && params.value().length === allValues().length
   const indeterminate = (): boolean =>
     params.value().length !== allValues().length && params.value().length > 0
 

@@ -1,6 +1,6 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createDomCollection } from '../../internals/composite'
 import { createControllableValue } from '../../internals/controllable-value'
@@ -363,14 +363,19 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
   const getTabPanelIdByValue = (tabValue: TabsTabValue): string | undefined =>
     mountedTabPanels().get(tabValue)
 
-  const getTabIdByPanelValue = (tabPanelValue: TabsTabValue): string | undefined => {
+  const tabByValueMap = createMemo(() => {
+    const map = new Map<TabsTabValue, TabsTabRegistration>()
     for (const tab of tabsCollection.items()) {
-      if (tab.value() === tabPanelValue) {
-        return tab.id()
+      const val = tab.value()
+      if (!map.has(val)) {
+        map.set(val, tab)
       }
     }
-    return undefined
-  }
+    return map
+  })
+
+  const getTabIdByPanelValue = (tabPanelValue: TabsTabValue): string | undefined =>
+    tabByValueMap().get(tabPanelValue)?.id()
 
   const getPanelIndex = (item: TabsPanelRegistration): number =>
     panelsCollection.items().indexOf(item)

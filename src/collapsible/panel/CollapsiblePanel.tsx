@@ -122,10 +122,15 @@ export function createCollapsiblePanel(
 
   const [panelEl, setPanelEl] = createSignal<HTMLElement | null>(null)
   const [isKeyframeAnim, setIsKeyframeAnim] = createSignal(false)
-  const [dimensions, setDimensions] = createSignal<CollapsiblePanelDimensions>({
-    height: undefined,
-    width: undefined,
-  })
+  const [dimensions, setDimensions] = createSignal<CollapsiblePanelDimensions>(
+    {
+      height: undefined,
+      width: undefined,
+    },
+    {
+      equals: (prev, next) => prev.height === next.height && prev.width === next.width,
+    },
+  )
 
   const registeredId = (): string | undefined => idProp() || undefined
   const panelId = (): string => registeredId() ?? context.defaultPanelId()
@@ -137,15 +142,16 @@ export function createCollapsiblePanel(
     }
   })
 
-  createEffect(panelEl, (el) => {
+  const shouldRender = (): boolean =>
+    Boolean(keepMounted() || hiddenUntilFound() || context.mounted() || context.open())
+  const activePanelEl = (): HTMLElement | null => (shouldRender() ? panelEl() : null)
+
+  createEffect(activePanelEl, (el) => {
     if (!el) {
       return
     }
     return context.registerPanelElement(el)
   })
-
-  const shouldRender = (): boolean =>
-    Boolean(keepMounted() || hiddenUntilFound() || context.mounted() || context.open())
 
   const isHidden = (): boolean => !context.open() && !context.mounted()
   const persistStartingStyle = (): boolean =>
@@ -153,7 +159,7 @@ export function createCollapsiblePanel(
 
   createEffect(
     () => ({
-      el: panelEl(),
+      el: activePanelEl(),
       open: context.open(),
       mounted: context.mounted(),
       status: context.transitionStatus(),
