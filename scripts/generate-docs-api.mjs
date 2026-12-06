@@ -12,7 +12,7 @@ const SRC_DIR = path.join(ROOT, 'src')
 const DOCS_PAGES_DIR = path.join(ROOT, 'docs', 'pages')
 
 const UTILS_MODULES = new Set(['csp-provider', 'direction-provider'])
-const IGNORED_SRC_DIRS = new Set(['internals', 'types', 'test-util', 'unstable-use-media-query'])
+const IGNORED_SRC_DIRS = new Set(['internals', 'types', 'test-util'])
 
 const SINGLE_COMPONENT_MODULES = new Map([
   ['button', 'Button'],

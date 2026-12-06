@@ -243,11 +243,6 @@
       "types": "./dist/types.d.mts",
       "default": "./dist/types.mjs"
     },
-    "./unstable-use-media-query": {
-      "types": "./dist/unstable-use-media-query.d.mts",
-      "solid": "./dist/unstable-use-media-query.jsx",
-      "default": "./dist/unstable-use-media-query.mjs"
-    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

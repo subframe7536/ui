@@ -1,10 +1,29 @@
 import type { JSX } from '@solidjs/web'
 import { NavigationMenu } from '@subf/ui/navigation-menu'
-import { useMediaQuery } from '@subf/ui/unstable-use-media-query'
-import { For } from 'solid-js'
+import { For, createEffect, createSignal } from 'solid-js'
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = createSignal(true)
+
+  createEffect(
+    () => query,
+    (q) => {
+      if (typeof window === 'undefined' || !window.matchMedia) {
+        return
+      }
+      const mql = window.matchMedia(q)
+      setMatches(mql.matches)
+      const onChange = () => setMatches(mql.matches)
+      mql.addEventListener('change', onChange)
+      return () => mql.removeEventListener('change', onChange)
+    },
+  )
+
+  return matches
+}
 
 export function NavigationMenuNestedInlineDemo() {
-  const isDesktop = useMediaQuery('(min-width: 700px)', { defaultMatches: true })
+  const isDesktop = useMediaQuery('(min-width: 700px)')
 
   return (
     <NavigationMenu.Root class="min-w-max text-neutral-950 dark:text-white">

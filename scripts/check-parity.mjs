@@ -31,7 +31,7 @@ const IGNORED_DEMO_PROPS = new Set([
 
 /** React-only demo props/APIs that do not have 1:1 JSX equivalents in SolidJS 2.0 demos. */
 const REACT_ONLY_DEMO_PROPS = new Set(['Form.action', 'NavigationMenu.Link.render'])
-const REACT_ONLY_DEMO_APIS = new Set()
+const REACT_ONLY_DEMO_APIS = new Set(['useMediaQuery'])
 
 /** Canonicalize React camelCase HTML props to Solid/HTML lowercase equivalents in demos. */
 const DEMO_PROP_ALIASES = {
@@ -50,6 +50,10 @@ const DEMO_IDENTIFIER_ALIASES = {
 
 /** React-only utilities intentionally excluded from @subf/ui (SolidJS 2.0). */
 const EXCLUDED_BASE_UI_MODULES = new Set(['merge-props', 'use-render'])
+
+function isExcludedModule(name) {
+  return EXCLUDED_BASE_UI_MODULES.has(name) || name.startsWith('unstable-')
+}
 
 /** Provider / utility modules whose docs live under docs/pages/utils/. */
 const UTILS_DOC_MODULES = new Set(['csp-provider', 'direction-provider'])
@@ -2055,7 +2059,7 @@ function checkGlobalParity(localPkg) {
         return false
       }
       const modName = sub.slice(2)
-      if (EXCLUDED_BASE_UI_MODULES.has(modName)) {
+      if (isExcludedModule(modName)) {
         return false
       }
       return !localExportKeys.has(sub)
@@ -2109,7 +2113,7 @@ function main() {
   }
 
   const baseModules = parseIndexModules(path.join(BASE_UI_SRC, 'index.ts')).filter(
-    (m) => !EXCLUDED_BASE_UI_MODULES.has(m),
+    (m) => !isExcludedModule(m),
   )
   const localRootExports = parseIndexModules(path.join(SRC_DIR, 'index.ts'))
   const localDirs = new Set(
