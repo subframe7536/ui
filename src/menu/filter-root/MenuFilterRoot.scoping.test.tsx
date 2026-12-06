@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { Errored, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Menu } from '../index'
@@ -46,8 +46,14 @@ describe('<Menu.FilterProvider /> scoping', () => {
   })
 
   it('does not allow Menu.Input inside an un-wrapped submenu even when root is filterable', () => {
-    expect(() => {
-      render(() => (
+    let caught: unknown
+    render(() => (
+      <Errored
+        fallback={(err) => {
+          caught = err()
+          return null
+        }}
+      >
         <Menu.FilterProvider>
           <Menu.Root defaultOpen>
             <Menu.Portal>
@@ -71,13 +77,21 @@ describe('<Menu.FilterProvider /> scoping', () => {
             </Menu.Portal>
           </Menu.Root>
         </Menu.FilterProvider>
-      ))
-    }).toThrow(/Menu\.FilterProvider/)
+      </Errored>
+    ))
+    expect(caught).toBeInstanceOf(Error)
+    expect((caught as Error).message).toMatch(/Menu\.FilterProvider/)
   })
 
   it('does not allow Menu.Clear inside an un-wrapped submenu when root is filterable', () => {
-    expect(() => {
-      render(() => (
+    let caught: unknown
+    render(() => (
+      <Errored
+        fallback={(err) => {
+          caught = err()
+          return null
+        }}
+      >
         <Menu.FilterProvider>
           <Menu.Root defaultOpen>
             <Menu.Portal>
@@ -101,13 +115,21 @@ describe('<Menu.FilterProvider /> scoping', () => {
             </Menu.Portal>
           </Menu.Root>
         </Menu.FilterProvider>
-      ))
-    }).toThrow(/Menu\.FilterProvider/)
+      </Errored>
+    ))
+    expect(caught).toBeInstanceOf(Error)
+    expect((caught as Error).message).toMatch(/Menu\.FilterProvider/)
   })
 
   it('does not allow Menu.Empty inside an un-wrapped submenu when root is filterable', () => {
-    expect(() => {
-      render(() => (
+    let caught: unknown
+    render(() => (
+      <Errored
+        fallback={(err) => {
+          caught = err()
+          return null
+        }}
+      >
         <Menu.FilterProvider>
           <Menu.Root defaultOpen>
             <Menu.Portal>
@@ -131,8 +153,10 @@ describe('<Menu.FilterProvider /> scoping', () => {
             </Menu.Portal>
           </Menu.Root>
         </Menu.FilterProvider>
-      ))
-    }).toThrow(/Menu\.FilterProvider/)
+      </Errored>
+    ))
+    expect(caught).toBeInstanceOf(Error)
+    expect((caught as Error).message).toMatch(/Menu\.FilterProvider/)
   })
 
   it('isolates query state between two sibling filterable menus', () => {
