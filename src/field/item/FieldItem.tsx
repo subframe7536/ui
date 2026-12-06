@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { LabelableProvider } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 
 import { FieldItemContextProvider } from './FieldItemContext'
 
@@ -42,26 +37,13 @@ export function FieldItem(props: FieldItemProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'disabled')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FieldItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <LabelableProvider>
       <FieldItemContextProvider value={{ disabled }}>
         <Render
+          defaultTag="div"
+          render={props.render}
+          state={state}
           data-disabled={disabled() ? '' : undefined}
           data-valid={state().valid === true ? '' : undefined}
           data-invalid={state().valid === false ? '' : undefined}

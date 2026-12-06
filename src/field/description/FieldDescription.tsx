@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useFieldItemContext } from '../item/FieldItemContext'
 
@@ -58,24 +53,11 @@ export function FieldDescription(props: FieldDescriptionProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id', 'ref')
 
-  const Render = (p: RenderElementProps<'p'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FieldDescriptionState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <p {...(p as ElementPropsOf<'p'>)} />
-  }
-
   return (
     <Render
+      defaultTag="p"
+      render={props.render}
+      state={state}
       data-disabled={disabled() ? '' : undefined}
       data-valid={fieldRootContext.valid() === true ? '' : undefined}
       data-invalid={fieldRootContext.valid() === false ? '' : undefined}

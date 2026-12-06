@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
@@ -456,24 +451,11 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
     'onTouchCancel',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DrawerSwipeAreaState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       id={swipeAreaId()}
       role="presentation"
       aria-hidden="true"

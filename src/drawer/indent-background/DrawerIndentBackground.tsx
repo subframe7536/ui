@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
 
 export interface DrawerIndentBackgroundState extends Record<string, unknown> {
@@ -40,26 +35,11 @@ export function DrawerIndentBackground(props: DrawerIndentBackgroundProps): JSX.
 
   const rest = omit(props, 'render', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (
-          props.render as (
-            p: Record<string, unknown>,
-            s: DrawerIndentBackgroundState,
-          ) => JSX.Element
-        )(p as Record<string, unknown>, state),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       data-active={active() ? '' : undefined}
       data-inactive={!active() ? '' : undefined}
       {...rest}

@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,14 +5,10 @@ import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
+import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 
 export interface FieldErrorState extends FieldRootState, Record<string, unknown> {
@@ -169,25 +164,12 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     return err ?? undefined
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: FieldErrorState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Show when={transition.mounted()}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         data-disabled={fieldState().disabled ? '' : undefined}
         data-valid={fieldState().valid === true ? '' : undefined}
         data-invalid={fieldState().valid === false ? '' : undefined}

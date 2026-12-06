@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import { useDrawerRootContext } from '../root/DrawerRootContext'
 
@@ -70,22 +65,6 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
 
   const rest = omit(props, 'render', 'forceRender', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DrawerBackdropState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const base: JSX.CSSProperties = {
       'pointer-events': !ctx.open() ? 'none' : undefined,
@@ -109,6 +88,9 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
   return (
     <Show when={shouldRender()}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="presentation"
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
