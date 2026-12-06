@@ -59,6 +59,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
     'ref',
     'type',
     'tabindex',
+    'style',
     'onClick',
     'onKeyDown',
     'onKeyUp',
@@ -74,6 +75,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
       disabled: _d,
       type: _t,
       tabindex: _ti,
+      style: _s,
       onClick: _oc,
       onKeyDown: _okd,
       onKeyUp: _oku,
@@ -90,6 +92,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
         data-type={rootCtx.toast().type}
         {...rest}
         {...mergedActionRest()}
+        style={actionProps()?.style || props.style}
         type={button.type()}
         disabled={button.disabled()}
         aria-disabled={button.ariaDisabled()}

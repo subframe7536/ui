@@ -51,6 +51,10 @@ export function callHandler<E extends Event = Event, R = unknown>(
   }
 }
 
+type MergeGetterState<Base extends object, Extra extends object> = {
+  [K in keyof Base as K extends keyof Extra ? never : K]: Base[K]
+} & Extra
+
 /**
  * Combines a base getter-backed state object with additional getter or value
  * descriptors into a single plain object without invoking getters eagerly
@@ -59,14 +63,14 @@ export function callHandler<E extends Event = Event, R = unknown>(
 export function mergeGetterState<Base extends object, Extra extends object>(
   base: Base,
   extra: Extra,
-): Omit<Base, keyof Extra> & Extra {
+): MergeGetterState<Base, Extra> {
   return Object.defineProperties(
     {},
     {
       ...Object.getOwnPropertyDescriptors(base),
       ...Object.getOwnPropertyDescriptors(extra),
     },
-  ) as Omit<Base, keyof Extra> & Extra
+  ) as MergeGetterState<Base, Extra>
 }
 
 /**
