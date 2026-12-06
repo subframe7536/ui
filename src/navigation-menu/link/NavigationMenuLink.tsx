@@ -86,30 +86,16 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element 
 
   const handleBlur = useFocusOutClose()
 
-  const rest = omit(
-    props,
-    'active',
-    'closeOnClick',
-    'render',
-    'class',
-    'style',
-    'ref',
-    'onClick',
-    'onFocus',
-    'onBlur',
-  )
+  const rest = omit(props, 'active', 'closeOnClick', 'ref', 'onClick', 'onFocus', 'onBlur')
 
   return (
     <Render
       defaultTag="a"
-      render={props.render}
       state={state}
       aria-current={active() ? 'page' : undefined}
       data-active={active() ? '' : undefined}
       {...rest}
       ref={[props.ref, (el) => setLinkElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'a'>['onClick']}
       onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'a'>['onFocus']}
       onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'a'>['onBlur']}

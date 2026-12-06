@@ -255,9 +255,6 @@ export function Menubar(props: MenubarProps): JSX.Element {
     'modal',
     'disabled',
     'id',
-    'render',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
   )
@@ -266,7 +263,6 @@ export function Menubar(props: MenubarProps): JSX.Element {
     <MenubarProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="menubar"
         id={id()}
@@ -276,8 +272,6 @@ export function Menubar(props: MenubarProps): JSX.Element {
         data-has-submenu-open={hasSubmenuOpen() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setContentElement(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />
     </MenubarProvider>

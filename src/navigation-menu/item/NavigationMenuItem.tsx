@@ -3,7 +3,7 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createId, EMPTY_STATE } from '../../internals/utils'
+import { createId } from '../../internals/utils'
 
 import { NavigationMenuItemProvider } from './NavigationMenuItemContext'
 
@@ -31,18 +31,11 @@ export function NavigationMenuItem(props: NavigationMenuItemProps): JSX.Element 
   const fallbackValue = createId(undefined, 'nav-item')
   const value = () => (props.value !== undefined ? props.value : fallbackValue())
 
-  const rest = omit(props, 'value', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'value', 'ref')
 
   return (
     <NavigationMenuItemProvider value={{ value }}>
-      <Render
-        defaultTag="li"
-        render={props.render}
-        {...rest}
-        ref={props.ref}
-        class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-        style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-      />
+      <Render defaultTag="li" {...rest} ref={props.ref} />
     </NavigationMenuItemProvider>
   )
 }

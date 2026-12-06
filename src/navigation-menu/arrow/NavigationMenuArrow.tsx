@@ -62,28 +62,21 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const arrowStyles = positioning.arrowStyles()
     const disableTransition =
       root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const prefix = disableTransition ? 'transition:none;' : ''
-      return `position:absolute;${prefix}${userStyle}`
-    }
     return {
       ...arrowStyles,
       ...disableTransition,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       aria-hidden="true"
       data-open={root.open() ? '' : undefined}
@@ -93,8 +86,7 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
       data-uncentered={positioning.arrowUncentered() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => positioning.setArrowElement(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }

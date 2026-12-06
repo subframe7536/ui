@@ -297,18 +297,12 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
     const disableTransition = !hasPositioned() || root.transitionStatus() === 'starting'
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const transitionPrefix = disableTransition ? 'transition:none;' : ''
-      return `position:${pos};${transitionPrefix}${userStyle}`
-    }
     return {
       position: pos,
       ...(disableTransition ? { transition: 'none' } : undefined),
-      ...userStyle,
     }
   }
 
@@ -341,7 +335,6 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
 
   const rest = omit(
     props,
-    'render',
     'anchor',
     'positionMethod',
     'side',
@@ -353,8 +346,6 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     'arrowPadding',
     'sticky',
     'disableAnchorTracking',
-    'class',
-    'style',
     'ref',
     'collisionAvoidance',
     'onMouseEnter',
@@ -374,7 +365,6 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
     >
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         role="presentation"
         hidden={!root.mounted() ? true : undefined}
@@ -387,8 +377,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         data-instant={instant() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => root.setPositionerElement(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={resolvedStyle()}
+        baseStyle={baseStyle()}
         onMouseEnter={
           composeHandlers(
             props.onMouseEnter,

@@ -64,17 +64,14 @@ export function NavigationMenuList(props: NavigationMenuListProps): JSX.Element 
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onKeyDown')
+  const rest = omit(props, 'ref', 'onKeyDown')
 
   const renderList = (): JSX.Element => (
     <Render
       defaultTag="ul"
-      render={props.render}
       state={state}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={
         composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'ul'>['onKeyDown']
       }

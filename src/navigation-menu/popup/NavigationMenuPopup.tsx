@@ -177,7 +177,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     },
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
+  const baseStyle = (): JSX.CSSProperties => {
     const side: string = positioning.side()
     // Ensure popup size transitions correctly when anchored to `bottom` (side=top) or `right` (side=left).
     const isPhysicalLeft =
@@ -192,27 +192,17 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       : {}
     const disableTransition =
       root.transitionStatus() === 'starting' ? { transition: 'none' } : undefined
-    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
-    if (typeof userStyle === 'string') {
-      const originPrefix = isOriginSide
-        ? `position:absolute;${side === 'top' ? 'bottom' : 'top'}:0;${isPhysicalLeft ? 'right' : 'left'}:0;`
-        : ''
-      const transitionPrefix = disableTransition ? 'transition:none;' : ''
-      return `${originPrefix}${transitionPrefix}${userStyle}`
-    }
     return {
       ...baseStyle,
       ...disableTransition,
-      ...userStyle,
     }
   }
 
-  const rest = omit(props, 'id', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'id', 'ref')
 
   return (
     <Render
       defaultTag="nav"
-      render={props.render}
       state={state}
       id={id()}
       tabindex={-1}
@@ -222,8 +212,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       data-anchor-hidden={positioning.anchorHidden() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => root.setPopupElement(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={resolvedStyle()}
+      baseStyle={baseStyle()}
     />
   )
 }
