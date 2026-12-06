@@ -160,7 +160,7 @@ function readDigits(str: string, pos: number): string {
 }
 
 function collapseWhitespace(str: string): string {
-  return str.replace(/\s+/g, ' ').trim()
+  return str.replaceAll(/\s+/g, ' ').trim()
 }
 
 function extractNumericModifier(
@@ -395,7 +395,7 @@ export function preprocessCodeEmphasis(
   options: PreprocessCodeEmphasisOptions = {},
 ): PreprocessedCodeEmphasis {
   const displayComments = options.displayComments === true
-  const normalized = rawCode.replace(/\r\n?/g, '\n')
+  const normalized = rawCode.replaceAll(/\r\n?/g, '\n')
   const rawLines = normalized.split('\n')
 
   const outputLines: Array<string> = []
@@ -656,7 +656,7 @@ function calculateFocusedVisibleLines(
   const ranges: Array<{ start: number; end: number; padding: number }> = []
   for (const line of focusedLines) {
     const linePadding = emphasizedLines.get(line)?.paddingFrameMaxSize ?? maxPadding
-    const last = ranges[ranges.length - 1]
+    const last = ranges.at(-1)
     if (last && line <= last.end + 1) {
       last.end = line
       last.padding = Math.max(last.padding, linePadding)
