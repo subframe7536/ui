@@ -322,10 +322,14 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
     return ctx.listId() ?? ctx.popupId()
   })
 
-  const state = (): MenuTriggerState => ({
-    open: isOpenedByThisTrigger(),
-    disabled: disabled(),
-  })
+  const state: MenuTriggerState = {
+    get open() {
+      return isOpenedByThisTrigger()
+    },
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -368,8 +372,8 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()

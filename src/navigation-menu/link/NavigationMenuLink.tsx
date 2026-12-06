@@ -59,9 +59,11 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element 
     return composite.registerItem(compositeItem)
   })
 
-  const state = (): NavigationMenuLinkState => ({
-    active: active(),
-  })
+  const state: NavigationMenuLinkState = {
+    get active() {
+      return active()
+    },
+  }
 
   const handleClick = (event: MouseEvent): void => {
     if (untrack(closeOnClick)) {
@@ -106,8 +108,8 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element 
       data-active={active() ? '' : undefined}
       {...rest}
       ref={[props.ref, (el) => setLinkElement(el as HTMLElement)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'a'>['onClick']}
       onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'a'>['onFocus']}
       onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'a'>['onBlur']}

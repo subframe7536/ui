@@ -236,11 +236,17 @@ export function Menubar(props: MenubarProps): JSX.Element {
     closeOtherMenus,
   }
 
-  const state = (): MenubarState => ({
-    orientation: orientation(),
-    modal: modal(),
-    hasSubmenuOpen: hasSubmenuOpen(),
-  })
+  const state: MenubarState = {
+    get orientation() {
+      return orientation()
+    },
+    get modal() {
+      return modal()
+    },
+    get hasSubmenuOpen() {
+      return hasSubmenuOpen()
+    },
+  }
 
   const rest = omit(
     props,
@@ -270,8 +276,8 @@ export function Menubar(props: MenubarProps): JSX.Element {
         data-has-submenu-open={hasSubmenuOpen() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setContentElement(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />
     </MenubarProvider>

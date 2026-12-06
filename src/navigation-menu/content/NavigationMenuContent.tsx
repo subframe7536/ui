@@ -78,11 +78,17 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
     manageFocus: () => true,
   })
 
-  const state = (): NavigationMenuContentState => ({
-    open: open(),
-    transitionStatus: contentTransition.transitionStatus(),
-    activationDirection: root.activationDirection(),
-  })
+  const state: NavigationMenuContentState = {
+    get open() {
+      return open()
+    },
+    get transitionStatus() {
+      return contentTransition.transitionStatus()
+    },
+    get activationDirection() {
+      return root.activationDirection()
+    },
+  }
 
   const handleFocus = (event: FocusEvent): void => {
     const target = event.target
@@ -109,7 +115,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
 
   const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
     const isExiting = !open() && mounted()
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (!isExiting) {
       return userStyle
     }
@@ -151,7 +157,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
         data-activation-direction={root.activationDirection() ?? undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
         onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'div'>['onFocus']}
         onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}

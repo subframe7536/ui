@@ -39,13 +39,17 @@ export function NavigationMenuBackdrop(props: NavigationMenuBackdropProps): JSX.
     return root.transition.registerElement(node)
   })
 
-  const state = (): NavigationMenuBackdropState => ({
-    open: root.open(),
-    transitionStatus: root.transitionStatus(),
-  })
+  const state: NavigationMenuBackdropState = {
+    get open() {
+      return root.open()
+    },
+    get transitionStatus() {
+      return root.transitionStatus()
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `user-select:none;-webkit-user-select:none;${userStyle}`
     }
@@ -68,7 +72,7 @@ export function NavigationMenuBackdrop(props: NavigationMenuBackdropProps): JSX.
       {...root.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
       style={resolvedStyle()}
     />
   )

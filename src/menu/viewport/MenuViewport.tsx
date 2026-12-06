@@ -41,11 +41,17 @@ export function MenuViewport(props: MenuViewportProps): JSX.Element {
   const ctx = useMenuRootContext()
   useMenuPositionerContext()
 
-  const state = (): MenuViewportState => ({
-    activationDirection: ctx.activationDirection(),
-    transitioning: false,
-    instant: ctx.instantType(),
-  })
+  const state: MenuViewportState = {
+    get activationDirection() {
+      return ctx.activationDirection()
+    },
+    get transitioning() {
+      return false
+    },
+    get instant() {
+      return ctx.instantType()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'children')
 
@@ -57,8 +63,8 @@ export function MenuViewport(props: MenuViewportProps): JSX.Element {
       data-activation-direction={ctx.activationDirection()}
       data-instant={ctx.instantType()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       <div data-current="">{props.children}</div>
     </Render>

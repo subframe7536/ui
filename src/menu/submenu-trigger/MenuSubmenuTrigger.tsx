@@ -206,11 +206,17 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
     }
   }
 
-  const state = (): MenuSubmenuTriggerState => ({
-    disabled: disabled(),
-    highlighted: highlighted(),
-    open: ctx.open(),
-  })
+  const state: MenuSubmenuTriggerState = {
+    get disabled() {
+      return disabled()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+    get open() {
+      return ctx.open()
+    },
+  }
 
   const rest = omit(
     props,
@@ -251,8 +257,8 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()

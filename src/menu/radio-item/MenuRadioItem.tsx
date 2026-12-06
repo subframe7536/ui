@@ -173,11 +173,17 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
     }
   }
 
-  const state = (): MenuRadioItemState => ({
-    disabled: disabled(),
-    highlighted: highlighted(),
-    checked: checked(),
-  })
+  const state: MenuRadioItemState = {
+    get disabled() {
+      return disabled()
+    },
+    get highlighted() {
+      return highlighted()
+    },
+    get checked() {
+      return checked()
+    },
+  }
 
   const rest = omit(
     props,
@@ -217,8 +223,8 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {
             event.preventDefault()

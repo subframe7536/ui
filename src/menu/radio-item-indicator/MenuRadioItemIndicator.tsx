@@ -58,12 +58,20 @@ export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.
 
   const shouldRender = () => Boolean(props.keepMounted) || transition.mounted()
 
-  const state = (): MenuRadioItemIndicatorState => ({
-    checked: item.checked(),
-    disabled: item.disabled(),
-    highlighted: item.highlighted(),
-    transitionStatus: transition.transitionStatus(),
-  })
+  const state: MenuRadioItemIndicatorState = {
+    get checked() {
+      return item.checked()
+    },
+    get disabled() {
+      return item.disabled()
+    },
+    get highlighted() {
+      return item.highlighted()
+    },
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
+  }
 
   const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'ref')
 
@@ -82,8 +90,8 @@ export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
+        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )

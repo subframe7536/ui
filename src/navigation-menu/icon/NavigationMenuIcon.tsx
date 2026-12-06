@@ -29,9 +29,11 @@ export function NavigationMenuIcon(props: NavigationMenuIconProps): JSX.Element 
 
   const isActiveItem = (): boolean => root.open() && root.value() === item.value()
 
-  const state = (): NavigationMenuIconState => ({
-    open: isActiveItem(),
-  })
+  const state: NavigationMenuIconState = {
+    get open() {
+      return isActiveItem()
+    },
+  }
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'children')
 
@@ -44,8 +46,8 @@ export function NavigationMenuIcon(props: NavigationMenuIconProps): JSX.Element 
       data-popup-open={isActiveItem() ? '' : undefined}
       {...rest}
       ref={props.ref}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
+      class={typeof props.class === 'function' ? props.class(state) : props.class}
+      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       {props.children ?? '▼'}
     </Render>

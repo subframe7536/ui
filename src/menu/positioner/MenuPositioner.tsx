@@ -283,18 +283,30 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     setArrowEl(node)
   }
 
-  const state = (): MenuPositionerState => ({
-    open: ctx.open(),
-    side: ctx.side(),
-    align: ctx.align(),
-    anchorHidden: anchorHidden(),
-    nested: ctx.nested(),
-    instant: undefined,
-  })
+  const state: MenuPositionerState = {
+    get open() {
+      return ctx.open()
+    },
+    get side() {
+      return ctx.side()
+    },
+    get align() {
+      return ctx.align()
+    },
+    get anchorHidden() {
+      return anchorHidden()
+    },
+    get nested() {
+      return ctx.nested()
+    },
+    get instant() {
+      return undefined
+    },
+  }
 
   const resolvedStyle = (): JSX.CSSProperties | string => {
     const pos = isContextMenuRoot() ? 'fixed' : (props.positionMethod ?? 'absolute')
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
+    const userStyle = typeof props.style === 'function' ? props.style(state) : props.style
     if (typeof userStyle === 'string') {
       return `position:${pos};top:0;left:0;${userStyle}`
     }
@@ -354,7 +366,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
         data-anchor-hidden={anchorHidden() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
+        class={typeof props.class === 'function' ? props.class(state) : props.class}
         style={resolvedStyle()}
       />
     </MenuPositionerProvider>

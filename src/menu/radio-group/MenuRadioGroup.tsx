@@ -74,9 +74,11 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
     },
   })
 
-  const state = (): MenuRadioGroupState => ({
-    disabled: disabled(),
-  })
+  const state: MenuRadioGroupState = {
+    get disabled() {
+      return disabled()
+    },
+  }
 
   const rest = omit(
     props,
@@ -115,8 +117,8 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
           aria-disabled={disabled() ? 'true' : undefined}
           data-disabled={disabled() ? '' : undefined}
           {...rest}
-          class={typeof props.class === 'function' ? props.class(state()) : props.class}
-          style={typeof props.style === 'function' ? props.style(state()) : props.style}
+          class={typeof props.class === 'function' ? props.class(state) : props.class}
+          style={typeof props.style === 'function' ? props.style(state) : props.style}
         />
       </MenuRadioGroupProvider>
     </MenuGroupProvider>
