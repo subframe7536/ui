@@ -1,4 +1,4 @@
-import { dynamic } from '@solidjs/web'
+import { dynamic, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
@@ -98,6 +98,9 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   )
 
   onCleanup(() => {
+    if (isServer) {
+      return
+    }
     field.registerFieldControl(controlSource, undefined)
     if (root.inputRef.current === untrack(inputElement)) {
       root.inputRef.current = null
