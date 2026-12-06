@@ -187,15 +187,12 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'value',
     'nativeButton',
     'disabled',
     'label',
     'id',
     'closeOnClick',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -209,7 +206,6 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
     <MenuRadioItemProvider value={{ checked, disabled, highlighted }}>
       <Render
         defaultTag="div"
-        render={props.render}
         state={state}
         id={id()}
         role="menuitemradio"
@@ -223,8 +219,6 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
         data-disabled={disabled() ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
         onClick={(event: MouseEvent) => {
           if (untrack(disabled)) {
             event.preventDefault()

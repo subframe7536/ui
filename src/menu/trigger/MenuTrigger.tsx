@@ -333,7 +333,6 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'disabled',
     'openOnHover',
@@ -342,8 +341,6 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
     'handle',
     'payload',
     'id',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -356,7 +353,6 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
   return (
     <Render
       defaultTag="button"
-      render={props.render}
       state={state}
       id={triggerId()}
       type={nativeButton() ? (props.type ?? 'button') : undefined}
@@ -372,8 +368,6 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()

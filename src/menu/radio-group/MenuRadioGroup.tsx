@@ -80,16 +80,7 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
     },
   }
 
-  const rest = omit(
-    props,
-    'render',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'disabled',
-    'class',
-    'style',
-  )
+  const rest = omit(props, 'value', 'defaultValue', 'onValueChange', 'disabled')
 
   return (
     <MenuGroupProvider
@@ -110,15 +101,12 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
       >
         <Render
           defaultTag="div"
-          render={props.render}
           state={state}
           role="group"
           aria-labelledby={props['aria-labelledby'] ?? labelId() ?? parentGroupCtx?.labelId()}
           aria-disabled={disabled() ? 'true' : undefined}
           data-disabled={disabled() ? '' : undefined}
           {...rest}
-          class={typeof props.class === 'function' ? props.class(state) : props.class}
-          style={typeof props.style === 'function' ? props.style(state) : props.style}
         />
       </MenuRadioGroupProvider>
     </MenuGroupProvider>

@@ -226,11 +226,8 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
 
   const rest = omit(
     props,
-    'render',
     'id',
     'finalFocus',
-    'class',
-    'style',
     'ref',
     'onKeyDown',
     'onPointerEnter',
@@ -240,7 +237,6 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={resolvedId()}
       role={role()}
@@ -256,8 +252,6 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}

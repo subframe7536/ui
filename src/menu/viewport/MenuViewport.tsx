@@ -53,18 +53,15 @@ export function MenuViewport(props: MenuViewportProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'children')
+  const rest = omit(props, 'children')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       data-activation-direction={ctx.activationDirection()}
       data-instant={ctx.instantType()}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
     >
       <div data-current="">{props.children}</div>
     </Render>

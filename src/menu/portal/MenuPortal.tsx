@@ -4,7 +4,6 @@ import { Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { EMPTY_STATE } from '../../internals/utils'
 import { useMenuRootContext } from '../root/MenuRootContext'
 
 import { MenuPortalProvider } from './MenuPortalContext'
@@ -34,20 +33,13 @@ export function MenuPortal(props: MenuPortalProps): JSX.Element {
   const ctx = useMenuRootContext()
   const keepMounted = () => Boolean(props.keepMounted)
   const shouldRender = () => keepMounted() || ctx.mounted()
-  const rest = omit(props, 'container', 'keepMounted', 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'container', 'keepMounted', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <MenuPortalProvider value={{ keepMounted }}>
         <Portal mount={props.container ?? undefined}>
-          <Render
-            defaultTag="div"
-            render={props.render}
-            {...rest}
-            ref={props.ref}
-            class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-            style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
-          />
+          <Render defaultTag="div" {...rest} ref={props.ref} />
         </Portal>
       </MenuPortalProvider>
     </Show>

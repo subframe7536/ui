@@ -10,8 +10,6 @@ export interface MenuListState extends Record<string, unknown> {}
 
 export interface MenuListProps extends BaseUIComponentProps<'div', MenuListState> {}
 
-const EMPTY_STATE: MenuListState = {}
-
 /**
  * Groups menu items so other content, such as a filter input, can share the popup.
  * Renders a `<div>` element.
@@ -51,12 +49,11 @@ export function MenuList(props: MenuListProps): JSX.Element {
     return ctx.activeTriggerId() ?? ctx.triggerElement()?.id ?? undefined
   })
 
-  const rest = omit(props, 'render', 'id', 'class', 'style', 'ref')
+  const rest = omit(props, 'id', 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       id={id()}
       role="menu"
       tabindex={-1}
@@ -64,8 +61,6 @@ export function MenuList(props: MenuListProps): JSX.Element {
       aria-labelledby={ariaLabelledBy()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}
-      style={typeof props.style === 'function' ? props.style(EMPTY_STATE) : props.style}
     />
   )
 }

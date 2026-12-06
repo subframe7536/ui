@@ -220,7 +220,6 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
 
   const rest = omit(
     props,
-    'render',
     'nativeButton',
     'label',
     'id',
@@ -228,8 +227,6 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
     'delay',
     'closeDelay',
     'openOnHover',
-    'class',
-    'style',
     'ref',
     'onClick',
     'onKeyDown',
@@ -242,7 +239,6 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
       state={state}
       id={id()}
       role="menuitem"
@@ -257,8 +253,6 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
       data-disabled={disabled() ? '' : undefined}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
-      class={typeof props.class === 'function' ? props.class(state) : props.class}
-      style={typeof props.style === 'function' ? props.style(state) : props.style}
       onClick={(event: MouseEvent) => {
         if (untrack(disabled)) {
           event.preventDefault()

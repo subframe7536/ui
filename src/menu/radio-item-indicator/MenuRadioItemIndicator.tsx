@@ -73,13 +73,12 @@ export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.
     },
   }
 
-  const rest = omit(props, 'render', 'keepMounted', 'class', 'style', 'ref')
+  const rest = omit(props, 'keepMounted', 'ref')
 
   return (
     <Show when={shouldRender()}>
       <Render
         defaultTag="span"
-        render={props.render}
         state={state}
         aria-hidden="true"
         data-checked={item.checked() ? '' : undefined}
@@ -90,8 +89,6 @@ export function MenuRadioItemIndicator(props: MenuRadioItemIndicatorProps): JSX.
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
-        class={typeof props.class === 'function' ? props.class(state) : props.class}
-        style={typeof props.style === 'function' ? props.style(state) : props.style}
       />
     </Show>
   )
