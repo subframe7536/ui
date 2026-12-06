@@ -4,6 +4,8 @@ Definitive engineering guidelines for coding agents working on **@subf/ui** (`su
 
 Current stage: **PoC / pre-1.0**. Prioritize strict `mui/base-ui` structural & export parity for effortless side-by-side auditing, paired with pure SolidJS 2.0 native JSX & reactivity internally.
 
+> **DO NOT USE SUBAGENT UNLESS EXPLICIT REQUIRED**
+
 ## Essential Commands
 
 Use `pnpm` for package management and script execution.
