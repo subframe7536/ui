@@ -7,7 +7,6 @@ import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { getMidpoint } from '../utils/getMidpoint'
@@ -557,40 +556,22 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     doc.addEventListener('pointercancel', handlePointerCancel, { once: true })
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'ref', 'onPointerDown')
+  const rest = omit(props, 'ref', 'onPointerDown')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(root.state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'activeThumbIndex',
-        'dragging',
-        'max',
-        'min',
-        'minStepsBetweenValues',
-        'orientation',
-        'step',
-        'values',
-      ])}
-      data-dragging={root.state().dragging ? '' : undefined}
-      data-orientation={root.state().orientation}
-      data-disabled={root.state().disabled ? '' : undefined}
-      data-valid={root.state().valid === true ? '' : undefined}
-      data-invalid={root.state().valid === false ? '' : undefined}
-      data-touched={root.state().touched ? '' : undefined}
-      data-dirty={root.state().dirty ? '' : undefined}
-      data-focused={root.state().focused ? '' : undefined}
+      state={root.state}
+      data-dragging={root.state.dragging ? '' : undefined}
+      data-orientation={root.state.orientation}
+      data-disabled={root.state.disabled ? '' : undefined}
+      data-valid={root.state.valid === true ? '' : undefined}
+      data-invalid={root.state.valid === false ? '' : undefined}
+      data-touched={root.state.touched ? '' : undefined}
+      data-dirty={root.state.dirty ? '' : undefined}
+      data-focused={root.state.focused ? '' : undefined}
       {...rest}
       ref={[props.ref, assignRef]}
-      class={typeof props.class === 'function' ? props.class(root.state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(root.state()) : props.style}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
     />
   )

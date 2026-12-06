@@ -1,9 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { SliderRootState } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 import { valueToPercent } from '../utils/helpers'
@@ -65,55 +63,27 @@ export function SliderIndicator(props: SliderIndicatorProps): JSX.Element {
     return getIndicatorStyles(vertical, range, isInset, start, end)
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string => {
+  const baseStyle = (): JSX.CSSProperties => {
     const base = computedStyle()
-    const userStyle = typeof props.style === 'function' ? props.style(state()) : props.style
-    if (typeof userStyle === 'string') {
-      const baseCss = Object.entries(base)
-        .filter(([, v]) => v !== undefined)
-        .map(([k, v]) => `${k}:${v}`)
-        .join(';')
-      return `${baseCss};${userStyle}`
-    }
     return {
       ...base,
-      ...userStyle,
     }
   }
-
-  const rest = omit(props, 'render', 'class', 'style')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'activeThumbIndex',
-        'dragging',
-        'max',
-        'min',
-        'minStepsBetweenValues',
-        'orientation',
-        'step',
-        'values',
-      ])}
-      data-dragging={state().dragging ? '' : undefined}
-      data-orientation={state().orientation}
-      data-disabled={state().disabled ? '' : undefined}
-      data-valid={state().valid === true ? '' : undefined}
-      data-invalid={state().valid === false ? '' : undefined}
-      data-touched={state().touched ? '' : undefined}
-      data-dirty={state().dirty ? '' : undefined}
-      data-focused={state().focused ? '' : undefined}
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={resolvedStyle()}
+      state={state}
+      data-dragging={state.dragging ? '' : undefined}
+      data-orientation={state.orientation}
+      data-disabled={state.disabled ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
+      {...props}
+      baseStyle={baseStyle()}
     />
   )
 }

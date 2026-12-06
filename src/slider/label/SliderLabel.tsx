@@ -5,7 +5,6 @@ import { createEffect, omit, onCleanup } from 'solid-js'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { SliderRoot } from '../root/SliderRoot'
 import { useSliderRootContext } from '../root/SliderRootContext'
 
@@ -55,40 +54,22 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
     }
   }
 
-  const rest = omit(props, 'render', 'class', 'style', 'onClick', 'onMouseDown', 'id' as never)
+  const rest = omit(props, 'onClick', 'onMouseDown', 'id' as never)
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(state, [
-        'disabled',
-        'touched',
-        'dirty',
-        'valid',
-        'filled',
-        'focused',
-        'activeThumbIndex',
-        'dragging',
-        'max',
-        'min',
-        'minStepsBetweenValues',
-        'orientation',
-        'step',
-        'values',
-      ])}
+      state={state}
       id={rootLabelId()}
-      data-dragging={state().dragging ? '' : undefined}
-      data-orientation={state().orientation}
-      data-disabled={state().disabled ? '' : undefined}
-      data-valid={state().valid === true ? '' : undefined}
-      data-invalid={state().valid === false ? '' : undefined}
-      data-touched={state().touched ? '' : undefined}
-      data-dirty={state().dirty ? '' : undefined}
-      data-focused={state().focused ? '' : undefined}
+      data-dragging={state.dragging ? '' : undefined}
+      data-orientation={state.orientation}
+      data-disabled={state.disabled ? '' : undefined}
+      data-valid={state.valid === true ? '' : undefined}
+      data-invalid={state.valid === false ? '' : undefined}
+      data-touched={state.touched ? '' : undefined}
+      data-dirty={state.dirty ? '' : undefined}
+      data-focused={state.focused ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(state()) : props.style}
       onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
       onClick={composeHandlers(props.onClick, handleClick)}
     />

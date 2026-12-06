@@ -14,7 +14,7 @@ import { createFormResetListener } from '../../internals/form-reset'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
-import { createGetterState, createId } from '../../internals/utils'
+import { createId, mergeGetterState } from '../../internals/utils'
 import { asc } from '../utils/asc'
 import { getSliderValue } from '../utils/getSliderValue'
 import { SLIDER_REASONS, areArraysEqual, clamp } from '../utils/helpers'
@@ -528,17 +528,34 @@ export function SliderRoot<
     },
   )
 
-  const state = (): SliderRootState => ({
-    ...field.state(),
-    activeThumbIndex: active(),
-    disabled: disabled(),
-    dragging: dragging(),
-    orientation: orientation(),
-    max: max(),
-    min: min(),
-    minStepsBetweenValues: minStepsBetweenValues(),
-    step: step(),
-    values: values(),
+  const state: SliderRootState = mergeGetterState(field.state, {
+    get activeThumbIndex() {
+      return active()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get dragging() {
+      return dragging()
+    },
+    get orientation() {
+      return orientation()
+    },
+    get max() {
+      return max()
+    },
+    get min() {
+      return min()
+    },
+    get minStepsBetweenValues() {
+      return minStepsBetweenValues()
+    },
+    get step() {
+      return step()
+    },
+    get values() {
+      return values()
+    },
   })
 
   const contextValue: SliderRootContextValue = {
@@ -610,9 +627,6 @@ export function SliderRoot<
     'thumbCollisionBehavior',
     'thumbAlignment',
     'value',
-    'render',
-    'class',
-    'style',
     'ref',
     'children',
   )
@@ -621,38 +635,20 @@ export function SliderRoot<
     <SliderRootContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'activeThumbIndex',
-          'dragging',
-          'max',
-          'min',
-          'minStepsBetweenValues',
-          'orientation',
-          'step',
-          'values',
-        ])}
+        state={state}
         id={id()}
         role="group"
         aria-labelledby={ariaLabelledby()}
         data-dragging={dragging() ? '' : undefined}
         data-orientation={orientation()}
         data-disabled={disabled() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
         ref={[props.ref, assignRef]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {props.children}
       </Render>
