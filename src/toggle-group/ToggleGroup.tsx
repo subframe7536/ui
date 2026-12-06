@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -14,15 +13,10 @@ import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import { composeHandlers } from '../internals/events'
 import { REASONS } from '../internals/reasons'
+import { Render } from '../internals/render'
 import { ToggleGroupContextProvider } from '../internals/toggle-group-context'
 import type { ToggleGroupContextValue } from '../internals/toggle-group-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  Orientation,
-  RenderElementProps,
-} from '../internals/types'
+import type { BaseUIComponentProps, Orientation } from '../internals/types'
 import { useToolbarGroupContext } from '../toolbar/group/ToolbarGroupContext'
 import { useToolbarRootContext } from '../toolbar/root/ToolbarRootContext'
 
@@ -361,25 +355,12 @@ export function ToggleGroup<Value extends string = string>(
     'onFocusIn',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToggleGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ToggleGroupContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="group"
         data-disabled={disabled() ? '' : undefined}
         data-multiple={multiple() ? '' : undefined}

@@ -1,19 +1,16 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import { Render } from '../../internals/render'
 import type {
   Align,
   BaseUIComponentProps,
   CollisionAvoidance,
   PositionMethod,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
@@ -298,25 +295,12 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     },
   }
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TooltipPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <TooltipPositionerProvider value={positionerContextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={reactiveState}
         role="presentation"
         hidden={keepMounted() && !ctx.mounted() ? true : undefined}
         data-open={ctx.open() ? '' : undefined}

@@ -1,17 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createSignal, omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  Orientation as BaseOrientation,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Orientation as BaseOrientation } from '../../internals/types'
 
 import { ToolbarRootContextProvider } from './ToolbarRootContext'
 import type { ToolbarCompositeItem, ToolbarRootContextValue } from './ToolbarRootContext'
@@ -219,25 +213,12 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToolbarRootState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ToolbarRootContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="toolbar"
         aria-orientation={orientation()}
         data-orientation={orientation()}

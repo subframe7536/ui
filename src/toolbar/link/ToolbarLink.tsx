@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { ToolbarRoot } from '../root/ToolbarRoot'
 import { useToolbarRootContext } from '../root/ToolbarRootContext'
 import type { ToolbarCompositeItem } from '../root/ToolbarRootContext'
@@ -60,24 +55,11 @@ export function ToolbarLink(props: ToolbarLinkProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'ref', 'tabindex')
 
-  const Render = (p: RenderElementProps<'a'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToolbarLinkState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <a {...(p as ElementPropsOf<'a'>)} />
-  }
-
   return (
     <Render
+      defaultTag="a"
+      render={props.render}
+      state={state}
       data-orientation={orientation()}
       tabindex={tabIndex()}
       {...rest}

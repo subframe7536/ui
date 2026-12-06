@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useOptionalTooltipProviderContext } from '../provider/TooltipProviderContext'
 import { useOptionalTooltipRootContext } from '../root/TooltipRootContext'
@@ -412,24 +407,11 @@ export function TooltipTrigger<Payload = unknown>(
     },
   }
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TooltipTriggerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          reactiveState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={reactiveState}
       type={props.render === undefined ? 'button' : undefined}
       id={triggerId()}
       data-popup-open={isOpenedByThisTrigger() ? '' : undefined}

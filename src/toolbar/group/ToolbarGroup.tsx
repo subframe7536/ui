@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
 import { useToolbarRootContext } from '../root/ToolbarRootContext'
 
@@ -51,25 +46,12 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
 
   const rest = omit(props, 'disabled', 'render', 'class', 'style')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToolbarGroupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ToolbarGroupContextProvider value={contextValue}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="group"
         data-disabled={disabled() ? '' : undefined}
         data-orientation={orientation()}

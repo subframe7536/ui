@@ -1,13 +1,9 @@
-import { Portal, dynamic } from '@solidjs/web'
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, untrack } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { EMPTY_STATE } from '../../internals/utils'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 
@@ -40,27 +36,13 @@ export function TooltipPortal(props: TooltipPortalProps): JSX.Element {
   const shouldRender = () => keepMounted() || ctx.mounted()
   const rest = omit(props, 'container', 'keepMounted', 'render', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: TooltipPortalState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Show when={shouldRender()}>
       <TooltipPortalProvider value={keepMounted}>
         <Portal mount={props.container ?? undefined}>
           <Render
+            defaultTag="div"
+            render={props.render}
             {...rest}
             ref={props.ref}
             class={typeof props.class === 'function' ? props.class(EMPTY_STATE) : props.class}

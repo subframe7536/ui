@@ -1,6 +1,5 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../internals/button-behavior'
 import { createControllableValue } from '../internals/controllable-value'
@@ -8,14 +7,9 @@ import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import { composeHandlers, ensureBaseUIEvent } from '../internals/events'
 import { REASONS } from '../internals/reasons'
+import { Render } from '../internals/render'
 import { useOptionalToggleGroupContext } from '../internals/toggle-group-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../internals/types'
+import type { BaseUIComponentProps, NativeButtonProps } from '../internals/types'
 import { callHandler, createId } from '../internals/utils'
 
 export interface ToggleState extends Record<string, unknown> {
@@ -146,24 +140,11 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
     'ref',
   )
 
-  const Render = (p: RenderElementProps<'button'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToggleState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <button {...(p as ElementPropsOf<'button'>)} />
-  }
-
   return (
     <Render
+      defaultTag="button"
+      render={props.render}
+      state={state}
       type={behavior.type()}
       role={behavior.role()}
       disabled={behavior.disabled()}

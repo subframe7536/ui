@@ -1,16 +1,11 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
+import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useToastProviderContext } from '../provider/ToastProviderContext'
 import { isFocusVisible } from '../utils/focusVisible'
 
@@ -328,22 +323,6 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     'onPointerCancel',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToastViewportState) => JSX.Element)(
-          p as Record<string, unknown>,
-          renderState,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   const showFocusGuard = () => !ctx.isEmpty() && Boolean(ctx.prevFocusElement())
 
   const renderFocusGuard = () => (
@@ -363,6 +342,9 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     <>
       {renderFocusGuard()}
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={renderState}
         tabindex={-1}
         role="region"
         aria-live="polite"

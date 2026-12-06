@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { ensureBaseUIEvent } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
 import { useToolbarGroupContext } from '../group/ToolbarGroupContext'
 import type { ToolbarRootState } from '../root/ToolbarRoot'
@@ -122,24 +117,11 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ToolbarInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   return (
     <Render
+      defaultTag="input"
+      render={props.render}
+      state={state}
       aria-disabled={disabled() ? 'true' : undefined}
       data-disabled={disabled() ? '' : undefined}
       data-orientation={orientation()}
