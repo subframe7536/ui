@@ -62,7 +62,7 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
 
   const itemValue = () => (props.value !== undefined ? props.value : null)
-  const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
+  const disabled = () => ctx.disabled() || Boolean(props.disabled)
   const selected = createMemo(() => ctx.isValueSelected(itemValue()))
   const highlighted = createMemo(() => ctx.highlightedId() === id())
 
@@ -73,7 +73,7 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
         return
       }
       return ctx.registerItem({
-        id: id(),
+        id: untrack(id),
         value: val,
         disabled,
         element: el,
@@ -140,10 +140,11 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
           event.preventDefault()
         })}
         onMouseMove={composeHandlers(props.onMouseMove, (event) => {
-          if (untrack(disabled) || !untrack(ctx.highlightItemOnHover)) {
+          if (untrack(disabled) || !untrack(ctx.highlightItemOnHover) || untrack(highlighted)) {
             return
           }
-          const idx = untrack(ctx.items).findIndex((item) => item.id === id())
+          const currentId = untrack(id)
+          const idx = untrack(ctx.items).findIndex((item) => item.id === currentId)
           if (idx >= 0 && untrack(ctx.activeIndex) !== idx) {
             ctx.setActiveIndex(idx, 'pointer', event)
           }

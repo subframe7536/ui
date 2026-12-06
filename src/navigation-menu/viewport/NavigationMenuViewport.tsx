@@ -1,4 +1,4 @@
-import { dynamic } from '@solidjs/web'
+import { dynamic, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit, onCleanup, untrack } from 'solid-js'
 
@@ -43,8 +43,10 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-viewport')
 
   onCleanup(() => {
-    root.setViewportElement(undefined)
-    root.setViewportTargetElement(undefined)
+    if (!isServer) {
+      root.setViewportElement(undefined)
+      root.setViewportTargetElement(undefined)
+    }
   })
 
   const referenceElement = () => root.positionerElement() ?? root.viewportElement()

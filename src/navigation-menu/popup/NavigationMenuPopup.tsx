@@ -1,4 +1,4 @@
-import { dynamic } from '@solidjs/web'
+import { dynamic, isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
@@ -65,7 +65,9 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
   const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-popup')
 
   onCleanup(() => {
-    root.setPopupElement(undefined)
+    if (!isServer) {
+      root.setPopupElement(undefined)
+    }
   })
 
   createEffect(root.popupElement, (node) => {
