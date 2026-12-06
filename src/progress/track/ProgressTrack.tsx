@@ -1,9 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 
@@ -19,19 +17,14 @@ export interface ProgressTrackProps extends BaseUIComponentProps<'div', Progress
  */
 export function ProgressTrack(props: ProgressTrackProps): JSX.Element {
   const ctx = useProgressRootContext()
-  const rest = omit(props, 'render', 'class', 'style')
-
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(ctx.state, ['status'])}
+      state={ctx.state}
       data-complete={ctx.status() === 'complete' ? '' : undefined}
       data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
       data-progressing={ctx.status() === 'progressing' ? '' : undefined}
-      {...rest}
-      class={typeof props.class === 'function' ? props.class(ctx.state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(ctx.state()) : props.style}
+      {...props}
     />
   )
 }

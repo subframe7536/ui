@@ -17,7 +17,7 @@ import { useLabelableContext, useLabelableId } from '../internals/labelable-prov
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../internals/types'
-import { createGetterState, createId } from '../internals/utils'
+import { createId, mergeGetterState } from '../internals/utils'
 
 import { RadioGroupContextProvider } from './RadioGroupContext'
 import type { RadioCompositeItem, RadioGroupContextValue } from './RadioGroupContext'
@@ -315,11 +315,16 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     }
   }
 
-  const state = (): RadioGroupState => ({
-    ...field.state(),
-    disabled: disabled(),
-    readOnly: readOnly(),
-    required: required(),
+  const state: RadioGroupState = mergeGetterState(field.state, {
+    get disabled() {
+      return disabled()
+    },
+    get readOnly() {
+      return readOnly()
+    },
+    get required() {
+      return required()
+    },
   })
 
   const contextValue: RadioGroupContextValue<Value> = {
@@ -359,7 +364,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     if (props['aria-invalid'] !== undefined) {
       return props['aria-invalid']
     }
-    return state().valid === false && !disabled() ? 'true' : undefined
+    return state.valid === false && !disabled() ? 'true' : undefined
   }
 
   const ariaDescribedBy = (): string | undefined => {
@@ -372,9 +377,6 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
 
   const rest = omit(
     props,
-    'render',
-    'class',
-    'style',
     'ref',
     'id',
     'disabled',
@@ -397,17 +399,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     <RadioGroupContextProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'readOnly',
-          'required',
-        ])}
+        state={state}
         id={props.id}
         role="radiogroup"
         aria-required={required() ? 'true' : undefined}
@@ -419,16 +411,14 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
         data-disabled={disabled() ? '' : undefined}
         data-readonly={readOnly() ? '' : undefined}
         data-required={required() ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
         onKeyDown={
           composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'div'>['onKeyDown']
         }

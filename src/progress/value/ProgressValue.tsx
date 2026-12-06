@@ -3,7 +3,6 @@ import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 import type { ProgressRootState } from '../root/ProgressRoot'
 import { useProgressRootContext } from '../root/ProgressRootContext'
 
@@ -27,7 +26,7 @@ export interface ProgressValueProps extends Omit<
  */
 export function ProgressValue(props: ProgressValueProps): JSX.Element {
   const ctx = useProgressRootContext()
-  const rest = omit(props, 'render', 'class', 'style', 'children')
+  const rest = omit(props, 'children')
 
   const content = (): JSX.Element => {
     const indeterminate = ctx.status() === 'indeterminate'
@@ -43,15 +42,12 @@ export function ProgressValue(props: ProgressValueProps): JSX.Element {
   return (
     <Render
       defaultTag="span"
-      render={props.render}
-      state={createGetterState(ctx.state, ['status'])}
+      state={ctx.state}
       aria-hidden="true"
       data-complete={ctx.status() === 'complete' ? '' : undefined}
       data-indeterminate={ctx.status() === 'indeterminate' ? '' : undefined}
       data-progressing={ctx.status() === 'progressing' ? '' : undefined}
       {...rest}
-      class={typeof props.class === 'function' ? props.class(ctx.state()) : props.class}
-      style={typeof props.style === 'function' ? props.style(ctx.state()) : props.style}
     >
       {content()}
     </Render>

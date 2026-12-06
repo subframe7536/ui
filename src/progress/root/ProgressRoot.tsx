@@ -4,7 +4,6 @@ import { createMemo, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
 
 import { ProgressRootProvider, formatRangeValue } from './ProgressRootContext'
 import type { ProgressRootContextValue } from './ProgressRootContext'
@@ -123,7 +122,11 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
   })
 
   const status = createMemo<ProgressStatus>(() => metrics().status)
-  const state = (): ProgressRootState => ({ status: status() })
+  const state: ProgressRootState = {
+    get status() {
+      return status()
+    },
+  }
 
   const ariaValueText = (): string => {
     const current = metrics()
@@ -153,9 +156,6 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     'max',
     'min',
     'value',
-    'render',
-    'class',
-    'style',
     'children',
   )
 
@@ -163,8 +163,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     <ProgressRootProvider value={contextValue}>
       <Render
         defaultTag="div"
-        render={props.render}
-        state={createGetterState(state, ['status'])}
+        state={state}
         role="progressbar"
         aria-labelledby={labelId()}
         aria-valuemax={max()}
@@ -175,8 +174,6 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
         data-indeterminate={status() === 'indeterminate' ? '' : undefined}
         data-progressing={status() === 'progressing' ? '' : undefined}
         {...rest}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       >
         {props.children}
         <span role="presentation" style={VISUALLY_HIDDEN_STYLE}>

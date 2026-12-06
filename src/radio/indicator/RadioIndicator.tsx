@@ -5,7 +5,7 @@ import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import { mergeGetterState } from '../../internals/utils'
 import type { RadioRootState } from '../root/RadioRoot'
 import { useRadioRootContext } from '../root/RadioRootContext'
 
@@ -32,7 +32,7 @@ export interface RadioIndicatorProps extends BaseUIComponentProps<'span', RadioI
  */
 export function RadioIndicator(props: RadioIndicatorProps): JSX.Element {
   const rootState = useRadioRootContext()
-  const rendered = () => rootState().checked
+  const rendered = () => rootState.checked
   const transition = createTransitionStatus({ open: rendered })
 
   const [indicatorEl, setIndicatorEl] = createSignal<HTMLElement | null>(null)
@@ -44,47 +44,34 @@ export function RadioIndicator(props: RadioIndicatorProps): JSX.Element {
     return transition.registerElement(el)
   })
 
-  const state = (): RadioIndicatorState => ({
-    ...rootState(),
-    transitionStatus: transition.transitionStatus(),
+  const state: RadioIndicatorState = mergeGetterState(rootState, {
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
   })
 
-  const rest = omit(props, 'render', 'class', 'style', 'keepMounted', 'ref')
+  const rest = omit(props, 'keepMounted', 'ref')
 
   return (
     <Show when={props.keepMounted || transition.mounted()}>
       <Render
         defaultTag="span"
-        render={props.render}
-        state={createGetterState(state, [
-          'disabled',
-          'touched',
-          'dirty',
-          'valid',
-          'filled',
-          'focused',
-          'checked',
-          'readOnly',
-          'required',
-          'transitionStatus',
-        ])}
-        data-checked={state().checked ? '' : undefined}
-        data-unchecked={state().checked ? undefined : ''}
-        data-disabled={state().disabled ? '' : undefined}
-        data-readonly={state().readOnly ? '' : undefined}
-        data-required={state().required ? '' : undefined}
-        data-valid={state().valid === true ? '' : undefined}
-        data-invalid={state().valid === false ? '' : undefined}
-        data-dirty={state().dirty ? '' : undefined}
-        data-touched={state().touched ? '' : undefined}
-        data-filled={state().filled ? '' : undefined}
-        data-focused={state().focused ? '' : undefined}
+        state={state}
+        data-checked={state.checked ? '' : undefined}
+        data-unchecked={state.checked ? undefined : ''}
+        data-disabled={state.disabled ? '' : undefined}
+        data-readonly={state.readOnly ? '' : undefined}
+        data-required={state.required ? '' : undefined}
+        data-valid={state.valid === true ? '' : undefined}
+        data-invalid={state.valid === false ? '' : undefined}
+        data-dirty={state.dirty ? '' : undefined}
+        data-touched={state.touched ? '' : undefined}
+        data-filled={state.filled ? '' : undefined}
+        data-focused={state.focused ? '' : undefined}
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
         ref={[props.ref, (el) => setIndicatorEl(el as HTMLElement)]}
-        class={typeof props.class === 'function' ? props.class(state()) : props.class}
-        style={typeof props.style === 'function' ? props.style(state()) : props.style}
       />
     </Show>
   )

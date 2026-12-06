@@ -45,7 +45,7 @@ export interface ScrollAreaRootContextValue {
   setHiddenState: Setter<HiddenState>
   overflowEdges: Accessor<OverflowEdges>
   setOverflowEdges: Setter<OverflowEdges>
-  viewportState: Accessor<ScrollAreaRootState>
+  viewportState: ScrollAreaRootState
   overflowEdgeThreshold: Accessor<ScrollAreaOverflowEdgeThreshold>
 }
 

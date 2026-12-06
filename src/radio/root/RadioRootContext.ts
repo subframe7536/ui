@@ -1,10 +1,8 @@
-import type { Accessor } from 'solid-js'
-
 import { createContextProvider } from '../../internals/create-context-provider'
 
 import type { RadioRootState } from './RadioRoot'
 
-export type RadioRootContextValue = Accessor<RadioRootState>
+export type RadioRootContextValue = RadioRootState
 
 const [RadioRootContextProvider, , useOptionalRadioRootContext] =
   createContextProvider<RadioRootContextValue>('RadioRoot')

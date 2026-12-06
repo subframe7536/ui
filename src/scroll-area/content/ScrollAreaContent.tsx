@@ -2,12 +2,10 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
-import type { BaseUIComponentProps, NativeClassValue } from '../../internals/types'
-import { createGetterState } from '../../internals/utils'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { SCROLL_AREA_CONTENT_CLASS_NAME } from '../constants'
 import type { ScrollAreaRootState } from '../root/ScrollAreaRoot'
 import { useScrollAreaRootContext } from '../root/ScrollAreaRootContext'
-import { mergeClass, mergeStyles } from '../utils/getOffset'
 import { useScrollAreaViewportContext } from '../viewport/ScrollAreaViewportContext'
 
 export interface ScrollAreaContentState extends ScrollAreaRootState {}
@@ -57,40 +55,12 @@ export function ScrollAreaContent(props: ScrollAreaContentProps): JSX.Element {
     },
   )
 
-  const resolvedClass = (): NativeClassValue => {
-    const userClass =
-      typeof props.class === 'function' ? props.class(root.viewportState()) : props.class
-    return mergeClass(SCROLL_AREA_CONTENT_CLASS_NAME, userClass)
-  }
-
-  const resolvedStyle = (): JSX.CSSProperties | string => {
-    const userStyle =
-      typeof props.style === 'function' ? props.style(root.viewportState()) : props.style
-    return mergeStyles(
-      {
-        'min-width': '100%',
-        display: 'table',
-      },
-      userStyle,
-    )
-  }
-
-  const rest = omit(props, 'render', 'class', 'style', 'ref')
+  const rest = omit(props, 'ref')
 
   return (
     <Render
       defaultTag="div"
-      render={props.render}
-      state={createGetterState(root.viewportState, [
-        'scrolling',
-        'hasOverflowX',
-        'hasOverflowY',
-        'overflowXStart',
-        'overflowXEnd',
-        'overflowYStart',
-        'overflowYEnd',
-        'cornerHidden',
-      ])}
+      state={root.viewportState}
       role="presentation"
       data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
       data-has-overflow-x={!root.hiddenState().x ? '' : undefined}
@@ -106,8 +76,11 @@ export function ScrollAreaContent(props: ScrollAreaContentProps): JSX.Element {
           setContentEl(el as HTMLDivElement)
         },
       ]}
-      class={resolvedClass()}
-      style={resolvedStyle()}
+      baseClass={SCROLL_AREA_CONTENT_CLASS_NAME}
+      baseStyle={{
+        'min-width': '100%',
+        display: 'table',
+      }}
     />
   )
 }
