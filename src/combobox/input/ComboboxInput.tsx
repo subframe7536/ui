@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -8,13 +7,8 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { stringifyAsLabel } from '../../internals/item-equality'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Side } from '../../internals/types'
 import { useComboboxChipsContext } from '../chips/ComboboxChipsContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import {
@@ -154,22 +148,6 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
     'onBlur',
   )
 
-  const Render = (p: RenderElementProps<'input'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxInputState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <input {...(p as ElementPropsOf<'input'>)} />
-  }
-
   const ariaInvalid = () => {
     const vp = fieldCtx.validation.getValidationProps(disabled(), {
       'aria-invalid': props['aria-invalid'],
@@ -186,6 +164,9 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
 
   return (
     <Render
+      defaultTag="input"
+      render={props.render}
+      state={state}
       id={props.id ?? ctx.id()}
       type={props.type ?? 'text'}
       role="combobox"

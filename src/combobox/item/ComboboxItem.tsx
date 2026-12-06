@@ -1,15 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  NativeButtonProps,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useComboboxRowContext } from '../row/ComboboxRowContext'
@@ -104,25 +98,12 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
     'onPointerMove',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxItemState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ComboboxItemContextProvider value={{ selected, highlighted, disabled }}>
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         id={id()}
         role={isRow ? 'gridcell' : 'option'}
         tabindex={highlighted() ? 0 : -1}

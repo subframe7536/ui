@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
@@ -14,13 +13,9 @@ import {
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { useDialogContext } from '../root/DialogRootContext'
 
 const COMPOSITE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'])
@@ -264,24 +259,11 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
     'onKeyDown',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DialogPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       id={props.id ?? ctx.popupId()}
       role={ctx.role()}
       hidden={!ctx.mounted() ? true : undefined}

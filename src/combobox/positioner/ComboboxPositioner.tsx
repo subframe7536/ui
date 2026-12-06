@@ -1,18 +1,15 @@
 import type { ReferenceElement } from '@floating-ui/dom'
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import { Render } from '../../internals/render'
 import type {
   Align,
   BaseUIComponentProps,
   CollisionAvoidance,
   CollisionBoundary,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
   Side,
 } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -239,22 +236,6 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     'collisionAvoidance',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxPositionerState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <ComboboxPositionerContextProvider
       value={{
@@ -271,6 +252,9 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
       }}
     >
       <Render
+        defaultTag="div"
+        render={props.render}
+        state={state}
         role="presentation"
         hidden={!ctx.mounted()}
         data-open={ctx.open() ? '' : undefined}

@@ -1,15 +1,10 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
@@ -50,24 +45,11 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
 
   const rest = omit(props, 'render', 'id', 'class', 'style', 'onClick')
 
-  const Render = (p: RenderElementProps<'label'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxLabelState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <label {...(p as ElementPropsOf<'label'>)} />
-  }
-
   return (
     <Render
+      defaultTag="label"
+      render={props.render}
+      state={state}
       id={id()}
       for={ctx.id()}
       {...rest}

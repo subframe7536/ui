@@ -1,13 +1,8 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { EMPTY_STATE, createId } from '../../internals/utils'
 import { useDialogContext } from '../root/DialogRootContext'
 
@@ -41,24 +36,10 @@ export function DialogTitle(props: DialogTitleProps): JSX.Element {
 
   const rest = omit(props, 'render', 'class', 'style', 'id', 'ref')
 
-  const Render = (p: RenderElementProps<'h2'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: DialogTitleState) => JSX.Element)(
-          p as Record<string, unknown>,
-          EMPTY_STATE,
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <h2 {...(p as ElementPropsOf<'h2'>)} />
-  }
-
   return (
     <Render
+      defaultTag="h2"
+      render={props.render}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}

@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -6,15 +5,9 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { createOutsidePressHandlers } from '../../internals/overlay/outside-press'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
+import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
-import type {
-  Align,
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-  Side,
-} from '../../internals/types'
+import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 import { useListEmpty } from '../utils/parts'
 
@@ -237,24 +230,11 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
 
   const rest = omit(props, 'render', 'id', 'initialFocus', 'finalFocus', 'class', 'style', 'ref')
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxPopupState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       id={props.id ?? ctx.popupId()}
       role={ctx.inputInsidePopup() ? 'dialog' : undefined}
       tabindex={props.tabindex ?? -1}

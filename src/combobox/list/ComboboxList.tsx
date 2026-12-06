@@ -1,14 +1,9 @@
-import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack, Show } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
-import type {
-  BaseUIComponentProps,
-  ElementPropsOf,
-  IntrinsicElementTag,
-  RenderElementProps,
-} from '../../internals/types'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
 import { ComboboxCollection } from '../collection/ComboboxCollection'
 import { useComboboxPositionerContext } from '../positioner/ComboboxPositionerContext'
 import { useComboboxDerivedItemsContext, useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -82,24 +77,11 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
     'onMouseLeave',
   )
 
-  const Render = (p: RenderElementProps<'div'>): JSX.Element => {
-    if (typeof props.render === 'function') {
-      return untrack(() =>
-        (props.render as (p: Record<string, unknown>, s: ComboboxListState) => JSX.Element)(
-          p as Record<string, unknown>,
-          state(),
-        ),
-      )
-    }
-    if (typeof props.render === 'string') {
-      const Tag = dynamic(() => props.render as IntrinsicElementTag)
-      return <Tag {...(p as Record<string, unknown>)} />
-    }
-    return <div {...(p as ElementPropsOf<'div'>)} />
-  }
-
   return (
     <Render
+      defaultTag="div"
+      render={props.render}
+      state={state}
       id={props.id ?? ctx.listId()}
       role={ctx.grid() ? 'grid' : 'listbox'}
       tabindex={props.tabindex ?? -1}
