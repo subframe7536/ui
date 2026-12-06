@@ -1058,6 +1058,20 @@ function generateTypesTs(mod, parts) {
     ].join('\n')
   }
 
+  const inlineExport = `export const ${exportName} = createMultipleTypes(typesMd, [${parts
+    .map((p) => `'${p.name}'`)
+    .join(', ')}] as const)`
+  if (inlineExport.length <= 100) {
+    return [
+      "import { createMultipleTypes } from '../../../src/utils/createTypes'",
+      '',
+      "import typesMd from './types.md?raw'",
+      '',
+      inlineExport,
+      '',
+    ].join('\n')
+  }
+
   const partNamesList = parts.map((p) => `  '${p.name}',`).join('\n')
   return [
     "import { createMultipleTypes } from '../../../src/utils/createTypes'",
@@ -1091,6 +1105,7 @@ function normalizeMarkdown(s) {
 
 function main() {
   const checkOnly = process.argv.includes('--check')
+  const mdOnly = process.argv.includes('--md-only')
 
   const modules = fs
     .readdirSync(SRC_DIR, { withFileTypes: true })
@@ -1158,8 +1173,12 @@ function main() {
       }
     } else {
       fs.mkdirSync(targetDir, { recursive: true })
-      fs.writeFileSync(mdPath, mdContent, 'utf8')
-      fs.writeFileSync(tsPath, tsContent, 'utf8')
+      if (!fs.existsSync(mdPath) || readFile(mdPath) !== mdContent) {
+        fs.writeFileSync(mdPath, mdContent, 'utf8')
+      }
+      if (!mdOnly && (!fs.existsSync(tsPath) || readFile(tsPath) !== tsContent)) {
+        fs.writeFileSync(tsPath, tsContent, 'utf8')
+      }
     }
   }
 

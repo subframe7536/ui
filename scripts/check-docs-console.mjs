@@ -39,13 +39,34 @@ function collectDemoFiles(dir, out = []) {
   return out
 }
 
-// Ensure gitignored auto-generated docs API files exist (e.g. on a fresh CI checkout).
-const sampleGeneratedTypes = path.join(docsRoot, 'pages', 'components', 'dialog', 'types.md')
-if (!fs.existsSync(sampleGeneratedTypes)) {
-  const gen = spawnSync(process.execPath, [path.join(__dirname, 'generate-docs-api.mjs')], {
-    cwd: projectRoot,
-    stdio: 'inherit',
-  })
+function hasMissingGeneratedTypesMd(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === 'demos') {
+        continue
+      }
+      if (hasMissingGeneratedTypesMd(full)) {
+        return true
+      }
+    } else if (entry.name === 'types.ts' && !fs.existsSync(path.join(dir, 'types.md'))) {
+      return true
+    }
+  }
+  return false
+}
+
+// Ensure gitignored auto-generated docs API markdown files exist (e.g. on a fresh CI checkout)
+// without modifying tracked `types.ts` files.
+if (hasMissingGeneratedTypesMd(path.join(docsRoot, 'pages'))) {
+  const gen = spawnSync(
+    process.execPath,
+    [path.join(__dirname, 'generate-docs-api.mjs'), '--md-only'],
+    {
+      cwd: projectRoot,
+      stdio: 'inherit',
+    },
+  )
   if (gen.status !== 0) {
     process.exit(gen.status ?? 1)
   }
