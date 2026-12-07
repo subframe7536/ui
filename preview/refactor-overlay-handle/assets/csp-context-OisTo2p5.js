@@ -1,0 +1,1 @@
+import{t as e}from"./create-context-provider-COjWxJcM.js";var[t,n]=e(`CSP`,{nonce:()=>void 0,disableStyleElements:()=>!1});export{n as t};
