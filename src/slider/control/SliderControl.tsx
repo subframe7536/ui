@@ -5,7 +5,7 @@ import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
-import { getEventTarget } from '../../internals/overlay/dom'
+import { getEventTarget, safelyChangePointerCapture } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import type { SliderRootState } from '../root/SliderRoot'
@@ -540,12 +540,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       setValueFromPointer(finger, SLIDER_REASONS.trackPress, event)
     }
 
-    if (typeof event.pointerId === 'number' && typeof control.setPointerCapture === 'function') {
-      try {
-        control.setPointerCapture(event.pointerId)
-      } catch {
-        // Ignore in jsdom or synthetic pointer events.
-      }
+    if (typeof event.pointerId === 'number') {
+      safelyChangePointerCapture(control, event.pointerId, 'setPointerCapture')
     }
 
     moveCountRef.current = 0

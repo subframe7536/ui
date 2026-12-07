@@ -1,16 +1,30 @@
 import { createTimeout } from '../../internals/timeout-manager'
 import type { TimeoutController } from '../../internals/timeout-manager'
 
-export interface TimerInfo {
-  timeout?: TimeoutController | undefined
-  /** Timestamp of the last time the timeout started running. */
-  start: number
-  /** Full timeout duration, used to restart a timer that elapsed while throttled. */
-  delay: number
-  /** Time left before the toast auto-dismisses, excluding any paused time. */
-  remaining: number
-  callback: () => void
-}
+export type ToastTimerEntry =
+  | {
+      readonly status: 'running'
+      readonly timeout: TimeoutController
+      /** Timestamp of the last time the timeout started running. */
+      readonly start: number
+      /** Full timeout duration, used to restart a timer that elapsed while throttled. */
+      readonly delay: number
+      /** Time left before the toast auto-dismisses, excluding any paused time. */
+      readonly remaining: number
+      readonly callback: () => void
+    }
+  | {
+      readonly status: 'paused'
+      /** Full timeout duration, used to restart a timer that elapsed while throttled. */
+      readonly delay: number
+      /** Time left before the toast auto-dismisses, excluding any paused time. */
+      readonly remaining: number
+      readonly callback: () => void
+    }
+
+export type TimerInfo = ToastTimerEntry
+
+type TimerPoolState = 'running' | 'paused' | 'disposed'
 
 export interface CreateToastTimerPoolOptions {
   isExpandedOrOutOfFocusNow: () => boolean
@@ -30,13 +44,12 @@ export interface ToastTimerPool {
  * Manages auto-dismiss timers for active toasts with pause/resume accounting.
  */
 export function createToastTimerPool(options: CreateToastTimerPoolOptions): ToastTimerPool {
-  const timers = new Map<string, TimerInfo>()
-  let areTimersPaused = false
-  let areTimersSuspended = false
+  const timers = new Map<string, ToastTimerEntry>()
+  let poolState: TimerPoolState = 'running'
 
   function resetPausedStateIfNoTimersRemain() {
-    if (timers.size === 0) {
-      areTimersPaused = false
+    if (timers.size === 0 && poolState === 'paused') {
+      poolState = 'running'
     }
   }
 
@@ -45,81 +58,116 @@ export function createToastTimerPool(options: CreateToastTimerPoolOptions): Toas
     resetPausedStateIfNoTimersRemain()
   }
 
-  function stopTimers() {
-    timers.forEach((timer) => {
-      if (timer.timeout?.isStarted()) {
-        timer.timeout.clear()
-        timer.remaining = Math.max(timer.remaining - (Date.now() - timer.start), 0)
-      }
+  function startEntry(
+    id: string,
+    delay: number,
+    remaining: number,
+    callback: () => void,
+    existingTimeout?: TimeoutController,
+  ): ToastTimerEntry {
+    const resolvedRemaining = remaining > 0 ? remaining : delay
+    const timeout = existingTimeout ?? createTimeout()
+    timeout.start(resolvedRemaining, () => {
+      handleTimerFired(id)
+      callback()
     })
+    return {
+      status: 'running',
+      timeout,
+      start: Date.now(),
+      delay,
+      remaining: resolvedRemaining,
+      callback,
+    }
+  }
+
+  function pauseEntry(entry: ToastTimerEntry): ToastTimerEntry {
+    if (entry.status !== 'running') {
+      return entry
+    }
+    const elapsed = entry.timeout.isStarted() ? Date.now() - entry.start : 0
+    entry.timeout.clear()
+    return {
+      status: 'paused',
+      delay: entry.delay,
+      remaining: Math.max(entry.remaining - elapsed, 0),
+      callback: entry.callback,
+    }
+  }
+
+  function stopTimers() {
+    for (const [id, entry] of timers.entries()) {
+      if (entry.status === 'running') {
+        timers.set(id, pauseEntry(entry))
+      }
+    }
   }
 
   function startTimers() {
-    timers.forEach((timer, id) => {
-      timer.remaining = timer.remaining > 0 ? timer.remaining : timer.delay
-      timer.timeout ??= createTimeout()
-      timer.timeout.start(timer.remaining, () => {
-        handleTimerFired(id)
-        timer.callback()
-      })
-      timer.start = Date.now()
-    })
+    for (const [id, entry] of timers.entries()) {
+      const existingTimeout = entry.status === 'running' ? entry.timeout : undefined
+      timers.set(id, startEntry(id, entry.delay, entry.remaining, entry.callback, existingTimeout))
+    }
   }
 
   function pauseTimers() {
-    if (areTimersPaused) {
+    if (poolState !== 'running') {
       return
     }
-    areTimersPaused = true
+    poolState = 'paused'
     stopTimers()
   }
 
   function resumeTimers() {
-    if (!areTimersPaused) {
+    if (poolState !== 'paused') {
       return
     }
-    areTimersPaused = false
-    if (!areTimersSuspended) {
-      startTimers()
-    }
+    poolState = 'running'
+    startTimers()
   }
 
   function clearTimers() {
-    timers.forEach((timer) => {
-      timer.timeout?.clear()
-    })
+    for (const entry of timers.values()) {
+      if (entry.status === 'running') {
+        entry.timeout.clear()
+      }
+    }
     timers.clear()
-    areTimersPaused = false
+    if (poolState === 'paused') {
+      poolState = 'running'
+    }
   }
 
   function clearTimer(id: string) {
-    const timer = timers.get(id)
-    timer?.timeout?.clear()
+    const entry = timers.get(id)
+    if (entry?.status === 'running') {
+      entry.timeout.clear()
+    }
     timers.delete(id)
     resetPausedStateIfNoTimersRemain()
   }
 
   function scheduleTimer(id: string, delay: number, callback: () => void) {
-    const start = Date.now()
-    const shouldStartActive = !areTimersSuspended && !options.isExpandedOrOutOfFocusNow()
-    const currentTimeout = shouldStartActive ? createTimeout() : undefined
+    const existing = timers.get(id)
+    if (existing?.status === 'running') {
+      existing.timeout.clear()
+    }
 
-    currentTimeout?.start(delay, () => {
-      handleTimerFired(id)
-      callback()
-    })
-
-    timers.set(id, {
-      timeout: currentTimeout,
-      start,
-      delay,
-      remaining: delay,
-      callback,
-    })
+    const shouldStartActive = poolState !== 'disposed' && !options.isExpandedOrOutOfFocusNow()
+    if (shouldStartActive) {
+      timers.set(id, startEntry(id, delay, delay, callback))
+    } else {
+      timers.set(id, {
+        status: 'paused',
+        delay,
+        remaining: delay,
+        callback,
+      })
+    }
   }
 
   function dispose() {
-    areTimersSuspended = true
+    poolState = 'disposed'
     stopTimers()
     clearTimers()
   }

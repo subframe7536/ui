@@ -254,36 +254,12 @@ export function PreviewCardRoot<Payload = unknown>(
       return
     }
     const delayMs = untrack(closeDelay)
-    if (delayMs > 0) {
-      scheduleClose(delayMs, () => {
-        if (!pointerInPopup && !pointerInTrigger) {
-          setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
-        }
-      })
-    } else {
-      setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
-    }
+    hover.scheduleClose(delayMs, () => {
+      if (delayMs <= 0 || (!pointerInPopup && !pointerInTrigger)) {
+        setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
+      }
+    })
     parentCtx?.handleSubtreeMouseLeave(event)
-  }
-
-  function scheduleOpen(delay: number, fn: () => void) {
-    hover.scheduleOpen(delay, fn)
-  }
-
-  function cancelPendingOpen() {
-    hover.cancelOpen()
-  }
-
-  function scheduleClose(delay: number, fn: () => void) {
-    hover.scheduleClose(delay, fn)
-  }
-
-  function cancelPendingClose() {
-    hover.cancelClose()
-  }
-
-  function stopSafePolygonTracking() {
-    hover.stopSafePolygon()
   }
 
   function startSafePolygonTracking(origin: readonly [number, number], closeDelayMs: number) {
@@ -296,15 +272,11 @@ export function PreviewCardRoot<Payload = unknown>(
       isInsideTarget: (target, anchor) =>
         Boolean((target && containsComposed(anchor, target)) || isNodeInPopupSubtree(target)),
       onExitSafeArea(event) {
-        if (closeDelayMs > 0) {
-          scheduleClose(closeDelayMs, () => {
-            if (!pointerInPopup && !pointerInTrigger) {
-              setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
-            }
-          })
-        } else {
-          setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
-        }
+        hover.scheduleClose(closeDelayMs, () => {
+          if (closeDelayMs <= 0 || (!pointerInPopup && !pointerInTrigger)) {
+            setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
+          }
+        })
       },
     })
   }
@@ -403,12 +375,12 @@ export function PreviewCardRoot<Payload = unknown>(
     notifyAncestorPointerEnter,
     handleSubtreeMouseLeave,
     setOpen,
-    scheduleOpen,
-    cancelPendingOpen,
-    scheduleClose,
-    cancelPendingClose,
+    scheduleOpen: hover.scheduleOpen,
+    cancelPendingOpen: hover.cancelOpen,
+    scheduleClose: hover.scheduleClose,
+    cancelPendingClose: hover.cancelClose,
     startSafePolygonTracking,
-    stopSafePolygonTracking,
+    stopSafePolygonTracking: hover.stopSafePolygon,
   }
 
   // Register with parent PreviewCardRoot if nested.

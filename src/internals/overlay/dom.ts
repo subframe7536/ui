@@ -24,6 +24,23 @@ export function getEventTarget(event: Event): EventTarget | null {
   return event.target
 }
 
+export function safelyChangePointerCapture(
+  element: Element,
+  pointerId: number,
+  method: 'setPointerCapture' | 'releasePointerCapture',
+): void {
+  const pointerCaptureMethod = element[method]
+  if (typeof pointerCaptureMethod !== 'function') {
+    return
+  }
+
+  try {
+    pointerCaptureMethod.call(element, pointerId)
+  } catch {
+    // Capture can throw `NotFoundError` for synthetic PointerEvents or once the pointer is gone.
+  }
+}
+
 export function compareDomPosition(a: Node | null | undefined, b: Node | null | undefined): number {
   if (!a || !b || a === b) {
     return 0
@@ -74,7 +91,7 @@ export function isGeckoEngine(): boolean {
   return /Gecko\/\d/i.test(ua) && !/like Gecko/i.test(ua)
 }
 
-function getComposedParent(node: Node): Node | null {
+export function getComposedParent(node: Node): Node | null {
   if (isElement(node) && node.assignedSlot) {
     return node.assignedSlot
   }

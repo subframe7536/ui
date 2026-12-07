@@ -1,7 +1,11 @@
 import type { Accessor } from 'solid-js'
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
 
-import { containsComposed } from '../../internals/overlay/dom'
+import {
+  containsComposed,
+  getEventTarget,
+  safelyChangePointerCapture,
+} from '../../internals/overlay/dom'
 import {
   applyDirectionalDamping,
   getDismissDirection,
@@ -35,6 +39,33 @@ export interface ToastSwipeController {
   handleSwipeEnd: (event: PointerEvent) => void
 }
 
+type SwipeIntent =
+  | { readonly kind: 'undetermined' }
+  | {
+      readonly kind: 'locked'
+      readonly direction: SwipeDirection
+      maxDisplacement: number
+      cancelled: boolean
+    }
+
+type ToastSwipeSession =
+  | { readonly status: 'idle' }
+  | {
+      readonly status: 'swiping'
+      readonly pointerId: number
+      readonly abortController: AbortController
+      readonly initialTransform: { x: number; y: number; scale: number }
+      dragStartPos: { x: number; y: number }
+      swipeCancelBaseline: { x: number; y: number }
+      dragOffset: { x: number; y: number }
+      isFirstPointerMove: boolean
+      isRealSwipe: boolean
+      lockedDirection: 'horizontal' | 'vertical' | null
+      intent: SwipeIntent
+    }
+
+const IDLE_SESSION: ToastSwipeSession = { status: 'idle' }
+
 /**
  * Manages pointer swipe-to-dismiss gestures, damping, direction locking, and reset state for a toast.
  */
@@ -45,24 +76,15 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
     SwipeDirection | undefined
   >(undefined)
   const [isSwiping, setIsSwiping] = createSignal(false)
-  const [isRealSwipe, setIsRealSwipe] = createSignal(false)
   const [dragOffset, setDragOffset] = createSignal({ x: 0, y: 0 })
   const [initialTransform, setInitialTransform] = createSignal({ x: 0, y: 0, scale: 1 })
-  const [lockedDirection, setLockedDirection] = createSignal<'horizontal' | 'vertical' | null>(null)
 
-  let dragStartPos = { x: 0, y: 0 }
-  let initialTransformSnapshot = { x: 0, y: 0, scale: 1 }
-  let intendedSwipeDirection: SwipeDirection | undefined
-  let maxSwipeDisplacement = 0
-  let cancelledSwipe = false
-  let swipeCancelBaseline = { x: 0, y: 0 }
-  let isFirstPointerMove = false
-  let dragOffsetSnapshot = { x: 0, y: 0 }
-  let activePointerId: number | null = null
-  let dragAbortController: AbortController | null = null
+  let session: ToastSwipeSession = IDLE_SESSION
 
   function setResolvedDragOffset(nextDragOffset: { x: number; y: number }) {
-    dragOffsetSnapshot = nextDragOffset
+    if (session.status === 'swiping') {
+      session.dragOffset = nextDragOffset
+    }
     setDragOffset(nextDragOffset)
   }
 
@@ -73,8 +95,10 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
   }
 
   onCleanup(() => {
-    dragAbortController?.abort()
-    dragAbortController = null
+    if (session.status === 'swiping') {
+      session.abortController.abort()
+      session = IDLE_SESSION
+    }
   })
 
   // Non-passive touchmove listener blocks native scrolling while dragging on iOS.
@@ -86,8 +110,8 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
       }
 
       function preventDefaultTouchMove(event: TouchEvent) {
-        const target = (event.composedPath()[0] ?? event.target) as Node | null
-        if (activePointerId === null || !target || !containsComposed(element!, target)) {
+        const target = getEventTarget(event) as Node | null
+        if (session.status !== 'swiping' || !target || !containsComposed(element!, target)) {
           return
         }
         event.preventDefault()
@@ -101,20 +125,19 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
   )
 
   function handleSwipeEnd(event: PointerEvent) {
-    if (event.pointerId !== activePointerId) {
+    if (session.status !== 'swiping' || event.pointerId !== session.pointerId) {
       return
     }
 
-    activePointerId = null
-    dragAbortController?.abort()
-    dragAbortController = null
+    const active = session
+    session = IDLE_SESSION
+    active.abortController.abort()
     setIsSwiping(false)
-    setIsRealSwipe(false)
-    setLockedDirection(null)
 
-    const deltaX = dragOffsetSnapshot.x - initialTransformSnapshot.x
-    const deltaY = dragOffsetSnapshot.y - initialTransformSnapshot.y
+    const deltaX = active.dragOffset.x - active.initialTransform.x
+    const deltaY = active.dragOffset.y - active.initialTransform.y
     const dirs = untrack(options.swipeDirections)
+    const cancelledSwipe = active.intent.kind === 'locked' && active.intent.cancelled
     const dismissDirection =
       event.type === 'pointercancel' || cancelledSwipe
         ? undefined
@@ -124,7 +147,7 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
       setCurrentSwipeDirection(dismissDirection)
       options.onDismiss()
     } else {
-      setResolvedDragOffset({ x: initialTransformSnapshot.x, y: initialTransformSnapshot.y })
+      setResolvedDragOffset({ x: active.initialTransform.x, y: active.initialTransform.y })
       setCurrentSwipeDirection(undefined)
     }
   }
@@ -141,7 +164,7 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
       options.onPauseTimers()
     }
 
-    const target = (event.composedPath()[0] ?? event.target) as HTMLElement | null
+    const target = getEventTarget(event) as HTMLElement | null
     const isInteractiveElement =
       target &&
       typeof target.closest === 'function' &&
@@ -151,87 +174,89 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
       return
     }
 
-    cancelledSwipe = false
-    intendedSwipeDirection = undefined
-    maxSwipeDisplacement = 0
-    activePointerId = event.pointerId
-    dragStartPos = { x: event.clientX, y: event.clientY }
-    swipeCancelBaseline = dragStartPos
+    if (session.status === 'swiping') {
+      session.abortController.abort()
+    }
 
+    const dragStartPos = { x: event.clientX, y: event.clientY }
     const element = event.currentTarget as HTMLElement
     const transform = getElementTransform(element)
-    initialTransformSnapshot = transform
+    const abortController = new AbortController()
+
+    session = {
+      status: 'swiping',
+      pointerId: event.pointerId,
+      abortController,
+      initialTransform: transform,
+      dragStartPos,
+      swipeCancelBaseline: dragStartPos,
+      dragOffset: { x: transform.x, y: transform.y },
+      isFirstPointerMove: true,
+      isRealSwipe: false,
+      lockedDirection: null,
+      intent: { kind: 'undetermined' },
+    }
+
     setInitialTransform(transform)
-    setResolvedDragOffset({ x: transform.x, y: transform.y })
+    setDragOffset({ x: transform.x, y: transform.y })
 
     options.onSetHovering(true)
     setIsSwiping(true)
-    setIsRealSwipe(false)
-    setLockedDirection(null)
-    isFirstPointerMove = true
-
-    dragAbortController?.abort()
-    const controller = new AbortController()
-    dragAbortController = controller
 
     const doc = element.ownerDocument
-    doc.addEventListener('pointerup', handleSwipeEnd, { signal: controller.signal })
-    doc.addEventListener('pointercancel', handleSwipeEnd, { signal: controller.signal })
+    doc.addEventListener('pointerup', handleSwipeEnd, { signal: abortController.signal })
+    doc.addEventListener('pointercancel', handleSwipeEnd, { signal: abortController.signal })
 
-    if (typeof element.setPointerCapture === 'function') {
-      try {
-        element.setPointerCapture(event.pointerId)
-      } catch {
-        // Ignore NotFoundError for synthetic PointerEvents in tests.
-      }
-    }
+    safelyChangePointerCapture(element, event.pointerId, 'setPointerCapture')
   }
 
   function handlePointerMove(event: PointerEvent) {
-    if (!untrack(swipeEnabled) || event.pointerId !== activePointerId) {
+    if (
+      !untrack(swipeEnabled) ||
+      session.status !== 'swiping' ||
+      event.pointerId !== session.pointerId
+    ) {
       return
     }
 
     event.preventDefault()
 
-    if (isFirstPointerMove) {
-      dragStartPos = { x: event.clientX, y: event.clientY }
-      isFirstPointerMove = false
+    if (session.isFirstPointerMove) {
+      session.dragStartPos = { x: event.clientX, y: event.clientY }
+      session.isFirstPointerMove = false
     }
 
     const { clientY, clientX, movementX, movementY } = event
 
-    swipeCancelBaseline = updateSwipeCancelBaseline(
-      swipeCancelBaseline,
+    session.swipeCancelBaseline = updateSwipeCancelBaseline(
+      session.swipeCancelBaseline,
       { x: clientX, y: clientY },
       { x: movementX ?? 0, y: movementY ?? 0 },
     )
 
-    const deltaX = clientX - dragStartPos.x
-    const deltaY = clientY - dragStartPos.y
-    const cancelDeltaY = clientY - swipeCancelBaseline.y
-    const cancelDeltaX = clientX - swipeCancelBaseline.x
+    const deltaX = clientX - session.dragStartPos.x
+    const deltaY = clientY - session.dragStartPos.y
+    const cancelDeltaY = clientY - session.swipeCancelBaseline.y
+    const cancelDeltaX = clientX - session.swipeCancelBaseline.x
 
     const dirs = untrack(options.swipeDirections)
     const hasHorizontal = dirs.includes('left') || dirs.includes('right')
     const hasVertical = dirs.includes('up') || dirs.includes('down')
-    let resolvedLockedDirection = untrack(lockedDirection)
 
-    if (!untrack(isRealSwipe) && Math.hypot(deltaX, deltaY) >= MIN_DRAG_THRESHOLD) {
-      setIsRealSwipe(true)
+    if (!session.isRealSwipe && Math.hypot(deltaX, deltaY) >= MIN_DRAG_THRESHOLD) {
+      session.isRealSwipe = true
       if (hasHorizontal && hasVertical) {
-        resolvedLockedDirection = Math.abs(deltaX) > Math.abs(deltaY) ? 'horizontal' : 'vertical'
-        setLockedDirection(resolvedLockedDirection)
+        session.lockedDirection = Math.abs(deltaX) > Math.abs(deltaY) ? 'horizontal' : 'vertical'
       }
     }
 
-    if (!intendedSwipeDirection) {
+    if (session.intent.kind === 'undetermined') {
       let candidate: SwipeDirection | undefined
-      if (resolvedLockedDirection === 'vertical') {
+      if (session.lockedDirection === 'vertical') {
         if (deltaY !== 0) {
           candidate = deltaY > 0 ? 'down' : 'up'
         }
-      } else if (resolvedLockedDirection === 'horizontal') {
+      } else if (session.lockedDirection === 'horizontal') {
         if (deltaX !== 0) {
           candidate = deltaX > 0 ? 'right' : 'left'
         }
@@ -242,32 +267,38 @@ export function createToastSwipe(options: CreateToastSwipeOptions): ToastSwipeCo
       }
 
       if (candidate && dirs.includes(candidate)) {
-        intendedSwipeDirection = candidate
-        maxSwipeDisplacement = getDisplacement(candidate, deltaX, deltaY)
+        session.intent = {
+          kind: 'locked',
+          direction: candidate,
+          maxDisplacement: getDisplacement(candidate, deltaX, deltaY),
+          cancelled: false,
+        }
         setCurrentSwipeDirection(candidate)
       }
     } else {
-      const direction = intendedSwipeDirection
+      const { direction } = session.intent
       const currentDisplacement = getDisplacement(direction, cancelDeltaX, cancelDeltaY)
-      maxSwipeDisplacement = Math.max(maxSwipeDisplacement, currentDisplacement)
+      session.intent.maxDisplacement = Math.max(session.intent.maxDisplacement, currentDisplacement)
 
       if (currentDisplacement > SWIPE_THRESHOLD) {
-        cancelledSwipe = false
+        session.intent.cancelled = false
         setCurrentSwipeDirection(direction)
-      } else if (shouldCancelReverseSwipe(dirs, maxSwipeDisplacement, currentDisplacement)) {
-        cancelledSwipe = true
+      } else if (
+        shouldCancelReverseSwipe(dirs, session.intent.maxDisplacement, currentDisplacement)
+      ) {
+        session.intent.cancelled = true
       }
     }
 
     const dampedDelta = applyDirectionalDamping(deltaX, deltaY, dirs)
-    let newOffsetX = initialTransformSnapshot.x
-    let newOffsetY = initialTransformSnapshot.y
+    let newOffsetX = session.initialTransform.x
+    let newOffsetY = session.initialTransform.y
 
-    if (resolvedLockedDirection !== 'vertical' && hasHorizontal) {
+    if (session.lockedDirection !== 'vertical' && hasHorizontal) {
       newOffsetX += dampedDelta.x
     }
 
-    if (resolvedLockedDirection !== 'horizontal' && hasVertical) {
+    if (session.lockedDirection !== 'horizontal' && hasVertical) {
       newOffsetY += dampedDelta.y
     }
 

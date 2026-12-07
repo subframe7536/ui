@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 
 import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import {
@@ -16,13 +16,12 @@ import { createHighlightProjection } from '../../internals/highlight-projection'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { useOverlayHandle } from '../../internals/overlay/handle'
+import { createHoverController } from '../../internals/overlay/hover'
 import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
 import { REASONS } from '../../internals/reasons'
-import { createTimeout } from '../../internals/timeout-manager'
 import { createTransitionStatus } from '../../internals/transition-status'
 import { createTypeahead } from '../../internals/typeahead'
 import type { Align, Side } from '../../internals/types'
@@ -579,32 +578,9 @@ export function MenuRootInternal<Payload = unknown>(
     ownerDocument: typeof document !== 'undefined' ? document : undefined,
   }
 
-  // Hover & safe-polygon timers
-  const openTimeout = createTimeout()
-  const closeTimeout = createTimeout()
-  let releaseSafePolygonListener: (() => void) | undefined
-
-  function clearSafePolygonListener() {
-    if (releaseSafePolygonListener) {
-      releaseSafePolygonListener()
-      releaseSafePolygonListener = undefined
-    }
-  }
-
-  function cancelHoverClose() {
-    closeTimeout.clear()
-    clearSafePolygonListener()
-  }
-
-  function cancelHoverTimers() {
-    openTimeout.clear()
-    closeTimeout.clear()
-    clearSafePolygonListener()
-  }
-
-  onCleanup(() => {
-    cancelHoverTimers()
-  })
+  const hover = createHoverController()
+  const cancelHoverClose = hover.cancelClose
+  const cancelHoverTimers = hover.clearAll
 
   function setOpen(
     nextOpen: boolean,
@@ -703,38 +679,24 @@ export function MenuRootInternal<Payload = unknown>(
     nextPayload: Payload | undefined,
     closeDelay: number,
   ) {
-    cancelHoverTimers()
     setActiveHoverConfig({ openOnHover: true, closeDelay })
-
     const doOpen = () => {
       setOpen(true, REASONS.triggerHover, event, triggerEl, {
         triggerId,
         payload: nextPayload,
       })
     }
-
-    if (delay <= 0) {
-      doOpen()
-    } else {
-      openTimeout.start(delay, doOpen)
-    }
+    hover.scheduleOpen(delay, doOpen)
   }
 
   function scheduleHoverClose(closeDelay: number, event: Event) {
-    openTimeout.clear()
-    closeTimeout.clear()
-    clearSafePolygonListener()
+    hover.clearAll()
 
     const startCloseTimer = (closeEvent: Event) => {
-      closeTimeout.clear()
-      if (closeDelay <= 0) {
+      const doClose = () => {
         setOpen(false, REASONS.triggerHover, closeEvent)
-      } else {
-        const doClose = () => {
-          setOpen(false, REASONS.triggerHover, closeEvent)
-        }
-        closeTimeout.start(closeDelay, doClose)
       }
+      hover.scheduleClose(closeDelay, doClose)
     }
 
     const triggerEl = untrack(triggerElement)
@@ -750,22 +712,18 @@ export function MenuRootInternal<Payload = unknown>(
       const popupRect = popEl.getBoundingClientRect()
 
       if (popupRect.width > 0 && popupRect.height > 0) {
-        releaseSafePolygonListener = attachEventListener(
-          document,
-          'pointermove',
-          // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
-          (moveEvent: PointerEvent) => {
-            const target = moveEvent.target
-            if ((isNode(target) && containsComposed(triggerEl, target)) || containsInTree(target)) {
-              cancelHoverClose()
-              return
-            }
-            if (!isPointerInSafeArea(moveEvent, untrack(side), triggerEl, popEl, origin)) {
-              clearSafePolygonListener()
-              startCloseTimer(moveEvent)
-            }
-          },
-        )
+        hover.startSafePolygon({
+          eventType: 'pointermove',
+          origin,
+          isActive: () => untrack(open),
+          getAnchor: () => untrack(triggerElement),
+          getFloating: () => untrack(popupElement),
+          getSide: () => untrack(side),
+          isInsideTarget: (target, anchor) =>
+            Boolean((isNode(target) && containsComposed(anchor, target)) || containsInTree(target)),
+          onEnterInside: cancelHoverClose,
+          onExitSafeArea: startCloseTimer,
+        })
         return
       }
     }

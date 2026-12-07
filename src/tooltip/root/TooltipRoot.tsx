@@ -187,26 +187,6 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     }
   }
 
-  function scheduleOpen(delay: number, fn: () => void) {
-    hover.scheduleOpen(delay, fn)
-  }
-
-  function cancelPendingOpen() {
-    hover.cancelOpen()
-  }
-
-  function scheduleClose(delay: number, fn: () => void) {
-    hover.scheduleClose(delay, fn)
-  }
-
-  function cancelPendingClose() {
-    hover.cancelClose()
-  }
-
-  function stopSafePolygonTracking() {
-    hover.stopSafePolygon()
-  }
-
   function startSafePolygonTracking(origin: readonly [number, number], closeDelayMs: number) {
     hover.startSafePolygon({
       origin,
@@ -215,15 +195,11 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
       getFloating: () => untrack(popupElement) ?? untrack(positionerElement),
       getSide: () => untrack(side),
       onExitSafeArea(event) {
-        if (closeDelayMs > 0) {
-          scheduleClose(closeDelayMs, () => {
-            if (!untrack(isPointerInPopup) && !untrack(isPointerInTrigger)) {
-              setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
-            }
-          })
-        } else {
-          setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
-        }
+        hover.scheduleClose(closeDelayMs, () => {
+          if (closeDelayMs <= 0 || (!untrack(isPointerInPopup) && !untrack(isPointerInTrigger))) {
+            setOpen(false, createOverlayChangeEventDetails(REASONS.triggerHover, event))
+          }
+        })
       },
     })
   }
@@ -353,12 +329,12 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     setIsPointerInTrigger,
     registerTrigger,
     setOpen,
-    scheduleOpen,
-    cancelPendingOpen,
-    scheduleClose,
-    cancelPendingClose,
+    scheduleOpen: hover.scheduleOpen,
+    cancelPendingOpen: hover.cancelOpen,
+    scheduleClose: hover.scheduleClose,
+    cancelPendingClose: hover.cancelClose,
     startSafePolygonTracking,
-    stopSafePolygonTracking,
+    stopSafePolygonTracking: hover.stopSafePolygon,
   }
 
   root.registerHandle(contextValue)

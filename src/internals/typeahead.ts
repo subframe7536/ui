@@ -12,6 +12,12 @@ export interface CreateTypeaheadOptions<TItem> {
   timeoutMs?: number
 }
 
+type TypeaheadState =
+  | { readonly status: 'idle' }
+  | { readonly status: 'typing'; readonly buffer: string }
+
+const IDLE_STATE: TypeaheadState = { status: 'idle' }
+
 let defaultCollator: Intl.Collator | undefined
 
 function getDefaultCollator(): Intl.Collator {
@@ -39,11 +45,11 @@ export function isTypeaheadKey(event: KeyboardEvent): boolean {
 
 export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
   const timeoutMs = options.timeoutMs ?? 500
-  let buffer = ''
+  let state: TypeaheadState = IDLE_STATE
   const timer = createTimeout()
 
   function reset() {
-    buffer = ''
+    state = IDLE_STATE
     timer.clear()
   }
 
@@ -51,11 +57,12 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     if (!isTypeaheadKey(event)) {
       return false
     }
-    if (event.key === ' ' && buffer.length === 0) {
+    if (event.key === ' ' && state.status === 'idle') {
       return false
     }
 
-    buffer += event.key
+    const nextBuffer = (state.status === 'typing' ? state.buffer : '') + event.key
+    state = { status: 'typing', buffer: nextBuffer }
     timer.start(timeoutMs, reset)
 
     const items = untrack(options.items)
@@ -64,17 +71,17 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     }
 
     const activeIndex = options.getActiveIndex?.() ?? -1
-    let isRepeatedChar = buffer.length > 1
+    let isRepeatedChar = nextBuffer.length > 1
     if (isRepeatedChar) {
-      const firstChar = buffer[0]
-      for (let i = 1; i < buffer.length; i += 1) {
-        if (buffer[i] !== firstChar) {
+      const firstChar = nextBuffer[0]
+      for (let i = 1; i < nextBuffer.length; i += 1) {
+        if (nextBuffer[i] !== firstChar) {
           isRepeatedChar = false
           break
         }
       }
     }
-    const searchQuery = isRepeatedChar ? buffer[0]! : buffer
+    const searchQuery = isRepeatedChar ? nextBuffer[0]! : nextBuffer
     const startIndex = isRepeatedChar ? (activeIndex + 1) % items.length : Math.max(0, activeIndex)
 
     for (let offset = 0; offset < items.length; offset += 1) {
@@ -96,7 +103,7 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     handleKeyDown,
     reset,
     get isTyping() {
-      return buffer.length > 0
+      return state.status === 'typing'
     },
   }
 }
