@@ -20,7 +20,7 @@ export interface CollapsiblePanelDimensions {
 
 export interface CreateCollapsiblePanelOptions {
   context: CollapsibleRootContextValue
-  id: Accessor<string | undefined>
+  id: Accessor<string | JSX.RemoveAttribute>
   hiddenUntilFound: Accessor<boolean>
   keepMounted: Accessor<boolean>
 }
@@ -299,7 +299,7 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
 
   const panel = createCollapsiblePanel({
     context,
-    id: () => (typeof props.id === 'string' ? props.id : undefined),
+    id: () => props.id,
     hiddenUntilFound,
     keepMounted,
   })

@@ -45,7 +45,7 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
   })
 
   const id = useManagedIdRegistration(
-    () => (typeof props.id === 'string' && props.id ? props.id : undefined),
+    () => props.id,
     itemContext.defaultTriggerId,
     itemContext.setTriggerId,
   )
@@ -53,14 +53,8 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
   const button = createButtonBehavior({
     disabled,
     nativeButton: isNativeButton,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : undefined,
-    type: () =>
-      props.type === 'button' || props.type === 'submit' || props.type === 'reset'
-        ? props.type
-        : undefined,
+    tabIndex: () => props.tabindex,
+    type: () => props.type,
   })
 
   const state: AccordionTriggerState = mergeGetterState(itemContext.state, {

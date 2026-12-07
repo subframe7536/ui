@@ -38,14 +38,8 @@ export function Button(props: ButtonProps): JSX.Element {
     disabled,
     focusableWhenDisabled,
     nativeButton: isNativeButton,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : undefined,
-    type: () =>
-      props.type === 'button' || props.type === 'submit' || props.type === 'reset'
-        ? props.type
-        : undefined,
+    tabIndex: () => props.tabindex,
+    type: () => props.type,
   })
 
   const state: ButtonState = {

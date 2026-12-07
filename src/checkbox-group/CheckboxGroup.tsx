@@ -100,7 +100,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   // The group is the field's control and takes its name from `aria-labelledby`.
   useLabelableId({ id: null })
 
-  const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'checkbox-group')
+  const id = createId(() => props.id, 'checkbox-group')
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
 
   const controlRef: { current: HTMLElement | null } = {
@@ -183,9 +183,6 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     registerControlId: labelable.registerControlId,
   }
 
-  const externalAriaDescribedBy = (): string | undefined =>
-    typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined
-
   const rest = omit(
     props,
     'allValues',
@@ -207,7 +204,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
         id={props.id}
         role="group"
         aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}
-        aria-describedby={labelable.getAriaDescribedBy(externalAriaDescribedBy())}
+        aria-describedby={labelable.getAriaDescribedBy(props['aria-describedby'])}
         data-disabled={disabled() ? '' : undefined}
         data-valid={state.valid === true ? '' : undefined}
         data-invalid={state.valid === false ? '' : undefined}
