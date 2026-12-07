@@ -251,12 +251,8 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     disabled,
     nativeButton,
     focusableWhenDisabled: () => true,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string' ? props.tabindex : 0,
-    type: () =>
-      props.type === 'button' || props.type === 'submit' || props.type === 'reset'
-        ? props.type
-        : undefined,
+    tabIndex: () => (props.tabindex === false ? undefined : props.tabindex) ?? 0,
+    type: () => props.type,
   })
 
   const handlePointerEnter = (event: PointerEvent): void => {

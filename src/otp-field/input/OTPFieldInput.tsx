@@ -97,15 +97,10 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     },
   })
 
-  const ariaLabel = (): string | undefined =>
-    index() === 0
-      ? undefined
-      : typeof props['aria-label'] === 'string'
-        ? props['aria-label']
-        : undefined
-  const inheritedLabel = (): string | undefined =>
-    (typeof props['aria-labelledby'] === 'string' ? props['aria-labelledby'] : undefined) ??
-    root.inputAriaLabelledBy()
+  const ariaLabel = (): string | JSX.RemoveAttribute =>
+    index() === 0 ? undefined : props['aria-label']
+  const inheritedLabel = (): string | JSX.RemoveAttribute =>
+    (props['aria-labelledby'] || undefined) ?? root.inputAriaLabelledBy()
 
   // Keep DOM input value synchronized with displayedValue (including when invalid chars are rejected
   // or a change is canceled).
