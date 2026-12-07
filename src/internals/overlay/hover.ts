@@ -10,6 +10,7 @@ import type { Point } from './safe-polygon'
 
 export interface SafePolygonOptions {
   origin?: Point | undefined
+  eventType?: 'mousemove' | 'pointermove'
   isActive: () => boolean
   getAnchor: () => HTMLElement | undefined
   getFloating: () => HTMLElement | undefined
@@ -39,69 +40,97 @@ export interface HoverController {
   clearAll: () => void
 }
 
+type HoverTimerState = 'idle' | 'opening' | 'closing'
+
+type SafePolygonState =
+  | { readonly status: 'idle' }
+  | { readonly status: 'tracking'; readonly release: () => void }
+
+type OutsideMaskState =
+  | { readonly status: 'inactive' }
+  | {
+      readonly status: 'active'
+      readonly scopeElement: HTMLElement
+      readonly triggerElement: HTMLElement
+      readonly floatingElement: HTMLElement
+      readonly release: () => void
+    }
+
+const IDLE_SAFE_POLYGON: SafePolygonState = { status: 'idle' }
+const INACTIVE_OUTSIDE_MASK: OutsideMaskState = { status: 'inactive' }
+
 /**
  * Shared controller for hover open/close timers, safe-polygon mouse corridors, and optional
  * `pointer-events: none` outside masks (used by `NavigationMenu`).
  */
 export function createHoverController(): HoverController {
-  const openTimeout = createTimeout()
-  const closeTimeout = createTimeout()
+  const timer = createTimeout()
 
-  let cleanupSafePolygon: (() => void) | undefined
-  let blockedScopeEl: HTMLElement | null = null
-  let blockedTriggerEl: HTMLElement | null = null
-  let blockedFloatingEl: HTMLElement | null = null
-  let releaseBlockedMoveListener: (() => void) | undefined
+  let timerState: HoverTimerState = 'idle'
+  let safePolygonState: SafePolygonState = IDLE_SAFE_POLYGON
+  let outsideMaskState: OutsideMaskState = INACTIVE_OUTSIDE_MASK
+
+  function clearTimer(): void {
+    timer.clear()
+    timerState = 'idle'
+  }
 
   function stopSafePolygon(): void {
-    cleanupSafePolygon?.()
-    cleanupSafePolygon = undefined
+    if (safePolygonState.status === 'tracking') {
+      const { release } = safePolygonState
+      safePolygonState = IDLE_SAFE_POLYGON
+      release()
+    }
   }
 
   function restoreOutsidePointerEvents(): void {
-    releaseBlockedMoveListener?.()
-    releaseBlockedMoveListener = undefined
-    if (blockedScopeEl) {
-      blockedScopeEl.style.pointerEvents = ''
-      blockedScopeEl = null
-    }
-    if (blockedTriggerEl) {
-      blockedTriggerEl.style.pointerEvents = ''
-      blockedTriggerEl = null
-    }
-    if (blockedFloatingEl) {
-      blockedFloatingEl.style.pointerEvents = ''
-      blockedFloatingEl = null
+    if (outsideMaskState.status === 'active') {
+      const { release, scopeElement, triggerElement, floatingElement } = outsideMaskState
+      outsideMaskState = INACTIVE_OUTSIDE_MASK
+      release()
+      scopeElement.style.pointerEvents = ''
+      triggerElement.style.pointerEvents = ''
+      floatingElement.style.pointerEvents = ''
     }
   }
 
   function scheduleOpen(delayMs: number, callback: () => void): void {
-    closeTimeout.clear()
+    clearTimer()
     stopSafePolygon()
     if (delayMs <= 0) {
-      openTimeout.clear()
       callback()
       return
     }
-    openTimeout.start(delayMs, callback)
+    timerState = 'opening'
+    timer.start(delayMs, () => {
+      timerState = 'idle'
+      callback()
+    })
   }
 
   function cancelOpen(): void {
-    openTimeout.clear()
+    if (timerState === 'opening') {
+      clearTimer()
+    }
   }
 
   function scheduleClose(delayMs: number, callback: () => void): void {
-    openTimeout.clear()
+    clearTimer()
     if (delayMs <= 0) {
-      closeTimeout.clear()
       callback()
       return
     }
-    closeTimeout.start(delayMs, callback)
+    timerState = 'closing'
+    timer.start(delayMs, () => {
+      timerState = 'idle'
+      callback()
+    })
   }
 
   function cancelClose(): void {
-    closeTimeout.clear()
+    if (timerState === 'closing') {
+      clearTimer()
+    }
     stopSafePolygon()
   }
 
@@ -114,7 +143,8 @@ export function createHoverController(): HoverController {
     }
 
     const doc = anchor.ownerDocument
-    cleanupSafePolygon = attachEventListener(doc, 'mousemove', (event) => {
+    const eventType = options.eventType ?? 'mousemove'
+    const release = attachEventListener(doc, eventType, (event) => {
       if (!options.isActive()) {
         stopSafePolygon()
         return
@@ -155,6 +185,8 @@ export function createHoverController(): HoverController {
       stopSafePolygon()
       options.onExitSafeArea(event)
     })
+
+    safePolygonState = { status: 'tracking', release }
   }
 
   function blockOutsidePointerEvents(options: OutsidePointerMaskOptions): void {
@@ -166,15 +198,12 @@ export function createHoverController(): HoverController {
       safeSide = 'bottom',
       originPointer,
     } = options
-    blockedScopeEl = scopeElement
-    blockedTriggerEl = triggerElement
-    blockedFloatingEl = floatingElement
     scopeElement.style.pointerEvents = 'none'
     triggerElement.style.pointerEvents = 'auto'
     floatingElement.style.pointerEvents = 'auto'
 
     const doc = scopeElement.ownerDocument
-    releaseBlockedMoveListener = attachEventListener(
+    const release = attachEventListener(
       doc,
       'mousemove',
       (event) => {
@@ -207,11 +236,18 @@ export function createHoverController(): HoverController {
       },
       true,
     )
+
+    outsideMaskState = {
+      status: 'active',
+      scopeElement,
+      triggerElement,
+      floatingElement,
+      release,
+    }
   }
 
   function clearAll(): void {
-    openTimeout.clear()
-    closeTimeout.clear()
+    clearTimer()
     stopSafePolygon()
     restoreOutsidePointerEvents()
   }

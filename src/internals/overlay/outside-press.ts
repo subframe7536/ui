@@ -15,13 +15,28 @@ export interface OutsidePressOptions {
   pressEvent?: OutsidePressMode | (() => OutsidePressMode)
 }
 
-interface PendingPointer {
-  event: PointerEvent
-  startX: number
-  startY: number
-  timeoutId: ReturnType<typeof setTimeout>
-  valid: boolean
-}
+type PendingPointer =
+  | {
+      readonly status: 'valid'
+      readonly event: PointerEvent
+      readonly startX: number
+      readonly startY: number
+      readonly timeoutId: ReturnType<typeof setTimeout>
+    }
+  | {
+      readonly status: 'invalid'
+      readonly timeoutId: ReturnType<typeof setTimeout>
+    }
+
+type OutsidePressGestureState =
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'pressed-inside' }
+  | { readonly kind: 'awaiting-intentional-click' }
+  | { readonly kind: 'suppressing-click'; readonly timeoutId: ReturnType<typeof setTimeout> }
+
+type OutsidePressLifecycle = 'active' | 'disposed'
+
+const IDLE_GESTURE: OutsidePressGestureState = { kind: 'idle' }
 
 export interface OutsidePressHandlers {
   dispose: () => void
@@ -34,11 +49,8 @@ export interface OutsidePressHandlers {
 
 export function createOutsidePressHandlers(options: OutsidePressOptions): OutsidePressHandlers {
   const pendingPointers = new Map<number, PendingPointer>()
-  let disposed = false
-  let pressStartedInside = false
-  let sawPressWhileOpen = false
-  let suppressNextOutsideClick = false
-  let suppressTimeoutId: ReturnType<typeof setTimeout> | undefined
+  let lifecycle: OutsidePressLifecycle = 'active'
+  let gesture: OutsidePressGestureState = IDLE_GESTURE
   let lastPointerType = ''
 
   const resolvePressEvent = (pointerType: string): 'sloppy' | 'intentional' => {
@@ -52,11 +64,11 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
     return pointerType === 'touch' ? mode.touch : mode.mouse
   }
 
-  const clearSuppressTimeout = () => {
-    if (suppressTimeoutId !== undefined) {
-      clearTimeout(suppressTimeoutId)
-      suppressTimeoutId = undefined
+  const transitionGesture = (next: OutsidePressGestureState): void => {
+    if (gesture.kind === 'suppressing-click') {
+      clearTimeout(gesture.timeoutId)
     }
+    gesture = next
   }
 
   const clearPointer = (event: PointerEvent): PendingPointer | undefined => {
@@ -70,19 +82,19 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
 
   return {
     dispose: () => {
-      if (disposed) {
+      if (lifecycle === 'disposed') {
         return
       }
 
-      disposed = true
-      clearSuppressTimeout()
+      lifecycle = 'disposed'
+      transitionGesture(IDLE_GESTURE)
       for (const pending of pendingPointers.values()) {
         clearTimeout(pending.timeoutId)
       }
       pendingPointers.clear()
     },
     pointerdown: (event) => {
-      if (disposed) {
+      if (lifecycle === 'disposed') {
         return
       }
 
@@ -93,17 +105,12 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
 
       if (options.isInside(target)) {
         if (event.button === 0 && !event.ctrlKey) {
-          pressStartedInside = true
-          sawPressWhileOpen = false
-          suppressNextOutsideClick = false
-          clearSuppressTimeout()
+          transitionGesture({ kind: 'pressed-inside' })
         }
         return
       }
 
-      pressStartedInside = false
-      suppressNextOutsideClick = false
-      clearSuppressTimeout()
+      transitionGesture(IDLE_GESTURE)
       lastPointerType = event.pointerType
 
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || !options.isEnabled()) {
@@ -111,7 +118,7 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
       }
 
       if (resolvePressEvent(event.pointerType) === 'intentional') {
-        sawPressWhileOpen = true
+        transitionGesture({ kind: 'awaiting-intentional-click' })
         return
       }
 
@@ -121,59 +128,68 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
       }
 
       clearPointer(event)
-      const pending: PendingPointer = {
-        event,
-        startX: event.clientX,
-        startY: event.clientY,
-        timeoutId: setTimeout(() => {
-          if (pendingPointers.get(event.pointerId) === pending) {
-            pendingPointers.delete(event.pointerId)
+      const timeoutId = setTimeout(() => {
+        if (pendingPointers.get(event.pointerId)?.timeoutId === timeoutId) {
+          pendingPointers.delete(event.pointerId)
+        }
+      }, 1000)
+      const pending: PendingPointer = event.defaultPrevented
+        ? { status: 'invalid', timeoutId }
+        : {
+            status: 'valid',
+            event,
+            startX: event.clientX,
+            startY: event.clientY,
+            timeoutId,
           }
-        }, 1000),
-        valid: !event.defaultPrevented,
-      }
       pendingPointers.set(event.pointerId, pending)
       if (pendingPointers.size > 1) {
-        for (const p of pendingPointers.values()) {
-          p.valid = false
+        for (const [id, entry] of pendingPointers.entries()) {
+          if (entry.status === 'valid') {
+            pendingPointers.set(id, { status: 'invalid', timeoutId: entry.timeoutId })
+          }
         }
       }
     },
     pointermove: (event) => {
-      if (disposed) {
+      if (lifecycle === 'disposed') {
         return
       }
 
       const pending = pendingPointers.get(event.pointerId)
       if (
-        pending &&
+        pending?.status === 'valid' &&
         (Math.abs(event.clientX - pending.startX) > 5 ||
           Math.abs(event.clientY - pending.startY) > 5)
       ) {
-        pending.valid = false
+        pendingPointers.set(event.pointerId, {
+          status: 'invalid',
+          timeoutId: pending.timeoutId,
+        })
       }
     },
     pointerup: (event) => {
-      if (disposed) {
+      if (lifecycle === 'disposed') {
         return
       }
 
       const target = getEventTarget(event)
-      if (pressStartedInside) {
-        pressStartedInside = false
+      if (gesture.kind === 'pressed-inside') {
         if (isNode(target) && !options.isInside(target)) {
-          suppressNextOutsideClick = true
-          clearSuppressTimeout()
-          suppressTimeoutId = setTimeout(() => {
-            suppressTimeoutId = undefined
-            suppressNextOutsideClick = false
+          const timeoutId = setTimeout(() => {
+            if (gesture.kind === 'suppressing-click' && gesture.timeoutId === timeoutId) {
+              gesture = IDLE_GESTURE
+            }
           }, 0)
+          transitionGesture({ kind: 'suppressing-click', timeoutId })
+        } else {
+          transitionGesture(IDLE_GESTURE)
         }
       }
 
       const pending = clearPointer(event)
       if (
-        pending?.valid &&
+        pending?.status === 'valid' &&
         pendingPointers.size === 0 &&
         resolvePressEvent(event.pointerType) === 'sloppy' &&
         options.isEnabled()
@@ -182,18 +198,15 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
       }
     },
     pointercancel: (event) => {
-      if (disposed) {
+      if (lifecycle === 'disposed') {
         return
       }
 
-      pressStartedInside = false
-      sawPressWhileOpen = false
-      suppressNextOutsideClick = false
-      clearSuppressTimeout()
+      transitionGesture(IDLE_GESTURE)
       clearPointer(event)
     },
     click: (event) => {
-      if (disposed || resolvePressEvent(lastPointerType) !== 'intentional') {
+      if (lifecycle === 'disposed' || resolvePressEvent(lastPointerType) !== 'intentional') {
         return
       }
 
@@ -209,17 +222,16 @@ export function createOutsidePressHandlers(options: OutsidePressOptions): Outsid
         return
       }
 
-      if (suppressNextOutsideClick) {
-        clearSuppressTimeout()
-        suppressNextOutsideClick = false
+      if (gesture.kind === 'suppressing-click') {
+        transitionGesture(IDLE_GESTURE)
         return
       }
 
-      if (event.detail !== 0 && !sawPressWhileOpen) {
+      if (event.detail !== 0 && gesture.kind !== 'awaiting-intentional-click') {
         return
       }
 
-      sawPressWhileOpen = false
+      transitionGesture(IDLE_GESTURE)
       options.onPress(event)
     },
   }

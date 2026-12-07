@@ -27,6 +27,22 @@ export interface PressAndHoldController {
   isActive: () => boolean
 }
 
+type PressAndHoldState =
+  | { readonly status: 'idle' }
+  | { readonly status: 'starting'; readonly releaseListeners: () => void }
+  | {
+      readonly status: 'delaying'
+      readonly delayTimer: ReturnType<typeof setTimeout>
+      readonly releaseListeners: () => void
+    }
+  | {
+      readonly status: 'repeating'
+      readonly repeatTimer: ReturnType<typeof setInterval>
+      readonly releaseListeners: () => void
+    }
+
+const IDLE_STATE: PressAndHoldState = { status: 'idle' }
+
 /**
  * Auto-repeating pointer hold controller for stepper buttons (`NumberField`) and scroll controls.
  */
@@ -34,37 +50,46 @@ export function createPressAndHold(options: CreatePressAndHoldOptions): PressAnd
   const initialDelayMs = options.initialDelayMs ?? 400
   const repeatIntervalMs = options.repeatIntervalMs ?? 60
 
-  let delayTimer: ReturnType<typeof setTimeout> | undefined
-  let repeatTimer: ReturnType<typeof setInterval> | undefined
-  let active = false
-  let attachedWindow: Window | undefined
+  let state: PressAndHoldState = IDLE_STATE
 
   const handleGlobalRelease = (): void => {
     stop()
   }
 
-  function detachGlobalListeners(): void {
-    if (!attachedWindow) {
-      return
+  function attachGlobalListeners(win: Window | undefined): () => void {
+    if (!win) {
+      return () => {}
     }
-    attachedWindow.removeEventListener('pointerup', handleGlobalRelease, true)
-    attachedWindow.removeEventListener('pointercancel', handleGlobalRelease, true)
-    attachedWindow.removeEventListener('mouseup', handleGlobalRelease, true)
-    attachedWindow.removeEventListener('blur', handleGlobalRelease)
-    attachedWindow = undefined
+    win.addEventListener('pointerup', handleGlobalRelease, true)
+    win.addEventListener('pointercancel', handleGlobalRelease, true)
+    win.addEventListener('mouseup', handleGlobalRelease, true)
+    win.addEventListener('blur', handleGlobalRelease)
+    return () => {
+      win.removeEventListener('pointerup', handleGlobalRelease, true)
+      win.removeEventListener('pointercancel', handleGlobalRelease, true)
+      win.removeEventListener('mouseup', handleGlobalRelease, true)
+      win.removeEventListener('blur', handleGlobalRelease)
+    }
   }
 
   function stop(): void {
-    active = false
-    if (delayTimer !== undefined) {
-      clearTimeout(delayTimer)
-      delayTimer = undefined
+    const prev = state
+    state = IDLE_STATE
+    switch (prev.status) {
+      case 'idle':
+        return
+      case 'starting':
+        prev.releaseListeners()
+        return
+      case 'delaying':
+        clearTimeout(prev.delayTimer)
+        prev.releaseListeners()
+        return
+      case 'repeating':
+        clearInterval(prev.repeatTimer)
+        prev.releaseListeners()
+        break
     }
-    if (repeatTimer !== undefined) {
-      clearInterval(repeatTimer)
-      repeatTimer = undefined
-    }
-    detachGlobalListeners()
   }
 
   function start(event?: PointerEvent | MouseEvent): void {
@@ -76,44 +101,45 @@ export function createPressAndHold(options: CreatePressAndHoldOptions): PressAnd
     }
 
     stop()
-    active = true
 
     const win =
       (event?.view as Window | null | undefined) ??
       (typeof window !== 'undefined' ? window : undefined)
-    if (win) {
-      attachedWindow = win
-      win.addEventListener('pointerup', handleGlobalRelease, true)
-      win.addEventListener('pointercancel', handleGlobalRelease, true)
-      win.addEventListener('mouseup', handleGlobalRelease, true)
-      win.addEventListener('blur', handleGlobalRelease)
-    }
+    const releaseListeners = attachGlobalListeners(win)
+    state = { status: 'starting', releaseListeners }
 
     options.onStep()
-    if (!active || options.isDisabled?.()) {
+    if (state.status !== 'starting' || options.isDisabled?.()) {
       stop()
       return
     }
 
-    delayTimer = setTimeout(() => {
-      delayTimer = undefined
-      if (!active || options.isDisabled?.()) {
+    const delayTimer = setTimeout(() => {
+      if (state.status !== 'delaying' || options.isDisabled?.()) {
         stop()
         return
       }
+      const { releaseListeners: activeRelease } = state
+      state = { status: 'starting', releaseListeners: activeRelease }
+
       options.onStep()
-      if (!active || options.isDisabled?.()) {
+      if (state.status !== 'starting' || options.isDisabled?.()) {
         stop()
         return
       }
-      repeatTimer = setInterval(() => {
-        if (!active || options.isDisabled?.()) {
+
+      const repeatTimer = setInterval(() => {
+        if (state.status !== 'repeating' || options.isDisabled?.()) {
           stop()
           return
         }
         options.onStep()
       }, repeatIntervalMs)
+
+      state = { status: 'repeating', repeatTimer, releaseListeners: activeRelease }
     }, initialDelayMs)
+
+    state = { status: 'delaying', delayTimer, releaseListeners }
   }
 
   if (getOwner()) {
@@ -123,6 +149,6 @@ export function createPressAndHold(options: CreatePressAndHoldOptions): PressAnd
   return {
     start,
     stop,
-    isActive: () => active,
+    isActive: () => state.status !== 'idle',
   }
 }

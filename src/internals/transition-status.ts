@@ -27,6 +27,15 @@ export interface TransitionStatusController {
   createElementRef: () => (element: HTMLElement) => void
 }
 
+type TransitionDriverState =
+  | { readonly phase: 'idle' }
+  | { readonly phase: 'entering-frame'; readonly gen: number; readonly rafId: number }
+  | { readonly phase: 'exiting-frame'; readonly gen: number; readonly rafId: number }
+  | { readonly phase: 'exiting-microtask'; readonly gen: number }
+  | { readonly phase: 'exiting-animations'; readonly gen: number }
+
+const IDLE_DRIVER_STATE: TransitionDriverState = { phase: 'idle' }
+
 function getFiniteAnimations(element: HTMLElement): Array<Animation> {
   if (typeof element.getAnimations !== 'function') {
     return []
@@ -41,8 +50,7 @@ export function createTransitionStatus(
   options: CreateTransitionStatusOptions,
 ): TransitionStatusController {
   const elements = new Set<HTMLElement>()
-  let rafId: number | undefined
-  let version = 0
+  let driverState: TransitionDriverState = IDLE_DRIVER_STATE
 
   const hasWebAnimations = (): boolean => {
     for (const el of elements) {
@@ -88,17 +96,20 @@ export function createTransitionStatus(
     return hasWebAnimations()
   })
 
-  function cancelPendingFrame() {
-    if (rafId !== undefined && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(rafId)
-      rafId = undefined
+  function transitionDriver(next: TransitionDriverState): void {
+    const prev = driverState
+    if (
+      (prev.phase === 'entering-frame' || prev.phase === 'exiting-frame') &&
+      typeof cancelAnimationFrame === 'function'
+    ) {
+      cancelAnimationFrame(prev.rafId)
     }
+    driverState = next
   }
 
   if (getOwner()) {
     onCleanup(() => {
-      version += 1
-      cancelPendingFrame()
+      transitionDriver(IDLE_DRIVER_STATE)
       elements.clear()
     })
   }
@@ -120,20 +131,19 @@ export function createTransitionStatus(
       return
     }
 
-    version += 1
-    const currentVersion = version
-    cancelPendingFrame()
+    transitionDriver(IDLE_DRIVER_STATE)
 
     if (isOpen) {
       if (typeof requestAnimationFrame === 'function') {
-        rafId = requestAnimationFrame(() => {
-          rafId = undefined
-          if (currentVersion !== version) {
+        const rafId = requestAnimationFrame(() => {
+          if (driverState.phase !== 'entering-frame' || driverState.gen !== gen) {
             return
           }
+          driverState = IDLE_DRIVER_STATE
           setSettledGen(gen)
           untrack(() => options.onOpenChangeComplete?.(true))
         })
+        driverState = { phase: 'entering-frame', gen, rafId }
       } else {
         untrack(() => options.onOpenChangeComplete?.(true))
       }
@@ -141,9 +151,15 @@ export function createTransitionStatus(
     }
 
     const finishClose = () => {
-      if (currentVersion !== version) {
+      if (
+        (driverState.phase !== 'exiting-frame' &&
+          driverState.phase !== 'exiting-microtask' &&
+          driverState.phase !== 'exiting-animations') ||
+        driverState.gen !== gen
+      ) {
         return
       }
+      driverState = IDLE_DRIVER_STATE
       setSettledGen(gen)
       untrack(() => options.onOpenChangeComplete?.(false))
     }
@@ -154,7 +170,10 @@ export function createTransitionStatus(
     }
 
     const checkExitAnimations = () => {
-      if (currentVersion !== version) {
+      if (
+        (driverState.phase !== 'exiting-frame' && driverState.phase !== 'exiting-microtask') ||
+        driverState.gen !== gen
+      ) {
         return
       }
 
@@ -168,6 +187,7 @@ export function createTransitionStatus(
         return
       }
 
+      driverState = { phase: 'exiting-animations', gen }
       void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
         finishClose()
       })
@@ -176,11 +196,12 @@ export function createTransitionStatus(
     // Wait a frame so Solid flushes `data-ending-style` / `data-closed` to the DOM
     // and CSS transitions start before querying `element.getAnimations()`.
     if (typeof requestAnimationFrame === 'function') {
-      rafId = requestAnimationFrame(() => {
-        rafId = undefined
+      const rafId = requestAnimationFrame(() => {
         checkExitAnimations()
       })
+      driverState = { phase: 'exiting-frame', gen, rafId }
     } else {
+      driverState = { phase: 'exiting-microtask', gen }
       queueMicrotask(checkExitAnimations)
     }
   })
