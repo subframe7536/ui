@@ -42,7 +42,7 @@ export interface TabsListContextValue {
   compositeItems: Accessor<Array<TabsTabRegistration>>
 }
 
-export const [TabsListContextProvider, useTabsListContext, useOptionalTabsListContext] =
+export const [TabsListContextProvider, useTabsListContext] =
   createContextProvider<TabsListContextValue>('TabsList')
 
 export const TabsListContext = TabsListContextProvider

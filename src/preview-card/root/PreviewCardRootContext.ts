@@ -89,17 +89,10 @@ export interface PreviewCardContextValue<Payload = unknown> {
   stopSafePolygonTracking: () => void
 }
 
-const [PreviewCardRootProvider, , useOptionalPreviewCardRootContext] =
-  createContextProvider<PreviewCardContextValue>('PreviewCardRoot')
-
-export { PreviewCardRootProvider, useOptionalPreviewCardRootContext }
-
-export function usePreviewCardRootContext(): PreviewCardContextValue {
-  const ctx = useOptionalPreviewCardRootContext()
-  if (!ctx) {
-    throw new Error(
+export const [PreviewCardRootProvider, usePreviewCardRootContext] =
+  createContextProvider<PreviewCardContextValue>('PreviewCardRoot', {
+    missingMessage:
       'Base UI: PreviewCardRootContext is missing. PreviewCard parts must be placed within <PreviewCard.Root>.',
-    )
-  }
-  return ctx
-}
+  })
+
+export const useOptionalPreviewCardRootContext = () => usePreviewCardRootContext(true)

@@ -117,7 +117,7 @@ export interface SelectContextValue {
   layerEntry: OverlayStackEntry
 }
 
-export const [SelectProvider, useSelectContext, useOptionalSelectContext] =
+export const [SelectProvider, useSelectContext] =
   createContextProvider<SelectContextValue>('Select')
 
 export interface SelectItemContextValue {
@@ -137,5 +137,9 @@ export interface SelectGroupContextValue {
   registerVisibleItem: () => () => void
 }
 
-export const [SelectGroupProvider, useSelectGroupContext, useOptionalSelectGroupContext] =
+export const [SelectGroupProvider, useSelectGroupContext] =
   createContextProvider<SelectGroupContextValue>('SelectGroup')
+
+export const useOptionalSelectContext = () => useSelectContext(true)
+
+export const useOptionalSelectGroupContext = () => useSelectGroupContext(true)

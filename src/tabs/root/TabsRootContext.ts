@@ -69,7 +69,7 @@ export interface TabsRootContextValue {
   getPanelIndex: (item: TabsPanelRegistration) => number
 }
 
-export const [TabsRootContextProvider, useTabsRootContext, useOptionalTabsRootContext] =
+export const [TabsRootContextProvider, useTabsRootContext] =
   createContextProvider<TabsRootContextValue>('TabsRoot')
 
 export const TabsRootContext = TabsRootContextProvider

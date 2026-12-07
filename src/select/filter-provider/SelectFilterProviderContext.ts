@@ -3,7 +3,7 @@ import type { Accessor } from 'solid-js'
 import { createContextProvider } from '../../internals/create-context-provider'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
-import { useOptionalSelectContext } from '../root/SelectRootContext'
+import { useSelectContext } from '../root/SelectRootContext'
 
 export const SELECT_FILTER_POPUP_CLOSE_REASON = 'popup-close' as const
 
@@ -82,11 +82,10 @@ export interface SelectFilterProviderContextValue {
     | undefined
 }
 
-export const [
-  SelectFilterProviderContextProvider,
-  useSelectFilterProviderContext,
-  useOptionalSelectFilterProviderContext,
-] = createContextProvider<SelectFilterProviderContextValue | null>('SelectFilterProvider', null)
+export const [SelectFilterProviderContextProvider, useSelectFilterProviderContext] =
+  createContextProvider<SelectFilterProviderContextValue | null>('SelectFilterProvider', {
+    defaultValue: null,
+  })
 
 export interface SelectFilterContextValue {
   /** The current filter input value (controlled or uncontrolled). */
@@ -115,7 +114,7 @@ export interface SelectFilterContextValue {
 }
 
 export function useSelectFilterPart(part: string): SelectFilterContextValue {
-  const ctx = useOptionalSelectContext()?.filter ?? null
+  const ctx = useSelectContext(true)?.filter ?? null
   if (!ctx) {
     throw new Error(
       `Base UI: <Select.${part}> must be placed in a select wrapped in <Select.FilterProvider>. ` +
@@ -126,3 +125,7 @@ export function useSelectFilterPart(part: string): SelectFilterContextValue {
   }
   return ctx
 }
+
+export const useOptionalSelectFilterProviderContext = (): ReturnType<
+  typeof useSelectFilterProviderContext
+> => useSelectFilterProviderContext()

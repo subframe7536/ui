@@ -115,7 +115,9 @@ export interface PopoverContextValue<Payload = unknown> {
   cancelHoverClose: () => void
 }
 
-const [PopoverProvider, usePopoverContext, useOptionalPopoverContext] =
+const [PopoverProvider, usePopoverContext] =
   createContextProvider<PopoverContextValue<any>>('Popover')
 
-export { PopoverProvider, useOptionalPopoverContext, usePopoverContext }
+export { PopoverProvider, usePopoverContext }
+
+export const useOptionalPopoverContext = () => usePopoverContext(true)

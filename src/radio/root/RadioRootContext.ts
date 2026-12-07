@@ -4,18 +4,10 @@ import type { RadioRootState } from './RadioRoot'
 
 export type RadioRootContextValue = RadioRootState
 
-const [RadioRootContextProvider, , useOptionalRadioRootContext] =
-  createContextProvider<RadioRootContextValue>('RadioRoot')
-
-export { RadioRootContextProvider }
-export const RadioRootContext = RadioRootContextProvider
-
-export function useRadioRootContext(): RadioRootContextValue {
-  const context = useOptionalRadioRootContext()
-  if (context === undefined) {
-    throw new Error(
+export const [RadioRootContextProvider, useRadioRootContext] =
+  createContextProvider<RadioRootContextValue>('RadioRoot', {
+    missingMessage:
       '@subf/ui: RadioRootContext is missing. Radio parts must be placed within <Radio.Root>.',
-    )
-  }
-  return context
-}
+  })
+
+export const RadioRootContext = RadioRootContextProvider
