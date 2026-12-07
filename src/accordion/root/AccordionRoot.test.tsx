@@ -455,7 +455,7 @@ describe('<Accordion.Root />', () => {
         <Accordion.Root>
           <Accordion.Item>
             <Accordion.Header>
-              <Accordion.Trigger nativeButton={false} render="span">
+              <Accordion.Trigger nativeButton={false} render={(p) => <span {...p} />}>
                 Trigger 1
               </Accordion.Trigger>
             </Accordion.Header>
@@ -494,7 +494,7 @@ describe('<Accordion.Root />', () => {
         <Accordion.Root>
           <Accordion.Item onOpenChange={onOpenChange}>
             <Accordion.Header>
-              <Accordion.Trigger nativeButton={false} render="span">
+              <Accordion.Trigger nativeButton={false} render={(p) => <span {...p} />}>
                 Trigger 1
               </Accordion.Trigger>
             </Accordion.Header>

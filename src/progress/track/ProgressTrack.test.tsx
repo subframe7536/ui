@@ -41,10 +41,9 @@ describe('<Progress.Track />', () => {
     expect(track.hasAttribute(ProgressTrackDataAttributes.complete)).toBe(false)
   })
 
-  it('supports string and function render props with functional class and style', () => {
+  it('supports function render prop with functional class and style', () => {
     render(() => (
       <Progress.Root value={50}>
-        <Progress.Track render="section" data-testid="tag-track" />
         <Progress.Track
           class={(state) => `track-${state.status}`}
           style={(state) => ({ height: state.status === 'progressing' ? '6px' : '4px' })}
@@ -54,8 +53,6 @@ describe('<Progress.Track />', () => {
         />
       </Progress.Root>
     ))
-
-    expect(screen.getByTestId('tag-track').tagName).toBe('SECTION')
 
     const fnTrack = screen.getByTestId('fn-track')
     expect(fnTrack.className).toBe('track-progressing')

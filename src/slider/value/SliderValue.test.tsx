@@ -125,7 +125,7 @@ describe('<Slider.Value />', () => {
       <Slider.Root defaultValue={50} orientation="vertical" disabled>
         <Slider.Value
           data-testid="value"
-          render="span"
+          render={(p) => <span {...p} />}
           class={(state) => `val-${state.orientation}`}
           style={(state) => ({ 'font-weight': state.disabled ? '400' : '700' })}
         />

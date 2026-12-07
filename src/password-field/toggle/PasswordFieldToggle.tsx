@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { getActiveElement } from '../../internals/overlay/dom'
 import { REASONS } from '../../internals/reasons'
@@ -48,7 +48,7 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
 
   const disabled = (): boolean => Boolean(root.state.disabled || props.disabled)
   const revealed = (): boolean => root.state.revealed
-  const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const nativeButton = (): boolean => props.nativeButton ?? true
 
   const button = createButtonBehavior({
     disabled,

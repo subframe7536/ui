@@ -2302,9 +2302,9 @@ describe('<NumberField.Root />', () => {
       expect(root.style.opacity).toBe('1')
     })
 
-    it('supports render prop as string tag or function', () => {
+    it('supports render prop as function', () => {
       render(() => (
-        <NumberField.Root render="section" data-testid="root">
+        <NumberField.Root render={(p) => <section {...p} />} data-testid="root">
           <NumberField.Input />
         </NumberField.Root>
       ))

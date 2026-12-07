@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Select } from '../index'
 
 describe('select.Separator', () => {
-  it('renders role="separator" and supports string and function render prop', () => {
+  it('renders role="separator" and supports function render prop', () => {
     render(() => (
       <Select.Root defaultOpen>
         <Select.Trigger>
@@ -14,7 +14,7 @@ describe('select.Separator', () => {
           <Select.Positioner>
             <Select.Popup>
               <Select.Item value="a">Alpha</Select.Item>
-              <Select.Separator class={() => 'sep-cls'} render="hr" />
+              <Select.Separator class={() => 'sep-cls'} render={(p) => <hr {...p} />} />
               <Select.Item value="b">Beta</Select.Item>
             </Select.Popup>
           </Select.Positioner>

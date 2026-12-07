@@ -48,7 +48,7 @@ By default, `<Switch.Root>` renders a `<span>` element to support enclosing labe
 ```tsx title="Sibling label pattern with a native button"
 <div>
   <label for="notifications-switch">Notifications</label>
-  <Switch.Root id="notifications-switch" nativeButton render="button">
+  <Switch.Root id="notifications-switch" nativeButton render={(props) => <button {...props} />}>
     <Switch.Thumb />
   </Switch.Root>
 </div>

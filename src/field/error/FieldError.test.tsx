@@ -359,19 +359,6 @@ describe('<Field.Error />', () => {
   })
 
   describe('prop: render', () => {
-    it('supports string tag render prop', () => {
-      render(() => (
-        <Field.Root>
-          <Field.Control />
-          <Field.Error data-testid="err" forceShow render="span">
-            Span Error
-          </Field.Error>
-        </Field.Root>
-      ))
-
-      expect(screen.getByTestId('err').tagName).toBe('SPAN')
-    })
-
     it('supports function render prop receiving props and FieldErrorState', () => {
       render(() => (
         <Field.Root invalid>

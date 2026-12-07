@@ -679,7 +679,7 @@ describe('popover.Root detached triggers', () => {
         <Popover.Trigger
           handle={handle}
           id="span-t"
-          render="span"
+          render={(p) => <span {...p} />}
           nativeButton={false}
           payload="KB"
         >

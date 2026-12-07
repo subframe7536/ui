@@ -54,15 +54,12 @@ describe('<Popover.Viewport />', () => {
     expect(viewport.style.opacity).toBe('1')
   })
 
-  it('supports render prop as string tag and function', () => {
+  it('supports function render prop', () => {
     render(() => (
       <Popover.Root open>
         <Popover.Portal>
           <Popover.Positioner>
             <Popover.Popup>
-              <Popover.Viewport data-testid="vp-tag" render="section">
-                Tag Body
-              </Popover.Viewport>
               <Popover.Viewport
                 data-testid="vp-fn"
                 render={(props, state) => (
@@ -76,10 +73,6 @@ describe('<Popover.Viewport />', () => {
         </Popover.Portal>
       </Popover.Root>
     ))
-
-    const vpTag = screen.getByTestId('vp-tag')
-    expect(vpTag.tagName).toBe('SECTION')
-    expect(vpTag.querySelector('[data-current]')?.textContent).toBe('Tag Body')
 
     const vpFn = screen.getByTestId('vp-fn')
     expect(vpFn.tagName).toBe('ARTICLE')

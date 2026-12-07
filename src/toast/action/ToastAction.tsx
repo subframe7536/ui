@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { Show, omit } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -32,7 +32,7 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
   const computedChildren = () => actionProps()?.children ?? props.children
   const shouldRender = () => isRenderableNode(computedChildren())
 
-  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = () => props.nativeButton ?? true
   const isDisabled = () => Boolean(props.disabled ?? actionProps()?.disabled)
 
   const button = createButtonBehavior({

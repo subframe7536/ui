@@ -31,7 +31,7 @@ describe('<Toast.Arrow />', () => {
     expect(arrow.style.position).toBe('absolute')
   })
 
-  it('supports function class/style, string style, and render prop (tag + function)', () => {
+  it('supports function class/style, string style, and function render prop', () => {
     render(() => (
       <Toast.Provider>
         <Toast.Positioner toast={toast} side="top" align="end">
@@ -42,7 +42,6 @@ describe('<Toast.Arrow />', () => {
               style={(state) => ({ opacity: state.side === 'top' ? '1' : '0' })}
             />
             <Toast.Arrow data-testid="arrow-str" style="color: green;" />
-            <Toast.Arrow data-testid="arrow-tag" render="span" />
             <Toast.Arrow
               data-testid="arrow-render"
               render={(props, state) => <i {...props} data-custom-align={state.align} />}
@@ -60,7 +59,6 @@ describe('<Toast.Arrow />', () => {
     expect(strEl.style.position).toBe('absolute')
     expect(strEl.style.color).toBe('green')
 
-    expect(screen.getByTestId('arrow-tag').tagName).toBe('SPAN')
     const renderEl = screen.getByTestId('arrow-render')
     expect(renderEl.tagName).toBe('I')
     expect(renderEl.getAttribute('data-custom-align')).toBe('end')

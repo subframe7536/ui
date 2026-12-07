@@ -110,19 +110,6 @@ describe('<Field.Description />', () => {
   })
 
   describe('prop: render', () => {
-    it('supports string tag render prop', () => {
-      render(() => (
-        <Field.Root>
-          <Field.Control />
-          <Field.Description render="span">Span hint</Field.Description>
-        </Field.Root>
-      ))
-
-      const desc = screen.getByText('Span hint')
-      expect(desc.tagName).toBe('SPAN')
-      expect(screen.getByRole('textbox').getAttribute('aria-describedby')).toBe(desc.id)
-    })
-
     it('supports function render prop with custom id and state', () => {
       render(() => (
         <Field.Root disabled>

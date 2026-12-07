@@ -237,10 +237,9 @@ describe('<Field.Control />', () => {
     expect(root.hasAttribute('data-focused')).toBe(false)
   })
 
-  it('supports string and function render props with reactive class, style, and data attributes', () => {
+  it('supports function render prop with reactive class, style, and data attributes', () => {
     render(() => (
       <Field.Root>
-        <Field.Control render="textarea" data-testid="tag-control" />
         <Field.Control
           defaultValue=""
           class={(state) => (state.filled ? 'ctrl-filled' : 'ctrl-empty')}
@@ -251,8 +250,6 @@ describe('<Field.Control />', () => {
         />
       </Field.Root>
     ))
-
-    expect(screen.getByTestId('tag-control').tagName).toBe('TEXTAREA')
 
     const fnControl = screen.getByTestId('fn-control')
     expect(fnControl.className).toBe('ctrl-empty')

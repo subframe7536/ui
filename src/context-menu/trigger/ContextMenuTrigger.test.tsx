@@ -102,18 +102,6 @@ describe('<ContextMenu.Trigger />', () => {
     expect(event.defaultPrevented).toBe(true)
   })
 
-  it('supports string tag render prop', () => {
-    render(() => (
-      <ContextMenu.Root>
-        <ContextMenu.Trigger render="article" data-testid="trigger">
-          Article
-        </ContextMenu.Trigger>
-      </ContextMenu.Root>
-    ))
-
-    expect(screen.getByTestId('trigger').tagName).toBe('ARTICLE')
-  })
-
   it('supports style callback receiving state', () => {
     render(() => (
       <ContextMenu.Root>

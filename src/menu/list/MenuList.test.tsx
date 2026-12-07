@@ -335,24 +335,6 @@ describe('<Menu.List />', () => {
     expect(popup.getAttribute('role')).toBe('menu')
   })
 
-  it('supports tag string render prop', () => {
-    render(() => (
-      <Menu.Root defaultOpen>
-        <Menu.Portal>
-          <Menu.Positioner>
-            <Menu.Popup>
-              <Menu.List render="ul" data-testid="list">
-                <Menu.Item render="li">One</Menu.Item>
-              </Menu.List>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
-    ))
-
-    expect(screen.getByTestId('list').tagName).toBe('UL')
-  })
-
   it('supports function render prop', () => {
     render(() => (
       <Menu.Root defaultOpen>

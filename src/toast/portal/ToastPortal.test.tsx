@@ -38,33 +38,22 @@ describe('<Toast.Portal />', () => {
     }
   })
 
-  it('supports function class/style and render prop (tag + function)', () => {
+  it('supports function class/style and function render prop', () => {
     render(() => (
-      <>
-        <Toast.Portal
-          data-testid="portal-tag"
-          render="section"
-          class={() => 'portal-cls'}
-          style={() => ({ opacity: '0.8' })}
-        >
-          Tag
-        </Toast.Portal>
-        <Toast.Portal
-          data-testid="portal-fn"
-          render={(props) => <aside {...props} data-custom="yes" />}
-        >
-          Fn
-        </Toast.Portal>
-      </>
+      <Toast.Portal
+        data-testid="portal-fn"
+        class={() => 'portal-cls'}
+        style={() => ({ opacity: '0.8' })}
+        render={(props) => <aside {...props} data-custom="yes" />}
+      >
+        Fn
+      </Toast.Portal>
     ))
-
-    const tagEl = screen.getByTestId('portal-tag')
-    expect(tagEl.tagName).toBe('SECTION')
-    expect(tagEl.className).toBe('portal-cls')
-    expect(tagEl.style.opacity).toBe('0.8')
 
     const fnEl = screen.getByTestId('portal-fn')
     expect(fnEl.tagName).toBe('ASIDE')
+    expect(fnEl.className).toBe('portal-cls')
+    expect(fnEl.style.opacity).toBe('0.8')
     expect(fnEl.getAttribute('data-custom')).toBe('yes')
   })
 })

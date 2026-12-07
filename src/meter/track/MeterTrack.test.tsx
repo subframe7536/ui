@@ -26,10 +26,9 @@ describe('<Meter.Track />', () => {
     expect(track.contains(screen.getByTestId('indicator'))).toBe(true)
   })
 
-  it('supports string and function render props with functional class and style', () => {
+  it('supports function render prop with functional class and style', () => {
     render(() => (
       <Meter.Root value={30}>
-        <Meter.Track render="section" data-testid="tag-track" />
         <Meter.Track
           class={() => 'track-cls'}
           style={() => ({ height: '8px' })}
@@ -37,8 +36,6 @@ describe('<Meter.Track />', () => {
         />
       </Meter.Root>
     ))
-
-    expect(screen.getByTestId('tag-track').tagName).toBe('SECTION')
 
     const fnTrack = screen.getByTestId('fn-track')
     expect(fnTrack.className).toBe('track-cls')

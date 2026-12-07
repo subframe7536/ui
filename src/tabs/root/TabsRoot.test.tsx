@@ -118,18 +118,6 @@ describe('<Tabs.Root />', () => {
     expect(root.getAttribute('data-state-orient')).toBe('vertical')
   })
 
-  it('supports render prop as a string tag name', () => {
-    render(() => (
-      <Tabs.Root render="article" data-testid="root">
-        <Tabs.List>
-          <Tabs.Tab value={0}>One</Tabs.Tab>
-        </Tabs.List>
-      </Tabs.Root>
-    ))
-
-    expect(screen.getByTestId('root').tagName).toBe('ARTICLE')
-  })
-
   describe('prop: children', () => {
     it('renders tabs and panels as direct children', () => {
       render(() => (
@@ -1311,10 +1299,10 @@ describe('<Tabs.Root />', () => {
       render(() => (
         <Tabs.Root defaultValue="a" onValueChange={onValueChange}>
           <Tabs.List>
-            <Tabs.Tab value="a" render="div" nativeButton={false}>
+            <Tabs.Tab value="a" render={(p) => <div {...p} />} nativeButton={false}>
               A
             </Tabs.Tab>
-            <Tabs.Tab value="b" render="div" nativeButton={false}>
+            <Tabs.Tab value="b" render={(p) => <div {...p} />} nativeButton={false}>
               B
             </Tabs.Tab>
           </Tabs.List>
@@ -1337,10 +1325,10 @@ describe('<Tabs.Root />', () => {
       render(() => (
         <Tabs.Root defaultValue="a" onValueChange={onValueChange}>
           <Tabs.List>
-            <Tabs.Tab value="a" render="div" nativeButton={false}>
+            <Tabs.Tab value="a" render={(p) => <div {...p} />} nativeButton={false}>
               A
             </Tabs.Tab>
-            <Tabs.Tab value="b" render="div" nativeButton={false}>
+            <Tabs.Tab value="b" render={(p) => <div {...p} />} nativeButton={false}>
               B
             </Tabs.Tab>
           </Tabs.List>

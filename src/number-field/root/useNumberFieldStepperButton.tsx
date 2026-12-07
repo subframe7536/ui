@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { createPressAndHold } from '../../internals/press-and-hold'
@@ -51,7 +51,7 @@ export function useNumberFieldStepperButton(
 
   const disabled = (): boolean => Boolean(props.disabled || root.state.disabled || isAtBoundary())
   const readOnly = (): boolean => root.state.readOnly
-  const isNative = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNative = (): boolean => props.nativeButton ?? true
 
   const pressReason: NumberFieldRoot.ChangeEventReason = isIncrement
     ? NUMBER_FIELD_REASONS.incrementPress

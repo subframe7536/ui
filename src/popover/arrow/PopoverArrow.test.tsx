@@ -68,14 +68,13 @@ describe('<Popover.Arrow />', () => {
     expect(arrowStr.style.color).toBe('blue')
   })
 
-  it('supports render prop as string tag and function', () => {
+  it('supports function render prop', () => {
     render(() => (
       <Popover.Root open>
         <Popover.Trigger>Trigger</Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner side="bottom" align="center">
             <Popover.Popup>
-              <Popover.Arrow data-testid="arrow-tag" render="span" />
               <Popover.Arrow
                 data-testid="arrow-fn"
                 render={(props, state) => <i {...props} data-custom-side={state.side} />}
@@ -86,7 +85,6 @@ describe('<Popover.Arrow />', () => {
       </Popover.Root>
     ))
 
-    expect(screen.getByTestId('arrow-tag').tagName).toBe('SPAN')
     const fnArrow = screen.getByTestId('arrow-fn')
     expect(fnArrow.tagName).toBe('I')
     expect(fnArrow.getAttribute('data-custom-side')).toBe('bottom')

@@ -2,17 +2,9 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
-import { createButtonBehavior, resolveIsNativeButton } from './button-behavior'
+import { createButtonBehavior } from './button-behavior'
 
 describe('button-behavior', () => {
-  it('infers nativeButton from render tag strings unless explicitly overridden', () => {
-    expect(resolveIsNativeButton(undefined, undefined)).toBe(true)
-    expect(resolveIsNativeButton(undefined, 'button')).toBe(true)
-    expect(resolveIsNativeButton(undefined, 'a')).toBe(false)
-    expect(resolveIsNativeButton(true, 'a')).toBe(true)
-    expect(resolveIsNativeButton(false, 'button')).toBe(false)
-  })
-
   it('handles native button disabled vs focusableWhenDisabled semantics', () => {
     const [disabled, setDisabled] = createSignal(true)
     const [focusable, setFocusable] = createSignal(false)

@@ -276,48 +276,32 @@ describe('select.Popup', () => {
       expect(popup.style.zIndex).toBe('10')
     })
 
-    it('supports function render prop, string render prop, and ref forwarding', () => {
+    it('supports function render prop and ref forwarding', () => {
       let popupEl: HTMLDivElement | undefined
 
       render(() => (
-        <div>
-          <Select.Root defaultOpen>
-            <Select.Trigger>
-              <Select.Value />
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Positioner>
-                <Select.Popup
-                  data-testid="fn-popup"
-                  ref={(el) => (popupEl = el)}
-                  render={(props, s) => <section {...props} data-is-open={String(s.open)} />}
-                >
-                  <Select.Item value="a">Alpha</Select.Item>
-                </Select.Popup>
-              </Select.Positioner>
-            </Select.Portal>
-          </Select.Root>
-          <Select.Root defaultOpen>
-            <Select.Trigger>
-              <Select.Value />
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Positioner>
-                <Select.Popup data-testid="str-popup" render="ul">
-                  <Select.Item value="b">Beta</Select.Item>
-                </Select.Popup>
-              </Select.Positioner>
-            </Select.Portal>
-          </Select.Root>
-        </div>
+        <Select.Root defaultOpen>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup
+                data-testid="fn-popup"
+                ref={(el) => (popupEl = el)}
+                render={(props, s) => <section {...props} data-is-open={String(s.open)} />}
+              >
+                <Select.Item value="a">Alpha</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
       ))
 
       const fnPopup = screen.getByTestId('fn-popup')
       expect(fnPopup.tagName).toBe('SECTION')
       expect(fnPopup.getAttribute('data-is-open')).toBe('true')
       expect(popupEl).toBe(fnPopup)
-
-      expect(screen.getByTestId('str-popup').tagName).toBe('UL')
     })
   })
 

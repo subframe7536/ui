@@ -68,7 +68,7 @@ By default, `<Checkbox.Root>` renders a `<span>` element to support enclosing la
 <CheckboxGroup aria-labelledby="protocols-label">
   <div>
     <label for="protocol-http">HTTP</label>
-    <Checkbox.Root id="protocol-http" value="http" nativeButton render="button">
+    <Checkbox.Root id="protocol-http" value="http" nativeButton render={(props) => <button {...props} />}>
       <Checkbox.Indicator />
     </Checkbox.Root>
   </div>

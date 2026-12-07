@@ -81,16 +81,13 @@ describe('<Toast.Content />', () => {
     expect(content.className).toBe('exp-front')
   })
 
-  it('supports render prop (string tag + function) and throws outside Toast.Root', () => {
+  it('supports function render prop and throws outside Toast.Root', () => {
     const toast: Toast.Root.ToastObject = { id: 't1', title: 'Title' }
 
     render(() => (
       <Toast.Provider>
         <Toast.Viewport>
           <Toast.Root toast={toast}>
-            <Toast.Content data-testid="c-tag" render="section">
-              Tag
-            </Toast.Content>
             <Toast.Content
               data-testid="c-fn"
               render={(props, state) => <article {...props} data-exp={String(state.expanded)} />}
@@ -102,7 +99,6 @@ describe('<Toast.Content />', () => {
       </Toast.Provider>
     ))
 
-    expect(screen.getByTestId('c-tag').tagName).toBe('SECTION')
     const fnEl = screen.getByTestId('c-fn')
     expect(fnEl.tagName).toBe('ARTICLE')
     expect(fnEl.getAttribute('data-exp')).toBe('false')

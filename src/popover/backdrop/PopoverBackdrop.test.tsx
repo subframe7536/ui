@@ -99,7 +99,7 @@ describe('<Popover.Backdrop />', () => {
     expect(screen.getByTestId('backdrop').style.pointerEvents).not.toBe('none')
   })
 
-  it('supports function class/style props, string style, and render prop (tag + function)', () => {
+  it('supports function class/style props, string style, and function render prop', () => {
     render(() => (
       <Popover.Root open>
         <Popover.Backdrop
@@ -108,7 +108,6 @@ describe('<Popover.Backdrop />', () => {
           style={(state) => ({ opacity: state.open ? '0.5' : '0' })}
         />
         <Popover.Backdrop data-testid="backdrop-str" style="background: black;" />
-        <Popover.Backdrop data-testid="backdrop-tag" render="section" />
         <Popover.Backdrop
           data-testid="backdrop-render"
           render={(props, state) => <aside {...props} data-is-open={String(state.open)} />}
@@ -123,7 +122,6 @@ describe('<Popover.Backdrop />', () => {
     const strEl = screen.getByTestId('backdrop-str')
     expect(strEl.style.background).toBe('black')
 
-    expect(screen.getByTestId('backdrop-tag').tagName).toBe('SECTION')
     const renderEl = screen.getByTestId('backdrop-render')
     expect(renderEl.tagName).toBe('ASIDE')
     expect(renderEl.getAttribute('data-is-open')).toBe('true')

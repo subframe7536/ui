@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createSignal, omit } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../internals/button-behavior'
+import { createButtonBehavior } from '../internals/button-behavior'
 import { createControllableValue } from '../internals/controllable-value'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
@@ -68,7 +68,7 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
   const groupContext = useOptionalToggleGroupContext()
 
   const disabled = () => Boolean(props.disabled || groupContext?.disabled())
-  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = () => props.nativeButton ?? true
 
   const [pressed, setPressed] = createControllableValue<boolean, ToggleChangeEventDetails>({
     value: () => (groupContext ? groupContext.value().includes(value()) : props.pressed),

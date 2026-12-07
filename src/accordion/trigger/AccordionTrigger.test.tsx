@@ -79,7 +79,7 @@ describe('<Accordion.Trigger />', () => {
       <Accordion.Root>
         <Accordion.Item disabled>
           <Accordion.Header>
-            <Accordion.Trigger nativeButton={false} render="span">
+            <Accordion.Trigger nativeButton={false} render={(p) => <span {...p} />}>
               Trigger
             </Accordion.Trigger>
           </Accordion.Header>
@@ -99,7 +99,7 @@ describe('<Accordion.Trigger />', () => {
       <Accordion.Root>
         <Accordion.Item>
           <Accordion.Header>
-            <Accordion.Trigger nativeButton={false} render="span">
+            <Accordion.Trigger nativeButton={false} render={(p) => <span {...p} />}>
               Trigger
             </Accordion.Trigger>
           </Accordion.Header>

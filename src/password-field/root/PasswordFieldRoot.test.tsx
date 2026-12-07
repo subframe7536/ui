@@ -248,7 +248,11 @@ describe('<PasswordField.Root />', () => {
       render(() => (
         <PasswordField.Root disabled onRevealedChange={onRevealedChange}>
           <PasswordField.Input data-testid="input" />
-          <PasswordField.Toggle nativeButton={false} render="span" aria-label="Show password" />
+          <PasswordField.Toggle
+            nativeButton={false}
+            render={(p) => <span {...p} />}
+            aria-label="Show password"
+          />
         </PasswordField.Root>
       ))
       flush()
@@ -346,7 +350,11 @@ describe('<PasswordField.Root />', () => {
         <Fieldset.Root disabled>
           <PasswordField.Root onRevealedChange={onRevealedChange}>
             <PasswordField.Input data-testid="input" />
-            <PasswordField.Toggle nativeButton={false} render="span" aria-label="Show password" />
+            <PasswordField.Toggle
+              nativeButton={false}
+              render={(p) => <span {...p} />}
+              aria-label="Show password"
+            />
           </PasswordField.Root>
         </Fieldset.Root>
       ))

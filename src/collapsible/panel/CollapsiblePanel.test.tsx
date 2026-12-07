@@ -109,16 +109,6 @@ describe('<Collapsible.Panel />', () => {
     expect(panel.getAttribute('data-custom-open')).toBe('true')
   })
 
-  it('supports string tag render prop', () => {
-    render(() => (
-      <Collapsible.Root defaultOpen>
-        <Collapsible.Panel render="section">{PANEL_CONTENT}</Collapsible.Panel>
-      </Collapsible.Root>
-    ))
-
-    expect(screen.getByText(PANEL_CONTENT).tagName).toBe('SECTION')
-  })
-
   it('forwards ref to the panel DOM element', () => {
     let refEl: HTMLDivElement | undefined
     render(() => (

@@ -24,7 +24,7 @@ export type RenderProps<
 /**
  * Shared internal element renderer for Base UI parts.
  * Delegates to SolidJS 2.0's `dynamic()` to reactively dispatch between a custom
- * `render(props, state)` function, a replacement HTML tag name, or `defaultTag`,
+ * `render(props, state)` function and `defaultTag`,
  * while resolving functional `class` / `style` props and merging optional internal
  * `baseClass` / `baseStyle`.
  *
@@ -62,10 +62,10 @@ export function Render<
 
   const Component = dynamic(() => {
     const renderProp = props.render
-    if (typeof renderProp === 'function') {
+    if (renderProp) {
       return (p: Record<string, unknown>) => renderProp(p as RenderFnProps, resolvedState())
     }
-    return renderProp ?? props.defaultTag
+    return props.defaultTag
   })
 
   return <Component {...rest} class={resolvedClass()} style={resolvedStyle()} />

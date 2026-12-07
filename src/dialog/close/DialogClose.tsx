@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { omit, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -32,7 +32,7 @@ export interface DialogCloseProps
 export function DialogClose(props: DialogCloseProps): JSX.Element {
   const ctx = useDialogContext()
   const disabled = () => Boolean(props.disabled)
-  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = () => props.nativeButton ?? true
 
   const button = createButtonBehavior({
     disabled,

@@ -60,16 +60,6 @@ describe('avatar.Root', () => {
     expect(root.style.opacity).toBe('1')
   })
 
-  it('supports string tag name in render prop', () => {
-    render(() => (
-      <Avatar.Root data-testid="root" render="figure">
-        JD
-      </Avatar.Root>
-    ))
-
-    expect(screen.getByTestId('root').tagName).toBe('FIGURE')
-  })
-
   it('updates root state when child Avatar.Image loading status changes', () => {
     let activeImage: { onload: (() => void) | null; onerror: (() => void) | null } | undefined
 

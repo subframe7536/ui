@@ -108,7 +108,7 @@ describe('<Menu.RadioItemIndicator />', () => {
                 <Menu.RadioItem value="a">
                   <Menu.RadioItemIndicator
                     data-testid="ind"
-                    render="em"
+                    render={(p) => <em {...p} />}
                     class={(s) => (s.checked ? 'radio-on' : 'radio-off')}
                   >
                     ●

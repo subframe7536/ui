@@ -79,10 +79,9 @@ describe('<Meter.Value />', () => {
     })
   })
 
-  it('supports string and function render props with functional class and style', () => {
+  it('supports function render prop with functional class and style', () => {
     render(() => (
       <Meter.Root value={50}>
-        <Meter.Value render="output" data-testid="tag-value" />
         <Meter.Value
           class={() => 'val-cls'}
           style={() => ({ 'font-size': '14px' })}
@@ -90,8 +89,6 @@ describe('<Meter.Value />', () => {
         />
       </Meter.Root>
     ))
-
-    expect(screen.getByTestId('tag-value').tagName).toBe('OUTPUT')
 
     const fnValue = screen.getByTestId('fn-value')
     expect(fnValue.tagName).toBe('STRONG')

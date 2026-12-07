@@ -952,29 +952,20 @@ describe('<Tabs.Indicator />', () => {
     expect(latestState?.activeTabSize).toEqual({ width: 90, height: 40 })
   })
 
-  it('supports render prop as both string tag and function', () => {
+  it('supports function render prop', () => {
     render(() => (
-      <div>
-        <Tabs.Root defaultValue="one">
-          <Tabs.List>
-            <Tabs.Tab value="one">One</Tabs.Tab>
-            <Tabs.Indicator render="div" data-testid="tag-indicator" />
-          </Tabs.List>
-        </Tabs.Root>
-        <Tabs.Root defaultValue="one" orientation="vertical">
-          <Tabs.List>
-            <Tabs.Tab value="one">One</Tabs.Tab>
-            <Tabs.Indicator
-              render={(props, state) => (
-                <div {...props} data-testid="fn-indicator" data-state-orient={state.orientation} />
-              )}
-            />
-          </Tabs.List>
-        </Tabs.Root>
-      </div>
+      <Tabs.Root defaultValue="one" orientation="vertical">
+        <Tabs.List>
+          <Tabs.Tab value="one">One</Tabs.Tab>
+          <Tabs.Indicator
+            render={(props, state) => (
+              <div {...props} data-testid="fn-indicator" data-state-orient={state.orientation} />
+            )}
+          />
+        </Tabs.List>
+      </Tabs.Root>
     ))
 
-    expect(screen.getByTestId('tag-indicator').tagName).toBe('DIV')
     const fnIndicator = screen.getByTestId('fn-indicator')
     expect(fnIndicator.tagName).toBe('DIV')
     expect(fnIndicator.getAttribute('data-state-orient')).toBe('vertical')

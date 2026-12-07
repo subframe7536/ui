@@ -2243,7 +2243,7 @@ describe('<Popover.Root />', () => {
     it('supports keyboard opening and closing via Enter on non-native trigger', () => {
       render(() => (
         <Popover.Root>
-          <Popover.Trigger render="span" nativeButton={false}>
+          <Popover.Trigger render={(p) => <span {...p} />} nativeButton={false}>
             Span Trigger
           </Popover.Trigger>
           <Popover.Portal>
@@ -2265,7 +2265,7 @@ describe('<Popover.Root />', () => {
     it('supports keyboard opening and closing via Space on non-native trigger', () => {
       render(() => (
         <Popover.Root>
-          <Popover.Trigger render="div" nativeButton={false}>
+          <Popover.Trigger render={(p) => <div {...p} />} nativeButton={false}>
             Div Trigger
           </Popover.Trigger>
           <Popover.Portal>
@@ -2795,27 +2795,12 @@ describe('<Popover.Root />', () => {
       expect(popupEl).toBe(screen.getByRole('dialog'))
     })
 
-    it('supports Popover.Popup render prop with string tag', () => {
-      render(() => (
-        <Popover.Root defaultOpen>
-          <Popover.Portal>
-            <Popover.Positioner>
-              <Popover.Popup render="article">Article Popup</Popover.Popup>
-            </Popover.Positioner>
-          </Popover.Portal>
-        </Popover.Root>
-      ))
-
-      expect(screen.getByRole('dialog').tagName).toBe('ARTICLE')
-    })
-
-    it('supports Popover.Arrow render prop with string tag and function', () => {
+    it('supports Popover.Arrow render prop with function', () => {
       render(() => (
         <Popover.Root defaultOpen>
           <Popover.Portal>
             <Popover.Positioner>
               <Popover.Popup>
-                <Popover.Arrow data-testid="arrow-span" render="span" />
                 <Popover.Arrow
                   data-testid="arrow-fn"
                   render={(props, state) => <i {...props} data-s={state.side} />}
@@ -2826,12 +2811,11 @@ describe('<Popover.Root />', () => {
         </Popover.Root>
       ))
 
-      expect(screen.getByTestId('arrow-span').tagName).toBe('SPAN')
       expect(screen.getByTestId('arrow-fn').tagName).toBe('I')
       expect(screen.getByTestId('arrow-fn').getAttribute('data-s')).toBe('bottom')
     })
 
-    it('supports Popover.Backdrop render prop with string tag and function', () => {
+    it('supports Popover.Backdrop render prop with function', () => {
       render(() => (
         <Popover.Root defaultOpen>
           <Popover.Portal>
@@ -2851,13 +2835,13 @@ describe('<Popover.Root />', () => {
       expect(bd.getAttribute('data-open-state')).toBe('true')
     })
 
-    it('supports Popover.Viewport render prop with string tag and function', () => {
+    it('supports Popover.Viewport render prop', () => {
       render(() => (
         <Popover.Root defaultOpen>
           <Popover.Portal>
             <Popover.Positioner>
               <Popover.Popup>
-                <Popover.Viewport data-testid="vp-tag" render="section">
+                <Popover.Viewport data-testid="vp-tag" render={(p) => <section {...p} />}>
                   Section VP
                 </Popover.Viewport>
               </Popover.Popup>

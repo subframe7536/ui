@@ -59,7 +59,7 @@ describe('<Toast.Description />', () => {
     expect(screen.getByTestId('root-custom').getAttribute('aria-describedby')).toBe('my-desc')
   })
 
-  it('supports function class/style, render prop (tag + function), and throws outside Toast.Root', () => {
+  it('supports function class/style, function render prop, and throws outside Toast.Root', () => {
     const toast: Toast.Root.ToastObject = { id: 't2', type: 'error', description: 'Oops' }
 
     render(() => (
@@ -67,13 +67,9 @@ describe('<Toast.Description />', () => {
         <Toast.Viewport>
           <Toast.Root toast={toast}>
             <Toast.Description
-              data-testid="desc-tag"
-              render="span"
+              data-testid="desc-fn"
               class={(state) => `d-${state.type}`}
               style={(state) => ({ opacity: state.type === 'error' ? '0.9' : '1' })}
-            />
-            <Toast.Description
-              data-testid="desc-fn"
               render={(props, state) => <div {...props} data-state-type={state.type} />}
             />
           </Toast.Root>
@@ -81,13 +77,10 @@ describe('<Toast.Description />', () => {
       </Toast.Provider>
     ))
 
-    const tagEl = screen.getByTestId('desc-tag')
-    expect(tagEl.tagName).toBe('SPAN')
-    expect(tagEl.className).toBe('d-error')
-    expect(tagEl.style.opacity).toBe('0.9')
-
     const fnEl = screen.getByTestId('desc-fn')
     expect(fnEl.tagName).toBe('DIV')
+    expect(fnEl.className).toBe('d-error')
+    expect(fnEl.style.opacity).toBe('0.9')
     expect(fnEl.getAttribute('data-state-type')).toBe('error')
 
     expect(() => render(() => <Toast.Description>Orphan</Toast.Description>)).toThrow(

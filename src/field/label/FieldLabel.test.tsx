@@ -36,7 +36,7 @@ describe('<Field.Label />', () => {
   it('supports nativeLabel={false} with custom element and focuses control on click', () => {
     render(() => (
       <Field.Root>
-        <Field.Label nativeLabel={false} render="span" data-testid="label">
+        <Field.Label nativeLabel={false} render={(p) => <span {...p} />} data-testid="label">
           Alias
         </Field.Label>
         <Field.Control />
@@ -111,19 +111,6 @@ describe('<Field.Label />', () => {
   })
 
   describe('prop: render', () => {
-    it('supports string tag render prop', () => {
-      render(() => (
-        <Field.Root>
-          <Field.Label render="div" nativeLabel={false} data-testid="label">
-            Div Label
-          </Field.Label>
-          <Field.Control />
-        </Field.Root>
-      ))
-
-      expect(screen.getByTestId('label').tagName).toBe('DIV')
-    })
-
     it('supports function render prop receiving props and field state', () => {
       render(() => (
         <Field.Root disabled>

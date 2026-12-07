@@ -39,8 +39,7 @@ export function SelectClear(props: SelectClearProps): JSX.Element {
 
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
   const visible = createMemo(() => filterCtx.query() !== '')
-  const isNativeButton = () =>
-    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
+  const isNativeButton = () => props.nativeButton ?? true
 
   // `visible` is deliberately absent from the state: the component renders nothing when it is
   // false, so a `data-visible` attribute would be present on every rendered instance.

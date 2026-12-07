@@ -479,18 +479,6 @@ describe('<ScrollArea.Root />', () => {
     expect(root.style.height).toBe('250px')
   })
 
-  it('supports string render prop', () => {
-    render(() => (
-      <ScrollArea.Root data-testid="root" render="section">
-        <ScrollArea.Viewport />
-      </ScrollArea.Root>
-    ))
-
-    const root = screen.getByTestId('root')
-    expect(root.tagName).toBe('SECTION')
-    expect(root.getAttribute('role')).toBe('presentation')
-  })
-
   it('supports reactive function render prop and class/style functions', () => {
     render(() => (
       <ScrollArea.Root

@@ -106,7 +106,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
   const required = (): boolean => Boolean(groupContext?.required() || props.required)
   const form = (): string | undefined => groupContext?.form()
   const name = (): string | undefined => groupContext?.name()
-  const isNativeButton = (): boolean => props.nativeButton ?? props.render === 'button'
+  const isNativeButton = (): boolean => props.nativeButton ?? false
 
   const checked = (): boolean =>
     groupContext ? Object.is(groupContext.checkedValue(), props.value) : props.value === ''

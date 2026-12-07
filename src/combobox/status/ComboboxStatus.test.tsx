@@ -100,11 +100,11 @@ describe('<Combobox.Status />', () => {
     expect(status.textContent).toBe('Searching…')
   })
 
-  it('supports string render prop, class function, and style function', () => {
+  it('supports render prop, class function, and style function', () => {
     render(() => (
       <Combobox.Root defaultOpen>
         <Combobox.Status
-          render="span"
+          render={(p) => <span {...p} />}
           data-testid="status"
           class={() => 'status-cls'}
           style={() => ({ 'font-size': '12px' })}

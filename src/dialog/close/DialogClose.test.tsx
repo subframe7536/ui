@@ -41,7 +41,7 @@ describe('dialog.Close', () => {
           <Dialog.Trigger>Open</Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Popup>
-              <Dialog.Close disabled render="span" nativeButton={false}>
+              <Dialog.Close disabled render={(p) => <span {...p} />} nativeButton={false}>
                 Close
               </Dialog.Close>
             </Dialog.Popup>

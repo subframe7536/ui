@@ -3039,7 +3039,7 @@ describe('<Menu.Root />', () => {
     it('supports Space key on non-native trigger button', () => {
       render(() => (
         <Menu.Root>
-          <Menu.Trigger nativeButton={false} render="div">
+          <Menu.Trigger nativeButton={false} render={(p) => <div {...p} />}>
             Div Trigger
           </Menu.Trigger>
           <Menu.Portal>
@@ -3061,7 +3061,7 @@ describe('<Menu.Root />', () => {
     it('supports Enter key on non-native trigger button', () => {
       render(() => (
         <Menu.Root>
-          <Menu.Trigger nativeButton={false} render="div">
+          <Menu.Trigger nativeButton={false} render={(p) => <div {...p} />}>
             Div Trigger
           </Menu.Trigger>
           <Menu.Portal>

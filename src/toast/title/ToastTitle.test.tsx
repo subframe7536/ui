@@ -58,7 +58,7 @@ describe('<Toast.Title />', () => {
     expect(screen.getByTestId('root-custom').getAttribute('aria-labelledby')).toBe('my-title')
   })
 
-  it('supports function class/style, render prop (tag + function), and throws outside Toast.Root', () => {
+  it('supports function class/style, function render prop, and throws outside Toast.Root', () => {
     const toast: Toast.Root.ToastObject = { id: 't2', type: 'warning', title: 'Alert' }
 
     render(() => (
@@ -66,13 +66,9 @@ describe('<Toast.Title />', () => {
         <Toast.Viewport>
           <Toast.Root toast={toast}>
             <Toast.Title
-              data-testid="title-tag"
-              render="h3"
+              data-testid="title-fn"
               class={(state) => `t-${state.type}`}
               style={(state) => ({ opacity: state.type === 'warning' ? '0.85' : '1' })}
-            />
-            <Toast.Title
-              data-testid="title-fn"
               render={(props, state) => <h4 {...props} data-state-type={state.type} />}
             />
           </Toast.Root>
@@ -80,13 +76,10 @@ describe('<Toast.Title />', () => {
       </Toast.Provider>
     ))
 
-    const tagEl = screen.getByTestId('title-tag')
-    expect(tagEl.tagName).toBe('H3')
-    expect(tagEl.className).toBe('t-warning')
-    expect(tagEl.style.opacity).toBe('0.85')
-
     const fnEl = screen.getByTestId('title-fn')
     expect(fnEl.tagName).toBe('H4')
+    expect(fnEl.className).toBe('t-warning')
+    expect(fnEl.style.opacity).toBe('0.85')
     expect(fnEl.getAttribute('data-state-type')).toBe('warning')
 
     expect(() => render(() => <Toast.Title>Orphan</Toast.Title>)).toThrow(

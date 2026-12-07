@@ -79,10 +79,14 @@ describe('<Progress.Label />', () => {
   })
 
   describe('prop: render', () => {
-    it('supports string tag render prop with functional class', () => {
+    it('supports render prop with functional class', () => {
       render(() => (
         <Progress.Root value={30}>
-          <Progress.Label render="div" id="tag-label" class={(s) => `lbl-${s.status}`}>
+          <Progress.Label
+            render={(p) => <div {...p} />}
+            id="tag-label"
+            class={(s) => `lbl-${s.status}`}
+          >
             Tag Label
           </Progress.Label>
         </Progress.Root>

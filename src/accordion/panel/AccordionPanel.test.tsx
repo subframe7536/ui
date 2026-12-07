@@ -141,17 +141,9 @@ describe('<Accordion.Panel />', () => {
     expect(panel.hasAttribute('data-starting-style')).toBe(true)
   })
 
-  it('supports string and function render props with reactive state and functional class/style', () => {
+  it('supports function render prop with reactive state and functional class/style', () => {
     render(() => (
-      <Accordion.Root defaultValue={['a']}>
-        <Accordion.Item value="a">
-          <Accordion.Header>
-            <Accordion.Trigger>First</Accordion.Trigger>
-          </Accordion.Header>
-          <Accordion.Panel render="section" data-testid="tag-panel">
-            First body
-          </Accordion.Panel>
-        </Accordion.Item>
+      <Accordion.Root>
         <Accordion.Item value="b">
           <Accordion.Header>
             <Accordion.Trigger>Second</Accordion.Trigger>
@@ -169,8 +161,6 @@ describe('<Accordion.Panel />', () => {
         </Accordion.Item>
       </Accordion.Root>
     ))
-
-    expect(screen.getByTestId('tag-panel').tagName).toBe('SECTION')
 
     const fnPanel = screen.getByTestId('fn-panel')
     expect(fnPanel.tagName).toBe('ARTICLE')

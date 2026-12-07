@@ -1621,18 +1621,6 @@ describe('<OTPField.Root />', () => {
       expect(capturedRef).toBe(root)
     })
 
-    it('supports string render prop on root', () => {
-      render(() => (
-        <OTPField.Root length={2} render="fieldset">
-          <OTPField.Input />
-          <OTPField.Input />
-        </OTPField.Root>
-      ))
-      flush()
-
-      expect(screen.getByRole('group').tagName).toBe('FIELDSET')
-    })
-
     it('removes data-focused when the focused field becomes disabled', () => {
       const [isDisabled, setIsDisabled] = createSignal(false)
       render(() => <OTPFieldSix data-testid="root" disabled={isDisabled()} />)

@@ -48,7 +48,7 @@ By default, `<Checkbox.Root>` renders a `<span>` element to support enclosing la
 ```tsx title="Sibling label pattern with a native button"
 <div>
   <label for="notifications-checkbox">Enable notifications</label>
-  <Checkbox.Root id="notifications-checkbox" nativeButton render="button">
+  <Checkbox.Root id="notifications-checkbox" nativeButton render={(props) => <button {...props} />}>
     <Checkbox.Indicator />
   </Checkbox.Root>
 </div>

@@ -123,7 +123,11 @@ describe('<PasswordField.Toggle />', () => {
       render(() => (
         <PasswordField.Root>
           <PasswordField.Input data-testid="input" />
-          <PasswordField.Toggle render="span" nativeButton={false} aria-label="Show password" />
+          <PasswordField.Toggle
+            render={(p) => <span {...p} />}
+            nativeButton={false}
+            aria-label="Show password"
+          />
         </PasswordField.Root>
       ))
       flush()
@@ -143,7 +147,11 @@ describe('<PasswordField.Toggle />', () => {
       render(() => (
         <PasswordField.Root>
           <PasswordField.Input data-testid="input" />
-          <PasswordField.Toggle render="span" nativeButton={false} aria-label="Show password" />
+          <PasswordField.Toggle
+            render={(p) => <span {...p} />}
+            nativeButton={false}
+            aria-label="Show password"
+          />
         </PasswordField.Root>
       ))
       flush()
@@ -165,7 +173,7 @@ describe('<PasswordField.Toggle />', () => {
         <PasswordField.Root>
           <PasswordField.Input data-testid="input" />
           <PasswordField.Toggle
-            render="span"
+            render={(p) => <span {...p} />}
             nativeButton={false}
             disabled
             aria-label="Show password"

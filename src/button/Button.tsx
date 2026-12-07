@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../internals/button-behavior'
+import { createButtonBehavior } from '../internals/button-behavior'
 import { composeHandlers, ensureBaseUIEvent } from '../internals/events'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../internals/types'
@@ -32,7 +32,7 @@ export interface ButtonProps
 export function Button(props: ButtonProps): JSX.Element {
   const disabled = () => Boolean(props.disabled)
   const focusableWhenDisabled = () => Boolean(props.focusableWhenDisabled)
-  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = () => props.nativeButton ?? true
 
   const behavior = createButtonBehavior({
     disabled,

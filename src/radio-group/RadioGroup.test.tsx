@@ -38,16 +38,6 @@ describe('<RadioGroup />', () => {
       expect(groupEl).toBe(screen.getByRole('radiogroup'))
     })
 
-    it('supports custom render string tag', () => {
-      render(() => (
-        <RadioGroup render="section" aria-label="Section group">
-          <Radio.Root value="a" aria-label="A" />
-        </RadioGroup>
-      ))
-      const group = screen.getByRole('radiogroup', { name: 'Section group' })
-      expect(group.tagName).toBe('SECTION')
-    })
-
     it('supports custom render function receiving props and state', () => {
       render(() => (
         <RadioGroup

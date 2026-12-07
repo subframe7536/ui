@@ -59,10 +59,9 @@ describe('<Toolbar.Separator />', () => {
     expect(separator.getAttribute(ToolbarSeparatorDataAttributes.orientation)).toBe('vertical')
   })
 
-  it('supports string and function render props with functional class and style', () => {
+  it('supports function render prop with functional class and style', () => {
     render(() => (
       <Toolbar.Root orientation="horizontal">
-        <Toolbar.Separator render="hr" data-testid="tag-sep" />
         <Toolbar.Separator
           class={(state) => `sep-${state.orientation}`}
           style={(state) => ({ width: state.orientation === 'vertical' ? '1px' : '100%' })}
@@ -72,8 +71,6 @@ describe('<Toolbar.Separator />', () => {
         />
       </Toolbar.Root>
     ))
-
-    expect(screen.getByTestId('tag-sep').tagName).toBe('HR')
 
     const fnSep = screen.getByTestId('fn-sep')
     expect(fnSep.tagName).toBe('SPAN')

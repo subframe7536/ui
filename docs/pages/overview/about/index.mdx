@@ -19,7 +19,7 @@ Every component implements WAI-ARIA Authoring Practices Guide (APG) patterns, ke
 
 ### Composable
 
-Every visual part renders its native HTML element directly and accepts a `render` prop (HTML tag string or `(props, state) => JSX.Element`) to customize markup or compose with your own components without wrapper bloat.
+Every visual part renders its native HTML element directly and accepts a `render` prop (`(props, state) => JSX.Element`) to customize markup or compose with your own components without wrapper bloat.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ Instead of porting React's internal rerender adapters (`useSyncExternalStore`, `
 | Base UI (`@base-ui/react`)                      | `@subf/ui` (SolidJS 2.0)                                                                              | Why                                                                                                        |
 | :---------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
 | `Store` + `useStore` + selectors                | `createSignal`, `createMemo`, `createContextProvider`                                                 | Fine-grained per-property tracking out of the box.                                                         |
-| `useRenderElement` + `cloneElement`             | Direct JSX + `render` prop (`tag` string or `(props, state) => JSX.Element`)                          | Avoids eager DOM node cloning; zero wrapper overhead on default tags.                                      |
+| `useRenderElement` + `cloneElement`             | Direct JSX + `render` prop (`(props, state) => JSX.Element`)                                          | Avoids eager DOM node cloning; zero wrapper overhead on default tags.                                      |
 | `mergeProps` / `mergeClass` / `composeRefs`     | `omit()`, native `ref={[props.ref, internalRef]}`, native `class` (`ClassValue`), `composeHandlers()` | Preserves per-property reactivity without proxy wrappers.                                                  |
 | `useControlled`                                 | `createControllableValue`                                                                             | Supports cancelable `eventDetails` (`details.isCanceled`).                                                 |
 | `useTransitionStatus` + `useAnimationsFinished` | `createTransitionStatus`                                                                              | Emits `data-open`, `data-closed`, `data-starting-style`, `data-ending-style` and waits for Web Animations. |

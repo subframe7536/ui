@@ -41,8 +41,7 @@ export interface SelectTriggerProps
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const ctx = useSelectContext()
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
-  const isNativeButton = () =>
-    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
+  const isNativeButton = () => props.nativeButton ?? true
 
   const state: SelectTriggerState = mergeGetterState(ctx.fieldState, {
     get open() {

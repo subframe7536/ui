@@ -57,7 +57,7 @@ describe('<NumberField.Decrement />', () => {
   it('supports nativeButton={false} with custom render element', () => {
     render(() => (
       <NumberField.Root defaultValue={2}>
-        <NumberField.Decrement render="span" nativeButton={false}>
+        <NumberField.Decrement render={(p) => <span {...p} />} nativeButton={false}>
           -
         </NumberField.Decrement>
         <NumberField.Input />

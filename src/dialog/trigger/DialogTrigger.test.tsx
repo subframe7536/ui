@@ -41,7 +41,7 @@ describe('dialog.Trigger', () => {
     it('custom element', () => {
       render(() => (
         <Dialog.Root modal={false}>
-          <Dialog.Trigger disabled render="span" nativeButton={false}>
+          <Dialog.Trigger disabled render={(p) => <span {...p} />} nativeButton={false}>
             Open
           </Dialog.Trigger>
           <Dialog.Portal>
@@ -84,10 +84,10 @@ describe('dialog.Trigger', () => {
     expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
-  it('supports string tag name in render prop (e.g. render="a")', () => {
+  it('supports render prop as non-native element (e.g. <a>) and click activation', () => {
     render(() => (
       <Dialog.Root modal={false}>
-        <Dialog.Trigger render="a" nativeButton={false}>
+        <Dialog.Trigger render={(p) => <a {...p} />} nativeButton={false}>
           Open Link
         </Dialog.Trigger>
         <Dialog.Portal>

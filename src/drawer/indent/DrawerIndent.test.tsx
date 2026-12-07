@@ -78,7 +78,7 @@ describe('<Drawer.Indent />', () => {
     expect(indent.style.getPropertyValue('--drawer-height')).toBe('')
   })
 
-  it('supports function class/style props, string style, and render prop (tag + function)', () => {
+  it('supports function class/style props, string style, and function render prop', () => {
     const [open, setOpen] = createSignal(false)
 
     render(() => (
@@ -88,7 +88,6 @@ describe('<Drawer.Indent />', () => {
           style="color: red;"
           class={(state) => (state.active ? 'indent-on' : 'indent-off')}
         />
-        <Drawer.Indent data-testid="indent-tag" render="main" />
         <Drawer.Indent
           data-testid="indent-fn"
           render={(props, state) => (
@@ -108,9 +107,6 @@ describe('<Drawer.Indent />', () => {
     expect(strStyle.style.color).toBe('red')
     expect(strStyle.style.getPropertyValue('--drawer-swipe-progress')).toBe('0')
 
-    const tagEl = screen.getByTestId('indent-tag')
-    expect(tagEl.tagName).toBe('MAIN')
-
     const fnEl = screen.getByTestId('indent-fn')
     expect(fnEl.tagName).toBe('SECTION')
     expect(fnEl.getAttribute('data-state-active')).toBe('false')
@@ -119,6 +115,6 @@ describe('<Drawer.Indent />', () => {
     flush()
 
     expect(strStyle.className).toBe('indent-on')
-    expect(tagEl.getAttribute('data-active')).toBe('')
+    expect(fnEl.getAttribute('data-active')).toBe('')
   })
 })

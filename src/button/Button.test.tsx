@@ -41,11 +41,11 @@ describe('<Button />', () => {
   })
 
   describe('prop: nativeButton', () => {
-    it('infers nativeButton=false for non-button string render tags', () => {
+    it('supports nativeButton=false for non-button render functions', () => {
       const handleClick = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
-        <Button render="span" onClick={handleClick}>
+        <Button render={(p) => <span {...p} />} nativeButton={false} onClick={handleClick}>
           Save
         </Button>
       ))
@@ -126,7 +126,7 @@ describe('<Button />', () => {
       render(() => (
         <Button
           nativeButton={false}
-          render="span"
+          render={(p) => <span {...p} />}
           onClick={handleClick}
           onKeyDown={(event) => {
             event.preventBaseUIHandler()
@@ -190,7 +190,7 @@ describe('<Button />', () => {
         <Button
           disabled
           nativeButton={false}
-          render="span"
+          render={(p) => <span {...p} />}
           onClick={handleClick}
           onMouseDown={handleMouseDown}
           onPointerDown={handlePointerDown}
@@ -315,7 +315,7 @@ describe('<Button />', () => {
           disabled
           focusableWhenDisabled
           nativeButton={false}
-          render="span"
+          render={(p) => <span {...p} />}
           onClick={handleClick}
           onMouseDown={handleMouseDown}
           onPointerDown={handlePointerDown}

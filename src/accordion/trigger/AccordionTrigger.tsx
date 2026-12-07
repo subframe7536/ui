@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit } from 'solid-js'
 
 import { useManagedIdRegistration } from '../../collapsible/root/CollapsibleRootContext'
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import type { CompositeItem } from '../../internals/composite'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -29,7 +29,7 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
   const { collapsible } = itemContext
 
   const disabled = (): boolean => Boolean(props.disabled || collapsible.disabled())
-  const isNativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = (): boolean => props.nativeButton ?? true
 
   const [triggerEl, setTriggerEl] = createSignal<HTMLElement | null>(null)
   const triggerItem: CompositeItem = {

@@ -200,11 +200,10 @@ describe('<ScrollArea.Content />', () => {
     expect(content.style.padding).toBe('8px')
   })
 
-  it('supports string and function render props', () => {
+  it('supports function render prop', () => {
     render(() => (
       <ScrollArea.Root>
         <ScrollArea.Viewport>
-          <ScrollArea.Content render="section" data-testid="tag-content" />
           <ScrollArea.Content
             render={(props, state) => (
               <article
@@ -218,7 +217,6 @@ describe('<ScrollArea.Content />', () => {
       </ScrollArea.Root>
     ))
 
-    expect(screen.getByTestId('tag-content').tagName).toBe('SECTION')
     const fnContent = screen.getByTestId('fn-content')
     expect(fnContent.tagName).toBe('ARTICLE')
     expect(fnContent.getAttribute('data-scrolling-flag')).toBe('false')

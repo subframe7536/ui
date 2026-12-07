@@ -106,7 +106,7 @@ describe('<Tooltip.Trigger />', () => {
     render(() => (
       <Tooltip.Root>
         <Tooltip.Trigger data-testid="default-btn">Default</Tooltip.Trigger>
-        <Tooltip.Trigger render="span" data-testid="span-trigger">
+        <Tooltip.Trigger render={(p) => <span {...p} />} data-testid="span-trigger">
           Span
         </Tooltip.Trigger>
       </Tooltip.Root>

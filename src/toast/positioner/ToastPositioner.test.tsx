@@ -184,9 +184,8 @@ describe('<Toast.Positioner />', () => {
           />
           <Toast.Positioner
             toast={toast}
-            render="aside"
             style={(state) => ({ 'z-index': state.side === 'top' ? '10' : '20' })}
-            data-testid="tag-pos"
+            data-testid="style-fn-pos"
           />
         </Toast.Viewport>
       </Toast.Provider>
@@ -199,9 +198,8 @@ describe('<Toast.Positioner />', () => {
     expect(fnPos.getAttribute('data-state-side')).toBe('left')
     expect(fnPos.style.zIndex).toBe('99')
 
-    const tagPos = screen.getByTestId('tag-pos')
-    expect(tagPos.tagName).toBe('ASIDE')
-    expect(tagPos.style.zIndex).toBe('10')
+    const styleFnPos = screen.getByTestId('style-fn-pos')
+    expect(styleFnPos.style.zIndex).toBe('10')
   })
 
   it('throws when Toast.Positioner is rendered outside Toast.Provider', () => {

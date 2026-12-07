@@ -74,7 +74,7 @@ describe('<ScrollArea.Corner />', () => {
     expect(screen.getByTestId('corner').hasAttribute('aria-hidden')).toBe(false)
   })
 
-  it('supports string and function render props with functional class and style', () => {
+  it('supports function render prop with functional class and style', () => {
     render(() => (
       <ScrollArea.Root>
         <ScrollArea.Viewport data-testid="viewport">
@@ -82,7 +82,6 @@ describe('<ScrollArea.Corner />', () => {
         </ScrollArea.Viewport>
         <ScrollArea.Scrollbar orientation="vertical" keepMounted />
         <ScrollArea.Scrollbar orientation="horizontal" keepMounted />
-        <ScrollArea.Corner render="span" data-testid="tag-corner" />
         <ScrollArea.Corner
           class={() => 'corner-cls'}
           style={() => ({ 'background-color': 'gray' })}
@@ -94,8 +93,6 @@ describe('<ScrollArea.Corner />', () => {
     const viewport = screen.getByTestId('viewport') as HTMLDivElement
     mockViewportMetrics(viewport)
     fireEvent.scroll(viewport)
-
-    expect(screen.getByTestId('tag-corner').tagName).toBe('SPAN')
 
     const fnCorner = screen.getByTestId('fn-corner')
     expect(fnCorner.className).toBe('corner-cls')

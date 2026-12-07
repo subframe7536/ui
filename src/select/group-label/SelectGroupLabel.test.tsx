@@ -216,31 +216,6 @@ describe('select.GroupLabel', () => {
       expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBe('custom-group-id')
     })
 
-    it('supports string tag name in render prop', () => {
-      render(() => (
-        <Select.Root defaultOpen>
-          <Select.Trigger>
-            <Select.Value />
-          </Select.Trigger>
-          <Select.Portal>
-            <Select.Positioner>
-              <Select.Popup>
-                <Select.Group>
-                  <Select.GroupLabel render="h3" id="heading-label">
-                    Fruits
-                  </Select.GroupLabel>
-                </Select.Group>
-              </Select.Popup>
-            </Select.Positioner>
-          </Select.Portal>
-        </Select.Root>
-      ))
-
-      const label = screen.getByText('Fruits')
-      expect(label.tagName).toBe('H3')
-      expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBe('heading-label')
-    })
-
     it('does not reference a missing id when the render element removes it', () => {
       render(() => (
         <Select.Root defaultOpen>

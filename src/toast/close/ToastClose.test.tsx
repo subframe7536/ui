@@ -64,7 +64,7 @@ describe('<Toast.Close />', () => {
     expect(screen.queryByTestId('title')).toBeNull()
   })
 
-  it('respects disabled prop and supports function class/style and render prop (tag + function)', () => {
+  it('respects disabled prop and supports function class/style and render prop', () => {
     const toast: Toast.Root.ToastObject = { id: 't1', title: 'Keep', type: 'error' }
 
     render(() => (
@@ -79,7 +79,11 @@ describe('<Toast.Close />', () => {
             >
               Disabled
             </Toast.Close>
-            <Toast.Close data-testid="close-span" render="span">
+            <Toast.Close
+              data-testid="close-span"
+              nativeButton={false}
+              render={(p) => <span {...p} />}
+            >
               Span Close
             </Toast.Close>
             <Toast.Close

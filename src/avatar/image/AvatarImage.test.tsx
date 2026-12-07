@@ -249,16 +249,6 @@ describe('<Avatar.Image />', () => {
     expect(screen.getByText('JD')).toBeTruthy()
   })
 
-  it('supports string tag render prop', () => {
-    render(() => (
-      <Avatar.Root>
-        <Avatar.Image data-testid="image" src="avatar.png" render="img" />
-      </Avatar.Root>
-    ))
-
-    expect(screen.getByTestId('image').tagName).toBe('IMG')
-  })
-
   describe('prop: onLoadingStatusChange', () => {
     it('fires when the image loads', () => {
       const imageMock = installImageMock()

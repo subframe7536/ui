@@ -138,7 +138,7 @@ describe('<Menu.Trigger />', () => {
   it('opens on Enter key when nativeButton is false', () => {
     render(() => (
       <Menu.Root>
-        <Menu.Trigger nativeButton={false} render="div">
+        <Menu.Trigger nativeButton={false} render={(p) => <div {...p} />}>
           Custom Trigger
         </Menu.Trigger>
         <Menu.Portal>
@@ -161,7 +161,7 @@ describe('<Menu.Trigger />', () => {
   it('opens on Space key when nativeButton is false', () => {
     render(() => (
       <Menu.Root>
-        <Menu.Trigger nativeButton={false} render="span">
+        <Menu.Trigger nativeButton={false} render={(p) => <span {...p} />}>
           Span Trigger
         </Menu.Trigger>
         <Menu.Portal>

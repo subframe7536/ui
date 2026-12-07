@@ -225,7 +225,7 @@ describe('<Menu.GroupLabel />', () => {
             <Menu.Positioner>
               <Menu.Popup>
                 <Menu.Group>
-                  <Menu.GroupLabel id="heading-label" render="h3">
+                  <Menu.GroupLabel id="heading-label" render={(p) => <h3 {...p} />}>
                     Section Heading
                   </Menu.GroupLabel>
                 </Menu.Group>

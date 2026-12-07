@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -84,7 +84,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
 
   const disabled = (): boolean => Boolean(props.disabled)
   const active = (): boolean => props.value === root.value()
-  const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const nativeButton = (): boolean => props.nativeButton ?? true
 
   const id = createId(() => props.id, 'tab')
   const [tabElement, setTabElement] = createSignal<HTMLElement | null>(null)

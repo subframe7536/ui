@@ -588,7 +588,7 @@ function appendBaseUIProps(propsMap, meta) {
       defaultValue: undefined,
       required: false,
       description:
-        "Allows you to replace the component's HTML element with a different tag or compose it with another component via a render function `(props, state) => JSX.Element`.",
+        "Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`.",
     })
   }
 }

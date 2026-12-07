@@ -19,7 +19,7 @@ describe('select.Trigger', () => {
     it('is removed from the tab order when disabled and not rendered as a button', () => {
       render(() => (
         <Select.Root disabled>
-          <Select.Trigger render="div" nativeButton={false}>
+          <Select.Trigger render={(p) => <div {...p} />} nativeButton={false}>
             <Select.Value placeholder="Choose" />
           </Select.Trigger>
         </Select.Root>

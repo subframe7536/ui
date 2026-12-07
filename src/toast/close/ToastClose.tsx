@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createSignal, omit, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -30,7 +30,7 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
 
   const [hasFocus, setHasFocus] = createSignal(false)
 
-  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = () => props.nativeButton ?? true
 
   const button = createButtonBehavior({
     disabled: () => Boolean(props.disabled),

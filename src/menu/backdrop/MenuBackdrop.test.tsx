@@ -110,7 +110,7 @@ describe('<Menu.Backdrop />', () => {
         <Menu.Portal keepMounted>
           <Menu.Backdrop
             data-testid="backdrop"
-            render="section"
+            render={(p) => <section {...p} />}
             class={(state) => (state.open ? 'open-cls' : 'closed-cls')}
           />
         </Menu.Portal>

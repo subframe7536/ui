@@ -77,9 +77,10 @@ export type ComponentRenderFn<Props, State> = (props: Props, state: State) => JS
 
 export type IntrinsicElementTag = keyof JSX.IntrinsicElements
 
-export type ComponentRenderProp<Props = HTMLProps, State = Record<string, unknown>> =
-  | IntrinsicElementTag
-  | ComponentRenderFn<Props, State>
+export type ComponentRenderProp<
+  Props = HTMLProps,
+  State = Record<string, unknown>,
+> = ComponentRenderFn<Props, State>
 
 export type ElementPropsOf<Tag extends IntrinsicElementTag> = JSX.IntrinsicElements[Tag]
 
@@ -111,9 +112,8 @@ export type BaseUIComponentProps<
   RenderProps extends Record<string, unknown> = HTMLProps,
 > = Omit<WithBaseUIEvents<ElementPropsOf<Tag>>, 'class' | 'style' | 'children'> & {
   /**
-   * Allows replacing the default rendered element with an HTML tag name (e.g. `render="a"`)
-   * or a render function receiving merged DOM props and component state.
-   * Supports reactive tag switching (e.g. `render={isLink() ? 'a' : 'button'}`) via SolidJS 2.0 `dynamic()`.
+   * Allows replacing the default rendered element with a render function
+   * receiving merged DOM props and component state.
    */
   render?: ComponentRenderProp<RenderProps, State> | undefined
   /**

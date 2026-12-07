@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { AlertDialog } from '../index'
 
 describe('alertDialog.Trigger', () => {
-  it('supports function render prop, string render prop, functional class/style, and ref composition', () => {
+  it('supports function render prop, functional class/style, and ref composition', () => {
     let triggerEl: HTMLElement | undefined
 
     render(() => (
@@ -23,7 +23,7 @@ describe('alertDialog.Trigger', () => {
         />
         <AlertDialog.Portal>
           <AlertDialog.Popup
-            render="section"
+            render={(p) => <section {...p} />}
             class={(state) => (state.open ? 'popup-open' : 'popup-closed')}
           >
             <AlertDialog.Title>Title</AlertDialog.Title>
@@ -51,7 +51,7 @@ describe('alertDialog.Trigger', () => {
   it('respects disabled state, non-native button semantics, and preventBaseUIHandler', () => {
     render(() => (
       <AlertDialog.Root>
-        <AlertDialog.Trigger render="span" nativeButton={false} disabled>
+        <AlertDialog.Trigger render={(p) => <span {...p} />} nativeButton={false} disabled>
           Disabled Span
         </AlertDialog.Trigger>
         <AlertDialog.Trigger

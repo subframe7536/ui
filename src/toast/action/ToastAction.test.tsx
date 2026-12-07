@@ -164,7 +164,11 @@ describe('<Toast.Action />', () => {
       <Toast.Provider>
         <Toast.Viewport>
           <Toast.Root toast={toast}>
-            <Toast.Action data-testid="action-span" render="span" nativeButton={false} />
+            <Toast.Action
+              data-testid="action-span"
+              render={(p) => <span {...p} />}
+              nativeButton={false}
+            />
           </Toast.Root>
         </Toast.Viewport>
       </Toast.Provider>

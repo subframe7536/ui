@@ -178,11 +178,11 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
   )
 
   const resolvedRender = (): InputProps['render'] => {
-    if (typeof props.render === 'function') {
-      const renderFn = props.render
-      return (p) => untrack(() => renderFn(p, state))
+    const renderFn = props.render
+    if (!renderFn) {
+      return undefined
     }
-    return props.render
+    return (p) => untrack(() => renderFn(p, state))
   }
 
   return (
