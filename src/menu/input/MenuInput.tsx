@@ -188,7 +188,7 @@ export function MenuInput(props: MenuInputProps): JSX.Element {
       disabled={disabled()}
       aria-activedescendant={ctx.highlightedItemId()}
       aria-controls={ctx.listId() ?? ctx.popupId()}
-      data-highlighted={highlighted() ? '' : undefined}
+      data-highlighted={highlighted()}
       value={composingValue() ?? filterCtx.query()}
       {...rest}
       name="search"

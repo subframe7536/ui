@@ -5,9 +5,9 @@ import { createContextProvider } from '../../internals/create-context-provider'
 import type { ProgressRootState, ProgressStatus } from './ProgressRoot'
 
 export interface ProgressRootDataAttrs {
-  readonly 'data-complete': '' | undefined
-  readonly 'data-indeterminate': '' | undefined
-  readonly 'data-progressing': '' | undefined
+  readonly 'data-complete': boolean
+  readonly 'data-indeterminate': boolean
+  readonly 'data-progressing': boolean
 }
 
 export interface ProgressRootContextValue {

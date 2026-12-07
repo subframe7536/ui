@@ -31,7 +31,7 @@ export function SelectIcon(props: SelectIconProps): JSX.Element {
       defaultTag="span"
       state={state}
       aria-hidden="true"
-      data-popup-open={ctx.open() ? '' : undefined}
+      data-popup-open={ctx.open()}
       {...rest}
     >
       {props.children ?? '▼'}

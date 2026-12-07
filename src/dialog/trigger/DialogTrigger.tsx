@@ -176,7 +176,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       aria-haspopup="dialog"
       aria-expanded={isTriggerOpen() ? 'true' : 'false'}
       aria-controls={isTriggerOpen() ? resolvedCtx()?.popupId() : undefined}
-      data-popup-open={isTriggerOpen() ? '' : undefined}
+      data-popup-open={isTriggerOpen()}
       data-disabled={button.dataDisabled()}
       {...rest}
       ref={[

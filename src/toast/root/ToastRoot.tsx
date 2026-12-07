@@ -322,12 +322,12 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         aria-labelledby={titleId()}
         aria-describedby={descriptionId()}
         aria-hidden={isHighPriority() && !ctx.focused() ? 'true' : undefined}
-        data-starting-style={toast().transitionStatus === 'starting' ? '' : undefined}
-        data-ending-style={toast().transitionStatus === 'ending' ? '' : undefined}
-        data-expanded={ctx.expanded() ? '' : undefined}
-        data-limited={toast().limited ? '' : undefined}
+        data-starting-style={toast().transitionStatus === 'starting'}
+        data-ending-style={toast().transitionStatus === 'ending'}
+        data-expanded={ctx.expanded()}
+        data-limited={toast().limited}
         data-type={toast().type}
-        data-swiping={isSwiping() ? '' : undefined}
+        data-swiping={isSwiping()}
         data-swipe-direction={currentSwipeDirection()}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}

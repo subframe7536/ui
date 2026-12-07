@@ -448,11 +448,11 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
       id={swipeAreaId()}
       role="presentation"
       aria-hidden="true"
-      data-open={ctx.open() ? '' : undefined}
-      data-closed={!ctx.open() ? '' : undefined}
-      data-swiping={swipe.swiping() ? '' : undefined}
+      data-open={ctx.open()}
+      data-closed={!ctx.open()}
+      data-swiping={swipe.swiping()}
       data-swipe-direction={resolvedSwipeDirection()}
-      data-disabled={disabled() ? '' : undefined}
+      data-disabled={disabled()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       baseStyle={baseStyle()}

@@ -588,14 +588,14 @@ export function SliderRoot<
         id={id()}
         role="group"
         aria-labelledby={ariaLabelledby()}
-        data-dragging={dragging() ? '' : undefined}
+        data-dragging={dragging()}
         data-orientation={orientation()}
-        data-disabled={disabled() ? '' : undefined}
-        data-valid={state.valid === true ? '' : undefined}
-        data-invalid={state.valid === false ? '' : undefined}
-        data-touched={state.touched ? '' : undefined}
-        data-dirty={state.dirty ? '' : undefined}
-        data-focused={state.focused ? '' : undefined}
+        data-disabled={disabled()}
+        data-valid={state.valid === true}
+        data-invalid={state.valid === false}
+        data-touched={state.touched}
+        data-dirty={state.dirty}
+        data-focused={state.focused}
         {...rest}
         ref={[props.ref, assignRef]}
       >

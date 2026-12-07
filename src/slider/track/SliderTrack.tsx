@@ -22,14 +22,14 @@ export function SliderTrack(props: SliderTrackProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
-      data-dragging={state.dragging ? '' : undefined}
+      data-dragging={state.dragging}
       data-orientation={state.orientation}
-      data-disabled={state.disabled ? '' : undefined}
-      data-valid={state.valid === true ? '' : undefined}
-      data-invalid={state.valid === false ? '' : undefined}
-      data-touched={state.touched ? '' : undefined}
-      data-dirty={state.dirty ? '' : undefined}
-      data-focused={state.focused ? '' : undefined}
+      data-disabled={state.disabled}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-touched={state.touched}
+      data-dirty={state.dirty}
+      data-focused={state.focused}
       {...props}
       baseStyle={{ position: 'relative' }}
     />

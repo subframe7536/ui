@@ -198,19 +198,19 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
       name={ctx.selectionMode() === 'none' ? (props.name ?? ctx.name()) : props.name}
       form={ctx.selectionMode() === 'none' ? (props.form ?? ctx.form()) : props.form}
       value={composingValue() ?? props.value ?? ctx.inputValue()}
-      data-popup-open={ctx.open() ? '' : undefined}
-      data-pressed={pressed() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
-      data-readonly={readOnly() ? '' : undefined}
+      data-popup-open={ctx.open()}
+      data-pressed={pressed()}
+      data-disabled={disabled()}
+      data-readonly={readOnly()}
       data-popup-side={popupSide() ?? undefined}
-      data-required={required() ? '' : undefined}
-      data-valid={fieldCtx.state.valid === true ? '' : undefined}
-      data-invalid={fieldCtx.state.valid === false ? '' : undefined}
-      data-touched={fieldCtx.state.touched ? '' : undefined}
-      data-dirty={fieldCtx.state.dirty ? '' : undefined}
-      data-filled={fieldCtx.state.filled ? '' : undefined}
-      data-focused={ctx.inputFocused() || fieldCtx.state.focused ? '' : undefined}
-      data-list-empty={listEmpty() ? '' : undefined}
+      data-required={required()}
+      data-valid={fieldCtx.state.valid === true}
+      data-invalid={fieldCtx.state.valid === false}
+      data-touched={fieldCtx.state.touched}
+      data-dirty={fieldCtx.state.dirty}
+      data-filled={fieldCtx.state.filled}
+      data-focused={ctx.inputFocused() || fieldCtx.state.focused}
+      data-list-empty={listEmpty()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onCompositionStart={composeHandlers(props.onCompositionStart, (event) => {

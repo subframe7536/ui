@@ -205,7 +205,7 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
             ? 'false'
             : String(props.spellcheck)) as unknown as boolean
         }
-        data-revealed={revealed() ? '' : undefined}
+        data-revealed={revealed()}
         ref={[props.ref, (el) => setInputElement(el as HTMLInputElement)]}
         render={resolvedRender()}
         class={[

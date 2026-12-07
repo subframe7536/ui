@@ -42,7 +42,7 @@ export function NavigationMenuIcon(props: NavigationMenuIconProps): JSX.Element 
       defaultTag="span"
       state={state}
       aria-hidden="true"
-      data-popup-open={isActiveItem() ? '' : undefined}
+      data-popup-open={isActiveItem()}
       {...rest}
       ref={props.ref}
     >

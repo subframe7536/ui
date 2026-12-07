@@ -313,13 +313,13 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
         state={context.state}
         id={panel.panelId()}
         hidden={panel.isHidden() ? (hiddenUntilFound() ? 'until-found' : true) : undefined}
-        data-open={context.open() ? '' : undefined}
-        data-closed={context.open() ? undefined : ''}
-        data-disabled={context.disabled() ? '' : undefined}
+        data-open={context.open()}
+        data-closed={!context.open()}
+        data-disabled={context.disabled()}
         data-starting-style={
-          context.transitionStatus() === 'starting' || panel.persistStartingStyle() ? '' : undefined
+          context.transitionStatus() === 'starting' || panel.persistStartingStyle()
         }
-        data-ending-style={context.transitionStatus() === 'ending' ? '' : undefined}
+        data-ending-style={context.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}
         baseStyle={getPanelDimensionsStyle(

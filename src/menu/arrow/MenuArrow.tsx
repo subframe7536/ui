@@ -61,11 +61,11 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
       defaultTag="div"
       state={state}
       aria-hidden="true"
-      data-open={ctx.open() ? '' : undefined}
-      data-closed={ctx.open() ? undefined : ''}
+      data-open={ctx.open()}
+      data-closed={!ctx.open()}
       data-side={ctx.side()}
       data-align={ctx.align()}
-      data-uncentered={positioner.arrowUncentered() ? '' : undefined}
+      data-uncentered={positioner.arrowUncentered()}
       {...rest}
       ref={[props.ref, arrowRef]}
       baseStyle={positioner.arrowStyles()}

@@ -325,7 +325,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
         aria-atomic="false"
         aria-relevant="additions text"
         aria-label="Notifications"
-        data-expanded={ctx.expanded() ? '' : undefined}
+        data-expanded={ctx.expanded()}
         {...rest}
         ref={[props.ref, viewportRef, (node) => setEl(node as HTMLDivElement)]}
         baseStyle={baseStyle()}

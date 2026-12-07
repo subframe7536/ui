@@ -135,10 +135,10 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
         state={state}
         hidden={isHidden ? true : undefined}
         inert={!open() && mounted() && !focusInside() ? true : undefined}
-        data-open={open() ? '' : undefined}
-        data-closed={open() ? undefined : ''}
-        data-starting-style={contentTransition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={contentTransition.transitionStatus() === 'ending' ? '' : undefined}
+        data-open={open()}
+        data-closed={!open()}
+        data-starting-style={contentTransition.transitionStatus() === 'starting'}
+        data-ending-style={contentTransition.transitionStatus() === 'ending'}
         data-activation-direction={root.activationDirection() ?? undefined}
         {...rest}
         ref={[props.ref, transitionRef, (node) => setEl(node as HTMLDivElement)]}

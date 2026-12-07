@@ -236,7 +236,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
       aria-selected={active() ? 'true' : 'false'}
       aria-disabled={button.ariaDisabled()}
       tabindex={button.tabIndex()}
-      data-active={active() ? '' : undefined}
+      data-active={active()}
       data-disabled={button.dataDisabled()}
       data-orientation={root.orientation()}
       data-activation-direction={root.tabActivationDirection()}

@@ -77,7 +77,7 @@ export function MenuLinkItem(props: MenuLinkItemProps): JSX.Element {
       role="menuitem"
       tabindex={highlighted() && !ctx.virtualFocus() ? 0 : -1}
       hidden={!isVisible() ? true : undefined}
-      data-highlighted={highlighted() ? '' : undefined}
+      data-highlighted={highlighted()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onClick={composeHandlers(props.onClick, handleClick)}

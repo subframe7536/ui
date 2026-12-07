@@ -45,8 +45,8 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
       defaultTag="div"
       state={state}
       aria-hidden="true"
-      data-open={ctx.open() ? '' : undefined}
-      data-closed={ctx.open() ? undefined : ''}
+      data-open={ctx.open()}
+      data-closed={!ctx.open()}
       data-side={ctx.side()}
       data-align={ctx.align()}
       {...rest}

@@ -45,7 +45,7 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps): JSX.Elemen
         defaultTag="span"
         state={state}
         aria-hidden="true"
-        data-selected={itemCtx.selected() ? '' : undefined}
+        data-selected={itemCtx.selected()}
         {...rest}
       >
         {props.children ?? '✓'}

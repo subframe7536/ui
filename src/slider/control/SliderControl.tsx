@@ -561,14 +561,14 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     <Render
       defaultTag="div"
       state={root.state}
-      data-dragging={root.state.dragging ? '' : undefined}
+      data-dragging={root.state.dragging}
       data-orientation={root.state.orientation}
-      data-disabled={root.state.disabled ? '' : undefined}
-      data-valid={root.state.valid === true ? '' : undefined}
-      data-invalid={root.state.valid === false ? '' : undefined}
-      data-touched={root.state.touched ? '' : undefined}
-      data-dirty={root.state.dirty ? '' : undefined}
-      data-focused={root.state.focused ? '' : undefined}
+      data-disabled={root.state.disabled}
+      data-valid={root.state.valid === true}
+      data-invalid={root.state.valid === false}
+      data-touched={root.state.touched}
+      data-dirty={root.state.dirty}
+      data-focused={root.state.focused}
       {...rest}
       ref={[props.ref, assignRef]}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}

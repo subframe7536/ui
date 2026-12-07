@@ -363,9 +363,9 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
       aria-haspopup="menu"
       aria-expanded={isOpenedByThisTrigger() ? 'true' : 'false'}
       aria-controls={controlsId()}
-      data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
-      data-pressed={isOpenedByThisTrigger() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-popup-open={isOpenedByThisTrigger()}
+      data-pressed={isOpenedByThisTrigger()}
+      data-disabled={disabled()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onClick={(event: MouseEvent) => {

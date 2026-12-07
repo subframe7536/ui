@@ -166,7 +166,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
         state={state}
         aria-hidden="true"
         data-direction={props.direction}
-        data-visible={visible() ? '' : undefined}
+        data-visible={visible()}
         data-side={ctx.side()}
         data-align={ctx.align()}
         {...rest}

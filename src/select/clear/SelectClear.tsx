@@ -64,7 +64,7 @@ export function SelectClear(props: SelectClearProps): JSX.Element {
         aria-hidden="true"
         disabled={isNativeButton() ? disabled() : undefined}
         aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
-        data-disabled={disabled() ? '' : undefined}
+        data-disabled={disabled()}
         {...rest}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           // Avoid stealing focus from the input on pointer interaction.

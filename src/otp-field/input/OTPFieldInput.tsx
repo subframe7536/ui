@@ -410,16 +410,16 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       }
       aria-invalid={!root.state.disabled && root.invalid() ? 'true' : undefined}
       aria-label={ariaLabel()}
-      data-complete={inputState.complete ? '' : undefined}
-      data-filled={inputState.filled ? '' : undefined}
-      data-disabled={inputState.disabled ? '' : undefined}
-      data-readonly={inputState.readOnly ? '' : undefined}
-      data-required={inputState.required ? '' : undefined}
-      data-valid={inputState.valid === true ? '' : undefined}
-      data-invalid={inputState.valid === false ? '' : undefined}
-      data-touched={inputState.touched ? '' : undefined}
-      data-dirty={inputState.dirty ? '' : undefined}
-      data-focused={inputState.focused ? '' : undefined}
+      data-complete={inputState.complete}
+      data-filled={inputState.filled}
+      data-disabled={inputState.disabled}
+      data-readonly={inputState.readOnly}
+      data-required={inputState.required}
+      data-valid={inputState.valid === true}
+      data-invalid={inputState.valid === false}
+      data-touched={inputState.touched}
+      data-dirty={inputState.dirty}
+      data-focused={inputState.focused}
       {...rest}
       ref={[props.ref, (el) => setInputElement(el as HTMLInputElement)]}
       onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}

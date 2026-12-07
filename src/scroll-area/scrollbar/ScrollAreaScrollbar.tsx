@@ -267,14 +267,14 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
           data-id={`${root.rootId()}-scrollbar`}
           aria-hidden="true"
           data-orientation={orientation()}
-          data-hovering={root.hovering() ? '' : undefined}
-          data-scrolling={scrolling() ? '' : undefined}
-          data-has-overflow-x={!root.hiddenState().x ? '' : undefined}
-          data-has-overflow-y={!root.hiddenState().y ? '' : undefined}
-          data-overflow-x-start={root.overflowEdges().xStart ? '' : undefined}
-          data-overflow-x-end={root.overflowEdges().xEnd ? '' : undefined}
-          data-overflow-y-start={root.overflowEdges().yStart ? '' : undefined}
-          data-overflow-y-end={root.overflowEdges().yEnd ? '' : undefined}
+          data-hovering={root.hovering()}
+          data-scrolling={scrolling()}
+          data-has-overflow-x={!root.hiddenState().x}
+          data-has-overflow-y={!root.hiddenState().y}
+          data-overflow-x-start={root.overflowEdges().xStart}
+          data-overflow-x-end={root.overflowEdges().xEnd}
+          data-overflow-y-start={root.overflowEdges().yStart}
+          data-overflow-y-end={root.overflowEdges().yEnd}
           {...rest}
           ref={[
             props.ref,

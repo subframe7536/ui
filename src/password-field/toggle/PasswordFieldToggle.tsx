@@ -104,7 +104,7 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
         state={state}
         aria-pressed={revealed() ? 'true' : 'false'}
         aria-controls={root.inputId()}
-        data-revealed={revealed() ? '' : undefined}
+        data-revealed={revealed()}
         data-disabled={button.dataDisabled()}
         role={button.role()}
         tabindex={button.tabIndex()}

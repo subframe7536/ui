@@ -364,16 +364,16 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
         defaultTag="span"
         state={root.state}
         role="presentation"
-        data-scrubbing={root.state.scrubbing ? '' : undefined}
-        data-disabled={root.state.disabled ? '' : undefined}
-        data-readonly={root.state.readOnly ? '' : undefined}
-        data-required={root.state.required ? '' : undefined}
-        data-valid={root.state.valid === true ? '' : undefined}
-        data-invalid={root.state.valid === false ? '' : undefined}
-        data-touched={root.state.touched ? '' : undefined}
-        data-dirty={root.state.dirty ? '' : undefined}
-        data-filled={root.state.filled ? '' : undefined}
-        data-focused={root.state.focused ? '' : undefined}
+        data-scrubbing={root.state.scrubbing}
+        data-disabled={root.state.disabled}
+        data-readonly={root.state.readOnly}
+        data-required={root.state.required}
+        data-valid={root.state.valid === true}
+        data-invalid={root.state.valid === false}
+        data-touched={root.state.touched}
+        data-dirty={root.state.dirty}
+        data-filled={root.state.filled}
+        data-focused={root.state.focused}
         {...rest}
         ref={[props.ref, assignRef]}
         baseStyle={SCRUB_AREA_STYLE}

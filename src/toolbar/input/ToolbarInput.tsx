@@ -104,9 +104,9 @@ export function ToolbarInput(props: ToolbarInputProps): JSX.Element {
       defaultTag="input"
       state={state}
       aria-disabled={disabled() ? 'true' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-disabled={disabled()}
       data-orientation={orientation()}
-      data-focusable={focusableWhenDisabled() ? '' : undefined}
+      data-focusable={focusableWhenDisabled()}
       tabindex={tabIndex()}
       {...rest}
       ref={[props.ref, assignRef]}

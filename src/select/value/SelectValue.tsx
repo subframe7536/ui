@@ -98,7 +98,7 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
     <Render
       defaultTag="span"
       state={state}
-      data-placeholder={isPlaceholder() ? '' : undefined}
+      data-placeholder={isPlaceholder()}
       {...rest}
       ref={[props.ref, valueRef]}
     >

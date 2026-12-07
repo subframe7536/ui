@@ -104,7 +104,7 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       aria-disabled={behavior.ariaDisabled()}
       data-disabled={behavior.dataDisabled()}
       data-orientation={orientation()}
-      data-focusable={focusableWhenDisabled() ? '' : undefined}
+      data-focusable={focusableWhenDisabled()}
       tabindex={behavior.tabIndex()}
       {...rest}
       ref={[props.ref, (el) => setButtonElement(el as HTMLElement)]}

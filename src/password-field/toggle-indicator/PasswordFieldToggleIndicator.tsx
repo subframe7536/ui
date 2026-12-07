@@ -78,8 +78,8 @@ export function PasswordFieldToggleIndicator(
         defaultTag="span"
         state={state}
         aria-hidden="true"
-        data-revealed={revealed() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
+        data-revealed={revealed()}
+        data-disabled={disabled()}
         data-starting-style={transition.dataAttrs['data-starting-style']}
         data-ending-style={transition.dataAttrs['data-ending-style']}
         {...rest}

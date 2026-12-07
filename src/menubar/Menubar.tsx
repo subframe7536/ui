@@ -252,9 +252,9 @@ export function Menubar(props: MenubarProps): JSX.Element {
         role="menubar"
         id={id()}
         aria-orientation={orientation()}
-        data-modal={modal() ? '' : undefined}
+        data-modal={modal()}
         data-orientation={orientation()}
-        data-has-submenu-open={hasSubmenuOpen() ? '' : undefined}
+        data-has-submenu-open={hasSubmenuOpen()}
         {...rest}
         ref={[props.ref, (node) => setContentElement(node)]}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}

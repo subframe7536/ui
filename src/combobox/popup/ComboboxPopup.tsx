@@ -187,8 +187,8 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       data-side={ctx.side()}
       data-align={ctx.align()}
-      data-anchor-hidden={ctx.anchorHidden() ? '' : undefined}
-      data-empty={empty() ? '' : undefined}
+      data-anchor-hidden={ctx.anchorHidden()}
+      data-empty={empty()}
       data-instant={ctx.instantType()}
       {...rest}
       ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}

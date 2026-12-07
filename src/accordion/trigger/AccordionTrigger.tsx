@@ -90,12 +90,12 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
       aria-disabled={button.ariaDisabled()}
       aria-controls={collapsible.open() ? collapsible.panelId() : undefined}
       aria-expanded={collapsible.open() ? 'true' : 'false'}
-      data-panel-open={collapsible.open() ? '' : undefined}
+      data-panel-open={collapsible.open()}
       data-disabled={button.dataDisabled()}
       data-orientation={itemContext.state.orientation}
       data-index={itemContext.state.index >= 0 ? String(itemContext.state.index) : undefined}
-      data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
-      data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
+      data-starting-style={collapsible.transitionStatus() === 'starting'}
+      data-ending-style={collapsible.transitionStatus() === 'ending'}
       {...rest}
       ref={[props.ref, (el) => setTriggerEl(el as HTMLElement)]}
       onMouseUp={props.onMouseUp ? composeHandlers(props.onMouseUp, () => {}) : undefined}

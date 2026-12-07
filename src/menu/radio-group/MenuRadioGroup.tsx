@@ -105,7 +105,7 @@ export function MenuRadioGroup<Value = unknown>(props: MenuRadioGroupProps<Value
           role="group"
           aria-labelledby={props['aria-labelledby'] ?? labelId() ?? parentGroupCtx?.labelId()}
           aria-disabled={disabled() ? 'true' : undefined}
-          data-disabled={disabled() ? '' : undefined}
+          data-disabled={disabled()}
           {...rest}
         />
       </MenuRadioGroupProvider>

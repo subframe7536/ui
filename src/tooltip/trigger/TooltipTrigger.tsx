@@ -406,8 +406,8 @@ export function TooltipTrigger<Payload = unknown>(
       state={state}
       type={props.render === undefined ? 'button' : undefined}
       id={triggerId()}
-      data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
-      data-trigger-disabled={disabled() ? '' : undefined}
+      data-popup-open={isOpenedByThisTrigger()}
+      data-trigger-disabled={disabled()}
       {...{ [TOOLTIP_TRIGGER_IDENTIFIER]: disabled() ? undefined : '' }}
       {...rest}
       ref={[props.ref, (node) => setTriggerEl(node)]}

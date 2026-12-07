@@ -40,13 +40,13 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
       state={state}
       id={labelProps.id}
       for={labelProps.for}
-      data-disabled={state.disabled ? '' : undefined}
-      data-valid={state.valid === true ? '' : undefined}
-      data-invalid={state.valid === false ? '' : undefined}
-      data-touched={state.touched ? '' : undefined}
-      data-dirty={state.dirty ? '' : undefined}
-      data-filled={state.filled ? '' : undefined}
-      data-focused={state.focused ? '' : undefined}
+      data-disabled={state.disabled}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-touched={state.touched}
+      data-dirty={state.dirty}
+      data-filled={state.filled}
+      data-focused={state.focused}
       {...rest}
       onMouseDown={composeHandlers(props.onMouseDown, (e) => labelProps.onMouseDown?.(e))}
       onClick={composeHandlers(props.onClick, (e) => labelProps.onClick?.(e))}

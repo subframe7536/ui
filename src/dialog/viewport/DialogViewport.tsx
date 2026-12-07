@@ -57,8 +57,8 @@ export function DialogViewport(props: DialogViewportProps): JSX.Element {
       role="presentation"
       hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
-      data-nested={ctx.nested() ? '' : undefined}
-      data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
+      data-nested={ctx.nested()}
+      data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0}
       {...props}
     />
   )

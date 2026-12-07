@@ -934,7 +934,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       role="presentation"
       hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
-      data-nested={drawerCtx.nested() ? '' : undefined}
+      data-nested={drawerCtx.nested()}
       {...rest}
       ref={[props.ref, viewportRef, (node) => setEl(node)]}
       onPointerDown={composeHandlers(props.onPointerDown, (event) => {

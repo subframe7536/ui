@@ -215,7 +215,7 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
       <Render
         defaultTag="div"
         state={state}
-        data-disabled={disabled() ? '' : undefined}
+        data-disabled={disabled()}
         data-orientation={orientation()}
         {...rest}
       />

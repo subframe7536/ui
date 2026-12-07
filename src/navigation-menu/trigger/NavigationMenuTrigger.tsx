@@ -450,8 +450,8 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
         aria-disabled={button.ariaDisabled()}
         aria-expanded={isActiveItem() ? 'true' : 'false'}
         aria-controls={isActiveItem() ? root.popupElement()?.id : undefined}
-        data-popup-open={isActiveItem() ? '' : undefined}
-        data-pressed={isActiveItem() ? '' : undefined}
+        data-popup-open={isActiveItem()}
+        data-pressed={isActiveItem()}
         data-disabled={button.dataDisabled()}
         {...{ [NAVIGATION_MENU_TRIGGER_IDENTIFIER]: '' }}
         {...rest}

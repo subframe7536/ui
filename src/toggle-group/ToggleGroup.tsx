@@ -342,8 +342,8 @@ export function ToggleGroup<Value extends string = string>(
         defaultTag="div"
         state={state}
         role="group"
-        data-disabled={disabled() ? '' : undefined}
-        data-multiple={multiple() ? '' : undefined}
+        data-disabled={disabled()}
+        data-multiple={multiple()}
         data-orientation={orientation()}
         {...rest}
         ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}

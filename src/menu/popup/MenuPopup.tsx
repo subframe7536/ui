@@ -246,7 +246,7 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
       aria-labelledby={role() === 'menu' ? ariaLabelledBy() : props['aria-labelledby']}
       data-side={ctx.side()}
       data-align={ctx.align()}
-      data-nested={ctx.nested() ? '' : undefined}
+      data-nested={ctx.nested()}
       data-instant={ctx.instantType()}
       {...ctx.transition.dataAttrs}
       {...rest}

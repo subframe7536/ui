@@ -285,11 +285,11 @@ export function FloatingArrow<State extends Record<string, unknown>>(props: {
       defaultTag="div"
       state={props.state}
       aria-hidden="true"
-      data-open={props.open() ? '' : undefined}
-      data-closed={props.open() ? undefined : ''}
+      data-open={props.open()}
+      data-closed={!props.open()}
       data-side={positioner.side()}
       data-align={positioner.align()}
-      data-uncentered={positioner.arrowUncentered() ? '' : undefined}
+      data-uncentered={positioner.arrowUncentered()}
       data-instant={props.instant?.()}
       {...(rest as Record<string, unknown>)}
       ref={[arrowProps.ref, arrowRef]}

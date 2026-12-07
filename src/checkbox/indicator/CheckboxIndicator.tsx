@@ -52,20 +52,20 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps): JSX.Element {
       <Render
         defaultTag="span"
         state={state}
-        data-checked={state.checked && !state.indeterminate ? '' : undefined}
-        data-unchecked={!state.checked && !state.indeterminate ? '' : undefined}
-        data-indeterminate={state.indeterminate ? '' : undefined}
-        data-disabled={state.disabled ? '' : undefined}
-        data-readonly={state.readOnly ? '' : undefined}
-        data-required={state.required ? '' : undefined}
-        data-valid={state.valid === true ? '' : undefined}
-        data-invalid={state.valid === false ? '' : undefined}
-        data-dirty={state.dirty ? '' : undefined}
-        data-touched={state.touched ? '' : undefined}
-        data-filled={state.filled ? '' : undefined}
-        data-focused={state.focused ? '' : undefined}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
+        data-checked={state.checked && !state.indeterminate}
+        data-unchecked={!state.checked && !state.indeterminate}
+        data-indeterminate={state.indeterminate}
+        data-disabled={state.disabled}
+        data-readonly={state.readOnly}
+        data-required={state.required}
+        data-valid={state.valid === true}
+        data-invalid={state.valid === false}
+        data-dirty={state.dirty}
+        data-touched={state.touched}
+        data-filled={state.filled}
+        data-focused={state.focused}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, transitionRef]}
       />

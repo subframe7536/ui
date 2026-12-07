@@ -140,10 +140,10 @@ export function MenuRadioItem(props: MenuRadioItemProps): JSX.Element {
         hidden={!isVisible() ? true : undefined}
         aria-checked={checked() ? 'true' : 'false'}
         aria-disabled={disabled() ? 'true' : undefined}
-        data-checked={checked() ? '' : undefined}
-        data-unchecked={checked() ? undefined : ''}
-        data-highlighted={highlighted() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
+        data-checked={checked()}
+        data-unchecked={!checked()}
+        data-highlighted={highlighted()}
+        data-disabled={disabled()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
         onClick={(event: MouseEvent) => {

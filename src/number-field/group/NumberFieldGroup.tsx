@@ -23,16 +23,16 @@ export function NumberFieldGroup(props: NumberFieldGroupProps): JSX.Element {
       defaultTag="div"
       state={state}
       role="group"
-      data-scrubbing={state.scrubbing ? '' : undefined}
-      data-disabled={state.disabled ? '' : undefined}
-      data-readonly={state.readOnly ? '' : undefined}
-      data-required={state.required ? '' : undefined}
-      data-valid={state.valid === true ? '' : undefined}
-      data-invalid={state.valid === false ? '' : undefined}
-      data-touched={state.touched ? '' : undefined}
-      data-dirty={state.dirty ? '' : undefined}
-      data-filled={state.filled ? '' : undefined}
-      data-focused={state.focused ? '' : undefined}
+      data-scrubbing={state.scrubbing}
+      data-disabled={state.disabled}
+      data-readonly={state.readOnly}
+      data-required={state.required}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-touched={state.touched}
+      data-dirty={state.dirty}
+      data-filled={state.filled}
+      data-focused={state.focused}
       {...props}
     />
   )

@@ -117,11 +117,11 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
         tabindex={props.tabindex ?? (open() ? 0 : -1)}
         inert={(!open() ? '' : undefined) as unknown as boolean | undefined}
         data-index={panelIndex() >= 0 ? panelIndex() : undefined}
-        data-hidden={hidden() ? '' : undefined}
+        data-hidden={hidden()}
         data-orientation={root.orientation()}
         data-activation-direction={root.tabActivationDirection()}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, transitionRef, (el) => setPanelElement(el as HTMLDivElement)]}
       />

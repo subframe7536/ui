@@ -189,9 +189,9 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           aria-selected={selected() ? 'true' : 'false'}
           aria-disabled={disabled() ? 'true' : undefined}
           tabindex={filterCtx ? -1 : highlighted() ? 0 : -1}
-          data-selected={selected() ? '' : undefined}
-          data-highlighted={highlighted() ? '' : undefined}
-          data-disabled={disabled() ? '' : undefined}
+          data-selected={selected()}
+          data-highlighted={highlighted()}
+          data-disabled={disabled()}
           {...rest}
           id={id()}
           ref={[props.ref, (node) => setEl(node)]}

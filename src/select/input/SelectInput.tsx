@@ -122,7 +122,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
       disabled={disabled()}
       aria-controls={ctx.listId()}
       aria-activedescendant={ctx.highlightedId()}
-      data-highlighted={highlighted() ? '' : undefined}
+      data-highlighted={highlighted()}
       value={composingValue() ?? filterCtx.query()}
       {...rest}
       name="search"

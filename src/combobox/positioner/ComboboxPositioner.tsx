@@ -241,12 +241,12 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         state={state}
         role="presentation"
         hidden={!ctx.mounted()}
-        data-open={ctx.open() ? '' : undefined}
-        data-closed={!ctx.open() ? '' : undefined}
+        data-open={ctx.open()}
+        data-closed={!ctx.open()}
         data-side={ctx.side()}
         data-align={ctx.align()}
-        data-anchor-hidden={ctx.anchorHidden() ? '' : undefined}
-        data-empty={empty() ? '' : undefined}
+        data-anchor-hidden={ctx.anchorHidden()}
+        data-empty={empty()}
         data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, positionerRef, (node) => setEl(node)]}
