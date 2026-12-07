@@ -2,13 +2,11 @@ import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 
-export const [
-  ComboboxPortalContextProvider,
-  useComboboxPortalContextRequired,
-  useOptionalComboboxPortalContext,
-] = createContextProvider<Accessor<boolean>>('ComboboxPortal')
+const [ComboboxPortalContextProvider, useRawComboboxPortalContext] =
+  createContextProvider<Accessor<boolean>>('ComboboxPortal')
+
+export { ComboboxPortalContextProvider }
 
 export function useComboboxPortalContext(): boolean {
-  const ctx = useOptionalComboboxPortalContext()
-  return ctx ? ctx() : false
+  return useRawComboboxPortalContext(true)?.() ?? false
 }

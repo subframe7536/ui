@@ -9,9 +9,10 @@ export interface MenuPositionerContextValue {
   setArrowElement: (el: HTMLElement | undefined) => void
 }
 
-const [MenuPositionerProvider, useMenuPositionerContext, useOptionalMenuPositionerContext] =
-  createContextProvider<MenuPositionerContextValue>(
-    'Base UI: MenuPositionerContext is missing. Menu positioner parts must be placed within <Menu.Positioner>.',
-  )
+const [MenuPositionerProvider, useMenuPositionerContext] =
+  createContextProvider<MenuPositionerContextValue>('MenuPositioner', {
+    missingMessage:
+      'Base UI: MenuPositionerContext is missing. Menu positioner parts must be placed within <Menu.Positioner>.',
+  })
 
-export { MenuPositionerProvider, useMenuPositionerContext, useOptionalMenuPositionerContext }
+export { MenuPositionerProvider, useMenuPositionerContext }

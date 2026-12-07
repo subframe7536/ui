@@ -12,17 +12,8 @@ export interface ToastPositionerContextValue {
   readonly setArrowElement: (el: HTMLElement | undefined) => void
 }
 
-const [ToastPositionerContext, , useOptionalToastPositionerContext] =
-  createContextProvider<ToastPositionerContextValue>('ToastPositioner')
-
-export { ToastPositionerContext }
-
-export function useToastPositionerContext(): ToastPositionerContextValue {
-  const context = useOptionalToastPositionerContext()
-  if (context === undefined) {
-    throw new Error(
+export const [ToastPositionerContext, useToastPositionerContext] =
+  createContextProvider<ToastPositionerContextValue>('ToastPositioner', {
+    missingMessage:
       'Base UI: ToastPositionerContext is missing. ToastPositioner parts must be placed within <Toast.Positioner>.',
-    )
-  }
-  return context
-}
+  })

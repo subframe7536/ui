@@ -104,5 +104,7 @@ export const DEFAULT_FORM_CONTEXT: FormContextValue = {
 
 export const [FormContextProvider, useFormContext] = createContextProvider<FormContextValue>(
   'Form',
-  DEFAULT_FORM_CONTEXT,
+  {
+    defaultValue: DEFAULT_FORM_CONTEXT,
+  },
 )

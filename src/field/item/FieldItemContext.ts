@@ -11,6 +11,8 @@ const DEFAULT_FIELD_ITEM_CONTEXT: FieldItemContextValue = {
 }
 
 export const [FieldItemContextProvider, useFieldItemContext] =
-  createContextProvider<FieldItemContextValue>('FieldItem', DEFAULT_FIELD_ITEM_CONTEXT)
+  createContextProvider<FieldItemContextValue>('FieldItem', {
+    defaultValue: DEFAULT_FIELD_ITEM_CONTEXT,
+  })
 
 export const FieldItemContext = FieldItemContextProvider

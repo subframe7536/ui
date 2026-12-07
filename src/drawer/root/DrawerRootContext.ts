@@ -90,19 +90,8 @@ export interface DrawerRootContextValue {
   snapPointsController: DrawerSnapPointsController
 }
 
-const [DrawerRootProvider, _useDrawerRootContext, useOptionalDrawerRootContext] =
-  createContextProvider<DrawerRootContextValue>('DrawerRoot')
-
-export { DrawerRootProvider, useOptionalDrawerRootContext }
-
-export function useDrawerRootContext(optional?: false): DrawerRootContextValue
-export function useDrawerRootContext(optional: true): DrawerRootContextValue | undefined
-export function useDrawerRootContext(optional?: boolean): DrawerRootContextValue | undefined {
-  const ctx = useOptionalDrawerRootContext()
-  if (optional !== true && ctx === undefined) {
-    throw new Error(
+export const [DrawerRootProvider, useDrawerRootContext] =
+  createContextProvider<DrawerRootContextValue>('DrawerRoot', {
+    missingMessage:
       'Base UI: DrawerRootContext is missing. Drawer parts must be placed within <Drawer.Root>.',
-    )
-  }
-  return ctx
-}
+  })

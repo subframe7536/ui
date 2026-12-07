@@ -14,7 +14,9 @@ const DEFAULT_DIRECTION_CONTEXT: DirectionContextValue = {
 }
 
 export const [DirectionContextProvider, useDirectionContext] =
-  createContextProvider<DirectionContextValue>('Direction', DEFAULT_DIRECTION_CONTEXT)
+  createContextProvider<DirectionContextValue>('Direction', {
+    defaultValue: DEFAULT_DIRECTION_CONTEXT,
+  })
 
 export function useOptionalDirectionContext(): DirectionContextValue | undefined {
   const context = useDirectionContext()

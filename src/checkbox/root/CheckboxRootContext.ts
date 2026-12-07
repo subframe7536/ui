@@ -4,18 +4,10 @@ import type { CheckboxRootState } from './CheckboxRoot'
 
 export type CheckboxRootContextValue = CheckboxRootState
 
-const [CheckboxRootContextProvider, , useOptionalCheckboxRootContext] =
-  createContextProvider<CheckboxRootContextValue>('CheckboxRoot')
-
-export { CheckboxRootContextProvider }
-export const CheckboxRootContext = CheckboxRootContextProvider
-
-export function useCheckboxRootContext(): CheckboxRootContextValue {
-  const context = useOptionalCheckboxRootContext()
-  if (context === undefined) {
-    throw new Error(
+export const [CheckboxRootContextProvider, useCheckboxRootContext] =
+  createContextProvider<CheckboxRootContextValue>('CheckboxRoot', {
+    missingMessage:
       '@subf/ui: CheckboxRootContext is missing. Checkbox parts must be placed within <Checkbox.Root>.',
-    )
-  }
-  return context
-}
+  })
+
+export const CheckboxRootContext = CheckboxRootContextProvider

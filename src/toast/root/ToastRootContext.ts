@@ -14,17 +14,10 @@ export interface ToastRootContextValue {
   readonly recalculateHeight: () => void
 }
 
-const [ToastRootContext, , useOptionalToastRootContext] =
-  createContextProvider<ToastRootContextValue>('ToastRoot')
-
-export { ToastRootContext }
-
-export function useToastRootContext(): ToastRootContextValue {
-  const context = useOptionalToastRootContext()
-  if (!context) {
-    throw new Error(
+export const [ToastRootContext, useToastRootContext] = createContextProvider<ToastRootContextValue>(
+  'ToastRoot',
+  {
+    missingMessage:
       'Base UI: ToastRootContext is missing. Toast parts must be used within <Toast.Root>.',
-    )
-  }
-  return context
-}
+  },
+)

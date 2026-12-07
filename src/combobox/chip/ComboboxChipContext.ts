@@ -6,5 +6,5 @@ export interface ComboboxChipContextValue {
   index: Accessor<number>
 }
 
-export const [ComboboxChipContextProvider, useComboboxChipContext, useOptionalComboboxChipContext] =
+export const [ComboboxChipContextProvider, useComboboxChipContext] =
   createContextProvider<ComboboxChipContextValue>('ComboboxChip')

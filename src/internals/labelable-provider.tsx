@@ -117,7 +117,9 @@ const DEFAULT_LABELABLE_CONTEXT: LabelableContextValue = {
 }
 
 const [LabelableContextProvider, useLabelableContext] =
-  createContextProvider<LabelableContextValue>('Labelable', DEFAULT_LABELABLE_CONTEXT)
+  createContextProvider<LabelableContextValue>('Labelable', {
+    defaultValue: DEFAULT_LABELABLE_CONTEXT,
+  })
 
 export { useLabelableContext }
 

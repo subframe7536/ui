@@ -14,10 +14,11 @@ export interface ToolbarRootContextValue {
   getItemTabIndex: (item: ToolbarCompositeItem) => 0 | -1
 }
 
-const [ToolbarRootContextProvider, , useOptionalToolbarRootContext] =
-  createContextProvider<ToolbarRootContextValue>('ToolbarRoot')
-
-export { ToolbarRootContextProvider }
+export const [ToolbarRootContextProvider, useToolbarRootContext] =
+  createContextProvider<ToolbarRootContextValue>('ToolbarRoot', {
+    missingMessage:
+      'Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.',
+  })
 
 export function useToolbarCompositeItem(
   element: Accessor<HTMLElement | null>,
@@ -46,17 +47,4 @@ export function useToolbarCompositeItem(
   }
 
   return { compositeItem, tabIndex }
-}
-
-export function useToolbarRootContext(optional?: false): ToolbarRootContextValue
-export function useToolbarRootContext(optional: true): ToolbarRootContextValue | undefined
-export function useToolbarRootContext(optional?: boolean): ToolbarRootContextValue | undefined {
-  const context = useOptionalToolbarRootContext()
-  if (context === undefined && !optional) {
-    throw new Error(
-      'Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.',
-    )
-  }
-
-  return context
 }

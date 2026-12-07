@@ -35,9 +35,11 @@ export interface MenubarContextValue {
   ) => void
 }
 
-const [MenubarProvider, useMenubarContext, useOptionalMenubarContext] =
-  createContextProvider<MenubarContextValue>(
+const [MenubarProvider, useMenubarContext] = createContextProvider<MenubarContextValue>('Menubar', {
+  missingMessage:
     'Base UI: MenubarContext is missing. Menubar parts must be placed within <Menubar>.',
-  )
+})
 
-export { MenubarProvider, useMenubarContext, useOptionalMenubarContext }
+export { MenubarProvider, useMenubarContext }
+
+export const useOptionalMenubarContext = () => useMenubarContext(true)

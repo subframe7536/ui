@@ -37,7 +37,9 @@ export interface TooltipProviderContextValue {
   notifyClose: (id: string) => void
 }
 
-const [TooltipGroupProvider, , useOptionalTooltipProviderContext] =
+const [TooltipGroupProvider, useTooltipProviderContext] =
   createContextProvider<TooltipProviderContextValue>('TooltipProvider')
 
-export { TooltipGroupProvider, useOptionalTooltipProviderContext }
+export { TooltipGroupProvider, useTooltipProviderContext }
+
+export const useOptionalTooltipProviderContext = () => useTooltipProviderContext(true)

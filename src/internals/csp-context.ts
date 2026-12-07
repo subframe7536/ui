@@ -12,7 +12,6 @@ const DEFAULT_CSP_CONTEXT_VALUE: CSPContextValue = {
   disableStyleElements: () => false,
 }
 
-export const [CSPContextProvider, useCSPContext] = createContextProvider<CSPContextValue>(
-  'CSP',
-  DEFAULT_CSP_CONTEXT_VALUE,
-)
+export const [CSPContextProvider, useCSPContext] = createContextProvider<CSPContextValue>('CSP', {
+  defaultValue: DEFAULT_CSP_CONTEXT_VALUE,
+})

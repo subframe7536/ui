@@ -17,19 +17,10 @@ export interface FieldsetRootContextValue {
   disabled: Accessor<boolean>
 }
 
-export const [FieldsetRootProvider, , useOptionalFieldsetRootContext] =
-  createContextProvider<FieldsetRootContextValue>('FieldsetRoot')
+export const [FieldsetRootProvider, useFieldsetRootContext] =
+  createContextProvider<FieldsetRootContextValue>('FieldsetRoot', {
+    missingMessage:
+      '@subf/ui: FieldsetRootContext is missing. Fieldset parts must be placed within <Fieldset.Root>.',
+  })
 
 export const FieldsetRootContext = FieldsetRootProvider
-
-export function useFieldsetRootContext(optional: true): FieldsetRootContextValue | undefined
-export function useFieldsetRootContext(optional?: false): FieldsetRootContextValue
-export function useFieldsetRootContext(optional = false): FieldsetRootContextValue | undefined {
-  const context = useOptionalFieldsetRootContext()
-  if (!context && !optional) {
-    throw new Error(
-      '@subf/ui: FieldsetRootContext is missing. Fieldset parts must be placed within <Fieldset.Root>.',
-    )
-  }
-  return context
-}

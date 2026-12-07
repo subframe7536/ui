@@ -92,17 +92,10 @@ export interface TooltipContextValue<Payload = unknown> {
   stopSafePolygonTracking: () => void
 }
 
-const [TooltipRootProvider, , useOptionalTooltipRootContext] =
-  createContextProvider<TooltipContextValue>('TooltipRoot')
-
-export { TooltipRootProvider, useOptionalTooltipRootContext }
-
-export function useTooltipRootContext(): TooltipContextValue {
-  const ctx = useOptionalTooltipRootContext()
-  if (!ctx) {
-    throw new Error(
+export const [TooltipRootProvider, useTooltipRootContext] =
+  createContextProvider<TooltipContextValue>('TooltipRoot', {
+    missingMessage:
       'Base UI: TooltipRootContext is missing. Tooltip parts must be placed within <Tooltip.Root>.',
-    )
-  }
-  return ctx
-}
+  })
+
+export const useOptionalTooltipRootContext = () => useTooltipRootContext(true)

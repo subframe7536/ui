@@ -342,13 +342,22 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
   },
 }
 
-export const [FieldRootContextProvider, , useOptionalFieldRootContext] =
-  createContextProvider<FieldRootContextValue>('FieldRoot')
+const [FieldRootContextProvider, useRawFieldRootContext] =
+  createContextProvider<FieldRootContextValue>('FieldRoot', {
+    missingMessage:
+      '@subf/ui: FieldRootContext is missing. Field parts must be placed within <Field.Root>.',
+  })
+
+export { FieldRootContextProvider }
 
 /**
  * Alias for `FieldRootContextProvider` matching upstream Base UI context naming.
  */
 export const FieldRootContext = FieldRootContextProvider
+
+export function useOptionalFieldRootContext(): FieldRootContextValue | undefined {
+  return useRawFieldRootContext(true)
+}
 
 /**
  * Returns the nearest `<Field.Root>` context.
@@ -357,18 +366,9 @@ export const FieldRootContext = FieldRootContextProvider
  * `<Field.Root>`. When `optional` is `false`, throws an error if no `<Field.Root>` ancestor exists.
  */
 export function useFieldRootContext(optional = true): FieldRootContextValue {
-  const context = useOptionalFieldRootContext()
-
-  if (!context) {
-    if (!optional) {
-      throw new Error(
-        '@subf/ui: FieldRootContext is missing. Field parts must be placed within <Field.Root>.',
-      )
-    }
-    return DEFAULT_FIELD_ROOT_CONTEXT
-  }
-
-  return context
+  return optional
+    ? (useRawFieldRootContext(true) ?? DEFAULT_FIELD_ROOT_CONTEXT)
+    : useRawFieldRootContext()
 }
 
 /**

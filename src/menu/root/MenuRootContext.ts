@@ -183,9 +183,14 @@ export interface MenuRootContextValue<Payload = unknown> {
   unmount: () => void
 }
 
-const [MenuRootProvider, useMenuRootContext, useOptionalMenuRootContext] =
-  createContextProvider<MenuRootContextValue>(
-    'Base UI: MenuRootContext is missing. Menu parts must be placed within <Menu.Root>.',
-  )
+const [MenuRootProvider, useMenuRootContext] = createContextProvider<MenuRootContextValue>(
+  'MenuRoot',
+  {
+    missingMessage:
+      'Base UI: MenuRootContext is missing. Menu parts must be placed within <Menu.Root>.',
+  },
+)
 
-export { MenuRootProvider, useMenuRootContext, useOptionalMenuRootContext }
+export { MenuRootProvider, useMenuRootContext }
+
+export const useOptionalMenuRootContext = () => useMenuRootContext(true)
