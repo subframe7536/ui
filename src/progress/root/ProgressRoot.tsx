@@ -117,13 +117,13 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
 
   const dataAttrs: ProgressRootDataAttrs = {
     get 'data-complete'() {
-      return status() === 'complete' ? '' : undefined
+      return status() === 'complete'
     },
     get 'data-indeterminate'() {
-      return status() === 'indeterminate' ? '' : undefined
+      return status() === 'indeterminate'
     },
     get 'data-progressing'() {
-      return status() === 'progressing' ? '' : undefined
+      return status() === 'progressing'
     },
   }
 

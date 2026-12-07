@@ -196,11 +196,11 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
         state={state}
         role="presentation"
         hidden={isHidden()}
-        data-open={ctx.open() ? '' : undefined}
-        data-closed={ctx.open() ? undefined : ''}
+        data-open={ctx.open()}
+        data-closed={!ctx.open()}
         data-side={positioner.side()}
         data-align={positioner.align()}
-        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
+        data-anchor-hidden={positioner.anchorHidden()}
         {...rest}
         ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}

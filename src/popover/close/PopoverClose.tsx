@@ -43,7 +43,7 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
       tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
       disabled={isNativeButton() ? disabled() : undefined}
       aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-disabled={disabled()}
       {...rest}
       onClick={composeHandlers(props.onClick, (event) => {
         if (disabled() || !ctx.open()) {

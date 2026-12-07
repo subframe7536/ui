@@ -226,9 +226,9 @@ export function PopoverTrigger<Payload = unknown>(
       aria-haspopup="dialog"
       aria-expanded={isTriggerOpen() ? 'true' : 'false'}
       aria-controls={isTriggerOpen() ? resolvedCtx()?.popupId() : undefined}
-      data-popup-open={isTriggerOpen() ? '' : undefined}
-      data-pressed={isPressOpened() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-popup-open={isTriggerOpen()}
+      data-pressed={isPressOpened()}
+      data-disabled={disabled()}
       {...rest}
       ref={[
         props.ref,

@@ -375,7 +375,7 @@ export function PreviewCardTrigger<Payload = unknown>(
       defaultTag="a"
       state={state}
       id={triggerId()}
-      data-popup-open={isOpenedByThisTrigger() ? '' : undefined}
+      data-popup-open={isOpenedByThisTrigger()}
       {...rest}
       ref={[props.ref, (node) => setTriggerEl(node)]}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
