@@ -139,7 +139,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
   const readOnly = (): boolean => Boolean(props.readOnly)
   const required = (): boolean => Boolean(props.required)
-  const isNativeButton = (): boolean => props.nativeButton ?? props.render === 'button'
+  const isNativeButton = (): boolean => props.nativeButton ?? false
   const propName = (): string | undefined => props.name
   const name = (): string | undefined => field.name() ?? propName()
 
