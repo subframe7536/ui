@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
@@ -20,14 +21,7 @@ export interface SelectArrowProps extends BaseUIComponentProps<'div', SelectArro
  */
 export function SelectArrow(props: SelectArrowProps): JSX.Element {
   const ctx = useSelectContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    ctx.setArrowElement(node)
-    return () => {
-      ctx.setArrowElement(undefined)
-    }
-  })
+  const arrowRef = createElementSetterRef(ctx.setArrowElement)
 
   const state: SelectArrowState = {
     get open() {
@@ -56,7 +50,7 @@ export function SelectArrow(props: SelectArrowProps): JSX.Element {
       data-side={ctx.side()}
       data-align={ctx.align()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, arrowRef]}
     />
   )
 }

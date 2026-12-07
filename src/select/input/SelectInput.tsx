@@ -1,11 +1,12 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import {
   findBoundaryEnabledIndex,
   findNextEnabledIndex,
   highlightListItemByIndex,
 } from '../../internals/composite'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { focusTrigger } from '../../internals/overlay/focus'
@@ -49,7 +50,6 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
   const ctx = useSelectContext()
 
   const id = createId(() => props.id, 'select-input')
-  const [el, setEl] = createSignal<HTMLInputElement>()
   const [composingValue, setComposingValue] = createSignal<string | null>(null)
   let isComposing = false
 
@@ -62,14 +62,10 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
         ctx.highlightedId() === null),
   )
 
-  createEffect(el, (node) => {
-    filterCtx.setInputElement(node)
-    return () => {
-      if (untrack(filterCtx.inputElement) === node) {
-        filterCtx.setInputElement(undefined)
-      }
-    }
-  })
+  const inputRef = createElementSetterRef<HTMLInputElement>(
+    filterCtx.setInputElement,
+    filterCtx.inputElement,
+  )
 
   function commitValue(nextValue: string, nativeEvent: Event) {
     if (!untrack(ctx.open)) {
@@ -131,7 +127,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
       {...rest}
       name="search"
       form={NO_FORM_ID}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, inputRef]}
       onCompositionStart={composeHandlers(props.onCompositionStart, (event) => {
         isComposing = true
         setComposingValue(event.currentTarget.value)
