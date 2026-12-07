@@ -15,6 +15,7 @@ import { getFilter } from '../../internals/filter'
 import { createHighlightProjection } from '../../internals/highlight-projection'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
+import { bindOverlayHandle } from '../../internals/overlay/handle'
 import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
@@ -805,19 +806,29 @@ export function MenuRootInternal<Payload = unknown>(
   )
 
   // Sync controlled/initial triggerId with registered triggers
-  createEffect(resolvedActiveTriggerId, (tid) => {
-    if (!tid) {
-      return
-    }
-    const found = findTrigger(tid)
-    if (found) {
-      const el = untrack(found.element)
-      if (el) {
-        setTriggerElement(el)
+  createEffect(
+    () => {
+      const handle = props.handle
+      return {
+        tid: resolvedActiveTriggerId(),
+        handle,
+        triggersVersion: handle?.triggersVersion(),
       }
-      setPayload(() => untrack(found.payload))
-    }
-  })
+    },
+    ({ tid }) => {
+      if (!tid) {
+        return
+      }
+      const found = findTrigger(tid)
+      if (found) {
+        const el = untrack(found.element)
+        if (el) {
+          setTriggerElement(el)
+        }
+        setPayload(() => untrack(found.payload))
+      }
+    },
+  )
 
   // Register with detached MenuHandle
   const handleAdapter = {
@@ -848,20 +859,7 @@ export function MenuRootInternal<Payload = unknown>(
     },
   }
 
-  const initialHandle = untrack(() => props.handle)
-  if (initialHandle) {
-    initialHandle.registerRootSync(handleAdapter)
-  }
-
-  createEffect(
-    () => props.handle,
-    (handle) => {
-      if (!handle) {
-        return
-      }
-      return handle.attachRoot(handleAdapter)
-    },
-  )
+  bindOverlayHandle(() => props.handle, handleAdapter)
 
   // Auto-highlight effect for filterable menus
   createEffect(
