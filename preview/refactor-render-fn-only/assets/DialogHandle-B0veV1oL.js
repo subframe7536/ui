@@ -1,0 +1,1 @@
+import{t as e}from"./handle-Bu_aasc6.js";var t=class extends e{};function n(){return new t}export{n,t};
