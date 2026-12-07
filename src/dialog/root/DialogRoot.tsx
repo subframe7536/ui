@@ -5,7 +5,7 @@ import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed } from '../../internals/overlay/dom'
-import { bindOverlayHandle } from '../../internals/overlay/handle'
+import { useOverlayHandle } from '../../internals/overlay/handle'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
@@ -346,7 +346,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     close: closeImperatively,
   }
 
-  bindOverlayHandle(() => props.handle, rootAdapter)
+  useOverlayHandle(() => props.handle, rootAdapter)
 
   const renderChildren = (): JSX.Element => {
     const ch = props.children

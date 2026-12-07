@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
@@ -87,7 +87,7 @@ export function PopoverTrigger<Payload = unknown>(
   }
 
   const triggerId = createId(() => props.id, 'popover-trigger')
-  const [el, setEl] = createSignal<HTMLElement>()
+  let el: HTMLElement | undefined
   const disabled = () => Boolean(props.disabled)
   const openOnHover = () => Boolean(props.openOnHover)
   const delay = () => props.delay ?? OPEN_DELAY
@@ -108,7 +108,7 @@ export function PopoverTrigger<Payload = unknown>(
     ({ id, handle }) => {
       const entry = {
         id,
-        element: () => untrack(el),
+        element: () => el,
         payload: () => props.payload,
       }
       if (handle) {
@@ -116,15 +116,6 @@ export function PopoverTrigger<Payload = unknown>(
       }
       if (rootCtx) {
         return rootCtx.registerTrigger(entry)
-      }
-    },
-  )
-
-  createEffect(
-    () => ({ ctx: resolvedCtx(), node: el() }),
-    ({ ctx, node }) => {
-      if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-        ctx.setTriggerElement(node)
       }
     },
   )
@@ -239,7 +230,16 @@ export function PopoverTrigger<Payload = unknown>(
       data-pressed={isPressOpened() ? '' : undefined}
       data-disabled={disabled() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[
+        props.ref,
+        (node) => {
+          el = node
+          const ctx = untrack(resolvedCtx)
+          if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
+            ctx.setTriggerElement(node)
+          }
+        },
+      ]}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -52,7 +52,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   }
 
   const triggerId = createId(() => props.id, 'dialog-trigger')
-  const [el, setEl] = createSignal<HTMLElement>()
+  let el: HTMLElement | undefined
   const disabled = () => Boolean(props.disabled)
   const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
 
@@ -76,7 +76,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     ({ id, handle }) => {
       const entry = {
         id,
-        element: () => untrack(el),
+        element: () => el,
         payload: () => props.payload,
       }
       if (handle) {
@@ -84,15 +84,6 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       }
       if (rootCtx) {
         return rootCtx.registerTrigger(entry)
-      }
-    },
-  )
-
-  createEffect(
-    () => ({ ctx: resolvedCtx(), node: el() }),
-    ({ ctx, node }) => {
-      if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-        ctx.setTriggerElement(node)
       }
     },
   )
@@ -188,7 +179,16 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       data-popup-open={isTriggerOpen() ? '' : undefined}
       data-disabled={button.dataDisabled()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[
+        props.ref,
+        (node) => {
+          el = node
+          const ctx = untrack(resolvedCtx)
+          if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
+            ctx.setTriggerElement(node)
+          }
+        },
+      ]}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

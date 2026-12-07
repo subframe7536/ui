@@ -10,7 +10,7 @@ import type { TransitionStatus, TransitionStatusController } from '../transition
 
 import { createOverlayChangeEventDetails } from './dismissal'
 import type { OverlayChangeEventDetails } from './dismissal'
-import { bindOverlayHandle } from './handle'
+import { useOverlayHandle } from './handle'
 import type {
   OverlayHandle,
   OverlayHandleRootAdapter,
@@ -327,7 +327,7 @@ export function createDetachedOverlayRoot<
       openWithPayload,
       close: closeImperatively,
     }
-    bindOverlayHandle(
+    useOverlayHandle(
       options.handle as Accessor<OverlayHandle<Context, Payload, TriggerEntry> | undefined>,
       adapter,
     )

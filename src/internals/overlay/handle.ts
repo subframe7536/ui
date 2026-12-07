@@ -18,22 +18,12 @@ export interface OverlayHandleRootAdapter<
   close: () => void
 }
 
-function createInstanceSignal<T>(
-  initial: T,
-): readonly [Accessor<T>, (value: T | ((prev: T) => T)) => void] {
-  if (isServer) {
-    return [() => initial, () => {}]
-  }
-  const [get, set] = createSignal(initial)
-  return [get, (value) => set(value as never)]
-}
-
 /**
  * Shared base handle for detached triggers and imperative overlay control across
  * `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `PreviewCard`, and `Menu`.
  *
  * Uses two-phase registration (`registerRootSync` in component body + `attachRoot` inside
- * `createEffect`, orchestrated by `bindOverlayHandle`) so SolidJS 2.0 never throws
+ * `createEffect`, orchestrated by `useOverlayHandle`) so SolidJS 2.0 never throws
  * `REACTIVE_WRITE_IN_OWNED_SCOPE`.
  */
 export class OverlayHandle<
@@ -43,10 +33,14 @@ export class OverlayHandle<
 > {
   private readonly roots: Array<OverlayHandleRootAdapter<TContext, Payload>> = []
   private readonly triggers = new Map<string, TTrigger>()
-  private readonly activeRootSignal = createInstanceSignal<
+  // The handle is created outside components (`createHandle()`), so its signals are intentionally
+  // owned by the instance rather than a component scope.
+  // oxlint-disable-next-line subf/solid-no-module-scope-reactive-primitive, subf/solid-reactivity
+  private readonly activeRootSignal = createSignal<
     OverlayHandleRootAdapter<TContext, Payload> | undefined
   >(undefined)
-  private readonly triggersVersionSignal = createInstanceSignal(0)
+  // oxlint-disable-next-line subf/solid-no-module-scope-reactive-primitive, subf/solid-reactivity
+  private readonly triggersVersionSignal = createSignal(0)
 
   /**
    * @internal
@@ -181,7 +175,7 @@ export class OverlayHandle<
  * access (with an `onCleanup` fallback if the owner disposes before effects flush) and attaches
  * reactively inside `createEffect` so detached triggers observe `activeRoot` updates.
  */
-export function bindOverlayHandle<
+export function useOverlayHandle<
   TContext extends { open: Accessor<boolean> },
   Payload = unknown,
   TTrigger extends OverlayHandleTriggerEntry<Payload> = OverlayHandleTriggerEntry<Payload>,

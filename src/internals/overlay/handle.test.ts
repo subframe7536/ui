@@ -1,7 +1,7 @@
-import { createRoot, createSignal } from 'solid-js'
+import { createRoot, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
-import { OverlayHandle, bindOverlayHandle } from './handle'
+import { OverlayHandle, useOverlayHandle } from './handle'
 import type { OverlayHandleTriggerEntry } from './handle'
 
 interface ExtendedTriggerEntry extends OverlayHandleTriggerEntry<string> {
@@ -11,15 +11,14 @@ interface ExtendedTriggerEntry extends OverlayHandleTriggerEntry<string> {
 describe('OverlayHandle', () => {
   it('cleans up synchronously registered root if owner disposes before effects flush', () => {
     const handle = new OverlayHandle<{ open: () => boolean }, string>()
-    const openByTrigger = vi.fn()
-    const [open] = createSignal(false)
+    const openByTrigger = vi.fn<(triggerId: string | null) => void>()
 
     const dispose = createRoot((d) => {
-      bindOverlayHandle(() => handle, {
-        context: { open },
+      useOverlayHandle(() => handle, {
+        context: { open: () => false },
         openByTrigger,
-        openWithPayload: vi.fn(),
-        close: vi.fn(),
+        openWithPayload: vi.fn<(payload: string) => void>(),
+        close: vi.fn<() => void>(),
       })
       // Synchronous registration makes imperative open work immediately
       handle.open('t1')
@@ -46,11 +45,13 @@ describe('OverlayHandle', () => {
       payload: () => 'hello',
       closeDelay: () => 250,
     })
+    flush()
 
     expect(handle.triggersVersion()).toBe(1)
     expect(handle.getTrigger('detached-1')?.closeDelay()).toBe(250)
 
     unregister()
+    flush()
     expect(handle.triggersVersion()).toBe(2)
     expect(handle.getTrigger('detached-1')).toBeUndefined()
   })
