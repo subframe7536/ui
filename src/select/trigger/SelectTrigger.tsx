@@ -96,12 +96,12 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
       aria-required={ctx.required() ? 'true' : undefined}
-      data-popup-open={ctx.open() ? '' : undefined}
-      data-pressed={ctx.open() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
-      data-readonly={ctx.readOnly() ? '' : undefined}
-      data-required={ctx.required() ? '' : undefined}
-      data-placeholder={!ctx.hasValue() ? '' : undefined}
+      data-popup-open={ctx.open()}
+      data-pressed={ctx.open()}
+      data-disabled={disabled()}
+      data-readonly={ctx.readOnly()}
+      data-required={ctx.required()}
+      data-placeholder={!ctx.hasValue()}
       {...rest}
       ref={[props.ref, ctx.setTriggerElement]}
       onClick={composeHandlers(props.onClick, (event) => {

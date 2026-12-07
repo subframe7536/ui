@@ -54,7 +54,7 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
-      data-disabled={ctx.disabled() ? '' : undefined}
+      data-disabled={ctx.disabled()}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}
