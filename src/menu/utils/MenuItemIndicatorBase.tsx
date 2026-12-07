@@ -59,12 +59,12 @@ export function renderMenuItemIndicator(
         defaultTag="span"
         state={state}
         aria-hidden="true"
-        data-checked={item.checked() ? '' : undefined}
-        data-unchecked={item.checked() ? undefined : ''}
-        data-highlighted={item.highlighted() ? '' : undefined}
-        data-disabled={item.disabled() ? '' : undefined}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
+        data-checked={item.checked()}
+        data-unchecked={!item.checked()}
+        data-highlighted={item.highlighted()}
+        data-disabled={item.disabled()}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, transitionRef]}
       />
