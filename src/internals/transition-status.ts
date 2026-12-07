@@ -5,6 +5,7 @@ export type TransitionStatus = 'starting' | 'idle' | 'ending'
 
 export interface CreateTransitionStatusOptions {
   open: Accessor<boolean>
+  element?: Accessor<HTMLElement | null | undefined>
   onOpenChangeComplete?: (open: boolean) => void
 }
 
@@ -17,7 +18,11 @@ export interface TransitionStatusController {
     readonly 'data-starting-style'?: string
     readonly 'data-ending-style'?: string
   }
-  registerElement: (element: HTMLElement) => () => void
+  /**
+   * Creates a `ref` callback that registers an element for exit-animation detection
+   * and automatically unregisters it when the calling owner cleans up.
+   */
+  createElementRef: () => (element: HTMLElement) => void
 }
 
 function getFiniteAnimations(element: HTMLElement): Array<Animation> {
@@ -93,6 +98,18 @@ export function createTransitionStatus(
       version += 1
       cancelPendingFrame()
       elements.clear()
+    })
+  }
+
+  if (options.element) {
+    createEffect(options.element, (el) => {
+      if (!el) {
+        return
+      }
+      elements.add(el)
+      return () => {
+        elements.delete(el)
+      }
     })
   }
 
@@ -181,10 +198,24 @@ export function createTransitionStatus(
     },
   }
 
-  function registerElement(element: HTMLElement): () => void {
-    elements.add(element)
-    return () => {
-      elements.delete(element)
+  function createElementRef(): (element: HTMLElement) => void {
+    let current: HTMLElement | undefined
+    const release = () => {
+      if (current) {
+        elements.delete(current)
+        current = undefined
+      }
+    }
+    if (getOwner()) {
+      onCleanup(release)
+    }
+    return (element: HTMLElement) => {
+      if (current === element) {
+        return
+      }
+      release()
+      current = element
+      elements.add(element)
     }
   }
 
@@ -192,6 +223,6 @@ export function createTransitionStatus(
     mounted,
     transitionStatus,
     dataAttrs,
-    registerElement,
+    createElementRef,
   }
 }

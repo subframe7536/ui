@@ -152,14 +152,7 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
   })
 
   const isVisible = () => imageLoadingStatus() === 'loaded'
-  const transition = createTransitionStatus({ open: isVisible })
-
-  createEffect(imageEl, (node) => {
-    if (!node) {
-      return
-    }
-    return transition.registerElement(node)
-  })
+  const transition = createTransitionStatus({ open: isVisible, element: imageEl })
 
   const state: AvatarImageState = {
     get imageLoadingStatus() {
