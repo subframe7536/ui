@@ -181,7 +181,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
   const readOnly = (): boolean => Boolean(props.readOnly)
   const required = (): boolean => Boolean(props.required)
   const isParent = (): boolean => Boolean(props.parent)
-  const isNativeButton = (): boolean => props.nativeButton ?? props.render === 'button'
+  const isNativeButton = (): boolean => props.nativeButton ?? false
   const propName = (): string | undefined => props.name
   const name = (): string | undefined => field.name() ?? propName()
   const value = (): string | undefined => props.value ?? name()

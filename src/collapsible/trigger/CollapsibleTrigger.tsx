@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -24,7 +24,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
   const context = useCollapsibleRootContext()
 
   const disabled = (): boolean => Boolean(props.disabled || context.disabled())
-  const isNativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = (): boolean => props.nativeButton ?? true
 
   const button = createButtonBehavior({
     disabled,

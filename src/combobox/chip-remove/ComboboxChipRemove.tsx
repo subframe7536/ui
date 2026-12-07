@@ -39,8 +39,7 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
 
   const buttonBehavior = createButtonBehavior({
-    nativeButton: () =>
-      props.nativeButton ?? (props.render === undefined || props.render === 'button'),
+    nativeButton: () => props.nativeButton ?? props.render === undefined,
     disabled: () => disabled() || ctx.readOnly(),
     focusableWhenDisabled: () => true,
     tabIndex: () => (typeof props.tabindex === 'boolean' ? -1 : (props.tabindex ?? -1)),
