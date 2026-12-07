@@ -19,7 +19,7 @@ export interface OTPFieldRootContextValue {
   handleInputBlur: (event: FocusEvent) => void
   handleInputFocus: (index: number, event: FocusEvent & { currentTarget: HTMLInputElement }) => void
   inputMode: Accessor<JSX.InputHTMLAttributes<HTMLInputElement>['inputmode']>
-  inputAriaLabelledBy: Accessor<string | undefined>
+  inputAriaLabelledBy: Accessor<string | JSX.RemoveAttribute>
   invalid: Accessor<boolean | undefined>
   length: Accessor<number>
   mask: Accessor<boolean>
