@@ -96,7 +96,7 @@ function resolveTsFile(baseDir, spec) {
 function kebabToPascal(str) {
   return str
     .split('-')
-    .map((s) => (s ? s[0].toUpperCase() + s[1] : ''))
+    .map((s) => (s ? s[0].toUpperCase() + s.slice(1) : ''))
     .join('')
 }
 
