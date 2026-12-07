@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createSignal, omit, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers, ensureBaseUIEvent } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -46,7 +46,7 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
   const disabled = (): boolean => Boolean(rootContext.disabled() || props.disabled)
   const focusableWhenDisabled = (): boolean => props.focusableWhenDisabled ?? true
   const orientation = () => rootContext.orientation()
-  const isNativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = (): boolean => props.nativeButton ?? true
 
   const [buttonElement, setButtonElement] = createSignal<HTMLElement | null>(null)
 
