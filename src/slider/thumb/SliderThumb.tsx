@@ -450,14 +450,14 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
       state={thumbState}
       id={id()}
       data-index={index()}
-      data-dragging={thumbState.dragging ? '' : undefined}
+      data-dragging={thumbState.dragging}
       data-orientation={thumbState.orientation}
-      data-disabled={disabled() ? '' : undefined}
-      data-valid={thumbState.valid === true ? '' : undefined}
-      data-invalid={thumbState.valid === false ? '' : undefined}
-      data-touched={thumbState.touched ? '' : undefined}
-      data-dirty={thumbState.dirty ? '' : undefined}
-      data-focused={thumbState.focused ? '' : undefined}
+      data-disabled={disabled()}
+      data-valid={thumbState.valid === true}
+      data-invalid={thumbState.valid === false}
+      data-touched={thumbState.touched}
+      data-dirty={thumbState.dirty}
+      data-focused={thumbState.focused}
       {...rest}
       ref={[props.ref, assignThumbRef]}
       baseStyle={thumbStyle()}
