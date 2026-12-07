@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import {
   useOverlayPortalContext,
   useOverlayPositionerContext,
@@ -46,18 +47,8 @@ export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
   const positioner = useOverlayPositionerContext('PreviewCard')
   const portalCtx = useOverlayPortalContext('PreviewCard')
-  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const transitionRef = ctx.transition.createElementRef()
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      ctx.setPopupElement(undefined)
-    }
-  })
+  const popupRef = createElementSetterRef(ctx.setPopupElement)
 
   const rest = omit(props, 'ref')
 
@@ -90,7 +81,7 @@ export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
       data-align={positioner.align()}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, transitionRef, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, popupRef]}
     />
   )
 }

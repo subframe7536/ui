@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
@@ -50,18 +51,8 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
   const ctx = useTooltipRootContext()
   const positioner = useOverlayPositionerContext('Tooltip')
   const portalCtx = useOverlayPortalContext('Tooltip')
-  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const transitionRef = ctx.transition.createElementRef()
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      ctx.setPopupElement(undefined)
-    }
-  })
+  const popupRef = createElementSetterRef(ctx.setPopupElement)
 
   const handleMouseEnter = () => {
     if (untrack(ctx.disabled) || untrack(ctx.disableHoverablePopup)) {
@@ -125,7 +116,7 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
       data-align={positioner.align()}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, transitionRef, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, popupRef]}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
       onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
     />
