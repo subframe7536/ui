@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -52,7 +52,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   }
 
   const triggerId = createId(() => props.id, 'dialog-trigger')
-  const [el, setEl] = createSignal<HTMLElement>()
+  let el: HTMLElement | undefined
   const disabled = () => Boolean(props.disabled)
   const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
 
@@ -72,27 +72,18 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   })
 
   createEffect(
-    () => ({ id: triggerId(), handle: props.handle, ctx: resolvedCtx(), node: el() }),
-    ({ id, handle, ctx, node }) => {
+    () => ({ id: triggerId(), handle: props.handle }),
+    ({ id, handle }) => {
       const entry = {
         id,
-        element: () => el(),
+        element: () => el,
         payload: () => props.payload,
       }
-      const cleanups: Array<() => void> = []
       if (handle) {
-        cleanups.push(handle.registerTrigger(entry))
+        return handle.registerTrigger(entry)
       }
-      if (ctx) {
-        cleanups.push(ctx.registerTrigger(entry))
-        if (node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-          ctx.setTriggerElement(node)
-        }
-      }
-      return () => {
-        for (const fn of cleanups) {
-          fn()
-        }
+      if (rootCtx) {
+        return rootCtx.registerTrigger(entry)
       }
     },
   )
@@ -188,7 +179,16 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       data-popup-open={isTriggerOpen() ? '' : undefined}
       data-disabled={button.dataDisabled()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[
+        props.ref,
+        (node) => {
+          el = node
+          const ctx = untrack(resolvedCtx)
+          if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
+            ctx.setTriggerElement(node)
+          }
+        },
+      ]}
       onClick={composeHandlers(props.onClick, (event) => {
         if (event.button !== 0) {
           return

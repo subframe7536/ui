@@ -5,6 +5,7 @@ import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed } from '../../internals/overlay/dom'
+import { useOverlayHandle } from '../../internals/overlay/handle'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
@@ -226,7 +227,14 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
 
   // Keep triggerElement and payload in sync with the active trigger when opened via triggerId.
   createEffect(
-    () => ({ id: resolvedActiveTriggerId(), handle: props.handle }),
+    () => {
+      const handle = props.handle
+      return {
+        id: resolvedActiveTriggerId(),
+        handle,
+        triggersVersion: handle?.triggersVersion(),
+      }
+    },
     ({ id }) => {
       if (!id) {
         return
@@ -338,17 +346,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     close: closeImperatively,
   }
 
-  untrack(() => props.handle)?.registerRootSync(rootAdapter)
-
-  createEffect(
-    () => props.handle,
-    (handle) => {
-      if (!handle) {
-        return
-      }
-      return handle.attachRoot(rootAdapter)
-    },
-  )
+  useOverlayHandle(() => props.handle, rootAdapter)
 
   const renderChildren = (): JSX.Element => {
     const ch = props.children

@@ -1,11 +1,12 @@
 import { OverlayHandle } from '../../internals/overlay/handle'
+import type { OverlayHandleRootAdapter } from '../../internals/overlay/handle'
 import type {
-  OverlayHandleRootAdapter,
-  OverlayHandleTriggerEntry,
-} from '../../internals/overlay/handle'
-import type { PreviewCardContextValue } from '../root/PreviewCardRootContext'
+  PreviewCardContextValue,
+  PreviewCardTriggerRegistration,
+} from '../root/PreviewCardRootContext'
 
-export type PreviewCardHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>
+export type PreviewCardHandleTriggerEntry<Payload = unknown> =
+  PreviewCardTriggerRegistration<Payload>
 
 export type PreviewCardHandleRootAdapter<Payload = unknown> = OverlayHandleRootAdapter<
   PreviewCardContextValue<Payload>,
@@ -22,7 +23,8 @@ export type PreviewCardHandleRootAdapter<Payload = unknown> = OverlayHandleRootA
  */
 export class PreviewCardHandle<Payload = unknown> extends OverlayHandle<
   PreviewCardContextValue<Payload>,
-  Payload
+  Payload,
+  PreviewCardTriggerRegistration<Payload>
 > {}
 
 /**

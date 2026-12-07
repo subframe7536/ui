@@ -145,12 +145,6 @@ export function PreviewCardRoot<Payload = unknown>(
     untrackChildren: true,
     onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
     onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
-    mapHandleTrigger: (handleTrigger) => ({
-      id: handleTrigger.id,
-      element: handleTrigger.element,
-      payload: handleTrigger.payload,
-      closeDelay: () => CLOSE_DELAY,
-    }),
     onBeforeImperativeOpen() {
       capturePreviousTriggerRect()
       setInlineRectCoords(undefined)
@@ -202,6 +196,7 @@ export function PreviewCardRoot<Payload = unknown>(
   // Derive payload reactively so controlled reopens moving to another trigger never flash `undefined`.
   const payload = createMemo<Payload | undefined>(() => {
     triggersVersion()
+    props.handle?.triggersVersion()
     const id = activeTriggerId()
     if (id !== undefined && id !== null) {
       const entry = findTrigger(id)
