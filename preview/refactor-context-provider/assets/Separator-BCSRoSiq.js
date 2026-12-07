@@ -1,1 +1,0 @@
-import{at as e,ot as t,q as n}from"./base-DTMbU4QW.js";import{t as r}from"./render-BMa4gS_O.js";function i(i){let a=()=>i.orientation??`horizontal`,o={get orientation(){return a()}},s=t(i,`orientation`);return n(r,e({defaultTag:`div`,state:o,role:`separator`,get"aria-orientation"(){return a()},get"data-orientation"(){return a()}},s))}export{i as t};
