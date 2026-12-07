@@ -1,1 +1,0 @@
-import{t as e}from"./handle-5nV-0AIH.js";var t=class extends e{};function n(){return new t}export{n,t};
