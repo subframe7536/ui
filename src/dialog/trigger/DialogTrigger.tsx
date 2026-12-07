@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -54,7 +54,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   const triggerId = createId(() => props.id, 'dialog-trigger')
   let el: HTMLElement | undefined
   const disabled = () => Boolean(props.disabled)
-  const isNativeButton = () => resolveIsNativeButton(props.nativeButton, props.render)
+  const isNativeButton = () => props.nativeButton ?? true
 
   const button = createButtonBehavior({
     disabled,

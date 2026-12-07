@@ -36,8 +36,12 @@ describe('internals/Render', () => {
     expect(container.firstElementChild?.textContent).toBe('Content')
   })
 
-  it('renders a custom HTML tag when render is a string and reacts to tag changes', () => {
-    const [renderProp, setRenderProp] = createSignal<ComponentRenderProp | undefined>('a')
+  it('supports reactive render function updates and falls back to defaultTag when undefined', () => {
+    const renderAnchor: ComponentRenderProp = (p) => <a {...p} />
+    const renderSection: ComponentRenderProp = (p) => <section {...p} />
+    const [renderProp, setRenderProp] = createSignal<ComponentRenderProp | undefined>(
+      () => renderAnchor,
+    )
     const { container } = render(() => (
       <Render defaultTag="button" render={renderProp()} data-role="link">
         Go
@@ -49,7 +53,7 @@ describe('internals/Render', () => {
     expect(el.getAttribute('data-role')).toBe('link')
     expect(el.textContent).toBe('Go')
 
-    setRenderProp('section')
+    setRenderProp(() => renderSection)
     flush()
     el = container.firstElementChild as HTMLElement
     expect(el.tagName).toBe('SECTION')
@@ -221,12 +225,12 @@ describe('internals/Render', () => {
     expect(unusedReads).toBe(0)
   })
 
-  it('supports switching reactively between string tag and render function', () => {
+  it('supports switching reactively between defaultTag and render function', () => {
     const [useFn, setUseFn] = createSignal(false)
     const { container } = render(() => (
       <Render
-        defaultTag="div"
-        render={useFn() ? (p) => <article {...p} data-custom="1" /> : 'span'}
+        defaultTag="span"
+        render={useFn() ? (p) => <article {...p} data-custom="1" /> : undefined}
       >
         Item
       </Render>

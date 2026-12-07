@@ -69,8 +69,7 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
   )
 
   const buttonBehavior = createButtonBehavior({
-    nativeButton: () =>
-      props.nativeButton ?? (props.render === undefined || props.render === 'button'),
+    nativeButton: () => props.nativeButton ?? props.render === undefined,
     disabled: () => disabled() || ctx.readOnly(),
     focusableWhenDisabled: () => false,
     tabIndex: () => (typeof props.tabindex === 'boolean' ? -1 : (props.tabindex ?? -1)),

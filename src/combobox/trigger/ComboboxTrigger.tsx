@@ -72,8 +72,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
   const triggerRef = createElementSetterRef(ctx.setTriggerElement, ctx.triggerElement)
 
   const buttonBehavior = createButtonBehavior({
-    nativeButton: () =>
-      props.nativeButton ?? (props.render === undefined || props.render === 'button'),
+    nativeButton: () => props.nativeButton ?? props.render === undefined,
     disabled: () => disabled(),
     focusableWhenDisabled: () => false,
     tabIndex: () =>

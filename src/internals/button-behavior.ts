@@ -21,14 +21,6 @@ export interface ButtonBehavior {
   handleKeyUp: (event: KeyboardEvent) => void
 }
 
-/**
- * Determines whether a component renders a native `<button>` element.
- * When `nativeButton` is omitted, any non-`'button'` string tag in `render` defaults to `false`.
- */
-export function resolveIsNativeButton(nativeButton: boolean | undefined, render: unknown): boolean {
-  return nativeButton ?? (typeof render !== 'string' || render === 'button')
-}
-
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false
