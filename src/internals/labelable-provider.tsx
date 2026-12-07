@@ -95,7 +95,7 @@ export interface LabelableContextValue {
   /**
    * Merges an external `aria-describedby` string with ancestor and local `messageIds`.
    */
-  getAriaDescribedBy: (externalAriaDescribedBy?: string) => string | undefined
+  getAriaDescribedBy: (externalAriaDescribedBy?: string | JSX.RemoveAttribute) => string | undefined
   /**
    * Whether this context is backed by an active `<LabelableProvider>`.
    */
@@ -111,8 +111,10 @@ const DEFAULT_LABELABLE_CONTEXT: LabelableContextValue = {
   defaultLabelId: undefined,
   messageIds: () => EMPTY_MESSAGE_IDS,
   setMessageIds: NOOP_SETTER,
-  getAriaDescribedBy: (externalAriaDescribedBy?: string) =>
-    externalAriaDescribedBy?.trim() || undefined,
+  getAriaDescribedBy: (externalAriaDescribedBy?: string | JSX.RemoveAttribute) =>
+    typeof externalAriaDescribedBy === 'string'
+      ? externalAriaDescribedBy.trim() || undefined
+      : undefined,
   hasProvider: false,
 }
 
@@ -194,8 +196,13 @@ export function LabelableProvider(props: LabelableProviderProps): JSX.Element {
     }
   }
 
-  const getAriaDescribedBy = (externalAriaDescribedBy?: string): string | undefined => {
-    const ids = externalAriaDescribedBy ? externalAriaDescribedBy.split(' ').filter(Boolean) : []
+  const getAriaDescribedBy = (
+    externalAriaDescribedBy?: string | JSX.RemoveAttribute,
+  ): string | undefined => {
+    const ids =
+      typeof externalAriaDescribedBy === 'string'
+        ? externalAriaDescribedBy.split(' ').filter(Boolean)
+        : []
     ids.push(...parentContext.messageIds(), ...messageIds())
 
     return Array.from(new Set(ids)).join(' ') || undefined
@@ -227,7 +234,7 @@ export interface UseLabelableIdParameters {
    * The control's `id`. Pass `null` for a control that takes its name from `aria-labelledby`
    * instead, so that the label omits `for`.
    */
-  id?: MaybeAccessor<string | null | undefined>
+  id?: MaybeAccessor<string | null | JSX.RemoveAttribute>
   /**
    * Whether the control owns the label association of its labelable scope.
    * @default true
@@ -271,11 +278,12 @@ export function useLabelableId(params: UseLabelableIdParameters = {}): UseLabela
         return
       }
 
+      const normalizedId = id === false ? undefined : id
       let nextId: string | null | undefined
 
-      if (id !== undefined) {
+      if (normalizedId !== undefined) {
         hadExplicitId = true
-        nextId = id
+        nextId = normalizedId
       } else if (hadExplicitId) {
         nextId = untrack(defaultId)
       } else {
@@ -364,13 +372,13 @@ function getAriaLabelledBy(
  * wrapping or sibling native `<label>` elements.
  */
 export function useAriaLabelledBy(
-  explicitAriaLabelledBy: MaybeAccessor<string | undefined>,
-  labelId: MaybeAccessor<string | undefined>,
+  explicitAriaLabelledBy: MaybeAccessor<string | JSX.RemoveAttribute>,
+  labelId: MaybeAccessor<string | JSX.RemoveAttribute>,
   labelSourceRef: Accessor<LabelSource | null | undefined>,
   enableFallback: MaybeAccessor<boolean> = true,
-  labelSourceId?: MaybeAccessor<string | undefined>,
-  ariaLabel?: MaybeAccessor<string | undefined>,
-): Accessor<string | undefined> {
+  labelSourceId?: MaybeAccessor<string | JSX.RemoveAttribute>,
+  ariaLabel?: MaybeAccessor<string | JSX.RemoveAttribute>,
+): Accessor<string | JSX.RemoveAttribute> {
   const [fallbackAriaLabelledBy, setFallbackAriaLabelledBy] = createSignal<string | undefined>(
     undefined,
   )
@@ -394,7 +402,7 @@ export function useAriaLabelledBy(
         return
       }
 
-      const hasAriaLabel = Boolean(aria?.trim())
+      const hasAriaLabel = Boolean(aria && aria.trim())
       const nextAriaLabelledBy =
         explicit || label || hasAriaLabel || !enabled
           ? undefined
@@ -407,10 +415,11 @@ export function useAriaLabelledBy(
   )
 
   return () => {
-    const explicit = resolveAccessor(explicitAriaLabelledBy)
+    const explicit = resolveAccessor(explicitAriaLabelledBy) || undefined
     // A non-blank `aria-label` wins over any associated label, as it does on native inputs.
-    const hasAriaLabel = Boolean(resolveAccessor(ariaLabel)?.trim())
-    const implicitLabelId = hasAriaLabel ? undefined : resolveAccessor(labelId)
+    const aria = resolveAccessor(ariaLabel)
+    const hasAriaLabel = Boolean(aria && aria.trim())
+    const implicitLabelId = hasAriaLabel ? undefined : resolveAccessor(labelId) || undefined
     return explicit ?? implicitLabelId ?? fallbackAriaLabelledBy()
   }
 }
@@ -419,11 +428,11 @@ export interface UseLabelParameters {
   /**
    * Explicit `id` for the label element.
    */
-  id?: MaybeAccessor<string | undefined>
+  id?: MaybeAccessor<string | JSX.RemoveAttribute>
   /**
    * Control `id` used when no labelable context control `id` exists.
    */
-  fallbackControlId?: MaybeAccessor<string | undefined>
+  fallbackControlId?: MaybeAccessor<string | JSX.RemoveAttribute>
   /**
    * Whether the rendered element is a native `<label>`.
    * @default false
@@ -487,7 +496,9 @@ export function useLabel(params: UseLabelParameters = {}): UseLabelReturnValue {
   const context = useLabelableContext()
 
   const id = createId(
-    () => resolveAccessor(params.id) ?? (context.hasProvider ? context.defaultLabelId : undefined),
+    () =>
+      (resolveAccessor(params.id) || undefined) ??
+      (context.hasProvider ? context.defaultLabelId : undefined),
     'labelable-label',
   )
 
@@ -515,7 +526,7 @@ export function useLabel(params: UseLabelParameters = {}): UseLabelReturnValue {
     if (contextControlId === null) {
       return undefined
     }
-    return contextControlId ?? resolveAccessor(params.fallbackControlId)
+    return contextControlId ?? (resolveAccessor(params.fallbackControlId) || undefined)
   }
 
   function focusControl(event: MouseEvent): void {
