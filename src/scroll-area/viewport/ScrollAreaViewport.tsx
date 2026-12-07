@@ -411,13 +411,13 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
         state={root.viewportState}
         data-id={`${root.rootId()}-viewport`}
         tabindex={root.hiddenState().x && root.hiddenState().y ? -1 : 0}
-        data-scrolling={root.scrollingX() || root.scrollingY() ? '' : undefined}
-        data-has-overflow-x={!root.hiddenState().x ? '' : undefined}
-        data-has-overflow-y={!root.hiddenState().y ? '' : undefined}
-        data-overflow-x-start={root.overflowEdges().xStart ? '' : undefined}
-        data-overflow-x-end={root.overflowEdges().xEnd ? '' : undefined}
-        data-overflow-y-start={root.overflowEdges().yStart ? '' : undefined}
-        data-overflow-y-end={root.overflowEdges().yEnd ? '' : undefined}
+        data-scrolling={root.scrollingX() || root.scrollingY()}
+        data-has-overflow-x={!root.hiddenState().x}
+        data-has-overflow-y={!root.hiddenState().y}
+        data-overflow-x-start={root.overflowEdges().xStart}
+        data-overflow-x-end={root.overflowEdges().xEnd}
+        data-overflow-y-start={root.overflowEdges().yStart}
+        data-overflow-y-end={root.overflowEdges().yEnd}
         {...rest}
         ref={[
           props.ref,

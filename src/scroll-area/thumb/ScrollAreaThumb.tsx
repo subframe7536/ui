@@ -101,7 +101,7 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
       defaultTag="div"
       state={state}
       data-orientation={scrollbar.orientation()}
-      data-scrolling={scrolling() ? '' : undefined}
+      data-scrolling={scrolling()}
       {...rest}
       ref={[
         props.ref,

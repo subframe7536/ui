@@ -374,14 +374,14 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
         defaultTag="div"
         state={state}
         role="presentation"
-        data-hovering={hovering() ? '' : undefined}
-        data-scrolling={scrolling() ? '' : undefined}
-        data-has-overflow-x={!hiddenState().x ? '' : undefined}
-        data-has-overflow-y={!hiddenState().y ? '' : undefined}
-        data-overflow-x-start={overflowEdges().xStart ? '' : undefined}
-        data-overflow-x-end={overflowEdges().xEnd ? '' : undefined}
-        data-overflow-y-start={overflowEdges().yStart ? '' : undefined}
-        data-overflow-y-end={overflowEdges().yEnd ? '' : undefined}
+        data-hovering={hovering()}
+        data-scrolling={scrolling()}
+        data-has-overflow-x={!hiddenState().x}
+        data-has-overflow-y={!hiddenState().y}
+        data-overflow-x-start={overflowEdges().xStart}
+        data-overflow-x-end={overflowEdges().xEnd}
+        data-overflow-y-start={overflowEdges().yStart}
+        data-overflow-y-end={overflowEdges().yEnd}
         {...rest}
         ref={[
           props.ref,
