@@ -29,7 +29,7 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
   const fieldRoot = useFieldRootContext(false)
   const state = fieldRoot.state as FieldLabelState
   const labelProps = useLabel({
-    id: () => (typeof props.id === 'string' ? props.id : undefined),
+    id: () => props.id,
     native: () => props.nativeLabel ?? true,
   })
   const rest = omit(props, 'id', 'nativeLabel', 'onMouseDown', 'onClick', 'onPointerDown')
