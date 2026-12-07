@@ -134,7 +134,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
 
   useLabelableId({ id: null })
 
-  const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'radio-group')
+  const id = createId(() => props.id, 'radio-group')
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
 
   const controlRef: { current: HTMLElement | null } = {
