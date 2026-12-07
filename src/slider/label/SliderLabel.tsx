@@ -61,14 +61,14 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
       defaultTag="div"
       state={state}
       id={rootLabelId()}
-      data-dragging={state.dragging ? '' : undefined}
+      data-dragging={state.dragging}
       data-orientation={state.orientation}
-      data-disabled={state.disabled ? '' : undefined}
-      data-valid={state.valid === true ? '' : undefined}
-      data-invalid={state.valid === false ? '' : undefined}
-      data-touched={state.touched ? '' : undefined}
-      data-dirty={state.dirty ? '' : undefined}
-      data-focused={state.focused ? '' : undefined}
+      data-disabled={state.disabled}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-touched={state.touched}
+      data-dirty={state.dirty}
+      data-focused={state.focused}
       {...rest}
       onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
       onClick={composeHandlers(props.onClick, handleClick)}
