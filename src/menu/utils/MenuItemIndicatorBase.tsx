@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -30,16 +30,9 @@ export function renderMenuItemIndicator(
   props: MenuItemIndicatorProps,
 ): JSX.Element {
   const item = useMenuCheckableItemContext(variant)
-  const [el, setEl] = createSignal<HTMLElement>()
 
   const transition = createTransitionStatus({ open: item.checked })
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return transition.registerElement(node)
-  })
+  const transitionRef = transition.createElementRef()
 
   const shouldRender = () => Boolean(props.keepMounted) || transition.mounted()
 
@@ -73,7 +66,7 @@ export function renderMenuItemIndicator(
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef]}
       />
     </Show>
   )

@@ -29,16 +29,13 @@ export interface MenuBackdropProps extends BaseUIComponentProps<'div', MenuBackd
 export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
   const ctx = useMenuRootContext()
   const [el, setEl] = createSignal<HTMLElement>()
+  const transitionRef = ctx.transition.createElementRef()
 
   createEffect(el, (node) => {
     const p = untrack(ctx.parent)
     if (p.type === 'context-menu') {
       p.context.backdropRef.current = node
     }
-    if (!node) {
-      return
-    }
-    return ctx.transition.registerElement(node)
   })
 
   const state: MenuBackdropState = {
@@ -66,7 +63,7 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
       hidden={!ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
       baseStyle={baseStyle()}
     />
   )

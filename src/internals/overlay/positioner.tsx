@@ -312,14 +312,7 @@ export function FloatingBackdrop<State extends Record<string, unknown>>(props: {
   backdropProps: BaseUIComponentProps<'div', State>
 }): JSX.Element {
   const backdropProps = untrack(() => props.backdropProps)
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return props.transition.registerElement(node)
-  })
+  const transitionRef = untrack(() => props.transition).createElementRef()
 
   const baseStyle = (): JSX.CSSProperties => ({
     ...(props.pointerEventsNone?.() ? { 'pointer-events': 'none' } : undefined),
@@ -337,7 +330,7 @@ export function FloatingBackdrop<State extends Record<string, unknown>>(props: {
       hidden={!props.mounted() ? true : undefined}
       {...props.transition.dataAttrs}
       {...(rest as Record<string, unknown>)}
-      ref={[backdropProps.ref, (node) => setEl(node)]}
+      ref={[backdropProps.ref, transitionRef]}
       baseStyle={baseStyle()}
     />
   )

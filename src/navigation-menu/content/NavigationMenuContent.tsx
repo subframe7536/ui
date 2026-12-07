@@ -62,6 +62,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
   const [focusInside, setFocusInside] = createSignal(false)
 
   const contentTransition = createTransitionStatus({ open })
+  const transitionRef = contentTransition.createElementRef()
 
   const mounted = () => contentTransition.mounted() && root.mounted()
 
@@ -140,7 +141,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
         data-ending-style={contentTransition.transitionStatus() === 'ending' ? '' : undefined}
         data-activation-direction={root.activationDirection() ?? undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
+        ref={[props.ref, transitionRef, (node) => setEl(node as HTMLDivElement)]}
         baseStyle={baseStyle()}
         onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'div'>['onFocus']}
         onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}
@@ -161,12 +162,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
       if (!node) {
         return
       }
-      const releaseTransition = contentTransition.registerElement(node)
-      const unregisterContent = root.registerContent(item.value, node)
-      return () => {
-        releaseTransition()
-        unregisterContent()
-      }
+      return root.registerContent(item.value, node)
     },
   )
 
