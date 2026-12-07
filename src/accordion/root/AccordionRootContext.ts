@@ -51,5 +51,5 @@ export interface AccordionRootContextValue<Value = any> {
 /**
  * @internal
  */
-export const [AccordionRootContext, useAccordionRootContext, useOptionalAccordionRootContext] =
+export const [AccordionRootContext, useAccordionRootContext] =
   createContextProvider<AccordionRootContextValue<any>>('AccordionRoot')

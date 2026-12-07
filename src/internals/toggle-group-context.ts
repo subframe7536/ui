@@ -9,5 +9,7 @@ export interface ToggleGroupContextValue {
   activeElement?: Accessor<HTMLElement | null>
 }
 
-export const [ToggleGroupContextProvider, , useOptionalToggleGroupContext] =
+export const [ToggleGroupContextProvider, useToggleGroupContext] =
   createContextProvider<ToggleGroupContextValue>('ToggleGroup')
+
+export const useOptionalToggleGroupContext = () => useToggleGroupContext(true)

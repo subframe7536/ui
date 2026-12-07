@@ -8,5 +8,5 @@ export interface ComboboxItemContextValue {
   disabled: Accessor<boolean>
 }
 
-export const [ComboboxItemContextProvider, useComboboxItemContext, useOptionalComboboxItemContext] =
+export const [ComboboxItemContextProvider, useComboboxItemContext] =
   createContextProvider<ComboboxItemContextValue>('ComboboxItem')

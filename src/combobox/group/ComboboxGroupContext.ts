@@ -8,8 +8,7 @@ export interface ComboboxGroupContextValue {
   items?: Accessor<ReadonlyArray<any> | undefined>
 }
 
-export const [
-  ComboboxGroupContextProvider,
-  useComboboxGroupContext,
-  useOptionalComboboxGroupContext,
-] = createContextProvider<ComboboxGroupContextValue>('ComboboxGroup')
+export const [ComboboxGroupContextProvider, useComboboxGroupContext] =
+  createContextProvider<ComboboxGroupContextValue>('ComboboxGroup')
+
+export const useOptionalComboboxGroupContext = () => useComboboxGroupContext(true)

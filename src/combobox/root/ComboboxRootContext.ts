@@ -163,5 +163,5 @@ export interface ComboboxRootContextValue {
   navigateList: (direction: 'next' | 'prev' | 'first' | 'last', event: KeyboardEvent) => void
 }
 
-export const [ComboboxRootContextProvider, useComboboxRootContext, useOptionalComboboxRootContext] =
+export const [ComboboxRootContextProvider, useComboboxRootContext] =
   createContextProvider<ComboboxRootContextValue>('ComboboxRoot')

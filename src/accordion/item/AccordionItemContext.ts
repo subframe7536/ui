@@ -16,5 +16,5 @@ export interface AccordionItemContextValue {
 /**
  * @internal
  */
-export const [AccordionItemContext, useAccordionItemContext, useOptionalAccordionItemContext] =
+export const [AccordionItemContext, useAccordionItemContext] =
   createContextProvider<AccordionItemContextValue>('AccordionItem')

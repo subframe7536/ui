@@ -9,5 +9,5 @@ export interface AvatarRootContextValue {
   setImageLoadingStatus: (status: ImageLoadingStatus) => void
 }
 
-export const [AvatarRootProvider, useAvatarRootContext, useOptionalAvatarRootContext] =
+export const [AvatarRootProvider, useAvatarRootContext] =
   createContextProvider<AvatarRootContextValue>('AvatarRoot')

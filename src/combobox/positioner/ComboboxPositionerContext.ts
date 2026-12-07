@@ -9,21 +9,5 @@ export interface ComboboxPositionerContextValue {
   anchorHidden: Accessor<boolean>
 }
 
-export const [
-  ComboboxPositionerContextProvider,
-  useComboboxPositionerContextRequired,
-  useOptionalComboboxPositionerContext,
-] = createContextProvider<ComboboxPositionerContextValue>('ComboboxPositioner')
-
-export function useComboboxPositionerContext(optional?: false): ComboboxPositionerContextValue
-export function useComboboxPositionerContext(
-  optional: true,
-): ComboboxPositionerContextValue | undefined
-export function useComboboxPositionerContext(
-  optional = false,
-): ComboboxPositionerContextValue | undefined {
-  if (optional) {
-    return useOptionalComboboxPositionerContext()
-  }
-  return useComboboxPositionerContextRequired()
-}
+export const [ComboboxPositionerContextProvider, useComboboxPositionerContext] =
+  createContextProvider<ComboboxPositionerContextValue>('ComboboxPositioner')
