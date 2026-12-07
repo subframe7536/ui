@@ -1,0 +1,1 @@
+import{t as e}from"./create-context-provider-lKgggWw9.js";var t={direction:()=>`ltr`},[n,r]=e(`Direction`,t);function i(){let e=r();return e===t?void 0:e}function a(){return r().direction}export{a as n,i as r,n as t};

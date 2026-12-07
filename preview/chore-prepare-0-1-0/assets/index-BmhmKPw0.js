@@ -1,0 +1,431 @@
+import{$ as e,D as t,I as n,N as r,Ot as i,Y as a,at as o,c as s,h as c,j as l,m as u,ot as d,q as f,tt as p,w as m,z as h}from"./base-dLR3N5x-.js";import{i as g,n as _,r as v,t as y}from"./mdx-CesueWug.js";import{t as b}from"./createTypes-CW4ik1Cz.js";import{t as x}from"./create-context-provider-lKgggWw9.js";import{n as S}from"./FieldsetRootContext-BrVKa3jr.js";import{t as C}from"./event-details-bAch4_7V.js";import{h as w,l as T}from"./form-reset-CEJDxWTd.js";import{t as E}from"./reasons-9a1L_1WR.js";import{o as D,s as O,t as k}from"./render-CUti3rjt.js";import{t as ee}from"./Input-CHS7Re0f.js";import{t as te}from"./csp-context-BFn3lxKQ.js";import{n as A,t as ne}from"./button-behavior-B7VzTS-w.js";import{t as j}from"./events-BJcAU6f1.js";import{r as M}from"./dom-wUIm21jS.js";import{t as N}from"./transition-status-B94E22vS.js";var[P,F]=x(`PasswordFieldRoot`),re=`form-submit`,ie=`form-reset`;function I(t){let n=S(!0),r=T(!0),a=w(),o=()=>!!(n?.disabled()||r.disabled()||t.disabled),s=D(void 0,`password-field`),c=()=>t.id??(a.hasProvider?void 0:s()),[l,u]=e(void 0),d=()=>(l()??a.controlId()??c())||void 0,p=()=>t.revealed!==void 0,m=i(()=>!!(t.revealed??t.defaultRevealed??!1)),[h,g]=e(m),_=()=>p()?!!t.revealed:h(),v={current:null},y=m,b={state:O(r.state,{get disabled(){return o()},get revealed(){return _()}}),requestRevealed:(e,n,r)=>{let a=i(p),o=a?i(_):y,s=!o;e===`form-submit`?s=!1:e===`form-reset`&&(s=m);let c=a&&e!==E.none;if(s===o&&!c)return;let l=C(e,n,r);t.onRevealedChange?.(s,l),l.isCanceled||a||(y=s,g(s))},inputId:d,fallbackInputId:c,setRenderedInputId:u,inputRef:v};return f(P,{value:b,get children(){return t.children}})}function L(e){let t=F(),n=d(e,`ref`);return f(k,o({defaultTag:`div`,get state(){return t.state},get"data-revealed"(){return t.state.revealed?``:void 0},get"data-disabled"(){return t.state.disabled?``:void 0},get"data-valid"(){return t.state.valid===!0?``:void 0},get"data-invalid"(){return t.state.valid===!1?``:void 0},get"data-touched"(){return t.state.touched?``:void 0},get"data-dirty"(){return t.state.dirty?``:void 0},get"data-filled"(){return t.state.filled?``:void 0},get"data-focused"(){return t.state.focused?``:void 0}},n,{ref(t){var n=e.ref;typeof n==`function`||Array.isArray(n)?s(n,t):e.ref=t}}))}var R=h(`<style>.base-ui-hide-native-reveal::-ms-reveal{display:none}`),z=`base-ui-hide-native-reveal`;function B(e){return typeof ShadowRoot<`u`&&e instanceof ShadowRoot}function V(n){let s=F(),l=T(!0),p=w(),m=te(),h=()=>s.state.revealed,g=()=>s.state.disabled,[_,v]=e(i(h)),y=()=>h()&&!_(),[b,x]=e(null),S=null,C=O(l.state,{get disabled(){return g()},get revealed(){return h()}}),E=e=>{let t=s.inputRef.current;t&&e.target===t.form&&s.requestRevealed(e.type===`submit`?re:ie,e)};a(()=>b(),e=>{if(!e)return;if(s.inputRef.current=e,e!==S&&e.type!==`password`){let t=e.type;e.type=`password`,e.type=t}S=e,v(!1);let t=e.ownerDocument??document,n=e.getRootNode(),r=B(n)?[t,n]:[t];for(let e of r)e.addEventListener(`reset`,E,!0),e.addEventListener(`submit`,E,!0);return()=>{for(let e of r)e.removeEventListener(`reset`,E,!0),e.removeEventListener(`submit`,E,!0);s.inputRef.current===e&&(s.inputRef.current=null)}});let D=()=>n.id??s.fallbackInputId();a(()=>[b(),D(),p.controlId()],([e])=>{if(e)return s.setRenderedInputId(e.id||void 0),()=>{s.setRenderedInputId(void 0)}});let k=d(n,`id`,`autoComplete`,`autocomplete`,`autocapitalize`,`autocorrect`,`spellcheck`,`class`,`style`,`render`,`ref`),A=()=>{if(typeof n.render==`function`){let e=n.render;return t=>i(()=>e(t,C))}return n.render};return[t(()=>t(()=>!m.disableStyleElements())()?(()=>{var e=c(R);return u(()=>m.nonce(),t=>{r(e,`nonce`,t)}),e})():void 0),f(ee,o(k,{get id(){return D()},get disabled(){return g()},get type(){return y()?`text`:`password`},get autocomplete(){return t(()=>!!y())()?`off`:n.autoComplete??n.autocomplete??`current-password`},get autocapitalize(){return n.autocapitalize??`off`},get autocorrect(){return n.autocorrect??`off`},get spellcheck(){return n.spellcheck===void 0?`false`:String(n.spellcheck)},get"data-revealed"(){return h()?``:void 0},ref:[n.ref,e=>x(e)],get render(){return A()},get class(){return[z,typeof n.class==`function`?n.class(C):n.class]},get style(){return t(()=>typeof n.style==`function`)()?n.style(C):n.style}}))]}var[H,,U]=x(`PasswordFieldToggle`);function W(e){let t=F(),n=()=>!!(t.state.disabled||e.disabled),r=()=>t.state.revealed,i=ne({disabled:n,nativeButton:()=>A(e.nativeButton,e.render),tabIndex:()=>typeof e.tabindex==`boolean`?void 0:e.tabindex,type:()=>`button`}),a={get revealed(){return r()},get disabled(){return n()}},c=e=>{let n=t.inputRef.current;e.button===0&&n&&M(n.ownerDocument??document)===n&&e.preventDefault()},l=e=>{i.handleClick(e,e=>{t.requestRevealed(E.none,e,e.currentTarget)})},u=d(e,`disabled`,`nativeButton`,`ref`,`tabindex`,`onMouseDown`,`onClick`,`onKeyDown`,`onKeyUp`);return f(H,{value:n,get children(){return f(k,o({defaultTag:`button`,state:a,get"aria-pressed"(){return r()?`true`:`false`},get"aria-controls"(){return t.inputId()},get"data-revealed"(){return r()?``:void 0},get"data-disabled"(){return i.dataDisabled()},get role(){return i.role()},get tabindex(){return i.tabIndex()},get"aria-disabled"(){return i.ariaDisabled()},get disabled(){return i.disabled()}},u,{get type(){return i.type()},ref(t){var n=e.ref;typeof n==`function`||Array.isArray(n)?s(n,t):e.ref=t},get onMouseDown(){return j(e.onMouseDown,c)},get onClick(){return j(e.onClick,l)},get onKeyDown(){return j(e.onKeyDown,i.handleKeyDown)},get onKeyUp(){return j(e.onKeyUp,i.handleKeyUp)}}))}})}function G(n){let r=F(),i=U(),s=()=>r.state.revealed,c=()=>i?i():r.state.disabled,l=N({open:()=>n.match===void 0||n.match===`on`===s()}),[u,p]=e(null);a(()=>u(),e=>{if(e)return l.registerElement(e)});let m={get revealed(){return s()},get disabled(){return c()},get transitionStatus(){return l.transitionStatus()}},h=d(n,`match`,`ref`);return t(()=>t(()=>!!l.mounted())()?f(k,o({defaultTag:`span`,state:m,"aria-hidden":`true`,get"data-revealed"(){return s()?``:void 0},get"data-disabled"(){return c()?``:void 0},get"data-starting-style"(){return l.dataAttrs[`data-starting-style`]},get"data-ending-style"(){return l.dataAttrs[`data-ending-style`]}},h,{ref:[n.ref,e=>p(e)]})):void 0)}var K=h(`<label class="text-sm font-bold text-neutral-950 dark:text-white">Password`),q=h(`<div class="flex w-full max-w-64 flex-col items-start gap-1">`),J=h(`<svg><path d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"stroke=currentColor stroke-width=1></path><circle cx=8 cy=8 r=2.5 stroke=currentColor stroke-width=1>`),Y=h(`<svg><path d="M5.854 3.733C6.503 3.485 7.219 3.333 8 3.333C12.333 3.333 14.667 8 14.667 8C14.667 8 13.996 9.341 12.707 10.585M11.537 11.537C10.571 12.188 9.388 12.667 8 12.667C3.667 12.667 1.333 8 1.333 8C1.333 8 2.411 5.844 4.463 4.463"stroke=currentColor stroke-width=1></path><path d="M9.768 9.768A2.5 2.5 0 0 1 6.232 6.232M7.646 5.525A2.5 2.5 0 0 1 10.475 8.354"stroke=currentColor stroke-width=1></path><path d="M2 2l12 12"stroke=currentColor stroke-width=1>`);function ae(){let e=p();var t=c(q);return m(t,f(I,{id:e,get children(){return[(()=>{var t=c(K);return r(t,`for`,e),t})(),f(L,{class:`box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white`,get children(){return[f(V,{placeholder:`Enter your password`,class:`box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400`}),f(W,{"aria-label":`Show password`,class:`grid h-full aspect-square shrink-0 place-items-center rounded-none *:[grid-area:1/1] border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white`,get children(){return[f(G,{match:`off`,get children(){return f(se,{})}}),f(G,{match:`on`,get children(){return f(oe,{})}})]}})]}})]}})),t}function oe(e){var t=c(J);return n(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,class:`block`},e],!0),l(),t}function se(e){var t=c(Y);return n(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,class:`block`},e],!0),l(),t}var ce=h(`<label class="text-sm font-bold text-neutral-950 dark:text-white">Password`),le=h(`<div class="flex w-full max-w-64 flex-col items-start gap-1">`),ue=h(`<svg><mask><rect width=16 height=16 fill=white stroke=none></rect><path d="M2.53 1.47l12 12"stroke=black stroke-width=1.5 pathLength=1 stroke-dasharray=1 class="[stroke-dashoffset:0] transition-[stroke-dashoffset] duration-150 ease-in-out group-data-[revealed]:[stroke-dashoffset:1] group-data-[revealed]:ease-linear motion-reduce:transition-none"></path></mask><g><path d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"></path><circle cx=8 cy=8 r=2.5></circle></g><path d="M2 2l12 12"pathLength=1 stroke-dasharray=1 class="[stroke-dashoffset:0] transition-[stroke-dashoffset] duration-150 ease-in-out group-data-[revealed]:[stroke-dashoffset:1] group-data-[revealed]:ease-linear motion-reduce:transition-none">`);function de(){let e=p();var t=c(le);return m(t,f(I,{id:e,get children(){return[(()=>{var t=c(ce);return r(t,`for`,e),t})(),f(L,{class:`box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white`,get children(){return[f(V,{placeholder:`Enter your password`,class:`box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400`}),f(W,{"aria-label":`Show password`,class:`grid h-full aspect-square shrink-0 place-items-center rounded-none border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white`,get children(){return f(G,{class:`group`,get children(){return f(fe,{class:`block`})}})}})]}})]}})),t}function fe(e){let t=p();var i=c(ue),a=i.firstChild,o=a.nextSibling;return n(i,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`},e],!0),r(a,`id`,t),r(o,`mask`,`url(#${t})`),l(),i}var pe=h(`<label class="text-sm font-bold text-neutral-950 dark:text-white">Password`),me=h(`<div class="flex w-full max-w-64 flex-col items-start gap-1">`),he=h(`<svg><path d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"stroke=currentColor stroke-width=1></path><circle cx=8 cy=8 r=2.5 stroke=currentColor stroke-width=1>`),ge=h(`<svg><path d="M5.854 3.733C6.503 3.485 7.219 3.333 8 3.333C12.333 3.333 14.667 8 14.667 8C14.667 8 13.996 9.341 12.707 10.585M11.537 11.537C10.571 12.188 9.388 12.667 8 12.667C3.667 12.667 1.333 8 1.333 8C1.333 8 2.411 5.844 4.463 4.463"stroke=currentColor stroke-width=1></path><path d="M9.768 9.768A2.5 2.5 0 0 1 6.232 6.232M7.646 5.525A2.5 2.5 0 0 1 10.475 8.354"stroke=currentColor stroke-width=1></path><path d="M2 2l12 12"stroke=currentColor stroke-width=1>`);function X(){let e=p();var t=c(me);return m(t,f(I,{id:e,get children(){return[(()=>{var t=c(pe);return r(t,`for`,e),t})(),f(L,{class:`box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white`,get children(){return[f(V,{placeholder:`Enter your password`,class:`box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400`}),f(W,{"aria-label":`Show password`,class:`grid h-full aspect-square shrink-0 place-items-center rounded-none *:[grid-area:1/1] border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white`,get children(){return[f(G,{match:`off`,class:`transition-[opacity,scale] duration-150 data-[ending-style]:scale-50 data-[ending-style]:opacity-0 data-[starting-style]:scale-50 data-[starting-style]:opacity-0 motion-reduce:transition-none`,get children(){return f(ve,{})}}),f(G,{match:`on`,class:`transition-[opacity,scale] duration-150 data-[ending-style]:scale-50 data-[ending-style]:opacity-0 data-[starting-style]:scale-50 data-[starting-style]:opacity-0 motion-reduce:transition-none`,get children(){return f(_e,{})}})]}})]}})]}})),t}function _e(e){var t=c(he);return n(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,class:`block`},e],!0),l(),t}function ve(e){var t=c(ge);return n(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,class:`block`},e],!0),l(),t}var Z=b("# Password Field\n\n[//]: types.ts '<-- Autogenerated By (do not edit the following markdown directly), run: pnpm run docs:generate'\n\n## API Reference\n\n### Root\n\nProvides the password visibility and the input's id to the other parts.\nDoesn't render its own HTML element.\n\n**Root Props:**\n\n| Prop | Type | Default | Description |\n| :--- | :--- | :------ | :---------- |\n| id | `string` | - | The id of the input element. |\n| revealed | `boolean` | - | Whether the password is currently revealed as plain text. To render an uncontrolled password field, use the `defaultRevealed` prop instead. |\n| defaultRevealed | `boolean` | `false` | Whether the password is initially revealed as plain text. To render a controlled password field, use the `revealed` prop instead. |\n| onRevealedChange | `((revealed: boolean, eventDetails: PasswordFieldRoot.ChangeEventDetails) => void)` | - | Callback fired when the password visibility is requested to change. Besides the toggle, submitting the owning form hides the password (`'form-submit'`), and resetting it restores the initial visibility (`'form-reset'`). When `revealed` is controlled, a submit or reset is reported even if the visibility already matches. To submit from code, call `form.requestSubmit()`: `form.submit()` fires no `submit` event, so the password stays revealed. To prevent either change, call `eventDetails.cancel()`. Calling `preventDefault()` on the form's event only cancels what the browser does, such as resetting the values. |\n| disabled | `boolean` | `false` | Whether the component should ignore user interaction. Applies to both the input and the toggle. |\n| children | `JSX.Element` | - | The parts of the password field. |\n\n### Group\n\nGroups the password input and its visibility toggle.\nRenders a `<div>` element.\n\n**Group Props:**\n\n| Prop | Type | Default | Description |\n| :--- | :--- | :------ | :---------- |\n| class | `ClassValue \\| ((state: PasswordFieldGroupState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |\n| style | `JSX.CSSProperties \\| string \\| ((state: PasswordFieldGroupState) => JSX.CSSProperties \\| string \\| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |\n| render | `ComponentRenderProp<HTMLProps, PasswordFieldGroupState>` | - | Allows you to replace the component's HTML element with a different tag or compose it with another component via a render function `(props, state) => JSX.Element`. |\n\n**Group Data Attributes:**\n\n| Attribute | Type | Description |\n| :-------- | :--- | :---------- |\n| data-revealed | - | Present when the password is revealed as plain text. |\n| data-disabled | - | Present when the field is disabled. |\n| data-valid | - | Present when the field is in a valid state (when wrapped in Field.Root). |\n| data-invalid | - | Present when the field is in an invalid state (when wrapped in Field.Root). |\n| data-touched | - | Present when the field has been touched (when wrapped in Field.Root). |\n| data-dirty | - | Present when the field's value has changed (when wrapped in Field.Root). |\n| data-filled | - | Present when the field is filled (when wrapped in Field.Root). |\n| data-focused | - | Present when the field is focused (when wrapped in Field.Root). |\n\n### Input\n\nThe password input.\nRenders an `<input>` element.\nIt turns `autocomplete` off while revealed, so browsers don't save the password to autofill\nhistory.\n\n**Input Props:**\n\n| Prop | Type | Default | Description |\n| :--- | :--- | :------ | :---------- |\n| onValueChange | `((value: string, eventDetails: Input.ChangeEventDetails) => void)` | - | Callback fired when the `value` changes. Use when controlled. |\n| defaultValue | `ElementPropsOf<'input'>['value']` | - | The default value of the input. Use when uncontrolled. |\n| value | `ElementPropsOf<'input'>['value']` | - | The value of the input. Use when controlled. |\n| onInput | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<InputEvent>>` | - | - |\n| onChange | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<Event>>` | - | - |\n| onFocus | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |\n| onBlur | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |\n| id | `string` | - | The id of the input element. The toggle's `aria-controls` follows it once the input mounts. To point it at the input in server-rendered markup, set `id` on `PasswordField.Root` instead. Inside a Field, the Field's id is used until hydration. |\n| autoComplete | `InputProps['autocomplete']` | `'current-password'` | The browser autofill hint for the input. Use `'new-password'` on sign-up or change-password forms so browsers and password managers offer to generate one. While the password is revealed, the input renders `autocomplete=\"off\"` instead. Set it here rather than on a `render` element, whose props take precedence. |\n| class | `ClassValue \\| ((state: PasswordFieldInputState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |\n| style | `JSX.CSSProperties \\| string \\| ((state: PasswordFieldInputState) => JSX.CSSProperties \\| string \\| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |\n| render | `ComponentRenderProp<HTMLProps, PasswordFieldInputState>` | - | Allows you to replace the component's HTML element with a different tag or compose it with another component via a render function `(props, state) => JSX.Element`. |\n\n**Input Data Attributes:**\n\n| Attribute | Type | Description |\n| :-------- | :--- | :---------- |\n| data-revealed | - | Present when the password is revealed as plain text. |\n| data-disabled | - | Present when the input is disabled. |\n| data-valid | - | Present when the input is in a valid state (when wrapped in Field.Root). |\n| data-invalid | - | Present when the input is in an invalid state (when wrapped in Field.Root). |\n| data-touched | - | Present when the input has been touched (when wrapped in Field.Root). |\n| data-dirty | - | Present when the input's value has changed (when wrapped in Field.Root). |\n| data-filled | - | Present when the input is filled (when wrapped in Field.Root). |\n| data-focused | - | Present when the input is focused (when wrapped in Field.Root). |\n\n### Toggle\n\nA button that toggles the password's visibility.\nRenders a `<button>` element.\nLabel it with `aria-label` or text outside the indicator, which is hidden from assistive\ntechnology.\nIts pressed state is announced to screen readers, so don't change the label when it's pressed.\n\n**Toggle Props:**\n\n| Prop | Type | Default | Description |\n| :--- | :--- | :------ | :---------- |\n| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |\n| disabled | `boolean` | `false` | Whether the toggle should ignore user interaction. Use the `disabled` prop on `PasswordField.Root` to disable the input as well. |\n| class | `ClassValue \\| ((state: PasswordFieldToggleState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |\n| style | `JSX.CSSProperties \\| string \\| ((state: PasswordFieldToggleState) => JSX.CSSProperties \\| string \\| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |\n| render | `ComponentRenderProp<HTMLProps, PasswordFieldToggleState>` | - | Allows you to replace the component's HTML element with a different tag or compose it with another component via a render function `(props, state) => JSX.Element`. |\n\n**Toggle Data Attributes:**\n\n| Attribute | Type | Description |\n| :-------- | :--- | :---------- |\n| data-revealed | - | Present when the password is revealed as plain text. |\n| data-disabled | - | Present when the toggle is disabled. |\n\n### ToggleIndicator\n\nIndicates whether the password is revealed or hidden.\nRenders a `<span>` element that is hidden from assistive technology.\n\n**ToggleIndicator Props:**\n\n| Prop | Type | Default | Description |\n| :--- | :--- | :------ | :---------- |\n| match | `'on' \\| 'off'` | - | The password state the indicator renders in. Use `'on'` for the icon shown while the password is revealed (the toggle is pressed), and `'off'` for the icon shown while it is hidden. When omitted, the indicator always renders. |\n| class | `ClassValue \\| ((state: PasswordFieldToggleIndicatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |\n| style | `JSX.CSSProperties \\| string \\| ((state: PasswordFieldToggleIndicatorState) => JSX.CSSProperties \\| string \\| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |\n| render | `ComponentRenderProp<HTMLProps, PasswordFieldToggleIndicatorState>` | - | Allows you to replace the component's HTML element with a different tag or compose it with another component via a render function `(props, state) => JSX.Element`. |\n\n**ToggleIndicator Data Attributes:**\n\n| Attribute | Type | Description |\n| :-------- | :--- | :---------- |\n| data-revealed | - | Present when the password is revealed as plain text. |\n| data-disabled | - | Present when the toggle is disabled. |\n| data-starting-style | - | Present when the indicator is animating in. |\n| data-ending-style | - | Present when the indicator is animating out. |\n",[`Root`,`Group`,`Input`,`Toggle`,`ToggleIndicator`]);function Q(e){let t=Object.assign({a:`a`,blockquote:`blockquote`,code:`code`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,strong:`strong`,ul:`ul`},g(),e.components),{CodeBlock:n,Demo:r}=t;return r||$(`Demo`,!0),n||$(`CodeBlock`,!0),v(y,{children:[v(t.blockquote,{children:[`
+`,v(t.p,{children:[_(t.strong,{children:`Note:`}),` Password Field is currently in preview. Its API may change before it becomes stable.`]}),`
+`]}),`
+`,_(r,{preview:_(ae,{}),title:`PasswordField.tsx`,children:_(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { PasswordField } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/password-field'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { createUniqueId } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> PasswordFieldBasicDemo</span><span class="__shiki_1zt9fc">() {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> id</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">div</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex w-full max-w-64 flex-col items-start gap-1"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_29s5v0"> id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">id</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> for</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">id</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"text-sm font-bold text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          Password</span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Input</span></span>
+<span class="line"><span class="__shiki_29s5v0">            placeholder</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Enter your password"</span></span>
+<span class="line"><span class="__shiki_29s5v0">            class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Toggle</span></span>
+<span class="line"><span class="__shiki_29s5v0">            aria-label</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Show password"</span></span>
+<span class="line"><span class="__shiki_29s5v0">            class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"grid h-full aspect-square shrink-0 place-items-center rounded-none *:[grid-area:1/1] border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          ></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_29s5v0"> match</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"off"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">EyeOffIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_29s5v0"> match</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"on"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">EyeIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Toggle</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">div</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">function</span><span class="__shiki_27bdsv"> EyeIcon</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> JSX</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_11u7pd">SvgSVGAttributes</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">SVGSVGElement</span><span class="__shiki_1zt9fc">>) {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_29s5v0"> width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> height</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> viewBox</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"0 0 16 16"</span><span class="__shiki_29s5v0"> fill</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"none"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"block"</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">        d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">circle</span><span class="__shiki_29s5v0"> cx</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"8"</span><span class="__shiki_29s5v0"> cy</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"8"</span><span class="__shiki_29s5v0"> r</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"2.5"</span><span class="__shiki_29s5v0"> stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span><span class="__shiki_29s5v0"> stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">function</span><span class="__shiki_27bdsv"> EyeOffIcon</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> JSX</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_11u7pd">SvgSVGAttributes</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">SVGSVGElement</span><span class="__shiki_1zt9fc">>) {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_29s5v0"> width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> height</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> viewBox</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"0 0 16 16"</span><span class="__shiki_29s5v0"> fill</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"none"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"block"</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">        d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M5.854 3.733C6.503 3.485 7.219 3.333 8 3.333C12.333 3.333 14.667 8 14.667 8C14.667 8 13.996 9.341 12.707 10.585M11.537 11.537C10.571 12.188 9.388 12.667 8 12.667C3.667 12.667 1.333 8 1.333 8C1.333 8 2.411 5.844 4.463 4.463"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">        d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M9.768 9.768A2.5 2.5 0 0 1 6.232 6.232M7.646 5.525A2.5 2.5 0 0 1 10.475 8.354"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span><span class="__shiki_29s5v0"> d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M2 2l12 12"</span><span class="__shiki_29s5v0"> stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span><span class="__shiki_29s5v0"> stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span></code></pre>`,code:`import type { JSX } from '@solidjs/web'
+import { PasswordField } from '@subf/ui/password-field'
+import { createUniqueId } from 'solid-js'
+
+export function PasswordFieldBasicDemo() {
+  const id = createUniqueId()
+  return (
+    <div class="flex w-full max-w-64 flex-col items-start gap-1">
+      <PasswordField.Root id={id}>
+        <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+          Password
+        </label>
+        <PasswordField.Group class="box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white">
+          <PasswordField.Input
+            placeholder="Enter your password"
+            class="box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"
+          />
+          <PasswordField.Toggle
+            aria-label="Show password"
+            class="grid h-full aspect-square shrink-0 place-items-center rounded-none *:[grid-area:1/1] border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"
+          >
+            <PasswordField.ToggleIndicator match="off">
+              <EyeOffIcon />
+            </PasswordField.ToggleIndicator>
+            <PasswordField.ToggleIndicator match="on">
+              <EyeIcon />
+            </PasswordField.ToggleIndicator>
+          </PasswordField.Toggle>
+        </PasswordField.Group>
+      </PasswordField.Root>
+    </div>
+  )
+}
+
+function EyeIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="block" {...props}>
+      <path
+        d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1" />
+    </svg>
+  )
+}
+
+function EyeOffIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="block" {...props}>
+      <path
+        d="M5.854 3.733C6.503 3.485 7.219 3.333 8 3.333C12.333 3.333 14.667 8 14.667 8C14.667 8 13.996 9.341 12.707 10.585M11.537 11.537C10.571 12.188 9.388 12.667 8 12.667C3.667 12.667 1.333 8 1.333 8C1.333 8 2.411 5.844 4.463 4.463"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <path
+        d="M9.768 9.768A2.5 2.5 0 0 1 6.232 6.232M7.646 5.525A2.5 2.5 0 0 1 10.475 8.354"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <path d="M2 2l12 12" stroke="currentColor" stroke-width="1" />
+    </svg>
+  )
+}`,lang:`tsx`,title:`PasswordField.tsx`})}),`
+`,_(t.h2,{id:`usage-guidelines`,children:`Usage guidelines`}),`
+`,v(t.ul,{children:[`
+`,v(t.li,{children:[_(t.strong,{children:`Form controls must have an accessible name`}),`: It can be created using a `,_(t.code,{children:`<label>`}),` element or the `,_(t.code,{children:`Field`}),` component. See the `,_(t.a,{href:`/handbook/forms`,children:`forms guide`}),`.`]}),`
+`,v(t.li,{children:[_(t.strong,{children:`Form events`}),`: Submitting the owning form hides the password, and resetting it restores the initial visibility. `,_(t.code,{children:`preventDefault()`}),` on the form's events doesn't stop this. `,_(t.a,{href:`/handbook/customization#canceling-a-base-ui-event`,children:`Cancel the change`}),` in `,_(t.code,{children:`onRevealedChange`}),` instead.`]}),`
+`]}),`
+`,_(t.h2,{id:`anatomy`,children:`Anatomy`}),`
+`,v(t.p,{children:[`Import the component parts and assemble them inside `,_(t.code,{children:`PasswordField.Root`}),`:`]}),`
+`,_(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { PasswordField } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/password-field'</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> (</span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Input</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Toggle</span><span class="__shiki_29s5v0"> aria-label</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Show password"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_29s5v0"> match</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"off"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_29s5v0"> match</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"on"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Toggle</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">)</span></span></code></pre>`,code:`import { PasswordField } from '@subf/ui/password-field'
+
+export default () => (
+  <PasswordField.Root>
+    <PasswordField.Group>
+      <PasswordField.Input />
+      <PasswordField.Toggle aria-label="Show password">
+        <PasswordField.ToggleIndicator match="off" />
+        <PasswordField.ToggleIndicator match="on" />
+      </PasswordField.Toggle>
+    </PasswordField.Group>
+  </PasswordField.Root>
+)`,lang:`tsx`,title:`Anatomy`}),`
+`,_(t.h2,{id:`examples`,children:`Examples`}),`
+`,_(t.h3,{id:`animate-icon-path`,children:`Animate icon path`}),`
+`,v(t.p,{children:[`Without `,_(t.code,{children:`match`}),`, the indicator stays mounted and reflects the visibility through `,_(t.code,{children:`data-revealed`}),`.
+Wrap an icon in it and use `,_(t.code,{children:`data-revealed`}),` to transition parts of the icon, such as the eye's slash.`]}),`
+`,_(r,{preview:_(de,{}),title:`PasswordFieldAnimateIconPath.tsx`,children:_(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { PasswordField } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/password-field'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { createUniqueId } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> PasswordFieldAnimateIconPathDemo</span><span class="__shiki_1zt9fc">() {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> id</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">div</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex w-full max-w-64 flex-col items-start gap-1"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_29s5v0"> id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">id</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> for</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">id</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"text-sm font-bold text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          Password</span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Input</span></span>
+<span class="line"><span class="__shiki_29s5v0">            placeholder</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Enter your password"</span></span>
+<span class="line"><span class="__shiki_29s5v0">            class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Toggle</span></span>
+<span class="line"><span class="__shiki_29s5v0">            aria-label</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Show password"</span></span>
+<span class="line"><span class="__shiki_29s5v0">            class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"grid h-full aspect-square shrink-0 place-items-center rounded-none border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          ></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"group"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">EyeIcon</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"block"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Toggle</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">div</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">function</span><span class="__shiki_27bdsv"> EyeIcon</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> JSX</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_11u7pd">SvgSVGAttributes</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">SVGSVGElement</span><span class="__shiki_1zt9fc">>) {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> maskId</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> slashClassName</span><span class="__shiki_1k5ro0"> =</span></span>
+<span class="line"><span class="__shiki_141hbl">    '[stroke-dashoffset:0] transition-[stroke-dashoffset] duration-150 ease-in-out group-data-[revealed]:[stroke-dashoffset:1] group-data-[revealed]:ease-linear motion-reduce:transition-none'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_29s5v0"> width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> height</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> viewBox</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"0 0 16 16"</span><span class="__shiki_29s5v0"> fill</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"none"</span><span class="__shiki_29s5v0"> stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">mask</span><span class="__shiki_29s5v0"> id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">maskId</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">rect</span><span class="__shiki_29s5v0"> width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> height</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> fill</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"white"</span><span class="__shiki_29s5v0"> stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"none"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">          d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M2.53 1.47l12 12"</span></span>
+<span class="line"><span class="__shiki_29s5v0">          stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"black"</span></span>
+<span class="line"><span class="__shiki_29s5v0">          stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1.5"</span></span>
+<span class="line"><span class="__shiki_29s5v0">          pathLength</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_29s5v0">          stroke-dasharray</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_29s5v0">          class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">slashClassName</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">        /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">mask</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">g</span><span class="__shiki_29s5v0"> mask</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_141hbl">\`url(#\${</span><span class="__shiki_1zt9fc">maskId</span><span class="__shiki_141hbl">})\`</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">path</span><span class="__shiki_29s5v0"> d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">circle</span><span class="__shiki_29s5v0"> cx</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"8"</span><span class="__shiki_29s5v0"> cy</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"8"</span><span class="__shiki_29s5v0"> r</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"2.5"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">g</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span><span class="__shiki_29s5v0"> d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M2 2l12 12"</span><span class="__shiki_29s5v0"> pathLength</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span><span class="__shiki_29s5v0"> stroke-dasharray</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">slashClassName</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span></code></pre>`,code:`import type { JSX } from '@solidjs/web'
+import { PasswordField } from '@subf/ui/password-field'
+import { createUniqueId } from 'solid-js'
+
+export function PasswordFieldAnimateIconPathDemo() {
+  const id = createUniqueId()
+  return (
+    <div class="flex w-full max-w-64 flex-col items-start gap-1">
+      <PasswordField.Root id={id}>
+        <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+          Password
+        </label>
+        <PasswordField.Group class="box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white">
+          <PasswordField.Input
+            placeholder="Enter your password"
+            class="box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"
+          />
+          <PasswordField.Toggle
+            aria-label="Show password"
+            class="grid h-full aspect-square shrink-0 place-items-center rounded-none border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"
+          >
+            <PasswordField.ToggleIndicator class="group">
+              <EyeIcon class="block" />
+            </PasswordField.ToggleIndicator>
+          </PasswordField.Toggle>
+        </PasswordField.Group>
+      </PasswordField.Root>
+    </div>
+  )
+}
+
+function EyeIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  const maskId = createUniqueId()
+  const slashClassName =
+    '[stroke-dashoffset:0] transition-[stroke-dashoffset] duration-150 ease-in-out group-data-[revealed]:[stroke-dashoffset:1] group-data-[revealed]:ease-linear motion-reduce:transition-none'
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
+      <mask id={maskId}>
+        <rect width="16" height="16" fill="white" stroke="none" />
+        <path
+          d="M2.53 1.47l12 12"
+          stroke="black"
+          stroke-width="1.5"
+          pathLength="1"
+          stroke-dasharray="1"
+          class={slashClassName}
+        />
+      </mask>
+      <g mask={\`url(#\${maskId})\`}>
+        <path d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z" />
+        <circle cx="8" cy="8" r="2.5" />
+      </g>
+      <path d="M2 2l12 12" pathLength="1" stroke-dasharray="1" class={slashClassName} />
+    </svg>
+  )
+}`,lang:`tsx`,title:`PasswordFieldAnimateIconPath.tsx`})}),`
+`,_(t.h3,{id:`animate-between-icons`,children:`Animate between icons`}),`
+`,v(t.p,{children:[`With `,_(t.code,{children:`match`}),`, each indicator mounts and unmounts as the visibility changes.
+Use `,_(t.code,{children:`data-starting-style`}),` and `,_(t.code,{children:`data-ending-style`}),` to animate one icon out while the other animates in.`]}),`
+`,_(r,{preview:_(X,{}),title:`PasswordFieldAnimateBetweenIcons.tsx`,children:_(n,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { PasswordField } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/password-field'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { createUniqueId } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> PasswordFieldAnimateBetweenIconsDemo</span><span class="__shiki_1zt9fc">() {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> id</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">div</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex w-full max-w-64 flex-col items-start gap-1"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_29s5v0"> id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">id</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> for</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">id</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"text-sm font-bold text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          Password</span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Input</span></span>
+<span class="line"><span class="__shiki_29s5v0">            placeholder</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Enter your password"</span></span>
+<span class="line"><span class="__shiki_29s5v0">            class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">PasswordField.Toggle</span></span>
+<span class="line"><span class="__shiki_29s5v0">            aria-label</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"Show password"</span></span>
+<span class="line"><span class="__shiki_29s5v0">            class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"grid h-full aspect-square shrink-0 place-items-center rounded-none *:[grid-area:1/1] border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          ></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span></span>
+<span class="line"><span class="__shiki_29s5v0">              match</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"off"</span></span>
+<span class="line"><span class="__shiki_29s5v0">              class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"transition-[opacity,scale] duration-150 data-[ending-style]:scale-50 data-[ending-style]:opacity-0 data-[starting-style]:scale-50 data-[starting-style]:opacity-0 motion-reduce:transition-none"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">            ></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">EyeOffIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span></span>
+<span class="line"><span class="__shiki_29s5v0">              match</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"on"</span></span>
+<span class="line"><span class="__shiki_29s5v0">              class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"transition-[opacity,scale] duration-150 data-[ending-style]:scale-50 data-[ending-style]:opacity-0 data-[starting-style]:scale-50 data-[starting-style]:opacity-0 motion-reduce:transition-none"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">            ></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">EyeIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.ToggleIndicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Toggle</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Group</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">PasswordField.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">div</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">function</span><span class="__shiki_27bdsv"> EyeIcon</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> JSX</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_11u7pd">SvgSVGAttributes</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">SVGSVGElement</span><span class="__shiki_1zt9fc">>) {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_29s5v0"> width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> height</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> viewBox</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"0 0 16 16"</span><span class="__shiki_29s5v0"> fill</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"none"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"block"</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">        d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">circle</span><span class="__shiki_29s5v0"> cx</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"8"</span><span class="__shiki_29s5v0"> cy</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"8"</span><span class="__shiki_29s5v0"> r</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"2.5"</span><span class="__shiki_29s5v0"> stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span><span class="__shiki_29s5v0"> stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">function</span><span class="__shiki_27bdsv"> EyeOffIcon</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> JSX</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_11u7pd">SvgSVGAttributes</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">SVGSVGElement</span><span class="__shiki_1zt9fc">>) {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_29s5v0"> width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> height</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"16"</span><span class="__shiki_29s5v0"> viewBox</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"0 0 16 16"</span><span class="__shiki_29s5v0"> fill</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"none"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"block"</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">        d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M5.854 3.733C6.503 3.485 7.219 3.333 8 3.333C12.333 3.333 14.667 8 14.667 8C14.667 8 13.996 9.341 12.707 10.585M11.537 11.537C10.571 12.188 9.388 12.667 8 12.667C3.667 12.667 1.333 8 1.333 8C1.333 8 2.411 5.844 4.463 4.463"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span></span>
+<span class="line"><span class="__shiki_29s5v0">        d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M9.768 9.768A2.5 2.5 0 0 1 6.232 6.232M7.646 5.525A2.5 2.5 0 0 1 10.475 8.354"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">path</span><span class="__shiki_29s5v0"> d</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"M2 2l12 12"</span><span class="__shiki_29s5v0"> stroke</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"currentColor"</span><span class="__shiki_29s5v0"> stroke-width</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"1"</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_2c0kud">svg</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
+<span class="line"><span class="__shiki_1zt9fc">}</span></span></code></pre>`,code:`import type { JSX } from '@solidjs/web'
+import { PasswordField } from '@subf/ui/password-field'
+import { createUniqueId } from 'solid-js'
+
+export function PasswordFieldAnimateBetweenIconsDemo() {
+  const id = createUniqueId()
+  return (
+    <div class="flex w-full max-w-64 flex-col items-start gap-1">
+      <PasswordField.Root id={id}>
+        <label for={id} class="text-sm font-bold text-neutral-950 dark:text-white">
+          Password
+        </label>
+        <PasswordField.Group class="box-border flex h-8 w-full items-center border border-neutral-950 bg-white text-neutral-950 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:has-[input:focus-visible]:outline-white">
+          <PasswordField.Input
+            placeholder="Enter your password"
+            class="box-border h-full min-w-0 flex-1 rounded-none border-none bg-transparent px-2 py-0 text-sm font-normal any-pointer-coarse:text-base text-inherit placeholder:text-neutral-500 focus:outline-none autofill:bg-clip-text dark:placeholder:text-neutral-400"
+          />
+          <PasswordField.Toggle
+            aria-label="Show password"
+            class="grid h-full aspect-square shrink-0 place-items-center rounded-none *:[grid-area:1/1] border-none bg-transparent text-inherit select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white"
+          >
+            <PasswordField.ToggleIndicator
+              match="off"
+              class="transition-[opacity,scale] duration-150 data-[ending-style]:scale-50 data-[ending-style]:opacity-0 data-[starting-style]:scale-50 data-[starting-style]:opacity-0 motion-reduce:transition-none"
+            >
+              <EyeOffIcon />
+            </PasswordField.ToggleIndicator>
+            <PasswordField.ToggleIndicator
+              match="on"
+              class="transition-[opacity,scale] duration-150 data-[ending-style]:scale-50 data-[ending-style]:opacity-0 data-[starting-style]:scale-50 data-[starting-style]:opacity-0 motion-reduce:transition-none"
+            >
+              <EyeIcon />
+            </PasswordField.ToggleIndicator>
+          </PasswordField.Toggle>
+        </PasswordField.Group>
+      </PasswordField.Root>
+    </div>
+  )
+}
+
+function EyeIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="block" {...props}>
+      <path
+        d="M1.333 8s2.334-4.667 6.667-4.667S14.667 8 14.667 8 12.333 12.667 8 12.667 1.333 8 1.333 8Z"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1" />
+    </svg>
+  )
+}
+
+function EyeOffIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="block" {...props}>
+      <path
+        d="M5.854 3.733C6.503 3.485 7.219 3.333 8 3.333C12.333 3.333 14.667 8 14.667 8C14.667 8 13.996 9.341 12.707 10.585M11.537 11.537C10.571 12.188 9.388 12.667 8 12.667C3.667 12.667 1.333 8 1.333 8C1.333 8 2.411 5.844 4.463 4.463"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <path
+        d="M9.768 9.768A2.5 2.5 0 0 1 6.232 6.232M7.646 5.525A2.5 2.5 0 0 1 10.475 8.354"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <path d="M2 2l12 12" stroke="currentColor" stroke-width="1" />
+    </svg>
+  )
+}`,lang:`tsx`,title:`PasswordFieldAnimateBetweenIcons.tsx`})}),`
+`,_(t.h2,{id:`api-reference`,children:`API reference`}),`
+`,`
+`,_(t.h3,{id:`root`,children:`Root`}),`
+`,_(Z.Root,{}),`
+`,_(t.h3,{id:`group`,children:`Group`}),`
+`,_(Z.Group,{}),`
+`,_(t.h3,{id:`input`,children:`Input`}),`
+`,_(Z.Input,{}),`
+`,_(t.h3,{id:`toggle`,children:`Toggle`}),`
+`,_(Z.Toggle,{}),`
+`,_(t.h3,{id:`toggle-indicator`,children:`ToggleIndicator`}),`
+`,_(Z.ToggleIndicator,{})]})}function ye(e={}){let{wrapper:t}=Object.assign({},g(),e.components);return t?_(t,Object.assign({},e,{children:_(Q,e)})):Q(e)}function $(e,t){throw Error(`Expected `+(t?`component`:`object`)+" `"+e+"` to be defined: you likely forgot to import, pass, or provide it.")}var be=e=>{let t=g();return f(t.DocPage,{routePath:`/components/password-field`,title:`Password Field`,description:`An accessible password input with a built-in visibility toggle, form lifecycle handling, and Field integration.`,section:`Components`,packagePath:`@subf/ui/password-field`,baseUiHref:`https://base-ui.com/react/components/password-field`,headings:[{depth:2,text:`Usage guidelines`,slug:`usage-guidelines`},{depth:2,text:`Anatomy`,slug:`anatomy`},{depth:2,text:`Examples`,slug:`examples`},{depth:3,text:`Animate icon path`,slug:`animate-icon-path`},{depth:3,text:`Animate between icons`,slug:`animate-between-icons`},{depth:2,text:`API reference`,slug:`api-reference`},{depth:3,text:`Root`,slug:`root`},{depth:3,text:`Group`,slug:`group`},{depth:3,text:`Input`,slug:`input`},{depth:3,text:`Toggle`,slug:`toggle`},{depth:3,text:`ToggleIndicator`,slug:`toggle-indicator`}],get children(){return f(ye,e)}})},xe={},Se={title:`Password Field`,description:`An accessible password input with a built-in visibility toggle, form lifecycle handling, and Field integration.`,section:`Components`,package:`@subf/ui/password-field`,baseUi:`https://base-ui.com/react/components/password-field`};export{be as default,Se as frontmatter,xe as route};
