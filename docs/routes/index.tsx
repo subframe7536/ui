@@ -40,7 +40,7 @@ export default function LandingPage(): JSX.Element {
             <span class="i-lucide:arrow-right size-4" />
           </a>
           <a
-            href={withBase('/components/dialog')}
+            href={withBase('/components/accordion')}
             class="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
           >
             <span>Browse Components</span>

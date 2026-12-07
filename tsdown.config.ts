@@ -53,7 +53,7 @@ const entry = {
 }
 
 const packageExports: ExportsOptions = {
-  customExports(exports, { chunks }) {
+  customExports(exports, { pkg, chunks, isPublish }) {
     const jsxEntries = new Set<string>()
     for (const group of Object.values(chunks)) {
       for (const chunk of group) {
@@ -63,6 +63,8 @@ const packageExports: ExportsOptions = {
         jsxEntries.add(chunk.fileName.replaceAll('\\', '/').replace(/\.jsx$/, ''))
       }
     }
+
+    const typesVersions: Record<string, Array<string>> = {}
 
     for (const [key, value] of Object.entries(exports)) {
       if (typeof value !== 'string') {
@@ -75,10 +77,20 @@ const packageExports: ExportsOptions = {
       }
       const dir = value.slice(0, slashIndex + 1)
       const name = fileName.replace(/\.(?:mjs|jsx)$/, '')
+      const typesPath = `${dir}${name}.d.mts`
       exports[key] = {
-        types: `${dir}${name}.d.mts`,
+        types: typesPath,
         ...(jsxEntries.has(name) ? { solid: `${dir}${name}.jsx` } : {}),
         default: `${dir}${name}.mjs`,
+      }
+      if (key.startsWith('./')) {
+        typesVersions[key.slice(2)] = [typesPath]
+      }
+    }
+
+    if (!isPublish && Object.keys(typesVersions).length > 0) {
+      pkg.typesVersions = {
+        '*': typesVersions,
       }
     }
 

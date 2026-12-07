@@ -28,6 +28,136 @@
   "type": "module",
   "sideEffects": false,
   "types": "./dist/index.d.mts",
+  "typesVersions": {
+    "*": {
+      "accordion": [
+        "./dist/accordion.d.mts"
+      ],
+      "alert-dialog": [
+        "./dist/alert-dialog.d.mts"
+      ],
+      "autocomplete": [
+        "./dist/autocomplete.d.mts"
+      ],
+      "avatar": [
+        "./dist/avatar.d.mts"
+      ],
+      "button": [
+        "./dist/button.d.mts"
+      ],
+      "checkbox": [
+        "./dist/checkbox.d.mts"
+      ],
+      "checkbox-group": [
+        "./dist/checkbox-group.d.mts"
+      ],
+      "collapsible": [
+        "./dist/collapsible.d.mts"
+      ],
+      "combobox": [
+        "./dist/combobox.d.mts"
+      ],
+      "context-menu": [
+        "./dist/context-menu.d.mts"
+      ],
+      "csp-provider": [
+        "./dist/csp-provider.d.mts"
+      ],
+      "dialog": [
+        "./dist/dialog.d.mts"
+      ],
+      "direction-provider": [
+        "./dist/direction-provider.d.mts"
+      ],
+      "drawer": [
+        "./dist/drawer.d.mts"
+      ],
+      "field": [
+        "./dist/field.d.mts"
+      ],
+      "fieldset": [
+        "./dist/fieldset.d.mts"
+      ],
+      "form": [
+        "./dist/form.d.mts"
+      ],
+      "input": [
+        "./dist/input.d.mts"
+      ],
+      "menu": [
+        "./dist/menu.d.mts"
+      ],
+      "menubar": [
+        "./dist/menubar.d.mts"
+      ],
+      "meter": [
+        "./dist/meter.d.mts"
+      ],
+      "navigation-menu": [
+        "./dist/navigation-menu.d.mts"
+      ],
+      "number-field": [
+        "./dist/number-field.d.mts"
+      ],
+      "otp-field": [
+        "./dist/otp-field.d.mts"
+      ],
+      "password-field": [
+        "./dist/password-field.d.mts"
+      ],
+      "popover": [
+        "./dist/popover.d.mts"
+      ],
+      "preview-card": [
+        "./dist/preview-card.d.mts"
+      ],
+      "progress": [
+        "./dist/progress.d.mts"
+      ],
+      "radio": [
+        "./dist/radio.d.mts"
+      ],
+      "radio-group": [
+        "./dist/radio-group.d.mts"
+      ],
+      "scroll-area": [
+        "./dist/scroll-area.d.mts"
+      ],
+      "select": [
+        "./dist/select.d.mts"
+      ],
+      "separator": [
+        "./dist/separator.d.mts"
+      ],
+      "slider": [
+        "./dist/slider.d.mts"
+      ],
+      "switch": [
+        "./dist/switch.d.mts"
+      ],
+      "tabs": [
+        "./dist/tabs.d.mts"
+      ],
+      "toast": [
+        "./dist/toast.d.mts"
+      ],
+      "toggle": [
+        "./dist/toggle.d.mts"
+      ],
+      "toggle-group": [
+        "./dist/toggle-group.d.mts"
+      ],
+      "toolbar": [
+        "./dist/toolbar.d.mts"
+      ],
+      "tooltip": [
+        "./dist/tooltip.d.mts"
+      ],
+      "types": [
+        "./dist/types.d.mts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
