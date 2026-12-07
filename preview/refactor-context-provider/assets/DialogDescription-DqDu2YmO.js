@@ -1,0 +1,1 @@
+import{s as e}from"./DialogTrigger-C8_fCWyb.js";function t(t){return e({defaultTag:`p`,idPrefix:`dialog-description`,getContextId:e=>e.descriptionId,setContextId:(e,t)=>e.setDescriptionId(t),props:t})}export{t};
