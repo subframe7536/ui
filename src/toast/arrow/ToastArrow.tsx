@@ -54,7 +54,7 @@ export function ToastArrow(props: ToastArrowProps): JSX.Element {
       aria-hidden="true"
       data-side={positioner.side()}
       data-align={positioner.align()}
-      data-uncentered={positioner.arrowUncentered() ? '' : undefined}
+      data-uncentered={positioner.arrowUncentered()}
       {...rest}
       ref={[props.ref, arrowRef]}
       baseStyle={positioner.arrowStyles()}

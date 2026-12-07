@@ -64,8 +64,8 @@ export function ToastContent(props: ToastContentProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
-      data-expanded={rootCtx.expanded() ? '' : undefined}
-      data-behind={behind() ? '' : undefined}
+      data-expanded={rootCtx.expanded()}
+      data-behind={behind()}
       {...rest}
       ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
     />
