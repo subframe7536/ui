@@ -20,5 +20,11 @@ export interface DrawerProviderContextValue {
   visualStateStore: DrawerVisualStateStore
 }
 
-export const [DrawerProviderContextProvider, , useDrawerProviderContext] =
+const [DrawerProviderContextProvider, useRawDrawerProviderContext] =
   createContextProvider<DrawerProviderContextValue>('DrawerProvider')
+
+export { DrawerProviderContextProvider }
+
+export function useDrawerProviderContext(): DrawerProviderContextValue | undefined {
+  return useRawDrawerProviderContext(true)
+}

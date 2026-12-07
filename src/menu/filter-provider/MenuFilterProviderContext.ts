@@ -6,16 +6,11 @@ export interface MenuFilterProviderContextValue {
   options: () => MenuFilterProviderOptions
 }
 
-const [
-  MenuFilterProviderContextProvider,
-  useMenuFilterProviderContext,
-  useOptionalMenuFilterProviderContext,
-] = createContextProvider<MenuFilterProviderContextValue | null>(
-  'Base UI: MenuFilterProviderContext is missing.',
-)
+const [MenuFilterProviderContextProvider, useMenuFilterProviderContext] =
+  createContextProvider<MenuFilterProviderContextValue | null>('MenuFilterProvider', {
+    missingMessage: 'Base UI: MenuFilterProviderContext is missing.',
+  })
 
-export {
-  MenuFilterProviderContextProvider,
-  useMenuFilterProviderContext,
-  useOptionalMenuFilterProviderContext,
-}
+export { MenuFilterProviderContextProvider, useMenuFilterProviderContext }
+
+export const useOptionalMenuFilterProviderContext = () => useMenuFilterProviderContext(true)

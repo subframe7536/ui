@@ -10,10 +10,11 @@ export interface ContextMenuRootContextValue {
   rootId: Accessor<string>
 }
 
-const [ContextMenuRootProvider, useContextMenuRootContext, useOptionalContextMenuRootContext] =
-  createContextProvider<ContextMenuRootContextValue>(
-    'Base UI: ContextMenuRootContext is missing. ContextMenu parts must be placed within <ContextMenu.Root>.',
-  )
+const [ContextMenuRootProvider, useContextMenuRootContext] =
+  createContextProvider<ContextMenuRootContextValue>('ContextMenuRoot', {
+    missingMessage:
+      'Base UI: ContextMenuRootContext is missing. ContextMenu parts must be placed within <ContextMenu.Root>.',
+  })
 
 export function createVirtualAnchor(x: number, y: number, size = 0): ReferenceElement {
   return {
@@ -35,4 +36,6 @@ export function createVirtualAnchor(x: number, y: number, size = 0): ReferenceEl
   }
 }
 
-export { ContextMenuRootProvider, useContextMenuRootContext, useOptionalContextMenuRootContext }
+export { ContextMenuRootProvider, useContextMenuRootContext }
+
+export const useOptionalContextMenuRootContext = () => useContextMenuRootContext(true)

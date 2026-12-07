@@ -11,7 +11,7 @@ export interface MenuCheckableItemContextValue {
   highlighted: Accessor<boolean>
 }
 
-const [MenuCheckableItemProvider, , useOptionalMenuCheckableItemContext] =
+const [MenuCheckableItemProvider, useRawMenuCheckableItemContext] =
   createContextProvider<MenuCheckableItemContextValue>('MenuCheckableItem')
 
 export { MenuCheckableItemProvider }
@@ -19,7 +19,7 @@ export { MenuCheckableItemProvider }
 export function useMenuCheckableItemContext(
   expectedKind: MenuCheckableItemKind,
 ): MenuCheckableItemContextValue {
-  const ctx = useOptionalMenuCheckableItemContext()
+  const ctx = useRawMenuCheckableItemContext(true)
   if (!ctx || ctx.kind !== expectedKind) {
     throw new Error(
       expectedKind === 'checkbox'

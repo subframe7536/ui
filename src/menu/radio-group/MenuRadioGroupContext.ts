@@ -10,8 +10,9 @@ export interface MenuRadioGroupContextValue {
 }
 
 const [MenuRadioGroupProvider, useMenuRadioGroupContext] =
-  createContextProvider<MenuRadioGroupContextValue>(
-    'Base UI: MenuRadioGroupContext is missing. <Menu.RadioItem> must be placed within <Menu.RadioGroup>.',
-  )
+  createContextProvider<MenuRadioGroupContextValue>('MenuRadioGroup', {
+    missingMessage:
+      'Base UI: MenuRadioGroupContext is missing. <Menu.RadioItem> must be placed within <Menu.RadioGroup>.',
+  })
 
 export { MenuRadioGroupProvider, useMenuRadioGroupContext }

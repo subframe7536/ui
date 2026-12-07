@@ -65,5 +65,7 @@ export interface DialogContextValue<Payload = unknown> {
   layerEntry: OverlayStackEntry
 }
 
-export const [DialogProvider, useDialogContext, useOptionalDialogContext] =
+export const [DialogProvider, useDialogContext] =
   createContextProvider<DialogContextValue<any>>('Dialog')
+
+export const useOptionalDialogContext = () => useDialogContext(true)

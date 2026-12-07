@@ -25,5 +25,5 @@ export interface MeterRootContextValue {
   value: Accessor<number>
 }
 
-export const [MeterRootProvider, useMeterRootContext, useOptionalMeterRootContext] =
+export const [MeterRootProvider, useMeterRootContext] =
   createContextProvider<MeterRootContextValue>('MeterRoot')
