@@ -688,16 +688,16 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       <Render
         defaultTag="div"
         state={state}
-        data-scrubbing={isScrubbing() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
-        data-readonly={readOnly() ? '' : undefined}
-        data-required={required() ? '' : undefined}
-        data-valid={state.valid === true ? '' : undefined}
-        data-invalid={state.valid === false ? '' : undefined}
-        data-touched={state.touched ? '' : undefined}
-        data-dirty={state.dirty ? '' : undefined}
-        data-filled={state.filled ? '' : undefined}
-        data-focused={state.focused ? '' : undefined}
+        data-scrubbing={isScrubbing()}
+        data-disabled={disabled()}
+        data-readonly={readOnly()}
+        data-required={required()}
+        data-valid={state.valid === true}
+        data-invalid={state.valid === false}
+        data-touched={state.touched}
+        data-dirty={state.dirty}
+        data-filled={state.filled}
+        data-focused={state.focused}
         {...rest}
       >
         {props.children}
