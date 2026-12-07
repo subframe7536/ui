@@ -272,7 +272,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
 
   const id = useLabelableId({ id: () => props.id })
 
-  const [isScrubbing, setIsScrubbing] = createSignal(false)
+  const [isScrubbing, setIsScrubbing] = createSignal(false, { ownedWrite: true })
   const [uncontrolledValue, setUncontrolledValue] = createSignal<number | null>(
     untrack(() => props.defaultValue ?? null),
   )

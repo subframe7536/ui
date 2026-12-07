@@ -1,6 +1,5 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, onSettled } from 'solid-js'
+import { createEffect, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -37,14 +36,11 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
     () => rootLabelId(),
     (id) => {
       setLabelId(id)
+      return () => {
+        setLabelId(undefined)
+      }
     },
   )
-
-  onSettled(() => () => {
-    if (!isServer) {
-      setLabelId(undefined)
-    }
-  })
 
   const handleClick = (): void => {
     const inputs = controlRef.current?.querySelectorAll('input[type="range"]')

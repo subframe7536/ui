@@ -1,7 +1,8 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
@@ -182,12 +183,13 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   const [instant, setInstant] = createSignal(untrack(root.open))
   let needsInitialInstantReset = untrack(root.open)
 
-  onSettled(() => () => {
+  onCleanup(() => {
     initialInstantTimeout.clear()
     resizeTimeout.clear()
     root.setSideGetter(undefined)
-    root.setPositionerElement(undefined)
   })
+
+  const positionerRef = createElementSetterRef(root.setPositionerElement)
 
   createEffect(root.positionerElement, (node) => {
     if (!node) {
@@ -328,7 +330,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         data-anchor-hidden={positioner.anchorHidden()}
         data-instant={instant()}
         {...rest}
-        ref={[props.ref, (node) => root.setPositionerElement(node)]}
+        ref={[props.ref, positionerRef]}
         baseStyle={baseStyle()}
         onMouseEnter={
           composeHandlers(

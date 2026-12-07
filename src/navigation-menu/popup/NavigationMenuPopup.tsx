@@ -1,8 +1,8 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, onSettled, untrack } from 'solid-js'
+import { createEffect, omit, onCleanup, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
@@ -284,16 +284,15 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     pendingStartSize = width > 0 && height > 0 ? { width, height } : prevSize
   })
 
-  onSettled(() => () => {
+  onCleanup(() => {
     unregisterBeforeSwitch()
     mutationFrame.cancel()
     resizeFrame.cancel()
     sizeFrame.cancel()
     cancelAutoSizeReset()
-    if (!isServer) {
-      root.setPopupElement(undefined)
-    }
   })
+
+  const popupRef = createElementSetterRef(root.setPopupElement)
 
   createEffect(root.open, (isOpen) => {
     if (!isOpen) {
@@ -518,7 +517,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       data-align={positioning.align()}
       data-anchor-hidden={positioning.anchorHidden()}
       {...rest}
-      ref={[props.ref, transitionRef, (node) => root.setPopupElement(node)]}
+      ref={[props.ref, transitionRef, popupRef]}
       baseStyle={baseStyle()}
     />
   )

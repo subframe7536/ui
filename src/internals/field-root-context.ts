@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { createEffect, onSettled, untrack } from 'solid-js'
+import { createEffect, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { useFormContext } from './form-context'
@@ -538,10 +538,16 @@ export function useRegisterFieldControl(options: UseRegisterFieldControlOptions)
     },
   )
 
-  onSettled(() => () => {
-    field.registerFieldControl(controlSource, undefined)
-    options.onCleanup?.()
-  })
+  // Mount-scoped effect (no reactive deps): its returned cleanup runs once when the owner is
+  // disposed, in the imperative teardown scope where signal writes are allowed. It must not
+  // live in the reactive effect above, whose cleanup would also fire on every value change.
+  createEffect(
+    () => undefined,
+    () => () => {
+      field.registerFieldControl(controlSource, undefined)
+      options.onCleanup?.()
+    },
+  )
 }
 
 export interface CreateFieldValueSyncOptions<T> {

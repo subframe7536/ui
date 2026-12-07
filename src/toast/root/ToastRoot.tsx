@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onSettled, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
@@ -111,12 +111,6 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     onSetHovering: ctx.setHovering,
   })
 
-  onSettled(() => () => {
-    if (lastToastId) {
-      ctx.setToastElement(lastToastId, null)
-    }
-  })
-
   // Sync `inert` DOM property and attribute when toast is limited.
   createEffect(
     () => [el(), Boolean(toast().limited)] as const,
@@ -217,9 +211,13 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         return
       }
       ctx.setToastElement(id, node)
+      // Paired teardown: unregister the element when the toast re-initializes or unmounts.
+      const clearToastElement = (): void => {
+        ctx.setToastElement(id, null)
+      }
 
       if (status !== 'starting' && lastToastId === id) {
-        return
+        return clearToastElement
       }
 
       if (lastToastId !== undefined) {
@@ -228,6 +226,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
 
       lastToastId = id
       recalculateHeight()
+      return clearToastElement
     },
   )
 

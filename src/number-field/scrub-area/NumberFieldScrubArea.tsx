@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
@@ -251,8 +251,10 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     },
   )
 
-  // Release pointer lock and clear root scrubbing state on unmount.
-  onSettled(() => () => {
+  // Release pointer lock and clear root scrubbing state on unmount. Scrubbing starts from
+  // pointer handlers (not a reactive setup), so teardown is a plain `onCleanup`; the root
+  // signal opts in to `ownedWrite` for exactly this disposal write.
+  onCleanup(() => {
     if (isScrubbingRef.current) {
       isScrubbingRef.current = false
       root.setIsScrubbing(false)

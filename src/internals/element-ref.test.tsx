@@ -18,16 +18,19 @@ describe('createElementRegistrationRef', () => {
     })
 
     ref(el)
+    flush()
     expect(register).toHaveBeenCalledTimes(1)
     expect(register).toHaveBeenCalledWith(el)
     expect(cleanup).not.toHaveBeenCalled()
 
     // Duplicate call with the same element is a no-op
     ref(el)
+    flush()
     expect(register).toHaveBeenCalledTimes(1)
     expect(cleanup).not.toHaveBeenCalled()
 
     disposeRoot()
+    flush()
     expect(cleanup).toHaveBeenCalledTimes(1)
   })
 
@@ -49,8 +52,11 @@ describe('createElementRegistrationRef', () => {
     })
 
     ref(el1)
+    flush()
     ref(el2)
+    flush()
     disposeRoot()
+    flush()
 
     expect(events).toEqual(['add:DIV', 'remove:DIV', 'add:SPAN', 'remove:SPAN'])
   })

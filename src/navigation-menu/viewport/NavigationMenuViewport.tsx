@@ -1,7 +1,7 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, onSettled, untrack } from 'solid-js'
+import { Show, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
@@ -38,12 +38,8 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
 
   const id = createId(() => props.id, 'nav-viewport')
 
-  onSettled(() => () => {
-    if (!isServer) {
-      root.setViewportElement(undefined)
-      root.setViewportTargetElement(undefined)
-    }
-  })
+  const viewportRef = createElementSetterRef(root.setViewportElement)
+  const viewportTargetRef = createElementSetterRef(root.setViewportTargetElement)
 
   const referenceElement = () => root.positionerElement() ?? root.viewportElement()
   const showGuards = () => hasPositioner || root.open()
@@ -141,7 +137,7 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
       id={id()}
       inert={!hasPositioner && root.viewportInert() ? true : undefined}
       {...rest}
-      ref={[props.ref, (node) => root.setViewportElement(node)]}
+      ref={[props.ref, viewportRef]}
       onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}
       onMouseEnter={
         composeHandlers(
@@ -158,15 +154,7 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
     >
       {hasPositioner
         ? props.children
-        : renderGuards(
-            <div
-              ref={(node) => {
-                root.setViewportTargetElement(node)
-              }}
-            >
-              {props.children}
-            </div>,
-          )}
+        : renderGuards(<div ref={viewportTargetRef}>{props.children}</div>)}
     </Render>
   )
 

@@ -1,7 +1,7 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import type { Accessor, Setter } from 'solid-js'
-import { createEffect, createSignal, onSettled, untrack } from 'solid-js'
+import { createEffect, createSignal, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { getEventTarget } from './overlay/dom'
@@ -295,10 +295,10 @@ export function useLabelableId(params: UseLabelableIdParameters = {}): UseLabela
 
       hasRegistered = true
       context.registerControlId(controlSource, nextId)
+      // Paired teardown: runs before the next registration and when the owner is disposed.
+      return unregisterControlId
     },
   )
-
-  onSettled(() => unregisterControlId)
 
   return () => {
     const enabled = resolveAccessor(params.enabled) ?? true

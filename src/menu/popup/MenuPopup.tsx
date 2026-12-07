@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onSettled, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -146,17 +146,15 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
         if (focusTarget && document.contains(focusTarget)) {
           focusTarget.focus({ preventScroll: true })
         }
-      } else if (!isOpen && wasOpen) {
-        restoreFinalFocus()
+      }
+      // Paired teardown: restore focus once the popup closes or is disposed while closing.
+      return () => {
+        if (wasOpen && !untrack(ctx.open)) {
+          restoreFinalFocus()
+        }
       }
     },
   )
-
-  onSettled(() => () => {
-    if (wasOpen && !untrack(ctx.open)) {
-      restoreFinalFocus()
-    }
-  })
 
   const hasList = createMemo(() => Boolean(ctx.listElement()))
 

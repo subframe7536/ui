@@ -1,6 +1,5 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, onSettled } from 'solid-js'
+import { Show, createEffect, createSignal, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -139,14 +138,13 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
   )
 
   createEffect(imageLoadingStatus, (status) => {
-    if (status !== 'idle') {
-      props.onLoadingStatusChange?.(status)
-      setRootImageLoadingStatus(status)
+    if (status === 'idle') {
+      return
     }
-  })
-
-  onSettled(() => () => {
-    if (!isServer) {
+    props.onLoadingStatusChange?.(status)
+    setRootImageLoadingStatus(status)
+    // Reset the root status when this image goes away or reports a new status.
+    return () => {
       setRootImageLoadingStatus('idle')
     }
   })

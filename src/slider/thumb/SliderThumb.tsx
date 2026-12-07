@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onSettled, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { composeHandlers, invokeHandlers } from '../../internals/events'
@@ -146,13 +146,13 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     () => [thumbElement(), inputId()] as const,
     ([el, currentInputId]) => {
       root.registerThumb({ id: thumbSymbol, element: el, inputId: currentInputId })
+      return () => {
+        root.unregisterThumb(thumbSymbol)
+      }
     },
   )
 
-  onSettled(() => () => {
-    if (!isServer) {
-      root.unregisterThumb(thumbSymbol)
-    }
+  onCleanup(() => {
     if (inputRef.current && field.validation.inputRef.current === inputRef.current) {
       field.validation.inputRef.current = null
     }

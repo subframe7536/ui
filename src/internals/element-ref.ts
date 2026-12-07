@@ -1,51 +1,30 @@
 import type { Accessor } from 'solid-js'
-import { getOwner, onCleanup, onSettled, untrack } from 'solid-js'
+import { createEffect, createSignal, untrack } from 'solid-js'
 
 /**
  * Creates a `ref` callback that registers an element via `register` and automatically
- * unregisters it when the element changes or the calling owner cleans up.
+ * unregisters it when the element changes or the calling owner is disposed.
+ *
+ * Registration lives in a `createEffect` whose returned cleanup performs the unregistration,
+ * so teardown runs as imperative effect cleanup (where signal writes are allowed) and stays
+ * paired with its setup instead of being a bare `onCleanup`.
  *
  * Must be called in a reactive owner (component body), not inside a `ref` callback.
  */
 export function createElementRegistrationRef<T extends Element = HTMLElement>(
   register: (element: T) => (() => void) | void,
 ): (element: T) => void {
-  let current: T | undefined
-  let unregister: (() => void) | void
+  const [element, setElement] = createSignal<T | undefined>(undefined)
 
-  const release = (): void => {
-    if (current === undefined) {
+  createEffect(element, (node) => {
+    if (!node) {
       return
     }
-    const cleanup = unregister
-    current = undefined
-    unregister = undefined
-    cleanup?.()
-  }
+    return register(node)
+  })
 
-  let settled = false
-  if (getOwner()) {
-    // Run cleanup from `onSettled` so signal writes (e.g. `set(undefined)`) execute in an
-    // imperative teardown scope (`cleaning = false`) instead of `onCleanup`'s owned scope,
-    // while still cleaning up synchronous `createRoot` disposals before effects settle.
-    onSettled(() => {
-      settled = true
-      return release
-    })
-    onCleanup(() => {
-      if (!settled) {
-        release()
-      }
-    })
-  }
-
-  return (element: T) => {
-    if (current === element) {
-      return
-    }
-    release()
-    current = element
-    unregister = register(element)
+  return (node: T) => {
+    setElement(() => node)
   }
 }
 
