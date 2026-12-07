@@ -146,7 +146,7 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
       disabled={behavior.disabled()}
       aria-disabled={behavior.ariaDisabled()}
       aria-pressed={pressed() ? 'true' : 'false'}
-      data-pressed={pressed() ? '' : undefined}
+      data-pressed={pressed()}
       data-disabled={behavior.dataDisabled()}
       tabindex={behavior.tabIndex()}
       {...rest}

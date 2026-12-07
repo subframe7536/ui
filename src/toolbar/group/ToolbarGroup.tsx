@@ -45,7 +45,7 @@ export function ToolbarGroup(props: ToolbarGroupProps): JSX.Element {
         defaultTag="div"
         state={state}
         role="group"
-        data-disabled={disabled() ? '' : undefined}
+        data-disabled={disabled()}
         data-orientation={orientation()}
         {...rest}
       />
