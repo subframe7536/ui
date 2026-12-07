@@ -63,7 +63,7 @@ By default, `<Radio.Root>` renders a `<span>` element to support enclosing label
 <RadioGroup defaultValue="ssd" aria-labelledby="storage-type">
   <div>
     <label for="storage-type-ssd">SSD</label>
-    <Radio.Root value="ssd" id="storage-type-ssd" nativeButton render="button">
+    <Radio.Root value="ssd" id="storage-type-ssd" nativeButton render={(props) => <button {...props} />}>
       <Radio.Indicator />
     </Radio.Root>
   </div>

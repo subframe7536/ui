@@ -1,6 +1,6 @@
 ---
 title: Composition
-description: Compose @subf/ui primitives with custom HTML tags, SolidJS 2.0 render functions, composed event handlers, and array refs.
+description: Compose @subf/ui primitives with SolidJS 2.0 render functions, composed event handlers, and array refs.
 section: Handbook
 baseUi: https://base-ui.com/react/handbook/composition
 ---
@@ -9,14 +9,14 @@ In `@subf/ui`, every visual part accepts a `render` prop designed specifically f
 
 ## Changing the default rendered element
 
-Pass an intrinsic HTML tag name directly as a string:
+Pass a render function returning the replacement element and spread `props` onto it:
 
-```tsx title="String tag render prop"
+```tsx title="Custom element render prop"
 import { Button } from '@subf/ui/button'
 
 export function LinkButton() {
   return (
-    <Button render="a" nativeButton={false} href="/overview/quick-start">
+    <Button render={(props) => <a {...props} href="/overview/quick-start" />} nativeButton={false}>
       Get started
     </Button>
   )
