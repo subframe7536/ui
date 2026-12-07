@@ -60,9 +60,9 @@ export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.El
         defaultTag="span"
         state={state}
         aria-hidden="true"
-        data-selected={itemCtx.selected() ? '' : undefined}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
+        data-selected={itemCtx.selected()}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, transitionRef]}
       />

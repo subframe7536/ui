@@ -113,9 +113,9 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
         tabindex={highlighted() ? 0 : -1}
         aria-selected={ctx.selectionMode() !== 'none' ? (selected() ? 'true' : 'false') : undefined}
         aria-disabled={disabled() ? 'true' : undefined}
-        data-selected={ctx.selectionMode() !== 'none' && selected() ? '' : undefined}
-        data-highlighted={highlighted() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
+        data-selected={ctx.selectionMode() !== 'none' && selected()}
+        data-highlighted={highlighted()}
+        data-disabled={disabled()}
         {...rest}
         ref={[props.ref, (node) => setEl(node)]}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
