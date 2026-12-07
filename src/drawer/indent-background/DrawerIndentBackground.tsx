@@ -36,8 +36,8 @@ export function DrawerIndentBackground(props: DrawerIndentBackgroundProps): JSX.
     <Render
       defaultTag="div"
       state={state}
-      data-active={active() ? '' : undefined}
-      data-inactive={!active() ? '' : undefined}
+      data-active={active()}
+      data-inactive={!active()}
       {...props}
     />
   )

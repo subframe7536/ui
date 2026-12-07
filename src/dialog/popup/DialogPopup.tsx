@@ -126,8 +126,8 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
       aria-describedby={ctx.descriptionId()}
       tabindex={-1}
       {...ctx.transition.dataAttrs}
-      data-nested={ctx.nested() ? '' : undefined}
-      data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0 ? '' : undefined}
+      data-nested={ctx.nested()}
+      data-nested-dialog-open={ctx.nestedOpenDialogCount() > 0}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}

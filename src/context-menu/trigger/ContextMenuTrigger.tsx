@@ -179,8 +179,8 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     <Render
       defaultTag="div"
       state={state}
-      data-popup-open={menuCtx.open() ? '' : undefined}
-      data-pressed={menuCtx.open() ? '' : undefined}
+      data-popup-open={menuCtx.open()}
+      data-pressed={menuCtx.open()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       baseStyle={{ '-webkit-touch-callout': 'none' }}

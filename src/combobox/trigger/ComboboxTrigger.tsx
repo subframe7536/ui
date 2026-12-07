@@ -136,20 +136,20 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
       }
       aria-labelledby={ctx.labelId()}
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
-      data-popup-open={ctx.open() ? '' : undefined}
-      data-pressed={pressed() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
-      data-readonly={ctx.readOnly() ? '' : undefined}
+      data-popup-open={ctx.open()}
+      data-pressed={pressed()}
+      data-disabled={disabled()}
+      data-readonly={ctx.readOnly()}
       data-popup-side={popupSide() ?? undefined}
-      data-required={ctx.required() ? '' : undefined}
-      data-valid={fieldCtx.state.valid === true ? '' : undefined}
-      data-invalid={fieldCtx.state.valid === false ? '' : undefined}
-      data-touched={fieldCtx.state.touched ? '' : undefined}
-      data-dirty={fieldCtx.state.dirty ? '' : undefined}
-      data-filled={fieldCtx.state.filled ? '' : undefined}
-      data-focused={fieldCtx.state.focused ? '' : undefined}
-      data-list-empty={listEmpty() ? '' : undefined}
-      data-placeholder={ctx.selectionMode() !== 'none' && placeholder() ? '' : undefined}
+      data-required={ctx.required()}
+      data-valid={fieldCtx.state.valid === true}
+      data-invalid={fieldCtx.state.valid === false}
+      data-touched={fieldCtx.state.touched}
+      data-dirty={fieldCtx.state.dirty}
+      data-filled={fieldCtx.state.filled}
+      data-focused={fieldCtx.state.focused}
+      data-list-empty={listEmpty()}
+      data-placeholder={ctx.selectionMode() !== 'none' && placeholder()}
       {...rest}
       ref={[props.ref, triggerRef, (node) => setEl(node)]}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {

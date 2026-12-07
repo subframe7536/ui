@@ -367,12 +367,12 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       aria-describedby={ctx.descriptionId()}
       tabindex={-1}
       {...ctx.transition.dataAttrs}
-      data-nested={drawerCtx.nested() ? '' : undefined}
-      data-expanded={activeSnapPoint() === 1 ? '' : undefined}
-      data-nested-drawer-open={nestedDrawerOpen() ? '' : undefined}
-      data-nested-drawer-swiping={drawerCtx.nestedChannel.swiping() ? '' : undefined}
+      data-nested={drawerCtx.nested()}
+      data-expanded={activeSnapPoint() === 1}
+      data-nested-drawer-open={nestedDrawerOpen()}
+      data-nested-drawer-swiping={drawerCtx.nestedChannel.swiping()}
       data-swipe-direction={drawerCtx.swipeDirection()}
-      data-swiping={swiping() ? '' : undefined}
+      data-swiping={swiping()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       baseStyle={baseStyle()}
