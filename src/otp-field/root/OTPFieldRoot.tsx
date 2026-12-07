@@ -717,16 +717,16 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
         role="group"
         aria-describedby={ariaDescribedBy()}
         aria-labelledby={ariaLabelledBy()}
-        data-complete={complete() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
-        data-readonly={readOnly() ? '' : undefined}
-        data-required={required() ? '' : undefined}
-        data-valid={state.valid === true ? '' : undefined}
-        data-invalid={state.valid === false ? '' : undefined}
-        data-touched={state.touched ? '' : undefined}
-        data-dirty={state.dirty ? '' : undefined}
-        data-filled={filled() ? '' : undefined}
-        data-focused={focused() ? '' : undefined}
+        data-complete={complete()}
+        data-disabled={disabled()}
+        data-readonly={readOnly()}
+        data-required={required()}
+        data-valid={state.valid === true}
+        data-invalid={state.valid === false}
+        data-touched={state.touched}
+        data-dirty={state.dirty}
+        data-filled={filled()}
+        data-focused={focused()}
         {...rest}
         ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
       />
