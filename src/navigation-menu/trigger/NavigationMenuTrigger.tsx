@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createSignal, flush, omit, onCleanup, untrack } from 'solid-js'
 
-import { createButtonBehavior, resolveIsNativeButton } from '../../internals/button-behavior'
+import { createButtonBehavior } from '../../internals/button-behavior'
 import type { CompositeItem } from '../../internals/composite'
 import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -79,7 +79,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
   const handleBlur = useFocusOutClose()
 
   const disabled = (): boolean => Boolean(props.disabled)
-  const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
+  const nativeButton = (): boolean => props.nativeButton ?? true
   const isActiveItem = (): boolean => root.open() && root.value() === item.value()
   const interactionsEnabled = (): boolean =>
     (root.positionerElement() !== undefined || !root.open()) && !disabled()
