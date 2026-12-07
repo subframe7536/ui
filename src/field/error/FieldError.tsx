@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { For, Show, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import {
   getFormError,
@@ -73,14 +73,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
     )
   })
 
-  const transition = createTransitionStatus({ open: rendered })
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return transition.registerElement(node)
-  })
+  const transition = createTransitionStatus({ open: rendered, element: el })
 
   useFieldMessageId(el, resolvedId, rendered, () => props.render)
 

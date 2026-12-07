@@ -77,7 +77,14 @@ export function createDialogPopupBehavior(
   options: CreateDialogPopupBehaviorOptions,
 ): DialogPopupBehavior {
   const { ctx } = options
-  const [el, setEl] = createSignal<HTMLElement>()
+  const [el, setElSignal] = createSignal<HTMLElement>()
+  const transitionRef = ctx.transition.createElementRef()
+  const setEl = (node: HTMLElement | undefined): void => {
+    if (node) {
+      transitionRef(node)
+    }
+    setElSignal(node)
+  }
 
   createEffect(options.id, (id) => {
     if (typeof id === 'string' && id) {
@@ -90,9 +97,7 @@ export function createDialogPopupBehavior(
     if (!node) {
       return
     }
-    const releaseTransition = ctx.transition.registerElement(node)
     return () => {
-      releaseTransition()
       ctx.setPopupElement(undefined)
     }
   })
