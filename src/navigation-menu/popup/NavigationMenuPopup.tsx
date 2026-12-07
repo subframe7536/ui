@@ -311,11 +311,12 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     }
   })
 
+  const transitionRef = root.transition.createElementRef()
+
   createEffect(root.popupElement, (node) => {
     if (!node) {
       return
     }
-    const unregisterTransition = root.transition.registerElement(node)
     let resizeObserver: ResizeObserver | undefined
     if (typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(() => {
@@ -328,7 +329,6 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     }
     return () => {
       resizeObserver?.disconnect()
-      unregisterTransition()
     }
   })
 
@@ -518,7 +518,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       data-align={positioning.align()}
       data-anchor-hidden={positioning.anchorHidden() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => root.setPopupElement(node)]}
+      ref={[props.ref, transitionRef, (node) => root.setPopupElement(node)]}
       baseStyle={baseStyle()}
     />
   )
