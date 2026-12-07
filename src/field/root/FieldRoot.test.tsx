@@ -73,16 +73,7 @@ describe('<Field.Root />', () => {
       expect(desc.hasAttribute('data-touched')).toBe(true)
     })
 
-    it('supports render prop as string tag and function', () => {
-      render(() => (
-        <Field.Root data-testid="tag-root" render="section">
-          <Field.Control />
-        </Field.Root>
-      ))
-
-      expect(screen.getByTestId('tag-root').tagName).toBe('SECTION')
-      cleanup()
-
+    it('supports function render prop', () => {
       render(() => (
         <Field.Root
           disabled
@@ -1686,14 +1677,14 @@ describe('<Field.Root />', () => {
       expect(onFormSubmit).toHaveBeenCalledTimes(1)
     })
 
-    it('supports textarea rendered via Field.Control render="textarea"', () => {
+    it('supports textarea rendered via Field.Control render={(p) => <textarea {...p} />}', () => {
       const onFormSubmit = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <Form onFormSubmit={onFormSubmit}>
           <Field.Root name="notes" data-testid="root">
             <Field.Label data-testid="label">Notes</Field.Label>
-            <Field.Control render="textarea" defaultValue="Hello world" />
+            <Field.Control render={(p) => <textarea {...p} />} defaultValue="Hello world" />
           </Field.Root>
           <button type="submit">Submit</button>
         </Form>
@@ -2223,7 +2214,7 @@ describe('<Field.Root />', () => {
     it('supports clicking non-native Field.Label to focus associated Field.Control', () => {
       render(() => (
         <Field.Root>
-          <Field.Label nativeLabel={false} render="div" data-testid="lbl">
+          <Field.Label nativeLabel={false} render={(p) => <div {...p} />} data-testid="lbl">
             Custom Label
           </Field.Label>
           <Field.Control data-testid="ctrl" />

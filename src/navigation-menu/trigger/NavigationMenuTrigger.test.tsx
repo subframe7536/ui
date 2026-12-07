@@ -188,7 +188,11 @@ describe('<NavigationMenu.Trigger />', () => {
       <NavigationMenu.Root>
         <NavigationMenu.List>
           <NavigationMenu.Item value="a">
-            <NavigationMenu.Trigger render="span" nativeButton={false} data-testid="custom-trigger">
+            <NavigationMenu.Trigger
+              render={(p) => <span {...p} />}
+              nativeButton={false}
+              data-testid="custom-trigger"
+            >
               Custom
             </NavigationMenu.Trigger>
             <NavigationMenu.Content data-testid="content">Panel</NavigationMenu.Content>

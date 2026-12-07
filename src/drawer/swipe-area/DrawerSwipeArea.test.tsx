@@ -983,7 +983,7 @@ describe('drawer.SwipeArea', () => {
       expect(swipeArea.style.touchAction).toBe('pan-x')
     })
 
-    it('supports render function, string tag, and ref composition', () => {
+    it('supports render function and ref composition', () => {
       let refEl: HTMLDivElement | undefined
 
       render(() => (
@@ -993,7 +993,6 @@ describe('drawer.SwipeArea', () => {
             ref={(el) => (refEl = el)}
             render={(props, state) => <section {...props} data-state-dir={state.swipeDirection} />}
           />
-          <Drawer.SwipeArea data-testid="tag-area" render="aside" />
         </Drawer.Root>
       ))
 
@@ -1001,7 +1000,6 @@ describe('drawer.SwipeArea', () => {
       expect(fnArea.tagName).toBe('SECTION')
       expect(fnArea.getAttribute('data-state-dir')).toBe('up')
       expect(refEl).toBe(fnArea)
-      expect(screen.getByTestId('tag-area').tagName).toBe('ASIDE')
     })
 
     it('invokes custom pointer and touch event handlers alongside internal swipe handlers', () => {

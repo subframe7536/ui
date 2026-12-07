@@ -307,7 +307,7 @@ describe('<Menu.Positioner />', () => {
         <Menu.Portal>
           <Menu.Positioner
             data-testid="pos"
-            render="section"
+            render={(p) => <section {...p} />}
             class={(s) => (s.open ? 'pos-open' : 'pos-closed')}
             style={{ 'z-index': '50' }}
           >

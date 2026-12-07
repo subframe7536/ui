@@ -28,7 +28,7 @@ describe('<NumberField.Group />', () => {
       <NumberField.Root defaultValue={10}>
         <NumberField.Group
           data-testid="group"
-          render="section"
+          render={(p) => <section {...p} />}
           class={(state) => (state.value === 10 ? 'ten' : 'other')}
           style={(state) => ({ opacity: state.disabled ? '0.5' : '1' })}
         >

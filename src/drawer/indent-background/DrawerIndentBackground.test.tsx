@@ -73,12 +73,11 @@ describe('<Drawer.IndentBackground />', () => {
     expect(background.style.opacity).toBe('1')
   })
 
-  it('supports render prop as string tag and function', () => {
+  it('supports function render prop', () => {
     const [open, setOpen] = createSignal(true)
 
     render(() => (
       <Drawer.Provider>
-        <Drawer.IndentBackground data-testid="bg-tag" render="section" />
         <Drawer.IndentBackground
           data-testid="bg-fn"
           render={(props, state) => <aside {...props} data-custom-active={String(state.active)} />}
@@ -89,12 +88,9 @@ describe('<Drawer.IndentBackground />', () => {
       </Drawer.Provider>
     ))
 
-    const bgTag = screen.getByTestId('bg-tag')
-    expect(bgTag.tagName).toBe('SECTION')
-    expect(bgTag.getAttribute('data-active')).toBe('')
-
     const bgFn = screen.getByTestId('bg-fn')
     expect(bgFn.tagName).toBe('ASIDE')
+    expect(bgFn.getAttribute('data-active')).toBe('')
     expect(bgFn.getAttribute('data-custom-active')).toBe('true')
 
     setOpen(false)

@@ -101,7 +101,7 @@ describe('<Menu.CheckboxItemIndicator />', () => {
               <Menu.CheckboxItem defaultChecked>
                 <Menu.CheckboxItemIndicator
                   data-testid="indicator"
-                  render="i"
+                  render={(p) => <i {...p} />}
                   class={(s) => (s.checked ? 'chk' : 'unchk')}
                 >
                   ✓

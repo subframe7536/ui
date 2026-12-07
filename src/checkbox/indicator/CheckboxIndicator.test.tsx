@@ -200,41 +200,30 @@ describe('<Checkbox.Indicator />', () => {
     expect(indicator.style.opacity).toBe('1')
   })
 
-  it('supports string and function render props and forwards ref', () => {
+  it('supports function render prop and forwards ref', () => {
     let refEl: HTMLSpanElement | undefined
     render(() => (
-      <>
-        <Checkbox.Root aria-label="String render" defaultChecked>
-          <Checkbox.Indicator
-            render="div"
-            data-testid="div-indicator"
-            ref={(el) => {
-              refEl = el
-            }}
-          />
-        </Checkbox.Root>
-        <Checkbox.Root aria-label="Fn render" defaultChecked>
-          <Checkbox.Indicator
-            render={(props, state) => (
-              <strong
-                {...props}
-                data-testid="fn-indicator"
-                data-state-checked={String(state.checked)}
-              >
-                OK
-              </strong>
-            )}
-          />
-        </Checkbox.Root>
-      </>
+      <Checkbox.Root aria-label="Fn render" defaultChecked>
+        <Checkbox.Indicator
+          ref={(el) => {
+            refEl = el
+          }}
+          render={(props, state) => (
+            <strong
+              {...props}
+              data-testid="fn-indicator"
+              data-state-checked={String(state.checked)}
+            >
+              OK
+            </strong>
+          )}
+        />
+      </Checkbox.Root>
     ))
-
-    const divInd = screen.getByTestId('div-indicator')
-    expect(divInd.tagName).toBe('DIV')
-    expect(refEl).toBe(divInd)
 
     const fnInd = screen.getByTestId('fn-indicator')
     expect(fnInd.tagName).toBe('STRONG')
+    expect(refEl).toBe(fnInd)
     expect(fnInd.getAttribute('data-state-checked')).toBe('true')
     expect(fnInd.textContent).toBe('OK')
   })

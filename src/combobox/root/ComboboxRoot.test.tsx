@@ -2990,7 +2990,7 @@ describe('<Combobox.Root />', () => {
       render(() => (
         <Combobox.Root items={['A1']} grid inline open>
           <Combobox.List>
-            <Combobox.Row data-testid="row" render="section">
+            <Combobox.Row data-testid="row" render={(p) => <section {...p} />}>
               <Combobox.Item value="A1">A1</Combobox.Item>
             </Combobox.Row>
           </Combobox.List>

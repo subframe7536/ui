@@ -152,7 +152,7 @@ describe('dialog.Root detached triggers and handle', () => {
         <Dialog.Trigger
           handle={handle}
           id="t1"
-          render="span"
+          render={(p) => <span {...p} />}
           nativeButton={false}
           payload="Keyboard"
         >

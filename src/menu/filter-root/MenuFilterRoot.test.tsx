@@ -964,7 +964,11 @@ describe('<Menu.FilterProvider /> + <Menu.Root />', () => {
               <Menu.Positioner>
                 <Menu.Popup>
                   <Menu.Input aria-label="Search" />
-                  <Menu.Clear nativeButton={false} render="span" data-testid="clear">
+                  <Menu.Clear
+                    nativeButton={false}
+                    render={(p) => <span {...p} />}
+                    data-testid="clear"
+                  >
                     X
                   </Menu.Clear>
                   <Menu.List>
@@ -993,7 +997,7 @@ describe('<Menu.FilterProvider /> + <Menu.Root />', () => {
                   <Menu.Input aria-label="Search" />
                   <Menu.Empty
                     data-testid="empty"
-                    render="p"
+                    render={(p) => <p {...p} />}
                     class={() => 'empty-cls'}
                     style={() => ({ padding: '8px' })}
                   >
@@ -1916,27 +1920,6 @@ describe('<Menu.FilterProvider /> + <Menu.Root />', () => {
         target: { value: 'apple' },
       })
       expect(screen.getAllByRole('menuitem')).toHaveLength(1)
-    })
-
-    it('handles Menu.Input with custom render string tag', () => {
-      render(() => (
-        <Menu.FilterProvider>
-          <Menu.Root defaultOpen>
-            <Menu.Portal>
-              <Menu.Positioner>
-                <Menu.Popup>
-                  <Menu.Input aria-label="Search" render="input" />
-                  <Menu.List>
-                    <Menu.Item>One</Menu.Item>
-                  </Menu.List>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
-        </Menu.FilterProvider>
-      ))
-
-      expect(screen.getByRole('searchbox', { name: 'Search' }).tagName).toBe('INPUT')
     })
 
     it('handles Menu.Clear with custom function render prop', () => {

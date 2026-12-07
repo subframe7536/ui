@@ -276,11 +276,15 @@ describe('<Toggle />', () => {
   })
 
   describe('prop: nativeButton, render, class, style', () => {
-    it('supports non-button string render tags with keyboard activation', () => {
+    it('supports non-button render functions with nativeButton=false and keyboard activation', () => {
       const handlePressed = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
-        <Toggle render="span" onPressedChange={handlePressed}>
+        <Toggle
+          render={(p) => <span {...p} />}
+          nativeButton={false}
+          onPressedChange={handlePressed}
+        >
           Span Toggle
         </Toggle>
       ))

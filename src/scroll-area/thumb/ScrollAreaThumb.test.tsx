@@ -489,11 +489,10 @@ describe('<ScrollArea.Thumb />', () => {
     expect(thumb.style.height).toBe(`var(${ScrollAreaScrollbarCssVars.scrollAreaThumbHeight})`)
   })
 
-  it('supports string and function render props with functional class and style', () => {
+  it('supports function render prop with functional class and style', () => {
     render(() => (
       <ScrollArea.Root>
         <ScrollArea.Scrollbar orientation="vertical" keepMounted>
-          <ScrollArea.Thumb render="span" data-testid="tag-thumb" />
           <ScrollArea.Thumb
             class={(state) => `thumb-${state.orientation}`}
             style={(state) => ({ opacity: state.scrolling ? '1' : '0.6' })}
@@ -504,8 +503,6 @@ describe('<ScrollArea.Thumb />', () => {
         </ScrollArea.Scrollbar>
       </ScrollArea.Root>
     ))
-
-    expect(screen.getByTestId('tag-thumb').tagName).toBe('SPAN')
 
     const fnThumb = screen.getByTestId('fn-thumb')
     expect(fnThumb.className).toBe('thumb-vertical')

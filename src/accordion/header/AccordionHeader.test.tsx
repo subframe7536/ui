@@ -53,14 +53,9 @@ describe('<Accordion.Header />', () => {
     )
   })
 
-  it('supports string and function render props along with functional class and style', () => {
+  it('supports function render prop along with functional class and style', () => {
     render(() => (
       <Accordion.Root>
-        <Accordion.Item value="a">
-          <Accordion.Header render="h4" data-testid="tag-header">
-            <Accordion.Trigger>First</Accordion.Trigger>
-          </Accordion.Header>
-        </Accordion.Item>
         <Accordion.Item value="b">
           <Accordion.Header
             class={(state) => (state.open ? 'header-open' : 'header-closed')}
@@ -75,8 +70,6 @@ describe('<Accordion.Header />', () => {
         </Accordion.Item>
       </Accordion.Root>
     ))
-
-    expect(screen.getByTestId('tag-header').tagName).toBe('H4')
 
     const fnHeader = screen.getByTestId('fn-header')
     expect(fnHeader.tagName).toBe('H2')

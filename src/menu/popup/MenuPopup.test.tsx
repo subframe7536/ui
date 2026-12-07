@@ -153,7 +153,7 @@ describe('<Menu.Popup />', () => {
         <Menu.Portal>
           <Menu.Positioner side="right" align="start">
             <Menu.Popup
-              render="nav"
+              render={(p) => <nav {...p} />}
               class={(s) => `${s.open ? 'is-open' : 'is-closed'} ${s.side}-${s.align}`}
               style={(s) => ({ opacity: s.open ? '1' : '0' })}
             >

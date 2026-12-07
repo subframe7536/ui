@@ -70,10 +70,10 @@ describe('<Meter.Label />', () => {
   })
 
   describe('prop: render', () => {
-    it('supports string tag render prop with functional class', () => {
+    it('supports render prop with functional class', () => {
       render(() => (
         <Meter.Root value={30}>
-          <Meter.Label render="div" id="tag-label" class={() => 'lbl-cls'}>
+          <Meter.Label render={(p) => <div {...p} />} id="tag-label" class={() => 'lbl-cls'}>
             Tag Label
           </Meter.Label>
         </Meter.Root>

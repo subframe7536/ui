@@ -107,7 +107,7 @@ describe('<Popover.Trigger />', () => {
     it('sets aria-disabled and removes tabindex on disabled non-native button', () => {
       render(() => (
         <Popover.Root>
-          <Popover.Trigger render="div" nativeButton={false} disabled>
+          <Popover.Trigger render={(p) => <div {...p} />} nativeButton={false} disabled>
             Disabled Div
           </Popover.Trigger>
           <Popover.Portal>
@@ -183,7 +183,7 @@ describe('<Popover.Trigger />', () => {
   it('supports non-native button rendering with Enter and Space keyboard activation', () => {
     render(() => (
       <Popover.Root>
-        <Popover.Trigger render="div" nativeButton={false}>
+        <Popover.Trigger render={(p) => <div {...p} />} nativeButton={false}>
           Custom Trigger
         </Popover.Trigger>
         <Popover.Portal>
@@ -209,7 +209,7 @@ describe('<Popover.Trigger />', () => {
   it('ignores non-activation keys on non-native button trigger', () => {
     render(() => (
       <Popover.Root>
-        <Popover.Trigger render="span" nativeButton={false}>
+        <Popover.Trigger render={(p) => <span {...p} />} nativeButton={false}>
           Span Trigger
         </Popover.Trigger>
         <Popover.Portal>

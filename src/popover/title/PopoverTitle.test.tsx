@@ -89,7 +89,7 @@ describe('<Popover.Title />', () => {
   })
 
   describe('prop: render', () => {
-    it('supports render string tag and forwards ref/class/style', () => {
+    it('supports render prop and forwards ref/class/style', () => {
       let capturedRef: HTMLElement | undefined
 
       render(() => (
@@ -98,7 +98,7 @@ describe('<Popover.Title />', () => {
             <Popover.Positioner>
               <Popover.Popup>
                 <Popover.Title
-                  render="h3"
+                  render={(p) => <h3 {...p} />}
                   ref={(el) => {
                     capturedRef = el
                   }}

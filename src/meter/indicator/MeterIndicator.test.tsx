@@ -76,15 +76,11 @@ describe('<Meter.Indicator />', () => {
     })
   })
 
-  it('merges object/string styles and supports string and function render props', () => {
+  it('merges object/string styles and supports function render prop', () => {
     render(() => (
       <Meter.Root value={45}>
         <Meter.Track>
-          <Meter.Indicator
-            data-testid="tag-indicator"
-            render="span"
-            style="background-color: red;"
-          />
+          <Meter.Indicator data-testid="str-style-indicator" style="background-color: red;" />
           <Meter.Indicator
             class={() => 'meter-fill'}
             style={() => ({ opacity: '0.8' })}
@@ -94,10 +90,9 @@ describe('<Meter.Indicator />', () => {
       </Meter.Root>
     ))
 
-    const tagIndicator = screen.getByTestId('tag-indicator')
-    expect(tagIndicator.tagName).toBe('SPAN')
-    expect(tagIndicator.style.width).toBe('45%')
-    expect(tagIndicator.style.backgroundColor).toBe('red')
+    const strStyleIndicator = screen.getByTestId('str-style-indicator')
+    expect(strStyleIndicator.style.width).toBe('45%')
+    expect(strStyleIndicator.style.backgroundColor).toBe('red')
 
     const fnIndicator = screen.getByTestId('fn-indicator')
     expect(fnIndicator.className).toBe('meter-fill')

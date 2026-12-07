@@ -157,25 +157,6 @@ describe('<Slider.Label />', () => {
   })
 
   describe('prop: render', () => {
-    it('renders a custom intrinsic element when given a tag string', () => {
-      render(() => (
-        <Slider.Root defaultValue={50} data-testid="root">
-          <Slider.Label render="span" data-testid="label">
-            Volume
-          </Slider.Label>
-          <Slider.Control>
-            <Slider.Track>
-              <Slider.Thumb />
-            </Slider.Track>
-          </Slider.Control>
-        </Slider.Root>
-      ))
-
-      const label = screen.getByTestId('label')
-      expect(label.tagName).toBe('SPAN')
-      expect(screen.getByTestId('root').getAttribute('aria-labelledby')).toBe(label.id)
-    })
-
     it('renders a custom element via render function with state and preserves click behavior', () => {
       const onClick = vi.fn<(...args: Array<any>) => any>()
 

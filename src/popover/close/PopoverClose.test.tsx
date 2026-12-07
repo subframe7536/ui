@@ -92,14 +92,18 @@ describe('<Popover.Close />', () => {
     expect(handleOpenChange).not.toHaveBeenCalled()
   })
 
-  it('supports render prop (string tag + function) and Enter key activation on non-native button', () => {
+  it('supports render prop and Enter key activation on non-native button', () => {
     render(() => (
       <Popover.Root defaultOpen>
         <Popover.Portal>
           <Popover.Positioner>
             <Popover.Popup>
               Content
-              <Popover.Close data-testid="close-span" render="span">
+              <Popover.Close
+                data-testid="close-span"
+                nativeButton={false}
+                render={(p) => <span {...p} />}
+              >
                 Close span
               </Popover.Close>
               <Popover.Close
@@ -138,10 +142,19 @@ describe('<Popover.Close />', () => {
           <Popover.Positioner>
             <Popover.Popup>
               Content
-              <Popover.Close data-testid="disabled-span" render="span" disabled>
+              <Popover.Close
+                data-testid="disabled-span"
+                nativeButton={false}
+                render={(p) => <span {...p} />}
+                disabled
+              >
                 Disabled
               </Popover.Close>
-              <Popover.Close data-testid="enabled-span" render="span">
+              <Popover.Close
+                data-testid="enabled-span"
+                nativeButton={false}
+                render={(p) => <span {...p} />}
+              >
                 Enabled
               </Popover.Close>
             </Popover.Popup>

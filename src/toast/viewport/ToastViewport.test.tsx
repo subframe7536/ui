@@ -123,16 +123,6 @@ describe('<Toast.Viewport />', () => {
       expect(screen.getByTestId('portal-vp')).toBeTruthy()
     })
 
-    it('supports render prop as string tag', () => {
-      render(() => (
-        <Toast.Provider timeout={0}>
-          <Toast.Viewport render="section" data-testid="viewport" />
-        </Toast.Provider>
-      ))
-
-      expect(screen.getByTestId('viewport').tagName).toBe('SECTION')
-    })
-
     it('supports render prop as function receiving reactive ToastViewportState', () => {
       render(() => (
         <Toast.Provider timeout={0}>

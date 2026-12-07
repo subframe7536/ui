@@ -477,20 +477,7 @@ describe('<Popover.Positioner />', () => {
     expect(screen.getByTestId('pos').style.opacity).toBe('1')
   })
 
-  it('supports render prop as string tag and function', () => {
-    render(() => (
-      <Popover.Root defaultOpen>
-        <Popover.Portal>
-          <Popover.Positioner data-testid="pos-tag" render="section">
-            <Popover.Popup>Tag</Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
-    ))
-
-    expect(screen.getByTestId('pos-tag').tagName).toBe('SECTION')
-    cleanup()
-
+  it('supports function render prop', () => {
     render(() => (
       <Popover.Root defaultOpen>
         <Popover.Portal>

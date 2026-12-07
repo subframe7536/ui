@@ -143,12 +143,12 @@ describe('<Combobox.GroupLabel />', () => {
       expect(screen.getByRole('group').getAttribute('aria-labelledby')).toBe('custom')
     })
 
-    it('supports intrinsic tag string render prop and class/style functions', () => {
+    it('supports render prop and class/style functions', () => {
       render(() => (
         <Combobox.Root open>
           <Combobox.Group>
             <Combobox.GroupLabel
-              render="h3"
+              render={(p) => <h3 {...p} />}
               id="heading-label"
               class={() => 'group-hdr'}
               style={() => ({ 'font-weight': '600' })}

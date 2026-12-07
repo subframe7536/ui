@@ -110,7 +110,7 @@ describe('<Popover.Description />', () => {
       expect(screen.getByRole('dialog').getAttribute('aria-describedby')).toBe('render-desc')
     })
 
-    it('supports render string tag and forwards ref/class/style', () => {
+    it('supports render prop and forwards ref/class/style', () => {
       let capturedRef: HTMLElement | undefined
 
       render(() => (
@@ -119,7 +119,7 @@ describe('<Popover.Description />', () => {
             <Popover.Positioner>
               <Popover.Popup>
                 <Popover.Description
-                  render="span"
+                  render={(p) => <span {...p} />}
                   ref={(el) => {
                     capturedRef = el
                   }}

@@ -196,7 +196,7 @@ describe('<NavigationMenu.Content />', () => {
           <NavigationMenu.Item value="item-1">
             <NavigationMenu.Trigger>Item 1</NavigationMenu.Trigger>
             <NavigationMenu.Content
-              render="section"
+              render={(p) => <section {...p} />}
               data-testid="content-1"
               ref={(el) => {
                 contentEl = el

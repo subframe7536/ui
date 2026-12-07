@@ -545,15 +545,7 @@ describe('<ScrollArea.Viewport />', () => {
     expect(viewport.style.padding).toBe('10px')
   })
 
-  it('supports string and function render props', () => {
-    render(() => (
-      <ScrollArea.Root>
-        <ScrollArea.Viewport render="section" data-testid="tag-vp" />
-      </ScrollArea.Root>
-    ))
-
-    expect(screen.getByTestId('tag-vp').tagName).toBe('SECTION')
-
+  it('supports function render prop', () => {
     render(() => (
       <ScrollArea.Root>
         <ScrollArea.Viewport

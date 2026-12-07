@@ -917,10 +917,9 @@ describe('<ScrollArea.Scrollbar /> & <ScrollArea.Thumb />', () => {
     expect(scrollbar.style.opacity).toBe('1')
   })
 
-  it('supports string and function render props', () => {
+  it('supports function render prop', () => {
     render(() => (
       <ScrollArea.Root>
-        <ScrollArea.Scrollbar keepMounted render="aside" data-testid="tag-sb" />
         <ScrollArea.Scrollbar
           keepMounted
           orientation="horizontal"
@@ -931,7 +930,6 @@ describe('<ScrollArea.Scrollbar /> & <ScrollArea.Thumb />', () => {
       </ScrollArea.Root>
     ))
 
-    expect(screen.getByTestId('tag-sb').tagName).toBe('ASIDE')
     const fnSb = screen.getByTestId('fn-sb')
     expect(fnSb.tagName).toBe('SECTION')
     expect(fnSb.getAttribute('data-orient-state')).toBe('horizontal')

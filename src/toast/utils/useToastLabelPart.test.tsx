@@ -324,38 +324,6 @@ describe('useToastLabelPart', () => {
   })
 
   describe('prop: render', () => {
-    it('renders Toast.Title with a string tag name', () => {
-      render(() => (
-        <Toast.Provider timeout={0}>
-          <Toast.Viewport>
-            <Toast.Root toast={{ id: 'r1', title: 'Heading' }}>
-              <Toast.Title render="h3" data-testid="title" />
-            </Toast.Root>
-          </Toast.Viewport>
-        </Toast.Provider>
-      ))
-
-      const el = screen.getByTestId('title')
-      expect(el.tagName).toBe('H3')
-      expect(el.textContent).toBe('Heading')
-    })
-
-    it('renders Toast.Description with a string tag name', () => {
-      render(() => (
-        <Toast.Provider timeout={0}>
-          <Toast.Viewport>
-            <Toast.Root toast={{ id: 'r2', description: 'Body' }}>
-              <Toast.Description render="div" data-testid="desc" />
-            </Toast.Root>
-          </Toast.Viewport>
-        </Toast.Provider>
-      ))
-
-      const el = screen.getByTestId('desc')
-      expect(el.tagName).toBe('DIV')
-      expect(el.textContent).toBe('Body')
-    })
-
     it('renders Toast.Title via a render function receiving props and state', () => {
       render(() => (
         <Toast.Provider timeout={0}>

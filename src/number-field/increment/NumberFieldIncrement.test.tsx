@@ -64,7 +64,7 @@ describe('<NumberField.Increment />', () => {
     render(() => (
       <NumberField.Root defaultValue={2}>
         <NumberField.Input />
-        <NumberField.Increment render="span" nativeButton={false}>
+        <NumberField.Increment render={(p) => <span {...p} />} nativeButton={false}>
           +
         </NumberField.Increment>
       </NumberField.Root>

@@ -589,32 +589,21 @@ describe('select.Value', () => {
       expect(el.style.opacity).toBe('0.5')
     })
 
-    it('supports function render prop and string render prop', () => {
+    it('supports function render prop', () => {
       render(() => (
-        <div>
-          <Select.Root defaultValue="a">
-            <Select.Trigger>
-              <Select.Value
-                data-testid="fn-val"
-                render={(props, s) => <strong {...props} data-val={String(s.value)} />}
-              />
-            </Select.Trigger>
-          </Select.Root>
-          <Select.Root defaultValue="b">
-            <Select.Trigger>
-              <Select.Value data-testid="str-val" render="div" />
-            </Select.Trigger>
-          </Select.Root>
-        </div>
+        <Select.Root defaultValue="a">
+          <Select.Trigger>
+            <Select.Value
+              data-testid="fn-val"
+              render={(props, s) => <strong {...props} data-val={String(s.value)} />}
+            />
+          </Select.Trigger>
+        </Select.Root>
       ))
 
       const fnVal = screen.getByTestId('fn-val')
       expect(fnVal.tagName).toBe('STRONG')
       expect(fnVal.getAttribute('data-val')).toBe('a')
-
-      const strVal = screen.getByTestId('str-val')
-      expect(strVal.tagName).toBe('DIV')
-      expect(strVal.textContent).toBe('b')
     })
 
     it('forwards ref to the rendered span element', () => {

@@ -307,20 +307,6 @@ describe('drawer.Viewport', () => {
       expect(viewport.getAttribute('data-state-open')).toBe('true')
     })
 
-    it('supports string render tag', () => {
-      render(() => (
-        <Drawer.Root defaultOpen>
-          <Drawer.Portal>
-            <Drawer.Viewport data-testid="viewport" render="main">
-              <Drawer.Popup>Body</Drawer.Popup>
-            </Drawer.Viewport>
-          </Drawer.Portal>
-        </Drawer.Root>
-      ))
-
-      expect(screen.getByTestId('viewport').tagName).toBe('MAIN')
-    })
-
     it('composes ref callback with internal viewport ref', () => {
       let refNode: HTMLDivElement | undefined
 

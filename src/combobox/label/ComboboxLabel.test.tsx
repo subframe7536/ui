@@ -104,7 +104,7 @@ describe('<Combobox.Label />', () => {
     it('supports intrinsic tag string render prop', () => {
       render(() => (
         <Combobox.Root items={['Apple']}>
-          <Combobox.Label render="div" id="div-label">
+          <Combobox.Label render={(p) => <div {...p} />} id="div-label">
             Fruit
           </Combobox.Label>
           <Combobox.Input />

@@ -142,7 +142,7 @@ describe('<Tabs.Panel />', () => {
     expect(panel1.tabIndex).toBe(-1)
   })
 
-  it('supports render prop (string and function) and reactive class/style functions', () => {
+  it('supports function render prop and reactive class/style functions', () => {
     const [orientation, setOrientation] = createSignal<'horizontal' | 'vertical'>('horizontal')
     let capturedRef: HTMLElement | undefined
 
@@ -170,9 +170,7 @@ describe('<Tabs.Panel />', () => {
         >
           Content 1
         </Tabs.Panel>
-        <Tabs.Panel value="two" render="article" data-testid="article-panel">
-          Content 2
-        </Tabs.Panel>
+        <Tabs.Panel value="two">Content 2</Tabs.Panel>
       </Tabs.Root>
     ))
 
@@ -194,9 +192,6 @@ describe('<Tabs.Panel />', () => {
     expect(customPanel.className).toBe('panel-vertical-hidden')
     expect(customPanel.style.zIndex).toBe('0')
     expect(customPanel.getAttribute('data-state-hidden')).toBe('true')
-
-    const articlePanel = screen.getByTestId('article-panel')
-    expect(articlePanel.tagName).toBe('ARTICLE')
   })
 
   it('unmounts inactive panel when value becomes null unless keepMounted is true', () => {

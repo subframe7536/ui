@@ -50,15 +50,11 @@ describe('<Progress.Indicator />', () => {
     expect(indicator.hasAttribute(ProgressIndicatorDataAttributes.complete)).toBe(false)
   })
 
-  it('merges string and object styles and supports string and function render props', () => {
+  it('merges string and object styles and supports function render prop', () => {
     render(() => (
       <Progress.Root value={40}>
         <Progress.Track>
-          <Progress.Indicator
-            data-testid="tag-indicator"
-            render="span"
-            style="background-color: blue;"
-          />
+          <Progress.Indicator data-testid="str-style-indicator" style="background-color: blue;" />
           <Progress.Indicator
             class={(state) => `ind-${state.status}`}
             style={(state) => ({ opacity: state.status === 'progressing' ? '0.9' : '1' })}
@@ -70,10 +66,9 @@ describe('<Progress.Indicator />', () => {
       </Progress.Root>
     ))
 
-    const tagIndicator = screen.getByTestId('tag-indicator')
-    expect(tagIndicator.tagName).toBe('SPAN')
-    expect(tagIndicator.style.width).toBe('40%')
-    expect(tagIndicator.style.backgroundColor).toBe('blue')
+    const strStyleIndicator = screen.getByTestId('str-style-indicator')
+    expect(strStyleIndicator.style.width).toBe('40%')
+    expect(strStyleIndicator.style.backgroundColor).toBe('blue')
 
     const fnIndicator = screen.getByTestId('fn-indicator')
     expect(fnIndicator.className).toBe('ind-progressing')

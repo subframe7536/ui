@@ -60,7 +60,7 @@ describe('select.Group', () => {
           <Select.Positioner>
             <Select.Popup>
               <Select.Group
-                render="section"
+                render={(p) => <section {...p} />}
                 style={() => ({ 'padding-left': '8px' })}
                 data-testid="custom-group"
               >

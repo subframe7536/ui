@@ -116,15 +116,6 @@ describe('<NavigationMenu.Root />', () => {
       expect(popup.hasAttribute('data-closed')).toBe(true)
     })
 
-    it('supports custom string render tag on Root', () => {
-      render(() => (
-        <NavigationMenu.Root render="header" data-testid="root">
-          <NavigationMenu.List />
-        </NavigationMenu.Root>
-      ))
-      expect(screen.getByTestId('root').tagName).toBe('HEADER')
-    })
-
     it('supports function class/style, class arrays/objects, ref, and render prop', () => {
       let rootEl: HTMLElement | undefined
       render(() => (
@@ -313,7 +304,7 @@ describe('<NavigationMenu.Root />', () => {
       try {
         render(() => (
           <NavigationMenu.Root>
-            <NavigationMenu.List render="div" data-testid="custom-list">
+            <NavigationMenu.List render={(p) => <div {...p} />} data-testid="custom-list">
               <NavigationMenu.Item value="item-1">
                 <NavigationMenu.Trigger data-testid="trigger-1">Item 1</NavigationMenu.Trigger>
                 <NavigationMenu.Content data-testid="content-1">Content 1</NavigationMenu.Content>

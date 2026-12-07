@@ -58,12 +58,6 @@ describe('<Checkbox.Root />', () => {
       expect(inputEl).toBe(container.querySelector('input[type="checkbox"]'))
     })
 
-    it('supports custom render string tag', () => {
-      render(() => <Checkbox.Root aria-label="Div box" render="div" />)
-      const box = screen.getByRole('checkbox', { name: 'Div box' })
-      expect(box.tagName).toBe('DIV')
-    })
-
     it('supports custom render function with props and state', () => {
       render(() => (
         <Checkbox.Root
@@ -77,9 +71,9 @@ describe('<Checkbox.Root />', () => {
       expect(box.getAttribute('data-state-checked')).toBe('true')
     })
 
-    it('supports nativeButton=true with render="button"', () => {
+    it('supports nativeButton=true with render={(p) => <button {...p} />}', () => {
       const { container } = render(() => (
-        <Checkbox.Root aria-label="Native button" render="button" nativeButton />
+        <Checkbox.Root aria-label="Native button" render={(p) => <button {...p} />} nativeButton />
       ))
       const box = screen.getByRole('checkbox', { name: 'Native button' }) as HTMLButtonElement
       const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
@@ -87,13 +81,6 @@ describe('<Checkbox.Root />', () => {
       expect(box.tagName).toBe('BUTTON')
       expect(box.type).toBe('button')
       expect(input.getAttribute('id')).toBeNull()
-    })
-
-    it('infers nativeButton when render="button"', () => {
-      render(() => <Checkbox.Root aria-label="Inferred button" render="button" disabled />)
-      const box = screen.getByRole('checkbox', { name: 'Inferred button' }) as HTMLButtonElement
-      expect(box.tagName).toBe('BUTTON')
-      expect(box.disabled).toBe(true)
     })
 
     it('supports class callback receiving CheckboxRootState', () => {
@@ -415,7 +402,12 @@ describe('<Checkbox.Root />', () => {
 
     it('sets native disabled attribute when nativeButton is true', () => {
       render(() => (
-        <Checkbox.Root aria-label="Disabled btn" render="button" nativeButton disabled />
+        <Checkbox.Root
+          aria-label="Disabled btn"
+          render={(p) => <button {...p} />}
+          nativeButton
+          disabled
+        />
       ))
       const box = screen.getByRole('checkbox', { name: 'Disabled btn' }) as HTMLButtonElement
       expect(box.disabled).toBe(true)
@@ -1159,7 +1151,7 @@ describe('<Checkbox.Root />', () => {
       render(() => (
         <div>
           <label for="cb-for">Click label</label>
-          <Checkbox.Root id="cb-for" render="button" nativeButton />
+          <Checkbox.Root id="cb-for" render={(p) => <button {...p} />} nativeButton />
         </div>
       ))
       const box = screen.getByRole('checkbox')
@@ -1835,7 +1827,7 @@ describe('<Checkbox.Root />', () => {
       render(() => (
         <Checkbox.Root
           aria-label="Native toggle"
-          render="button"
+          render={(p) => <button {...p} />}
           nativeButton
           onCheckedChange={onCheckedChange}
         />

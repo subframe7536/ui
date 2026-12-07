@@ -287,10 +287,10 @@ describe('<Tabs.Tab />', () => {
       render(() => (
         <Tabs.Root defaultValue="one">
           <Tabs.List>
-            <Tabs.Tab value="one" render="div" nativeButton={false}>
+            <Tabs.Tab value="one" render={(p) => <div {...p} />} nativeButton={false}>
               One
             </Tabs.Tab>
-            <Tabs.Tab value="two" render="div" nativeButton={false}>
+            <Tabs.Tab value="two" render={(p) => <div {...p} />} nativeButton={false}>
               Two
             </Tabs.Tab>
           </Tabs.List>
@@ -318,7 +318,7 @@ describe('<Tabs.Tab />', () => {
         <Tabs.Root defaultValue="one">
           <Tabs.List>
             <Tabs.Tab value="one">One</Tabs.Tab>
-            <Tabs.Tab value="two" render="span" nativeButton={false} disabled>
+            <Tabs.Tab value="two" render={(p) => <span {...p} />} nativeButton={false} disabled>
               Two
             </Tabs.Tab>
           </Tabs.List>
@@ -333,22 +333,6 @@ describe('<Tabs.Tab />', () => {
   })
 
   describe('prop: render', () => {
-    it('renders a custom intrinsic element when render is a tag string', () => {
-      render(() => (
-        <Tabs.Root defaultValue="one">
-          <Tabs.List>
-            <Tabs.Tab value="one" render="a" nativeButton={false}>
-              One
-            </Tabs.Tab>
-          </Tabs.List>
-        </Tabs.Root>
-      ))
-
-      const tab = screen.getByRole('tab')
-      expect(tab.tagName).toBe('A')
-      expect(tab.getAttribute('aria-selected')).toBe('true')
-    })
-
     it('renders via a function receiving merged props and reactive TabsTabState', () => {
       render(() => (
         <Tabs.Root defaultValue="one">

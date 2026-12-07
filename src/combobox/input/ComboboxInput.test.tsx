@@ -129,8 +129,8 @@ describe('<Combobox.Input />', () => {
   })
 
   describe('rendering as a different element', () => {
-    it('renders as a <textarea> via render="textarea" and stays editable', () => {
-      renderCombobox({}, { render: 'textarea' })
+    it('renders as a <textarea> via render={(p) => <textarea {...p} />} and stays editable', () => {
+      renderCombobox({}, { render: (p) => <textarea {...p} /> })
       flush()
 
       const el = screen.getByRole('combobox') as HTMLTextAreaElement

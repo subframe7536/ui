@@ -96,18 +96,6 @@ describe('<CheckboxGroup />', () => {
       expect(group.style.opacity).toBe('0.5')
     })
 
-    it('supports render prop as an element tag string', () => {
-      render(() => (
-        <CheckboxGroup data-testid="group" render="section">
-          <Checkbox.Root value="a" aria-label="A" />
-        </CheckboxGroup>
-      ))
-
-      const group = screen.getByTestId('group')
-      expect(group.tagName).toBe('SECTION')
-      expect(group.getAttribute('role')).toBe('group')
-    })
-
     it('supports render prop as a function receiving props and state', () => {
       render(() => (
         <CheckboxGroup

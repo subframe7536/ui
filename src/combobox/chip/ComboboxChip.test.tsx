@@ -342,14 +342,14 @@ describe('<Combobox.Chip />', () => {
       expect(document.activeElement).toBe(screen.getByRole('combobox'))
     })
 
-    it('renders tabindex="-1" by default and supports string render prop', () => {
+    it('renders tabindex="-1" by default and supports render prop', () => {
       render(() => (
         <Combobox.Root multiple items={['Apple']} defaultValue={['Apple']}>
           <Combobox.Chips>
             <Combobox.Value>
               {(values: Array<string>) =>
                 values.map((v) => (
-                  <Combobox.Chip render="span" data-testid="chip">
+                  <Combobox.Chip render={(p) => <span {...p} />} data-testid="chip">
                     {v}
                   </Combobox.Chip>
                 ))

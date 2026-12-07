@@ -786,7 +786,7 @@ describe('<Toast.Root />', () => {
     expect(screen.queryByTestId('no-anim-toast')).toBeNull()
   })
 
-  it('supports render prop (function and string), functional class/style, string style, and ref forwarding', () => {
+  it('supports function render prop, functional class/style, string style, and ref forwarding', () => {
     const manager = Toast.createToastManager()
     let capturedRef: HTMLElement | undefined
 
@@ -810,7 +810,7 @@ describe('<Toast.Root />', () => {
                   />
                 )}
               >
-                <Toast.Title render="h3" data-testid="custom-title" />
+                <Toast.Title render={(p) => <h3 {...p} />} data-testid="custom-title" />
               </Toast.Root>
             )}
           </For>
@@ -834,7 +834,7 @@ describe('<Toast.Root />', () => {
     expect(root.classList.contains('is-expanded')).toBe(true)
   })
 
-  it('supports render prop as string tag and composes user event handlers', () => {
+  it('supports render prop and composes user event handlers', () => {
     const onPointerDown = vi.fn<(...args: Array<any>) => any>()
     const onKeyDown = vi.fn<(...args: Array<any>) => any>()
 
@@ -843,7 +843,7 @@ describe('<Toast.Root />', () => {
         <Toast.Viewport>
           <Toast.Root
             toast={{ id: 'str', title: 'String Tag' }}
-            render="article"
+            render={(p) => <article {...p} />}
             data-testid="article-root"
             onPointerDown={onPointerDown}
             onKeyDown={onKeyDown}

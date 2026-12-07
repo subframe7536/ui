@@ -46,15 +46,6 @@ describe('<Separator />', () => {
   })
 
   describe('prop: render, class, style, ref', () => {
-    it('supports string tag render prop', () => {
-      render(() => <Separator render="hr" orientation="vertical" />)
-
-      const separator = screen.getByRole('separator')
-      expect(separator.tagName).toBe('HR')
-      expect(separator.getAttribute('aria-orientation')).toBe('vertical')
-      expect(separator.getAttribute(SeparatorDataAttributes.orientation)).toBe('vertical')
-    })
-
     it('supports function render prop receiving props and state', () => {
       render(() => (
         <Separator

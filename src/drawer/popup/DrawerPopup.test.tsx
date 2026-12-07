@@ -639,12 +639,12 @@ describe('drawer.Popup', () => {
     expect(refNode).toBe(popup)
   })
 
-  it('supports string render tag and string style merged with CSS variables', () => {
+  it('supports render prop and string style merged with CSS variables', () => {
     render(() => (
       <Drawer.Root defaultOpen>
         <Drawer.Portal>
           <Drawer.Viewport>
-            <Drawer.Popup data-testid="popup" render="aside" style="z-index: 42">
+            <Drawer.Popup data-testid="popup" render={(p) => <aside {...p} />} style="z-index: 42">
               Aside Popup
             </Drawer.Popup>
           </Drawer.Viewport>

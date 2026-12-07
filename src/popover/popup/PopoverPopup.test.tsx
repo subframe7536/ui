@@ -207,7 +207,7 @@ describe('<Popover.Popup />', () => {
           <Popover.Positioner>
             <Popover.Popup>
               <Popover.Close disabled>Disabled Close</Popover.Close>
-              <Popover.Close render="span" nativeButton={false}>
+              <Popover.Close render={(p) => <span {...p} />} nativeButton={false}>
                 Span Close
               </Popover.Close>
             </Popover.Popup>

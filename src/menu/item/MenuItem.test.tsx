@@ -127,14 +127,14 @@ describe('<Menu.Item />', () => {
     expect(first.hasAttribute('data-highlighted')).toBe(false)
   })
 
-  it('supports nativeButton with render="button"', () => {
+  it('supports nativeButton with render={(p) => <button {...p} />}', () => {
     const onClick = vi.fn<(...args: Array<any>) => any>()
     render(() => (
       <Menu.Root defaultOpen>
         <Menu.Portal>
           <Menu.Positioner>
             <Menu.Popup>
-              <Menu.Item nativeButton render="button" onClick={onClick}>
+              <Menu.Item nativeButton render={(p) => <button {...p} />} onClick={onClick}>
                 Native Action
               </Menu.Item>
             </Menu.Popup>

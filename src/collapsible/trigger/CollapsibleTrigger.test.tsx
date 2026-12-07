@@ -63,13 +63,13 @@ describe('<Collapsible.Trigger />', () => {
     render(() => (
       <div>
         <Collapsible.Root>
-          <Collapsible.Trigger render="span" nativeButton={false}>
+          <Collapsible.Trigger render={(p) => <span {...p} />} nativeButton={false}>
             Custom Toggle
           </Collapsible.Trigger>
           <Collapsible.Panel>Content</Collapsible.Panel>
         </Collapsible.Root>
         <Collapsible.Root disabled>
-          <Collapsible.Trigger render="span" nativeButton={false}>
+          <Collapsible.Trigger render={(p) => <span {...p} />} nativeButton={false}>
             Disabled Custom
           </Collapsible.Trigger>
           <Collapsible.Panel>Hidden</Collapsible.Panel>

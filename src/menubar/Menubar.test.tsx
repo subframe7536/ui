@@ -126,17 +126,6 @@ describe('<Menubar />', () => {
       expect(seenModal).toBe(false)
     })
 
-    it('supports string tag render prop', () => {
-      render(() => (
-        <Menubar render="nav">
-          <Menu.Root>
-            <Menu.Trigger>File</Menu.Trigger>
-          </Menu.Root>
-        </Menubar>
-      ))
-      expect(screen.getByRole('menubar').tagName).toBe('NAV')
-    })
-
     it('forwards ref to the menubar element', () => {
       let el: HTMLDivElement | undefined
       render(() => (

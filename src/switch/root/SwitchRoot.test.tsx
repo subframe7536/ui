@@ -92,7 +92,9 @@ describe('<Switch.Root />', () => {
     })
 
     it('can render a native button', () => {
-      render(() => <Switch.Root render="button" nativeButton aria-label="Native" />)
+      render(() => (
+        <Switch.Root render={(p) => <button {...p} />} nativeButton aria-label="Native" />
+      ))
       const sw = screen.getByRole('switch', { name: 'Native' })
       expect(sw.tagName).toBe('BUTTON')
       expect(sw.getAttribute('type')).toBe('button')
@@ -146,7 +148,7 @@ describe('<Switch.Root />', () => {
 
     it('updates id reactively on nativeButton root', () => {
       const [id, setId] = createSignal('sw-1')
-      render(() => <Switch.Root render="button" nativeButton id={id()} />)
+      render(() => <Switch.Root render={(p) => <button {...p} />} nativeButton id={id()} />)
       expect(screen.getByRole('switch').id).toBe('sw-1')
       setId('sw-2')
       flush()
@@ -798,7 +800,7 @@ describe('<Switch.Root />', () => {
       render(() => (
         <Field.Root>
           <Field.Label>Native label</Field.Label>
-          <Switch.Root render="button" nativeButton />
+          <Switch.Root render={(p) => <button {...p} />} nativeButton />
         </Field.Root>
       ))
       const sw = screen.getByRole('switch', { name: 'Native label' })

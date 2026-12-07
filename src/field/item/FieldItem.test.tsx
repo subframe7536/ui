@@ -76,7 +76,7 @@ describe('<Field.Item />', () => {
     expect(ctrl1.id).not.toBe(ctrl2.id)
   })
 
-  it('supports render prop (string + function), functional class, and functional style', () => {
+  it('supports function render prop, functional class, and functional style', () => {
     render(() => (
       <Field.Root>
         <Field.Item
@@ -88,9 +88,6 @@ describe('<Field.Item />', () => {
         >
           Body
         </Field.Item>
-        <Field.Item data-testid="item-tag" render="li">
-          List item
-        </Field.Item>
       </Field.Root>
     ))
 
@@ -99,7 +96,5 @@ describe('<Field.Item />', () => {
     expect(fnEl.classList.contains('item-dis')).toBe(true)
     expect(fnEl.style.opacity).toBe('0.6')
     expect(fnEl.getAttribute('data-state-dis')).toBe('true')
-
-    expect(screen.getByTestId('item-tag').tagName).toBe('LI')
   })
 })

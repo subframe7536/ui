@@ -878,27 +878,6 @@ describe('select.Item', () => {
       expect(alpha.getAttribute('data-custom-sel')).toBe('true')
     })
 
-    it('supports string tag name render prop', () => {
-      render(() => (
-        <Select.Root defaultOpen>
-          <Select.Trigger>
-            <Select.Value />
-          </Select.Trigger>
-          <Select.Portal>
-            <Select.Positioner>
-              <Select.Popup>
-                <Select.Item value="a" render="li">
-                  Alpha
-                </Select.Item>
-              </Select.Popup>
-            </Select.Positioner>
-          </Select.Portal>
-        </Select.Root>
-      ))
-
-      expect(screen.getByRole('option', { name: 'Alpha' }).tagName).toBe('LI')
-    })
-
     it('forwards ref to the rendered item element', () => {
       let itemEl: HTMLDivElement | undefined
 

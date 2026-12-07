@@ -89,7 +89,10 @@ describe('<Combobox.Trigger />', () => {
     })
 
     it('renders aria-disabled when non-native trigger is disabled', () => {
-      renderWithExternalInput({}, { disabled: true, render: 'div', nativeButton: false })
+      renderWithExternalInput(
+        {},
+        { disabled: true, render: (p) => <div {...p} />, nativeButton: false },
+      )
       flush()
 
       const trigger = screen.getByTestId('trigger')
@@ -145,7 +148,10 @@ describe('<Combobox.Trigger />', () => {
 
     it('ignores keydown events on a disabled non-native trigger', () => {
       const onOpenChange = vi.fn<(...args: Array<any>) => any>()
-      renderWithPopupInput({ onOpenChange }, { disabled: true, render: 'div', nativeButton: false })
+      renderWithPopupInput(
+        { onOpenChange },
+        { disabled: true, render: (p) => <div {...p} />, nativeButton: false },
+      )
       flush()
 
       const trigger = screen.getByTestId('trigger')
@@ -358,7 +364,7 @@ describe('<Combobox.Trigger />', () => {
     })
 
     it('activates non-native trigger with Enter and Space', () => {
-      renderWithExternalInput({}, { render: 'div', nativeButton: false })
+      renderWithExternalInput({}, { render: (p) => <div {...p} />, nativeButton: false })
       flush()
 
       const trigger = screen.getByTestId('trigger')
