@@ -51,15 +51,14 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
   const positioner = useOverlayPositionerContext('Tooltip')
   const portalCtx = useOverlayPortalContext('Tooltip')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
+  const transitionRef = ctx.transition.createElementRef()
 
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
     }
-    const unregister = ctx.transition.registerElement(node)
     return () => {
-      unregister()
       ctx.setPopupElement(undefined)
     }
   })
@@ -126,7 +125,7 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
       data-align={positioner.align()}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
       onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
       onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
     />

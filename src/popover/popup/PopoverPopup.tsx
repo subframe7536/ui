@@ -104,14 +104,14 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
     },
   )
 
+  const transitionRef = ctx.transition.createElementRef()
+
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
     }
-    const releaseTransition = ctx.transition.registerElement(node)
     return () => {
-      releaseTransition()
       ctx.setPopupElement(undefined)
     }
   })
@@ -226,7 +226,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       data-align={positioner.align()}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const modal = ctx.modal()
         const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())
