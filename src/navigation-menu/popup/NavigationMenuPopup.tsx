@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, omit, onSettled, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -284,7 +284,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
     pendingStartSize = width > 0 && height > 0 ? { width, height } : prevSize
   })
 
-  onCleanup(() => {
+  onSettled(() => () => {
     unregisterBeforeSwitch()
     mutationFrame.cancel()
     resizeFrame.cancel()

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
@@ -111,7 +111,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
     onSetHovering: ctx.setHovering,
   })
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (lastToastId) {
       ctx.setToastElement(lastToastId, null)
     }

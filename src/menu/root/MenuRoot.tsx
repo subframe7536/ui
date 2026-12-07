@@ -354,8 +354,13 @@ export function MenuRootInternal<Payload = unknown>(
   const defaultPopupId = createId(undefined, 'menu-popup')
   const [popupId, setPopupId] = createSignal(untrack(defaultPopupId))
   const [listId, setListId] = createSignal<string | undefined>(undefined)
-  const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [triggerElement, setTriggerElementState] = createSignal<HTMLElement | undefined>(undefined)
+  const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
+  const [triggerElement, setTriggerElementState] = createSignal<HTMLElement | undefined>(
+    undefined,
+    { ownedWrite: true },
+  )
   const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
 
   function setTriggerElement(nextEl: HTMLElement | undefined) {
@@ -385,8 +390,13 @@ export function MenuRootInternal<Payload = unknown>(
     untrack(() => props.triggerId ?? props.defaultTriggerId ?? null),
   )
   const [payload, setPayload] = createSignal<Payload | undefined>(undefined)
-  const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
+  const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
+  const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(
+    undefined,
+    { ownedWrite: true },
+  )
   const [side, setSide] = createSignal<Side>(untrack(nested) ? 'right' : 'bottom')
   const [align, setAlign] = createSignal<Align>('start')
   const [openReason, setOpenReason] = createSignal<MenuRootChangeEventReason | undefined>(undefined)

@@ -173,8 +173,8 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
       if (!open || !floating || !reference) {
         return
       }
-      return runWithOwner(owner, () =>
-        createRoot((dispose) => {
+      const dispose = runWithOwner(owner, () =>
+        createRoot((disposeRoot) => {
           let active = true
           let requestVersion = 0
           let cleanupAutoUpdate: (() => void) | undefined
@@ -235,7 +235,6 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
             if (!untrack(options.open)) {
               floating.style.visibility = 'hidden'
             }
-            publishPositioned(false)
           })
 
           createEffect(
@@ -519,9 +518,13 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
               }
             },
           )
-          return dispose
+          return disposeRoot
         }),
       )
+      return () => {
+        dispose()
+        publishPositioned(false)
+      }
     },
   )
 }

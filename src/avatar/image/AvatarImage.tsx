@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, onCleanup } from 'solid-js'
+import { Show, createEffect, createSignal, omit, onSettled } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -145,7 +145,7 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
     }
   })
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (!isServer) {
       setRootImageLoadingStatus('idle')
     }

@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, onCleanup } from 'solid-js'
+import { createEffect, omit, onSettled } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -40,7 +40,7 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
     },
   )
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (!isServer) {
       setLabelId(undefined)
     }

@@ -1,6 +1,6 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
@@ -182,7 +182,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   const [instant, setInstant] = createSignal(untrack(root.open))
   let needsInitialInstantReset = untrack(root.open)
 
-  onCleanup(() => {
+  onSettled(() => () => {
     initialInstantTimeout.clear()
     resizeTimeout.clear()
     root.setSideGetter(undefined)

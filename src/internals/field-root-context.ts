@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { createEffect, onCleanup, untrack } from 'solid-js'
+import { createEffect, onSettled, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { useFormContext } from './form-context'
@@ -538,7 +538,7 @@ export function useRegisterFieldControl(options: UseRegisterFieldControlOptions)
     },
   )
 
-  onCleanup(() => {
+  onSettled(() => () => {
     field.registerFieldControl(controlSource, undefined)
     options.onCleanup?.()
   })

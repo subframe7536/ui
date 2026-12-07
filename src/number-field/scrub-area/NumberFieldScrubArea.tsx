@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { createGenericEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
@@ -252,7 +252,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   )
 
   // Release pointer lock and clear root scrubbing state on unmount.
-  onCleanup(() => {
+  onSettled(() => () => {
     if (isScrubbingRef.current) {
       isScrubbingRef.current = false
       root.setIsScrubbing(false)

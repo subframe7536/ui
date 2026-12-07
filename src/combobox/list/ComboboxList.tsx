@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -66,6 +66,18 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
     },
   }
 
+  const resolvedChildren = createMemo(() => {
+    const child = props.children
+    if (typeof child === 'function' && child.length > 0) {
+      return (
+        <ComboboxCollection>
+          {child as (item: any, index: number) => JSX.Element}
+        </ComboboxCollection>
+      )
+    }
+    return child as JSX.Element
+  })
+
   const rest = omit(props, 'id', 'children', 'ref', 'onKeyDown', 'onMouseLeave')
 
   return (
@@ -99,14 +111,7 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
         }
       })}
     >
-      <Show
-        when={typeof props.children === 'function' && props.children.length > 0}
-        fallback={props.children as JSX.Element}
-      >
-        <ComboboxCollection>
-          {props.children as (item: any, index: number) => JSX.Element}
-        </ComboboxCollection>
-      </Show>
+      {resolvedChildren()}
     </Render>
   )
 }

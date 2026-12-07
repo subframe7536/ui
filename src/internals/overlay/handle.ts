@@ -34,13 +34,13 @@ export class OverlayHandle<
   private readonly roots: Array<OverlayHandleRootAdapter<TContext, Payload>> = []
   private readonly triggers = new Map<string, TTrigger>()
   // The handle is created outside components (`createHandle()`), so its signals are intentionally
-  // owned by the instance rather than a component scope.
+  // owned by the instance rather than a component scope and may update during `onCleanup`.
   // oxlint-disable-next-line subf/solid-no-module-scope-reactive-primitive, subf/solid-reactivity
   private readonly activeRootSignal = createSignal<
     OverlayHandleRootAdapter<TContext, Payload> | undefined
-  >(undefined)
+  >(undefined, { ownedWrite: true })
   // oxlint-disable-next-line subf/solid-no-module-scope-reactive-primitive, subf/solid-reactivity
-  private readonly triggersVersionSignal = createSignal(0)
+  private readonly triggersVersionSignal = createSignal(0, { ownedWrite: true })
 
   /**
    * @internal

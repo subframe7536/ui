@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, onCleanup, untrack } from 'solid-js'
+import { Show, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
@@ -38,7 +38,7 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
 
   const id = createId(() => props.id, 'nav-viewport')
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (!isServer) {
       root.setViewportElement(undefined)
       root.setViewportTargetElement(undefined)

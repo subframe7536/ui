@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -152,7 +152,7 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
     },
   )
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (wasOpen && !untrack(ctx.open)) {
       restoreFinalFocus()
     }

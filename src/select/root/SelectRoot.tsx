@@ -265,12 +265,25 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const highlightedId = highlightProjection.activeKey
   const registeredItemsMap = new Map<string, SelectRegisteredItem>()
   const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0)
-  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [valueElement, setValueElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [arrowElement, setArrowElement] = createSignal<HTMLElement | undefined>(undefined)
+  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
+  const [valueElement, setValueElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
+  const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
+  const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
+  const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(
+    undefined,
+    { ownedWrite: true },
+  )
+  const [arrowElement, setArrowElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  })
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
   const [alignItemWithTriggerActive, setAlignItemWithTriggerActive] = createSignal(false)
@@ -324,7 +337,9 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
       },
     })
 
-    const [inputElement, setInputElement] = createSignal<HTMLInputElement | undefined>(undefined)
+    const [inputElement, setInputElement] = createSignal<HTMLInputElement | undefined>(undefined, {
+      ownedWrite: true,
+    })
     const [inputFocusVisible, setInputFocusVisible] = createSignal(false)
     const [keyboardModality, setKeyboardModality] = createSignal(false)
 

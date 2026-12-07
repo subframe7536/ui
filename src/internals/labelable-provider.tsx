@@ -1,7 +1,7 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import type { Accessor, Setter } from 'solid-js'
-import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, onSettled, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { getEventTarget } from './overlay/dom'
@@ -298,7 +298,7 @@ export function useLabelableId(params: UseLabelableIdParameters = {}): UseLabela
     },
   )
 
-  onCleanup(unregisterControlId)
+  onSettled(() => unregisterControlId)
 
   return () => {
     const enabled = resolveAccessor(params.enabled) ?? true

@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { getOwner, onCleanup, untrack } from 'solid-js'
+import { getOwner, onCleanup, onSettled, untrack } from 'solid-js'
 
 /**
  * Creates a `ref` callback that registers an element via `register` and automatically
@@ -23,8 +23,20 @@ export function createElementRegistrationRef<T extends Element = HTMLElement>(
     cleanup?.()
   }
 
+  let settled = false
   if (getOwner()) {
-    onCleanup(release)
+    // Run cleanup from `onSettled` so signal writes (e.g. `set(undefined)`) execute in an
+    // imperative teardown scope (`cleaning = false`) instead of `onCleanup`'s owned scope,
+    // while still cleaning up synchronous `createRoot` disposals before effects settle.
+    onSettled(() => {
+      settled = true
+      return release
+    })
+    onCleanup(() => {
+      if (!settled) {
+        release()
+      }
+    })
   }
 
   return (element: T) => {
