@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import { createElementRegistrationRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
@@ -44,7 +45,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     ctx.toasts().filter((toast) => toast.priority === 'high'),
   )
 
-  createEffect(el, (node) => {
+  const viewportRef = createElementRegistrationRef<HTMLDivElement>((node) => {
     ctx.setViewport(node)
     return () => {
       if (untrack(ctx.viewport) === node) {
@@ -326,7 +327,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
         aria-label="Notifications"
         data-expanded={ctx.expanded() ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
+        ref={[props.ref, viewportRef, (node) => setEl(node as HTMLDivElement)]}
         baseStyle={baseStyle()}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseMove={composeHandlers(props.onMouseMove, handleMouseEnter)}

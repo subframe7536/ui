@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useOptionalDirectionContext } from '../../internals/direction-context'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { useFloatingPosition } from '../../internals/overlay/floating'
@@ -157,12 +158,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
   const [positioned, setPositioned] = createSignal(false)
 
-  createEffect(el, (node) => {
-    ctx.setPositionerElement(node)
-    return () => {
-      ctx.setPositionerElement(undefined)
-    }
-  })
+  const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
   const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
   const requestedAlign = createMemo<Align>(() => props.align ?? 'center')
@@ -489,7 +485,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
       data-align={ctx.align()}
       data-instant={ctx.instant()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, positionerRef, (node) => setEl(node)]}
       baseStyle={baseStyle()}
     />
   )
