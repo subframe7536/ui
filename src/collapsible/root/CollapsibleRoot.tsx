@@ -67,11 +67,11 @@ export function CollapsibleRoot(props: CollapsibleRootProps): JSX.Element {
       <Render
         defaultTag="div"
         state={collapsible.state}
-        data-open={collapsible.open() ? '' : undefined}
-        data-closed={collapsible.open() ? undefined : ''}
-        data-disabled={collapsible.disabled() ? '' : undefined}
-        data-starting-style={collapsible.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
+        data-open={collapsible.open()}
+        data-closed={!collapsible.open()}
+        data-disabled={collapsible.disabled()}
+        data-starting-style={collapsible.transitionStatus() === 'starting'}
+        data-ending-style={collapsible.transitionStatus() === 'ending'}
         {...rest}
       />
     </CollapsibleRootContext>

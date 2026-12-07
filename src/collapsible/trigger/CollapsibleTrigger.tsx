@@ -61,10 +61,10 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps): JSX.Element 
       aria-disabled={button.ariaDisabled()}
       aria-controls={context.open() ? context.panelId() : undefined}
       aria-expanded={context.open() ? 'true' : 'false'}
-      data-panel-open={context.open() ? '' : undefined}
+      data-panel-open={context.open()}
       data-disabled={button.dataDisabled()}
-      data-starting-style={context.transitionStatus() === 'starting' ? '' : undefined}
-      data-ending-style={context.transitionStatus() === 'ending' ? '' : undefined}
+      data-starting-style={context.transitionStatus() === 'starting'}
+      data-ending-style={context.transitionStatus() === 'ending'}
       {...rest}
       onClick={composeHandlers(props.onClick, (event) => {
         button.handleClick(event, (e) => context.handleTrigger(e))

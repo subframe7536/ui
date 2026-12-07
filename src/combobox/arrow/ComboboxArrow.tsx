@@ -54,8 +54,8 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
       defaultTag="div"
       state={state}
       aria-hidden="true"
-      data-open={ctx.open() ? '' : undefined}
-      data-closed={!ctx.open() ? '' : undefined}
+      data-open={ctx.open()}
+      data-closed={!ctx.open()}
       data-side={posCtx.side()}
       data-align={posCtx.align()}
       {...props}

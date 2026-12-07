@@ -571,19 +571,19 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         aria-invalid={ariaInvalid()}
         aria-describedby={ariaDescribedBy()}
         aria-controls={ariaControls()}
-        data-parent={isParent() ? '' : undefined}
-        data-checked={checked() && !computedIndeterminate() ? '' : undefined}
-        data-unchecked={!checked() && !computedIndeterminate() ? '' : undefined}
-        data-indeterminate={computedIndeterminate() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
-        data-readonly={readOnly() ? '' : undefined}
-        data-required={required() ? '' : undefined}
-        data-valid={state.valid === true ? '' : undefined}
-        data-invalid={state.valid === false ? '' : undefined}
-        data-dirty={state.dirty ? '' : undefined}
-        data-touched={state.touched ? '' : undefined}
-        data-filled={state.filled ? '' : undefined}
-        data-focused={state.focused ? '' : undefined}
+        data-parent={isParent()}
+        data-checked={checked() && !computedIndeterminate()}
+        data-unchecked={!checked() && !computedIndeterminate()}
+        data-indeterminate={computedIndeterminate()}
+        data-disabled={disabled()}
+        data-readonly={readOnly()}
+        data-required={required()}
+        data-valid={state.valid === true}
+        data-invalid={state.valid === false}
+        data-dirty={state.dirty}
+        data-touched={state.touched}
+        data-filled={state.filled}
+        data-focused={state.focused}
         {...rest}
         ref={[props.ref, assignRootRef]}
         onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'span'>['onClick']}

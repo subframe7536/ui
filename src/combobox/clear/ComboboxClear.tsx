@@ -118,11 +118,11 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
         role={buttonBehavior.role()}
         tabindex={buttonBehavior.tabIndex()}
         aria-hidden={!visible() ? 'true' : undefined}
-        data-popup-open={ctx.open() ? '' : undefined}
-        data-disabled={disabled() ? '' : undefined}
-        data-visible={visible() ? '' : undefined}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
+        data-popup-open={ctx.open()}
+        data-disabled={disabled()}
+        data-visible={visible()}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, transitionRef, clearElRef]}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
