@@ -59,8 +59,8 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   const button = createButtonBehavior({
     disabled,
     nativeButton: isNativeButton,
-    tabIndex: () => props.tabindex as number | string | undefined,
-    type: () => props.type as 'button' | 'submit' | 'reset' | undefined,
+    tabIndex: () => props.tabindex,
+    type: () => props.type,
   })
 
   const resolvedCtx = createMemo(() => {
