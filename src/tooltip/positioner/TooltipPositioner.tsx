@@ -1,7 +1,8 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { createMemo, createSignal, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import {
   OverlayPositionerProvider,
   useOverlayPortalContext,
@@ -115,12 +116,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const portalCtx = useOverlayPortalContext('Tooltip')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
 
-  createEffect(el, (node) => {
-    ctx.setPositionerElement(node)
-    return () => {
-      ctx.setPositionerElement(undefined)
-    }
-  })
+  const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
   const getReferenceElement = (): ReferenceElement | undefined => {
     const baseAnchor =
@@ -234,7 +230,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
         data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         data-instant={instant()}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
     </OverlayPositionerProvider>

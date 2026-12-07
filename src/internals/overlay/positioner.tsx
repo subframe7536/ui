@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
+import { createElementSetterRef } from '../element-ref'
 import { Render } from '../render'
 import type { TransitionStatusController } from '../transition-status'
 import type {
@@ -267,14 +268,7 @@ export function FloatingArrow<State extends Record<string, unknown>>(props: {
   const owner = untrack(() => props.owner)
   const arrowProps = untrack(() => props.arrowProps)
   const positioner = useOverlayPositionerContext(owner)
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    positioner.setArrowElement(node)
-    return () => {
-      positioner.setArrowElement(undefined)
-    }
-  })
+  const arrowRef = createElementSetterRef(positioner.setArrowElement)
 
   const baseStyle = (): JSX.CSSProperties => {
     const arrowStyles = positioner.arrowStyles()
@@ -298,7 +292,7 @@ export function FloatingArrow<State extends Record<string, unknown>>(props: {
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       data-instant={props.instant?.()}
       {...(rest as Record<string, unknown>)}
-      ref={[arrowProps.ref, (node) => setEl(node)]}
+      ref={[arrowProps.ref, arrowRef]}
       baseStyle={baseStyle()}
     />
   )

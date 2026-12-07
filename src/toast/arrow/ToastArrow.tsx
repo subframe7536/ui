@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useToastPositionerContext } from '../positioner/ToastPositionerContext'
@@ -30,14 +31,7 @@ export interface ToastArrowProps extends BaseUIComponentProps<'div', ToastArrowS
  */
 export function ToastArrow(props: ToastArrowProps): JSX.Element {
   const positioner = useToastPositionerContext()
-  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
-
-  createEffect(el, (node) => {
-    positioner.setArrowElement(node)
-    return () => {
-      positioner.setArrowElement(undefined)
-    }
-  })
+  const arrowRef = createElementSetterRef(positioner.setArrowElement)
 
   const state: ToastArrowState = {
     get side() {
@@ -62,7 +56,7 @@ export function ToastArrow(props: ToastArrowProps): JSX.Element {
       data-align={positioner.align()}
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node as HTMLElement)]}
+      ref={[props.ref, arrowRef]}
       baseStyle={positioner.arrowStyles()}
     />
   )

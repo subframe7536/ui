@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createEffect, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
@@ -22,8 +23,6 @@ const LIST_FUNCTIONAL_STYLES: JSX.CSSProperties = {
  */
 export function SelectList(props: SelectListProps): JSX.Element {
   const ctx = useSelectContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
   createEffect(
     () => true,
     () => {
@@ -34,12 +33,7 @@ export function SelectList(props: SelectListProps): JSX.Element {
     },
   )
 
-  createEffect(el, (node) => {
-    ctx.setListElement(node)
-    return () => {
-      ctx.setListElement(undefined)
-    }
-  })
+  const listRef = createElementSetterRef(ctx.setListElement)
 
   createEffect(
     () => props.id,
@@ -70,7 +64,7 @@ export function SelectList(props: SelectListProps): JSX.Element {
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
       aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, listRef]}
       baseStyle={baseStyle()}
     />
   )

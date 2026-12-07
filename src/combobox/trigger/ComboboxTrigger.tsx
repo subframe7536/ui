@@ -1,7 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
@@ -68,14 +69,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
 
   const setFieldFocused = useSetFieldFocused(disabled, el)
 
-  createEffect(el, (node) => {
-    ctx.setTriggerElement(node)
-    return () => {
-      if (untrack(ctx.triggerElement) === node) {
-        ctx.setTriggerElement(undefined)
-      }
-    }
-  })
+  const triggerRef = createElementSetterRef(ctx.setTriggerElement, ctx.triggerElement)
 
   const buttonBehavior = createButtonBehavior({
     nativeButton: () =>
@@ -157,7 +151,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
       data-list-empty={listEmpty() ? '' : undefined}
       data-placeholder={ctx.selectionMode() !== 'none' && placeholder() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, triggerRef, (node) => setEl(node)]}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {
         setPressed(true)
         if (!untrack(ctx.inputInsidePopup)) {

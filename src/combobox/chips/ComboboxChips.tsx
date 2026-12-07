@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { compareDomPosition } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
@@ -22,8 +23,6 @@ export interface ComboboxChipsProps extends BaseUIComponentProps<'div', Combobox
  */
 export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
   const ctx = useComboboxRootContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
   const chipsRef: { current: Array<HTMLElement | null> } = { current: [] }
 
   const sortChips = () => {
@@ -44,14 +43,7 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
     return chipsRef.current.indexOf(chipEl)
   }
 
-  createEffect(el, (node) => {
-    ctx.setChipsElement(node)
-    return () => {
-      if (untrack(ctx.chipsElement) === node) {
-        ctx.setChipsElement(undefined)
-      }
-    }
-  })
+  const chipsElRef = createElementSetterRef(ctx.setChipsElement, ctx.chipsElement)
 
   const rest = omit(props, 'ref', 'onMouseDown')
 
@@ -61,7 +53,7 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
         defaultTag="div"
         role={ctx.hasSelectionChips() ? 'toolbar' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, chipsElRef]}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           handleInputPress(event, ctx, untrack(ctx.disabled))
         })}

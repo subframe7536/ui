@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
@@ -105,16 +106,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   )
 
   const transitionRef = ctx.transition.createElementRef()
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      ctx.setPopupElement(undefined)
-    }
-  })
+  const popupRef = createElementSetterRef(ctx.setPopupElement)
 
   // Expose --popup-width and --popup-height CSS variables when mounted.
   // Use offsetWidth/offsetHeight so CSS transforms (e.g. data-starting-style scale)
@@ -226,7 +218,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       data-align={positioner.align()}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, transitionRef, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const modal = ctx.modal()
         const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())

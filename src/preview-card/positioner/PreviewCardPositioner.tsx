@@ -1,7 +1,8 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import {
   OverlayPositionerProvider,
@@ -121,12 +122,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
   const portalCtx = useOverlayPortalContext('PreviewCard')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
 
-  createEffect(el, (node) => {
-    ctx.setPositionerElement(node)
-    return () => {
-      ctx.setPositionerElement(undefined)
-    }
-  })
+  const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
   const positioner = useOverlayPositioner({
     mounted: ctx.mounted,
@@ -229,7 +225,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
         data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         data-instant={ctx.instantType()}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}

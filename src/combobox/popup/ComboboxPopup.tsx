@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
 import { isInsideOverlayLayer } from '../../internals/overlay/overlay-stack'
@@ -90,18 +91,7 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
   )
 
   const transitionRef = ctx.transition.createElementRef()
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      if (untrack(ctx.popupElement) === node) {
-        ctx.setPopupElement(undefined)
-      }
-    }
-  })
+  const popupRef = createElementSetterRef(ctx.setPopupElement, ctx.popupElement)
 
   // Focus input/initialFocus when opened and restore finalFocus when closed
   createEffect(
@@ -201,7 +191,7 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
       data-empty={empty() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, transitionRef, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
     />
   )
 }

@@ -1,7 +1,8 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createSignal, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import {
   OverlayPositionerProvider,
   useOverlayPortalContext,
@@ -115,12 +116,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
   const portalCtx = useOverlayPortalContext('Popover', true)
   const [el, setEl] = createSignal<HTMLElement>()
 
-  createEffect(el, (node) => {
-    ctx.setPositionerElement(node)
-    return () => {
-      ctx.setPositionerElement(undefined)
-    }
-  })
+  const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
   const positioner = useOverlayPositioner({
     mounted: ctx.mounted,
@@ -206,7 +202,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
         data-align={positioner.align()}
         data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
     </OverlayPositionerProvider>

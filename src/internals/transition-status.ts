@@ -1,6 +1,8 @@
 import type { Accessor } from 'solid-js'
 import { createEffect, createMemo, createSignal, getOwner, onCleanup, untrack } from 'solid-js'
 
+import { createElementRegistrationRef } from './element-ref'
+
 export type TransitionStatus = 'starting' | 'idle' | 'ending'
 
 export interface CreateTransitionStatusOptions {
@@ -199,24 +201,12 @@ export function createTransitionStatus(
   }
 
   function createElementRef(): (element: HTMLElement) => void {
-    let current: HTMLElement | undefined
-    const release = () => {
-      if (current) {
-        elements.delete(current)
-        current = undefined
-      }
-    }
-    if (getOwner()) {
-      onCleanup(release)
-    }
-    return (element: HTMLElement) => {
-      if (current === element) {
-        return
-      }
-      release()
-      current = element
+    return createElementRegistrationRef((element) => {
       elements.add(element)
-    }
+      return () => {
+        elements.delete(element)
+      }
+    })
   }
 
   return {

@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
@@ -30,16 +31,7 @@ export interface SelectValueProps extends Omit<
  */
 export function SelectValue(props: SelectValueProps): JSX.Element {
   const ctx = useSelectContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    ctx.setValueElement(node)
-    return () => {
-      if (untrack(ctx.valueElement) === node) {
-        ctx.setValueElement(undefined)
-      }
-    }
-  })
+  const valueRef = createElementSetterRef(ctx.setValueElement, ctx.valueElement)
 
   const nullItemLabel = createMemo(() => {
     const current = ctx.value()
@@ -108,7 +100,7 @@ export function SelectValue(props: SelectValueProps): JSX.Element {
       state={state}
       data-placeholder={isPlaceholder() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, valueRef]}
     >
       {content()}
     </Render>

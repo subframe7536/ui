@@ -6,6 +6,7 @@ import {
   findNextEnabledIndex,
   highlightListItemByIndex,
 } from '../../internals/composite'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
@@ -58,16 +59,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
   )
 
   const transitionRef = ctx.transition.createElementRef()
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      ctx.setPopupElement(undefined)
-    }
-  })
+  const popupRef = createElementSetterRef(ctx.setPopupElement)
 
   function highlightByIndex(
     index: number,
@@ -250,7 +242,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       data-side={renderedSide()}
       data-align={ctx.align()}
       {...rest}
-      ref={[props.ref, transitionRef, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
       baseStyle={baseStyle()}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const list = untrack(ctx.items)

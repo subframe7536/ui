@@ -1,7 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -36,20 +37,10 @@ export interface DrawerBackdropProps extends BaseUIComponentProps<'div', DrawerB
  */
 export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
   const ctx = useDialogContext()
-  const [el, setEl] = createSignal<HTMLElement>()
   const transitionRef = ctx.transition.createElementRef()
+  const backdropRef = createElementSetterRef(ctx.setBackdropElement)
 
   const shouldRender = () => Boolean(props.forceRender) || !ctx.nested()
-
-  createEffect(el, (node) => {
-    ctx.setBackdropElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      ctx.setBackdropElement(undefined)
-    }
-  })
 
   const state: DrawerBackdropState = {
     get open() {
@@ -80,7 +71,7 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
         {...rest}
-        ref={[props.ref, transitionRef, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef, backdropRef]}
         baseStyle={baseStyle()}
       />
     </Show>
