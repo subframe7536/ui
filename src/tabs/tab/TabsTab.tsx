@@ -86,7 +86,7 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
   const active = (): boolean => props.value === root.value()
   const nativeButton = (): boolean => resolveIsNativeButton(props.nativeButton, props.render)
 
-  const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'tab')
+  const id = createId(() => props.id, 'tab')
   const [tabElement, setTabElement] = createSignal<HTMLElement | null>(null)
 
   const tabItem: TabsTabRegistration = {
@@ -125,13 +125,8 @@ export function TabsTab(props: TabsTabProps): JSX.Element {
     nativeButton,
     focusableWhenDisabled: () => true,
     tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : list.getItemTabIndex(tabItem),
-    type: () =>
-      props.type === 'button' || props.type === 'submit' || props.type === 'reset'
-        ? props.type
-        : undefined,
+      (props.tabindex === false ? undefined : props.tabindex) ?? list.getItemTabIndex(tabItem),
+    type: () => props.type,
   })
 
   const activate = (event: Event): void => {
