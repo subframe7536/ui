@@ -66,17 +66,15 @@ export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
         role="region"
         aria-labelledby={itemContext.triggerId()}
         hidden={panel.isHidden() ? (hiddenUntilFound() ? 'until-found' : true) : undefined}
-        data-open={collapsible.open() ? '' : undefined}
-        data-closed={collapsible.open() ? undefined : ''}
-        data-disabled={itemContext.state.disabled ? '' : undefined}
+        data-open={collapsible.open()}
+        data-closed={!collapsible.open()}
+        data-disabled={itemContext.state.disabled}
         data-orientation={itemContext.state.orientation}
         data-index={itemContext.state.index >= 0 ? String(itemContext.state.index) : undefined}
         data-starting-style={
           collapsible.transitionStatus() === 'starting' || panel.persistStartingStyle()
-            ? ''
-            : undefined
         }
-        data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
+        data-ending-style={collapsible.transitionStatus() === 'ending'}
         {...rest}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}
         baseStyle={getPanelDimensionsStyle(

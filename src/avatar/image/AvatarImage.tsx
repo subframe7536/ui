@@ -201,12 +201,10 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
         {...rest}
         {...sourceProps()}
         ref={[props.ref, (node) => setImageEl(node)]}
-        data-loading={keepMounted() && imageLoadingStatus() === 'loading' ? '' : undefined}
-        data-error={keepMounted() && imageLoadingStatus() === 'error' ? '' : undefined}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={
-          !keepMounted() && transition.transitionStatus() === 'ending' ? '' : undefined
-        }
+        data-loading={keepMounted() && imageLoadingStatus() === 'loading'}
+        data-error={keepMounted() && imageLoadingStatus() === 'error'}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={!keepMounted() && transition.transitionStatus() === 'ending'}
         aria-hidden={
           props['aria-hidden'] !== undefined
             ? props['aria-hidden']

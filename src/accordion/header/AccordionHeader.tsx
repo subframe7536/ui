@@ -21,9 +21,9 @@ export function AccordionHeader(props: AccordionHeaderProps): JSX.Element {
     <Render
       defaultTag="h3"
       state={itemContext.state}
-      data-open={itemContext.state.open ? '' : undefined}
-      data-closed={itemContext.state.open ? undefined : ''}
-      data-disabled={itemContext.state.disabled ? '' : undefined}
+      data-open={itemContext.state.open}
+      data-closed={!itemContext.state.open}
+      data-disabled={itemContext.state.disabled}
       data-orientation={itemContext.state.orientation}
       data-index={itemContext.state.index >= 0 ? String(itemContext.state.index) : undefined}
       {...props}
