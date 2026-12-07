@@ -223,11 +223,11 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
         state={state}
         role="presentation"
         hidden={portalCtx.keepMounted() && !ctx.mounted() ? true : undefined}
-        data-open={ctx.open() ? '' : undefined}
-        data-closed={ctx.open() ? undefined : ''}
+        data-open={ctx.open()}
+        data-closed={!ctx.open()}
         data-side={positioner.side()}
         data-align={positioner.align()}
-        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
+        data-anchor-hidden={positioner.anchorHidden()}
         data-instant={instant()}
         {...rest}
         ref={[props.ref, positionerRef, (node) => setEl(node)]}

@@ -201,7 +201,7 @@ export function ToolbarRoot(props: ToolbarRootProps): JSX.Element {
         role="toolbar"
         aria-orientation={orientation()}
         data-orientation={orientation()}
-        data-disabled={disabled() ? '' : undefined}
+        data-disabled={disabled()}
         {...rest}
         ref={[
           props.ref,
