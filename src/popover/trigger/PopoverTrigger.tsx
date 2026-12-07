@@ -92,8 +92,7 @@ export function PopoverTrigger<Payload = unknown>(
   const openOnHover = () => Boolean(props.openOnHover)
   const delay = () => props.delay ?? OPEN_DELAY
   const closeDelay = () => props.closeDelay ?? 0
-  const isNativeButton = () =>
-    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
+  const isNativeButton = () => props.nativeButton ?? true
 
   const resolvedCtx = createMemo(() => {
     const handle = props.handle

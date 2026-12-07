@@ -25,8 +25,7 @@ export interface PopoverCloseProps
 export function PopoverClose(props: PopoverCloseProps): JSX.Element {
   const ctx = usePopoverContext()
   const disabled = () => Boolean(props.disabled)
-  const isNativeButton = () =>
-    props.nativeButton ?? (typeof props.render !== 'string' || props.render === 'button')
+  const isNativeButton = () => props.nativeButton ?? true
 
   createEffect(
     () => true,
