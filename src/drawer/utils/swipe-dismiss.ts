@@ -4,9 +4,11 @@ import type { Accessor } from 'solid-js'
 
 import {
   containsComposed,
+  getComposedParent,
   getEventTarget,
   isAndroidPlatform as isAndroid,
   isElement,
+  safelyChangePointerCapture,
 } from '../../internals/overlay/dom'
 import {
   applyDirectionalDamping,
@@ -67,12 +69,7 @@ export function closestComposed(target: Element | null, selector: string): Eleme
     if (isElement(current) && current.matches(selector)) {
       return current
     }
-    if (current.parentNode) {
-      current = current.parentNode
-    } else {
-      const root = current.getRootNode()
-      current = root.nodeType === 11 && 'host' in root ? (root as ShadowRoot).host : null
-    }
+    current = getComposedParent(current)
   }
   return null
 }
@@ -111,29 +108,6 @@ function isScrollableOnAxis(element: HTMLElement, axis: ScrollAxis): boolean {
   return element.scrollWidth > element.clientWidth
 }
 
-export function findScrollableTouchTarget(
-  target: EventTarget | null,
-  boundary: HTMLElement,
-  axis: ScrollAxis,
-): HTMLElement | null {
-  let current: Node | null = target instanceof Node ? target : null
-  while (current && current !== boundary) {
-    if (current instanceof HTMLElement && isScrollableOnAxis(current, axis)) {
-      return current
-    }
-    if (current.parentNode) {
-      current = current.parentNode
-    } else {
-      const root = current.getRootNode()
-      current = root.nodeType === 11 && 'host' in root ? (root as ShadowRoot).host : null
-    }
-  }
-  if (boundary instanceof HTMLElement && isScrollableOnAxis(boundary, axis)) {
-    return boundary
-  }
-  return null
-}
-
 export function findScrollableAncestor(
   target: EventTarget | null,
   boundary: HTMLElement,
@@ -144,12 +118,22 @@ export function findScrollableAncestor(
     if (current instanceof HTMLElement && isScrollableOnAxis(current, axis)) {
       return current
     }
-    if (current.parentNode) {
-      current = current.parentNode
-    } else {
-      const root = current.getRootNode()
-      current = root.nodeType === 11 && 'host' in root ? (root as ShadowRoot).host : null
-    }
+    current = getComposedParent(current)
+  }
+  return null
+}
+
+export function findScrollableTouchTarget(
+  target: EventTarget | null,
+  boundary: HTMLElement,
+  axis: ScrollAxis,
+): HTMLElement | null {
+  const ancestor = findScrollableAncestor(target, boundary, axis)
+  if (ancestor) {
+    return ancestor
+  }
+  if (boundary instanceof HTMLElement && isScrollableOnAxis(boundary, axis)) {
+    return boundary
   }
   return null
 }
@@ -164,23 +148,6 @@ function getDragTransform(dragOffset: { x: number; y: number }, scale: number): 
 
 function hasPrimaryMouseButton(buttons: number): boolean {
   return buttons % 2 === 1
-}
-
-function safelyChangePointerCapture(
-  element: HTMLElement,
-  pointerId: number,
-  method: 'setPointerCapture' | 'releasePointerCapture',
-) {
-  const pointerCaptureMethod = element[method]
-  if (typeof pointerCaptureMethod !== 'function') {
-    return
-  }
-
-  try {
-    pointerCaptureMethod.call(element, pointerId)
-  } catch {
-    // Capture can throw `NotFoundError` once the pointer is gone; nothing to recover.
-  }
 }
 
 export interface SwipeDismissProgressDetails {
