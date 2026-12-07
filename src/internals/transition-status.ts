@@ -15,10 +15,10 @@ export interface TransitionStatusController {
   mounted: Accessor<boolean>
   transitionStatus: Accessor<TransitionStatus>
   dataAttrs: {
-    readonly 'data-open'?: string
-    readonly 'data-closed'?: string
-    readonly 'data-starting-style'?: string
-    readonly 'data-ending-style'?: string
+    readonly 'data-open': boolean
+    readonly 'data-closed': boolean
+    readonly 'data-starting-style': boolean
+    readonly 'data-ending-style': boolean
   }
   /**
    * Creates a `ref` callback that registers an element for exit-animation detection
@@ -187,16 +187,16 @@ export function createTransitionStatus(
 
   const dataAttrs: TransitionStatusController['dataAttrs'] = {
     get 'data-open'() {
-      return options.open() ? '' : undefined
+      return options.open()
     },
     get 'data-closed'() {
-      return options.open() ? undefined : ''
+      return !options.open()
     },
     get 'data-starting-style'() {
-      return transitionStatus() === 'starting' ? '' : undefined
+      return transitionStatus() === 'starting'
     },
     get 'data-ending-style'() {
-      return transitionStatus() === 'ending' ? '' : undefined
+      return transitionStatus() === 'ending'
     },
   }
 

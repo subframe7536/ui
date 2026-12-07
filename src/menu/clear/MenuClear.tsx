@@ -90,7 +90,7 @@ export function MenuClear(props: MenuClearProps): JSX.Element {
         aria-hidden="true"
         disabled={button.disabled()}
         aria-disabled={button.ariaDisabled()}
-        data-disabled={disabled() ? '' : undefined}
+        data-disabled={disabled()}
         {...rest}
         onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
         onClick={(event: MouseEvent) => {

@@ -113,8 +113,8 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
       tabindex={highlighted() && !ctx.virtualFocus() ? 0 : -1}
       hidden={!isVisible() ? true : undefined}
       aria-disabled={disabled() ? 'true' : undefined}
-      data-highlighted={highlighted() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-highlighted={highlighted()}
+      data-disabled={disabled()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onClick={(event: MouseEvent) => {
