@@ -15,7 +15,7 @@ import { getFilter } from '../../internals/filter'
 import { createHighlightProjection } from '../../internals/highlight-projection'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
-import { bindOverlayHandle } from '../../internals/overlay/handle'
+import { useOverlayHandle } from '../../internals/overlay/handle'
 import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import { isPointerInSafeArea } from '../../internals/overlay/safe-polygon'
@@ -859,7 +859,7 @@ export function MenuRootInternal<Payload = unknown>(
     },
   }
 
-  bindOverlayHandle(() => props.handle, handleAdapter)
+  useOverlayHandle(() => props.handle, handleAdapter)
 
   // Auto-highlight effect for filterable menus
   createEffect(
