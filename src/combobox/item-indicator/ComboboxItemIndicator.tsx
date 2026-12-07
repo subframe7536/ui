@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, Show } from 'solid-js'
+import { omit, Show } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -37,18 +37,11 @@ export interface ComboboxItemIndicatorProps extends BaseUIComponentProps<
  */
 export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.Element {
   const itemCtx = useComboboxItemContext()
-  const [el, setEl] = createSignal<HTMLElement>()
 
   const transition = createTransitionStatus({
     open: itemCtx.selected,
   })
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return transition.registerElement(node)
-  })
+  const transitionRef = transition.createElementRef()
 
   const state: ComboboxItemIndicatorState = {
     get selected() {
@@ -71,7 +64,7 @@ export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps): JSX.El
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef]}
       />
     </Show>
   )

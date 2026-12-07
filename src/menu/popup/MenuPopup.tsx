@@ -74,14 +74,14 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
     ctx.setPopupId(id)
   })
 
+  const transitionRef = ctx.transition.createElementRef()
+
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
     }
-    const unregister = ctx.transition.registerElement(node)
     return () => {
-      unregister()
       ctx.setPopupElement(undefined)
     }
   })
@@ -250,7 +250,7 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
       data-instant={ctx.instantType()}
       {...ctx.transition.dataAttrs}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
       onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
       onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}

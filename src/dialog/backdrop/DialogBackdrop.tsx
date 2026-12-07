@@ -32,6 +32,7 @@ export interface DialogBackdropProps extends BaseUIComponentProps<'div', DialogB
 export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
   const ctx = useDialogContext()
   const [el, setEl] = createSignal<HTMLElement>()
+  const transitionRef = ctx.transition.createElementRef()
 
   const shouldRender = () => Boolean(props.forceRender) || !ctx.nested()
 
@@ -40,9 +41,7 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
       return
     }
     ctx.setBackdropElement(node)
-    const unregisterTransition = ctx.transition.registerElement(node)
     return () => {
-      unregisterTransition()
       if (untrack(ctx.backdropElement) === node) {
         ctx.setBackdropElement(undefined)
       }
@@ -69,7 +68,7 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef, (node) => setEl(node)]}
         baseStyle={{ 'user-select': 'none', '-webkit-user-select': 'none' }}
       />
     </Show>

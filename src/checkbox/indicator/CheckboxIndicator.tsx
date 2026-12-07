@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -37,15 +37,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps): JSX.Element {
   const rootState = useCheckboxRootContext()
   const rendered = () => rootState.checked || rootState.indeterminate
   const transition = createTransitionStatus({ open: rendered })
-
-  const [indicatorEl, setIndicatorEl] = createSignal<HTMLElement | null>(null)
-
-  createEffect(indicatorEl, (el) => {
-    if (!el) {
-      return
-    }
-    return transition.registerElement(el)
-  })
+  const transitionRef = transition.createElementRef()
 
   const state: CheckboxIndicatorState = mergeGetterState(rootState, {
     get transitionStatus() {
@@ -75,7 +67,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps): JSX.Element {
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        ref={[props.ref, (el) => setIndicatorEl(el as HTMLElement)]}
+        ref={[props.ref, transitionRef]}
       />
     </Show>
   )

@@ -37,6 +37,7 @@ export interface DrawerBackdropProps extends BaseUIComponentProps<'div', DrawerB
 export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
   const ctx = useDialogContext()
   const [el, setEl] = createSignal<HTMLElement>()
+  const transitionRef = ctx.transition.createElementRef()
 
   const shouldRender = () => Boolean(props.forceRender) || !ctx.nested()
 
@@ -45,9 +46,7 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
     if (!node) {
       return
     }
-    const releaseTransition = ctx.transition.registerElement(node)
     return () => {
-      releaseTransition()
       ctx.setBackdropElement(undefined)
     }
   })
@@ -81,7 +80,7 @@ export function DrawerBackdrop(props: DrawerBackdropProps): JSX.Element {
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
     </Show>

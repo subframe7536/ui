@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -34,15 +34,7 @@ export function RadioIndicator(props: RadioIndicatorProps): JSX.Element {
   const rootState = useRadioRootContext()
   const rendered = () => rootState.checked
   const transition = createTransitionStatus({ open: rendered })
-
-  const [indicatorEl, setIndicatorEl] = createSignal<HTMLElement | null>(null)
-
-  createEffect(indicatorEl, (el) => {
-    if (!el) {
-      return
-    }
-    return transition.registerElement(el)
-  })
+  const transitionRef = transition.createElementRef()
 
   const state: RadioIndicatorState = mergeGetterState(rootState, {
     get transitionStatus() {
@@ -71,7 +63,7 @@ export function RadioIndicator(props: RadioIndicatorProps): JSX.Element {
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        ref={[props.ref, (el) => setIndicatorEl(el as HTMLElement)]}
+        ref={[props.ref, transitionRef]}
       />
     </Show>
   )

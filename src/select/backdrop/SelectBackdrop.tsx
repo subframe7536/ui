@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
@@ -19,14 +19,7 @@ export interface SelectBackdropProps extends BaseUIComponentProps<'div', SelectB
  */
 export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
   const ctx = useSelectContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    return ctx.transition.registerElement(node)
-  })
+  const transitionRef = ctx.transition.createElementRef()
 
   const state: SelectBackdropState = {
     get open() {
@@ -46,7 +39,7 @@ export function SelectBackdrop(props: SelectBackdropProps): JSX.Element {
       role="presentation"
       {...ctx.transition.dataAttrs}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef]}
     />
   )
 }

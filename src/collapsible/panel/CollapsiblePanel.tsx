@@ -114,7 +114,14 @@ export function createCollapsiblePanel(
 ): CollapsiblePanelController {
   const { context, id: idProp, hiddenUntilFound, keepMounted } = options
 
-  const [panelEl, setPanelEl] = createSignal<HTMLElement | null>(null)
+  const [panelEl, setPanelElSignal] = createSignal<HTMLElement | null>(null)
+  const transitionRef = context.createPanelElementRef()
+  const setPanelEl = (el: HTMLElement | null): void => {
+    if (el) {
+      transitionRef(el)
+    }
+    setPanelElSignal(el)
+  }
   const [isKeyframeAnim, setIsKeyframeAnim] = createSignal(false)
   const [dimensions, setDimensions] = createSignal<CollapsiblePanelDimensions>(
     {
@@ -131,13 +138,6 @@ export function createCollapsiblePanel(
   const shouldRender = (): boolean =>
     Boolean(keepMounted() || hiddenUntilFound() || context.mounted() || context.open())
   const activePanelEl = (): HTMLElement | null => (shouldRender() ? panelEl() : null)
-
-  createEffect(activePanelEl, (el) => {
-    if (!el) {
-      return
-    }
-    return context.registerPanelElement(el)
-  })
 
   const isHidden = (): boolean => !context.open() && !context.mounted()
   const persistStartingStyle = (): boolean =>

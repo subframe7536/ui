@@ -62,6 +62,7 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
 
   const transition = createTransitionStatus({
     open: visible,
+    element: el,
   })
 
   createEffect(el, (node) => {
@@ -69,9 +70,7 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
     if (!node) {
       return
     }
-    const release = transition.registerElement(node)
     return () => {
-      release()
       if (untrack(ctx.clearElement) === node) {
         ctx.setClearElement(undefined)
       }

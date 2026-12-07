@@ -47,15 +47,14 @@ export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
   const positioner = useOverlayPositionerContext('PreviewCard')
   const portalCtx = useOverlayPortalContext('PreviewCard')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
+  const transitionRef = ctx.transition.createElementRef()
 
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
     }
-    const unregister = ctx.transition.registerElement(node)
     return () => {
-      unregister()
       ctx.setPopupElement(undefined)
     }
   })
@@ -91,7 +90,7 @@ export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
       data-align={positioner.align()}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
     />
   )
 }

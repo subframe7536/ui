@@ -281,6 +281,7 @@ export function NavigationMenuRoot<Value = any>(
 
   const baseTransition = createTransitionStatus({
     open,
+    element: viewportTargetElement,
   })
 
   const mounted = (): boolean => {
@@ -317,7 +318,7 @@ export function NavigationMenuRoot<Value = any>(
         return transitionStatus() === 'ending' ? '' : undefined
       },
     },
-    registerElement: baseTransition.registerElement,
+    createElementRef: baseTransition.createElementRef,
   }
 
   const runUnmountCleanup = (): void => {
@@ -376,14 +377,6 @@ export function NavigationMenuRoot<Value = any>(
       }
     },
   )
-
-  // Register viewportTargetElement with transition controller when present
-  createEffect(viewportTargetElement, (node) => {
-    if (!node) {
-      return
-    }
-    return baseTransition.registerElement(node)
-  })
 
   // Overlay stack registration for Escape and outside-press layering
   const layerEntry: OverlayStackEntry = {

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, Show } from 'solid-js'
+import { omit, Show } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -56,18 +56,7 @@ export function PasswordFieldToggleIndicator(
   const rendered = (): boolean => props.match === undefined || (props.match === 'on') === revealed()
 
   const transition = createTransitionStatus({ open: rendered })
-
-  const [indicatorElement, setIndicatorElement] = createSignal<HTMLSpanElement | null>(null)
-
-  createEffect(
-    () => indicatorElement(),
-    (el) => {
-      if (!el) {
-        return
-      }
-      return transition.registerElement(el)
-    },
-  )
+  const transitionRef = transition.createElementRef()
 
   const state: PasswordFieldToggleIndicatorState = {
     get revealed() {
@@ -94,7 +83,7 @@ export function PasswordFieldToggleIndicator(
         data-starting-style={transition.dataAttrs['data-starting-style']}
         data-ending-style={transition.dataAttrs['data-ending-style']}
         {...rest}
-        ref={[props.ref, (el) => setIndicatorElement(el as HTMLSpanElement)]}
+        ref={[props.ref, transitionRef]}
       />
     </Show>
   )

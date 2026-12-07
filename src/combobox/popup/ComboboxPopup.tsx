@@ -89,14 +89,14 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     },
   )
 
+  const transitionRef = ctx.transition.createElementRef()
+
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
     }
-    const releaseTransition = ctx.transition.registerElement(node)
     return () => {
-      releaseTransition()
       if (untrack(ctx.popupElement) === node) {
         ctx.setPopupElement(undefined)
       }
@@ -201,7 +201,7 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
       data-empty={empty() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
     />
   )
 }

@@ -53,6 +53,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
 
   const open = (): boolean => props.value === root.value()
   const transition = createTransitionStatus({ open })
+  const transitionRef = transition.createElementRef()
   const hidden = (): boolean => !transition.mounted()
   const keepMounted = (): boolean => Boolean(props.keepMounted)
   const shouldRender = (): boolean => keepMounted() || transition.mounted()
@@ -67,12 +68,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
       if (!el) {
         return
       }
-      const unregisterTransition = transition.registerElement(el)
-      const unregisterPanel = root.registerPanel(panelItem)
-      return () => {
-        unregisterPanel()
-        unregisterTransition()
-      }
+      return root.registerPanel(panelItem)
     },
   )
 
@@ -127,7 +123,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        ref={[props.ref, (el) => setPanelElement(el as HTMLDivElement)]}
+        ref={[props.ref, transitionRef, (el) => setPanelElement(el as HTMLDivElement)]}
       />
     </Show>
   )

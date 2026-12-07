@@ -64,9 +64,9 @@ export interface CollapsibleRootContextValue {
    */
   panelId: Accessor<string | undefined>
   /**
-   * Registers the panel DOM element for exit animation detection.
+   * Creates a `ref` callback that registers the panel DOM element for exit animation detection.
    */
-  registerPanelElement: (element: HTMLElement) => () => void
+  createPanelElementRef: () => (element: HTMLElement) => void
   /**
    * Updates the open state with cancelable event details.
    */
@@ -136,7 +136,7 @@ export function createCollapsibleRoot(
     mounted: transition.mounted,
     open,
     panelId,
-    registerPanelElement: transition.registerElement,
+    createPanelElementRef: transition.createElementRef,
     setOpen,
     setPanelId,
     state,

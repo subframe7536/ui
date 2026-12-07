@@ -57,14 +57,14 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     },
   )
 
+  const transitionRef = ctx.transition.createElementRef()
+
   createEffect(el, (node) => {
     ctx.setPopupElement(node)
     if (!node) {
       return
     }
-    const releaseTransition = ctx.transition.registerElement(node)
     return () => {
-      releaseTransition()
       ctx.setPopupElement(undefined)
     }
   })
@@ -250,7 +250,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       data-side={renderedSide()}
       data-align={ctx.align()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, transitionRef, (node) => setEl(node)]}
       baseStyle={baseStyle()}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         const list = untrack(ctx.items)
