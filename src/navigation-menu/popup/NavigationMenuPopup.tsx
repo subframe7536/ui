@@ -516,7 +516,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
       {...root.transition.dataAttrs}
       data-side={positioning.side()}
       data-align={positioning.align()}
-      data-anchor-hidden={positioning.anchorHidden() ? '' : undefined}
+      data-anchor-hidden={positioning.anchorHidden()}
       {...rest}
       ref={[props.ref, transitionRef, (node) => root.setPopupElement(node)]}
       baseStyle={baseStyle()}

@@ -321,12 +321,12 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
         role="presentation"
         hidden={!root.mounted() ? true : undefined}
         inert={!root.open() ? true : undefined}
-        data-open={root.open() ? '' : undefined}
-        data-closed={root.open() ? undefined : ''}
+        data-open={root.open()}
+        data-closed={!root.open()}
         data-side={positioner.side()}
         data-align={positioner.align()}
-        data-anchor-hidden={positioner.anchorHidden() ? '' : undefined}
-        data-instant={instant() ? '' : undefined}
+        data-anchor-hidden={positioner.anchorHidden()}
+        data-instant={instant()}
         {...rest}
         ref={[props.ref, (node) => root.setPositionerElement(node)]}
         baseStyle={baseStyle()}
