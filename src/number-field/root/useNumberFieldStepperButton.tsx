@@ -275,16 +275,16 @@ export function useNumberFieldStepperButton(
       aria-label={props['aria-label'] ?? (isIncrement ? 'Increase' : 'Decrease')}
       aria-controls={root.id()}
       tabindex={props.tabindex ?? -1}
-      data-scrubbing={buttonState.scrubbing ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
-      data-readonly={readOnly() ? '' : undefined}
-      data-required={buttonState.required ? '' : undefined}
-      data-valid={buttonState.valid === true ? '' : undefined}
-      data-invalid={buttonState.valid === false ? '' : undefined}
-      data-touched={buttonState.touched ? '' : undefined}
-      data-dirty={buttonState.dirty ? '' : undefined}
-      data-filled={buttonState.filled ? '' : undefined}
-      data-focused={buttonState.focused ? '' : undefined}
+      data-scrubbing={buttonState.scrubbing}
+      data-disabled={disabled()}
+      data-readonly={readOnly()}
+      data-required={buttonState.required}
+      data-valid={buttonState.valid === true}
+      data-invalid={buttonState.valid === false}
+      data-touched={buttonState.touched}
+      data-dirty={buttonState.dirty}
+      data-filled={buttonState.filled}
+      data-focused={buttonState.focused}
       {...rest}
       baseStyle={SELECT_NONE_STYLE}
       onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
