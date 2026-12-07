@@ -1,0 +1,1 @@
+import{En as e,Ot as t,ct as n,st as r}from"./base-CtiRzem-.js";function i(t){let i,a,o=()=>{if(i===void 0)return;let e=a;i=void 0,a=void 0,e?.()},s=!1;return e()&&(n(()=>(s=!0,o)),r(()=>{s||o()})),e=>{i!==e&&(o(),i=e,a=t(e))}}function a(e,n){return i(r=>(e(r),()=>{n&&t(n)!==r||e(void 0)}))}export{a as n,i as t};
