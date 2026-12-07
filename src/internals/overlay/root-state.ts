@@ -10,35 +10,22 @@ import type { TransitionStatus, TransitionStatusController } from '../transition
 
 import { createOverlayChangeEventDetails } from './dismissal'
 import type { OverlayChangeEventDetails } from './dismissal'
-
-export interface DetachedTriggerEntry<Payload = unknown> {
-  id: string
-  element: Accessor<HTMLElement | undefined>
-  payload: Accessor<Payload | undefined>
-}
+import { bindOverlayHandle } from './handle'
+import type {
+  OverlayHandle,
+  OverlayHandleRootAdapter,
+  OverlayHandleTriggerEntry,
+} from './handle'
 
 export interface DetachedRootActions {
   unmount: () => void
   close: () => void
 }
 
-export interface DetachedHandleAdapter<Context, Payload = unknown> {
-  context: Context
-  openByTrigger: (triggerId: string | null) => void
-  openWithPayload: (payload: Payload) => void
-  close: () => void
-}
-
-export interface DetachedHandle<Adapter> {
-  registerRootSync: (adapter: Adapter) => void
-  attachRoot: (adapter: Adapter) => () => void
-  getTrigger: (triggerId: string) => DetachedTriggerEntry<any> | undefined
-}
-
 export interface CreateDetachedOverlayRootOptions<
   Payload,
   Reason extends string,
-  TriggerEntry extends DetachedTriggerEntry<Payload>,
+  TriggerEntry extends OverlayHandleTriggerEntry<Payload>,
   Details extends BaseUIChangeEventDetails<Reason, any> = OverlayChangeEventDetails<Reason>,
 > {
   open: Accessor<boolean | undefined>
@@ -46,11 +33,10 @@ export interface CreateDetachedOverlayRootOptions<
   triggerId: Accessor<string | null | undefined>
   defaultTriggerId: Accessor<string | null | undefined>
   disabled?: Accessor<boolean>
-  handle: Accessor<DetachedHandle<DetachedHandleAdapter<any, Payload>> | undefined>
+  handle: Accessor<OverlayHandle<any, Payload, TriggerEntry> | undefined>
   actionsRef: Accessor<((actions: DetachedRootActions) => void) | undefined>
   onOpenChange?: (open: boolean, eventDetails: Details) => void
   onOpenChangeComplete?: (open: boolean) => void
-  mapHandleTrigger?: (entry: DetachedTriggerEntry<Payload>) => TriggerEntry
   onOpenWillCommit?: (nextOpen: boolean, eventDetails: Details) => void
   onOpenCommitted?: (nextOpen: boolean, eventDetails: Details, wasOpen: boolean) => void
   onTriggerUnmount?: (entry: TriggerEntry, activeId: string | null, isOpen: boolean) => void
@@ -74,7 +60,7 @@ export interface CreateDetachedOverlayRootOptions<
 export interface DetachedOverlayRootController<
   Payload,
   Reason extends string,
-  TriggerEntry extends DetachedTriggerEntry<Payload>,
+  TriggerEntry extends OverlayHandleTriggerEntry<Payload>,
   Details extends BaseUIChangeEventDetails<Reason, any> = OverlayChangeEventDetails<Reason>,
 > {
   open: Accessor<boolean>
@@ -97,7 +83,7 @@ export interface DetachedOverlayRootController<
   openWithPayload: (nextPayload: Payload) => void
   closeImperatively: () => void
   unmountImperatively: () => void
-  registerHandle: <Context>(contextValue: Context) => void
+  registerHandle: <Context extends { open: Accessor<boolean> }>(contextValue: Context) => void
   renderChildren: (
     children: JSX.Element | ((props: { payload: Payload | undefined }) => JSX.Element),
     resolvedPayload?: Accessor<Payload | undefined>,
@@ -112,7 +98,7 @@ export interface DetachedOverlayRootController<
 export function createDetachedOverlayRoot<
   Payload,
   Reason extends string,
-  TriggerEntry extends DetachedTriggerEntry<Payload> = DetachedTriggerEntry<Payload>,
+  TriggerEntry extends OverlayHandleTriggerEntry<Payload> = OverlayHandleTriggerEntry<Payload>,
   Details extends BaseUIChangeEventDetails<Reason, any> = OverlayChangeEventDetails<Reason>,
 >(
   options: CreateDetachedOverlayRootOptions<Payload, Reason, TriggerEntry, Details>,
@@ -177,13 +163,7 @@ export function createDetachedOverlayRoot<
     if (local) {
       return local
     }
-    const handleTrigger = untrack(options.handle)?.getTrigger(triggerId)
-    if (!handleTrigger) {
-      return undefined
-    }
-    return options.mapHandleTrigger
-      ? options.mapHandleTrigger(handleTrigger)
-      : (handleTrigger as unknown as TriggerEntry)
+    return untrack(options.handle)?.getTrigger(triggerId)
   }
 
   function registerTrigger(entry: TriggerEntry): () => void {
@@ -242,10 +222,19 @@ export function createDetachedOverlayRoot<
     }
   }
 
-  // Sync triggerElement and payload when activeTriggerId changes or local triggers register.
+  // Sync triggerElement and payload when activeTriggerId changes or local/detached triggers register.
   let prevSyncedTriggerId: string | null = untrack(activeTriggerId)
   createEffect(
-    () => [activeTriggerId(), open(), options.handle(), triggersVersion()] as const,
+    () => {
+      const handle = options.handle()
+      return [
+        activeTriggerId(),
+        open(),
+        handle,
+        triggersVersion(),
+        handle?.triggersVersion(),
+      ] as const
+    },
     ([id, isOpen]) => {
       const prevId = prevSyncedTriggerId
       prevSyncedTriggerId = id
@@ -329,20 +318,19 @@ export function createDetachedOverlayRoot<
     }
   })
 
-  function registerHandle<Context>(contextValue: Context): void {
-    const adapter: DetachedHandleAdapter<Context, Payload> = {
+  function registerHandle<Context extends { open: Accessor<boolean> }>(
+    contextValue: Context,
+  ): void {
+    const adapter: OverlayHandleRootAdapter<Context, Payload> = {
       context: contextValue,
       openByTrigger,
       openWithPayload,
       close: closeImperatively,
     }
-    untrack(options.handle)?.registerRootSync(adapter)
-    createEffect(options.handle, (handle) => {
-      if (!handle) {
-        return
-      }
-      return handle.attachRoot(adapter)
-    })
+    bindOverlayHandle(
+      options.handle as Accessor<OverlayHandle<Context, Payload, TriggerEntry> | undefined>,
+      adapter,
+    )
   }
 
   function renderChildren(

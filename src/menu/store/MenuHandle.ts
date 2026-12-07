@@ -1,11 +1,8 @@
 import { OverlayHandle } from '../../internals/overlay/handle'
-import type {
-  OverlayHandleRootAdapter,
-  OverlayHandleTriggerEntry,
-} from '../../internals/overlay/handle'
-import type { MenuRootContextValue } from '../root/MenuRootContext'
+import type { OverlayHandleRootAdapter } from '../../internals/overlay/handle'
+import type { MenuRootContextValue, MenuTriggerRegistration } from '../root/MenuRootContext'
 
-export type MenuHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>
+export type MenuHandleTriggerEntry<Payload = unknown> = MenuTriggerRegistration<Payload>
 
 export type MenuHandleRootAdapter<Payload = unknown> = OverlayHandleRootAdapter<
   MenuRootContextValue<Payload>,
@@ -19,7 +16,8 @@ export type MenuHandleRootAdapter<Payload = unknown> = OverlayHandleRootAdapter<
  */
 export class MenuHandle<Payload = unknown> extends OverlayHandle<
   MenuRootContextValue<Payload>,
-  Payload
+  Payload,
+  MenuTriggerRegistration<Payload>
 > {}
 
 /**

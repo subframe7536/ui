@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { createSignal, untrack } from 'solid-js'
+import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
 
 export interface OverlayHandleTriggerEntry<Payload = unknown> {
   id: string
@@ -18,28 +18,48 @@ export interface OverlayHandleRootAdapter<
   close: () => void
 }
 
+function createInstanceSignal<T>(
+  initial: T,
+): readonly [Accessor<T>, (value: T | ((prev: T) => T)) => void] {
+  if (isServer) {
+    return [() => initial, () => {}]
+  }
+  const [get, set] = createSignal(initial)
+  return [get, (value) => set(value as never)]
+}
+
 /**
  * Shared base handle for detached triggers and imperative overlay control across
  * `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `PreviewCard`, and `Menu`.
  *
  * Uses two-phase registration (`registerRootSync` in component body + `attachRoot` inside
- * `createEffect`) so SolidJS 2.0 never throws `REACTIVE_WRITE_IN_OWNED_SCOPE`.
+ * `createEffect`, orchestrated by `bindOverlayHandle`) so SolidJS 2.0 never throws
+ * `REACTIVE_WRITE_IN_OWNED_SCOPE`.
  */
-export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload = unknown> {
+export class OverlayHandle<
+  TContext extends { open: Accessor<boolean> },
+  Payload = unknown,
+  TTrigger extends OverlayHandleTriggerEntry<Payload> = OverlayHandleTriggerEntry<Payload>,
+> {
   private readonly roots: Array<OverlayHandleRootAdapter<TContext, Payload>> = []
-  private readonly triggers = new Map<string, OverlayHandleTriggerEntry<Payload>>()
-  // The handle is created outside components (`createHandle()`), so its signal is intentionally
-  // owned by the instance rather than a component scope.
-  // oxlint-disable-next-line subf/solid-no-module-scope-reactive-primitive, subf/solid-reactivity
-  private readonly activeRootSignal = createSignal<
+  private readonly triggers = new Map<string, TTrigger>()
+  private readonly activeRootSignal = createInstanceSignal<
     OverlayHandleRootAdapter<TContext, Payload> | undefined
   >(undefined)
+  private readonly triggersVersionSignal = createInstanceSignal(0)
 
   /**
    * @internal
    */
   get activeRoot(): Accessor<OverlayHandleRootAdapter<TContext, Payload> | undefined> {
     return this.activeRootSignal[0]
+  }
+
+  /**
+   * @internal
+   */
+  get triggersVersion(): Accessor<number> {
+    return this.triggersVersionSignal[0]
   }
 
   /**
@@ -52,12 +72,20 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
     this.activeRootSignal[1](this.roots.at(-1))
 
     return () => {
-      const idx = this.roots.indexOf(adapter)
-      if (idx !== -1) {
-        this.roots.splice(idx, 1)
-      }
-      this.activeRootSignal[1](this.roots.at(-1))
+      this.detachRoot(adapter)
     }
+  }
+
+  /**
+   * @internal
+   */
+  detachRoot(adapter: OverlayHandleRootAdapter<TContext, Payload>): void {
+    const idx = this.roots.indexOf(adapter)
+    if (idx === -1) {
+      return
+    }
+    this.roots.splice(idx, 1)
+    this.activeRootSignal[1](this.roots.at(-1))
   }
 
   /**
@@ -75,11 +103,13 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
   /**
    * @internal
    */
-  registerTrigger(entry: OverlayHandleTriggerEntry<Payload>): () => void {
+  registerTrigger(entry: TTrigger): () => void {
     this.triggers.set(entry.id, entry)
+    this.triggersVersionSignal[1]((v) => v + 1)
     return () => {
       if (this.triggers.get(entry.id) === entry) {
         this.triggers.delete(entry.id)
+        this.triggersVersionSignal[1]((v) => v + 1)
       }
     }
   }
@@ -87,7 +117,7 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
   /**
    * @internal
    */
-  getTrigger(triggerId: string): OverlayHandleTriggerEntry<Payload> | undefined {
+  getTrigger(triggerId: string): TTrigger | undefined {
     return this.triggers.get(triggerId)
   }
 
@@ -144,4 +174,33 @@ export class OverlayHandle<TContext extends { open: Accessor<boolean> }, Payload
     const root = this.activeRootSignal[0]() ?? this.roots.at(-1)
     return root ? root.context.open() : false
   }
+}
+
+/**
+ * Two-phase handle binding for overlay roots: registers synchronously for immediate imperative
+ * access (with an `onCleanup` fallback if the owner disposes before effects flush) and attaches
+ * reactively inside `createEffect` so detached triggers observe `activeRoot` updates.
+ */
+export function bindOverlayHandle<
+  TContext extends { open: Accessor<boolean> },
+  Payload = unknown,
+  TTrigger extends OverlayHandleTriggerEntry<Payload> = OverlayHandleTriggerEntry<Payload>,
+>(
+  handleAccessor: Accessor<OverlayHandle<TContext, Payload, TTrigger> | undefined>,
+  adapter: OverlayHandleRootAdapter<TContext, Payload>,
+): void {
+  const initialHandle = untrack(handleAccessor)
+  if (!isServer && initialHandle) {
+    initialHandle.registerRootSync(adapter)
+    onCleanup(() => {
+      initialHandle.detachRoot(adapter)
+    })
+  }
+
+  createEffect(handleAccessor, (handle) => {
+    if (!handle) {
+      return
+    }
+    return handle.attachRoot(adapter)
+  })
 }

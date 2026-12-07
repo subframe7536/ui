@@ -1,11 +1,8 @@
 import { OverlayHandle } from '../../internals/overlay/handle'
-import type {
-  OverlayHandleRootAdapter,
-  OverlayHandleTriggerEntry,
-} from '../../internals/overlay/handle'
-import type { TooltipContextValue } from '../root/TooltipRootContext'
+import type { OverlayHandleRootAdapter } from '../../internals/overlay/handle'
+import type { TooltipContextValue, TooltipTriggerRegistration } from '../root/TooltipRootContext'
 
-export type TooltipHandleTriggerEntry<Payload = unknown> = OverlayHandleTriggerEntry<Payload>
+export type TooltipHandleTriggerEntry<Payload = unknown> = TooltipTriggerRegistration<Payload>
 
 export type TooltipHandleRootAdapter<Payload = unknown> = OverlayHandleRootAdapter<
   TooltipContextValue<Payload>,
@@ -22,7 +19,8 @@ export type TooltipHandleRootAdapter<Payload = unknown> = OverlayHandleRootAdapt
  */
 export class TooltipHandle<Payload = unknown> extends OverlayHandle<
   TooltipContextValue<Payload>,
-  Payload
+  Payload,
+  TooltipTriggerRegistration<Payload>
 > {}
 
 /**
