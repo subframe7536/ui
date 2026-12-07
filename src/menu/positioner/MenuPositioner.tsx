@@ -343,12 +343,12 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
         role="presentation"
         hidden={isHidden() ? true : undefined}
         data-rootownerid={ctx.rootId()}
-        data-open={ctx.open() ? '' : undefined}
-        data-closed={ctx.open() ? undefined : ''}
-        data-nested={ctx.nested() ? '' : undefined}
+        data-open={ctx.open()}
+        data-closed={!ctx.open()}
+        data-nested={ctx.nested()}
         data-side={ctx.side()}
         data-align={ctx.align()}
-        data-anchor-hidden={anchorHidden() ? '' : undefined}
+        data-anchor-hidden={anchorHidden()}
         {...rest}
         ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}

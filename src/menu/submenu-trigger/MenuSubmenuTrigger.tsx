@@ -206,9 +206,9 @@ export function MenuSubmenuTrigger(props: MenuSubmenuTriggerProps): JSX.Element 
       aria-expanded={ctx.open() ? 'true' : 'false'}
       aria-controls={ctx.open() ? (ctx.listId() ?? ctx.popupId()) : undefined}
       aria-disabled={disabled() ? 'true' : undefined}
-      data-popup-open={ctx.open() ? '' : undefined}
-      data-highlighted={highlighted() ? '' : undefined}
-      data-disabled={disabled() ? '' : undefined}
+      data-popup-open={ctx.open()}
+      data-highlighted={highlighted()}
+      data-disabled={disabled()}
       {...rest}
       ref={[props.ref, (node) => setEl(node)]}
       onClick={(event: MouseEvent) => {
