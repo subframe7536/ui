@@ -104,27 +104,27 @@ export function PopoverTrigger<Payload = unknown>(
   })
 
   createEffect(
-    () => ({ id: triggerId(), handle: props.handle, ctx: resolvedCtx(), node: el() }),
-    ({ id, handle, ctx, node }) => {
+    () => ({ id: triggerId(), handle: props.handle }),
+    ({ id, handle }) => {
       const entry = {
         id,
         element: () => untrack(el),
         payload: () => props.payload,
       }
-      const cleanups: Array<() => void> = []
       if (handle) {
-        cleanups.push(handle.registerTrigger(entry))
+        return handle.registerTrigger(entry)
       }
-      if (ctx) {
-        cleanups.push(ctx.registerTrigger(entry))
-        if (node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-          ctx.setTriggerElement(node)
-        }
+      if (rootCtx) {
+        return rootCtx.registerTrigger(entry)
       }
-      return () => {
-        for (const fn of cleanups) {
-          fn()
-        }
+    },
+  )
+
+  createEffect(
+    () => ({ ctx: resolvedCtx(), node: el() }),
+    ({ ctx, node }) => {
+      if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
+        ctx.setTriggerElement(node)
       }
     },
   )
