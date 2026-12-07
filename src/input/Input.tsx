@@ -321,13 +321,13 @@ export function Input(props: InputProps): JSX.Element {
       aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}
       aria-invalid={ariaInvalid()}
       aria-describedby={ariaDescribedBy()}
-      data-disabled={disabled() ? '' : undefined}
-      data-valid={state.valid === true ? '' : undefined}
-      data-invalid={state.valid === false ? '' : undefined}
-      data-dirty={state.dirty ? '' : undefined}
-      data-touched={state.touched ? '' : undefined}
-      data-filled={state.filled ? '' : undefined}
-      data-focused={state.focused ? '' : undefined}
+      data-disabled={disabled()}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-dirty={state.dirty}
+      data-touched={state.touched}
+      data-filled={state.filled}
+      data-focused={state.focused}
       {...rest}
       ref={[props.ref, assignRef]}
       onInput={

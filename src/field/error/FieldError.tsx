@@ -123,15 +123,15 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
       <Render
         defaultTag="div"
         state={state}
-        data-disabled={fieldState.disabled ? '' : undefined}
-        data-valid={fieldState.valid === true ? '' : undefined}
-        data-invalid={fieldState.valid === false ? '' : undefined}
-        data-touched={fieldState.touched ? '' : undefined}
-        data-dirty={fieldState.dirty ? '' : undefined}
-        data-filled={fieldState.filled ? '' : undefined}
-        data-focused={fieldState.focused ? '' : undefined}
-        data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
-        data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
+        data-disabled={fieldState.disabled}
+        data-valid={fieldState.valid === true}
+        data-invalid={fieldState.valid === false}
+        data-touched={fieldState.touched}
+        data-dirty={fieldState.dirty}
+        data-filled={fieldState.filled}
+        data-focused={fieldState.focused}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
         id={resolvedId()}
         ref={[props.ref, (node) => setEl(node)]}

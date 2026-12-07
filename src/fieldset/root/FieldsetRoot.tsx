@@ -55,7 +55,7 @@ export function FieldsetRoot(props: FieldsetRootProps): JSX.Element {
         state={state}
         disabled={disabled()}
         aria-labelledby={props['aria-labelledby'] ?? legendId()}
-        data-disabled={disabled() ? '' : undefined}
+        data-disabled={disabled()}
         {...rest}
       />
     </FieldsetRootProvider>

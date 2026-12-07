@@ -282,13 +282,13 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
       <Render
         defaultTag="div"
         state={state}
-        data-disabled={disabled() ? '' : undefined}
-        data-touched={touched() ? '' : undefined}
-        data-dirty={dirty() ? '' : undefined}
-        data-valid={valid() === true ? '' : undefined}
-        data-invalid={valid() === false ? '' : undefined}
-        data-filled={filled() ? '' : undefined}
-        data-focused={focused() ? '' : undefined}
+        data-disabled={disabled()}
+        data-touched={touched()}
+        data-dirty={dirty()}
+        data-valid={valid() === true}
+        data-invalid={valid() === false}
+        data-filled={filled()}
+        data-focused={focused()}
         {...rest}
       />
     </FieldRootContextProvider>

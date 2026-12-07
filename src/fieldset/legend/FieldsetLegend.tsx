@@ -53,7 +53,7 @@ export function FieldsetLegend(props: FieldsetLegendProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
-      data-disabled={disabled() ? '' : undefined}
+      data-disabled={disabled()}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}
