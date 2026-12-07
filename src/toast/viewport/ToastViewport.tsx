@@ -3,7 +3,7 @@ import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from
 
 import { createElementRegistrationRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
-import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
+import { containsComposed, getActiveElement, getEventTarget } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -89,7 +89,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
       }
 
       function handleWindowBlur(event: FocusEvent) {
-        const target = event.composedPath()[0] ?? event.target
+        const target = getEventTarget(event)
         if (target !== win && target !== event.currentTarget) {
           return
         }
@@ -172,7 +172,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
 
       const doc = viewport.ownerDocument
       function handleDocumentMouseOver(event: MouseEvent) {
-        const target = (event.composedPath()[0] ?? event.target) as Node | null
+        const target = getEventTarget(event) as Node | null
         if (untrack(ctx.hovering) && (!target || !containsComposed(viewport!, target))) {
           handleMouseLeave()
         }
@@ -211,7 +211,7 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
       event.stopPropagation()
     }
 
-    const target = event.composedPath()[0] ?? event.target
+    const target = getEventTarget(event)
     if (
       (isF6 || (event.key === 'Tab' && event.shiftKey && target === untrack(ctx.viewport))) &&
       untrack(ctx.prevFocusElement) &&
