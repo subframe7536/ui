@@ -306,16 +306,16 @@ export function NavigationMenuRoot<Value = any>(
     transitionStatus,
     dataAttrs: {
       get 'data-open'() {
-        return open() ? '' : undefined
+        return open()
       },
       get 'data-closed'() {
-        return open() ? undefined : ''
+        return !open()
       },
       get 'data-starting-style'() {
-        return transitionStatus() === 'starting' ? '' : undefined
+        return transitionStatus() === 'starting'
       },
       get 'data-ending-style'() {
-        return transitionStatus() === 'ending' ? '' : undefined
+        return transitionStatus() === 'ending'
       },
     },
     createElementRef: baseTransition.createElementRef,
