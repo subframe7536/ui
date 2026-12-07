@@ -259,14 +259,10 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     },
   })
 
-  const ariaLabel = (): string | undefined =>
-    typeof props.getAriaLabel === 'function'
-      ? props.getAriaLabel(index())
-      : typeof props['aria-label'] === 'string'
-        ? props['aria-label']
-        : undefined
+  const ariaLabel = (): string | JSX.RemoveAttribute =>
+    typeof props.getAriaLabel === 'function' ? props.getAriaLabel(index()) : props['aria-label']
 
-  const ariaValueText = (): string | undefined => {
+  const ariaValueText = (): string | JSX.RemoveAttribute => {
     const val = thumbValue()
     const idx = index()
     if (typeof props.getAriaValueText === 'function') {
@@ -277,7 +273,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
       )
     }
     return (
-      (typeof props['aria-valuetext'] === 'string' ? props['aria-valuetext'] : undefined) ??
+      (props['aria-valuetext'] || undefined) ??
       getDefaultAriaValueText(root.state.values, idx, root.format(), formatLocale())
     )
   }

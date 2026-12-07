@@ -265,10 +265,7 @@ export function SliderRoot<
 
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
   const ariaLabelledby = createMemo<string | undefined>(
-    () =>
-      (typeof props['aria-labelledby'] === 'string' ? props['aria-labelledby'] : undefined) ??
-      labelId() ??
-      labelable.labelId(),
+    () => (props['aria-labelledby'] || undefined) ?? labelId() ?? labelable.labelId(),
   )
 
   const [uncontrolledValue, setUncontrolledValue] = createSignal<number | ReadonlyArray<number>>(
