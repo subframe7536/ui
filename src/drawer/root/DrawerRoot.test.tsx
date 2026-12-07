@@ -981,6 +981,8 @@ describe('drawer.Root', () => {
       } finally {
         if (originalUA) {
           Object.defineProperty(navigator, 'userAgent', originalUA)
+        } else {
+          Reflect.deleteProperty(navigator, 'userAgent')
         }
         if (originalCW) {
           Object.defineProperty(window, 'CloseWatcher', originalCW)
@@ -1036,6 +1038,8 @@ describe('drawer.Root', () => {
       } finally {
         if (originalUA) {
           Object.defineProperty(navigator, 'userAgent', originalUA)
+        } else {
+          Reflect.deleteProperty(navigator, 'userAgent')
         }
         if (originalCW) {
           Object.defineProperty(window, 'CloseWatcher', originalCW)
@@ -1084,6 +1088,8 @@ describe('drawer.Root', () => {
       } finally {
         if (originalUA) {
           Object.defineProperty(navigator, 'userAgent', originalUA)
+        } else {
+          Reflect.deleteProperty(navigator, 'userAgent')
         }
         if (originalCW) {
           Object.defineProperty(window, 'CloseWatcher', originalCW)

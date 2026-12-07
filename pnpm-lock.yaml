@@ -175,13 +175,13 @@ importers:
         version: 2.0.3
       '@solidjs/testing-library':
         specifier: ^1.0.0-rc.2
-        version: 1.0.0-rc.2(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
+        version: 1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/vite-plugin':
         specifier: ^3.0.1
-        version: 3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@solidjs/web':
-        specifier: ^2.0.4
-        version: 2.0.4(solid-js@2.0.4)
+        specifier: ^2.0.5
+        version: 2.0.5(solid-js@2.0.5)
       '@subf/config':
         specifier: ^0.7.0
         version: 0.7.0
@@ -201,8 +201,8 @@ importers:
         specifier: ^1.94.0
         version: 1.96.0
       solid-js:
-        specifier: ^2.0.4
-        version: 2.0.4
+        specifier: ^2.0.5
+        version: 2.0.5
       tsdown:
         specifier: ^0.23.7
         version: 0.23.8(tsrs@0.25.0-ts7.1.0-beta)
@@ -252,8 +252,8 @@ importers:
         specifier: ^4.4.3
         version: 4.6.0
       solid-file-router:
-        specifier: ^1.0.0
-        version: 1.0.0(@solidjs/router@2.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4))(@solidjs/web@2.0.4(solid-js@2.0.4))(satteri@0.11.7)(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(yaml@2.9.1)
+        specifier: ^1.1.0
+        version: 1.1.0(@solidjs/router@2.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4))(@solidjs/web@2.0.4(solid-js@2.0.4))(satteri@0.11.7)(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(yaml@2.9.1)
       solid-js:
         specifier: ^2.0.4
         version: 2.0.4
@@ -815,6 +815,12 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  '@solidjs/compiler-linux-arm64-gnu@2.0.3':
+    resolution: {integrity: sha512-ZxXB/qtHDYlucbBfLRvjGXFjAv1dLs/3PvA0IgU2IjcF0YmBjzHvYp25o7UFi07HLrAsSRZXasND7R2VKMcBLw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
   '@solidjs/compiler-linux-x64-gnu@2.0.3':
     resolution: {integrity: sha512-xcJp6ApQu30uC+74lj8beulmaZsVo7kXjI+rPgH6SXhRcv74XXa7yvbAyO0v+66+dPXuUT6ztxy5q9zHrfMx+g==}
     cpu: [x64]
@@ -845,6 +851,10 @@ packages:
 
   '@solidjs/signals@2.0.4':
     resolution: {integrity: sha512-U/Z0DOsoJO18Wsw/5piSrJhtj85nMOOD/ldn8ZP+CCA5RVcu4GDheNTOECOZwxCS+l7BVIzIakToJC91Q6lMXQ==}
+    engines: {node: '>=22.12.0'}
+
+  '@solidjs/signals@2.0.5':
+    resolution: {integrity: sha512-oiqlo1pQYs6YjXqmdHv7Iw8K8LPUeez0JHrLCViZg7JfPGyF+0yTjPLoI9tsW6GIla6dPwFuVX+1ChSWpuGugQ==}
     engines: {node: '>=22.12.0'}
 
   '@solidjs/testing-library@1.0.0-rc.2':
@@ -880,6 +890,12 @@ packages:
     engines: {node: '>=22.12.0'}
     peerDependencies:
       solid-js: ^2.0.4
+
+  '@solidjs/web@2.0.5':
+    resolution: {integrity: sha512-Ko6SGud0TeytNFpho1jw4O86cUjZkSUdOqY8OR150LSzqTu8e5CsA1fWZdcSwrH9hmqM3Ky9wRr/E+yG+LiDrg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      solid-js: ^2.0.5
 
   '@subf/config@0.7.0':
     resolution: {integrity: sha512-scHgoT7+F9db8JmXBA5xpTlj0vOtrtsJyYdnN3cOp83gPed4A7C/oH6B1+a9T9hjHLGZ5R+xPeY1O2AzihNr1w==}
@@ -1537,8 +1553,8 @@ packages:
     resolution: {integrity: sha512-imjLsVHgPuWhvpU3P+zOekvMYqnel7QmKsFC4Sn0fCuAvaaalBsxwKEsrU8Ko5BdFnZA6Go/8a0RzahS634UgA==}
     engines: {node: '>=20'}
 
-  solid-file-router@1.0.0:
-    resolution: {integrity: sha512-XsKPg3sNLy+yJKYXWt/TSseclv+KywT4sBSHTAvUfskfyp6qIJYAerh32mlwGRGUZ6HRVDUsk5MxPHlDZMGt2w==}
+  solid-file-router@1.1.0:
+    resolution: {integrity: sha512-zNC2zZtVW8KlzL1L0f08OTjpDy6GKvx7UvXkcVFSdX15ht1fU667PVDkb+tsMoqHBpXl2twamNj8ViwZCVshRA==}
     peerDependencies:
       '@solidjs/router': ^2
       '@solidjs/web': ^2
@@ -1554,6 +1570,10 @@ packages:
 
   solid-js@2.0.4:
     resolution: {integrity: sha512-RaBVDtzYGgQEAcMa9QgyT8UdzOayFgXJ1w1/f8vz7aoeF5tQDZwrHLfM1PDTIuprb8RdMWFGZwwyKCXtXEUX0w==}
+    engines: {node: '>=22.12.0'}
+
+  solid-js@2.0.5:
+    resolution: {integrity: sha512-NCckQA6aM+SJQqRJr8Cnb6l7xqKrwW1srq6Ebz09LH7cOFlj8lUxY9UmrnMjjzlPW2Ylq+hyyp+0f2hHyfN8lA==}
     engines: {node: '>=22.12.0'}
 
   source-map-js@1.3.0:
@@ -2215,6 +2235,9 @@ snapshots:
   '@solidjs/compiler-darwin-x64@2.0.3':
     optional: true
 
+  '@solidjs/compiler-linux-arm64-gnu@2.0.3':
+    optional: true
+
   '@solidjs/compiler-linux-x64-gnu@2.0.3':
     optional: true
 
@@ -2232,6 +2255,7 @@ snapshots:
     optionalDependencies:
       '@solidjs/compiler-darwin-arm64': 2.0.3
       '@solidjs/compiler-darwin-x64': 2.0.3
+      '@solidjs/compiler-linux-arm64-gnu': 2.0.3
       '@solidjs/compiler-linux-x64-gnu': 2.0.3
       '@solidjs/compiler-wasm32-wasi': 2.0.3
       '@solidjs/compiler-win32-x64-msvc': 2.0.3
@@ -2243,11 +2267,13 @@ snapshots:
 
   '@solidjs/signals@2.0.4': {}
 
-  '@solidjs/testing-library@1.0.0-rc.2(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)':
+  '@solidjs/signals@2.0.5': {}
+
+  '@solidjs/testing-library@1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)':
     dependencies:
-      '@solidjs/web': 2.0.4(solid-js@2.0.4)
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
       '@testing-library/dom': 10.4.2
-      solid-js: 2.0.4
+      solid-js: 2.0.5
 
   '@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
@@ -2260,12 +2286,30 @@ snapshots:
       vite: 8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
+  '@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      '@ampproject/remapping': 2.3.0
+      '@solidjs/compiler': 2.0.3
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      magic-string: 0.30.21
+      merge-anything: 5.1.7
+      solid-js: 2.0.5
+      vite: 8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
+
   '@solidjs/web@2.0.4(solid-js@2.0.4)':
     dependencies:
       csstype: 3.2.4
       seroval: 1.8.5
       seroval-plugins: 1.8.1(seroval@1.8.5)
       solid-js: 2.0.4
+
+  '@solidjs/web@2.0.5(solid-js@2.0.5)':
+    dependencies:
+      csstype: 3.2.4
+      seroval: 1.8.5
+      seroval-plugins: 1.8.1(seroval@1.8.5)
+      solid-js: 2.0.5
 
   '@subf/config@0.7.0':
     dependencies:
@@ -2928,7 +2972,7 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  solid-file-router@1.0.0(@solidjs/router@2.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4))(@solidjs/web@2.0.4(solid-js@2.0.4))(satteri@0.11.7)(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(yaml@2.9.1):
+  solid-file-router@1.1.0(@solidjs/router@2.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4))(@solidjs/web@2.0.4(solid-js@2.0.4))(satteri@0.11.7)(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(yaml@2.9.1):
     dependencies:
       '@solidjs/router': 2.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
       '@solidjs/web': 2.0.4(solid-js@2.0.4)
@@ -2946,6 +2990,12 @@ snapshots:
   solid-js@2.0.4:
     dependencies:
       '@solidjs/signals': 2.0.4
+      seroval: 1.8.5
+      seroval-plugins: 1.8.1(seroval@1.8.5)
+
+  solid-js@2.0.5:
+    dependencies:
+      '@solidjs/signals': 2.0.5
       seroval: 1.8.5
       seroval-plugins: 1.8.1(seroval@1.8.5)
 

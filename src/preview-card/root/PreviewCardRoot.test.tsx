@@ -325,15 +325,13 @@ describe('<PreviewCard.Root />', () => {
 
       const trigger = screen.getByRole('link', { name: 'Link' })
       fireEvent.mouseEnter(trigger)
-      await new Promise<void>((r) => {
-        setTimeout(r, 30)
+      await vi.waitFor(() => {
+        expect(onOpenChangeComplete).toHaveBeenCalledWith(true)
       })
-      expect(onOpenChangeComplete).toHaveBeenCalledWith(true)
       fireEvent.mouseLeave(trigger)
-      await new Promise<void>((r) => {
-        setTimeout(r, 30)
+      await vi.waitFor(() => {
+        expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
       })
-      expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
     })
   })
 

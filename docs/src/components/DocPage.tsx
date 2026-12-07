@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
+import type { MdxHeading } from 'solid-file-router/mdx'
 import { For, Show, createEffect, createSignal } from 'solid-js'
 
-import type { DocHeading } from '../../build/mdx'
 import { withBase } from '../base'
 import { getPrevNextNav } from '../nav'
 
@@ -12,7 +12,7 @@ export interface DocPageProps {
   section?: string
   packagePath?: string
   baseUiHref?: string
-  headings?: ReadonlyArray<DocHeading>
+  headings?: ReadonlyArray<MdxHeading>
   children?: JSX.Element
 }
 

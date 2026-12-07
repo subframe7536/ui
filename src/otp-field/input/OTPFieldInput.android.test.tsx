@@ -1,18 +1,27 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { flush } from 'solid-js'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { OTPField } from '../index'
 
-vi.mock('../utils/otp', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../utils/otp')>()
-  return {
-    ...actual,
-    isAndroidPlatform: () => true,
-  }
-})
-
 describe('<OTPField.Input /> Android', () => {
+  const originalUserAgent = Object.getOwnPropertyDescriptor(navigator, 'userAgent')
+
+  beforeEach(() => {
+    Object.defineProperty(navigator, 'userAgent', {
+      configurable: true,
+      value: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)',
+    })
+  })
+
+  afterEach(() => {
+    if (originalUserAgent) {
+      Object.defineProperty(navigator, 'userAgent', originalUserAgent)
+    } else {
+      Reflect.deleteProperty(navigator, 'userAgent')
+    }
+  })
+
   it('commits each change during an IME composition', () => {
     const onValueChange = vi.fn<(...args: Array<any>) => any>()
 

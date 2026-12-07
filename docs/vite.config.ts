@@ -45,7 +45,6 @@ export default defineConfig({
         document: 'Document.tsx',
       },
       ssr: true,
-      extensions: ['.mdx'],
     }),
     fileRouter({
       pagesDir: [

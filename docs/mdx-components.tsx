@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import type { MDXComponents } from 'solid-file-router/mdx'
+import type { MDXComponents, MdxWrapperProps } from 'solid-file-router/mdx'
 import { Show } from 'solid-js'
 
 import { withBase } from './src/base'
@@ -8,6 +8,14 @@ import { Callout } from './src/components/Callout'
 import { CodeBlock } from './src/components/CodeBlock'
 import { Demo } from './src/components/Demo'
 import { DocPage } from './src/components/DocPage'
+
+export type DocFrontmatter = {
+  title?: string
+  description?: string
+  section?: string
+  package?: string
+  baseUi?: string
+}
 
 function HeadingLink(props: { id?: string; children?: JSX.Element }): JSX.Element {
   return (
@@ -25,7 +33,21 @@ function HeadingLink(props: { id?: string; children?: JSX.Element }): JSX.Elemen
 }
 
 export const DOCS_MDX_COMPONENTS: MDXComponents = {
-  DocPage,
+  wrapper: (props: MdxWrapperProps<DocFrontmatter>) => (
+    <DocPage
+      routePath={props.routePath ?? ''}
+      title={typeof props.frontmatter.title === 'string' ? props.frontmatter.title : ''}
+      description={
+        typeof props.frontmatter.description === 'string' ? props.frontmatter.description : ''
+      }
+      section={typeof props.frontmatter.section === 'string' ? props.frontmatter.section : ''}
+      packagePath={typeof props.frontmatter.package === 'string' ? props.frontmatter.package : ''}
+      baseUiHref={typeof props.frontmatter.baseUi === 'string' ? props.frontmatter.baseUi : ''}
+      headings={props.headings}
+    >
+      {props.children}
+    </DocPage>
+  ),
   CodeBlock,
   Demo,
   Callout,

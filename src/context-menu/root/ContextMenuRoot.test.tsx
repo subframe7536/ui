@@ -264,16 +264,14 @@ describe('<ContextMenu.Root />', () => {
     ))
 
     fireEvent.contextMenu(screen.getByText('Area'))
-    await new Promise<void>((r) => {
-      setTimeout(r, 30)
+    await vi.waitFor(() => {
+      expect(onOpenChangeComplete).toHaveBeenCalledWith(true)
     })
-    expect(onOpenChangeComplete).toHaveBeenCalledWith(true)
 
     fireEvent.keyDown(document, { key: 'Escape' })
-    await new Promise<void>((r) => {
-      setTimeout(r, 30)
+    await vi.waitFor(() => {
+      expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
     })
-    expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
   })
 
   describe('prop: collisionAvoidance', () => {

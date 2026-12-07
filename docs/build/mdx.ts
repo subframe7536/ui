@@ -8,12 +8,6 @@ import type { MdxOptions } from 'solid-file-router/plugin'
 
 import { highlightCode } from './shiki.ts'
 
-export interface DocHeading {
-  depth: number
-  text: string
-  slug: string
-}
-
 const SITE_NAME = '@subf/ui'
 
 function buildCodeBlockNode(result: {
@@ -247,32 +241,6 @@ export function createDocsMdxOptions(): MdxOptions {
           description,
           section: typeof frontmatter.section === 'string' ? frontmatter.section : undefined,
         },
-      }
-    },
-    extendLoad({ frontmatter, headings }, ctx) {
-      const title = typeof frontmatter.title === 'string' ? frontmatter.title : ''
-      const description = typeof frontmatter.description === 'string' ? frontmatter.description : ''
-      const section = typeof frontmatter.section === 'string' ? frontmatter.section : ''
-      const packagePath = typeof frontmatter.package === 'string' ? frontmatter.package : ''
-      const baseUiHref = typeof frontmatter.baseUi === 'string' ? frontmatter.baseUi : ''
-      const tocEntries: Array<DocHeading> = (headings ?? []).map((h) => ({
-        depth: h.depth,
-        text: h.text,
-        slug: h.slug,
-      }))
-
-      return {
-        mdxContent: `<components.DocPage
-          routePath={${JSON.stringify(ctx.routePath)}}
-          title={${JSON.stringify(title)}}
-          description={${JSON.stringify(description)}}
-          section={${JSON.stringify(section)}}
-          packagePath={${JSON.stringify(packagePath)}}
-          baseUiHref={${JSON.stringify(baseUiHref)}}
-          headings={${JSON.stringify(tocEntries)}}
-        >
-          <MDXContent {...props} />
-        </components.DocPage>`,
       }
     },
   }
