@@ -1,11 +1,12 @@
+import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 
 export interface ButtonBehaviorOptions {
   disabled: Accessor<boolean>
   focusableWhenDisabled?: Accessor<boolean>
   nativeButton: Accessor<boolean>
-  tabIndex?: Accessor<number | string | undefined>
-  type?: Accessor<'button' | 'submit' | 'reset' | undefined>
+  tabIndex?: Accessor<number | string | JSX.RemoveAttribute>
+  type?: Accessor<JSX.ButtonHTMLAttributes<HTMLButtonElement>['type']>
 }
 
 export interface ButtonBehavior {
@@ -14,7 +15,7 @@ export interface ButtonBehavior {
   readonly ariaDisabled: Accessor<'true' | undefined>
   readonly dataDisabled: Accessor<'' | undefined>
   readonly role: Accessor<'button' | undefined>
-  readonly tabIndex: Accessor<number | string | undefined>
+  readonly tabIndex: Accessor<number | string | JSX.RemoveAttribute>
   handleClick: (event: MouseEvent, onActivate?: (event: MouseEvent) => void) => boolean
   handleKeyDown: (event: KeyboardEvent) => void
   handleKeyUp: (event: KeyboardEvent) => void
@@ -43,8 +44,15 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function createButtonBehavior(options: ButtonBehaviorOptions): ButtonBehavior {
   const focusableWhenDisabled = () => Boolean(options.focusableWhenDisabled?.())
 
-  const type = (): 'button' | 'submit' | 'reset' | undefined =>
-    options.nativeButton() ? (options.type?.() ?? 'button') : undefined
+  const type = (): 'button' | 'submit' | 'reset' | undefined => {
+    if (!options.nativeButton()) {
+      return undefined
+    }
+    const explicit = options.type?.()
+    return explicit === 'button' || explicit === 'submit' || explicit === 'reset'
+      ? explicit
+      : 'button'
+  }
 
   const disabled = (): boolean | undefined =>
     options.nativeButton() && options.disabled() && !focusableWhenDisabled() ? true : undefined
@@ -56,8 +64,9 @@ export function createButtonBehavior(options: ButtonBehaviorOptions): ButtonBeha
 
   const role = (): 'button' | undefined => (options.nativeButton() ? undefined : 'button')
 
-  const tabIndex = (): number | string | undefined => {
-    const explicit = options.tabIndex?.()
+  const tabIndex = (): number | string | JSX.RemoveAttribute => {
+    const raw = options.tabIndex?.()
+    const explicit = raw === false ? undefined : raw
     if (options.disabled()) {
       if (focusableWhenDisabled()) {
         return explicit ?? 0

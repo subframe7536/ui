@@ -36,7 +36,7 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
   const positioning = useOverlayPositionerContext('NavigationMenu', true)
   const hasPositioner = Boolean(positioning)
 
-  const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-viewport')
+  const id = createId(() => props.id, 'nav-viewport')
 
   onCleanup(() => {
     if (!isServer) {

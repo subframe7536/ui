@@ -48,7 +48,7 @@ export interface TabsPanelProps extends Omit<BaseUIComponentProps<'div', TabsPan
 export function TabsPanel(props: TabsPanelProps): JSX.Element {
   const root = useTabsRootContext()
 
-  const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'tabpanel')
+  const id = createId(() => props.id, 'tabpanel')
   const [panelElement, setPanelElement] = createSignal<HTMLDivElement | null>(null)
 
   const open = (): boolean => props.value === root.value()

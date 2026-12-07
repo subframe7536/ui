@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 import { createEffect, createSignal, untrack } from 'solid-js'
 
@@ -172,7 +173,7 @@ export function createManagedId(prefix: string): {
  * @internal
  */
 export function useManagedIdRegistration(
-  idProp: Accessor<string | undefined>,
+  idProp: Accessor<string | JSX.RemoveAttribute>,
   defaultId: Accessor<string>,
   setId: (updater: (prev: string | null | undefined) => string | null | undefined) => void,
 ): Accessor<string> {

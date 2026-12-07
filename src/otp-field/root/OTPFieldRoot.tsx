@@ -293,20 +293,18 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
 
   const id = useLabelableId({ id: () => props.id })
   const ariaLabelledBy = useAriaLabelledBy(
-    () => (typeof props['aria-labelledby'] === 'string' ? props['aria-labelledby'] : undefined),
+    () => props['aria-labelledby'],
     labelable.labelId,
     firstInputElement,
     true,
     id,
   )
-  const inputAriaLabelledBy = (): string | undefined =>
+  const inputAriaLabelledBy = (): string | JSX.RemoveAttribute =>
     props['aria-labelledby'] === undefined || props['aria-labelledby'] === null
       ? ariaLabelledBy()
       : undefined
   const ariaDescribedBy = (): string | undefined =>
-    labelable.getAriaDescribedBy(
-      typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined,
-    )
+    labelable.getAriaDescribedBy(props['aria-describedby'])
 
   const [focusedIndex, setFocusedIndex] = createSignal<number>(
     Math.min(untrack(value).length, Math.max(untrack(() => props.length) - 1, 0)),

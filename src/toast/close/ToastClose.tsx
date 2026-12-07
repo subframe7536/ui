@@ -35,11 +35,8 @@ export function ToastClose(props: ToastCloseProps): JSX.Element {
   const button = createButtonBehavior({
     disabled: () => Boolean(props.disabled),
     nativeButton: isNativeButton,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : undefined,
-    type: () => props.type as 'button' | 'submit' | 'reset' | undefined,
+    tabIndex: () => props.tabindex,
+    type: () => props.type,
   })
 
   const state: ToastCloseState = {

@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
@@ -31,7 +32,7 @@ function resolveTarget(target: FocusTarget): HTMLElement | undefined {
 
 export interface CreateDialogPopupBehaviorOptions {
   ctx: DialogContextValue<any>
-  id: Accessor<string | undefined>
+  id: Accessor<string | JSX.RemoveAttribute>
   initialFocus: Accessor<FocusTarget>
   finalFocus: Accessor<FocusTarget>
   /**

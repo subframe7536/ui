@@ -160,7 +160,7 @@ export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Elemen
   const positioning = useOverlayPositionerContext('NavigationMenu')
   const direction = useDirection()
 
-  const id = createId(() => (typeof props.id === 'string' ? props.id : undefined), 'nav-popup')
+  const id = createId(() => props.id, 'nav-popup')
 
   const mutationFrame = createAnimationFrameHandle()
   const resizeFrame = createAnimationFrameHandle()

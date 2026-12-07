@@ -121,7 +121,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
   const id = createId(undefined, 'radio')
   const ownsControlId = groupContext?.registerControlId !== labelable.registerControlId
   const inputId = useLabelableId({
-    id: () => (typeof props.id === 'string' && props.id ? props.id : undefined),
+    id: () => props.id,
     enabled: () => ownsControlId,
   })
   const hiddenInputId = (): string | undefined => (isNativeButton() ? undefined : inputId())
@@ -210,15 +210,12 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
   })
 
   const ariaLabelledBy = useAriaLabelledBy(
-    () => (typeof props['aria-labelledby'] === 'string' ? props['aria-labelledby'] : undefined),
+    () => props['aria-labelledby'],
     labelable.labelId,
     inputElement,
     () => !isNativeButton(),
     hiddenInputId,
-    () =>
-      typeof props['aria-label'] === 'string'
-        ? props['aria-label']
-        : (radioRefObj.current?.getAttribute('aria-label') ?? undefined),
+    () => props['aria-label'] || (radioRefObj.current?.getAttribute('aria-label') ?? undefined),
   )
 
   const state: RadioRootState = mergeGetterState(field.state, {

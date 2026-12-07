@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web'
 import { createEffect } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
@@ -23,7 +24,7 @@ export const [ToolbarRootContextProvider, useToolbarRootContext] =
 export function useToolbarCompositeItem(
   element: Accessor<HTMLElement | null>,
   itemDisabled: Accessor<boolean>,
-  tabIndexProp: Accessor<number | string | boolean | undefined>,
+  tabIndexProp: Accessor<number | string | JSX.RemoveAttribute>,
 ): { compositeItem: ToolbarCompositeItem; tabIndex: () => number | string } {
   const rootContext = useToolbarRootContext()
 

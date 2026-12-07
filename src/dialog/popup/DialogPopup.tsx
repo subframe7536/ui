@@ -64,7 +64,7 @@ export function DialogPopup(props: DialogPopupProps): JSX.Element {
 
   const { el, setEl, handleKeyDown } = createDialogPopupBehavior({
     ctx,
-    id: () => (typeof props.id === 'string' ? props.id : undefined),
+    id: () => props.id,
     initialFocus: () => props.initialFocus,
     finalFocus: () => props.finalFocus,
     defaultInitialFocus: 'content',

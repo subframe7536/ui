@@ -597,8 +597,8 @@ export interface ResolveFieldAriaPropsOptions<TInvalid = JSX.AriaAttributes['ari
   disabled: Accessor<boolean>
   stateInvalid: () => boolean
   externalAriaInvalid: Accessor<TInvalid>
-  externalAriaDescribedBy: Accessor<unknown>
-  getAriaDescribedBy: (ext?: string) => string | undefined
+  externalAriaDescribedBy: Accessor<string | JSX.RemoveAttribute>
+  getAriaDescribedBy: (ext?: string | JSX.RemoveAttribute) => string | undefined
 }
 
 /**
@@ -610,14 +610,10 @@ export function resolveFieldAriaProps<TInvalid = JSX.AriaAttributes['aria-invali
   ariaInvalid: () => TInvalid | 'true' | undefined
   ariaDescribedBy: () => string | undefined
 } {
-  const extDescribedBy = (): string | undefined => {
-    const val = options.externalAriaDescribedBy()
-    return typeof val === 'string' ? val : undefined
-  }
   const validationProps = () =>
     options.validation.getValidationProps(options.disabled(), {
       'aria-invalid': options.externalAriaInvalid(),
-      'aria-describedby': options.getAriaDescribedBy(extDescribedBy()),
+      'aria-describedby': options.getAriaDescribedBy(options.externalAriaDescribedBy()),
     })
 
   const ariaInvalid = (): TInvalid | 'true' | undefined => {
@@ -640,7 +636,7 @@ export function resolveFieldAriaProps<TInvalid = JSX.AriaAttributes['aria-invali
     if (typeof fromValidation === 'string' && fromValidation) {
       return fromValidation
     }
-    return options.getAriaDescribedBy(extDescribedBy())
+    return options.getAriaDescribedBy(options.externalAriaDescribedBy())
   }
 
   return { ariaInvalid, ariaDescribedBy }

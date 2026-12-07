@@ -70,7 +70,7 @@ export function Input(props: InputProps): JSX.Element {
   const disabled = (): boolean => Boolean(field.disabled() || props.disabled)
   const propName = (): string | undefined => toOptionalString(props.name)
   const name = (): string | undefined => field.name() ?? propName()
-  const id = useLabelableId({ id: () => toOptionalString(props.id) })
+  const id = useLabelableId({ id: () => props.id })
 
   const isControlled = (): boolean => props.value !== undefined
   const serializedValue = (): string | undefined => serializeValue(props.value)

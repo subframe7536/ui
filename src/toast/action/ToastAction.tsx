@@ -38,11 +38,8 @@ export function ToastAction(props: ToastActionProps): JSX.Element {
   const button = createButtonBehavior({
     disabled: isDisabled,
     nativeButton: isNativeButton,
-    tabIndex: () => {
-      const value = props.tabindex ?? actionProps()?.tabindex
-      return typeof value === 'number' || typeof value === 'string' ? value : undefined
-    },
-    type: () => (props.type ?? actionProps()?.type) as 'button' | 'submit' | 'reset' | undefined,
+    tabIndex: () => props.tabindex ?? actionProps()?.tabindex,
+    type: () => props.type ?? actionProps()?.type,
   })
 
   const state: ToastActionState = {

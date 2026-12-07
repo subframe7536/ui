@@ -166,19 +166,16 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   const button = createButtonBehavior({
     disabled,
     nativeButton: isNativeButton,
-    tabIndex: () =>
-      typeof props.tabindex === 'number' || typeof props.tabindex === 'string'
-        ? props.tabindex
-        : undefined,
+    tabIndex: () => props.tabindex,
   })
 
   const ariaLabelledBy = useAriaLabelledBy(
-    () => (typeof props['aria-labelledby'] === 'string' ? props['aria-labelledby'] : undefined),
+    () => props['aria-labelledby'],
     labelable.labelId,
     inputElement,
     () => !isNativeButton(),
     hiddenInputId,
-    () => (typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined),
+    () => props['aria-label'],
   )
 
   const state: SwitchRootState = mergeGetterState(field.state, {
