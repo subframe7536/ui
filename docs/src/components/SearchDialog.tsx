@@ -153,7 +153,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
     event.preventDefault()
 
     const [targetPath, targetHash] = entry.url.split('#')
-    const currentPath = stripBase(location.pathname)
+    const currentPath = stripBase(location.pathname).replace(/\/+$/, '') || '/'
     props.onOpenChange(false)
 
     if (currentPath === targetPath && targetHash) {
@@ -165,7 +165,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
       return
     }
 
-    navigate(entry.url)
+    navigate(withBase(entry.url))
   }
 
   return (
