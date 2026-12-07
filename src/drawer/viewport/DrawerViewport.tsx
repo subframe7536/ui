@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useDialogPortalContext } from '../../dialog/portal/DialogPortalContext'
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
@@ -116,12 +117,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
   const [swipeRelease, setSwipeRelease] = createSignal<number | null>(null)
 
-  createEffect(el, (node) => {
-    drawerCtx.setViewportElement(node)
-    return () => {
-      drawerCtx.setViewportElement(undefined)
-    }
-  })
+  const viewportRef = createElementSetterRef(drawerCtx.setViewportElement)
 
   const visualStateStore = providerContext?.visualStateStore
   const nestedDrawerOpen = createMemo(() => drawerCtx.nestedChannel.openCount() > 0)
@@ -940,7 +936,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       data-nested={drawerCtx.nested() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, viewportRef, (node) => setEl(node)]}
       onPointerDown={composeHandlers(props.onPointerDown, (event) => {
         lastPointerType = event.pointerType
         ignoreNextTouchStartFromPen = event.pointerType === 'pen'
