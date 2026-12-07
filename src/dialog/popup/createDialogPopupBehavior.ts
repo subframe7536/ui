@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import {
@@ -79,9 +80,11 @@ export function createDialogPopupBehavior(
   const { ctx } = options
   const [el, setElSignal] = createSignal<HTMLElement>()
   const transitionRef = ctx.transition.createElementRef()
+  const popupRef = createElementSetterRef(ctx.setPopupElement)
   const setEl = (node: HTMLElement | undefined): void => {
     if (node) {
       transitionRef(node)
+      popupRef(node)
     }
     setElSignal(node)
   }
@@ -89,16 +92,6 @@ export function createDialogPopupBehavior(
   createEffect(options.id, (id) => {
     if (typeof id === 'string' && id) {
       ctx.setPopupId(id)
-    }
-  })
-
-  createEffect(el, (node) => {
-    ctx.setPopupElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      ctx.setPopupElement(undefined)
     }
   })
 

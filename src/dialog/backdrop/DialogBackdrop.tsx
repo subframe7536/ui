@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -31,22 +32,10 @@ export interface DialogBackdropProps extends BaseUIComponentProps<'div', DialogB
  */
 export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
   const ctx = useDialogContext()
-  const [el, setEl] = createSignal<HTMLElement>()
   const transitionRef = ctx.transition.createElementRef()
+  const backdropRef = createElementSetterRef(ctx.setBackdropElement, ctx.backdropElement)
 
   const shouldRender = () => Boolean(props.forceRender) || !ctx.nested()
-
-  createEffect(el, (node) => {
-    if (!node) {
-      return
-    }
-    ctx.setBackdropElement(node)
-    return () => {
-      if (untrack(ctx.backdropElement) === node) {
-        ctx.setBackdropElement(undefined)
-      }
-    }
-  })
 
   const state: DialogBackdropState = {
     get open() {
@@ -68,7 +57,7 @@ export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
         hidden={!ctx.mounted() ? true : undefined}
         {...ctx.transition.dataAttrs}
         {...rest}
-        ref={[props.ref, transitionRef, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef, backdropRef]}
         baseStyle={{ 'user-select': 'none', '-webkit-user-select': 'none' }}
       />
     </Show>

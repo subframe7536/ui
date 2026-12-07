@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId } from '../../internals/utils'
@@ -18,7 +19,6 @@ export interface MenuListProps extends BaseUIComponentProps<'div', MenuListState
  */
 export function MenuList(props: MenuListProps): JSX.Element {
   const ctx = useMenuRootContext()
-  const [el, setEl] = createSignal<HTMLElement>()
   const id = createId(() => props.id, 'menu-list')
 
   createEffect(id, (nextId) => {
@@ -30,14 +30,7 @@ export function MenuList(props: MenuListProps): JSX.Element {
     }
   })
 
-  createEffect(el, (node) => {
-    ctx.setListElement(node)
-    return () => {
-      if (untrack(ctx.listElement) === node) {
-        ctx.setListElement(undefined)
-      }
-    }
-  })
+  const listRef = createElementSetterRef(ctx.setListElement, ctx.listElement)
 
   const ariaLabelledBy = createMemo(() => {
     if (props['aria-labelledby'] !== undefined) {
@@ -60,7 +53,7 @@ export function MenuList(props: MenuListProps): JSX.Element {
       aria-orientation={ctx.orientation() === 'horizontal' ? 'horizontal' : undefined}
       aria-labelledby={ariaLabelledBy()}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, listRef]}
     />
   )
 }

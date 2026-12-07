@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
@@ -36,14 +37,7 @@ export interface MenuArrowProps extends BaseUIComponentProps<'div', MenuArrowSta
 export function MenuArrow(props: MenuArrowProps): JSX.Element {
   const ctx = useMenuRootContext()
   const positioner = useMenuPositionerContext()
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    positioner.setArrowElement(node)
-    return () => {
-      positioner.setArrowElement(undefined)
-    }
-  })
+  const arrowRef = createElementSetterRef(positioner.setArrowElement)
 
   const state: MenuArrowState = {
     get open() {
@@ -73,7 +67,7 @@ export function MenuArrow(props: MenuArrowProps): JSX.Element {
       data-align={ctx.align()}
       data-uncentered={positioner.arrowUncentered() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, arrowRef]}
       baseStyle={positioner.arrowStyles()}
     />
   )

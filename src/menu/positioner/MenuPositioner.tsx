@@ -2,6 +2,7 @@ import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
@@ -135,12 +136,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
   const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
 
-  createEffect(el, (node) => {
-    ctx.setPositionerElement(node)
-    return () => {
-      ctx.setPositionerElement(undefined)
-    }
-  })
+  const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
   const isContextMenuRoot = createMemo(() => ctx.parent().type === 'context-menu')
   const requestedSide = createMemo<Side>(() => {
@@ -354,7 +350,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
         data-align={ctx.align()}
         data-anchor-hidden={anchorHidden() ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
     </MenuPositionerProvider>
