@@ -145,13 +145,6 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     notifyOnTriggerSwitchWhileOpen: true,
     onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
     onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
-    mapHandleTrigger: (handleTrigger) => ({
-      id: handleTrigger.id,
-      element: handleTrigger.element,
-      payload: handleTrigger.payload,
-      closeOnClick: () => true,
-      closeDelay: () => 0,
-    }),
     onOpenWillCommit(nextOpen) {
       if (nextOpen) {
         hover.cancelClose()
