@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
@@ -52,21 +53,13 @@ export interface ComboboxInputGroupProps extends BaseUIComponentProps<
 export function ComboboxInputGroup(props: ComboboxInputGroupProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const fieldCtx = useFieldRootContext()
-  const [el, setEl] = createSignal<HTMLElement>()
   const [pressed, setPressed] = createSignal(false)
 
   const popupSide = createMemo(() => usePopupSide(ctx))
   const listEmpty = createMemo(() => useListEmpty())
   const placeholder = createMemo(() => !ctx.hasSelectedValue())
 
-  createEffect(el, (node) => {
-    ctx.setInputGroupElement(node)
-    return () => {
-      if (untrack(ctx.inputGroupElement) === node) {
-        ctx.setInputGroupElement(undefined)
-      }
-    }
-  })
+  const inputGroupRef = createElementSetterRef(ctx.setInputGroupElement, ctx.inputGroupElement)
 
   const state: ComboboxInputGroupState = mergeGetterState(fieldCtx.state, {
     get open() {
@@ -109,7 +102,7 @@ export function ComboboxInputGroup(props: ComboboxInputGroupProps): JSX.Element 
       data-list-empty={listEmpty() ? '' : undefined}
       data-placeholder={ctx.selectionMode() !== 'none' && placeholder() ? '' : undefined}
       {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[props.ref, inputGroupRef]}
       onMouseDown={composeHandlers(props.onMouseDown, (event) => {
         setPressed(true)
         handleInputPress(event, ctx, untrack(ctx.disabled))

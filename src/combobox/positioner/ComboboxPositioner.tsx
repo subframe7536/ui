@@ -1,7 +1,8 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { Render } from '../../internals/render'
@@ -122,14 +123,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
   const ctx = useComboboxRootContext()
   const [el, setEl] = createSignal<HTMLElement>()
 
-  createEffect(el, (node) => {
-    ctx.setPositionerElement(node)
-    return () => {
-      if (untrack(ctx.positionerElement) === node) {
-        ctx.setPositionerElement(undefined)
-      }
-    }
-  })
+  const positionerRef = createElementSetterRef(ctx.setPositionerElement, ctx.positionerElement)
 
   const requestedSide = createMemo<Side>(() => props.side ?? 'bottom')
   const requestedAlign = createMemo<Align>(() => props.align ?? 'start')
@@ -255,7 +249,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         data-empty={empty() ? '' : undefined}
         data-instant={ctx.instantType()}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
     </ComboboxPositionerContextProvider>

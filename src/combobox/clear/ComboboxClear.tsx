@@ -1,7 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, Show, untrack } from 'solid-js'
+import { createMemo, omit, Show } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
+import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import { createTransitionStatus } from '../../internals/transition-status'
@@ -50,8 +51,6 @@ export interface ComboboxClearProps
  */
 export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
   const ctx = useComboboxRootContext()
-  const [el, setEl] = createSignal<HTMLButtonElement>()
-
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
   const visible = createMemo(() => {
     if (ctx.selectionMode() === 'none') {
@@ -62,20 +61,12 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
 
   const transition = createTransitionStatus({
     open: visible,
-    element: el,
   })
-
-  createEffect(el, (node) => {
-    ctx.setClearElement(node)
-    if (!node) {
-      return
-    }
-    return () => {
-      if (untrack(ctx.clearElement) === node) {
-        ctx.setClearElement(undefined)
-      }
-    }
-  })
+  const transitionRef = transition.createElementRef()
+  const clearElRef = createElementSetterRef<HTMLButtonElement>(
+    ctx.setClearElement,
+    ctx.clearElement,
+  )
 
   const buttonBehavior = createButtonBehavior({
     nativeButton: () =>
@@ -133,7 +124,7 @@ export function ComboboxClear(props: ComboboxClearProps): JSX.Element {
         data-starting-style={transition.transitionStatus() === 'starting' ? '' : undefined}
         data-ending-style={transition.transitionStatus() === 'ending' ? '' : undefined}
         {...rest}
-        ref={[props.ref, (node) => setEl(node)]}
+        ref={[props.ref, transitionRef, clearElRef]}
         onMouseDown={composeHandlers(props.onMouseDown, (event) => {
           event.preventDefault()
         })}
