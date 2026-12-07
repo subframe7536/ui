@@ -1,34 +1,56 @@
 # @subf/ui
 
-Unstyled, accessible SolidJS 2.0 UI primitives aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, `data-*` DOM attributes, file structure (`src/` mirrors `packages/react/src/`), and export surface — powered directly by SolidJS 2.0's fine-grained reactivity with zero styling in `src/` and only `@floating-ui/dom` as a runtime dependency.
+Unstyled, accessible UI primitives built natively for **SolidJS 2.0**, inspired by [Base UI](https://base-ui.com) ergonomics.
 
-## Coverage (41 / 41 Base UI Modules)
+- **Native SolidJS 2.0** — Direct Solid 2 JSX, fine-grained reactivity, `omit()` prop forwarding, and native ref arrays without React adapter overhead.
+- **Zero shipped CSS** — Style with UnoCSS, Tailwind CSS, CSS Modules, or plain CSS via `data-*` state attributes, CSS variables, and functional `class`/`style` props.
+- **Tree-shakeable** — Subpath entries for every module (`@subf/ui/<component>`) with `sideEffects: false` and only `@floating-ui/dom` as a runtime dependency.
 
-- **Providers (2)**: `CSPProvider`, `DirectionProvider`
-- **Leaf & Display (5)**: `Avatar`, `Button`, `Meter`, `Progress`, `Separator`
-- **Forms & Inputs (18)**: `Autocomplete`, `Checkbox`, `CheckboxGroup`, `Combobox`, `Field`, `Fieldset`, `Form`, `Input`, `NumberField`, `OTPField`, `PasswordField`, `Radio`, `RadioGroup`, `Select`, `Slider`, `Switch`, `Toggle`, `ToggleGroup`
-- **Disclosure & Layout (5)**: `Accordion`, `Collapsible`, `ScrollArea`, `Tabs`, `Toolbar`
-- **Overlays, Menus & Feedback (11)**: `AlertDialog`, `ContextMenu`, `Dialog`, `Drawer`, `Menu`, `Menubar`, `NavigationMenu`, `Popover`, `PreviewCard`, `Toast`, `Tooltip`
+## Quick Start
 
-## Exports
+### Install
 
-- `@subf/ui` — Root barrel re-exporting all 41 public modules and shared public types
-- `@subf/ui/<module>` — Dedicated subpath entry for every module (e.g. `@subf/ui/dialog`, `@subf/ui/select`, `@subf/ui/menu`, `@subf/ui/combobox`, `@subf/ui/slider`, `@subf/ui/toast`, `@subf/ui/direction-provider`, `@subf/ui/csp-provider`), shipping `.mjs`, `.jsx`, and `.d.mts` with `sideEffects: false`
-- `@subf/ui/types` — Public shared types (`BaseUIEvent`, `BaseUIChangeEventDetails`, `ComponentRenderFn`, `BaseUIComponentProps`, etc.)
+```bash
+pnpm add @subf/ui solid-js @solidjs/web
+```
+
+### Usage
+
+Import components from their subpath entry (recommended) or from `@subf/ui`:
+
+```tsx
+import { Dialog } from '@subf/ui/dialog'
+
+export function App() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger class="rounded-lg border px-3.5 py-2 text-sm font-medium">
+        Open dialog
+      </Dialog.Trigger>
+
+      <Dialog.Portal>
+        <Dialog.Backdrop class="fixed inset-0 bg-black/40 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+        <Dialog.Viewport class="fixed inset-0 flex items-center justify-center p-4">
+          <Dialog.Popup class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl transition-all data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+            <Dialog.Title class="text-base font-semibold">Notifications</Dialog.Title>
+            <Dialog.Description class="mt-2 text-sm text-gray-600">
+              You are all caught up.
+            </Dialog.Description>
+            <div class="mt-6 flex justify-end">
+              <Dialog.Close class="rounded-lg border px-3 py-1.5 text-sm">Close</Dialog.Close>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
 
 ## Documentation
 
-- [Agent & Review Guidelines](./AGENTS.md)
-- [Architecture & Base UI Mapping](./docs/architecture.md)
-- [Migration Status](./.agents/status.md)
+Full component references, interactive demos, and guides are available at [subframe7536.github.io/ui](https://subframe7536.github.io/ui/).
 
-## Development
+## License
 
-```bash
-pnpm install
-pnpm run qa
-pnpm run test
-pnpm run build
-pnpm run docs:build
-pnpm run check:parity
-```
+MIT

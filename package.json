@@ -246,7 +246,8 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "dev": "pnpm --filter @subf/ui-docs dev",
@@ -262,7 +263,8 @@
     "check:parity": "node scripts/check-parity.mjs",
     "docs:generate": "node scripts/generate-docs-api.mjs",
     "docs:validate": "node scripts/generate-docs-api.mjs --check",
-    "docs:check-console": "node scripts/check-docs-console.mjs"
+    "docs:check-console": "node scripts/check-docs-console.mjs",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0"
