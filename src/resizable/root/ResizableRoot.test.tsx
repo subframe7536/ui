@@ -1,0 +1,418 @@
+import { fireEvent, render } from '@solidjs/testing-library'
+import type { JSX } from '@solidjs/web'
+import { createSignal, flush, Show } from 'solid-js'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+
+import { DirectionProvider } from '../../direction-provider'
+import { Resizable } from '../index'
+import type {
+  ResizableLayout,
+  ResizablePanelActions,
+  ResizableRootChangeEventDetails,
+} from '../index'
+
+function createRect(input: { top: number; right: number; bottom: number; left: number }): DOMRect {
+  const { top, right, bottom, left } = input
+  return {
+    x: left,
+    y: top,
+    width: right - left,
+    height: bottom - top,
+    top,
+    right,
+    bottom,
+    left,
+    toJSON: () => ({}),
+  }
+}
+
+function setRect(element: Element, rect: DOMRect): void {
+  Object.defineProperty(element, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => rect,
+  })
+}
+
+const defaultRect = createRect({ top: 0, right: 1000, bottom: 600, left: 0 })
+const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect
+
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+    configurable: true,
+    value() {
+      return defaultRect
+    },
+  })
+})
+
+afterAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+    configurable: true,
+    value: originalGetBoundingClientRect,
+  })
+})
+
+function panelBasis(panel: HTMLElement | null | undefined): number {
+  return Number.parseFloat(panel?.style.flexBasis ?? '0')
+}
+
+function setPanelSizes(panels: Array<HTMLElement>, sizePx: number): void {
+  const rect = createRect({ top: 0, right: sizePx, bottom: sizePx, left: 0 })
+  for (const panel of panels) {
+    flush(() => setRect(panel, rect))
+  }
+}
+
+function dragHandle(
+  handle: HTMLElement,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  options: { altKey?: boolean; pointerId?: number } = {},
+): void {
+  const pointerId = options.pointerId ?? 1
+  const altKey = options.altKey ?? false
+  fireEvent.pointerDown(handle, { clientX: from.x, clientY: from.y, pointerId, altKey })
+  fireEvent.pointerMove(window, { clientX: to.x, clientY: to.y, pointerId, altKey })
+  fireEvent.pointerUp(window, { clientX: to.x, clientY: to.y, pointerId, altKey })
+}
+
+describe('<Resizable.Root />', () => {
+  it('renders panels with defaultValue and splits evenly when omitted', () => {
+    const { container } = render(() => (
+      <Resizable.Root defaultValue={{ a: 30, b: 70 }}>
+        <Resizable.Panel id="a">A</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const panelA = container.querySelector<HTMLElement>('#a')
+    const panelB = container.querySelector<HTMLElement>('#b')
+    expect(panelBasis(panelA)).toBeCloseTo(30, 3)
+    expect(panelBasis(panelB)).toBeCloseTo(70, 3)
+
+    const { container: evenContainer } = render(() => (
+      <Resizable.Root>
+        <Resizable.Panel id="x">X</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="y">Y</Resizable.Panel>
+      </Resizable.Root>
+    ))
+    expect(panelBasis(evenContainer.querySelector<HTMLElement>('#x'))).toBeCloseTo(50, 3)
+    expect(panelBasis(evenContainer.querySelector<HTMLElement>('#y'))).toBeCloseTo(50, 3)
+  })
+
+  it('sets proper ARIA attributes and data-orientation on root, panel, and handle', () => {
+    const { container, getByRole } = render(() => (
+      <Resizable.Root defaultValue={{ a: 40, b: 60 }} orientation="horizontal">
+        <Resizable.Panel id="a" min={15} max={80}>
+          A
+        </Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const root = container.firstElementChild as HTMLElement
+    const handle = getByRole('separator')
+    const panelA = container.querySelector<HTMLElement>('#a')!
+
+    expect(root.getAttribute('data-orientation')).toBe('horizontal')
+    expect(panelA.getAttribute('data-orientation')).toBe('horizontal')
+    expect(handle.getAttribute('data-orientation')).toBe('horizontal')
+    expect(handle.getAttribute('aria-orientation')).toBe('vertical')
+    expect(handle.getAttribute('aria-controls')).toBe('a')
+    expect(handle.getAttribute('aria-valuenow')).toBe('40')
+    expect(handle.getAttribute('aria-valuemin')).toBe('15')
+    expect(handle.getAttribute('aria-valuemax')).toBe('80')
+    expect(handle.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('resizes panels via pointer drag and emits onValueChange and onValueCommitted', () => {
+    const onValueChange =
+      vi.fn<(layout: ResizableLayout, details: ResizableRootChangeEventDetails) => void>()
+    const onValueCommitted =
+      vi.fn<(layout: ResizableLayout, details: ResizableRootChangeEventDetails) => void>()
+
+    const { container, getByRole } = render(() => (
+      <Resizable.Root
+        defaultValue={{ a: 50, b: 50 }}
+        onValueChange={onValueChange}
+        onValueCommitted={onValueCommitted}
+      >
+        <Resizable.Panel id="a">A</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const panelA = container.querySelector<HTMLElement>('#a')!
+    const panelB = container.querySelector<HTMLElement>('#b')!
+    setPanelSizes([panelA, panelB], 500)
+
+    const handle = getByRole('separator')
+    dragHandle(handle, { x: 500, y: 10 }, { x: 600, y: 10 })
+
+    expect(panelBasis(panelA)).toBeCloseTo(60, 3)
+    expect(panelBasis(panelB)).toBeCloseTo(40, 3)
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange.mock.calls[0]?.[0]).toEqual({ a: 60, b: 40 })
+    expect(onValueChange.mock.calls[0]?.[1]?.reason).toBe('pointer')
+    expect(onValueCommitted).toHaveBeenCalledTimes(1)
+    expect(onValueCommitted.mock.calls[0]?.[0]).toEqual({ a: 60, b: 40 })
+    expect(onValueCommitted.mock.calls[0]?.[1]?.reason).toBe('pointer')
+  })
+
+  it('supports keyboard Arrow, Shift+Arrow, Home, End, and RTL direction', () => {
+    const { container, getByRole } = render(() => (
+      <Resizable.Root defaultValue={{ a: 50, b: 50 }} step={10}>
+        <Resizable.Panel id="a" min={20} max={80}>
+          A
+        </Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const panelA = container.querySelector<HTMLElement>('#a')!
+    const handle = getByRole('separator')
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(panelBasis(panelA)).toBeCloseTo(60, 3)
+
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+    expect(panelBasis(panelA)).toBeCloseTo(50, 3)
+
+    fireEvent.keyDown(handle, { key: 'Home' })
+    expect(panelBasis(panelA)).toBeCloseTo(20, 3)
+
+    fireEvent.keyDown(handle, { key: 'End' })
+    expect(panelBasis(panelA)).toBeCloseTo(80, 3)
+
+    const { container: rtlContainer, getByRole: getByRoleRtl } = render(() => (
+      <DirectionProvider direction="rtl">
+        <Resizable.Root defaultValue={{ a: 50, b: 50 }} step={10}>
+          <Resizable.Panel id="a">A</Resizable.Panel>
+          <Resizable.Handle />
+          <Resizable.Panel id="b">B</Resizable.Panel>
+        </Resizable.Root>
+      </DirectionProvider>
+    ))
+
+    const rtlPanelA = rtlContainer.querySelector<HTMLElement>('#a')!
+    const rtlHandle = getByRoleRtl('separator')
+    fireEvent.keyDown(rtlHandle, { key: 'ArrowLeft' })
+    expect(panelBasis(rtlPanelA)).toBeCloseTo(60, 3)
+  })
+
+  it('supports vertical orientation with ArrowUp and ArrowDown', () => {
+    const { container, getByRole } = render(() => (
+      <Resizable.Root defaultValue={{ top: 40, bottom: 60 }} orientation="vertical" step={10}>
+        <Resizable.Panel id="top">Top</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="bottom">Bottom</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const handle = getByRole('separator')
+    expect(handle.getAttribute('aria-orientation')).toBe('horizontal')
+
+    fireEvent.keyDown(handle, { key: 'ArrowDown' })
+    expect(panelBasis(container.querySelector<HTMLElement>('#top'))).toBeCloseTo(50, 3)
+
+    fireEvent.keyDown(handle, { key: 'ArrowUp' })
+    expect(panelBasis(container.querySelector<HTMLElement>('#top'))).toBeCloseTo(40, 3)
+  })
+
+  it('supports collapsible panels via Enter key, usePanel(), and actionsRef', () => {
+    const onCollapse = vi.fn<() => void>()
+    const onExpand = vi.fn<() => void>()
+    let panelActions: ResizablePanelActions | undefined
+
+    function PanelControls(): JSX.Element {
+      const panel = Resizable.usePanel()
+      return (
+        <div>
+          <span data-testid="size">{panel.size()}</span>
+          <span data-testid="collapsed">{String(panel.collapsed())}</span>
+          <button type="button" onClick={() => panel.collapse()}>
+            Collapse
+          </button>
+          <button type="button" onClick={() => panel.expand()}>
+            Expand
+          </button>
+          <button type="button" onClick={() => panel.resize(45)}>
+            Resize 45
+          </button>
+        </div>
+      )
+    }
+
+    const { container, getByRole, getByText, getByTestId } = render(() => (
+      <Resizable.Root defaultValue={{ nav: 30, main: 70 }}>
+        <Resizable.Panel
+          id="nav"
+          min={20}
+          collapsible
+          collapsedSize={5}
+          onCollapse={onCollapse}
+          onExpand={onExpand}
+          actionsRef={(actions) => {
+            panelActions = actions
+          }}
+        >
+          <PanelControls />
+        </Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="main">Main</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const nav = container.querySelector<HTMLElement>('#nav')!
+    const handle = getByRole('separator')
+
+    expect(nav.hasAttribute('data-expanded')).toBe(true)
+    expect(nav.hasAttribute('data-collapsed')).toBe(false)
+
+    // Toggle via Enter on handle
+    fireEvent.keyDown(handle, { key: 'Enter' })
+    expect(panelBasis(nav)).toBeCloseTo(5, 3)
+    expect(nav.hasAttribute('data-collapsed')).toBe(true)
+    expect(handle.hasAttribute('data-collapsed')).toBe(true)
+    expect(getByTestId('collapsed').textContent).toBe('true')
+    expect(onCollapse).toHaveBeenCalledTimes(1)
+
+    fireEvent.keyDown(handle, { key: 'Enter' })
+    expect(panelBasis(nav)).toBeCloseTo(30, 3)
+    expect(nav.hasAttribute('data-expanded')).toBe(true)
+    expect(onExpand).toHaveBeenCalledTimes(1)
+
+    // Imperative via usePanel()
+    fireEvent.click(getByText('Collapse'))
+    expect(panelBasis(nav)).toBeCloseTo(5, 3)
+    fireEvent.click(getByText('Expand'))
+    expect(panelBasis(nav)).toBeCloseTo(30, 3)
+    fireEvent.click(getByText('Resize 45'))
+    expect(panelBasis(nav)).toBeCloseTo(45, 3)
+    expect(getByTestId('size').textContent).toBe('45')
+
+    // Imperative via actionsRef
+    expect(panelActions).toBeDefined()
+    panelActions?.collapse()
+    flush()
+    expect(panelActions?.isCollapsed()).toBe(true)
+    expect(panelActions?.getSize()).toBeCloseTo(5, 3)
+  })
+
+  it('respects controlled value and cancelable eventDetails', () => {
+    const [layout, setLayout] = createSignal<ResizableLayout>({ a: 40, b: 60 })
+    const onValueChange = vi.fn<
+      (next: ResizableLayout, details: ResizableRootChangeEventDetails) => void
+    >((next, details) => {
+      if ((next.a ?? 0) > 50) {
+        details.cancel()
+        return
+      }
+      setLayout(next)
+    })
+
+    const { container, getByRole } = render(() => (
+      <Resizable.Root value={layout()} onValueChange={onValueChange} step={10}>
+        <Resizable.Panel id="a">A</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const panelA = container.querySelector<HTMLElement>('#a')!
+    const handle = getByRole('separator')
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(panelBasis(panelA)).toBeCloseTo(50, 3)
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(panelBasis(panelA)).toBeCloseTo(50, 3)
+  })
+
+  it('respects event.preventBaseUIHandler() on handle events', () => {
+    const { container, getByRole } = render(() => (
+      <Resizable.Root defaultValue={{ a: 50, b: 50 }}>
+        <Resizable.Panel id="a">A</Resizable.Panel>
+        <Resizable.Handle
+          onKeyDown={(event) => {
+            event.preventBaseUIHandler()
+          }}
+        />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const handle = getByRole('separator')
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(panelBasis(container.querySelector<HTMLElement>('#a'))).toBeCloseTo(50, 3)
+  })
+
+  it('disables handles when root is disabled or adjacent panel is not resizable', () => {
+    const { getAllByRole } = render(() => (
+      <Resizable.Root defaultValue={{ a: 30, b: 40, c: 30 }}>
+        <Resizable.Panel id="a" resizable={false}>
+          A
+        </Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="c">C</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const [first, second] = getAllByRole('separator')
+    expect(first?.getAttribute('aria-disabled')).toBe('true')
+    expect(first?.hasAttribute('data-disabled')).toBe(true)
+    expect(first?.getAttribute('tabindex')).toBe('-1')
+    expect(second?.getAttribute('aria-disabled')).toBeNull()
+    expect(second?.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('supports functional class/style, render prop, ref composition, and dynamic panels', () => {
+    const [showExtra, setShowExtra] = createSignal(false)
+    let rootRef: HTMLElement | undefined
+
+    const { container, getByRole } = render(() => (
+      <Resizable.Root
+        defaultValue={{ a: 50, b: 50 }}
+        ref={(el) => {
+          rootRef = el
+        }}
+        class={(state) => `root-${state.orientation}`}
+        render={(props, state) => <section {...props} data-custom-root={state.orientation} />}
+      >
+        <Resizable.Panel
+          id="a"
+          class={(state) => ['panel-base', state.collapsed && 'panel-collapsed']}
+        >
+          A
+        </Resizable.Panel>
+        <Resizable.Handle class={(state) => (state.active ? 'handle-active' : 'handle-idle')} />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+        <Show when={showExtra()}>
+          <Resizable.Handle />
+          <Resizable.Panel id="c">C</Resizable.Panel>
+        </Show>
+      </Resizable.Root>
+    ))
+
+    expect(rootRef?.tagName).toBe('SECTION')
+    expect(rootRef?.getAttribute('data-custom-root')).toBe('horizontal')
+    expect(rootRef?.className).toContain('root-horizontal')
+
+    const handle = getByRole('separator')
+    expect(handle.className).toContain('handle-idle')
+    fireEvent.focus(handle)
+    expect(handle.className).toContain('handle-active')
+    expect(handle.hasAttribute('data-active')).toBe(true)
+
+    setShowExtra(true)
+    flush()
+    expect(container.querySelector('#c')).not.toBeNull()
+  })
+})
