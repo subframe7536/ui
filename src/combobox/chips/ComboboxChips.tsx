@@ -23,24 +23,24 @@ export interface ComboboxChipsProps extends BaseUIComponentProps<'div', Combobox
  */
 export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
   const ctx = useComboboxRootContext()
-  const chipsRef: { current: Array<HTMLElement | null> } = { current: [] }
+  let chips: Array<HTMLElement | null> = []
 
   const sortChips = () => {
-    chipsRef.current.sort(compareDomPosition)
+    chips.sort(compareDomPosition)
   }
 
   const registerChip = (chipEl: HTMLElement) => {
-    if (!chipsRef.current.includes(chipEl)) {
-      chipsRef.current.push(chipEl)
+    if (!chips.includes(chipEl)) {
+      chips.push(chipEl)
       sortChips()
     }
     return () => {
-      chipsRef.current = chipsRef.current.filter((item) => item !== chipEl)
+      chips = chips.filter((item) => item !== chipEl)
     }
   }
 
   const getChipIndex = (chipEl: HTMLElement): number => {
-    return chipsRef.current.indexOf(chipEl)
+    return chips.indexOf(chipEl)
   }
 
   const chipsElRef = createElementSetterRef(ctx.setChipsElement, ctx.chipsElement)
@@ -48,7 +48,7 @@ export function ComboboxChips(props: ComboboxChipsProps): JSX.Element {
   const rest = omit(props, 'ref', 'onMouseDown')
 
   return (
-    <ComboboxChipsContextProvider value={{ chipsRef, registerChip, getChipIndex }}>
+    <ComboboxChipsContextProvider value={{ getChips: () => chips, registerChip, getChipIndex }}>
       <Render
         defaultTag="div"
         role={ctx.hasSelectionChips() ? 'toolbar' : undefined}

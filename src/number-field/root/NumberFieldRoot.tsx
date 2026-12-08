@@ -284,18 +284,20 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     ownedWrite: true,
   })
   const [hiddenInputElement, setHiddenInputElement] = createSignal<HTMLInputElement | null>(null)
-  const hiddenInputRefObj: { current: HTMLInputElement | null } = { current: null }
+  let hiddenInputEl: HTMLInputElement | null = null
 
-  // Synchronous mirror of the latest value across press-and-hold ticks before Solid 2 flushes signals.
-  const valueRef: { current: number | null } = { current: untrack(value) }
-  const hasPendingCommitRef = { current: false }
-  const allowInputSyncRef = { current: true }
-  const lastChangedValueRef: { current: number | null } = { current: null }
+  // Synchronous mirror of the latest uncontrolled value across press-and-hold ticks before Solid 2 flushes signals.
+  let latestUncontrolledValue: number | null = untrack(() => props.defaultValue ?? null)
+  let hasPendingCommit = false
+  let allowInputSync = true
+  let lastChangedValue: number | null = null
+
+  const getLatestValue = (): number | null =>
+    untrack(isControlled) ? untrack(value) : latestUncontrolledValue
 
   createEffect(
     () => value(),
     (currentValue) => {
-      valueRef.current = currentValue
       field.setFilled(currentValue !== null)
     },
   )
@@ -317,7 +319,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     nextValue: number | null,
     eventDetails: NumberFieldRoot.CommitEventDetails,
   ): void => {
-    hasPendingCommitRef.current = false
+    hasPendingCommit = false
     props.onValueCommitted?.(nextValue, eventDetails)
   }
 
@@ -418,7 +420,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     const currentValue = untrack(value)
     const shouldFireChange =
       validatedValue !== currentValue ||
-      (isInputReason && (unvalidatedValue !== currentValue || allowInputSyncRef.current === false))
+      (isInputReason && (unvalidatedValue !== currentValue || allowInputSync === false))
 
     if (shouldFireChange) {
       props.onValueChange?.(validatedValue, details)
@@ -429,17 +431,15 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
 
       if (!untrack(isControlled)) {
         setUncontrolledValue(validatedValue)
-        valueRef.current = validatedValue
-      } else {
-        valueRef.current = untrack(value)
+        latestUncontrolledValue = validatedValue
       }
       field.setDirty(validatedValue !== untrack(field.validityData).initialValue)
-      hasPendingCommitRef.current = true
+      hasPendingCommit = true
     }
 
-    lastChangedValueRef.current = validatedValue
+    lastChangedValue = validatedValue
 
-    if (allowInputSyncRef.current) {
+    if (allowInputSync) {
       const nextValue = untrack(isControlled) ? untrack(value) : validatedValue
       setInputValue(formatNumber(nextValue, untrack(locale), untrack(format)))
     }
@@ -452,7 +452,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     { direction, currentValue, event, reason }: IncrementValueParameters,
   ): boolean => {
     const prevValue =
-      currentValue === undefined || currentValue === null ? valueRef.current : currentValue
+      currentValue === undefined || currentValue === null ? getLatestValue() : currentValue
 
     if (typeof prevValue !== 'number') {
       return setValue(0, createChangeEventDetails(reason, event as never))
@@ -470,7 +470,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   createEffect(
     () => [value(), locale(), format()] as const,
     ([currentValue, currentLocale, currentFormat]) => {
-      if (!allowInputSyncRef.current) {
+      if (!allowInputSync) {
         return
       }
       const nextInputValue = formatNumber(currentValue, currentLocale, currentFormat)
@@ -489,17 +489,17 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       if (inputEl) {
         inputEl.value = expectedText
       }
-      if (hiddenInputRefObj.current) {
-        hiddenInputRefObj.current.value = expectedHidden
+      if (hiddenInputEl) {
+        hiddenInputEl.value = expectedHidden
       }
       queueMicrotask(() => {
         const currentInputEl = untrack(inputElement)
         if (currentInputEl) {
           currentInputEl.value = untrack(inputValue)
         }
-        if (hiddenInputRefObj.current) {
+        if (hiddenInputEl) {
           const v = untrack(value)
-          hiddenInputRefObj.current.value = v === null ? '' : String(v)
+          hiddenInputEl.value = v === null ? '' : String(v)
         }
       })
       return
@@ -513,10 +513,10 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       return
     }
 
-    allowInputSyncRef.current = true
+    allowInputSync = true
     setUncontrolledValue(resetValue)
-    valueRef.current = resetValue
-    lastChangedValueRef.current = resetValue
+    latestUncontrolledValue = resetValue
+    lastChangedValue = resetValue
     setInputValue(formatNumber(resetValue, untrack(locale), untrack(format)))
     field.setDirty(resetValue !== untrack(field.validityData).initialValue)
     field.setFilled(resetValue !== null)
@@ -559,7 +559,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
         }
 
         event.preventDefault()
-        allowInputSyncRef.current = true
+        allowInputSync = true
 
         const amount = getStepAmount(event)
         const changed = incrementValue(amount, {
@@ -569,7 +569,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
         })
         if (changed) {
           onValueCommitted(
-            lastChangedValueRef.current,
+            lastChangedValue,
             createGenericEventDetails(NUMBER_FIELD_REASONS.wheel, event as never),
           )
         }
@@ -580,19 +580,16 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   )
 
   const assignHiddenInputRef = (el: HTMLInputElement): void => {
-    hiddenInputRefObj.current = el
-    field.validation.inputRef.current = el
+    hiddenInputEl = el
+    field.validation.setInputElement(el)
     setHiddenInputElement(el)
   }
 
   onCleanup(() => {
-    if (
-      hiddenInputRefObj.current &&
-      field.validation.inputRef.current === hiddenInputRefObj.current
-    ) {
-      field.validation.inputRef.current = null
+    if (hiddenInputEl && field.validation.getInputElement() === hiddenInputEl) {
+      field.validation.setInputElement(null)
     }
-    hiddenInputRefObj.current = null
+    hiddenInputEl = null
   })
 
   const state: NumberFieldRootState = mergeGetterState(field.state, {
@@ -627,9 +624,15 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     setValue,
     incrementValue,
     getStepAmount,
-    allowInputSyncRef,
-    lastChangedValueRef,
-    hasPendingCommitRef,
+    getAllowInputSync: () => allowInputSync,
+    setAllowInputSync: (allow) => {
+      allowInputSync = allow
+    },
+    getLastChangedValue: () => lastChangedValue,
+    setLastChangedValue: (val) => {
+      lastChangedValue = val
+    },
+    getHasPendingCommit: () => hasPendingCommit,
     name,
     nameProp,
     inputMode,
@@ -658,7 +661,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
 
     setValue(parsedValue, details)
     formContext.clearErrors(untrack(name))
-    field.validation.change(lastChangedValueRef.current ?? parsedValue)
+    field.validation.change(lastChangedValue ?? parsedValue)
   }
 
   const rest = omit(

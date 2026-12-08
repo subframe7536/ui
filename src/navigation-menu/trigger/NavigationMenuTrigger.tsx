@@ -495,12 +495,12 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
           {...{ [FOCUS_GUARD_ATTR]: '' }}
           style={VISUALLY_HIDDEN_STYLE}
           ref={(node) => {
-            root.beforeOutsideRef.current = node
+            root.setBeforeOutsideElement(node)
           }}
           onFocus={(event) => {
             const hoverPopup = untrack(hoverPopupElement)
             if (hoverPopup && isOutsideFocusEvent(event, hoverPopup)) {
-              root.beforeInsideRef.current?.focus()
+              root.getBeforeInsideElement()?.focus()
             } else {
               getPreviousTabbable(untrack(triggerElement))?.focus()
             }
@@ -513,14 +513,14 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
           {...{ [FOCUS_GUARD_ATTR]: '' }}
           style={VISUALLY_HIDDEN_STYLE}
           ref={(node) => {
-            root.afterOutsideRef.current = node
+            root.setAfterOutsideElement(node)
           }}
           onFocus={(event) => {
             const hoverPopup = untrack(hoverPopupElement)
             if (hoverPopup && isOutsideFocusEvent(event, hoverPopup)) {
               root.setViewportInert(false)
               flush()
-              const target = root.afterInsideRef.current ?? untrack(triggerElement)
+              const target = root.getAfterInsideElement() ?? untrack(triggerElement)
               target?.focus()
             } else {
               let nextTabbable = getNextTabbable(untrack(triggerElement))
@@ -532,7 +532,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
                 nextTabbable &&
                 containsComposed(hoverPopup, nextTabbable)
               ) {
-                nextTabbable = getTabbableNearElement(root.afterInsideRef.current, 1)
+                nextTabbable = getTabbableNearElement(root.getAfterInsideElement(), 1)
               }
 
               nextTabbable?.focus()

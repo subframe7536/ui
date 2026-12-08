@@ -6,7 +6,7 @@ export interface NumberFieldScrubAreaContextValue {
   isScrubbing: Accessor<boolean>
   isTouchInput: Accessor<boolean>
   isPointerLockDenied: Accessor<boolean>
-  scrubAreaCursorRef: { current: HTMLSpanElement | null }
+  setScrubAreaCursorElement: (element: HTMLSpanElement | null) => void
 }
 
 export const [NumberFieldScrubAreaContextProvider, useNumberFieldScrubAreaContext] =

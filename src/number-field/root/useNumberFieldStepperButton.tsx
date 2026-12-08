@@ -94,11 +94,11 @@ export function useNumberFieldStepperButton(
   }
 
   function commitValue(nativeEvent: MouseEvent): number | null {
-    const shouldCommitInputValue = !root.allowInputSyncRef.current
-    root.allowInputSyncRef.current = true
+    const shouldCommitInputValue = !root.getAllowInputSync()
+    root.setAllowInputSync(true)
 
     if (!shouldCommitInputValue) {
-      root.lastChangedValueRef.current = untrack(() => root.state.value)
+      root.setLastChangedValue(untrack(() => root.state.value))
       return null
     }
 
@@ -144,7 +144,7 @@ export function useNumberFieldStepperButton(
 
   const handlePointerRelease = (nativeEvent: PointerEvent): void => {
     cancelHold()
-    const committed = root.lastChangedValueRef.current ?? untrack(() => root.state.value)
+    const committed = root.getLastChangedValue() ?? untrack(() => root.state.value)
     root.onValueCommitted(committed, createGenericEventDetails(pressReason, nativeEvent as never))
   }
 
@@ -173,7 +173,7 @@ export function useNumberFieldStepperButton(
     }
 
     pendingRawValue = commitValue(event)
-    root.lastChangedValueRef.current = null
+    root.setLastChangedValue(null)
     root.focusInput()
 
     lastTriggerEvent = event
@@ -238,7 +238,7 @@ export function useNumberFieldStepperButton(
       reason: pressReason,
     })
 
-    const committed = root.lastChangedValueRef.current ?? untrack(() => root.state.value)
+    const committed = root.getLastChangedValue() ?? untrack(() => root.state.value)
     if (committed !== prev) {
       root.onValueCommitted(committed, createGenericEventDetails(pressReason, event as never))
     }

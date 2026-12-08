@@ -1,5 +1,12 @@
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function BasicMenuDemo(): JSX.Element {
   return (
@@ -10,14 +17,18 @@ export function BasicMenuDemo(): JSX.Element {
       <Menu.Portal>
         <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <Menu.Item class={itemClass}>Add to Library</Menu.Item>
-            <Menu.Item class={itemClass}>Add to Playlist</Menu.Item>
-            <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Play Next</Menu.Item>
-            <Menu.Item class={itemClass}>Play Last</Menu.Item>
-            <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Favorite</Menu.Item>
-            <Menu.Item class={itemClass}>Share</Menu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <Menu.Item class={itemClass}>{label}</Menu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -30,7 +41,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )

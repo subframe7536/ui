@@ -143,13 +143,6 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
   const id = createId(() => props.id, 'radio-group')
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
 
-  const controlRef: { current: HTMLElement | null } = {
-    get current() {
-      return field.validation.getInputControl()
-    },
-    set current(_el: HTMLElement | null) {},
-  }
-
   let groupInputEl: HTMLInputElement | null = null
   let firstEnabledInputEl: HTMLInputElement | null = null
 
@@ -202,7 +195,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
 
   const getFormValue = (): Value | null => {
     const currentValue = untrack(checkedValue)
-    const formElement = form.elementRef.current
+    const formElement = form.getElement()
     if (!formElement) {
       return currentValue ?? null
     }
@@ -222,7 +215,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     id,
     name: () => props.name,
     value: () => checkedValue() ?? null,
-    controlRef,
+    getControlElement: () => field.validation.getInputControl(),
     getValue: getFormValue,
   })
 

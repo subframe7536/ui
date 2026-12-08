@@ -82,10 +82,7 @@ export interface NavigationMenuRootProps<Value = any> extends BaseUIComponentPro
    * Whether it leaves the DOM is decided by `keepMounted` on the portal.
    * - `close`: Closes the navigation menu imperatively when called.
    */
-  actionsRef?:
-    | ((actions: NavigationMenuRootActions) => void)
-    | { current: NavigationMenuRootActions | null }
-    | undefined
+  actionsRef?: ((actions: NavigationMenuRootActions) => void) | undefined
   /**
    * Event handler called after any animations complete when the navigation menu is closed.
    */
@@ -252,10 +249,10 @@ export function NavigationMenuRoot<Value = any>(
     }
   })
 
-  const beforeInsideRef: { current: HTMLSpanElement | null } = { current: null }
-  const afterInsideRef: { current: HTMLSpanElement | null } = { current: null }
-  const beforeOutsideRef: { current: HTMLSpanElement | null } = { current: null }
-  const afterOutsideRef: { current: HTMLSpanElement | null } = { current: null }
+  let beforeInsideEl: HTMLSpanElement | null = null
+  let afterInsideEl: HTMLSpanElement | null = null
+  let beforeOutsideEl: HTMLSpanElement | null = null
+  let afterOutsideEl: HTMLSpanElement | null = null
   let beforeValueSwitchListener: (() => void) | undefined
   const registerBeforeValueSwitch = (listener: (() => void) | undefined): (() => void) => {
     beforeValueSwitchListener = listener
@@ -590,19 +587,7 @@ export function NavigationMenuRoot<Value = any>(
   createEffect(
     () => props.actionsRef,
     (refProp) => {
-      if (!refProp) {
-        return
-      }
-      if (typeof refProp === 'function') {
-        refProp(actions)
-      } else {
-        refProp.current = actions
-      }
-      return () => {
-        if (typeof refProp !== 'function') {
-          refProp.current = null
-        }
-      }
+      refProp?.(actions)
     },
   )
 
@@ -646,10 +631,22 @@ export function NavigationMenuRoot<Value = any>(
     setSideGetter,
     openReason,
     setOpenReason,
-    beforeInsideRef,
-    afterInsideRef,
-    beforeOutsideRef,
-    afterOutsideRef,
+    getBeforeInsideElement: () => beforeInsideEl,
+    setBeforeInsideElement: (el) => {
+      beforeInsideEl = el
+    },
+    getAfterInsideElement: () => afterInsideEl,
+    setAfterInsideElement: (el) => {
+      afterInsideEl = el
+    },
+    getBeforeOutsideElement: () => beforeOutsideEl,
+    setBeforeOutsideElement: (el) => {
+      beforeOutsideEl = el
+    },
+    getAfterOutsideElement: () => afterOutsideEl,
+    setAfterOutsideElement: (el) => {
+      afterOutsideEl = el
+    },
     registerBeforeValueSwitch,
     layerEntry,
     scheduleHoverOpen,

@@ -22,14 +22,14 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
   const shouldRender = (): boolean => !root.hiddenState().corner
 
   createEffect(shouldRender, (rendered) => {
-    if (!rendered && cornerEl && root.cornerRef.current === cornerEl) {
-      root.cornerRef.current = null
+    if (!rendered && cornerEl && root.getCornerElement() === cornerEl) {
+      root.setCornerElement(null)
     }
   })
 
   onCleanup(() => {
-    if (cornerEl && root.cornerRef.current === cornerEl) {
-      root.cornerRef.current = null
+    if (cornerEl && root.getCornerElement() === cornerEl) {
+      root.setCornerElement(null)
     }
   })
 
@@ -57,7 +57,7 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps): JSX.Element {
           props.ref,
           (el) => {
             cornerEl = el as HTMLDivElement
-            root.cornerRef.current = cornerEl
+            root.setCornerElement(cornerEl)
           },
         ]}
         baseStyle={baseStyle()}

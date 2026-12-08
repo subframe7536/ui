@@ -1,8 +1,14 @@
 import type { JSX } from '@solidjs/web'
 import { Tooltip } from '@subf/ui/tooltip'
-import { createSignal } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 
 const demoTooltip = Tooltip.createHandle()
+
+const TRIGGERS = [
+  { id: 'trigger-1', icon: HeadphonesIcon },
+  { id: 'trigger-2', icon: StopwatchIcon },
+  { id: 'trigger-3', icon: TrashIcon },
+] as const
 
 export function TooltipDetachedTriggersControlledDemo() {
   const [open, setOpen] = createSignal(false)
@@ -17,32 +23,18 @@ export function TooltipDetachedTriggersControlledDemo() {
     <Tooltip.Provider>
       <div class="flex gap-2 flex-wrap justify-center">
         <div class="flex">
-          <Tooltip.Trigger
-            class={iconButtonClass}
-            handle={demoTooltip}
-            id="trigger-1"
-            aria-label="Controlled tooltip"
-          >
-            <HeadphonesIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-
-          <Tooltip.Trigger
-            class={`${iconButtonClass} border-l-0`}
-            handle={demoTooltip}
-            id="trigger-2"
-            aria-label="Controlled tooltip"
-          >
-            <StopwatchIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-
-          <Tooltip.Trigger
-            class={`${iconButtonClass} border-l-0`}
-            handle={demoTooltip}
-            id="trigger-3"
-            aria-label="Controlled tooltip"
-          >
-            <TrashIcon aria-hidden="true" />
-          </Tooltip.Trigger>
+          <For each={TRIGGERS}>
+            {(trigger, index) => (
+              <Tooltip.Trigger
+                class={[iconButtonClass, { 'border-l-0': index() > 0 }]}
+                handle={demoTooltip}
+                id={trigger.id}
+                aria-label="Controlled tooltip"
+              >
+                <trigger.icon aria-hidden="true" />
+              </Tooltip.Trigger>
+            )}
+          </For>
         </div>
 
         <button
@@ -101,11 +93,7 @@ function HeadphonesIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="round" d="M1.5 11V7.5c0-2.5 2.5-6 6.5-6s6.5 3.5 6.5 6V11" />
       <path d="M12 7.5c1.3807 0 2.5 1.11929 2.5 2.5v2c0 1.3807-1.1193 2.5-2.5 2.5h-1.5v-7zm-8 0h1.5v7H4c-1.38071 0-2.5-1.1193-2.5-2.5v-2c0-1.38071 1.11929-2.5 2.5-2.5Z" />
@@ -122,11 +110,7 @@ function StopwatchIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <circle cx="8" cy="8.5" r="6" />
       <path
@@ -148,11 +132,7 @@ function TrashIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke="currentColor"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="square" d="M2.5 4h11" />
       <path stroke-linecap="round" d="M6.5 4V3c0-.82843.67157-1.5 1.5-1.5s1.5.67157 1.5 1.5v1" />

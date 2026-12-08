@@ -123,12 +123,12 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
   const [hiddenState, setHiddenState] = createSignal<HiddenState>(DEFAULT_HIDDEN_STATE)
 
   let rootEl: HTMLDivElement | null = null
-  const viewportRef: { current: HTMLDivElement | null } = { current: null }
-  const scrollbarYRef: { current: HTMLDivElement | null } = { current: null }
-  const scrollbarXRef: { current: HTMLDivElement | null } = { current: null }
-  const thumbYRef: { current: HTMLDivElement | null } = { current: null }
-  const thumbXRef: { current: HTMLDivElement | null } = { current: null }
-  const cornerRef: { current: HTMLDivElement | null } = { current: null }
+  let viewportNode: HTMLDivElement | null = null
+  let scrollbarYNode: HTMLDivElement | null = null
+  let scrollbarXNode: HTMLDivElement | null = null
+  let thumbYNode: HTMLDivElement | null = null
+  let thumbXNode: HTMLDivElement | null = null
+  let cornerNode: HTMLDivElement | null = null
 
   let activePointerId: number | null = null
   let startY = 0
@@ -165,7 +165,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
   }
 
   function disableViewportSnap(): void {
-    const viewportEl = viewportRef.current
+    const viewportEl = viewportNode
     if (viewportEl && savedSnapType === null) {
       savedSnapType = viewportEl.style.scrollSnapType
       viewportEl.style.scrollSnapType = 'none'
@@ -178,7 +178,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     }
 
     if (activePointerId !== null) {
-      const activeThumb = currentOrientation === 'vertical' ? thumbYRef.current : thumbXRef.current
+      const activeThumb = currentOrientation === 'vertical' ? thumbYNode : thumbXNode
       if (activeThumb?.hasPointerCapture?.(activePointerId)) {
         return
       }
@@ -193,14 +193,14 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     )
     currentOrientation = attrOrientation === 'horizontal' ? 'horizontal' : 'vertical'
 
-    const viewportEl = viewportRef.current
+    const viewportEl = viewportNode
     if (viewportEl) {
       startScrollTop = viewportEl.scrollTop
       startScrollLeft = viewportEl.scrollLeft
       disableViewportSnap()
     }
 
-    const thumb = currentOrientation === 'vertical' ? thumbYRef.current : thumbXRef.current
+    const thumb = currentOrientation === 'vertical' ? thumbYNode : thumbXNode
     thumb?.setPointerCapture?.(event.pointerId)
   }
 
@@ -209,14 +209,14 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     activePointerId = null
     if (pointerId !== null) {
       ;(currentOrientation === 'vertical' ? setScrollingY : setScrollingX)(false)
-      const thumb = currentOrientation === 'vertical' ? thumbYRef.current : thumbXRef.current
+      const thumb = currentOrientation === 'vertical' ? thumbYNode : thumbXNode
       if (thumb?.hasPointerCapture?.(pointerId)) {
         thumb.releasePointerCapture?.(pointerId)
       }
     }
     if (savedSnapType !== null) {
-      if (viewportRef.current) {
-        viewportRef.current.style.scrollSnapType = savedSnapType
+      if (viewportNode) {
+        viewportNode.style.scrollSnapType = savedSnapType
       }
       savedSnapType = null
     }
@@ -241,14 +241,14 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
       return
     }
 
-    const viewportEl = viewportRef.current
+    const viewportEl = viewportNode
     if (!viewportEl) {
       return
     }
 
     const vertical = currentOrientation === 'vertical'
-    const thumbEl = vertical ? thumbYRef.current : thumbXRef.current
-    const scrollbarEl = vertical ? scrollbarYRef.current : scrollbarXRef.current
+    const thumbEl = vertical ? thumbYNode : thumbXNode
+    const scrollbarEl = vertical ? scrollbarYNode : scrollbarXNode
     if (!thumbEl || !scrollbarEl) {
       return
     }
@@ -333,16 +333,34 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     hasMeasuredScrollbar,
     setHasMeasuredScrollbar,
     touchModality,
-    cornerRef,
+    getCornerElement: () => cornerNode,
+    setCornerElement: (el) => {
+      cornerNode = el
+    },
     scrollingX,
     scrollingY,
     hovering,
     setHovering,
-    viewportRef,
-    scrollbarYRef,
-    scrollbarXRef,
-    thumbYRef,
-    thumbXRef,
+    getViewportElement: () => viewportNode,
+    setViewportElement: (el) => {
+      viewportNode = el
+    },
+    getScrollbarYElement: () => scrollbarYNode,
+    setScrollbarYElement: (el) => {
+      scrollbarYNode = el
+    },
+    getScrollbarXElement: () => scrollbarXNode,
+    setScrollbarXElement: (el) => {
+      scrollbarXNode = el
+    },
+    getThumbYElement: () => thumbYNode,
+    setThumbYElement: (el) => {
+      thumbYNode = el
+    },
+    getThumbXElement: () => thumbXNode,
+    setThumbXElement: (el) => {
+      thumbXNode = el
+    },
     rootId,
     hiddenState,
     setHiddenState,

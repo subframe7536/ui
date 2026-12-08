@@ -686,20 +686,13 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     layerEntry,
   }
 
-  const triggerRefObj: { current: HTMLElement | null } = {
-    get current() {
-      return untrack(triggerElement) ?? null
-    },
-    set current(_el: HTMLElement | null) {},
-  }
-
   useRegisterFieldControl({
     field,
     enabled: () => !disabled(),
     id: () => rootId() || triggerElement()?.id || 'select-control',
     name: effectiveName,
     value,
-    controlRef: triggerRefObj,
+    getControlElement: () => untrack(triggerElement) ?? null,
     getValue: () => untrack(value),
   })
 

@@ -1,10 +1,12 @@
 import type { JSX } from '@solidjs/web'
 import { Popover } from '@subf/ui/popover'
-import { createSignal } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 
 const demoPopover = Popover.createHandle()
 
-const triggerClassName =
+const TRIGGERS = [1, 2, 3] as const
+
+const triggerClass =
   'flex h-8 items-center justify-center border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm font-normal whitespace-nowrap text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 data-[pressed]:bg-neutral-100 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function PopoverDetachedTriggersControlledDemo(): JSX.Element {
@@ -19,21 +21,17 @@ export function PopoverDetachedTriggersControlledDemo(): JSX.Element {
   return (
     <>
       <div class="flex gap-2 flex-wrap justify-center">
-        <Popover.Trigger class={triggerClassName} handle={demoPopover} id="trigger-1">
-          Trigger 1
-        </Popover.Trigger>
-
-        <Popover.Trigger class={triggerClassName} handle={demoPopover} id="trigger-2">
-          Trigger 2
-        </Popover.Trigger>
-
-        <Popover.Trigger class={triggerClassName} handle={demoPopover} id="trigger-3">
-          Trigger 3
-        </Popover.Trigger>
+        <For each={TRIGGERS}>
+          {(num) => (
+            <Popover.Trigger class={triggerClass} handle={demoPopover} id={`trigger-${num}`}>
+              Trigger {num}
+            </Popover.Trigger>
+          )}
+        </For>
 
         <button
           type="button"
-          class="flex h-8 items-center justify-center border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm font-normal whitespace-nowrap text-neutral-950 dark:text-white select-none hover:bg-neutral-100 dark:hover:bg-neutral-800 active:bg-neutral-200 dark:active:bg-neutral-700 disabled:border-neutral-500 disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+          class={triggerClass}
           onClick={() => {
             setTriggerId('trigger-2')
             setOpen(true)
@@ -91,11 +89,7 @@ function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m4.5 4.5 7 7m-7 0 7-7" />
     </svg>

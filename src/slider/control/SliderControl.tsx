@@ -51,19 +51,11 @@ function getControlOffset(styles: CSSStyleDeclaration | null, vertical: boolean)
   }
 }
 
-function getFingerCoords(
-  event: TouchEvent | PointerEvent,
-  touchIdRef: { current: number | null },
-): Coords | null {
-  if (
-    touchIdRef.current !== undefined &&
-    touchIdRef.current !== null &&
-    'changedTouches' in event &&
-    event.changedTouches
-  ) {
+function getFingerCoords(event: TouchEvent | PointerEvent, touchId: number | null): Coords | null {
+  if (touchId !== null && 'changedTouches' in event && event.changedTouches) {
     for (let i = 0; i < event.changedTouches.length; i += 1) {
       const touch = event.changedTouches[i]
-      if (touch && touch.identifier === touchIdRef.current) {
+      if (touch && touch.identifier === touchId) {
         return { x: touch.clientX, y: touch.clientY }
       }
     }
@@ -93,43 +85,33 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   const direction = useDirection()
 
   const [controlElement, setControlElement] = createSignal<HTMLDivElement | null>(null)
-  const { controlRef } = root
-  const stylesRef: { current: CSSStyleDeclaration | null } = { current: null }
-  const touchIdRef: { current: number | null } = { current: null }
-  const moveCountRef = { current: 0 }
-  const insetThumbOffsetRef = { current: 0 }
-  const currentInteractionValueRef: { current: number | Array<number> | null } = { current: null }
-  const pointerGestureRef = { current: false }
-  const pressedValuesRef: { current: ReadonlyArray<number> | null } = { current: null }
-  const latestValuesRef: { current: ReadonlyArray<number> } = {
-    current: untrack(() => root.state.values),
-  }
+  let styles: CSSStyleDeclaration | null = null
+  let touchId: number | null = null
+  let moveCount = 0
+  let insetThumbOffset = 0
+  let currentInteractionValue: number | Array<number> | null = null
+  let pointerGesture = false
+  let pressedValues: ReadonlyArray<number> | null = null
+  let latestValues: ReadonlyArray<number> = untrack(() => root.state.values)
   let focusFrameId: number | undefined
 
-  createEffect(
-    () => root.state.values,
-    (vals) => {
-      latestValuesRef.current = vals
-    },
-  )
-
   function updatePressedThumb(nextIndex: number): void {
-    root.pressedThumbIndexRef.current = nextIndex
-    if (!root.thumbRefs.current[nextIndex]) {
-      root.pressedThumbCenterOffsetRef.current = null
+    root.setPressedThumbIndex(nextIndex)
+    if (!root.getThumbElements()[nextIndex]) {
+      root.setPressedThumbCenterOffset(null)
     }
   }
 
   function resetPressedThumb(): void {
-    root.pressedThumbIndexRef.current = -1
-    root.pressedThumbCenterOffsetRef.current = null
+    root.setPressedThumbIndex(-1)
+    root.setPressedThumbCenterOffset(null)
   }
 
   function isTargetDisabledThumb(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) {
       return false
     }
-    return root.thumbRefs.current.some((thumbEl) => {
+    return root.getThumbElements().some((thumbEl) => {
       if (!(thumbEl instanceof Element) || !thumbEl.contains(target)) {
         return false
       }
@@ -138,13 +120,13 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   }
 
   function getFingerState(fingerCoords: Coords): FingerState | null {
-    const control = controlRef.current
-    const thumbIndex = root.pressedThumbIndexRef.current
+    const control = root.getControlElement()
+    const thumbIndex = root.getPressedThumbIndex()
     const currentValues = untrack(() => root.state.values)
 
     if (!control || thumbIndex < 0 || thumbIndex >= currentValues.length) {
       if (thumbIndex >= currentValues.length) {
-        currentInteractionValueRef.current = null
+        currentInteractionValue = null
       }
       return null
     }
@@ -157,16 +139,19 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     const isRange = currentValues.length > 1
 
     const { width, height, bottom, left, right } = control.getBoundingClientRect()
-    const controlOffset = getControlOffset(stylesRef.current, vertical)
-    const insetThumbOffset = insetThumbOffsetRef.current
+    const controlOffset = getControlOffset(styles, vertical)
+    const currentInsetThumbOffset = insetThumbOffset
     const controlSize =
-      (vertical ? height : width) - controlOffset.start - controlOffset.end - insetThumbOffset * 2
+      (vertical ? height : width) -
+      controlOffset.start -
+      controlOffset.end -
+      currentInsetThumbOffset * 2
 
     if (controlSize <= 0) {
       return null
     }
 
-    const thumbCenterOffset = root.pressedThumbCenterOffsetRef.current ?? 0
+    const thumbCenterOffset = root.getPressedThumbCenterOffset() ?? 0
     const fingerX = fingerCoords.x - thumbCenterOffset
     const fingerY = fingerCoords.y - thumbCenterOffset
 
@@ -191,8 +176,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     return resolveThumbCollision(
       untrack(root.thumbCollisionBehavior),
       currentValues,
-      latestValuesRef.current,
-      pressedValuesRef.current,
+      latestValues,
+      pressedValues,
       thumbIndex,
       newValue,
       currentMin,
@@ -208,11 +193,11 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     const vertical = untrack(() => root.state.orientation) === 'vertical'
     const currentMax = untrack(() => root.state.max)
 
-    pressedValuesRef.current = isRange ? currentValues.slice() : null
-    currentInteractionValueRef.current = null
-    latestValuesRef.current = currentValues
+    pressedValues = isRange ? currentValues.slice() : null
+    currentInteractionValue = null
+    latestValues = currentValues
 
-    const pressedThumbIndex = root.pressedThumbIndexRef.current
+    const pressedThumbIndex = root.getPressedThumbIndex()
     let closestThumbIndex = pressedThumbIndex
 
     if (pressedThumbIndex > -1 && pressedThumbIndex < currentValues.length) {
@@ -228,8 +213,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       let minDistance: number | undefined
       closestThumbIndex = -1
 
-      for (let i = 0; i < root.thumbRefs.current.length; i += 1) {
-        const thumbEl = root.thumbRefs.current[i]
+      for (let i = 0; i < root.getThumbElements().length; i += 1) {
+        const thumbEl = root.getThumbElements()[i]
         if (thumbEl instanceof HTMLElement && !getThumbInput(thumbEl)?.disabled) {
           const midpoint = getMidpoint(thumbEl, vertical)
           const distance = Math.abs(fingerCoords[axis] - midpoint)
@@ -246,17 +231,17 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     }
 
     if (untrack(root.inset)) {
-      const thumbEl = root.thumbRefs.current[closestThumbIndex]
+      const thumbEl = root.getThumbElements()[closestThumbIndex]
       if (thumbEl instanceof HTMLElement) {
         const thumbRect = thumbEl.getBoundingClientRect()
         const side = !vertical ? 'width' : 'height'
-        insetThumbOffsetRef.current = thumbRect[side] / 2
+        insetThumbOffset = thumbRect[side] / 2
       }
     }
   }
 
   function focusThumb(thumbIndex: number): void {
-    const input = getThumbInput(root.thumbRefs.current[thumbIndex])
+    const input = getThumbInput(root.getThumbElements()[thumbIndex])
     if (!input) {
       return
     }
@@ -276,8 +261,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     )
 
     if (applied) {
-      currentInteractionValueRef.current = finger.value
-      latestValuesRef.current = Array.isArray(finger.value) ? finger.value : [finger.value]
+      currentInteractionValue = finger.value
+      latestValues = Array.isArray(finger.value) ? finger.value : [finger.value]
 
       if (finger.didSwap) {
         updatePressedThumb(finger.thumbIndex)
@@ -290,7 +275,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
   const stopListening = (): void => {
     const doc =
-      controlRef.current?.ownerDocument ?? (typeof document !== 'undefined' ? document : undefined)
+      root.getControlElement()?.ownerDocument ??
+      (typeof document !== 'undefined' ? document : undefined)
     if (doc) {
       doc.removeEventListener('pointermove', handleTouchMove)
       doc.removeEventListener('pointerup', handleTouchEnd)
@@ -303,62 +289,59 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       cancelAnimationFrame(focusFrameId)
       focusFrameId = undefined
     }
-    touchIdRef.current = null
-    pressedValuesRef.current = null
-    currentInteractionValueRef.current = null
-    pointerGestureRef.current = false
+    touchId = null
+    pressedValues = null
+    currentInteractionValue = null
+    pointerGesture = false
   }
 
   const handleTouchEnd = (nativeEvent: TouchEvent | PointerEvent): void => {
-    if (getFingerCoords(nativeEvent, touchIdRef) === null) {
+    if (getFingerCoords(nativeEvent, touchId) === null) {
       return
     }
 
     root.setActive(-1)
     root.setDragging(false)
-    root.pressedThumbCenterOffsetRef.current = null
+    root.setPressedThumbCenterOffset(null)
 
-    const interactionValue = currentInteractionValueRef.current
+    const interactionValue = currentInteractionValue
     if (
       Array.isArray(interactionValue) &&
       interactionValue.length !== untrack(() => root.state.values).length
     ) {
-      currentInteractionValueRef.current = null
+      currentInteractionValue = null
     }
 
-    if (
-      currentInteractionValueRef.current !== undefined &&
-      currentInteractionValueRef.current !== null
-    ) {
-      const commitReason = root.lastChangeReasonRef.current
+    if (currentInteractionValue !== null) {
+      const commitReason = root.getLastChangeReason()
       root.onValueCommitted(
-        currentInteractionValueRef.current,
+        currentInteractionValue,
         createGenericEventDetails(commitReason, nativeEvent as never),
       )
     }
 
     if (
       'pointerType' in nativeEvent &&
-      controlRef.current?.hasPointerCapture?.(nativeEvent.pointerId)
+      root.getControlElement()?.hasPointerCapture?.(nativeEvent.pointerId)
     ) {
       try {
-        controlRef.current.releasePointerCapture(nativeEvent.pointerId)
+        root.getControlElement()?.releasePointerCapture(nativeEvent.pointerId)
       } catch {
         // Ignore release errors.
       }
     }
 
-    root.pressedThumbIndexRef.current = -1
+    root.setPressedThumbIndex(-1)
     stopListening()
   }
 
   const handleTouchMove = (nativeEvent: TouchEvent | PointerEvent): void => {
-    const fingerCoords = getFingerCoords(nativeEvent, touchIdRef)
+    const fingerCoords = getFingerCoords(nativeEvent, touchId)
     if (fingerCoords === undefined || fingerCoords === null) {
       return
     }
 
-    moveCountRef.current += 1
+    moveCount += 1
 
     if (nativeEvent.type === 'pointermove' && (nativeEvent as PointerEvent).buttons === 0) {
       handleTouchEnd(nativeEvent)
@@ -377,10 +360,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
         untrack(() => root.state.minStepsBetweenValues),
       )
     ) {
-      if (
-        !untrack(() => root.state.dragging) &&
-        moveCountRef.current > INTENTIONAL_DRAG_COUNT_THRESHOLD
-      ) {
+      if (!untrack(() => root.state.dragging) && moveCount > INTENTIONAL_DRAG_COUNT_THRESHOLD) {
         root.setDragging(true)
       }
       setValueFromPointer(finger, SLIDER_REASONS.drag, nativeEvent)
@@ -388,15 +368,15 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   }
 
   const handlePointerCancel = (nativeEvent: PointerEvent): void => {
-    if (touchIdRef.current !== undefined && touchIdRef.current !== null) {
+    if (touchId !== null) {
       return
     }
     handleTouchEnd(nativeEvent)
   }
 
   const handleTouchStart = (nativeEvent: TouchEvent): void => {
-    const startedByPointer = pointerGestureRef.current
-    pointerGestureRef.current = false
+    const startedByPointer = pointerGesture
+    pointerGesture = false
 
     if (untrack(() => root.state.disabled)) {
       return
@@ -412,7 +392,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       return
     }
 
-    touchIdRef.current = touch.identifier
+    touchId = touch.identifier
 
     if (!startedByPointer) {
       const fingerCoords = { x: touch.clientX, y: touch.clientY }
@@ -425,10 +405,10 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
       focusThumb(finger.thumbIndex)
       setValueFromPointer(finger, SLIDER_REASONS.trackPress, nativeEvent)
-      moveCountRef.current = 0
+      moveCount = 0
     }
 
-    const doc = controlRef.current?.ownerDocument ?? document
+    const doc = root.getControlElement()?.ownerDocument ?? document
     doc.addEventListener('touchmove', handleTouchMove, { passive: true })
     doc.addEventListener('touchend', handleTouchEnd, { passive: true })
     doc.addEventListener('touchcancel', handleTouchEnd, { passive: true })
@@ -454,8 +434,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
   const resetDragState = (): void => {
     stopListening()
-    root.pressedThumbIndexRef.current = -1
-    root.pressedThumbCenterOffsetRef.current = null
+    root.setPressedThumbIndex(-1)
+    root.setPressedThumbCenterOffset(null)
     if (untrack(() => root.state.dragging)) {
       root.setDragging(false)
     }
@@ -481,21 +461,18 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   })
 
   const assignRef = (el: HTMLDivElement): void => {
-    controlRef.current = el
+    root.setControlElement(el)
     setControlElement(el)
-    if (
-      (stylesRef.current === undefined || stylesRef.current === null) &&
-      el.ownerDocument?.defaultView
-    ) {
-      stylesRef.current = el.ownerDocument.defaultView.getComputedStyle(el)
+    if (styles === null && el.ownerDocument?.defaultView) {
+      styles = el.ownerDocument.defaultView.getComputedStyle(el)
     }
   }
 
   const handlePointerDown = (
     event: PointerEvent & { currentTarget: HTMLDivElement; target: Element },
   ): void => {
-    pointerGestureRef.current = false
-    const control = controlRef.current
+    pointerGesture = false
+    const control = root.getControlElement()
     const target = getEventTarget(event)
 
     if (
@@ -522,7 +499,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     }
 
     const doc = control.ownerDocument ?? document
-    const thumbEl = root.thumbRefs.current[finger.thumbIndex]
+    const thumbEl = root.getThumbElements()[finger.thumbIndex]
     const pressedOnFocusedThumb = Boolean(
       thumbEl && doc.activeElement && thumbEl.contains(doc.activeElement),
     )
@@ -545,9 +522,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
 
     root.setDragging(true)
 
-    const pressedOnAnyThumb =
-      root.pressedThumbCenterOffsetRef.current !== undefined &&
-      root.pressedThumbCenterOffsetRef.current !== null
+    const pressedOnAnyThumb = root.getPressedThumbCenterOffset() !== null
     if (!pressedOnAnyThumb) {
       setValueFromPointer(finger, SLIDER_REASONS.trackPress, event)
     }
@@ -556,8 +531,8 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       safelyChangePointerCapture(control, event.pointerId, 'setPointerCapture')
     }
 
-    moveCountRef.current = 0
-    pointerGestureRef.current = isTouchLikePointerType(event.pointerType)
+    moveCount = 0
+    pointerGesture = isTouchLikePointerType(event.pointerType)
     doc.addEventListener('pointermove', handleTouchMove, { passive: true })
     doc.addEventListener('pointerup', handleTouchEnd, { once: true })
     doc.addEventListener('pointercancel', handlePointerCancel, { once: true })

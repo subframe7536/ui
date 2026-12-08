@@ -1,51 +1,34 @@
 import type { JSX } from '@solidjs/web'
 import { Tooltip } from '@subf/ui/tooltip'
+import { For } from 'solid-js'
+
+const ACTIONS = [
+  { label: 'Bold', icon: BoldIcon },
+  { label: 'Italic', icon: ItalicIcon },
+  { label: 'Underline', icon: UnderlineIcon },
+] as const
 
 export function BasicTooltipDemo(): JSX.Element {
   return (
     <Tooltip.Provider>
       <div class="flex border border-neutral-950 bg-white dark:border-white dark:bg-neutral-950">
-        <Tooltip.Root>
-          <Tooltip.Trigger class={triggerClass} aria-label="Bold">
-            <BoldIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-          <Tooltip.Portal>
-            <Tooltip.Positioner sideOffset={11}>
-              <Tooltip.Popup class={popupClass}>
-                <Tooltip.Arrow class={arrowClass} />
-                Bold
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </Tooltip.Portal>
-        </Tooltip.Root>
-
-        <Tooltip.Root>
-          <Tooltip.Trigger class={triggerClass} aria-label="Italic">
-            <ItalicIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-          <Tooltip.Portal>
-            <Tooltip.Positioner sideOffset={11}>
-              <Tooltip.Popup class={popupClass}>
-                <Tooltip.Arrow class={arrowClass} />
-                Italic
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </Tooltip.Portal>
-        </Tooltip.Root>
-
-        <Tooltip.Root>
-          <Tooltip.Trigger class={triggerClass} aria-label="Underline">
-            <UnderlineIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-          <Tooltip.Portal>
-            <Tooltip.Positioner sideOffset={11}>
-              <Tooltip.Popup class={popupClass}>
-                <Tooltip.Arrow class={arrowClass} />
-                Underline
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </Tooltip.Portal>
-        </Tooltip.Root>
+        <For each={ACTIONS}>
+          {(action) => (
+            <Tooltip.Root>
+              <Tooltip.Trigger class={triggerClass} aria-label={action.label}>
+                <action.icon aria-hidden="true" />
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Positioner sideOffset={11}>
+                  <Tooltip.Popup class={popupClass}>
+                    <Tooltip.Arrow class={arrowClass} />
+                    {action.label}
+                  </Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          )}
+        </For>
       </div>
     </Tooltip.Provider>
   )

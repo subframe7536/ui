@@ -94,7 +94,7 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
 
   // The input's form is read when the events fire, so a late or changed form owner is followed.
   const handleFormEvent = (event: Event): void => {
-    const input = root.inputRef.current
+    const input = root.getInputElement()
     if (input && event.target === input.form) {
       root.requestRevealed(
         event.type === 'submit' ? PASSWORD_FORM_SUBMIT_REASON : PASSWORD_FORM_RESET_REASON,
@@ -110,7 +110,7 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
         return
       }
 
-      root.inputRef.current = input
+      root.setInputElement(input)
 
       // A native input that replaces another one while revealed is created as text. Making it a
       // password field once gives it the same classification as the first one.
@@ -140,8 +140,8 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
           target.removeEventListener('reset', handleFormEvent, true)
           target.removeEventListener('submit', handleFormEvent, true)
         }
-        if (root.inputRef.current === input) {
-          root.inputRef.current = null
+        if (root.getInputElement() === input) {
+          root.setInputElement(null)
         }
       }
     },

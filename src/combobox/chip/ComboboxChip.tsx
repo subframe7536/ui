@@ -49,7 +49,7 @@ export function ComboboxChip(props: ComboboxChipProps): JSX.Element {
     const currentIndex = index()
     let nextIndex: number | undefined = currentIndex
     const [previousChipKey, nextChipKey] = getChipNavigationKeys(direction())
-    const chips = chipsCtx?.chipsRef.current ?? []
+    const chips = chipsCtx?.getChips() ?? []
 
     if (event.key === previousChipKey) {
       event.preventDefault()
@@ -116,7 +116,7 @@ export function ComboboxChip(props: ComboboxChipProps): JSX.Element {
             untrack(ctx.inputElement)?.focus()
           } else {
             queueMicrotask(() => {
-              const targetChip = chipsCtx?.chipsRef.current[nextIndex]
+              const targetChip = chipsCtx?.getChips()[nextIndex]
               if (targetChip) {
                 targetChip.focus()
               } else {

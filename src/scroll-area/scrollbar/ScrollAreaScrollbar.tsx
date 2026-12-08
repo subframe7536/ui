@@ -79,17 +79,17 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
       }
 
       if (isVertical) {
-        root.scrollbarYRef.current = el
+        root.setScrollbarYElement(el)
       } else {
-        root.scrollbarXRef.current = el
+        root.setScrollbarXElement(el)
       }
 
       return () => {
         root.resetPointerDrag()
-        if (isVertical && root.scrollbarYRef.current === el) {
-          root.scrollbarYRef.current = null
-        } else if (!isVertical && root.scrollbarXRef.current === el) {
-          root.scrollbarXRef.current = null
+        if (isVertical && root.getScrollbarYElement() === el) {
+          root.setScrollbarYElement(null)
+        } else if (!isVertical && root.getScrollbarXElement() === el) {
+          root.setScrollbarXElement(null)
         }
       }
     },
@@ -108,7 +108,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
       }
 
       const handleWheel = (event: WheelEvent): void => {
-        const viewportEl = root.viewportRef.current
+        const viewportEl = root.getViewportElement()
         if (!viewportEl || event.ctrlKey) {
           return
         }
@@ -158,18 +158,18 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
 
     const isVertical = untrack(vertical)
     const target = getEventTarget(event) as Element | null
-    const thumbEl = isVertical ? root.thumbYRef.current : root.thumbXRef.current
+    const thumbEl = isVertical ? root.getThumbYElement() : root.getThumbXElement()
 
     if (thumbEl && containsElement(thumbEl, target)) {
       return
     }
 
-    const viewportEl = root.viewportRef.current
+    const viewportEl = root.getViewportElement()
     if (!viewportEl) {
       return
     }
 
-    const trackEl = isVertical ? root.scrollbarYRef.current : root.scrollbarXRef.current
+    const trackEl = isVertical ? root.getScrollbarYElement() : root.getScrollbarXElement()
     if (!thumbEl || !trackEl) {
       return
     }

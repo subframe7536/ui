@@ -158,8 +158,8 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
 
   const [switchElement, setSwitchElement] = createSignal<HTMLElement | null>(null)
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
-  const switchRefObj: { current: HTMLElement | null } = { current: null }
-  const inputRefObj: { current: HTMLInputElement | null } = { current: null }
+  let switchEl: HTMLElement | null = null
+  let inputEl: HTMLInputElement | null = null
 
   const setFocused = useSetFieldFocused(disabled, switchElement)
 
@@ -199,14 +199,14 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
     id: rootId,
     name: propName,
     value: checked,
-    controlRef: switchRefObj,
+    getControlElement: () => switchEl,
     getValue: () => untrack(checked),
     onCleanup() {
-      if (inputRefObj.current && field.validation.inputRef.current === inputRefObj.current) {
-        field.validation.inputRef.current = null
+      if (inputEl && field.validation.getInputElement() === inputEl) {
+        field.validation.setInputElement(null)
       }
-      switchRefObj.current = null
-      inputRefObj.current = null
+      switchEl = null
+      inputEl = null
     },
   })
 
@@ -245,13 +245,13 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   })
 
   const assignRootRef = (el: HTMLElement): void => {
-    switchRefObj.current = el
+    switchEl = el
     setSwitchElement(el)
   }
 
   const assignInputRef = (el: HTMLInputElement): void => {
-    inputRefObj.current = el
-    field.validation.inputRef.current = el
+    inputEl = el
+    field.validation.setInputElement(el)
     el.defaultChecked = Boolean(untrack(() => props.defaultChecked))
     el.checked = untrack(checked)
     setInputElement(el)
@@ -262,7 +262,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   }
 
   const handleBlur = (): void => {
-    const el = inputRefObj.current
+    const el = inputEl
     if (!el || untrack(disabled)) {
       return
     }
@@ -278,7 +278,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
       return
     }
     event.preventDefault()
-    const input = inputRefObj.current
+    const input = inputEl
     if (!input) {
       return
     }
@@ -422,7 +422,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
         ref={[props.inputRef, assignInputRef]}
         onChange={handleInputChange}
         onClick={handleInputClick}
-        onFocus={() => switchRefObj.current?.focus()}
+        onFocus={() => switchEl?.focus()}
         onInvalid={(event) => event.preventDefault()}
       />
     </SwitchRootProvider>

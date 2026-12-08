@@ -278,8 +278,8 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   const isSnapPointControlled = () => props.snapPoint !== undefined
 
   let isNestedDrawerOpen = false
-  const swipeAreaActiveRef = { current: false }
-  const outsidePressEnabledRef = { current: true }
+  let swipeAreaActive = false
+  let outsidePressEnabled = true
 
   function setActiveSnapPoint(
     nextSnapPoint: DrawerSnapPoint | null,
@@ -394,8 +394,14 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
 
   const contextValue: DrawerRootContextValue = {
     swipeDirection,
-    swipeAreaActiveRef,
-    outsidePressEnabledRef,
+    isSwipeAreaActive: () => swipeAreaActive,
+    setSwipeAreaActive: (active) => {
+      swipeAreaActive = active
+    },
+    isOutsidePressEnabled: () => outsidePressEnabled,
+    setOutsidePressEnabled: (enabled) => {
+      outsidePressEnabled = enabled
+    },
     snapToSequentialPoints,
     snapPoints,
     activeSnapPoint: resolvedActiveSnapPoint,

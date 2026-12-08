@@ -36,20 +36,13 @@ export interface FormFieldRegistration {
    */
   validityData: FieldValidityData
   /**
-   * Mutable reference to the field's focusable control element.
+   * Returns the field's focusable control element.
    */
-  controlRef: { current: HTMLElement | null }
+  getControlElement: () => HTMLElement | null
   /**
    * Returns the field's current value for `onFormSubmit` aggregation.
    */
   getValue: () => unknown
-}
-
-/**
- * Mutable registry shared by `<Form>` and its registered fields.
- */
-export interface FormRegistry {
-  fields: Map<string, FormFieldRegistration>
 }
 
 /**
@@ -66,21 +59,21 @@ export interface FormContextValue {
    */
   clearErrors: (name: string | undefined) => void
   /**
-   * Mutable reference to the `<form>` DOM element.
+   * Returns the `<form>` DOM element.
    */
-  elementRef: { current: HTMLFormElement | null }
+  getElement: () => HTMLFormElement | null
   /**
-   * Mutable reference holding the map of registered fields in this form.
+   * Map of registered fields in this form.
    */
-  formRef: { current: FormRegistry }
+  fields: Map<string, FormFieldRegistration>
   /**
    * Validation mode inherited by descendant fields.
    */
   validationMode: Accessor<FormValidationMode>
   /**
-   * Mutable counter tracking how many times submission has been attempted.
+   * Returns how many times submission has been attempted.
    */
-  submitCountRef: { current: number }
+  getSubmitCount: () => number
   /**
    * Whether a real `<Form>` provider is present in the ancestor tree.
    */
@@ -102,26 +95,12 @@ function createNoopFieldsMap(): Map<string, FormFieldRegistration> {
 
 export const DEFAULT_FORM_CONTEXT: FormContextValue = {
   hasProvider: false,
-  elementRef: {
-    get current() {
-      return null
-    },
-    set current(_value: HTMLFormElement | null) {},
-  },
-  formRef: {
-    current: {
-      fields: createNoopFieldsMap(),
-    },
-  },
+  getElement: () => null,
+  fields: createNoopFieldsMap(),
   errors: () => EMPTY_ERRORS,
   clearErrors: NOOP,
   validationMode: () => 'onSubmit',
-  submitCountRef: {
-    get current() {
-      return 0
-    },
-    set current(_value: number) {},
-  },
+  getSubmitCount: () => 0,
 }
 
 export const [FormContextProvider, useFormContext] = createContextProvider<FormContextValue>(

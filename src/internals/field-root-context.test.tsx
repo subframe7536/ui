@@ -34,7 +34,7 @@ function createMockFieldContext(options?: {
     ...DEFAULT_FIELD_VALIDITY_DATA,
     state: { ...DEFAULT_VALIDITY_STATE },
   })
-  const focusOwnerRef: { current: unknown } = { current: undefined }
+  let focusOwner: unknown
 
   const valid = (): boolean | null => {
     if (invalid() === true) {
@@ -53,7 +53,10 @@ function createMockFieldContext(options?: {
     setDirty,
     setFilled,
     setFocused,
-    focusOwnerRef,
+    getFocusOwner: () => focusOwner,
+    setFocusOwner: (owner) => {
+      focusOwner = owner
+    },
     validationMode,
     shouldValidateOnChange: () => validationMode() === 'onChange',
     state: {
@@ -79,7 +82,6 @@ function createMockFieldContext(options?: {
     registerFieldControl: vi.fn<(...args: Array<any>) => any>(),
     validation: {
       ...DEFAULT_FIELD_ROOT_CONTEXT.validation,
-      inputRef: { current: null },
       registeredInputs: new Map(),
     },
   }

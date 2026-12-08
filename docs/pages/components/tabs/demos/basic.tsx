@@ -1,4 +1,11 @@
 import { Tabs } from '@subf/ui/tabs'
+import { For } from 'solid-js'
+
+const TABS = [
+  { value: 'overview', label: 'Overview', content: 'Workspace stats and activity.' },
+  { value: 'projects', label: 'Projects', content: 'Milestones and deadlines.' },
+  { value: 'account', label: 'Account', content: 'Profile and preferences.' },
+] as const
 
 const tabClass =
   'flex h-[calc(2rem+1px)] items-center justify-center bg-transparent px-2 py-0 font-inherit text-sm font-normal leading-5 break-keep whitespace-nowrap text-neutral-600 outline-none select-none hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[active]:text-neutral-950 dark:text-neutral-300 dark:hover:text-white dark:data-[active]:text-white'
@@ -10,27 +17,23 @@ export function TabsBasicDemo() {
   return (
     <Tabs.Root class="w-full max-w-xs" defaultValue="overview">
       <Tabs.List class="relative z-1 -mb-px flex gap-1">
-        <Tabs.Tab class={tabClass} value="overview">
-          Overview
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="projects">
-          Projects
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="account">
-          Account
-        </Tabs.Tab>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Tab class={tabClass} value={tab.value}>
+              {tab.label}
+            </Tabs.Tab>
+          )}
+        </For>
         <Tabs.Indicator class="absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t border-neutral-950 bg-white transition-[translate,width] duration-150 ease-in-out dark:border-white dark:bg-neutral-950" />
       </Tabs.List>
       <div class="grid min-h-32 w-full grid-cols-1 border border-neutral-950 dark:border-white">
-        <Tabs.Panel class={panelClass} value="overview">
-          <p>Workspace stats and activity.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="projects">
-          <p>Milestones and deadlines.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="account">
-          <p>Profile and preferences.</p>
-        </Tabs.Panel>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Panel class={panelClass} value={tab.value}>
+              <p>{tab.content}</p>
+            </Tabs.Panel>
+          )}
+        </For>
       </div>
     </Tabs.Root>
   )

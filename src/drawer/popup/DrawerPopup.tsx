@@ -146,7 +146,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
     initialFocus: () => props.initialFocus,
     finalFocus: () => props.finalFocus,
     defaultInitialFocus: 'popup',
-    isOutsidePressEnabled: () => drawerCtx.outsidePressEnabledRef.current,
+    isOutsidePressEnabled: () => drawerCtx.isOutsidePressEnabled(),
   })
   const [popupHeight, setPopupHeight] = createSignal(0)
   let popupHeightRef = 0

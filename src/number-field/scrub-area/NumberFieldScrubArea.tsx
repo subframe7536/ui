@@ -82,14 +82,14 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   const teleportDistance = () => props.teleportDistance
 
   const [scrubAreaEl, setScrubAreaEl] = createSignal<HTMLSpanElement | null>(null)
-  const scrubAreaRef: { current: HTMLSpanElement | null } = { current: null }
-  const scrubAreaCursorRef: { current: HTMLSpanElement | null } = { current: null }
+  let scrubAreaNode: HTMLSpanElement | null = null
+  let scrubAreaCursorEl: HTMLSpanElement | null = null
 
-  const isScrubbingRef = { current: false }
-  const didMoveRef = { current: false }
-  const pointerDownTargetRef: { current: EventTarget | null } = { current: null }
-  const nativeClickReceivedRef = { current: false }
-  const virtualCursorCoords = { current: { x: 0, y: 0 } }
+  let scrubbingActive = false
+  let didMove = false
+  let pointerDownTarget: EventTarget | null = null
+  let nativeClickReceived = false
+  let virtualCursorCoords = { x: 0, y: 0 }
 
   const exitPointerLockTimeout = createTimeout()
   const syntheticClickTimeout = createTimeout()
@@ -100,14 +100,14 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   const [isScrubbing, setIsScrubbing] = createSignal(false)
 
   function onScrub({ movementX, movementY }: PointerEvent): void {
-    const virtualCursor = scrubAreaCursorRef.current
-    const el = scrubAreaRef.current
+    const virtualCursor = scrubAreaCursorEl
+    const el = scrubAreaNode
     if (!virtualCursor || !el) {
       return
     }
 
     const rect = getViewportRect(untrack(teleportDistance), el)
-    const coords = virtualCursorCoords.current
+    const coords = virtualCursorCoords
 
     const newCoords = {
       x: wrap(
@@ -124,7 +124,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
       ),
     }
 
-    virtualCursorCoords.current = newCoords
+    virtualCursorCoords = newCoords
     updateCursorTransform(virtualCursor, newCoords.x, newCoords.y)
   }
 
@@ -132,7 +132,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     setIsScrubbing(scrubbingValue)
     root.setIsScrubbing(scrubbingValue)
 
-    const virtualCursor = scrubAreaCursorRef.current
+    const virtualCursor = scrubAreaCursorEl
     if (!virtualCursor || !scrubbingValue) {
       return
     }
@@ -142,7 +142,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
       y: clientY - virtualCursor.offsetHeight / 2,
     }
 
-    virtualCursorCoords.current = initialCoords
+    virtualCursorCoords = initialCoords
     updateCursorTransform(virtualCursor, initialCoords.x, initialCoords.y)
   }
 
@@ -164,33 +164,28 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
       const handleScrubPointerUp = (event: PointerEvent) => {
         const handler = () => {
           try {
-            const doc = scrubAreaRef.current?.ownerDocument ?? document
+            const doc = scrubAreaNode?.ownerDocument ?? document
             doc.exitPointerLock?.()
           } catch {
             // Ignore pointer lock errors.
           } finally {
-            isScrubbingRef.current = false
+            scrubbingActive = false
             onScrubbingChange(false, event)
             root.onValueCommitted(
-              root.lastChangedValueRef.current ?? untrack(() => root.state.value),
+              root.getLastChangedValue() ?? untrack(() => root.state.value),
               createGenericEventDetails(NUMBER_FIELD_REASONS.scrub, event as never),
             )
 
-            const pointerDownTarget = pointerDownTargetRef.current
+            const downTarget = pointerDownTarget
             const input = untrack(root.inputElement)
-            if (
-              !didMoveRef.current &&
-              pointerDownTarget !== undefined &&
-              pointerDownTarget !== null &&
-              input
-            ) {
+            if (!didMove && downTarget !== null && input) {
               const win = input.ownerDocument?.defaultView ?? window
               const MouseEventConstructor = win.MouseEvent
               syntheticClickTimeout.start(0, () => {
-                if (nativeClickReceivedRef.current) {
+                if (nativeClickReceived) {
                   return
                 }
-                pointerDownTarget.dispatchEvent(
+                downTarget.dispatchEvent(
                   new MouseEventConstructor('click', {
                     bubbles: true,
                     cancelable: true,
@@ -199,8 +194,8 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
               })
             }
 
-            didMoveRef.current = false
-            pointerDownTargetRef.current = null
+            didMove = false
+            pointerDownTarget = null
           }
         }
 
@@ -212,7 +207,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
       }
 
       const handleScrubPointerMove = (event: PointerEvent) => {
-        if (!isScrubbingRef.current) {
+        if (!scrubbingActive) {
           return
         }
 
@@ -227,13 +222,13 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
 
         if (Math.abs(cumulativeDelta) >= sensitivity) {
           cumulativeDelta = 0
-          didMoveRef.current = true
+          didMove = true
           const dValue = currentDir === 'vertical' ? -movementY : movementX
           const stepAmount = root.getStepAmount(event)
           const rawAmount = dValue * stepAmount
 
           if (rawAmount !== 0) {
-            root.allowInputSyncRef.current = true
+            root.setAllowInputSync(true)
             root.incrementValue(Math.abs(rawAmount), {
               direction: rawAmount >= 0 ? 1 : -1,
               event,
@@ -259,11 +254,11 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   // pointer handlers (not a reactive setup), so teardown is a plain `onCleanup`; the root
   // signal opts in to `ownedWrite` for exactly this disposal write.
   onCleanup(() => {
-    if (isScrubbingRef.current) {
-      isScrubbingRef.current = false
+    if (scrubbingActive) {
+      scrubbingActive = false
       root.setIsScrubbing(false)
       try {
-        const doc = scrubAreaRef.current?.ownerDocument ?? document
+        const doc = scrubAreaNode?.ownerDocument ?? document
         doc.exitPointerLock?.()
       } catch {
         // Ignore errors.
@@ -294,7 +289,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
         el,
         'click',
         () => {
-          nativeClickReceivedRef.current = true
+          nativeClickReceived = true
         },
         true,
       )
@@ -302,7 +297,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
   )
 
   const assignRef = (el: HTMLSpanElement): void => {
-    scrubAreaRef.current = el
+    scrubAreaNode = el
     setScrubAreaEl(el)
   }
 
@@ -322,19 +317,19 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
       root.focusInput()
     }
 
-    isScrubbingRef.current = true
-    didMoveRef.current = false
-    nativeClickReceivedRef.current = false
+    scrubbingActive = true
+    didMove = false
+    nativeClickReceived = false
     syntheticClickTimeout.clear()
-    pointerDownTargetRef.current = getEventTarget(event)
+    pointerDownTarget = getEventTarget(event)
     onScrubbingChange(true, event)
 
     if (!isTouch && !isWebKitEngine()) {
       try {
-        const doc = scrubAreaRef.current?.ownerDocument ?? document
+        const doc = scrubAreaNode?.ownerDocument ?? document
         if (typeof doc.body?.requestPointerLock === 'function') {
           await doc.body.requestPointerLock()
-          if (disposed || !isScrubbingRef.current) {
+          if (disposed || !scrubbingActive) {
             doc.exitPointerLock?.()
             return
           }
@@ -347,7 +342,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
           setIsPointerLockDenied(true)
         }
       } finally {
-        if (!disposed && isScrubbingRef.current) {
+        if (!disposed && scrubbingActive) {
           onScrubbingChange(true, event)
         }
       }
@@ -367,7 +362,9 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     isScrubbing,
     isTouchInput,
     isPointerLockDenied,
-    scrubAreaCursorRef,
+    setScrubAreaCursorElement: (el) => {
+      scrubAreaCursorEl = el
+    },
   }
 
   return (

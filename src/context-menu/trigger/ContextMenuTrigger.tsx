@@ -148,11 +148,10 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): JSX.Element 
     return attachEventListener(document, 'contextmenu', (event: MouseEvent) => {
       const target = event.target as Node | null
       const trigEl = untrack(el)
+      const backdropEl = ctxMenu.getBackdropElement()
       if (
         (trigEl && target && containsComposed(trigEl, target)) ||
-        (ctxMenu.backdropRef.current &&
-          target &&
-          containsComposed(ctxMenu.backdropRef.current, target))
+        (backdropEl && target && containsComposed(backdropEl, target))
       ) {
         event.preventDefault()
       }

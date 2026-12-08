@@ -3,17 +3,13 @@ import { Popover } from '@subf/ui/popover'
 
 const demoPopover = Popover.createHandle()
 
-const triggerClassName =
+const triggerClass =
   'flex size-8 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 data-[pressed]:bg-neutral-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function PopoverDetachedTriggersSimpleDemo(): JSX.Element {
   return (
     <>
-      <Popover.Trigger
-        class={triggerClassName}
-        handle={demoPopover}
-        aria-label="Shipping information"
-      >
+      <Popover.Trigger class={triggerClass} handle={demoPopover} aria-label="Shipping information">
         <InfoIcon />
       </Popover.Trigger>
 
@@ -57,11 +53,7 @@ function InfoIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <circle cx="8" cy="8" r="6.5" />
       <path d="M8 7.5v3.5" />
@@ -81,11 +73,7 @@ function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m4.5 4.5 7 7m-7 0 7-7" />
     </svg>

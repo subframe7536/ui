@@ -40,7 +40,7 @@ export function AlertDialogOpenFromMenuDemo() {
             </div>
             <div class="flex justify-end gap-3">
               <AlertDialog.Close class={buttonClass}>Cancel</AlertDialog.Close>
-              <AlertDialog.Close class={`${buttonClass} text-red-700 dark:text-red-400`}>
+              <AlertDialog.Close class={[buttonClass, 'text-red-700 dark:text-red-400']}>
                 Delete
               </AlertDialog.Close>
             </div>
@@ -65,11 +65,7 @@ function CaretDownIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       viewBox="0 0 16 16"
       fill="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M12 6H4l4 4.5z" />
     </svg>

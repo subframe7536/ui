@@ -128,7 +128,7 @@ function createVirtualList(config: {
 
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  const virtualizerRef: { current: Virtualizer | null } = { current: null }
+  let virtualizer: Virtualizer | null = null
 
   return (
     <Combobox.Root
@@ -138,8 +138,6 @@ export function VirtualizedComboboxDemo(): JSX.Element {
       onOpenChange={setOpen}
       itemToStringLabel={getItemLabel}
       onItemHighlighted={(item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current
-
         if (!item || !virtualizer) {
           return
         }
@@ -169,7 +167,12 @@ export function VirtualizedComboboxDemo(): JSX.Element {
               </div>
             </Combobox.Empty>
             <Combobox.List class="p-0">
-              <VirtualizedList open={open()} virtualizerRef={virtualizerRef} />
+              <VirtualizedList
+                open={open()}
+                onVirtualizer={(v) => {
+                  virtualizer = v
+                }}
+              />
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>
@@ -180,7 +183,7 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
 function VirtualizedList(props: {
   open: boolean
-  virtualizerRef: { current: Virtualizer | null }
+  onVirtualizer: (virtualizer: Virtualizer | null) => void
 }) {
   const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
 
@@ -199,9 +202,12 @@ function VirtualizedList(props: {
   })
 
   createEffect(
-    () => props.virtualizerRef,
-    (ref) => {
-      ref.current = virtualizer
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
     },
   )
 

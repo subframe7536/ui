@@ -29,12 +29,18 @@ export interface ScrollAreaRootContextValue {
   setHovering: Setter<boolean>
   scrollingX: Accessor<boolean>
   scrollingY: Accessor<boolean>
-  viewportRef: { current: HTMLDivElement | null }
-  scrollbarYRef: { current: HTMLDivElement | null }
-  thumbYRef: { current: HTMLDivElement | null }
-  scrollbarXRef: { current: HTMLDivElement | null }
-  thumbXRef: { current: HTMLDivElement | null }
-  cornerRef: { current: HTMLDivElement | null }
+  getViewportElement: () => HTMLDivElement | null
+  setViewportElement: (element: HTMLDivElement | null) => void
+  getScrollbarYElement: () => HTMLDivElement | null
+  setScrollbarYElement: (element: HTMLDivElement | null) => void
+  getThumbYElement: () => HTMLDivElement | null
+  setThumbYElement: (element: HTMLDivElement | null) => void
+  getScrollbarXElement: () => HTMLDivElement | null
+  setScrollbarXElement: (element: HTMLDivElement | null) => void
+  getThumbXElement: () => HTMLDivElement | null
+  setThumbXElement: (element: HTMLDivElement | null) => void
+  getCornerElement: () => HTMLDivElement | null
+  setCornerElement: (element: HTMLDivElement | null) => void
   handlePointerDown: (event: PointerEvent) => void
   handlePointerMove: (event: PointerEvent) => void
   handlePointerUp: (event: PointerEvent) => void

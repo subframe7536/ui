@@ -108,7 +108,7 @@ export function PasswordFieldRoot(props: PasswordFieldRootProps): JSX.Element {
   const revealed = (): boolean =>
     isControlled() ? Boolean(props.revealed) : uncontrolledRevealed()
 
-  const inputRef: { current: HTMLInputElement | null } = { current: null }
+  let inputEl: HTMLInputElement | null = null
 
   // Uncontrolled, the visibility that the latest accepted change leads to. A handler can toggle,
   // reset and submit in one go, before Solid 2 flushes signals, so each change applies to the one
@@ -168,7 +168,10 @@ export function PasswordFieldRoot(props: PasswordFieldRootProps): JSX.Element {
     inputId,
     fallbackInputId,
     setRenderedInputId,
-    inputRef,
+    getInputElement: () => inputEl,
+    setInputElement: (el) => {
+      inputEl = el
+    },
   }
 
   return (

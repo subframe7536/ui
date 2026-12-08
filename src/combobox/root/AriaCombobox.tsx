@@ -110,10 +110,7 @@ export interface AriaComboboxProps<
   /**
    * A ref to imperative actions (`unmount`, `close`).
    */
-  actionsRef?:
-    | { current: AriaComboboxActions | null }
-    | ((actions: AriaComboboxActions) => void)
-    | undefined
+  actionsRef?: ((actions: AriaComboboxActions) => void) | undefined
   /**
    * The selection mode of the combobox.
    */
@@ -181,10 +178,7 @@ export interface AriaComboboxProps<
   /**
    * Ref to the input element.
    */
-  inputRef?:
-    | ((el: HTMLInputElement | null) => void)
-    | { current: HTMLInputElement | null }
-    | undefined
+  inputRef?: JSX.Ref<HTMLInputElement> | undefined
   /**
    * Whether the items are arranged in a 2D grid.
    * @default false
@@ -513,9 +507,7 @@ export function AriaCombobox<
   const [anchorHidden, setAnchorHidden] = createSignal(false)
   const [instantType, setInstantType] = createSignal<'click' | 'dismiss' | undefined>(undefined)
 
-  const selectionEventRef: { current: MouseEvent | PointerEvent | KeyboardEvent | null } = {
-    current: null,
-  }
+  let selectionEvent: MouseEvent | PointerEvent | KeyboardEvent | null = null
 
   const [unmountPrevented, setUnmountPrevented] = createSignal(false)
 
@@ -558,20 +550,27 @@ export function AriaCombobox<
     },
   )
 
+  const assignInputRef = (
+    ref: JSX.Ref<HTMLInputElement> | undefined,
+    value: HTMLInputElement | null,
+  ): void => {
+    if (Array.isArray(ref)) {
+      for (const item of ref) {
+        assignInputRef(item, value)
+      }
+      return
+    }
+    if (typeof ref === 'function') {
+      ;(ref as (el: HTMLInputElement | null) => void)(value)
+    }
+  }
+
   // Forward inputRef prop when inputElement changes
   createEffect(inputElement, (el) => {
     const refProp = props.inputRef
-    if (typeof refProp === 'function') {
-      refProp(el ?? null)
-    } else if (refProp && typeof refProp === 'object') {
-      refProp.current = el ?? null
-    }
+    assignInputRef(refProp, el ?? null)
     return () => {
-      if (typeof refProp === 'function') {
-        refProp(null)
-      } else if (refProp && typeof refProp === 'object') {
-        refProp.current = null
-      }
+      assignInputRef(refProp, null)
     }
   })
 
@@ -589,18 +588,7 @@ export function AriaCombobox<
   createEffect(
     () => props.actionsRef,
     (refProp) => {
-      if (typeof refProp === 'function') {
-        refProp(actions)
-      } else if (refProp && typeof refProp === 'object') {
-        refProp.current = actions
-      }
-      return () => {
-        if (typeof refProp === 'function') {
-          ;(refProp as (a: AriaComboboxActions | null) => void)(null)
-        } else if (refProp && typeof refProp === 'object') {
-          refProp.current = null
-        }
-      }
+      refProp?.(actions)
     },
   )
 
@@ -635,7 +623,7 @@ export function AriaCombobox<
       setCloseQuery(String(untrack(inputValue)).trim())
       setQueryChangedAfterOpen(false)
       if (preventUnmount) {
-        // Keep mounted until actionsRef.current.unmount() is called
+        // Keep mounted until actions.unmount() is called
         setOpenInternal(false)
         return
       }
@@ -725,20 +713,14 @@ export function AriaCombobox<
     },
   )
 
-  const controlRefObj: { current: HTMLElement | null } = {
-    get current() {
-      return untrack(inputElement) ?? untrack(triggerElement) ?? untrack(hiddenInputElement) ?? null
-    },
-    set current(_el: HTMLElement | null) {},
-  }
-
   useRegisterFieldControl({
     field: fieldCtx,
     enabled: () => true,
     id,
     name,
     value: () => (selectionMode() === 'none' ? inputValue() : selectedValue()),
-    controlRef: controlRefObj,
+    getControlElement: () =>
+      untrack(inputElement) ?? untrack(triggerElement) ?? untrack(hiddenInputElement) ?? null,
     getValue: () =>
       untrack(selectionMode) === 'none' ? untrack(inputValue) : untrack(selectedValue),
   })
@@ -1227,7 +1209,10 @@ export function AriaCombobox<
     setInputFocused,
     storeItems,
     filteredItems,
-    selectionEventRef,
+    getSelectionEvent: () => selectionEvent,
+    setSelectionEvent: (event) => {
+      selectionEvent = event
+    },
     handleClear,
     navigateList,
   }

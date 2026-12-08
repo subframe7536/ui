@@ -279,12 +279,6 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     return firstItem ? (firstItem.element() ?? null) : null
   }
 
-  const firstInputRefObj: { current: HTMLInputElement | null } = {
-    get current() {
-      return untrack(firstInputElement)
-    },
-  }
-
   let pendingFocus: { index: number; value: string } | null = null
   let pendingCompleteValue: {
     value: string
@@ -322,12 +316,12 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     id,
     name: () => props.name,
     value,
-    controlRef: firstInputRefObj,
+    getControlElement: () => untrack(firstInputElement),
     getValue: () => untrack(value),
     onCleanup() {
       const hiddenEl = untrack(hiddenInputElement)
-      if (hiddenEl && field.validation.inputRef.current === hiddenEl) {
-        field.validation.inputRef.current = null
+      if (hiddenEl && field.validation.getInputElement() === hiddenEl) {
+        field.validation.setInputElement(null)
       }
     },
   })
@@ -733,7 +727,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
       <Show when={hasValidLength()}>
         <HiddenInput
           ref={(el) => {
-            field.validation.inputRef.current = el
+            field.validation.setInputElement(el)
             setHiddenInputElement(el)
             el.value = untrack(value)
           }}

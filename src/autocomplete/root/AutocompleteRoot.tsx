@@ -221,10 +221,7 @@ export interface AutocompleteRootProps<ItemValue = any> extends Omit<
   /**
    * A ref to imperative actions (`unmount`, `close`).
    */
-  actionsRef?:
-    | { current: AutocompleteRootActions | null }
-    | ((actions: AutocompleteRootActions) => void)
-    | undefined
+  actionsRef?: ((actions: AutocompleteRootActions) => void) | undefined
   /**
    * Event handler called when the popup is opened or closed.
    */

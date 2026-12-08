@@ -42,15 +42,15 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
       return
     }
     if (isVertical) {
-      root.thumbYRef.current = thumbEl
+      root.setThumbYElement(thumbEl)
     } else {
-      root.thumbXRef.current = thumbEl
+      root.setThumbXElement(thumbEl)
     }
     return () => {
-      if (isVertical && root.thumbYRef.current === thumbEl) {
-        root.thumbYRef.current = null
-      } else if (!isVertical && root.thumbXRef.current === thumbEl) {
-        root.thumbXRef.current = null
+      if (isVertical && root.getThumbYElement() === thumbEl) {
+        root.setThumbYElement(null)
+      } else if (!isVertical && root.getThumbXElement() === thumbEl) {
+        root.setThumbXElement(null)
       }
     }
   })
@@ -59,11 +59,11 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
     if (!thumbEl) {
       return
     }
-    if (root.thumbYRef.current === thumbEl) {
-      root.thumbYRef.current = null
+    if (root.getThumbYElement() === thumbEl) {
+      root.setThumbYElement(null)
     }
-    if (root.thumbXRef.current === thumbEl) {
-      root.thumbXRef.current = null
+    if (root.getThumbXElement() === thumbEl) {
+      root.setThumbXElement(null)
     }
     thumbEl = null
   })
@@ -108,9 +108,9 @@ export function ScrollAreaThumb(props: ScrollAreaThumbProps): JSX.Element {
         (el) => {
           thumbEl = el as HTMLDivElement
           if (untrack(vertical)) {
-            root.thumbYRef.current = thumbEl
+            root.setThumbYElement(thumbEl)
           } else {
-            root.thumbXRef.current = thumbEl
+            root.setThumbXElement(thumbEl)
           }
         },
       ]}

@@ -1,12 +1,12 @@
 import { Button } from '@subf/ui/button'
-import { createSignal, onCleanup } from 'solid-js'
+import { createSignal, createUniqueId, onSettled } from 'solid-js'
 
 export function ButtonLoadingDemo() {
   const [loading, setLoading] = createSignal(false)
-  const labelId = 'button-loading-label'
+  const labelId = createUniqueId()
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (timer) {
       clearTimeout(timer)
     }

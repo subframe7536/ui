@@ -45,8 +45,8 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
   const showGuards = () => hasPositioner || root.open()
 
   onCleanup(() => {
-    root.beforeInsideRef.current = null
-    root.afterInsideRef.current = null
+    root.setBeforeInsideElement(null)
+    root.setAfterInsideElement(null)
   })
 
   const renderGuards = (inner: JSX.Element): JSX.Element => (
@@ -58,14 +58,14 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
           {...{ [FOCUS_GUARD_ATTR]: '' }}
           style={VISUALLY_HIDDEN_STYLE}
           ref={(node) => {
-            root.beforeInsideRef.current = node
+            root.setBeforeInsideElement(node)
           }}
           onFocus={(event) => {
             const refEl = untrack(referenceElement)
             if (refEl && isOutsideFocusEvent(event, refEl)) {
               getNextTabbable(refEl)?.focus()
             } else {
-              root.beforeOutsideRef.current?.focus()
+              root.getBeforeOutsideElement()?.focus()
             }
           }}
         />
@@ -78,14 +78,14 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
           {...{ [FOCUS_GUARD_ATTR]: '' }}
           style={VISUALLY_HIDDEN_STYLE}
           ref={(node) => {
-            root.afterInsideRef.current = node
+            root.setAfterInsideElement(node)
           }}
           onFocus={(event) => {
             const refEl = untrack(referenceElement)
             if (refEl && isOutsideFocusEvent(event, refEl)) {
               getPreviousTabbable(refEl)?.focus()
             } else {
-              root.afterOutsideRef.current?.focus()
+              root.getAfterOutsideElement()?.focus()
             }
           }}
         />

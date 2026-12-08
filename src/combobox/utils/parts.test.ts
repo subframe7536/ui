@@ -18,32 +18,40 @@ describe('combobox part utils', () => {
 
   it('does nothing when the highlighted item is not rendered', () => {
     const nativeEvent = new KeyboardEvent('keydown', { key: 'Enter' })
+    let selectionEvent: MouseEvent | PointerEvent | KeyboardEvent | null = null
     const ctx = {
       items: () => [],
-      selectionEventRef: { current: null },
+      getSelectionEvent: () => selectionEvent,
+      setSelectionEvent: (event: MouseEvent | PointerEvent | KeyboardEvent | null) => {
+        selectionEvent = event
+      },
     } as unknown as ComboboxRootContextValue
 
     clickHighlightedItem(ctx, 1, nativeEvent)
 
-    expect(ctx.selectionEventRef.current).toBeNull()
+    expect(selectionEvent).toBeNull()
   })
 
   it('clicks the rendered highlighted item with the originating event', () => {
     const click = vi.fn<() => void>()
     const nativeEvent = new KeyboardEvent('keydown', { key: 'Enter' })
     let selectionEventAtClick: Event | null = null
+    let selectionEvent: MouseEvent | PointerEvent | KeyboardEvent | null = null
     const ctx = {
       items: () => [{ element: () => ({ click }) }],
-      selectionEventRef: { current: null },
+      getSelectionEvent: () => selectionEvent,
+      setSelectionEvent: (event: MouseEvent | PointerEvent | KeyboardEvent | null) => {
+        selectionEvent = event
+      },
     } as unknown as ComboboxRootContextValue
     click.mockImplementation(() => {
-      selectionEventAtClick = ctx.selectionEventRef.current
+      selectionEventAtClick = ctx.getSelectionEvent()
     })
 
     clickHighlightedItem(ctx, 0, nativeEvent)
 
     expect(click).toHaveBeenCalledOnce()
     expect(selectionEventAtClick).toBe(nativeEvent)
-    expect(ctx.selectionEventRef.current).toBeNull()
+    expect(selectionEvent).toBeNull()
   })
 })

@@ -246,8 +246,8 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
   const [controlElement, setControlElement] = createSignal<HTMLElement | null>(null)
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
-  const controlRefObj: { current: HTMLElement | null } = { current: null }
-  const inputRefObj: { current: HTMLInputElement | null } = { current: null }
+  let controlEl: HTMLElement | null = null
+  let inputEl: HTMLInputElement | null = null
 
   const setFocused = useSetFieldFocused(disabled, controlElement)
 
@@ -290,11 +290,11 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     id: rootId,
     name: propName,
     value: checked,
-    controlRef: controlRefObj,
+    getControlElement: () => controlEl,
     getValue: () => untrack(checked),
     onCleanup() {
-      controlRefObj.current = null
-      inputRefObj.current = null
+      controlEl = null
+      inputEl = null
     },
   })
 
@@ -305,7 +305,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         return
       }
       const unregister = validation.registerInput(el, {
-        controlRef: controlRefObj,
+        getControlElement: () => controlEl,
         value: groupContext ? val : undefined,
       })
       return () => {
@@ -320,7 +320,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       if (!pCtx || val === undefined) {
         return
       }
-      const disabledStates = pCtx.disabledStatesRef.current
+      const disabledStates = pCtx.disabledStates
       disabledStates.set(val, isDisabled)
       return () => {
         disabledStates.delete(val)
@@ -389,12 +389,12 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
   })
 
   const assignRootRef = (el: HTMLElement): void => {
-    controlRefObj.current = el
+    controlEl = el
     setControlElement(el)
   }
 
   const assignInputRef = (el: HTMLInputElement): void => {
-    inputRefObj.current = el
+    inputEl = el
     setInputElement(el)
   }
 
@@ -403,7 +403,6 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
   }
 
   const handleBlur = (): void => {
-    const inputEl = inputRefObj.current
     if (!inputEl) {
       return
     }
@@ -431,7 +430,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       return
     }
 
-    const formToSubmit = inputRefObj.current?.form ?? null
+    const formToSubmit = inputEl?.form ?? null
     event.preventDefault()
     queueMicrotask(() => {
       getDefaultFormSubmitter(formToSubmit)?.click()
@@ -443,7 +442,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       return
     }
     event.preventDefault()
-    const input = inputRefObj.current
+    const input = inputEl
     if (!input) {
       return
     }
@@ -630,7 +629,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
         ref={[props.inputRef, assignInputRef]}
         onChange={handleInputChange}
         onClick={handleInputClick}
-        onFocus={() => controlRefObj.current?.focus()}
+        onFocus={() => controlEl?.focus()}
         onInvalid={(event) => event.preventDefault()}
       />
     </CheckboxRootContextProvider>

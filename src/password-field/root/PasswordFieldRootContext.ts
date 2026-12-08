@@ -35,7 +35,8 @@ export interface PasswordFieldRootContextValue {
   /**
    * The native input, which the toggle reads to keep focus on it.
    */
-  inputRef: { current: HTMLInputElement | null }
+  getInputElement: () => HTMLInputElement | null
+  setInputElement: (element: HTMLInputElement | null) => void
 }
 
 export const [PasswordFieldRootContextProvider, usePasswordFieldRootContext] =

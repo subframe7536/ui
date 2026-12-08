@@ -1086,33 +1086,7 @@ describe('<Field.Root />', () => {
   })
 
   describe('prop: actionsRef', () => {
-    it('supports object ref { current } and populates validate()', () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
-
-      render(() => (
-        <Field.Root actionsRef={actionsRef}>
-          <Field.Control />
-        </Field.Root>
-      ))
-
-      expect(typeof actionsRef.current?.validate).toBe('function')
-    })
-
-    it('clears object actionsRef.current to null on unmount', () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
-
-      const { unmount } = render(() => (
-        <Field.Root actionsRef={actionsRef}>
-          <Field.Control />
-        </Field.Root>
-      ))
-
-      expect(actionsRef.current).not.toBeNull()
-      unmount()
-      expect(actionsRef.current).toBeNull()
-    })
-
-    it('supports callback actionsRef', () => {
+    it('supports callback actionsRef and populates validate()', () => {
       let actions: FieldRootActions | undefined
 
       render(() => (
@@ -1129,13 +1103,15 @@ describe('<Field.Root />', () => {
     })
 
     it('triggers custom validation imperatively via actionsRef.validate()', async () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
+      let actions: FieldRootActions | undefined
 
       render(() => (
         <Field.Root
           data-testid="root"
           validate={(v) => (v === 'bad' ? 'Invalid' : null)}
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
         >
           <Field.Control defaultValue="bad" />
           <Field.Error data-testid="err" />
@@ -1144,7 +1120,7 @@ describe('<Field.Root />', () => {
 
       expect(screen.queryByTestId('err')).toBeNull()
 
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
 
@@ -1153,16 +1129,21 @@ describe('<Field.Root />', () => {
     })
 
     it('triggers native required validation imperatively via actionsRef.validate() even before dirty', async () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
+      let actions: FieldRootActions | undefined
 
       render(() => (
-        <Field.Root data-testid="root" actionsRef={actionsRef}>
+        <Field.Root
+          data-testid="root"
+          actionsRef={(a) => {
+            actions = a
+          }}
+        >
           <Field.Control required />
           <Field.Error data-testid="err">Required</Field.Error>
         </Field.Root>
       ))
 
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
 
@@ -1171,27 +1152,29 @@ describe('<Field.Root />', () => {
     })
 
     it('transitions from invalid to valid when value is fixed and actionsRef.validate() is called', async () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
+      let actions: FieldRootActions | undefined
 
       render(() => (
         <Field.Root
           data-testid="root"
           validate={(v) => (v === 'bad' ? 'Invalid' : null)}
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
         >
           <Field.Control defaultValue="bad" />
           <Field.Error data-testid="err" />
         </Field.Root>
       ))
 
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
       expect(screen.getByTestId('root').hasAttribute('data-invalid')).toBe(true)
 
       const input = screen.getByRole('textbox') as HTMLInputElement
       input.value = 'good'
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
 
@@ -1201,7 +1184,7 @@ describe('<Field.Root />', () => {
 
     it('works with debounced onChange validation and Form integration', async () => {
       vi.useFakeTimers()
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
+      let actions: FieldRootActions | undefined
       const validate = vi.fn<(...args: Array<any>) => any>((v: unknown) =>
         v === 'bad' ? 'Invalid' : null,
       )
@@ -1215,7 +1198,9 @@ describe('<Field.Root />', () => {
             validationMode="onChange"
             validationDebounceTime={100}
             validate={validate}
-            actionsRef={actionsRef}
+            actionsRef={(a) => {
+              actions = a
+            }}
           >
             <Field.Label>Username</Field.Label>
             <Field.Control />
@@ -1241,7 +1226,7 @@ describe('<Field.Root />', () => {
       expect(screen.getByTestId('validity').textContent).toBe('false')
 
       input.value = 'ok'
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
       expect(root.hasAttribute('data-valid')).toBe(true)
@@ -1783,16 +1768,22 @@ describe('<Field.Root />', () => {
     })
 
     it('does not crash when validate is called on a Field.Root without any registered control', async () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
+      let actions: FieldRootActions | undefined
       const validate = vi.fn<(...args: Array<any>) => any>(() => 'No control error')
 
       render(() => (
-        <Field.Root data-testid="root" validate={validate} actionsRef={actionsRef}>
+        <Field.Root
+          data-testid="root"
+          validate={validate}
+          actionsRef={(a) => {
+            actions = a
+          }}
+        >
           <Field.Error data-testid="err" />
         </Field.Root>
       ))
 
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
 
@@ -2316,18 +2307,23 @@ describe('<Field.Root />', () => {
     })
 
     it('calls validate with current DOM value when actionsRef.validate() runs on uncontrolled input', async () => {
-      const actionsRef: { current: FieldRootActions | null } = { current: null }
+      let actions: FieldRootActions | undefined
       const validate = vi.fn<(...args: Array<any>) => any>(() => null)
 
       render(() => (
-        <Field.Root validate={validate} actionsRef={actionsRef}>
+        <Field.Root
+          validate={validate}
+          actionsRef={(a) => {
+            actions = a
+          }}
+        >
           <Field.Control defaultValue="initial" />
         </Field.Root>
       ))
 
       const input = screen.getByRole('textbox') as HTMLInputElement
       fireEvent.input(input, { target: { value: 'updated' } })
-      actionsRef.current?.validate()
+      actions?.validate()
       await Promise.resolve()
       flush()
 

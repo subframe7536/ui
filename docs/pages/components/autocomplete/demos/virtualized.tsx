@@ -126,7 +126,7 @@ function createVirtualList(config: {
 }
 
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  const virtualizerRef: { current: Virtualizer | null } = { current: null }
+  let virtualizer: Virtualizer | null = null
 
   return (
     <Autocomplete.Root
@@ -135,8 +135,6 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
       openOnInputClick
       itemToStringValue={getItemLabel}
       onItemHighlighted={(item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current
-
         if (!item || !virtualizer) {
           return
         }
@@ -166,7 +164,11 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
               </div>
             </Autocomplete.Empty>
             <Autocomplete.List class="p-0">
-              <VirtualizedList virtualizerRef={virtualizerRef} />
+              <VirtualizedList
+                onVirtualizer={(v) => {
+                  virtualizer = v
+                }}
+              />
             </Autocomplete.List>
           </Autocomplete.Popup>
         </Autocomplete.Positioner>
@@ -175,7 +177,7 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
   )
 }
 
-function VirtualizedList(props: { virtualizerRef: { current: Virtualizer | null } }) {
+function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | null) => void }) {
   const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
 
   let scrollElement: HTMLDivElement | null = null
@@ -192,9 +194,12 @@ function VirtualizedList(props: { virtualizerRef: { current: Virtualizer | null 
   })
 
   createEffect(
-    () => props.virtualizerRef,
-    (ref) => {
-      ref.current = virtualizer
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
     },
   )
 

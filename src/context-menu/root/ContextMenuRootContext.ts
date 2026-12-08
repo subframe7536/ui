@@ -6,7 +6,8 @@ import { createContextProvider } from '../../internals/create-context-provider'
 export interface ContextMenuRootContextValue {
   anchor: Accessor<ReferenceElement>
   setAnchor: (anchor: ReferenceElement) => void
-  backdropRef: { current: HTMLElement | undefined }
+  getBackdropElement: () => HTMLElement | undefined
+  setBackdropElement: (element: HTMLElement | undefined) => void
   rootId: Accessor<string>
 }
 

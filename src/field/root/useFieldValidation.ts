@@ -68,16 +68,16 @@ export interface UseFieldValidationParameters {
   state: FieldRootState
   shouldValidateOnChange: () => boolean
   validationMode: Accessor<FormValidationMode>
-  registeredFieldIdRef: { current: string | undefined }
+  getRegisteredFieldId: () => string | undefined
 }
 
 export type UseFieldValidationReturnValue = FieldValidation
 
 export function useFieldValidation(params: UseFieldValidationParameters): FieldValidation {
-  const { elementRef, formRef } = useFormContext()
+  const { getElement, fields } = useFormContext()
   const { controlId, getAriaDescribedBy } = useLabelableContext()
   const timeout = createTimeout()
-  const inputRef: { current: HTMLInputElement | null } = { current: null }
+  let inputElement: HTMLInputElement | null = null
   const registeredInputs: RegisteredInputs = new Map()
   let commitSeq = 0
   let customValidity: [HTMLInputElement, string, string] | null = null
@@ -90,8 +90,8 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
   }
 
   const getInputControl = () => {
-    const el = findRepresentativeInput(registeredInputs, elementRef.current)
-    return (el && registeredInputs.get(el)?.controlRef.current) || null
+    const el = findRepresentativeInput(registeredInputs, getElement())
+    return (el && registeredInputs.get(el)?.getControlElement()) || null
   }
 
   const setCustom = (el: HTMLInputElement, msg: string) => {
@@ -110,8 +110,8 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
 
   const resolveEl = () =>
     registeredInputs.size > 0
-      ? findRepresentativeInput(registeredInputs, elementRef.current)
-      : inputRef.current
+      ? findRepresentativeInput(registeredInputs, getElement())
+      : inputElement
 
   const commit = async (value: unknown, revalidate = false): Promise<void> => {
     const seq = ++commitSeq
@@ -130,11 +130,10 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
         errors,
         initialValue: curVD.initialValue,
       }
-      const fid = params.registeredFieldIdRef.current ?? curId
-      const existing =
-        fid !== undefined && fid !== null ? formRef.current.fields.get(fid) : undefined
+      const fid = params.getRegisteredFieldId() ?? curId
+      const existing = fid !== undefined && fid !== null ? fields.get(fid) : undefined
       if (fid !== undefined && fid !== null && existing) {
-        formRef.current.fields.set(fid, {
+        fields.set(fid, {
           ...existing,
           validityData: getCombinedFieldValidityData(next, extInv),
         })
@@ -195,7 +194,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
 
     if (errors.length === 0 || params.shouldValidateOnChange()) {
       const formValues: Record<string, unknown> = {}
-      for (const f of formRef.current.fields.values()) {
+      for (const f of fields.values()) {
         if (f.name) {
           formValues[f.name] = f.getValue()
         }
@@ -264,7 +263,10 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
 
   return {
     getValidationProps,
-    inputRef,
+    getInputElement: () => inputElement,
+    setInputElement: (el) => {
+      inputElement = el
+    },
     registeredInputs,
     registerInput,
     getInputControl,

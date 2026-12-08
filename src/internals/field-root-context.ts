@@ -95,9 +95,9 @@ export type FieldStateSetter<T> = (value: T | ((prev: T) => T)) => void
  */
 export interface FieldControlRegistration {
   /**
-   * Mutable reference to the control's focusable DOM element.
+   * Returns the control's focusable DOM element.
    */
-  controlRef: { current: HTMLElement | null }
+  getControlElement: () => HTMLElement | null
   /**
    * Unique identifier of the control within the surrounding form.
    */
@@ -121,9 +121,9 @@ export interface FieldControlRegistration {
  */
 export interface FieldRegisteredInput {
   /**
-   * Mutable reference to the visible focusable control associated with this native input.
+   * Returns the visible focusable control associated with this native input.
    */
-  controlRef: { current: HTMLElement | null }
+  getControlElement: () => HTMLElement | null
   /**
    * String value represented by the input, if applicable.
    */
@@ -157,9 +157,13 @@ export interface FieldValidation {
     props?: TProps,
   ) => TProps & FieldAriaProps
   /**
-   * Mutable reference to the primary native `<input>` element used for constraint validation.
+   * Returns the primary native `<input>` element used for constraint validation.
    */
-  inputRef: { current: HTMLInputElement | null }
+  getInputElement: () => HTMLInputElement | null
+  /**
+   * Updates the primary native `<input>` element used for constraint validation.
+   */
+  setInputElement: (element: HTMLInputElement | null) => void
   /**
    * Map of all native `<input>` elements registered in this field (for multi-input controls
    * such as checkbox or radio groups).
@@ -278,10 +282,13 @@ export interface FieldRootContextValue {
    */
   setFocused: FieldStateSetter<boolean>
   /**
-   * Identifies the control the focused state belongs to, so that disabling or unmounting a
-   * different control in the same field can't clear it. Written through `useSetFieldFocused`.
+   * Returns the identity of the control the focused state belongs to.
    */
-  focusOwnerRef: { current: unknown }
+  getFocusOwner: () => unknown
+  /**
+   * Updates the identity of the control the focused state belongs to. Written through `useSetFieldFocused`.
+   */
+  setFocusOwner: (owner: unknown) => void
   /**
    * Determines when the field should be validated (`'onSubmit'`, `'onBlur'`, or `'onChange'`).
    */
@@ -335,12 +342,8 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
   setDirty: NOOP,
   setFilled: NOOP,
   setFocused: NOOP,
-  focusOwnerRef: {
-    get current() {
-      return undefined
-    },
-    set current(_value: unknown) {},
-  },
+  getFocusOwner: () => undefined,
+  setFocusOwner: NOOP,
   validationMode: () => 'onSubmit',
   shouldValidateOnChange: () => false,
   state: DEFAULT_FIELD_ROOT_STATE,
@@ -350,12 +353,8 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
       _disabled: boolean,
       props: TProps = EMPTY_OBJECT as TProps,
     ) => props as TProps & FieldAriaProps) as FieldValidation['getValidationProps'],
-    inputRef: {
-      get current() {
-        return null
-      },
-      set current(_value: HTMLInputElement | null) {},
-    },
+    getInputElement: () => null,
+    setInputElement: NOOP,
     registeredInputs: createNoopInputsMap(),
     registerInput: NOOP,
     getInputControl: () => null,
@@ -399,26 +398,33 @@ export function useFieldRootContext(optional = true): FieldRootContextValue {
  */
 export function useSetFieldFocused(
   disabled: MaybeAccessor<boolean | undefined>,
-  focusTarget: Accessor<Element | null | undefined> | { current: Element | null },
+  focusTarget: Accessor<Element | null | undefined>,
   onFocusedChange?: ((focused: boolean) => void) | undefined,
 ): (focused: boolean) => void {
   const fieldCtx = useFieldRootContext()
   const { setFocused } = fieldCtx
-  const focusOwnerRef: { current: unknown } =
-    fieldCtx.hasProvider !== false ? fieldCtx.focusOwnerRef : { current: undefined }
+  let localFocusOwner: unknown
+  const getFocusOwner = () =>
+    fieldCtx.hasProvider !== false ? fieldCtx.getFocusOwner() : localFocusOwner
+  const setFocusOwner = (owner: unknown) => {
+    if (fieldCtx.hasProvider !== false) {
+      fieldCtx.setFocusOwner(owner)
+    } else {
+      localFocusOwner = owner
+    }
+  }
 
   const readDisabled = (): boolean =>
     Boolean(typeof disabled === 'function' ? disabled() : disabled)
 
-  const readFocusTarget = (): Element | null =>
-    (typeof focusTarget === 'function' ? focusTarget() : focusTarget.current) ?? null
+  const readFocusTarget = (): Element | null => focusTarget() ?? null
 
   const setFieldFocused = (focused: boolean) => {
     // A disabled target can still be focused (`aria-disabled` elements stay programmatically
     // focusable), but must not publish the field's focused styling.
     const isDisabled = untrack(readDisabled)
-    if (focused ? !isDisabled : focusOwnerRef.current === setFieldFocused) {
-      focusOwnerRef.current = focused ? setFieldFocused : undefined
+    if (focused ? !isDisabled : getFocusOwner() === setFieldFocused) {
+      setFocusOwner(focused ? setFieldFocused : undefined)
       untrack(() => {
         onFocusedChange?.(focused)
         setFocused(focused)
@@ -493,28 +499,16 @@ export function useFieldMessageId(
 }
 
 /**
- * Attaches an imperative `actionsRef` callback or `{ current }` ref to a component's actions API.
+ * Attaches an imperative `actionsRef` callback to a component's actions API.
  */
 export function bindActionsRef<T extends object>(
-  source: { actionsRef?: ((actions: T) => void) | { current: T | null } | undefined },
+  source: { actionsRef?: ((actions: T) => void) | undefined },
   actions: T,
 ): void {
   createEffect(
     () => source.actionsRef,
     (ref) => {
-      if (!ref) {
-        return
-      }
-      if (typeof ref === 'function') {
-        ref(actions)
-        return
-      }
-      ref.current = actions
-      return () => {
-        if (ref.current === actions) {
-          ref.current = null
-        }
-      }
+      ref?.(actions)
     },
   )
 }
@@ -524,7 +518,7 @@ export interface UseRegisterFieldControlOptions {
   id: Accessor<string | undefined>
   name?: Accessor<string | undefined> | undefined
   value: Accessor<unknown>
-  controlRef: { current: HTMLElement | null }
+  getControlElement: () => HTMLElement | null
   getValue?: (() => unknown) | undefined
   field?: FieldRootContextValue | undefined
   onCleanup?: (() => void) | undefined
@@ -550,7 +544,7 @@ export function useRegisterFieldControl(options: UseRegisterFieldControlOptions)
         return
       }
       field.registerFieldControl(controlSource, {
-        controlRef: options.controlRef,
+        getControlElement: options.getControlElement,
         id,
         name,
         getValue: options.getValue,

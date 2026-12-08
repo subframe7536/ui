@@ -34,24 +34,24 @@ export interface NumberFieldScrubAreaCursorProps extends BaseUIComponentProps<
  */
 export function NumberFieldScrubAreaCursor(props: NumberFieldScrubAreaCursorProps): JSX.Element {
   const { state } = useNumberFieldRootContext()
-  const { isScrubbing, isTouchInput, isPointerLockDenied, scrubAreaCursorRef } =
+  const { isScrubbing, isTouchInput, isPointerLockDenied, setScrubAreaCursorElement } =
     useNumberFieldScrubAreaContext()
 
   const shouldRender = (): boolean =>
     isScrubbing() && !isWebKitEngine() && !isTouchInput() && !isPointerLockDenied()
 
   const assignRef = (el: HTMLSpanElement): void => {
-    scrubAreaCursorRef.current = el
+    setScrubAreaCursorElement(el)
   }
 
   createEffect(shouldRender, (rendered) => {
     if (!rendered) {
-      scrubAreaCursorRef.current = null
+      setScrubAreaCursorElement(null)
     }
   })
 
   onCleanup(() => {
-    scrubAreaCursorRef.current = null
+    setScrubAreaCursorElement(null)
   })
 
   const rest = omit(props, 'ref')

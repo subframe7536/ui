@@ -18,9 +18,11 @@ export interface NumberFieldRootContextValue {
   inputElement: Accessor<HTMLInputElement | null>
   setInputElement: Setter<HTMLInputElement | null>
   focusInput: () => void
-  allowInputSyncRef: { current: boolean }
-  lastChangedValueRef: { current: number | null }
-  hasPendingCommitRef: { current: boolean }
+  getAllowInputSync: () => boolean
+  setAllowInputSync: (allow: boolean) => void
+  getLastChangedValue: () => number | null
+  setLastChangedValue: (value: number | null) => void
+  getHasPendingCommit: () => boolean
   name: Accessor<string | undefined>
   nameProp: Accessor<string | undefined>
   inputMode: Accessor<InputMode>

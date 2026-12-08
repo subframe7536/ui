@@ -20,9 +20,9 @@ describe('form-context', () => {
     expect(captured).toBe(DEFAULT_FORM_CONTEXT)
     expect(captured!.errors()).toEqual({})
     expect(captured!.validationMode()).toBe('onSubmit')
-    expect(captured!.submitCountRef.current).toBe(0)
-    expect(captured!.elementRef.current).toBeNull()
-    expect(captured!.formRef.current.fields.size).toBe(0)
+    expect(captured!.getSubmitCount()).toBe(0)
+    expect(captured!.getElement()).toBeNull()
+    expect(captured!.fields.size).toBe(0)
     expect(() => captured!.clearErrors('email')).not.toThrow()
   })
 
@@ -32,9 +32,9 @@ describe('form-context', () => {
       password: ['Too short', 'Needs number'],
     })
     const [validationMode, setValidationMode] = createSignal<FormValidationMode>('onSubmit')
-    const submitCountRef = { current: 0 }
-    const elementRef: { current: HTMLFormElement | null } = { current: null }
-    const formRef = { current: { fields: new Map() } }
+    let submitCount = 0
+    const element: HTMLFormElement | null = null
+    const fields = new Map()
 
     const clearErrors = (name: string | undefined) => {
       if (!name) {
@@ -54,10 +54,10 @@ describe('form-context', () => {
     const contextValue: FormContextValue = {
       errors,
       clearErrors,
-      elementRef,
-      formRef,
+      getElement: () => element,
+      fields,
       validationMode,
-      submitCountRef,
+      getSubmitCount: () => submitCount,
     }
 
     function Consumer() {
@@ -83,36 +83,34 @@ describe('form-context', () => {
 
     clearErrors('email')
     setValidationMode('onBlur')
-    submitCountRef.current += 1
+    submitCount += 1
     flush()
 
     expect(el.getAttribute('data-email-error')).toBe('')
     expect(errors()).toEqual({ password: ['Too short', 'Needs number'] })
     expect(el.getAttribute('data-mode')).toBe('onBlur')
-    expect(submitCountRef.current).toBe(1)
+    expect(contextValue.getSubmitCount()).toBe(1)
 
     clearErrors(undefined)
     flush()
     expect(errors()).toEqual({})
   })
 
-  it('registers and unregisters fields in formRef.current.fields', () => {
-    const formRef = { current: { fields: new Map() } }
+  it('registers and unregisters fields in fields map', () => {
+    const fields = new Map()
     const contextValue: FormContextValue = {
       ...DEFAULT_FORM_CONTEXT,
-      formRef,
-      elementRef: { current: null },
-      submitCountRef: { current: 0 },
+      fields,
     }
     const validate = vi.fn<(...args: Array<any>) => any>()
 
     function FieldRegistrar() {
       const ctx = useFormContext()
-      ctx.formRef.current.fields.set('field-1', {
+      ctx.fields.set('field-1', {
         name: 'username',
         validate,
         validityData: DEFAULT_FIELD_VALIDITY_DATA,
-        controlRef: { current: null },
+        getControlElement: () => null,
         getValue: () => 'alice',
       })
       return null
@@ -124,7 +122,7 @@ describe('form-context', () => {
       </FormContextProvider>
     ))
 
-    const entry = formRef.current.fields.get('field-1')
+    const entry = fields.get('field-1')
     expect(entry).toBeDefined()
     expect(entry?.name).toBe('username')
     expect(entry?.getValue()).toBe('alice')
@@ -132,7 +130,7 @@ describe('form-context', () => {
     entry?.validate()
     expect(validate).toHaveBeenCalledTimes(1)
 
-    formRef.current.fields.delete('field-1')
-    expect(formRef.current.fields.size).toBe(0)
+    fields.delete('field-1')
+    expect(fields.size).toBe(0)
   })
 })
