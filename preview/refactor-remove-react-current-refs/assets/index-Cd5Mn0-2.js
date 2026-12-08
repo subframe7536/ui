@@ -1124,9 +1124,9 @@ Provide a type argument to `,t(a.code,{children:`createHandle()`}),` to strongly
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Menu.Viewport</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1lq1vq">            {</span><span class="__shiki_1zt9fc">(<mark>payload</mark>?.items </span><span class="__shiki_1k5ro0">??</span><span class="__shiki_1zt9fc"> []).</span><span class="__shiki_27bdsv">map</span><span class="__shiki_1zt9fc">((</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
-<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            ))</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">For</span><span class="__shiki_29s5v0"> each</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc"><mark>payload</mark>?.items </span><span class="__shiki_1k5ro0">??</span><span class="__shiki_1zt9fc"> []</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">              {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_xbrvme">Menu.Item</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">For</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Menu.Viewport</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Menu.Popup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">Menu.Positioner</span><span class="__shiki_1zt9fc">></span></span>
@@ -1153,9 +1153,9 @@ const demoMenu = Menu.createHandle<{ items: string[] }>()
       <Menu.Positioner>
         <Menu.Popup>
           <Menu.Viewport>
-            {(payload?.items ?? []).map((item) => (
-              <Menu.Item>{item}</Menu.Item>
-            ))}
+            <For each={payload?.items ?? []}>
+              {(item) => <Menu.Item>{item}</Menu.Item>}
+            </For>
           </Menu.Viewport>
         </Menu.Popup>
       </Menu.Positioner>
