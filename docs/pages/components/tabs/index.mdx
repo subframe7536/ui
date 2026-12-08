@@ -46,17 +46,19 @@ Use the `render` prop with `nativeButton={false}` on `<Tabs.Tab>` to render tabs
 ```tsx title="TabsAsLinks.tsx"
 import { Tabs } from '@subf/ui/tabs'
 
-;<Tabs.Root defaultValue="overview">
-  <Tabs.List>
-    <Tabs.Tab
-      nativeButton={false}
-      render={(props) => <a {...props} href="/overview" />}
-      value="overview"
-    >
-      Overview
-    </Tabs.Tab>
-  </Tabs.List>
-</Tabs.Root>
+export default () => (
+  <Tabs.Root defaultValue="overview">
+    <Tabs.List>
+      <Tabs.Tab
+        nativeButton={false}
+        render={(props) => <a {...props} href="/overview" />}
+        value="overview"
+      >
+        Overview
+      </Tabs.Tab>
+    </Tabs.List>
+  </Tabs.Root>
+)
 ```
 
 ## API reference
