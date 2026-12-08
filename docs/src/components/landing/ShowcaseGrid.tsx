@@ -98,7 +98,7 @@ function CellHeader(props: { index: string; title: string; href: string }): JSX.
 
 export function ShowcaseGrid(): JSX.Element {
   const [opacity, setOpacity] = createSignal(80)
-  const [spacing, setSpacing] = createSignal(16)
+  const [radius, setRadius] = createSignal(8)
   const [savedNote, setSavedNote] = createSignal(false)
 
   return (
@@ -345,24 +345,24 @@ export function ShowcaseGrid(): JSX.Element {
 
               <div>
                 <div class="mb-2 flex items-center justify-between text-[0.75rem]">
-                  <span class="text-[var(--gray-t1)]">Padding scale</span>
-                  <span class="font-mono text-[var(--color-foreground)]">{spacing()}px</span>
+                  <span class="text-[var(--gray-t1)]">Border radius</span>
+                  <span class="font-mono text-[var(--color-foreground)]">{radius()}px</span>
                 </div>
                 <Slider.Root
-                  min={8}
-                  max={28}
+                  min={0}
+                  max={24}
                   step={2}
-                  value={spacing()}
+                  value={radius()}
                   onValueChange={(next) => {
-                    const value = Array.isArray(next) ? (next[0] ?? 16) : next
-                    setSpacing(value)
+                    const value = Array.isArray(next) ? (next[0] ?? 8) : next
+                    setRadius(value)
                   }}
                 >
                   <Slider.Control class="flex w-full touch-none items-center py-2 select-none">
                     <Slider.Track class="h-1 w-full bg-neutral-300 dark:bg-neutral-700">
                       <Slider.Indicator class="bg-[var(--color-foreground)]" />
                       <Slider.Thumb
-                        aria-label="Padding scale"
+                        aria-label="Border radius"
                         class="size-3.5 border border-[var(--color-foreground)] bg-[var(--color-content)] has-[:focus-visible]:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
                       />
                     </Slider.Track>
@@ -373,10 +373,10 @@ export function ShowcaseGrid(): JSX.Element {
 
             <div class="mt-5 border border-neutral-300 p-3 dark:border-neutral-700">
               <div
-                class="border border-[var(--color-foreground)] text-[0.75rem] text-[var(--color-foreground)] transition-[padding,opacity] duration-100"
+                class="border border-[var(--color-foreground)] p-4 text-[0.75rem] text-[var(--color-foreground)] transition-[border-radius,opacity] duration-100"
                 style={{
                   opacity: opacity() / 100,
-                  padding: `${spacing()}px`,
+                  'border-radius': `${radius()}px`,
                 }}
               >
                 Fine-grained SolidJS 2.0 signal updates only this style attribute.
