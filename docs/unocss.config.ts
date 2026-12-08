@@ -355,7 +355,7 @@ button:hover > .demo-collapse-pill {
 }
 
 .demo-code-container .codeblock-floating-copy {
-  display: inline-flex;
+  display: none;
 }
 
 /* Shiki code blocks matching Base UI 13px / 20px metrics */
