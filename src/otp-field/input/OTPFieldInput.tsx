@@ -331,7 +331,14 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       event.currentTarget.selectionStart === 0 &&
       event.currentTarget.selectionEnd === inputValue.length
 
-    if (event.key.length === 1 && fullSelection && currentSlotValue === event.key) {
+    if (
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      event.key.length === 1 &&
+      fullSelection &&
+      currentSlotValue === event.key
+    ) {
       event.preventDefault()
       event.stopPropagation()
       if (currentIndex < currentLength - 1) {

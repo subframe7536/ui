@@ -243,6 +243,13 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     prevOpenForProvider = isOpen
   })
 
+  onCleanup(() => {
+    if (providerCtx && prevOpenForProvider) {
+      prevOpenForProvider = false
+      providerCtx.notifyClose(rootId)
+    }
+  })
+
   // Sync instantType with delay group instant phase.
   let previousInstantType: TooltipInstantType | null = null
   createEffect(

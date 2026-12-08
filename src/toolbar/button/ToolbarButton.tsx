@@ -143,7 +143,16 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       onKeyDown={(event) => {
         if (untrack(disabled)) {
           behavior.handleKeyDown(event)
-          ensureBaseUIEvent(event).preventBaseUIHandler()
+          const orient = untrack(rootContext.orientation)
+          const isToolbarNavKey =
+            event.key === 'Home' ||
+            event.key === 'End' ||
+            (orient === 'horizontal'
+              ? event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+              : event.key === 'ArrowUp' || event.key === 'ArrowDown')
+          if (!isToolbarNavKey) {
+            ensureBaseUIEvent(event).preventBaseUIHandler()
+          }
           return
         }
         composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)

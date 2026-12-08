@@ -33,8 +33,8 @@ export interface TooltipProviderProps {
  * Documentation: [Base UI Tooltip](https://base-ui.com/react/components/tooltip)
  */
 export function TooltipProvider(props: TooltipProviderProps): JSX.Element {
-  const [activeId, setActiveId] = createSignal<string | null>(null)
-  const [isInstantPhase, setIsInstantPhase] = createSignal(false)
+  const [activeId, setActiveId] = createSignal<string | null>(null, { ownedWrite: true })
+  const [isInstantPhase, setIsInstantPhase] = createSignal(false, { ownedWrite: true })
 
   const cooldownTimer = createTimeout()
   const registeredTooltips = new Map<string, () => void>()

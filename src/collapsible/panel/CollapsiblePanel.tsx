@@ -166,9 +166,15 @@ export function createCollapsiblePanel(
     },
   )
 
+  createEffect(shouldRender, (rendered) => {
+    if (!rendered) {
+      setPanelEl(null)
+    }
+  })
+
   createEffect(
     () => ({
-      el: panelEl(),
+      el: activePanelEl(),
       hidden: isHidden(),
       untilFound: hiddenUntilFound(),
     }),
@@ -188,7 +194,7 @@ export function createCollapsiblePanel(
     },
   )
 
-  createEffect(panelEl, (el) => {
+  createEffect(activePanelEl, (el) => {
     if (!el) {
       return
     }

@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
-import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
+import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -52,7 +52,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
   }
 
   const triggerId = createId(() => props.id, 'dialog-trigger')
-  let el: HTMLElement | undefined
+  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const disabled = () => Boolean(props.disabled)
   const isNativeButton = () => props.nativeButton ?? true
 
@@ -76,7 +76,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     ({ id, handle }) => {
       const entry = {
         id,
-        element: () => el,
+        element: el,
         payload: () => props.payload,
       }
       if (handle) {
@@ -137,6 +137,23 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     'onKeyDown',
   )
 
+  createEffect(
+    () => [resolvedCtx(), el()] as const,
+    ([ctx, node]) => {
+      if (!ctx || !node) {
+        return
+      }
+      if (!untrack(ctx.open) && !untrack(ctx.triggerElement)) {
+        ctx.setTriggerElement(node)
+      }
+      return () => {
+        if (untrack(ctx.triggerElement) === node) {
+          ctx.setTriggerElement(undefined)
+        }
+      }
+    },
+  )
+
   function activate(event: MouseEvent | KeyboardEvent) {
     const ctx = resolvedCtx()
     if (!ctx || disabled()) {
@@ -148,19 +165,28 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
     const target = event.currentTarget as HTMLElement
 
     if (currentOpen && activeId === id) {
-      ctx.setOpen(false, createChangeEventDetails(REASONS.triggerPress, event, target))
+      ctx.setOpen(false, createOverlayChangeEventDetails(REASONS.triggerPress, event, target))
       return
     }
+
+    const prevTriggerId = activeId
+    const prevTriggerEl = untrack(ctx.triggerElement)
+    const prevPayload = untrack(ctx.payload)
+    const details = createOverlayChangeEventDetails(REASONS.triggerPress, event, target)
 
     ctx.setActiveTriggerId(id)
     ctx.setTriggerElement(target)
     if (props.payload !== undefined) {
       ctx.setPayload(props.payload)
     }
-    ctx.setOpen(
-      !currentOpen || activeId !== id,
-      createChangeEventDetails(REASONS.triggerPress, event, target),
-    )
+    ctx.setOpen(!currentOpen || activeId !== id, details)
+    if (details.isCanceled) {
+      ctx.setActiveTriggerId(prevTriggerId)
+      ctx.setTriggerElement(prevTriggerEl)
+      if (props.payload !== undefined) {
+        ctx.setPayload(prevPayload)
+      }
+    }
   }
 
   return (
@@ -182,11 +208,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
       ref={[
         props.ref,
         (node) => {
-          el = node
-          const ctx = untrack(resolvedCtx)
-          if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-            ctx.setTriggerElement(node)
-          }
+          setEl(node)
         },
       ]}
       onClick={composeHandlers(props.onClick, (event) => {

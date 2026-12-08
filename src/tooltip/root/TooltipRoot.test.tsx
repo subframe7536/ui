@@ -2371,5 +2371,53 @@ describe('<Tooltip.Root />', () => {
       fireEvent.mouseEnter(screen.getByRole('button', { name: 'Y' }))
       expect(screen.getByTestId('popup').textContent).toBe('Y-val')
     })
+
+    it('notifies Tooltip.Provider on unmount while open so sibling tooltips do not stay stuck in instant mode', () => {
+      vi.useFakeTimers()
+      try {
+        const [showFirst, setShowFirst] = createSignal(true)
+
+        render(() => (
+          <Tooltip.Provider delay={600} timeout={500}>
+            <Show when={showFirst()} fallback={null}>
+              <Tooltip.Root>
+                <Tooltip.Trigger>First</Tooltip.Trigger>
+                <Tooltip.Portal>
+                  <Tooltip.Positioner>
+                    <Tooltip.Popup>First tip</Tooltip.Popup>
+                  </Tooltip.Positioner>
+                </Tooltip.Portal>
+              </Tooltip.Root>
+            </Show>
+            <Tooltip.Root>
+              <Tooltip.Trigger>Second</Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Positioner>
+                  <Tooltip.Popup>Second tip</Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </Tooltip.Provider>
+        ))
+
+        fireEvent.mouseEnter(screen.getByRole('button', { name: 'First' }))
+        vi.advanceTimersByTime(600)
+        flush()
+        expect(screen.getByText('First tip')).toBeTruthy()
+        setShowFirst(false)
+        flush()
+
+        vi.advanceTimersByTime(600)
+        flush()
+        fireEvent.mouseEnter(screen.getByRole('button', { name: 'Second' }))
+        // Should wait for delay (600ms) instead of opening instantaneously
+        expect(screen.queryByText('Second tip')).toBeNull()
+        vi.advanceTimersByTime(600)
+        flush()
+        expect(screen.getByText('Second tip')).toBeTruthy()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 })

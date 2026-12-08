@@ -280,7 +280,9 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   const isControlled = (): boolean => props.value !== undefined
   const value = (): number | null => (isControlled() ? (props.value ?? null) : uncontrolledValue())
 
-  const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
+  const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null, {
+    ownedWrite: true,
+  })
   const [hiddenInputElement, setHiddenInputElement] = createSignal<HTMLInputElement | null>(null)
   const hiddenInputRefObj: { current: HTMLInputElement | null } = { current: null }
 
@@ -428,6 +430,8 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       if (!untrack(isControlled)) {
         setUncontrolledValue(validatedValue)
         valueRef.current = validatedValue
+      } else {
+        valueRef.current = untrack(value)
       }
       field.setDirty(validatedValue !== untrack(field.validityData).initialValue)
       hasPendingCommitRef.current = true

@@ -260,6 +260,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     validationMode,
     shouldValidateOnChange,
     state,
+    hasProvider: true,
     registerFieldControl,
     validation,
   }

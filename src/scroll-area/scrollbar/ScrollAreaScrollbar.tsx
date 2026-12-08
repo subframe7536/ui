@@ -85,6 +85,7 @@ export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps): JSX.Elemen
       }
 
       return () => {
+        root.resetPointerDrag()
         if (isVertical && root.scrollbarYRef.current === el) {
           root.scrollbarYRef.current = null
         } else if (!isVertical && root.scrollbarXRef.current === el) {
