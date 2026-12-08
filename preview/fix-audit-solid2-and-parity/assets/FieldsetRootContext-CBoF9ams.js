@@ -1,1 +1,0 @@
-import{t as e}from"./create-context-provider-DqujNe2W.js";var[t,n]=e(`FieldsetRoot`,{missingMessage:`@subf/ui: FieldsetRootContext is missing. Fieldset parts must be placed within <Fieldset.Root>.`});export{n,t};
