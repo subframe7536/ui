@@ -7,11 +7,22 @@ import { withBase } from '../src/base'
 import { ShowcaseGrid } from '../src/components/landing/ShowcaseGrid'
 import { useTheme } from '../src/hooks/use-theme'
 
+const LANDING_TITLE = '@subf/ui — Unstyled UI Components for SolidJS 2.0'
+const LANDING_DESCRIPTION =
+  'Accessible, unstyled UI components built natively for SolidJS 2.0. Keep full control over your styles while keyboard navigation, focus management, and ARIA semantics work out of the box.'
+
 export const route = defineRoute({
   metadata: {
-    title: '@subf/ui — Unstyled UI Components for SolidJS 2.0',
-    description:
-      'Accessible, unstyled UI components built natively for SolidJS 2.0. Keep full control over your styles while keyboard navigation, focus management, and ARIA semantics work out of the box.',
+    title: LANDING_TITLE,
+    description: LANDING_DESCRIPTION,
+    // X/Twitter requires a title (`twitter:title` or `og:title`) to render a card; it ignores <title>.
+    meta: [
+      { property: 'og:title', content: LANDING_TITLE },
+      { property: 'og:description', content: LANDING_DESCRIPTION },
+      { property: 'og:url', content: 'https://ui.subf.dev/' },
+      { name: 'twitter:title', content: LANDING_TITLE },
+      { name: 'twitter:description', content: LANDING_DESCRIPTION },
+    ],
   },
 })
 
