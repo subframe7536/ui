@@ -581,16 +581,16 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
 
   const assignHiddenInputRef = (el: HTMLInputElement): void => {
     hiddenInputRefObj.current = el
-    field.validation.inputRef.current = el
+    field.validation.setInputElement(el)
     setHiddenInputElement(el)
   }
 
   onCleanup(() => {
     if (
       hiddenInputRefObj.current &&
-      field.validation.inputRef.current === hiddenInputRefObj.current
+      field.validation.getInputElement() === hiddenInputRefObj.current
     ) {
-      field.validation.inputRef.current = null
+      field.validation.setInputElement(null)
     }
     hiddenInputRefObj.current = null
   })

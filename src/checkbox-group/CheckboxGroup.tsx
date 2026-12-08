@@ -103,16 +103,9 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
   const id = createId(() => props.id, 'checkbox-group')
   const [groupElement, setGroupElement] = createSignal<HTMLDivElement | null>(null)
 
-  const controlRef: { current: HTMLElement | null } = {
-    get current() {
-      return field.validation.getInputControl()
-    },
-    set current(_el: HTMLElement | null) {},
-  }
-
   const getFormValue = (): Array<string> => {
     const currentValue = untrack(value)
-    const formElement = form.elementRef.current
+    const formElement = form.getElement()
     if (!formElement) {
       return currentValue
     }
@@ -137,7 +130,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     id,
     name: field.name,
     value,
-    controlRef,
+    getControlElement: () => field.validation.getInputControl(),
     getValue: getFormValue,
   })
 

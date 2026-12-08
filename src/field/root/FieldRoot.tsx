@@ -75,14 +75,11 @@ export interface FieldRootProps extends BaseUIComponentProps<'div', FieldRootSta
   /**
    * A ref to imperative actions.
    */
-  actionsRef?:
-    | ((actions: FieldRootActions) => void)
-    | { current: FieldRootActions | null }
-    | undefined
+  actionsRef?: ((actions: FieldRootActions) => void) | undefined
 }
 
 function FieldRootInner(props: FieldRootProps): JSX.Element {
-  const { errors, formRef, validationMode: formMode, submitCountRef } = useFormContext()
+  const { errors, fields, validationMode: formMode, getSubmitCount } = useFormContext()
   const [touchedState, setTouchedState] = createSignal(false)
   const [dirtyState, setDirtyState] = createSignal(false)
   const [filled, setFilled] = createSignal(false)
@@ -96,8 +93,8 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     initialValue: null,
   })
 
-  const focusOwnerRef: { current: unknown } = { current: undefined }
-  const registeredFieldIdRef: { current: string | undefined } = { current: undefined }
+  let focusOwner: unknown
+  let registeredFieldId: string | undefined
   const fieldset = useFieldsetRootContext(true)
   const disabled = () => Boolean(fieldset?.disabled() || props.disabled)
   const dirty = () => props.dirty ?? dirtyState()
@@ -126,7 +123,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
   }
   const shouldValidateOnChange = () => {
     const mode = untrack(validationMode)
-    return mode === 'onChange' || (mode === 'onSubmit' && submitCountRef.current > 0)
+    return mode === 'onChange' || (mode === 'onSubmit' && getSubmitCount() > 0)
   }
   const invalid = () => {
     if (props.invalid === true) {
@@ -167,7 +164,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     state,
     shouldValidateOnChange,
     validationMode,
-    registeredFieldIdRef,
+    getRegisteredFieldId: () => registeredFieldId,
   })
 
   let activeSource: symbol | null = null
@@ -184,17 +181,17 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     if (!reg?.id) {
       return
     }
-    formRef.current.fields.set(reg.id, {
+    fields.set(reg.id, {
       getValue: getValueForForm,
       name: nameOverride ?? reg.name,
-      controlRef: reg.controlRef,
+      getControlElement: reg.getControlElement,
       validityData: getCombinedFieldValidityData(vd, inv),
       validate: validateFieldControl,
     })
   }
   const deleteReg = (id = reg?.id) => {
     if (id) {
-      formRef.current.fields.delete(id)
+      fields.delete(id)
     }
   }
 
@@ -206,7 +203,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
         deleteReg()
         reg = null
         setRegName(undefined)
-        registeredFieldIdRef.current = undefined
+        registeredFieldId = undefined
       }
       return
     }
@@ -220,7 +217,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     if (!propName) {
       setRegName(next.name)
     }
-    registeredFieldIdRef.current = next.id
+    registeredFieldId = next.id
     if (prevId && prevId !== next.id) {
       deleteReg(prevId)
     }
@@ -256,7 +253,10 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     setDirty,
     setFilled,
     setFocused,
-    focusOwnerRef,
+    getFocusOwner: () => focusOwner,
+    setFocusOwner: (owner) => {
+      focusOwner = owner
+    },
     validationMode,
     shouldValidateOnChange,
     state,

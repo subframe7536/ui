@@ -15,7 +15,7 @@ export interface UseCheckboxGroupParentParameters {
 }
 
 export interface UseCheckboxGroupParentReturnValue {
-  disabledStatesRef: { current: Map<string, boolean> }
+  disabledStates: Map<string, boolean>
   /**
    * Reports the `id` of the element a child checkbox exposes.
    */
@@ -42,7 +42,7 @@ export function useCheckboxGroupParent(
   params: UseCheckboxGroupParentParameters,
 ): UseCheckboxGroupParentReturnValue {
   const allValues = (): Array<string> => params.allValues?.() ?? EMPTY_ARRAY
-  const disabledStatesRef = { current: new Map<string, boolean>() }
+  const disabledStates = new Map<string, boolean>()
   const childIds = new Map<string, ReadonlyArray<string>>()
 
   let uncontrolledState = untrack(params.value)
@@ -82,8 +82,6 @@ export function useCheckboxGroupParent(
       onCheckedChange(_, eventDetails) {
         const allVals = untrack(allValues)
         const currentValue = untrack(params.value)
-        const disabledStates = disabledStatesRef.current
-
         const none = allVals.filter((v) => disabledStates.get(v) && uncontrolledState.includes(v))
         const all = allVals.filter((v) => !disabledStates.get(v) || uncontrolledState.includes(v))
         const allOnOrOff = uncontrolledState.length === all.length || uncontrolledState.length === 0
@@ -144,6 +142,6 @@ export function useCheckboxGroupParent(
     getParentProps,
     getChildProps,
     registerChildId,
-    disabledStatesRef,
+    disabledStates,
   }
 }

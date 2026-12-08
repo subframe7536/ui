@@ -9,7 +9,7 @@ import { FormContextProvider } from '../internals/form-context'
 import type {
   FormContextValue,
   FormErrors,
-  FormRegistry,
+  FormFieldRegistration,
   FormValidationMode,
 } from '../internals/form-context'
 import { REASONS } from '../internals/reasons'
@@ -70,7 +70,7 @@ export interface FormProps<
    * A ref to imperative actions.
    * - `validate`: Validates all fields when called. Optionally pass a field name to validate a single field.
    */
-  actionsRef?: ((actions: FormActions) => void) | { current: FormActions | null } | undefined
+  actionsRef?: ((actions: FormActions) => void) | undefined
 }
 
 /**
@@ -82,14 +82,10 @@ export interface FormProps<
 export function Form<FormValues extends Record<string, any> = Record<string, any>>(
   props: FormProps<FormValues>,
 ): JSX.Element {
-  const formRef: { current: FormRegistry } = {
-    current: {
-      fields: new Map(),
-    },
-  }
-  const elementRef: { current: HTMLFormElement | null } = { current: null }
-  const submittedRef = { current: false }
-  const submitCountRef = { current: 0 }
+  const fields = new Map<string, FormFieldRegistration>()
+  let element: HTMLFormElement | null = null
+  let submitted = false
+  let submitCount = 0
 
   const [errors, setErrors] = createSignal<FormErrors>(() => props.errors ?? EMPTY_ERRORS)
 
@@ -99,7 +95,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     let hasInvalid = false
     let firstControl: HTMLElement | null = null
     const currentErrors = untrack(errors)
-    for (const field of formRef.current.fields.values()) {
+    for (const field of fields.values()) {
       const externalError = getFormError(currentErrors, field.name)
       const hasExternalError = Boolean(
         Array.isArray(externalError) ? externalError.length : externalError,
@@ -108,7 +104,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
         continue
       }
       hasInvalid = true
-      const control = field.controlRef.current
+      const control = field.getControlElement()
       if (control && (!firstControl || comesBeforeInSameTree(control, firstControl))) {
         firstControl = control
       }
@@ -126,10 +122,10 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   createEffect(
     () => errors(),
     () => {
-      if (!submittedRef.current) {
+      if (!submitted) {
         return
       }
-      submittedRef.current = false
+      submitted = false
       focusFirstInvalid()
     },
   )
@@ -137,14 +133,14 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   const actions: FormActions = {
     validate(fieldName?: string) {
       if (fieldName) {
-        for (const field of formRef.current.fields.values()) {
+        for (const field of fields.values()) {
           if (field.name === fieldName) {
             field.validate()
             break
           }
         }
       } else {
-        formRef.current.fields.forEach((field) => {
+        fields.forEach((field) => {
           field.validate()
         })
       }
@@ -177,13 +173,13 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   }
 
   const contextValue: FormContextValue = {
-    elementRef,
-    formRef,
+    getElement: () => element,
+    fields,
     validationMode,
     hasProvider: true,
     errors,
     clearErrors,
-    submitCountRef,
+    getSubmitCount: () => submitCount,
   }
 
   const rest = omit(
@@ -208,14 +204,14 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
         ref={[
           props.ref,
           (el: HTMLFormElement) => {
-            elementRef.current = el
+            element = el
           },
         ]}
         onSubmit={(event) => {
-          submitCountRef.current += 1
+          submitCount += 1
 
           // Async validation isn't supported to stop the submit event.
-          formRef.current.fields.forEach((field) => {
+          fields.forEach((field) => {
             field.validate()
           })
 
@@ -224,7 +220,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
             return
           }
 
-          submittedRef.current = true
+          submitted = true
 
           // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
           composeHandlers(props.onSubmit, (baseEvent) => {
@@ -232,7 +228,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
               baseEvent.preventDefault()
 
               const formValues = {} as FormValues
-              formRef.current.fields.forEach((field) => {
+              fields.forEach((field) => {
                 if (field.name) {
                   ;(formValues as Record<string, unknown>)[field.name] = field.getValue()
                 }

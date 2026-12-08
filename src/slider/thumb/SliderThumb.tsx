@@ -156,8 +156,8 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   )
 
   onCleanup(() => {
-    if (inputRef.current && field.validation.inputRef.current === inputRef.current) {
-      field.validation.inputRef.current = null
+    if (inputRef.current && field.validation.getInputElement() === inputRef.current) {
+      field.validation.setInputElement(null)
     }
   })
 
@@ -317,7 +317,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
 
   const assignInputRef = (el: HTMLInputElement): void => {
     inputRef.current = el
-    field.validation.inputRef.current = el
+    field.validation.setInputElement(el)
     setInputElement(el)
   }
 

@@ -725,20 +725,14 @@ export function AriaCombobox<
     },
   )
 
-  const controlRefObj: { current: HTMLElement | null } = {
-    get current() {
-      return untrack(inputElement) ?? untrack(triggerElement) ?? untrack(hiddenInputElement) ?? null
-    },
-    set current(_el: HTMLElement | null) {},
-  }
-
   useRegisterFieldControl({
     field: fieldCtx,
     enabled: () => true,
     id,
     name,
     value: () => (selectionMode() === 'none' ? inputValue() : selectedValue()),
-    controlRef: controlRefObj,
+    getControlElement: () =>
+      untrack(inputElement) ?? untrack(triggerElement) ?? untrack(hiddenInputElement) ?? null,
     getValue: () =>
       untrack(selectionMode) === 'none' ? untrack(inputValue) : untrack(selectedValue),
   })

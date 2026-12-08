@@ -76,7 +76,7 @@ export function Input(props: InputProps): JSX.Element {
   const serializedValue = (): string | undefined => serializeValue(props.value)
 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
-  const inputRefObj: { current: HTMLInputElement | null } = { current: null }
+  let inputEl: HTMLInputElement | null = null
   let disposed = false
   onCleanup(() => {
     disposed = true
@@ -100,13 +100,13 @@ export function Input(props: InputProps): JSX.Element {
     id,
     name: propName,
     value: serializedValue,
-    controlRef: inputRefObj,
-    getValue: () => inputRefObj.current?.value,
+    getControlElement: () => inputEl,
+    getValue: () => inputEl?.value,
     onCleanup() {
-      if (inputRefObj.current && field.validation.inputRef.current === inputRefObj.current) {
-        field.validation.inputRef.current = null
+      if (inputEl && field.validation.getInputElement() === inputEl) {
+        field.validation.setInputElement(null)
       }
-      inputRefObj.current = null
+      inputEl = null
     },
   })
 
@@ -174,8 +174,8 @@ export function Input(props: InputProps): JSX.Element {
   })
 
   const assignRef = (el: HTMLInputElement): void => {
-    inputRefObj.current = el
-    field.validation.inputRef.current = el
+    inputEl = el
+    field.validation.setInputElement(el)
     setInputElement(el)
 
     if (untrack(isControlled)) {
@@ -255,7 +255,7 @@ export function Input(props: InputProps): JSX.Element {
           if (disposed) {
             return
           }
-          const nextValue = inputRefObj.current?.value
+          const nextValue = inputEl?.value
           if (
             nextValue !== undefined &&
             nextValue !== inputValue &&
@@ -275,12 +275,12 @@ export function Input(props: InputProps): JSX.Element {
       field.setTouched(true)
       const inputValue = event.currentTarget.value
       const formEl = event.currentTarget.form
-      if (formEl && formEl === form.elementRef.current && !event.defaultPrevented) {
+      if (formEl && formEl === form.getElement() && !event.defaultPrevented) {
         const input = event.currentTarget
-        const submitCount = form.submitCountRef.current
+        const submitCount = form.getSubmitCount()
 
         enterValidationTimeout.start(0, () => {
-          if (form.submitCountRef.current === submitCount) {
+          if (form.getSubmitCount() === submitCount) {
             void field.validation.commit(input.value)
           }
         })

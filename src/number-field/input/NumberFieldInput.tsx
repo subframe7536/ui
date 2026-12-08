@@ -78,11 +78,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     id: root.id,
     name: root.nameProp,
     value: () => root.state.value,
-    controlRef: {
-      get current() {
-        return untrack(inputElement)
-      },
-    },
+    getControlElement: () => untrack(inputElement),
     onCleanup() {
       if (isServer) {
         return

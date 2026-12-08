@@ -343,7 +343,7 @@ export function SliderRoot<
     id,
     name: nameProp,
     value: fieldValue,
-    controlRef: field.validation.inputRef,
+    getControlElement: () => field.validation.getInputElement(),
   })
 
   createFieldValueSync({

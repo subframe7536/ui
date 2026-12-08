@@ -113,8 +113,8 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
 
   const [radioElement, setRadioElement] = createSignal<HTMLElement | null>(null)
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
-  const radioRefObj: { current: HTMLElement | null } = { current: null }
-  const inputRefObj: { current: HTMLInputElement | null } = { current: null }
+  let radioEl: HTMLElement | null = null
+  let inputEl: HTMLInputElement | null = null
 
   const setFieldFocused = useSetFieldFocused(disabled, radioElement)
 
@@ -147,7 +147,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       return
     }
     const unregister = validation.registerInput(el, {
-      controlRef: radioRefObj,
+      getControlElement: () => radioEl,
       value: undefined,
     })
     return () => {
@@ -182,8 +182,8 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
   )
 
   onCleanup(() => {
-    radioRefObj.current = null
-    inputRefObj.current = null
+    radioEl = null
+    inputEl = null
   })
 
   const computedTabIndex = (): number | string | undefined => {
@@ -215,7 +215,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     inputElement,
     () => !isNativeButton(),
     hiddenInputId,
-    () => props['aria-label'] || (radioRefObj.current?.getAttribute('aria-label') ?? undefined),
+    () => props['aria-label'] || (radioEl?.getAttribute('aria-label') ?? undefined),
   )
 
   const state: RadioRootState = mergeGetterState(field.state, {
@@ -234,12 +234,12 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
   })
 
   const assignRootRef = (el: HTMLElement): void => {
-    radioRefObj.current = el
+    radioEl = el
     setRadioElement(el)
   }
 
   const assignInputRef = (el: HTMLInputElement): void => {
-    inputRefObj.current = el
+    inputEl = el
     el.checked = untrack(checked)
     setInputElement(el)
   }
@@ -249,7 +249,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       return
     }
     event.preventDefault()
-    const input = inputRefObj.current
+    const input = inputEl
     if (!input) {
       return
     }
@@ -272,7 +272,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       return
     }
 
-    inputRefObj.current?.click()
+    inputEl?.click()
     groupContext.setTouched(false)
   }
 
@@ -401,7 +401,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
         ref={[props.inputRef, assignInputRef]}
         onChange={handleInputChange}
         onClick={handleInputClick}
-        onFocus={() => radioRefObj.current?.focus()}
+        onFocus={() => radioEl?.focus()}
         onInvalid={(event) => event.preventDefault()}
       />
     </RadioRootContextProvider>
