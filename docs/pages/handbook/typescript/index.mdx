@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-description: Use @subf/ui component namespaces, Props/State/ChangeEventDetails types, and generic wrapper components in TypeScript.
+description: A guide to using TypeScript namespaces, Props/State/ChangeEventDetails types, and generic wrappers with @subf/ui.
 section: Handbook
 baseUi: https://base-ui.com/react/handbook/typescript
 ---
@@ -9,31 +9,89 @@ baseUi: https://base-ui.com/react/handbook/typescript
 
 ## Namespaces
 
-Every component part exports its associated types on a matching TypeScript namespace (mirroring Base UI 1:1):
+`@subf/ui` uses namespaces to organize types (mirroring Base UI 1:1). Every component part exposes two core interfaces:
 
-- `Component.Part.Props` — full props interface for the part
-- `Component.Part.State` — reactive state object passed to `class`, `style`, and `render` callbacks
-- `Component.Root.ChangeEventReason` & `Component.Root.ChangeEventDetails` — typed change event metadata
-- `Component.Root.Actions` — imperative action handles for `actionsRef`
+- `Props` (such as `Tooltip.Root.Props`)
+- `State` (such as `Tooltip.Root.State`)
 
-```tsx title="Using namespace types"
-import { Select } from '@subf/ui/select'
+### Props
 
-type RootProps = Select.Root.Props<string>
-type PositionerProps = Select.Positioner.Props
-type PositionerState = Select.Positioner.State
-type ChangeDetails = Select.Root.ChangeEventDetails
+When creating wrapper components, use the `Props` type to accept all underlying props for the part:
+
+```tsx title="Prop types"
+import { Tooltip } from '@subf/ui/tooltip'
+
+export default function MyTooltip(props: Tooltip.Root.Props) {
+  return <Tooltip.Root {...props} />
+}
 ```
+
+### State
+
+The `State` type represents the internal reactive state of a component part, passed to `class`, `style`, and `render` callbacks. For example, `<Popover.Positioner>` exposes its computed `side`, `align`, and `anchorHidden` state:
+
+```tsx title="Positioner state"
+import { Popover } from '@subf/ui/popover'
+
+export default function StatefulPositioner() {
+  return (
+    <Popover.Positioner
+      render={(props, state: Popover.Positioner.State) => (
+        <div {...props}>
+          <span>
+            {state.open ? 'Open' : 'Closed'} ({state.side} / {state.align})
+          </span>
+          {props.children}
+        </div>
+      )}
+    />
+  )
+}
+```
+
+### Events
+
+Types relating to custom change events are exported on each component root's namespace:
+
+- `ChangeEventDetails` (such as `Combobox.Root.ChangeEventDetails`): The object passed to change handlers like `onValueChange`.
+- `OpenChangeEventDetails` (such as `Combobox.Root.OpenChangeEventDetails`): The object passed to `onOpenChange` on components whose `ChangeEventDetails` is shared across handlers, extending it with `preventUnmountOnClose()`.
+- `ChangeEventReason` (such as `Combobox.Root.ChangeEventReason`): The union of possible `reason` strings for a change event.
+
+```ts title="Change event types"
+import type { Combobox } from '@subf/ui/combobox'
+
+export function handleValueChange(
+  value: string | null,
+  eventDetails: Combobox.Root.ChangeEventDetails,
+) {
+  console.log(value, eventDetails.reason)
+}
+
+export function handleOpenChange(
+  open: boolean,
+  eventDetails: Combobox.Root.OpenChangeEventDetails,
+) {
+  console.log(open, eventDetails.reason)
+}
+```
+
+### Other accessible types
+
+Depending on the component API, additional helper types are exported on component namespaces:
+
+- Overlay roots with an `actionsRef` prop export an `Actions` interface (for example `Menu.Root.Actions` or `Popover.Root.Actions`).
+- `Toast` exports `Toast.Root.ToastObject` along with `ToastManagerAddOptions` and `ToastManagerUpdateOptions`.
+- Parts supporting custom rendering use `ComponentRenderProp` from `@subf/ui/types`.
 
 ## Generic wrapper components
 
-Preserve generic value inference when wrapping multi-value or typed primitives like `Select`, `Combobox`, `Autocomplete`, `RadioGroup`, or `ToggleGroup`:
+Preserve generic value inference when wrapping typed primitives such as `Select`, `Combobox`, `Autocomplete`, `RadioGroup`, or `ToggleGroup`:
 
 ```tsx title="Typed Select wrapper"
 import { Select } from '@subf/ui/select'
 import type { JSX } from '@solidjs/web'
 
-export function MySelect<Value = string, Multiple extends boolean | undefined = false>(
+export default function MySelect<Value = string, Multiple extends boolean | undefined = false>(
   props: Select.Root.Props<Value, Multiple>,
 ): JSX.Element {
   return <Select.Root {...props} />
@@ -50,6 +108,7 @@ import type {
   BaseUIComponentProps,
   CollisionAvoidance,
   CollisionBoundary,
+  ComponentRenderProp,
   Orientation,
   PositionMethod,
   Side,

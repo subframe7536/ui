@@ -329,6 +329,11 @@ button:hover > .demo-collapse-pill {
   list-style: none;
 }
 
+.ref-accordion-item:last-child:not([open]) > summary {
+  border-bottom-left-radius: calc(0.75rem - 1px);
+  border-bottom-right-radius: calc(0.75rem - 1px);
+}
+
 .ref-accordion-item[open] > summary {
   box-shadow: 0 2px 4px -3px var(--color-open-trigger-shadow);
 }
