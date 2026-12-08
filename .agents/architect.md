@@ -1,8 +1,10 @@
-# @subf/ui Target Architecture & Base UI Dependency Graph
+# @subf/ui Architecture & Base UI Dependency Graph
 
-Complete target architecture and component dependency reference for **@subf/ui** (`subframe7536/ui`), mirroring the full [`mui/base-ui`](https://github.com/mui/base-ui) (`@base-ui/react`) component surface on native **SolidJS 2.0 JSX and fine-grained reactivity**.
+Architecture and component dependency reference for **@subf/ui** (`subframe7536/ui`), which mirrors the full [`mui/base-ui`](https://github.com/mui/base-ui) (`@base-ui/react`) component surface on native **SolidJS 2.0 JSX and fine-grained reactivity**.
 
-For live migration status, verification baseline, and wave progress, see [`.agents/status.md`](./status.md). For local upstream and Solid 2.0 reference inspection, **always check the local git submodules in `ref/`** (`ref/base-ui`, `ref/kobalte`, `ref/moraine`) rather than fetching or cloning from remote.
+**Project phase: parity maintenance.** All 41 public modules (39 components + 2 providers) are shipped; the migration waves, status tracker (`status.md`), and execution plan (`plan.md`) are retired. Ongoing work is keeping `src/`, tests, and docs in sync with upstream `ref/base-ui`, closing the residual gaps reported by `pnpm run check:parity` (see [§5](#5-parity-maintenance--tooling)), and Solid 2.0-idiom refactors. Use [`skills/base-ui-parity/SKILL.md`](./skills/base-ui-parity/SKILL.md) for the audit/sync workflow.
+
+For upstream and Solid 2.0 reference inspection, **always check the local git submodules in `ref/`** (`ref/base-ui`, `ref/kobalte`, `ref/moraine`) rather than fetching or cloning from remote.
 
 ---
 
@@ -25,8 +27,14 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   └── src/csp-provider/           # Content-Security-Policy nonce context (CSPProvider)
 │
 ├── Layer 1: Private Headless Internals (src/internals/)
+│   ├── Rendering & Refs
+│   │   ├── render                  # Shared <Render>: dynamic() default tag vs render(props, state), functional class/style + baseClass/baseStyle
+│   │   └── element-ref             # createElementRegistrationRef / createElementSetterRef (Solid ref callbacks, no .current)
 │   ├── Reactivity & Events
-│   │   ├── create-context-provider # SolidJS 2.0 typed context provider helper
+│   │   ├── create-context-provider # SolidJS 2.0 typed context provider helper (object values, optional mode, unified errors)
+│   │   ├── direction-context       # Backing context for DirectionProvider / useDirection
+│   │   ├── csp-context             # Backing context for CSPProvider (style nonce, disableStyleElements)
+│   │   ├── toggle-group-context    # Shared Toggle <-> ToggleGroup context
 │   │   ├── controllable-value      # Controlled/uncontrolled triples + cancelable details
 │   │   ├── event-details           # BaseUIChangeEventDetails / Generic / Highlight
 │   │   ├── reasons                 # Canonical Base UI REASONS constants
@@ -35,7 +43,7 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │   │   ├── timeout-manager         # Cancellable timers (delays, press-and-hold, toast)
 │   │   ├── highlight-projection    # O(1) pure signal-based highlighted item tracking (Menu/Select/Combobox)
 │   │   ├── number-format           # Shared locale-aware Intl.NumberFormat & range formatting
-│   │   └── utils / types           # createId, EMPTY_STATE, clamp, VISUALLY_HIDDEN_STYLE, BaseUIComponentProps
+│   │   └── utils / types           # createId, EMPTY_STATE, clamp, callHandler, mergeClass/mergeStyles (Render-internal), BaseUIComponentProps
 │   ├── Transition & Animation
 │   │   └── transition-status       # data-open/closed/starting-style/ending-style + exit wait
 │   ├── Form & Data Primitives
@@ -82,9 +90,12 @@ For live migration status, verification baseline, and wave progress, see [`.agen
 │                                    Combobox, Autocomplete
 │
 ├── Layer 3: Docs, Demos & Automation
-│   ├── docs/                       # solid-file-router + @subf/unocss + MDX + live demos
-│   ├── .github/workflows/          # CI (qa + git diff + test) & Pages (main + PR previews)
-│   └── .agents/                    # architect.md, status.md, plan.md, skills/base-ui-parity/
+│   ├── docs/pages/components/<c>/  # index.mdx + demos/*.tsx + generated types.md / types.ts (pnpm run docs:generate)
+│   ├── docs/pages/{overview,handbook,utils}/  # Guides + DirectionProvider / CSPProvider pages
+│   ├── docs/src/nav.ts             # Sidebar registration (solid-file-router + @subf/unocss)
+│   ├── scripts/                    # check-parity.mjs, generate-docs-api.mjs, check-docs-console.mjs
+│   ├── .github/workflows/          # CI (qa + git diff + test), docs Pages (main + PR previews), Release
+│   └── .agents/                    # architect.md (this file), skills/base-ui-parity/
 │
 └── Reference Submodules (ref/, read-only local checkouts — ignored by oxlint/oxfmt & tsdown)
     ├── ref/base-ui/                # mui/base-ui (packages/react/src/, docs/src/app/(docs)/react/components/)
@@ -200,9 +211,32 @@ Group / Parent-Child Component Pairs:
 
 ---
 
-## 4. Recommended Implementation Order (Dependency-Driven)
+## 4. Base UI -> SolidJS 2.0 Mechanism Mapping
 
-1. **Foundation Utilities & Overlay Engine**: `DirectionProvider`, `CSPProvider`, `internals/overlay/*`, `internals/transition-status`, `internals/controllable-value`, `internals/typeahead`, `internals/button-behavior`, `internals/composite`, `internals/timeout-manager`, `internals/labelable-provider`, `internals/field-root-context`, `internals/form-context`.
-2. **Wave 1 — Leaf Primitives & Form Infrastructure**: `Separator`, `Avatar`, `Button`, `Progress`, `Meter`, `Form`, `Field`, `Fieldset`, `Input`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Toggle`, `ToggleGroup`, `Collapsible`, `Accordion`, `Tabs`, `Toolbar`, `ScrollArea`.
-3. **Wave 2 — Overlays & Feedback**: `Dialog`, `AlertDialog` _(depends on `Dialog` mechanics)_, `Drawer` _(depends on `Dialog` mechanics)_, `Popover`, `Tooltip`, `PreviewCard`, `Toast`.
-4. **Wave 3 — Menus, Pickers & Advanced Inputs**: `Select`, `Menu`, `ContextMenu` _(depends on `Menu`)_, `Menubar` _(depends on `Menu`)_, `NavigationMenu`, `Combobox`, `Autocomplete` _(depends on `Combobox`)_, `NumberField`, `Slider`, `OTPField`, `PasswordField`.
+| Base UI (`@base-ui/react`)                      | `@subf/ui` (SolidJS 2.0)                                                                                       | Notes & Intentional Boundaries                                                                                                      |
+| :---------------------------------------------- | :------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| `Store` + `useStore` + selectors                | `createSignal`, `createMemo`, `createContextProvider`                                                          | Fine-grained per-property tracking; no external subscription bridge. `store/` is only mirrored for public `<Component>Handle` APIs. |
+| `useRenderElement` + `cloneElement`             | Direct JSX or shared `<Render defaultTag render state />` (`src/internals/render.tsx`)                         | Only function `render={(props, state) => ...}` is supported; element (`render={<a />}`) and string-tag render props are omitted.    |
+| `mergeProps` / `mergeClass` / `composeRefs`     | `omit()`, native `ref={[props.ref, internalRef]}`, native `class` (`ClassValue`), explicit `composeHandlers()` | No wrapper proxies or `Object.keys` event scanning. `mergeClass` / `mergeStyles` in `internals/utils` are `<Render>`-internal only. |
+| `useRef` / `.current` mirrors                   | Plain closure variables, ref callbacks, `internals/element-ref`                                                | React-style `.current` refs and mirror effects are removed; public `*Ref` props take Solid refs.                                    |
+| `useControlled`                                 | `createControllableValue` (`src/internals/controllable-value.ts`)                                              | Honors cancelable `eventDetails` (`details.isCanceled` aborts uncontrolled commits).                                                |
+| `useTransitionStatus` + `useAnimationsFinished` | `createTransitionStatus` (`src/internals/transition-status.ts`)                                                | Emits `data-open` / `data-closed` / `data-starting-style` / `data-ending-style`; unmount waits for finite `getAnimations()`.        |
+| `@floating-ui/react` + popup hooks              | `@floating-ui/dom` + `src/internals/overlay/*`                                                                 | Only runtime dependency. Shared positioning, overlay stack, focus, outside-press, scroll-lock, `aria-hidden`, hover/safe-polygon.   |
+
+Event contract: `composeHandlers(userHandler, internalHandler)` runs the user handler first and skips the internal one after `event.preventBaseUIHandler()`; change callbacks receive `createChangeEventDetails(REASONS.xxx, nativeEvent, triggerEl)` with `cancel()` / `allowPropagation()`.
+
+---
+
+## 5. Parity Maintenance & Tooling
+
+| Command                       | Purpose                                                                                                                                                                                                                  |
+| :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run check:parity`       | AST diff of `src/` + `docs/` against `ref/base-ui`: migrated modules, missing props/state fields, per-suite test-case coverage, docs example drift. Flags: `-c <component>`, `--all`, `--verbose`, `--json`, `--strict`. |
+| `pnpm run docs:generate`      | Regenerates `docs/pages/components/<c>/types.md` + `types.ts` API tables from TypeScript, JSDoc, `*DataAttributes.ts`, and `*CssVars.ts` (never hand-edit them). `docs:validate` checks they are up to date.             |
+| `pnpm run docs:check-console` | Renders every docs route/demo and fails on console warnings/errors (runs as part of `pnpm run lint` / `qa`).                                                                                                             |
+
+Live state is whatever these commands report — do not hand-maintain counts in docs. Known standing items:
+
+- **Residual gaps**: `check:parity` currently reports all 41 / 41 modules migrated with 0 missing props/state fields and 0 docs example drift; the only `[GAPS]` are single upstream test cases not yet ported in a few suites (e.g. `AvatarImage`, `ContextMenuTrigger`, `FieldLabel`, `MenuList`, `Menubar`, `SelectItem`). Port them, or document why they are React-only, rather than weakening the check.
+- **Intentional exclusions**: upstream internal / non-exported `SelectFilterRoot` and `useToastLabelPart`; React-only demo APIs (`Form.action`, `NavigationMenu.Link.render` element form, `useMediaQuery`) are ignored by the checker.
+- **Upstream sync**: bump `ref/base-ui` (`git submodule update --remote ref/base-ui`), rerun `check:parity`, then port the diff per component with the `base-ui-parity` skill.

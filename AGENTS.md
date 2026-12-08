@@ -2,7 +2,9 @@
 
 Definitive engineering guidelines for coding agents working on **@subf/ui** (`subframe7536/ui`) — an unstyled, accessible SolidJS 2.0 UI primitive library aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, `data-*` DOM attributes, file structure, and public export surface.
 
-Current stage: **PoC / pre-1.0**. Prioritize strict `mui/base-ui` structural & export parity for effortless side-by-side auditing, paired with pure SolidJS 2.0 native JSX & reactivity internally.
+Current stage: **pre-1.0, parity maintenance**. All 41 upstream public modules (39 components + 2 providers) are shipped. Work now focuses on keeping `src/`, tests, and docs in sync with upstream `ref/base-ui`, closing the residual gaps reported by `pnpm run check:parity`, and Solid 2.0 idiom refactors. Keep strict `mui/base-ui` structural & export parity for side-by-side auditing, paired with pure SolidJS 2.0 native JSX & reactivity internally.
+
+Always inspect upstream through the local read-only submodules in `ref/` (`ref/base-ui`, `ref/kobalte`, `ref/moraine`) — never clone or fetch remotely. Run `git submodule update --init --depth 1` if they are uninitialized.
 
 > **DO NOT USE SUBAGENT UNLESS EXPLICIT REQUIRED**
 
@@ -11,11 +13,16 @@ Current stage: **PoC / pre-1.0**. Prioritize strict `mui/base-ui` structural & e
 Use `pnpm` for package management and script execution.
 
 - `pnpm run test` — Run Vitest unit & interaction tests once (`vitest run`).
-- `pnpm run qa` — Run `oxlint`, `oxfmt --check`, and `tsc --noEmit` via `tsrs`.
+- `pnpm run qa` — Run `lint` + `format` + `typecheck` (writes fixes; CI then checks `git diff --exit-code`).
+  - `pnpm run lint` — `oxlint --fix --max-warnings 0` plus `docs:check-console` (every docs route/demo must render with zero console warnings/errors).
+  - `pnpm run format` — `oxfmt` (writes formatting).
+  - `pnpm run typecheck` — `tsrs --noEmit --fast`.
 - `pnpm run build` — Build ESM + `.jsx` + `.d.mts` bundles via `tsdown`.
-- `pnpm run lint:fix` / `pnpm run fmt` — Auto-fix lint and formatting issues.
+- `pnpm run check:parity` — AST parity report against `ref/base-ui` (props, `State` fields, per-suite test-case coverage, docs example drift). Flags: `-c <component>`, `--verbose`, `--all`, `--json`, `--strict`.
+- `pnpm run docs:generate` / `pnpm run docs:validate` — Regenerate / verify the generated API reference (`docs/pages/components/<c>/types.md` + `types.ts`).
+- `pnpm run docs:dev` / `pnpm run docs:build` — Docs dev server / prerendered build.
 
-Before committing or opening a PR, always verify `pnpm run test && pnpm run qa && pnpm run build` pass cleanly.
+Before committing or opening a PR, always verify `pnpm run test && pnpm run qa && pnpm run build` pass cleanly. When a change touches public props, JSDoc, `State`, `*DataAttributes.ts`, `*CssVars.ts`, tests, or demos, also run `pnpm run docs:generate` and `pnpm run check:parity`.
 
 ## Commit Convention
 
@@ -34,22 +41,19 @@ src/                              <── mirrors mui/base-ui/packages/react/src
 ├── index.ts                      <── `export * from './<component>'` + `export type * from './types'`
 ├── types/
 │   └── index.ts                  <── public Base UI types (`@subf/ui/types`)
-├── internals/                    <── internal SolidJS 2.0 primitives (NOT exported from root `src/index.ts`)
-│   ├── controllable-value.ts
-│   ├── create-context-provider.tsx
-│   ├── event-details.ts
-│   ├── event-listener.ts
-│   ├── events.ts
-│   ├── hidden-input.tsx
-│   ├── reasons.ts
-│   ├── transition-status.ts
-│   ├── typeahead.ts
-│   ├── types.ts
-│   ├── utils.ts
-│   └── overlay/                  <── headless overlay engine (`@floating-ui/dom`, stack, focus, aria-hide, scroll-lock)
+├── internals/                    <── private SolidJS 2.0 primitives (NOT exported); full map in .agents/architect.md
+│   ├── render.tsx                <── shared <Render> (function `render` prop, functional class/style)
+│   ├── element-ref.ts            <── ref-callback registration helpers (no React-style `.current`)
+│   ├── create-context-provider.tsx, controllable-value.ts, transition-status.ts
+│   ├── events.ts, event-details.ts, reasons.ts, event-listener.ts
+│   ├── composite.ts, button-behavior.ts, typeahead.ts, highlight-projection.ts
+│   ├── field-root-context.ts, form-context.ts, labelable-provider.tsx, form-reset.ts, hidden-input.tsx
+│   ├── types.ts, utils.ts, ...
+│   └── overlay/                  <── headless overlay engine (`@floating-ui/dom`, stack, focus, dismissal, hover, aria-hide, scroll-lock)
 ├── <component>/                  <── e.g. `dialog/`, `select/` (`@subf/ui/<component>`)
 │   ├── index.ts                  <── namespace export + `export type *` + `*DataAttributes` / `*CssVariables`
 │   ├── index.parts.ts            <── `export { <Component><Part> as <Part> } from './<part>/<Component><Part>'`
+│   ├── store/<Component>Handle.ts <── only for public `createHandle` / `Handle` (detached triggers)
 │   ├── root/
 │   │   ├── <Component>Root.tsx
 │   │   ├── <Component>RootContext.ts
@@ -85,17 +89,17 @@ src/                              <── mirrors mui/base-ui/packages/react/src
    - **Never** export `src/internals/*` from `src/index.ts` or `package.json` `exports`.
    - Every component must have a matching subpath entry in both `package.json` (`"./<component>"`) and `tsdown.config.ts`.
 6. **Do NOT mirror React-only files from Base UI:**
-   - Omit `store/` (`DialogStore.ts`, `select/store.ts`), `merge-props/`, `use-render/`, and wrapper helpers like `renderBaseUIElement`, `mergeClass`, `mergeStyle`, or `composeRefs` — use SolidJS 2.0 native JSX, signals/memos/context, `omit`, `ref={[...]}`, and `class` (`ClassValue`) directly.
+   - Omit React pub/sub stores (`DialogStore.ts`, `select/store.ts`), `merge-props/`, `use-render/`, and wrapper helpers like `renderBaseUIElement`, `mergeStyle`, or `composeRefs` — use SolidJS 2.0 native JSX, signals/memos/context, `omit`, `ref={[...]}`, and `class` (`ClassValue`) directly.
+   - Exception: keep `store/<Component>Handle.ts` when implementing the public `createHandle` / `Handle` API (Dialog, Menu, Popover, PreviewCard, Tooltip; AlertDialog and Drawer wrap it in their own `handle.ts`). `mergeClass` / `mergeStyles` in `internals/utils.ts` are private to `<Render>` and must not be used in parts.
 7. **Preserve ALL comments and test cases (Mandatory):**
    - **Comments & JSDoc:** Preserve and migrate all JSDoc comments on components, props, `State` interfaces, `*DataAttributes.ts`, `*CssVars.ts`, and non-obvious inline behavioral comments from upstream `mui/base-ui` (adapting only React-specific wording to Solid 2.0). Never strip existing JSDoc or explanatory comments during refactoring or porting.
    - **Test cases:** Preserve all existing unit/interaction tests and migrate corresponding colocated test suites (`<Component><Part>.test.tsx`) from upstream `mui/base-ui` whenever porting or modifying a component. Never delete or weaken test assertions to make a refactor pass.
 
-Agent working references (keep up to date on every migration or architectural change):
+Agent working references (keep up to date on every architectural change):
 
-- **[.agents/architect.md](./.agents/architect.md)** — System architecture, layered directory layout, and internal/cross-component dependency graph.
-- **[.agents/status.md](./.agents/status.md)** — Live component migration status, verification baseline, roadmap tracker, and deferred parity items (**MUST** be maintained and updated whenever a component, internal primitive, test suite, or docs milestone changes).
-- **[.agents/skills/base-ui-parity/SKILL.md](./.agents/skills/base-ui-parity/SKILL.md)** — End-to-end Base UI 1:1 parity migration & update workflow.
-- **[docs/architecture.md](./docs/architecture.md)** — Public Base UI -> SolidJS 2.0 mechanism mapping.
+- **[.agents/architect.md](./.agents/architect.md)** — System architecture, layered directory layout, internal/cross-component dependency graph, Base UI -> SolidJS 2.0 mechanism mapping, and parity maintenance tooling / standing exclusions (update when internals, dependency edges, or mappings change).
+- **[.agents/skills/base-ui-parity/SKILL.md](./.agents/skills/base-ui-parity/SKILL.md)** — End-to-end Base UI 1:1 parity sync & update workflow.
+- **`pnpm run check:parity`** — Live parity tracker against `ref/base-ui` (replaces the retired `.agents/status.md`; do not hand-maintain status counts).
 
 ## Non-Negotiable Architecture Rules
 
@@ -108,9 +112,10 @@ Agent working references (keep up to date on every migration or architectural ch
 
 - **Do not port** Base UI's React runtime adapters: no custom `Store` / `useStore`, no React `useRender` / `cloneElement`, no `renderBaseUIElement`, no `mergeClass` / `mergeStyle` / `composeRefs` wrappers.
 - **Direct JSX in every part:** Render native JSX elements directly (`<button>`, `<div>`, `<h2>`, `<p>`, `<span>`), using `omit(props, ...)` to strip consumed props and letting the Solid compiler emit fine-grained attribute updates.
-- **Native `ref` & `class` composition:** Use Solid 2.0's native `ref={[props.ref, internalRef]}` array flattening and native `class` (`JSX.ClassValue` strings/objects/arrays) with inline functional evaluation (`typeof props.class === 'function' ? props.class(state()) : props.class`).
+- **Native `ref` & `class` composition:** Use Solid 2.0's native `ref={[props.ref, internalRef]}` array flattening and native `class`, no more React's `.current`.
 - **Explicit event chaining:** Use `composeHandlers(props.onClick, internalHandler)` directly on the specific JSX event props a part handles — never scan `Object.keys` dynamically.
-- **No accidental outer tracking in `render` props:** Parameterized `render={(props, state) => ...}` callbacks must execute inside `untrack(...)` via the shared `<Render>` component (`src/internals/render.tsx`).
+- **Function-only `render` props via `<Render>`:** `render={(props, state) => ...}` is the only supported form (no element `render={<a />}`, no string tags). Route it through the shared `<Render>` component (`src/internals/render.tsx`), which mounts the callback once via `dynamic()`; pass a getter-backed `state` so field reads stay fine-grained instead of re-running the callback.
+- **No React-style refs:** Never port `useRef` / `.current` mirrors or "latest value" mirror effects. Use closure variables, ref callbacks, and `src/internals/element-ref.ts`; public `*Ref` props accept Solid refs.
 - **Lazy state accessors:** Use plain getter functions `const state = () => ({ ... })` (or `EMPTY_STATE` for stateless parts) rather than eagerly allocating `createMemo` objects on every component instance.
 
 ### 3. Base UI API, Behavior & DOM Parity
@@ -132,12 +137,22 @@ Agent working references (keep up to date on every migration or architectural ch
   4. Keyboard interactions (arrows, Home/End, Enter/Space, Escape, Tab focus containment, Typeahead where applicable).
   5. Event details (`reason`, `details.cancel()`, `details.allowPropagation()`) and `event.preventBaseUIHandler()`.
   6. Function `class`/`style`, Solid 2 `class` array/object values, `ref` composition, and function `render` prop composition.
+- Upstream test suites are tracked per file by `pnpm run check:parity`; port missing upstream cases rather than leaving a suite under-covered. Only React-internal store tests, element-cloning `render={<a />}` tests, and unexported internal parts may be skipped.
 
-## Checklist for Adding a New Component
+## Checklist for Syncing or Adding a Component
 
-1. Inspect upstream `mui/base-ui/packages/react/src/<component>/` for exact part folders, filenames, `index.ts`, `index.parts.ts`, `*DataAttributes.ts`, `*CssVars.ts`, JSDoc comments, tests, props, `REASONS`, ARIA attributes, and keyboard map.
+Follow the `base-ui-parity` skill for the full workflow. Minimum steps:
+
+1. Inspect upstream `ref/base-ui/packages/react/src/<component>/` (start from `pnpm run check:parity -c <component> --verbose`) for exact part folders, filenames, `index.ts`, `index.parts.ts`, `*DataAttributes.ts`, `*CssVars.ts`, JSDoc comments, tests, props, `REASONS`, ARIA attributes, and keyboard map.
 2. Mirror the directory layout under `src/<component>/` (omitting React-only `store/` files; use `<Component>RootContext.ts` + Solid 2 signals/memos and native JSX directly).
 3. Preserve all JSDoc comments on components, props, data attributes, and CSS variables, and migrate colocated `<Component><Part>.test.tsx` test suites.
 4. Add merged `export namespace <Component><Part>` on every part file and verify `index.ts` exports match upstream.
-5. Register the subpath entry in `src/index.ts`, `tsdown.config.ts`, and `package.json` (`exports`).
-6. Run `pnpm run test && pnpm run qa && pnpm run build` and confirm 0 warnings and 0 type errors.
+5. For a new component only: register the subpath entry in `src/index.ts`, `tsdown.config.ts`, and `package.json` (`exports`), and add its docs page to `docs/src/nav.ts`.
+6. Port upstream demos to `docs/pages/components/<component>/demos/*.tsx`, update `index.mdx`, and run `pnpm run docs:generate` (never hand-edit `types.md` / `types.ts`).
+7. Run `pnpm run test && pnpm run qa && pnpm run build` and confirm 0 warnings and 0 type errors, then `pnpm run check:parity` shows no new gaps.
+
+## Solid JS 2 Reference
+
+- Full reference: `node_modules/solid-js/CHEATSHEET.md`; the same text is the `solid-2.0-cheatsheet` skill in `node_modules/solid-js/skills/`.
+- Diagnostics: dev builds print `[CODE] message` plus an `in <App> › …` owner line. The first report of each code ends with a footer naming `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md`, one section per code (`STRICT_READ_UNTRACKED`, `REACTIVE_WRITE_IN_OWNED_SCOPE`, `LOADING_ON_OUTSIDE_HOLD`, …). Fix the cause; never suppress a code.
+- Evidence loops: `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md` (`captureArtifact`). With `@solidjs/vite-plugin`'s `diagnostics` option the dev server answers `POST /__solid/diagnostics` (`begin`, `active`, `whyDidRun`, `costs`, `end`).
