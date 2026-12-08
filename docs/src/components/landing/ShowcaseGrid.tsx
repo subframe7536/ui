@@ -104,7 +104,7 @@ export function ShowcaseGrid(): JSX.Element {
   return (
     <section aria-label="Live component previews">
       <div class="grid grid-cols-1 divide-y divide-neutral-300 md:grid-cols-2 lg:grid-cols-3 dark:divide-neutral-700">
-        <div class="relative flex flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
           <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="01" title="Notifications" href="/components/switch" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -154,7 +154,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
           <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="02" title="Account Access" href="/components/tabs" />
           <div class="flex flex-1 flex-col p-6">
@@ -224,7 +224,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex flex-col md:border-r md:border-neutral-300 lg:border-r-0 dark:md:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col md:border-r md:border-neutral-300 lg:border-r-0 dark:md:border-neutral-700">
           <GridNode class="hidden md:block lg:hidden -bottom-[4px] -right-[4px]" />
           <CellHeader index="03" title="Share Document" href="/components/select" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -314,7 +314,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
           <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="04" title="Sliders & Signals" href="/components/slider" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -385,7 +385,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
           <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="05" title="Dialogs & Overlays" href="/components/dialog" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -449,7 +449,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="flex flex-col">
+        <div class="flex min-w-0 flex-col">
           <CellHeader index="06" title="Accordion" href="/components/accordion" />
           <div class="flex flex-1 flex-col p-6">
             <Accordion.Root

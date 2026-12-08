@@ -65,200 +65,204 @@ export default function LandingPage(): JSX.Element {
   }
 
   return (
-    <div class="mx-auto flex min-h-dvh max-w-[1200px] flex-col border-x border-neutral-300 bg-[var(--color-content)] dark:border-neutral-700">
-      <section class="relative grid grid-cols-1 border-b border-neutral-300 lg:grid-cols-12 lg:divide-x lg:divide-neutral-300 dark:border-neutral-700 dark:lg:divide-neutral-700">
-        <GridNode class="-bottom-[4px] -left-[4px]" />
-        <GridNode class="-bottom-[4px] -right-[4px]" />
+    <div class="w-full overflow-x-clip">
+      <div class="mx-auto flex min-h-dvh max-w-[1200px] flex-col border-x border-neutral-300 bg-[var(--color-content)] dark:border-neutral-700">
+        <section class="relative grid grid-cols-1 border-b border-neutral-300 lg:grid-cols-12 lg:divide-x lg:divide-neutral-300 dark:border-neutral-700 dark:lg:divide-neutral-700">
+          <GridNode class="-bottom-[4px] -left-[4px]" />
+          <GridNode class="-bottom-[4px] -right-[4px]" />
 
-        <div class="px-6 py-10 sm:px-10 sm:py-14 lg:col-span-8">
-          <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
-              <a
-                href={withBase('/')}
-                class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
-              >
-                <BrandLogo />
-              </a>
+          <div class="min-w-0 px-6 py-10 sm:px-10 sm:py-14 lg:col-span-8">
+            <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <a
+                  href={withBase('/')}
+                  class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
+                >
+                  <BrandLogo />
+                </a>
 
-              <a
-                href="https://github.com/subframe7536/ui/releases"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 border border-neutral-300 px-2.5 py-0.5 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-500 text-[var(--color-foreground)] underline underline-offset-4 decoration-1) dark:border-neutral-700 dark:hover:border-neutral-500 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-              >
-                <span class="size-1.5 bg-[var(--green-t1)]" />
-                <span class="font-mono">v0.1.0</span>
-                <span class="text-[var(--gray-p1)]">/</span>
-                <span>SolidJS 2.0</span>
-                <span class="i-lucide:arrow-up-right size-3" />
-              </a>
+                <a
+                  href="https://github.com/subframe7536/ui/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 border border-neutral-300 px-2.5 py-0.5 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-500 text-[var(--color-foreground)] underline underline-offset-4 decoration-1) dark:border-neutral-700 dark:hover:border-neutral-500 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                >
+                  <span class="size-1.5 bg-[var(--green-t1)]" />
+                  <span class="font-mono">v0.1.0</span>
+                  <span class="text-[var(--gray-p1)]">/</span>
+                  <span>SolidJS 2.0</span>
+                  <span class="i-lucide:arrow-up-right size-3" />
+                </a>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <a
+                  href="https://github.com/subframe7536/ui"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub repository"
+                  class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+                >
+                  <span class="i-lucide:github size-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label="Toggle color theme"
+                  class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+                >
+                  <span
+                    class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'}
+                  />
+                </button>
+              </div>
             </div>
 
-            <div class="flex items-center gap-1">
+            <h1 class="text-4xl font-bold tracking-[-0.03em] text-[var(--color-foreground)] sm:text-[3rem] sm:leading-[1.08] [text-wrap:balance]">
+              Unstyled UI components for SolidJS 2.0
+            </h1>
+
+            <p class="mt-4 max-w-xl text-[1rem] leading-7 text-[var(--gray-t1)]">
+              Accessible building blocks for your design system.{' '}
+              <strong class="font-semibold text-[var(--color-foreground)]">@subf/ui</strong> handles
+              keyboard navigation, focus management, and ARIA — you own every pixel.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
               <a
-                href="https://github.com/subframe7536/ui"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub repository"
-                class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+                href={withBase('/overview/quick-start')}
+                class="inline-flex h-10 items-center gap-2 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-4 text-[0.875rem] font-medium text-[var(--color-content)] transition-opacity hover:(opacity-90 underline underline-offset-4 decoration-1) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
               >
-                <span class="i-lucide:github size-4" />
+                <span>Get Started</span>
+                <span class="i-lucide:arrow-right size-4" />
               </a>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle color theme"
-                class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+              <a
+                href={withBase('/components/dialog')}
+                class="inline-flex h-10 items-center gap-2 border border-neutral-300 bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:(bg-[var(--gray-s2)] underline underline-offset-4 decoration-1) dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
               >
-                <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
-              </button>
+                <span>Browse 38 Components</span>
+              </a>
             </div>
           </div>
 
-          <h1 class="text-4xl font-bold tracking-[-0.03em] text-[var(--color-foreground)] sm:text-[3rem] sm:leading-[1.08] [text-wrap:balance]">
-            Unstyled UI components for SolidJS 2.0
-          </h1>
+          <div class="relative flex min-w-0 flex-col justify-between divide-y divide-neutral-300 border-t border-neutral-300 lg:col-span-4 lg:border-t-0 dark:divide-neutral-700 dark:border-neutral-700">
+            <GridNode class="hidden lg:block -bottom-[4px] -left-[4px]" />
 
-          <p class="mt-4 max-w-xl text-[1rem] leading-7 text-[var(--gray-t1)]">
-            Accessible building blocks for your design system.{' '}
-            <strong class="font-semibold text-[var(--color-foreground)]">@subf/ui</strong> handles
-            keyboard navigation, focus management, and ARIA — you own every pixel.
-          </p>
+            <div class="flex min-w-0 flex-1 flex-col justify-center">
+              <div class="flex items-center justify-between border-b border-neutral-300 px-5 py-2.5 dark:border-neutral-700">
+                <div class="flex items-center gap-3" role="group" aria-label="Package manager">
+                  <For each={INSTALL_MANAGERS}>
+                    {(item) => (
+                      <button
+                        type="button"
+                        onClick={() => setManager(item.id)}
+                        data-active={manager() === item.id || undefined}
+                        class="font-mono text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] data-[active]:(font-semibold text-[var(--color-foreground)] underline underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                      >
+                        {item.label}
+                      </button>
+                    )}
+                  </For>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  aria-label={copied() ? 'Copied install command' : 'Copy install command'}
+                  class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                >
+                  <span
+                    class={
+                      copied()
+                        ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
+                        : 'i-lucide:copy size-3.5'
+                    }
+                  />
+                  <span>{copied() ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+              <div class="overflow-x-auto px-5 py-4 font-mono text-[0.8125rem] leading-5 text-[var(--color-foreground)]">
+                <code class="whitespace-nowrap">
+                  <span class="mr-2 select-none text-[var(--gray-p1)]">$</span>
+                  {currentCmd()}
+                </code>
+              </div>
+            </div>
 
-          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <div class="grid grid-cols-3 divide-x divide-neutral-300 text-center dark:divide-neutral-700">
+              <div class="px-3 py-4">
+                <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
+                  38
+                </div>
+                <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Components</div>
+              </div>
+              <div class="px-3 py-4">
+                <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
+                  0 CSS
+                </div>
+                <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Unstyled</div>
+              </div>
+              <div class="px-3 py-4">
+                <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
+                  MIT
+                </div>
+                <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Open source</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="relative flex-1 border-b border-neutral-300 dark:border-neutral-700">
+          <ShowcaseGrid />
+          <GridNode class="-bottom-[4px] -left-[4px]" />
+          <GridNode class="-bottom-[4px] -right-[4px]" />
+        </div>
+
+        <footer class="flex flex-col items-start justify-between gap-3 px-6 py-5 text-[0.8125rem] text-[var(--gray-t1)] sm:flex-row sm:items-center sm:px-10">
+          <div class="flex items-center gap-2">
+            <BrandLogo />
+            <span class="text-[var(--gray-p1)]">·</span>
+            <span>MIT Licensed</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-5">
             <a
               href={withBase('/overview/quick-start')}
-              class="inline-flex h-10 items-center gap-2 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-4 text-[0.875rem] font-medium text-[var(--color-content)] transition-opacity hover:(opacity-90 underline underline-offset-4 decoration-1) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
             >
-              <span>Get Started</span>
-              <span class="i-lucide:arrow-right size-4" />
+              Quick Start
             </a>
             <a
-              href={withBase('/components/dialog')}
-              class="inline-flex h-10 items-center gap-2 border border-neutral-300 bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:(bg-[var(--gray-s2)] underline underline-offset-4 decoration-1) dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              href={withBase('/components/accordion')}
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
             >
-              <span>Browse 38 Components</span>
+              Components
+            </a>
+            <a
+              href="https://github.com/subframe7536/ui/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              Releases
+            </a>
+            <a
+              href="https://github.com/subframe7536/ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.npmjs.com/package/@subf/ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              npm
             </a>
           </div>
-        </div>
-
-        <div class="relative flex flex-col justify-between divide-y divide-neutral-300 border-t border-neutral-300 lg:col-span-4 lg:border-t-0 dark:divide-neutral-700 dark:border-neutral-700">
-          <GridNode class="hidden lg:block -bottom-[4px] -left-[4px]" />
-
-          <div class="flex flex-1 flex-col justify-center">
-            <div class="flex items-center justify-between border-b border-neutral-300 px-5 py-2.5 dark:border-neutral-700">
-              <div class="flex items-center gap-3" role="group" aria-label="Package manager">
-                <For each={INSTALL_MANAGERS}>
-                  {(item) => (
-                    <button
-                      type="button"
-                      onClick={() => setManager(item.id)}
-                      data-active={manager() === item.id || undefined}
-                      class="font-mono text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] data-[active]:(font-semibold text-[var(--color-foreground)] underline underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-                    >
-                      {item.label}
-                    </button>
-                  )}
-                </For>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopy}
-                aria-label={copied() ? 'Copied install command' : 'Copy install command'}
-                class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-              >
-                <span
-                  class={
-                    copied()
-                      ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
-                      : 'i-lucide:copy size-3.5'
-                  }
-                />
-                <span>{copied() ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-            <div class="overflow-x-auto px-5 py-4 font-mono text-[0.8125rem] leading-5 text-[var(--color-foreground)]">
-              <code>
-                <span class="mr-2 select-none text-[var(--gray-p1)]">$</span>
-                {currentCmd()}
-              </code>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 divide-x divide-neutral-300 text-center dark:divide-neutral-700">
-            <div class="px-3 py-4">
-              <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
-                38
-              </div>
-              <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Components</div>
-            </div>
-            <div class="px-3 py-4">
-              <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
-                0 CSS
-              </div>
-              <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Unstyled</div>
-            </div>
-            <div class="px-3 py-4">
-              <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
-                MIT
-              </div>
-              <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Open source</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="relative flex-1 border-b border-neutral-300 dark:border-neutral-700">
-        <ShowcaseGrid />
-        <GridNode class="-bottom-[4px] -left-[4px]" />
-        <GridNode class="-bottom-[4px] -right-[4px]" />
+        </footer>
       </div>
-
-      <footer class="flex flex-col items-start justify-between gap-3 px-6 py-5 text-[0.8125rem] text-[var(--gray-t1)] sm:flex-row sm:items-center sm:px-10">
-        <div class="flex items-center gap-2">
-          <BrandLogo />
-          <span class="text-[var(--gray-p1)]">·</span>
-          <span>MIT Licensed</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-5">
-          <a
-            href={withBase('/overview/quick-start')}
-            class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
-          >
-            Quick Start
-          </a>
-          <a
-            href={withBase('/components/accordion')}
-            class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
-          >
-            Components
-          </a>
-          <a
-            href="https://github.com/subframe7536/ui/releases"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
-          >
-            Releases
-          </a>
-          <a
-            href="https://github.com/subframe7536/ui"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
-          >
-            GitHub
-          </a>
-          <a
-            href="https://www.npmjs.com/package/@subf/ui"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
-          >
-            npm
-          </a>
-        </div>
-      </footer>
     </div>
   )
 }
