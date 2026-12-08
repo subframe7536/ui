@@ -68,7 +68,7 @@ Renders a \`<div>\` element.
 | data-limited | boolean | Present when the toast was limited because the toast limit was exceeded. |
 | data-type | string | The type of the toast. |
 | data-swiping | boolean | Present when the toast is being swiped. |
-| data-swipe-direction | 'up' | 'down' | 'left' | 'right' | The direction the toast was swiped. |
+| data-swipe-direction | 'up' \\| 'down' \\| 'left' \\| 'right' | The direction the toast was swiped. |
 | data-starting-style | - | Present when the toast begins animating in. |
 | data-ending-style | - | Present when the toast is animating out. |
 
@@ -227,8 +227,8 @@ Renders a \`<div>\` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the toast is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the toast is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the toast is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the toast is aligned relative to specified side. |
 
 **Positioner CSS Variables:**
 
@@ -257,8 +257,8 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the toast is positioned relative to the anchor. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the toast is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the toast is positioned relative to the anchor. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the toast is aligned relative to specified side. |
 | data-uncentered | - | Present when the toast arrow is uncentered. |
 
 ### useToastManager

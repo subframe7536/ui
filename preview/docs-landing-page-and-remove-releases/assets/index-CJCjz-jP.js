@@ -92,8 +92,8 @@ Renders an \`<a>\` element.
 | data-open | - | Present when the preview card is open. |
 | data-closed | - | Present when the preview card is closed. |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 
 **Positioner CSS Variables:**
 
@@ -128,8 +128,8 @@ Renders a \`<div>\` element.
 | data-closed | - | Present when the preview card is closed. |
 | data-starting-style | - | Present when the preview card begins animating in. |
 | data-ending-style | - | Present when the preview card is animating out. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 
 ### Arrow
 
@@ -150,8 +150,8 @@ Renders a \`<div>\` element.
 | :-------- | :--- | :---------- |
 | data-open | - | Present when the preview card is open. |
 | data-closed | - | Present when the preview card is closed. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 | data-uncentered | - | Present when the preview card arrow is uncentered. |
 
 ### Backdrop
@@ -193,9 +193,9 @@ Renders a \`<div>\` element.
 | :-------- | :--- | :---------- |
 | data-current | - | Applied to the direct child of the viewport when no transitions are present or the new content when it's entering. |
 | data-previous | - | Applied to the direct child of the viewport that contains the exiting content when transitions are present. |
-| data-activation-direction | \`\${'left' | 'right' | '' | Indicates the direction from which the popup was activated. This can be used to create directional animations based on how the popup was triggered. Contains space-separated values for both horizontal and vertical axes. |
+| data-activation-direction | \`\${'left' \\| 'right' \\| '' | Indicates the direction from which the popup was activated. This can be used to create directional animations based on how the popup was triggered. Contains space-separated values for both horizontal and vertical axes. |
 | data-transitioning | - | Indicates that the viewport is currently transitioning between old and new content. |
-| data-instant | 'dismiss' | 'focus' | Present if animations should be instant. |
+| data-instant | 'dismiss' \\| 'focus' | Present if animations should be instant. |
 
 **Viewport CSS Variables:**
 

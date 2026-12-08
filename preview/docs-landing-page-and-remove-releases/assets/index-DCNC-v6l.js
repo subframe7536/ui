@@ -22,7 +22,7 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the separator. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the separator. |
 `,`Separator`);function h(i){let a=Object.assign({h2:`h2`,p:`p`},r(),i.components),{CodeBlock:o,Demo:s}=a;return s||_(`Demo`,!0),o||_(`CodeBlock`,!0),n(e,{children:[t(s,{preview:t(p,{}),title:`Separator.tsx`,children:t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Separator } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/separator'</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> SeparatorBasicDemo</span><span class="__shiki_1zt9fc">() {</span></span>

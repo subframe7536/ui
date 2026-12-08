@@ -134,7 +134,7 @@ Renders a \`<div>\` element.
 | data-nested-drawer-open | - | Present when a nested drawer is open. |
 | data-nested-drawer-swiping | - | Present when a nested drawer is being swiped. |
 | data-swipe-dismiss | - | Present when the drawer is dismissed by swiping. |
-| data-swipe-direction | 'up' | 'down' | 'left' | 'right' | Indicates the swipe direction. |
+| data-swipe-direction | 'up' \\| 'down' \\| 'left' \\| 'right' | Indicates the swipe direction. |
 | data-swiping | - | Present when the drawer is being swiped. |
 
 **Popup CSS Variables:**
@@ -224,7 +224,7 @@ Renders a \`<div>\` element.
 | data-open | - | Present when the drawer is open. |
 | data-closed | - | Present when the drawer is closed. |
 | data-disabled | - | Present when the swipe area is disabled. |
-| data-swipe-direction | 'up' | 'down' | 'left' | 'right' | Indicates the swipe direction. |
+| data-swipe-direction | 'up' \\| 'down' \\| 'left' \\| 'right' | Indicates the swipe direction. |
 | data-swiping | - | Present when the drawer is being swiped. |
 
 ### Title

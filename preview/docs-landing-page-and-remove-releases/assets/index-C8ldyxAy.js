@@ -19,7 +19,7 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the separator, which is perpendicular to the toolbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the separator, which is perpendicular to the toolbar. |
 
 ### Root
 
@@ -42,7 +42,7 @@ Renders a \`<div>\` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-disabled | - | Present when the toolbar is disabled. |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the toolbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the toolbar. |
 
 ### Group
 
@@ -63,7 +63,7 @@ Renders a \`<div>\` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-disabled | - | Present when the group is disabled. |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the toolbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the toolbar. |
 
 ### Button
 
@@ -86,7 +86,7 @@ Renders a \`<button>\` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-disabled | - | Present when the button is disabled. |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the toolbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the toolbar. |
 | data-focusable | - | Present when the button remains focusable when disabled. |
 
 ### Link
@@ -106,7 +106,7 @@ Renders an \`<a>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the toolbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the toolbar. |
 
 ### Input
 
@@ -129,7 +129,7 @@ Renders an \`<input>\` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-disabled | - | Present when the input is disabled. |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the toolbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the toolbar. |
 | data-focusable | - | Present when the input remains focusable when disabled. |
 `,[`Separator`,`Root`,`Group`,`Button`,`Link`,`Input`]);function J(i){let a=Object.assign({a:`a`,code:`code`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,strong:`strong`,ul:`ul`},r(),i.components),{CodeBlock:o,Demo:s}=a;return s||X(`Demo`,!0),o||X(`CodeBlock`,!0),n(e,{children:[t(s,{preview:t(W,{}),title:`Toolbar.tsx`,children:t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Select } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/select'</span></span>

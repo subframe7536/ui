@@ -75,7 +75,7 @@ Renders a \`<div>\` element.
 | data-closed | - | Present when the popup is closed. |
 | data-starting-style | - | Present when the content begins animating in. |
 | data-ending-style | - | Present when the content is animating out. |
-| data-activation-direction | 'left' | 'right' | 'up' | 'down' | Which direction another trigger was activated from. |
+| data-activation-direction | 'left' \\| 'right' \\| 'up' \\| 'down' | Which direction another trigger was activated from. |
 
 ### Trigger
 
@@ -146,8 +146,8 @@ Renders a \`<div>\` element.
 | data-open | - | Present when the popup is open. |
 | data-closed | - | Present when the popup is closed. |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to the specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to the specified side. |
 | data-instant | - | Present if animations should be instant. |
 
 **Positioner CSS Variables:**
@@ -219,8 +219,8 @@ Renders a \`<nav>\` element.
 | data-starting-style | - | Present when the popup begins animating in. |
 | data-ending-style | - | Present when the popup is animating out. |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to the specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to the specified side. |
 
 **Popup CSS Variables:**
 
@@ -248,8 +248,8 @@ Renders a \`<div>\` element.
 | :-------- | :--- | :---------- |
 | data-open | - | Present when the popup is open. |
 | data-closed | - | Present when the popup is closed. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 | data-uncentered | - | Present when the popup arrow is uncentered. |
 
 ### Link

@@ -90,7 +90,7 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the scrollbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the scrollbar. |
 | data-hovering | - | Present when the pointer is over the scroll area. |
 | data-scrolling | - | Present when the user scrolls inside the scroll area. |
 | data-has-overflow-x | - | Present when the scroll area content is wider than the viewport. |
@@ -149,7 +149,7 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the scrollbar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the scrollbar. |
 | data-scrolling | - | Present when the user scrolls inside the scroll area. |
 
 ### Corner

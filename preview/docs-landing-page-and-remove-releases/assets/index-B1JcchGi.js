@@ -26,7 +26,7 @@ Renders a \`<div>\` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-modal | - | Present when the corresponding menubar is modal. |
-| data-orientation | 'horizontal' | 'vertical' | Determines the orientation of the menubar. |
+| data-orientation | 'horizontal' \\| 'vertical' | Determines the orientation of the menubar. |
 | data-has-submenu-open | - | Present when any submenu within the menubar is open. |
 `,`Menubar`);function z(i){let a=Object.assign({code:`code`,h2:`h2`,p:`p`},r(),i.components),{CodeBlock:o,Demo:s}=a;return s||V(`Demo`,!0),o||V(`CodeBlock`,!0),n(e,{children:[t(s,{preview:t(F,{}),title:`BasicMenubar.tsx`,children:t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Menu } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/menu'</span></span>

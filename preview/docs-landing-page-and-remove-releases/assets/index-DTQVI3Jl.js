@@ -23,8 +23,8 @@ Renders a \`<div>\` element.
 | :-------- | :--- | :---------- |
 | data-open | - | Present when the select popup is open. |
 | data-closed | - | Present when the select popup is closed. |
-| data-side | 'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'none' \\| 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 | data-uncentered | - | Present when the select arrow is uncentered. |
 
 ### Backdrop
@@ -277,9 +277,9 @@ Renders a \`<div>\` element.
 | data-closed | - | Present when the select popup is closed. |
 | data-starting-style | - | Present when the select popup is animating in. |
 | data-ending-style | - | Present when the select popup is animating out. |
-| data-side | 'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
-| data-instant | 'click' | 'dismiss' | Present if animations should be instant. |
+| data-side | 'none' \\| 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-instant | 'click' \\| 'dismiss' | Present if animations should be instant. |
 
 ### Portal
 
@@ -330,9 +330,9 @@ Renders a \`<div>\` element.
 | data-open | - | Present when the select popup is open. |
 | data-closed | - | Present when the select popup is closed. |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
-| data-side | 'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
-| data-instant | 'click' | 'dismiss' | Present if animations should be instant. |
+| data-side | 'none' \\| 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-instant | 'click' \\| 'dismiss' | Present if animations should be instant. |
 
 **Positioner CSS Variables:**
 
@@ -401,7 +401,7 @@ Renders a \`<div>\` element.
 | data-ending-style | - | Present when the scroll arrow is animating out. |
 | data-direction | 'down' | Indicates the direction of the scroll arrow. |
 | data-visible | - | Present when the scroll arrow is visible. |
-| data-side | 'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-side | 'none' \\| 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
 
 ### ScrollUpArrow
 
@@ -425,7 +425,7 @@ Renders a \`<div>\` element.
 | data-ending-style | - | Present when the scroll arrow is animating out. |
 | data-direction | 'up' | Indicates the direction of the scroll arrow. |
 | data-visible | - | Present when the scroll arrow is visible. |
-| data-side | 'none' | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-side | 'none' \\| 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
 
 ### Separator
 
@@ -445,7 +445,7 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the separator. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the separator. |
 
 ### Trigger
 
@@ -470,7 +470,7 @@ Renders a \`<button>\` element.
 | data-pressed | - | Present when the trigger is pressed. |
 | data-disabled | - | Present when the select trigger is disabled. |
 | data-readonly | - | Present when the select is read-only. |
-| data-popup-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | null | Indicates which side the corresponding popup is positioned relative to its anchor. |
+| data-popup-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' \\| null | Indicates which side the corresponding popup is positioned relative to its anchor. |
 | data-required | - | Present when the select is required. |
 | data-valid | - | Present when the select is in a valid state (when wrapped in Field.Root). |
 | data-invalid | - | Present when the select is in an invalid state (when wrapped in Field.Root). |

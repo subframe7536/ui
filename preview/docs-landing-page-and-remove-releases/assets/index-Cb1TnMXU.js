@@ -75,7 +75,7 @@ Renders an \`<input>\` element.
 | data-pressed | - | Present when the input is pressed. |
 | data-disabled | - | Present when the component is disabled. |
 | data-readonly | - | Present when the component is readonly. |
-| data-popup-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | null | Indicates which side the corresponding popup is positioned relative to its anchor. |
+| data-popup-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' \\| null | Indicates which side the corresponding popup is positioned relative to its anchor. |
 | data-required | - | Present when the component is required. |
 | data-valid | - | Present when the component is in a valid state (when wrapped in Field.Root). |
 | data-invalid | - | Present when the component is in an invalid state (when wrapped in Field.Root). |
@@ -106,7 +106,7 @@ Renders a \`<div>\` element.
 | data-pressed | - | Present when the input group is pressed. |
 | data-disabled | - | Present when the component is disabled. |
 | data-readonly | - | Present when the component is readonly. |
-| data-popup-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | null | Indicates which side the corresponding popup is positioned relative to its anchor. |
+| data-popup-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' \\| null | Indicates which side the corresponding popup is positioned relative to its anchor. |
 | data-valid | - | Present when the component is in a valid state (when wrapped in Field.Root). |
 | data-invalid | - | Present when the component is in an invalid state (when wrapped in Field.Root). |
 | data-touched | - | Present when the component has been touched (when wrapped in Field.Root). |
@@ -139,7 +139,7 @@ Renders a \`<button>\` element.
 | data-pressed | - | Present when the trigger is pressed. |
 | data-disabled | - | Present when the component is disabled. |
 | data-readonly | - | Present when the component is readonly. |
-| data-popup-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | null | Indicates which side the corresponding popup is positioned relative to its anchor. |
+| data-popup-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' \\| null | Indicates which side the corresponding popup is positioned relative to its anchor. |
 | data-required | - | Present when the component is required. |
 | data-valid | - | Present when the component is in a valid state (when wrapped in Field.Root). |
 | data-invalid | - | Present when the component is in an invalid state (when wrapped in Field.Root). |
@@ -248,10 +248,10 @@ Renders a \`<div>\` element.
 | data-open | - | Present when the popup is open. |
 | data-closed | - | Present when the popup is closed. |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 | data-empty | - | Present when the items list is empty. |
-| data-instant | 'click' | 'dismiss' | Present if animations should be instant. |
+| data-instant | 'click' \\| 'dismiss' | Present if animations should be instant. |
 
 **Positioner CSS Variables:**
 
@@ -286,11 +286,11 @@ Renders a \`<div>\` element.
 | data-closed | - | Present when the popup is closed. |
 | data-starting-style | - | Present when the popup begins animating in. |
 | data-ending-style | - | Present when the popup is animating out. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 | data-anchor-hidden | - | Present when the anchor is hidden. |
 | data-empty | - | Present when the items list is empty. |
-| data-instant | 'click' | 'dismiss' | Present if animations should be instant. |
+| data-instant | 'click' \\| 'dismiss' | Present if animations should be instant. |
 
 ### Arrow
 
@@ -311,8 +311,8 @@ Renders a \`<div>\` element.
 | :-------- | :--- | :---------- |
 | data-open | - | Present when the popup is open. |
 | data-closed | - | Present when the popup is closed. |
-| data-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
-| data-align | 'start' | 'center' | 'end' | Indicates how the popup is aligned relative to specified side. |
+| data-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' | Indicates which side the popup is positioned relative to the trigger. |
+| data-align | 'start' \\| 'center' \\| 'end' | Indicates how the popup is aligned relative to specified side. |
 | data-uncentered | - | Present when the arrow is uncentered. |
 
 ### Icon
@@ -350,7 +350,7 @@ Renders a \`<div>\` element.
 | data-pressed | - | Present when the input group is pressed. |
 | data-disabled | - | Present when the component is disabled. |
 | data-readonly | - | Present when the component is readonly. |
-| data-popup-side | 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start' | null | Indicates which side the corresponding popup is positioned relative to its anchor. |
+| data-popup-side | 'top' \\| 'bottom' \\| 'left' \\| 'right' \\| 'inline-end' \\| 'inline-start' \\| null | Indicates which side the corresponding popup is positioned relative to its anchor. |
 | data-valid | - | Present when the component is in a valid state (when wrapped in Field.Root). |
 | data-invalid | - | Present when the component is in an invalid state (when wrapped in Field.Root). |
 | data-touched | - | Present when the component has been touched (when wrapped in Field.Root). |
@@ -546,7 +546,7 @@ Renders a \`<div>\` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-orientation | 'horizontal' | 'vertical' | Indicates the orientation of the separator. |
+| data-orientation | 'horizontal' \\| 'vertical' | Indicates the orientation of the separator. |
 
 ### useFilter
 
