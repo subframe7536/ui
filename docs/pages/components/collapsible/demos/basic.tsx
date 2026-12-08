@@ -1,5 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { Collapsible } from '@subf/ui/collapsible'
+import { For } from 'solid-js'
+
+const RECOVERY_KEYS = ['alien-bean-pasta', 'wild-irish-burrito', 'horse-battery-staple'] as const
 
 export function CollapsibleBasicDemo() {
   return (
@@ -10,9 +13,7 @@ export function CollapsibleBasicDemo() {
       </Collapsible.Trigger>
       <Collapsible.Panel class="flex h-[var(--collapsible-panel-height)] flex-col justify-end overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] [&[hidden]:not([hidden='until-found'])]:hidden data-[ending-style]:h-0 data-[starting-style]:h-0">
         <div class="flex flex-col gap-2 px-3.5 py-2">
-          <div>alien-bean-pasta</div>
-          <div>wild-irish-burrito</div>
-          <div>horse-battery-staple</div>
+          <For each={RECOVERY_KEYS}>{(key) => <div>{key}</div>}</For>
         </div>
       </Collapsible.Panel>
     </Collapsible.Root>
@@ -27,11 +28,7 @@ function CaretRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       viewBox="0 0 16 16"
       fill="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M6 12V4l4.5 4z" />
     </svg>

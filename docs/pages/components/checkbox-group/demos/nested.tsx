@@ -1,10 +1,22 @@
 import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { Show, createSignal } from 'solid-js'
+import { For, Show, createSignal, createUniqueId } from 'solid-js'
+
+const MAIN_ITEMS = [
+  { value: 'view-dashboard', label: 'View Dashboard' },
+  { value: 'access-reports', label: 'Access Reports' },
+] as const
+
+const USER_MANAGEMENT_ITEMS = [
+  { value: 'create-user', label: 'Create User' },
+  { value: 'edit-user', label: 'Edit User' },
+  { value: 'delete-user', label: 'Delete User' },
+  { value: 'assign-roles', label: 'Assign Roles' },
+] as const
 
 const mainPermissions = ['view-dashboard', 'manage-users', 'access-reports']
-const userManagementPermissions = ['create-user', 'edit-user', 'delete-user', 'assign-roles']
+const userManagementPermissions = USER_MANAGEMENT_ITEMS.map((item) => item.value)
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
@@ -12,10 +24,12 @@ const checkboxClass =
 export function CheckboxGroupNestedDemo() {
   const [mainValue, setMainValue] = createSignal<Array<string>>([])
   const [managementValue, setManagementValue] = createSignal<Array<string>>([])
+  const permissionsId = createUniqueId()
+  const manageUsersId = createUniqueId()
 
   return (
     <CheckboxGroup
-      aria-labelledby="permissions-caption"
+      aria-labelledby={permissionsId}
       value={mainValue()}
       onValueChange={(value) => {
         if (value.includes('manage-users')) {
@@ -29,7 +43,7 @@ export function CheckboxGroupNestedDemo() {
       class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
-        id="permissions-caption"
+        id={permissionsId}
         class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
         <Checkbox.Root
@@ -54,26 +68,21 @@ export function CheckboxGroupNestedDemo() {
         User Permissions
       </label>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="view-dashboard" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        View Dashboard
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="access-reports" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Access Reports
-      </label>
+      <For each={MAIN_ITEMS}>
+        {(item) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root value={item.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {item.label}
+          </label>
+        )}
+      </For>
 
       <CheckboxGroup
-        aria-labelledby="manage-users-caption"
+        aria-labelledby={manageUsersId}
         value={managementValue()}
         onValueChange={(value) => {
           if (value.length === userManagementPermissions.length) {
@@ -87,7 +96,7 @@ export function CheckboxGroupNestedDemo() {
         class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
       >
         <label
-          id="manage-users-caption"
+          id={manageUsersId}
           class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
         >
           <Checkbox.Root parent class={checkboxClass}>
@@ -105,41 +114,18 @@ export function CheckboxGroupNestedDemo() {
           Manage Users
         </label>
 
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="create-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Create User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="edit-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Edit User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="delete-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Delete User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="assign-roles" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Assign Roles
-        </label>
+        <For each={USER_MANAGEMENT_ITEMS}>
+          {(item) => (
+            <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+              <Checkbox.Root value={item.value} class={checkboxClass}>
+                <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                  <CheckIcon />
+                </Checkbox.Indicator>
+              </Checkbox.Root>
+              {item.label}
+            </label>
+          )}
+        </For>
       </CheckboxGroup>
     </CheckboxGroup>
   )
