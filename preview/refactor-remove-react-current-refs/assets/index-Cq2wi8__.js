@@ -1,4 +1,4 @@
-import{a as e,o as t,s as n,t as r}from"./mdx-components-Dcus4De1.js";import{$ as i,D as a,I as o,M as s,Ot as c,at as l,g as u,h as d,j as f,ot as p,q as m,w as h,z as g}from"./base-Bc1j-paV.js";import{t as ee}from"./useFieldValidation-BAO7tIxn.js";import{n as te}from"./FieldsetRootContext-CIdyy5V2.js";import{t as ne}from"./controllable-value-HuyODODo.js";import{t as re}from"./event-details-bAch4_7V.js";import{a as _,g as v,h as y,l as b,t as ie,u as ae,v as oe}from"./form-reset-DIphV51o.js";import{t as x}from"./item-equality-CWgFIxNL.js";import{t as se}from"./reasons-9a1L_1WR.js";import{o as ce,s as le,t as ue}from"./render-iyyW-Md2.js";import{n as S,r as de,t as C}from"./CheckboxIndicator-C4mFiVh5.js";import{n as w}from"./createTypes-BvqElNZZ.js";var T=[];function fe(e){let t=()=>e.allValues?.()??T,n=new Map,r=new Map,a=c(e.value),o=`mixed`,[s,l]=i(0),u=()=>t().length>0&&e.value().length===t().length,d=()=>e.value().length!==t().length&&e.value().length>0;return{getParentProps:()=>{s();let i=t().flatMap(e=>r.get(e)??T).join(` `)||void 0;return{indeterminate:d(),checked:u(),"aria-controls":i,onCheckedChange(r,i){let s=c(t),l=c(e.value),u=s.filter(e=>n.get(e)&&a.includes(e)),d=s.filter(e=>!n.get(e)||a.includes(e));if(a.length===d.length||a.length===0){e.onValueChange?.(l.length===d.length?u:d,i);return}let f=`mixed`,p=a;o===`mixed`?(f=`on`,p=d):o===`on`&&(f=`off`,p=u),e.onValueChange?.(p,i),i.isCanceled||(o=f)}}},getChildProps:t=>({checked:e.value().includes(t),onCheckedChange(n,r){let i=c(e.value).slice();if(n)i.includes(t)||i.push(t);else{let e=i.indexOf(t);e!==-1&&i.splice(e,1)}e.onValueChange?.(i,r),r.isCanceled||(a=i,o=`mixed`)}}),registerChildId:(e,t)=>(r.set(e,(r.get(e)??T).concat(t)),l(e=>e+1),()=>{let n=(r.get(e)??T).filter(e=>e!==t);n.length===0?r.delete(e):r.set(e,n),l(e=>e+1)}),disabledStates:n}}var E=[];function D(e){let t=b(!0),n=y(),r=oe(),a=te(!0),o=()=>!!(a?.disabled()||t.disabled()||e.disabled),s=()=>e.allValues,[u,d]=ne({value:()=>e.value,defaultValue:()=>e.defaultValue??E,onChange:(t,n)=>e.onValueChange?.(t,n),equals:x}),f=fe({allValues:s,value:u,onValueChange:d});v({id:null});let h=ce(()=>e.id,`checkbox-group`),[g,S]=i(null);ae({field:t,enabled:()=>!!t.name()&&!o(),id:h,name:t.name,value:u,getControlElement:()=>t.validation.getInputControl(),getValue:()=>{let e=c(u),n=r.getElement();if(!n)return e;let i=new Set;for(let[e,r]of t.validation.registeredInputs)r.value!==void 0&&e.checked&&ee(e,n)&&i.add(r.value);return e.filter(e=>i.has(e))}}),_({field:t,value:u,name:t.name,equals:x,isFilled:e=>e.length>0,isDirty:(e,t)=>!x(e,Array.isArray(t)?t:E)}),ie(g,t=>{if(c(()=>e.value!==void 0))return;let n=c(()=>e.defaultValue??E),r=re(se.none,t);d(n,r),r.isCanceled&&t.preventDefault()});let C=le(t.state,{get disabled(){return o()}}),w={allValues:s,value:u,setValue:d,parent:f,disabled:o,validation:t.validation,registerControlId:n.registerControlId},T=p(e,`allValues`,`defaultValue`,`disabled`,`id`,`onValueChange`,`value`,`ref`,`aria-labelledby`,`aria-describedby`);return m(de,{value:w,get children(){return m(ue,l({defaultTag:`div`,state:C,get id(){return e.id},role:`group`,get"aria-labelledby"(){return e[`aria-labelledby`]??n.labelId()},get"aria-describedby"(){return n.getAriaDescribedBy(e[`aria-describedby`])},get"data-disabled"(){return o()},get"data-valid"(){return C.valid===!0},get"data-invalid"(){return C.valid===!1},get"data-touched"(){return C.touched},get"data-dirty"(){return C.dirty},get"data-filled"(){return C.filled},get"data-focused"(){return C.focused}},T,{ref:[e.ref,e=>S(e)]}))}})}var O=g(`<div class="text-sm font-bold"id=checkbox-group-basic-caption>Apples`),k=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Fuji`),A=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Gala`),j=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Granny Smith`),M=g(`<svg><path d="m2.5 8.5 4 4 7-9">`),N=`flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white`;function P(){return m(D,{"aria-labelledby":`checkbox-group-basic-caption`,defaultValue:[`fuji-apple`],class:`flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[d(O),(()=>{var e=d(k),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{name:`apple`,value:`fuji-apple`,class:N,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(F,{})}})}}),n,r),e})(),(()=>{var e=d(A),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{name:`apple`,value:`gala-apple`,class:N,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(F,{})}})}}),n,r),e})(),(()=>{var e=d(j),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{name:`apple`,value:`granny-smith-apple`,class:N,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(F,{})}})}}),n,r),e})()]}})}function F(e){var t=d(M);return o(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`,class:`block`},e],!0),f(),t}var I=g(`<label id=apples-caption class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Apples`),L=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Fuji`),R=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Gala`),z=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Granny Smith`),B=g(`<span>`),V=g(`<svg><path d="m2.5 8.5 4 4 7-9">`),H=g(`<svg><line x1=3 y1=12 x2=21 y2=12 stroke=currentColor vector-effect=non-scaling-stroke>`),pe=[`fuji-apple`,`gala-apple`,`granny-smith-apple`],U=`flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white`;function me(){let[e,t]=i([]);return m(D,{"aria-labelledby":`apples-caption`,get value(){return e()},onValueChange:e=>t(e),allValues:pe,class:`ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var e=d(I),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{parent:!0,class:U,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,render:(e,t)=>(()=>{var n=d(B);return o(n,e,!0),h(n,s((()=>{var e=a(()=>!!t.indeterminate);return()=>e()?m(he,{}):m(W,{})})())),f(),n})()})}}),n,r),e})(),(()=>{var e=d(L),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`fuji-apple`,class:U,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(W,{})}})}}),n,r),e})(),(()=>{var e=d(R),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`gala-apple`,class:U,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(W,{})}})}}),n,r),e})(),(()=>{var e=d(z),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`granny-smith-apple`,class:U,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(W,{})}})}}),n,r),e})()]}})}function W(e){var t=d(V);return o(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`,class:`block`},e],!0),f(),t}function he(e){var t=d(H);return o(t,[{width:`12`,height:`12`,viewBox:`0 0 24 24`,fill:`currentColor`,"stroke-width":`1`,class:`block`},e],!0),f(),t}var ge=g(`<label id=permissions-caption class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>User Permissions`),_e=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>View Dashboard`),ve=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Access Reports`),ye=g(`<label id=manage-users-caption class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Manage Users`),be=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Create User`),xe=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Edit User`),Se=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Delete User`),Ce=g(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Assign Roles`),G=g(`<span>`),we=g(`<svg><path d="m2.5 8.5 4 4 7-9">`),Te=g(`<svg><line x1=3 y1=12 x2=21 y2=12 stroke=currentColor vector-effect=non-scaling-stroke>`),Ee=[`view-dashboard`,`manage-users`,`access-reports`],K=[`create-user`,`edit-user`,`delete-user`,`assign-roles`],q=`flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white`;function De(){let[e,t]=i([]),[n,r]=i([]);return m(D,{"aria-labelledby":`permissions-caption`,get value(){return e()},onValueChange:e=>{e.includes(`manage-users`)?r(K):n().length===K.length&&r([]),t(e)},allValues:Ee,class:`ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var e=d(ge),t=e.firstChild,[r,i]=u(t.nextSibling);return h(e,m(S,{parent:!0,get indeterminate(){return a(()=>n().length>0)()&&n().length!==K.length},class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,render:(e,t)=>(()=>{var n=d(G);return o(n,e,!0),h(n,s((()=>{var e=a(()=>!!t.indeterminate);return()=>e()?m(Y,{}):m(J,{})})())),f(),n})()})}}),r,i),e})(),(()=>{var e=d(_e),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`view-dashboard`,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(J,{})}})}}),n,r),e})(),(()=>{var e=d(ve),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`access-reports`,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(J,{})}})}}),n,r),e})(),m(D,{"aria-labelledby":`manage-users-caption`,get value(){return n()},onValueChange:e=>{e.length===K.length?t(e=>Array.from(new Set([...e,`manage-users`]))):t(e=>e.filter(e=>e!==`manage-users`)),r(e)},allValues:K,class:`ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var e=d(ye),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{parent:!0,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,render:(e,t)=>(()=>{var n=d(G);return o(n,e,!0),h(n,s((()=>{var e=a(()=>!!t.indeterminate);return()=>e()?m(Y,{}):m(J,{})})())),f(),n})()})}}),n,r),e})(),(()=>{var e=d(be),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`create-user`,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(J,{})}})}}),n,r),e})(),(()=>{var e=d(xe),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`edit-user`,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(J,{})}})}}),n,r),e})(),(()=>{var e=d(Se),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`delete-user`,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(J,{})}})}}),n,r),e})(),(()=>{var e=d(Ce),t=e.firstChild,[n,r]=u(t.nextSibling);return h(e,m(S,{value:`assign-roles`,class:q,get children(){return m(C,{class:`flex data-[unchecked]:hidden`,get children(){return m(J,{})}})}}),n,r),e})()]}})]}})}function J(e){var t=d(we);return o(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`,class:`block`},e],!0),f(),t}function Y(e){var t=d(Te);return o(t,[{width:`12`,height:`12`,viewBox:`0 0 24 24`,fill:`currentColor`,"stroke-width":`1`,class:`block`},e],!0),f(),t}var Oe=w(`# Checkbox Group
+import{a as e,o as t,s as n,t as r}from"./mdx-components-Dcus4De1.js";import{$ as i,D as a,I as o,M as s,N as c,Ot as l,U as u,at as d,g as f,h as p,j as m,ot as ee,q as h,tt as g,w as _,z as v}from"./base-Bc1j-paV.js";import{t as te}from"./useFieldValidation-BAO7tIxn.js";import{n as ne}from"./FieldsetRootContext-CIdyy5V2.js";import{t as re}from"./controllable-value-HuyODODo.js";import{t as y}from"./event-details-bAch4_7V.js";import{a as b,g as ie,h as ae,l as oe,t as se,u as x,v as ce}from"./form-reset-DIphV51o.js";import{t as S}from"./item-equality-CWgFIxNL.js";import{t as le}from"./reasons-9a1L_1WR.js";import{o as ue,s as de,t as fe}from"./render-iyyW-Md2.js";import{n as C,r as pe,t as w}from"./CheckboxIndicator-C4mFiVh5.js";import{n as me}from"./createTypes-BvqElNZZ.js";var T=[];function E(e){let t=()=>e.allValues?.()??T,n=new Map,r=new Map,a=l(e.value),o=`mixed`,[s,c]=i(0),u=()=>t().length>0&&e.value().length===t().length,d=()=>e.value().length!==t().length&&e.value().length>0;return{getParentProps:()=>{s();let i=t().flatMap(e=>r.get(e)??T).join(` `)||void 0;return{indeterminate:d(),checked:u(),"aria-controls":i,onCheckedChange(r,i){let s=l(t),c=l(e.value),u=s.filter(e=>n.get(e)&&a.includes(e)),d=s.filter(e=>!n.get(e)||a.includes(e));if(a.length===d.length||a.length===0){e.onValueChange?.(c.length===d.length?u:d,i);return}let f=`mixed`,p=a;o===`mixed`?(f=`on`,p=d):o===`on`&&(f=`off`,p=u),e.onValueChange?.(p,i),i.isCanceled||(o=f)}}},getChildProps:t=>({checked:e.value().includes(t),onCheckedChange(n,r){let i=l(e.value).slice();if(n)i.includes(t)||i.push(t);else{let e=i.indexOf(t);e!==-1&&i.splice(e,1)}e.onValueChange?.(i,r),r.isCanceled||(a=i,o=`mixed`)}}),registerChildId:(e,t)=>(r.set(e,(r.get(e)??T).concat(t)),c(e=>e+1),()=>{let n=(r.get(e)??T).filter(e=>e!==t);n.length===0?r.delete(e):r.set(e,n),c(e=>e+1)}),disabledStates:n}}var D=[];function O(e){let t=oe(!0),n=ae(),r=ce(),a=ne(!0),o=()=>!!(a?.disabled()||t.disabled()||e.disabled),s=()=>e.allValues,[c,u]=re({value:()=>e.value,defaultValue:()=>e.defaultValue??D,onChange:(t,n)=>e.onValueChange?.(t,n),equals:S}),f=E({allValues:s,value:c,onValueChange:u});ie({id:null});let p=ue(()=>e.id,`checkbox-group`),[m,g]=i(null);x({field:t,enabled:()=>!!t.name()&&!o(),id:p,name:t.name,value:c,getControlElement:()=>t.validation.getInputControl(),getValue:()=>{let e=l(c),n=r.getElement();if(!n)return e;let i=new Set;for(let[e,r]of t.validation.registeredInputs)r.value!==void 0&&e.checked&&te(e,n)&&i.add(r.value);return e.filter(e=>i.has(e))}}),b({field:t,value:c,name:t.name,equals:S,isFilled:e=>e.length>0,isDirty:(e,t)=>!S(e,Array.isArray(t)?t:D)}),se(m,t=>{if(l(()=>e.value!==void 0))return;let n=l(()=>e.defaultValue??D),r=y(le.none,t);u(n,r),r.isCanceled&&t.preventDefault()});let _=de(t.state,{get disabled(){return o()}}),v={allValues:s,value:c,setValue:u,parent:f,disabled:o,validation:t.validation,registerControlId:n.registerControlId},C=ee(e,`allValues`,`defaultValue`,`disabled`,`id`,`onValueChange`,`value`,`ref`,`aria-labelledby`,`aria-describedby`);return h(pe,{value:v,get children(){return h(fe,d({defaultTag:`div`,state:_,get id(){return e.id},role:`group`,get"aria-labelledby"(){return e[`aria-labelledby`]??n.labelId()},get"aria-describedby"(){return n.getAriaDescribedBy(e[`aria-describedby`])},get"data-disabled"(){return o()},get"data-valid"(){return _.valid===!0},get"data-invalid"(){return _.valid===!1},get"data-touched"(){return _.touched},get"data-dirty"(){return _.dirty},get"data-filled"(){return _.filled},get"data-focused"(){return _.focused}},C,{ref:[e.ref,e=>g(e)]}))}})}var k=v(`<div class="text-sm font-bold">Apples`),A=v(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/><!$><!/>`),j=v(`<svg><path d="m2.5 8.5 4 4 7-9">`),M=[{value:`fuji-apple`,label:`Fuji`},{value:`gala-apple`,label:`Gala`},{value:`granny-smith-apple`,label:`Granny Smith`}],N=`flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white`;function P(){let e=g();return h(O,{"aria-labelledby":e,defaultValue:[`fuji-apple`],class:`flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var t=p(k);return c(t,`id`,e),t})(),h(u,{each:M,children:e=>(()=>{var t=p(A),n=t.firstChild,[r,i]=f(n.nextSibling),a=r.nextSibling,[o,c]=f(a.nextSibling);return _(t,h(C,{name:`apple`,get value(){return e.value},class:N,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,get children(){return h(F,{})}})}}),r,i),_(t,s(()=>e.label),o,c),t})()})]}})}function F(e){var t=p(j);return o(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`,class:`block`},e],!0),m(),t}var I=v(`<label class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Apples`),L=v(`<span>`),R=v(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/><!$><!/>`),z=v(`<svg><path d="m2.5 8.5 4 4 7-9">`),he=v(`<svg><line x1=3 y1=12 x2=21 y2=12 stroke=currentColor vector-effect=non-scaling-stroke>`),B=[{value:`fuji-apple`,label:`Fuji`},{value:`gala-apple`,label:`Gala`},{value:`granny-smith-apple`,label:`Granny Smith`}],ge=B.map(e=>e.value),V=`flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white`;function _e(){let[e,t]=i([]),n=g();return h(O,{"aria-labelledby":n,get value(){return e()},onValueChange:t,allValues:ge,class:`ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var e=p(I),t=e.firstChild,[r,i]=f(t.nextSibling);return c(e,`id`,n),_(e,h(C,{parent:!0,class:V,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,render:(e,t)=>(()=>{var n=p(L);return o(n,e,!0),_(n,s((()=>{var e=a(()=>!!t.indeterminate);return()=>e()?h(ve,{}):h(H,{})})())),m(),n})()})}}),r,i),e})(),h(u,{each:B,children:e=>(()=>{var t=p(R),n=t.firstChild,[r,i]=f(n.nextSibling),a=r.nextSibling,[o,c]=f(a.nextSibling);return _(t,h(C,{get value(){return e.value},class:V,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,get children(){return h(H,{})}})}}),r,i),_(t,s(()=>e.label),o,c),t})()})]}})}function H(e){var t=p(z);return o(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`,class:`block`},e],!0),m(),t}function ve(e){var t=p(he);return o(t,[{width:`12`,height:`12`,viewBox:`0 0 24 24`,fill:`currentColor`,"stroke-width":`1`,class:`block`},e],!0),m(),t}var ye=v(`<label class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>User Permissions`),be=v(`<label class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/>Manage Users`),U=v(`<span>`),W=v(`<label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"><!$><!/><!$><!/>`),xe=v(`<svg><path d="m2.5 8.5 4 4 7-9">`),Se=v(`<svg><line x1=3 y1=12 x2=21 y2=12 stroke=currentColor vector-effect=non-scaling-stroke>`),Ce=[{value:`view-dashboard`,label:`View Dashboard`},{value:`access-reports`,label:`Access Reports`}],G=[{value:`create-user`,label:`Create User`},{value:`edit-user`,label:`Edit User`},{value:`delete-user`,label:`Delete User`},{value:`assign-roles`,label:`Assign Roles`}],we=[`view-dashboard`,`manage-users`,`access-reports`],K=G.map(e=>e.value),q=`flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white`;function Te(){let[e,t]=i([]),[n,r]=i([]),l=g(),d=g();return h(O,{"aria-labelledby":l,get value(){return e()},onValueChange:e=>{e.includes(`manage-users`)?r(K):n().length===K.length&&r([]),t(e)},allValues:we,class:`ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var e=p(ye),t=e.firstChild,[r,i]=f(t.nextSibling);return c(e,`id`,l),_(e,h(C,{parent:!0,get indeterminate(){return a(()=>n().length>0)()&&n().length!==K.length},class:q,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,render:(e,t)=>(()=>{var n=p(U);return o(n,e,!0),_(n,s((()=>{var e=a(()=>!!t.indeterminate);return()=>e()?h(Y,{}):h(J,{})})())),m(),n})()})}}),r,i),e})(),h(u,{each:Ce,children:e=>(()=>{var t=p(W),n=t.firstChild,[r,i]=f(n.nextSibling),a=r.nextSibling,[o,c]=f(a.nextSibling);return _(t,h(C,{get value(){return e.value},class:q,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,get children(){return h(J,{})}})}}),r,i),_(t,s(()=>e.label),o,c),t})()}),h(O,{"aria-labelledby":d,get value(){return n()},onValueChange:e=>{e.length===K.length?t(e=>Array.from(new Set([...e,`manage-users`]))):t(e=>e.filter(e=>e!==`manage-users`)),r(e)},allValues:K,class:`ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white`,get children(){return[(()=>{var e=p(be),t=e.firstChild,[n,r]=f(t.nextSibling);return c(e,`id`,d),_(e,h(C,{parent:!0,class:q,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,render:(e,t)=>(()=>{var n=p(U);return o(n,e,!0),_(n,s((()=>{var e=a(()=>!!t.indeterminate);return()=>e()?h(Y,{}):h(J,{})})())),m(),n})()})}}),n,r),e})(),h(u,{each:G,children:e=>(()=>{var t=p(W),n=t.firstChild,[r,i]=f(n.nextSibling),a=r.nextSibling,[o,c]=f(a.nextSibling);return _(t,h(C,{get value(){return e.value},class:q,get children(){return h(w,{class:`flex data-[unchecked]:hidden`,get children(){return h(J,{})}})}}),r,i),_(t,s(()=>e.label),o,c),t})()})]}})]}})}function J(e){var t=p(xe);return o(t,[{width:`16`,height:`16`,viewBox:`0 0 16 16`,fill:`none`,stroke:`currentColor`,class:`block`},e],!0),m(),t}function Y(e){var t=p(Se);return o(t,[{width:`12`,height:`12`,viewBox:`0 0 24 24`,fill:`currentColor`,"stroke-width":`1`,class:`block`},e],!0),m(),t}var Ee=me(`# Checkbox Group
 
 [//]: types.ts '<-- Autogenerated By (do not edit the following markdown directly), run: pnpm run docs:generate'
 
@@ -29,47 +29,42 @@ Provides a shared state to a series of checkboxes.
 `,`CheckboxGroup`);function X(i){let a=Object.assign({a:`a`,code:`code`,h2:`h2`,h3:`h3`,li:`li`,ol:`ol`,p:`p`,strong:`strong`,ul:`ul`},r(),i.components),{CodeBlock:o,Demo:s}=a;return s||Z(`Demo`,!0),o||Z(`CodeBlock`,!0),n(e,{children:[t(s,{preview:t(P,{}),title:`CheckboxGroup.tsx`,code:`import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
+import { For, createUniqueId } from 'solid-js'
+
+const APPLES = [
+  { value: 'fuji-apple', label: 'Fuji' },
+  { value: 'gala-apple', label: 'Gala' },
+  { value: 'granny-smith-apple', label: 'Granny Smith' },
+] as const
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function CheckboxGroupBasicDemo() {
+  const captionId = createUniqueId()
+
   return (
     <CheckboxGroup
-      aria-labelledby="checkbox-group-basic-caption"
+      aria-labelledby={captionId}
       defaultValue={['fuji-apple']}
       class="flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
-      <div class="text-sm font-bold" id="checkbox-group-basic-caption">
+      <div class="text-sm font-bold" id={captionId}>
         Apples
       </div>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root name="apple" value="fuji-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Fuji
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root name="apple" value="gala-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Gala
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root name="apple" value="granny-smith-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Granny Smith
-      </label>
+      <For each={APPLES}>
+        {(apple) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root name="apple" value={apple.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {apple.label}
+          </label>
+        )}
+      </For>
     </CheckboxGroup>
   )
 }
@@ -91,47 +86,42 @@ function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 }`,children:t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Checkbox } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/checkbox'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { CheckboxGroup } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/checkbox-group'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { For, createUniqueId } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> APPLES</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'fuji-apple'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Fuji'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'gala-apple'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Gala'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'granny-smith-apple'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Granny Smith'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">as</span><span class="__shiki_1k5ro0"> const</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> checkboxClass</span><span class="__shiki_1k5ro0"> =</span></span>
 <span class="line"><span class="__shiki_141hbl">  'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> CheckboxGroupBasicDemo</span><span class="__shiki_1zt9fc">() {</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> captionId</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
+<span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">CheckboxGroup</span></span>
-<span class="line"><span class="__shiki_29s5v0">      aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"checkbox-group-basic-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">      aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">captionId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">      defaultValue</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">[</span><span class="__shiki_141hbl">'fuji-apple'</span><span class="__shiki_1zt9fc">]</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">      class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex flex-col items-start gap-1 text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    ></span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">div</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"text-sm font-bold"</span><span class="__shiki_29s5v0"> id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"checkbox-group-basic-caption"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">div</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"text-sm font-bold"</span><span class="__shiki_29s5v0"> id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">captionId</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        Apples</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">div</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> name</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"apple"</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"fuji-apple"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Fuji</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> name</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"apple"</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"gala-apple"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Gala</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> name</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"apple"</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"granny-smith-apple"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Granny Smith</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">For</span><span class="__shiki_29s5v0"> each</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">APPLES</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">apple</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> name</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"apple"</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">apple.value</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">                &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">            {</span><span class="__shiki_1zt9fc">apple.label</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        )</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">For</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">CheckboxGroup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  )</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
@@ -255,29 +245,36 @@ export default () => (
 `,n(a.li,{children:[`Add the `,t(a.code,{children:`parent`}),` prop to the parent `,t(a.code,{children:`<Checkbox.Root>`}),`.`]}),`
 `]}),`
 `,n(a.p,{children:[`The group controls the parent checkbox's `,t(a.a,{href:`/components/checkbox#Root-indeterminate`,children:`indeterminate`}),` state when some, but not all, child checkboxes are checked.`]}),`
-`,t(s,{preview:t(me,{}),title:`CheckboxGroupParent.tsx`,code:`import type { JSX } from '@solidjs/web'
+`,t(s,{preview:t(_e,{}),title:`CheckboxGroupParent.tsx`,code:`import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { Show, createSignal } from 'solid-js'
+import { For, Show, createSignal, createUniqueId } from 'solid-js'
 
-const fruits = ['fuji-apple', 'gala-apple', 'granny-smith-apple']
+const APPLES = [
+  { value: 'fuji-apple', label: 'Fuji' },
+  { value: 'gala-apple', label: 'Gala' },
+  { value: 'granny-smith-apple', label: 'Granny Smith' },
+] as const
+
+const allAppleValues = APPLES.map((item) => item.value)
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function CheckboxGroupParentDemo() {
   const [value, setValue] = createSignal<Array<string>>([])
+  const captionId = createUniqueId()
 
   return (
     <CheckboxGroup
-      aria-labelledby="apples-caption"
+      aria-labelledby={captionId}
       value={value()}
-      onValueChange={(next) => setValue(next)}
-      allValues={fruits}
+      onValueChange={setValue}
+      allValues={allAppleValues}
       class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
-        id="apples-caption"
+        id={captionId}
         class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
         <Checkbox.Root parent class={checkboxClass}>
@@ -295,32 +292,18 @@ export function CheckboxGroupParentDemo() {
         Apples
       </label>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="fuji-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Fuji
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="gala-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Gala
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="granny-smith-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Granny Smith
-      </label>
+      <For each={APPLES}>
+        {(apple) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root value={apple.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {apple.label}
+          </label>
+        )}
+      </For>
     </CheckboxGroup>
   )
 }
@@ -365,26 +348,33 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 }`,children:t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Checkbox } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/checkbox'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { CheckboxGroup } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/checkbox-group'</span></span>
-<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Show, createSignal } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { For, Show, createSignal, createUniqueId } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> fruits</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span><span class="__shiki_141hbl">'fuji-apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'gala-apple'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'granny-smith-apple'</span><span class="__shiki_1zt9fc">]</span></span>
+<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> APPLES</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'fuji-apple'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Fuji'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'gala-apple'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Gala'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'granny-smith-apple'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Granny Smith'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">as</span><span class="__shiki_1k5ro0"> const</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> allAppleValues</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1xjoh3"> APPLES</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_27bdsv">map</span><span class="__shiki_1zt9fc">((</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> item.value)</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> checkboxClass</span><span class="__shiki_1k5ro0"> =</span></span>
 <span class="line"><span class="__shiki_141hbl">  'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> CheckboxGroupParentDemo</span><span class="__shiki_1zt9fc">() {</span></span>
 <span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1zt9fc"> [</span><span class="__shiki_1xjoh3">value</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_1xjoh3">setValue</span><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">=</span><span class="__shiki_27bdsv"> createSignal</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">Array</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_1xjoh3">string</span><span class="__shiki_1zt9fc">>>([])</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> captionId</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">CheckboxGroup</span></span>
-<span class="line"><span class="__shiki_29s5v0">      aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"apples-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">      aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">captionId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">      value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_27bdsv">value</span><span class="__shiki_1zt9fc">()</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_29s5v0">      onValueChange</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">next</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_27bdsv"> setValue</span><span class="__shiki_1zt9fc">(next)</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_29s5v0">      allValues</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">fruits</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_29s5v0">      onValueChange</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">setValue</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_29s5v0">      allValues</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">allAppleValues</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">      class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    ></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span></span>
-<span class="line"><span class="__shiki_29s5v0">        id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"apples-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">captionId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">        class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      ></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> parent</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
@@ -402,32 +392,18 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_1zt9fc">        Apples</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"fuji-apple"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Fuji</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"gala-apple"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Gala</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"granny-smith-apple"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Granny Smith</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">For</span><span class="__shiki_29s5v0"> each</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">APPLES</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">apple</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">apple.value</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">                &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">            {</span><span class="__shiki_1zt9fc">apple.label</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        )</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">For</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">CheckboxGroup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  )</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
@@ -472,13 +448,25 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_1zt9fc">}</span></span></code></pre>`,lang:`tsx`,embedded:!0})}),`
 `,t(a.h3,{id:`nested-parent-checkbox`,children:`Nested parent checkbox`}),`
 `,n(a.p,{children:[`Compose nested `,t(a.code,{children:`<CheckboxGroup>`}),` instances to represent hierarchical permissions with indeterminate parent states.`]}),`
-`,t(s,{preview:t(De,{}),title:`CheckboxGroupNested.tsx`,code:`import type { JSX } from '@solidjs/web'
+`,t(s,{preview:t(Te,{}),title:`CheckboxGroupNested.tsx`,code:`import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { Show, createSignal } from 'solid-js'
+import { For, Show, createSignal, createUniqueId } from 'solid-js'
+
+const MAIN_ITEMS = [
+  { value: 'view-dashboard', label: 'View Dashboard' },
+  { value: 'access-reports', label: 'Access Reports' },
+] as const
+
+const USER_MANAGEMENT_ITEMS = [
+  { value: 'create-user', label: 'Create User' },
+  { value: 'edit-user', label: 'Edit User' },
+  { value: 'delete-user', label: 'Delete User' },
+  { value: 'assign-roles', label: 'Assign Roles' },
+] as const
 
 const mainPermissions = ['view-dashboard', 'manage-users', 'access-reports']
-const userManagementPermissions = ['create-user', 'edit-user', 'delete-user', 'assign-roles']
+const userManagementPermissions = USER_MANAGEMENT_ITEMS.map((item) => item.value)
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
@@ -486,10 +474,12 @@ const checkboxClass =
 export function CheckboxGroupNestedDemo() {
   const [mainValue, setMainValue] = createSignal<Array<string>>([])
   const [managementValue, setManagementValue] = createSignal<Array<string>>([])
+  const permissionsId = createUniqueId()
+  const manageUsersId = createUniqueId()
 
   return (
     <CheckboxGroup
-      aria-labelledby="permissions-caption"
+      aria-labelledby={permissionsId}
       value={mainValue()}
       onValueChange={(value) => {
         if (value.includes('manage-users')) {
@@ -503,7 +493,7 @@ export function CheckboxGroupNestedDemo() {
       class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
-        id="permissions-caption"
+        id={permissionsId}
         class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
         <Checkbox.Root
@@ -528,26 +518,21 @@ export function CheckboxGroupNestedDemo() {
         User Permissions
       </label>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="view-dashboard" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        View Dashboard
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="access-reports" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Access Reports
-      </label>
+      <For each={MAIN_ITEMS}>
+        {(item) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root value={item.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {item.label}
+          </label>
+        )}
+      </For>
 
       <CheckboxGroup
-        aria-labelledby="manage-users-caption"
+        aria-labelledby={manageUsersId}
         value={managementValue()}
         onValueChange={(value) => {
           if (value.length === userManagementPermissions.length) {
@@ -561,7 +546,7 @@ export function CheckboxGroupNestedDemo() {
         class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
       >
         <label
-          id="manage-users-caption"
+          id={manageUsersId}
           class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
         >
           <Checkbox.Root parent class={checkboxClass}>
@@ -579,41 +564,18 @@ export function CheckboxGroupNestedDemo() {
           Manage Users
         </label>
 
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="create-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Create User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="edit-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Edit User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="delete-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Delete User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="assign-roles" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Assign Roles
-        </label>
+        <For each={USER_MANAGEMENT_ITEMS}>
+          {(item) => (
+            <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+              <Checkbox.Root value={item.value} class={checkboxClass}>
+                <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                  <CheckIcon />
+                </Checkbox.Indicator>
+              </Checkbox.Root>
+              {item.label}
+            </label>
+          )}
+        </For>
       </CheckboxGroup>
     </CheckboxGroup>
   )
@@ -659,10 +621,22 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 }`,children:t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1k5ro0"> type</span><span class="__shiki_1zt9fc"> { JSX } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@solidjs/web'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Checkbox } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/checkbox'</span></span>
 <span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { CheckboxGroup } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/checkbox-group'</span></span>
-<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Show, createSignal } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { For, Show, createSignal, createUniqueId } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> 'solid-js'</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> MAIN_ITEMS</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'view-dashboard'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'View Dashboard'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'access-reports'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Access Reports'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">as</span><span class="__shiki_1k5ro0"> const</span></span>
+<span class="line"></span>
+<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> USER_MANAGEMENT_ITEMS</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'create-user'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Create User'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'edit-user'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Edit User'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'delete-user'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Delete User'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">  { value: </span><span class="__shiki_141hbl">'assign-roles'</span><span class="__shiki_1zt9fc">, label: </span><span class="__shiki_141hbl">'Assign Roles'</span><span class="__shiki_1zt9fc"> },</span></span>
+<span class="line"><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">as</span><span class="__shiki_1k5ro0"> const</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> mainPermissions</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span><span class="__shiki_141hbl">'view-dashboard'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'manage-users'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'access-reports'</span><span class="__shiki_1zt9fc">]</span></span>
-<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> userManagementPermissions</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> [</span><span class="__shiki_141hbl">'create-user'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'edit-user'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'delete-user'</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'assign-roles'</span><span class="__shiki_1zt9fc">]</span></span>
+<span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> userManagementPermissions</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1xjoh3"> USER_MANAGEMENT_ITEMS</span><span class="__shiki_1zt9fc">.</span><span class="__shiki_27bdsv">map</span><span class="__shiki_1zt9fc">((</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> item.value)</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">const</span><span class="__shiki_1xjoh3"> checkboxClass</span><span class="__shiki_1k5ro0"> =</span></span>
 <span class="line"><span class="__shiki_141hbl">  'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'</span></span>
@@ -670,10 +644,12 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> function</span><span class="__shiki_27bdsv"> CheckboxGroupNestedDemo</span><span class="__shiki_1zt9fc">() {</span></span>
 <span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1zt9fc"> [</span><span class="__shiki_1xjoh3">mainValue</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_1xjoh3">setMainValue</span><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">=</span><span class="__shiki_27bdsv"> createSignal</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">Array</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_1xjoh3">string</span><span class="__shiki_1zt9fc">>>([])</span></span>
 <span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1zt9fc"> [</span><span class="__shiki_1xjoh3">managementValue</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_1xjoh3">setManagementValue</span><span class="__shiki_1zt9fc">] </span><span class="__shiki_1k5ro0">=</span><span class="__shiki_27bdsv"> createSignal</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_11u7pd">Array</span><span class="__shiki_1zt9fc">&#x3C;</span><span class="__shiki_1xjoh3">string</span><span class="__shiki_1zt9fc">>>([])</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> permissionsId</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
+<span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> manageUsersId</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_27bdsv"> createUniqueId</span><span class="__shiki_1zt9fc">()</span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">CheckboxGroup</span></span>
-<span class="line"><span class="__shiki_29s5v0">      aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"permissions-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">      aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">permissionsId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">      value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_27bdsv">mainValue</span><span class="__shiki_1zt9fc">()</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">      onValueChange</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">value</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> {</span></span>
 <span class="line"><span class="__shiki_1k5ro0">        if</span><span class="__shiki_1zt9fc"> (value.</span><span class="__shiki_27bdsv">includes</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_141hbl">'manage-users'</span><span class="__shiki_1zt9fc">)) {</span></span>
@@ -687,7 +663,7 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_29s5v0">      class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">    ></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span></span>
-<span class="line"><span class="__shiki_29s5v0">        id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"permissions-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">permissionsId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">        class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      ></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span></span>
@@ -712,26 +688,21 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_1zt9fc">        User Permissions</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"view-dashboard"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        View Dashboard</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"access-reports"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">        Access Reports</span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">For</span><span class="__shiki_29s5v0"> each</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">MAIN_ITEMS</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">        {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item.value</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">                &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">            {</span><span class="__shiki_1zt9fc">item.label</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        )</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">For</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">CheckboxGroup</span></span>
-<span class="line"><span class="__shiki_29s5v0">        aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"manage-users-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">        aria-labelledby</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">manageUsersId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">        value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_27bdsv">managementValue</span><span class="__shiki_1zt9fc">()</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">        onValueChange</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">value</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> {</span></span>
 <span class="line"><span class="__shiki_1k5ro0">          if</span><span class="__shiki_1zt9fc"> (value.</span><span class="__shiki_1xjoh3">length</span><span class="__shiki_1k5ro0"> ===</span><span class="__shiki_1zt9fc"> userManagementPermissions.</span><span class="__shiki_1xjoh3">length</span><span class="__shiki_1zt9fc">) {</span></span>
@@ -745,7 +716,7 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_29s5v0">        class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">      ></span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span></span>
-<span class="line"><span class="__shiki_29s5v0">          id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"manage-users-caption"</span></span>
+<span class="line"><span class="__shiki_29s5v0">          id</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">manageUsersId</span><span class="__shiki_1lq1vq">}</span></span>
 <span class="line"><span class="__shiki_29s5v0">          class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span></span>
 <span class="line"><span class="__shiki_1zt9fc">        ></span></span>
 <span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> parent</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
@@ -763,41 +734,18 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_1zt9fc">          Manage Users</span></span>
 <span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"create-user"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          Create User</span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"edit-user"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          Edit User</span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"delete-user"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          Delete User</span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"assign-roles"</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">          Assign Roles</span></span>
-<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;</span><span class="__shiki_xbrvme">For</span><span class="__shiki_29s5v0"> each</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">USER_MANAGEMENT_ITEMS</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">          {</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> (</span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;</span><span class="__shiki_2c0kud">label</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item.value</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">checkboxClass</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">                &#x3C;</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_29s5v0"> class</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"flex data-[unchecked]:hidden"</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">                  &#x3C;</span><span class="__shiki_xbrvme">CheckIcon</span><span class="__shiki_1zt9fc"> /></span></span>
+<span class="line"><span class="__shiki_1zt9fc">                &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Indicator</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">              &#x3C;/</span><span class="__shiki_xbrvme">Checkbox.Root</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1lq1vq">              {</span><span class="__shiki_1zt9fc">item.label</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">            &#x3C;/</span><span class="__shiki_2c0kud">label</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">          )</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_1zt9fc">        &#x3C;/</span><span class="__shiki_xbrvme">For</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">CheckboxGroup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">CheckboxGroup</span><span class="__shiki_1zt9fc">></span></span>
 <span class="line"><span class="__shiki_1zt9fc">  )</span></span>
@@ -843,4 +791,4 @@ function HorizontalRuleIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 <span class="line"><span class="__shiki_1zt9fc">}</span></span></code></pre>`,lang:`tsx`,embedded:!0})}),`
 `,t(a.h2,{id:`api-reference`,children:`API reference`}),`
 `,`
-`,t(Oe,{})]})}function ke(e={}){let{wrapper:n}=Object.assign({},r(),e.components);return n?t(n,Object.assign({},e,{children:t(X,e)})):X(e)}function Z(e,t){throw Error(`Expected `+(t?`component`:`object`)+" `"+e+"` to be defined: you likely forgot to import, pass, or provide it.")}var Ae=e=>t(ke,Object.assign({frontmatter:Q,headings:$,routePath:`/components/checkbox-group`,path:`components/checkbox-group/index`},e)),je={info:{title:`Checkbox Group`,description:`Provides shared selection state and parent-child coordination for a series of checkboxes.`,section:`Components`},metadata:{title:`Checkbox Group — @subf/ui`,description:`Provides shared selection state and parent-child coordination for a series of checkboxes.`}},Q={title:`Checkbox Group`,description:`Provides shared selection state and parent-child coordination for a series of checkboxes.`,section:`Components`,package:`@subf/ui/checkbox-group`,baseUi:`https://base-ui.com/react/components/checkbox-group`},$=[{depth:2,text:`Anatomy`,slug:`anatomy`},{depth:2,text:`Usage guidelines`,slug:`usage-guidelines`},{depth:2,text:`Examples`,slug:`examples`},{depth:3,text:`Labeling a checkbox group`,slug:`labeling-a-checkbox-group`},{depth:3,text:`Rendering as a native button`,slug:`rendering-as-a-native-button`},{depth:3,text:`Parent checkbox`,slug:`parent-checkbox`},{depth:3,text:`Nested parent checkbox`,slug:`nested-parent-checkbox`},{depth:2,text:`API reference`,slug:`api-reference`}];export{Ae as default,Q as frontmatter,$ as headings,je as route};
+`,t(Ee,{})]})}function De(e={}){let{wrapper:n}=Object.assign({},r(),e.components);return n?t(n,Object.assign({},e,{children:t(X,e)})):X(e)}function Z(e,t){throw Error(`Expected `+(t?`component`:`object`)+" `"+e+"` to be defined: you likely forgot to import, pass, or provide it.")}var Oe=e=>t(De,Object.assign({frontmatter:Q,headings:$,routePath:`/components/checkbox-group`,path:`components/checkbox-group/index`},e)),ke={info:{title:`Checkbox Group`,description:`Provides shared selection state and parent-child coordination for a series of checkboxes.`,section:`Components`},metadata:{title:`Checkbox Group — @subf/ui`,description:`Provides shared selection state and parent-child coordination for a series of checkboxes.`}},Q={title:`Checkbox Group`,description:`Provides shared selection state and parent-child coordination for a series of checkboxes.`,section:`Components`,package:`@subf/ui/checkbox-group`,baseUi:`https://base-ui.com/react/components/checkbox-group`},$=[{depth:2,text:`Anatomy`,slug:`anatomy`},{depth:2,text:`Usage guidelines`,slug:`usage-guidelines`},{depth:2,text:`Examples`,slug:`examples`},{depth:3,text:`Labeling a checkbox group`,slug:`labeling-a-checkbox-group`},{depth:3,text:`Rendering as a native button`,slug:`rendering-as-a-native-button`},{depth:3,text:`Parent checkbox`,slug:`parent-checkbox`},{depth:3,text:`Nested parent checkbox`,slug:`nested-parent-checkbox`},{depth:2,text:`API reference`,slug:`api-reference`}];export{Oe as default,Q as frontmatter,$ as headings,ke as route};
