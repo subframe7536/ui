@@ -90,9 +90,6 @@ export interface PreviewCardContextValue<Payload = unknown> {
 }
 
 export const [PreviewCardRootProvider, usePreviewCardRootContext] =
-  createContextProvider<PreviewCardContextValue>('PreviewCardRoot', {
-    missingMessage:
-      'Base UI: PreviewCardRootContext is missing. PreviewCard parts must be placed within <PreviewCard.Root>.',
-  })
+  createContextProvider<PreviewCardContextValue>('PreviewCardRoot')
 
 export const useOptionalPreviewCardRootContext = () => usePreviewCardRootContext(true)

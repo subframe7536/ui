@@ -7,5 +7,5 @@ export type SwitchRootContextValue = SwitchRootState
 /**
  * @internal
  */
-export const [SwitchRootContext, useSwitchRootContext] =
+export const [SwitchRootProvider, useSwitchRootContext] =
   createContextProvider<SwitchRootContextValue>('SwitchRoot')

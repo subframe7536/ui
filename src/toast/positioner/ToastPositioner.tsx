@@ -11,7 +11,7 @@ import { useToastProviderContext } from '../provider/ToastProviderContext'
 import * as ToastRootCssVars from '../root/ToastRootCssVars'
 import type { ToastObject } from '../useToastManager'
 
-import { ToastPositionerContext } from './ToastPositionerContext'
+import { ToastPositionerProvider } from './ToastPositionerContext'
 
 export type ToastCollisionBoundary =
   | 'clipping-ancestors'
@@ -228,7 +228,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   )
 
   return (
-    <ToastPositionerContext
+    <ToastPositionerProvider
       value={{
         side,
         align,
@@ -248,7 +248,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
         baseStyle={baseStyle()}
       />
-    </ToastPositionerContext>
+    </ToastPositionerProvider>
   )
 }
 

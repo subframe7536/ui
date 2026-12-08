@@ -9,7 +9,7 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
 
-import { PasswordFieldToggleContextProvider } from './PasswordFieldToggleContext'
+import { PasswordFieldToggleProvider } from './PasswordFieldToggleContext'
 
 export interface PasswordFieldToggleState extends Record<string, unknown> {
   /**
@@ -98,7 +98,13 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
   )
 
   return (
-    <PasswordFieldToggleContextProvider value={disabled}>
+    <PasswordFieldToggleProvider
+      value={{
+        get disabled() {
+          return disabled()
+        },
+      }}
+    >
       <Render
         defaultTag="button"
         state={state}
@@ -118,7 +124,7 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
         onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}
         onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
       />
-    </PasswordFieldToggleContextProvider>
+    </PasswordFieldToggleProvider>
   )
 }
 

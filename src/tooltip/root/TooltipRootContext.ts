@@ -93,9 +93,6 @@ export interface TooltipContextValue<Payload = unknown> {
 }
 
 export const [TooltipRootProvider, useTooltipRootContext] =
-  createContextProvider<TooltipContextValue>('TooltipRoot', {
-    missingMessage:
-      'Base UI: TooltipRootContext is missing. Tooltip parts must be placed within <Tooltip.Root>.',
-  })
+  createContextProvider<TooltipContextValue>('TooltipRoot')
 
 export const useOptionalTooltipRootContext = () => useTooltipRootContext(true)

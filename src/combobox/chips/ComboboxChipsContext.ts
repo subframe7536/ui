@@ -6,11 +6,5 @@ export interface ComboboxChipsContextValue {
   getChipIndex: (el: HTMLElement) => number
 }
 
-const [ComboboxChipsContextProvider, useRawComboboxChipsContext] =
-  createContextProvider<ComboboxChipsContextValue>('ComboboxChips')
-
-export { ComboboxChipsContextProvider }
-
-export function useComboboxChipsContext(): ComboboxChipsContextValue | undefined {
-  return useRawComboboxChipsContext(true)
-}
+export const [ComboboxChipsContextProvider, useComboboxChipsContext] =
+  createContextProvider<ComboboxChipsContextValue>('ComboboxChips', { optional: true })

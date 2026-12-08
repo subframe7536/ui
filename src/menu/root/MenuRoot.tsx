@@ -178,7 +178,10 @@ export function MenuRootInternal<Payload = unknown>(
   const contextMenuCtx = useOptionalContextMenuRootContext()
   const parentMenuCtx = useOptionalMenuRootContext()
   const menubarCtx = useOptionalMenubarContext()
-  const filterProviderCtx = useOptionalMenuFilterProviderContext()
+  const rawFilterProviderCtx = useOptionalMenuFilterProviderContext()
+  const filterProviderCtx = rawFilterProviderCtx?.options
+    ? { options: rawFilterProviderCtx.options }
+    : undefined
 
   const parent = createMemo<MenuParent>(() => {
     if (props.isSubmenu && parentMenuCtx) {
@@ -1159,7 +1162,7 @@ export function MenuRootInternal<Payload = unknown>(
   }
 
   return (
-    <MenuFilterProviderContextProvider value={null}>
+    <MenuFilterProviderContextProvider value={{ options: null }}>
       <MenuRootProvider value={contextValue as MenuRootContextValue}>
         {renderChildren()}
       </MenuRootProvider>

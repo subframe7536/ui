@@ -90,12 +90,8 @@ export interface NavigationMenuRootContextValue<Value = any> {
   onChildHoverLeave: (event: MouseEvent) => void
 }
 
-const [NavigationMenuRootProvider, useRawNavigationMenuRootContext] = createContextProvider<
-  NavigationMenuRootContextValue<any>
->('NavigationMenuRoot', {
-  missingMessage:
-    'Base UI: NavigationMenuRootContext is missing. Navigation Menu parts must be placed within <NavigationMenu.Root>.',
-})
+const [NavigationMenuRootProvider, useRawNavigationMenuRootContext] =
+  createContextProvider<NavigationMenuRootContextValue<any>>('NavigationMenuRoot')
 
 function useNavigationMenuRootContext<Value = any>(
   optional?: false,

@@ -4,7 +4,7 @@ import { omit } from 'solid-js'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 
-import { CollapsibleRootContext, createCollapsibleRoot } from './CollapsibleRootContext'
+import { CollapsibleRootProvider, createCollapsibleRoot } from './CollapsibleRootContext'
 import type {
   CollapsibleRootChangeEventDetails,
   CollapsibleRootChangeEventReason,
@@ -63,7 +63,7 @@ export function CollapsibleRoot(props: CollapsibleRootProps): JSX.Element {
   const rest = omit(props, 'open', 'defaultOpen', 'onOpenChange', 'disabled')
 
   return (
-    <CollapsibleRootContext value={collapsible}>
+    <CollapsibleRootProvider value={collapsible}>
       <Render
         defaultTag="div"
         state={collapsible.state}
@@ -74,7 +74,7 @@ export function CollapsibleRoot(props: CollapsibleRootProps): JSX.Element {
         data-ending-style={collapsible.transitionStatus() === 'ending'}
         {...rest}
       />
-    </CollapsibleRootContext>
+    </CollapsibleRootProvider>
   )
 }
 

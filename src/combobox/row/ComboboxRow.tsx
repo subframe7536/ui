@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 
-import { ComboboxRowContextProvider } from './ComboboxRowContext'
+import { ComboboxRowProvider } from './ComboboxRowContext'
 
 export interface ComboboxRowState extends Record<string, unknown> {}
 
@@ -18,9 +18,9 @@ export interface ComboboxRowProps extends BaseUIComponentProps<'div', ComboboxRo
  */
 export function ComboboxRow(props: ComboboxRowProps): JSX.Element {
   return (
-    <ComboboxRowContextProvider value={true}>
+    <ComboboxRowProvider value={{ insideRow: true }}>
       <Render defaultTag="div" role="row" {...props} />
-    </ComboboxRowContextProvider>
+    </ComboboxRowProvider>
   )
 }
 

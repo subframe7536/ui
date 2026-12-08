@@ -33,12 +33,14 @@ export function SelectFilterProvider(props: SelectFilterProviderProps): JSX.Elem
   return (
     <SelectFilterProviderContextProvider
       value={{
-        filter: () => props.filter,
-        autoHighlight: () => props.autoHighlight ?? false,
-        locale: () => props.locale,
-        value: () => props.value,
-        defaultValue: () => props.defaultValue,
-        onValueChange: () => props.onValueChange,
+        config: {
+          filter: () => props.filter,
+          autoHighlight: () => props.autoHighlight ?? false,
+          locale: () => props.locale,
+          value: () => props.value,
+          defaultValue: () => props.defaultValue,
+          onValueChange: () => props.onValueChange,
+        },
       }}
     >
       {props.children}

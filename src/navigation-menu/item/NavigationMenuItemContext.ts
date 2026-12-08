@@ -7,7 +7,4 @@ export interface NavigationMenuItemContextValue {
 }
 
 export const [NavigationMenuItemProvider, useNavigationMenuItemContext] =
-  createContextProvider<NavigationMenuItemContextValue>('NavigationMenuItem', {
-    missingMessage:
-      'Base UI: NavigationMenuItem parts must be used within a <NavigationMenu.Item>.',
-  })
+  createContextProvider<NavigationMenuItemContextValue>('NavigationMenuItem')

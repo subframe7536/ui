@@ -3,7 +3,7 @@ import { createEffect, onCleanup, untrack } from 'solid-js'
 
 import type { ToastManager } from '../createToastManager'
 
-import { ToastProviderContext, createToastProviderState } from './ToastProviderContext'
+import { ToastProviderContextProvider, createToastProviderState } from './ToastProviderContext'
 
 export interface ToastProviderState extends Record<string, unknown> {}
 
@@ -75,7 +75,7 @@ export function ToastProvider(props: ToastProviderProps): JSX.Element {
     },
   )
 
-  return <ToastProviderContext value={state}>{props.children}</ToastProviderContext>
+  return <ToastProviderContextProvider value={state}>{props.children}</ToastProviderContextProvider>
 }
 
 export namespace ToastProvider {

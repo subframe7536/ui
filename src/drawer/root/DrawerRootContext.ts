@@ -91,7 +91,4 @@ export interface DrawerRootContextValue {
 }
 
 export const [DrawerRootProvider, useDrawerRootContext] =
-  createContextProvider<DrawerRootContextValue>('DrawerRoot', {
-    missingMessage:
-      'Base UI: DrawerRootContext is missing. Drawer parts must be placed within <Drawer.Root>.',
-  })
+  createContextProvider<DrawerRootContextValue>('DrawerRoot')

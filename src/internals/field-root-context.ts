@@ -365,17 +365,13 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
 }
 
 const [FieldRootContextProvider, useRawFieldRootContext] =
-  createContextProvider<FieldRootContextValue>('FieldRoot', {
-    missingMessage:
-      '@subf/ui: FieldRootContext is missing. Field parts must be placed within <Field.Root>.',
-  })
+  createContextProvider<FieldRootContextValue>('FieldRoot')
 
 export { FieldRootContextProvider }
 
 /**
  * Alias for `FieldRootContextProvider` matching upstream Base UI context naming.
  */
-export const FieldRootContext = FieldRootContextProvider
 
 export function useOptionalFieldRootContext(): FieldRootContextValue | undefined {
   return useRawFieldRootContext(true)

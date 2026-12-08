@@ -32,13 +32,5 @@ export interface RadioGroupContextValue<Value = any> {
   registerControlId: LabelableContextValue['registerControlId']
 }
 
-const [RadioGroupContextProvider, useRawRadioGroupContext] =
-  createContextProvider<RadioGroupContextValue>('RadioGroup')
-
-export { RadioGroupContextProvider }
-
-export function useRadioGroupContext(): RadioGroupContextValue | undefined {
-  return useRawRadioGroupContext(true)
-}
-
-export const RadioGroupContext = RadioGroupContextProvider
+export const [RadioGroupContextProvider, useRadioGroupContext] =
+  createContextProvider<RadioGroupContextValue>('RadioGroup', { optional: true })

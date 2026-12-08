@@ -26,7 +26,7 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
 
-import { SwitchRootContext } from './SwitchRootContext'
+import { SwitchRootProvider } from './SwitchRootContext'
 
 export interface SwitchRootState extends FieldRootState, Record<string, unknown> {
   /**
@@ -353,7 +353,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   )
 
   return (
-    <SwitchRootContext value={state}>
+    <SwitchRootProvider value={state}>
       <Render
         defaultTag="span"
         state={state}
@@ -425,7 +425,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
         onFocus={() => switchRefObj.current?.focus()}
         onInvalid={(event) => event.preventDefault()}
       />
-    </SwitchRootContext>
+    </SwitchRootProvider>
   )
 }
 

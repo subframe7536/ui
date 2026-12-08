@@ -581,7 +581,5 @@ export function createToastProviderState(
   }
 }
 
-export const [ToastProviderContext, useToastProviderContext] =
-  createContextProvider<ToastProviderContextValue>('ToastProvider', {
-    missingMessage: 'Base UI: useToastManager must be used within <Toast.Provider>.',
-  })
+export const [ToastProviderContextProvider, useToastProviderContext] =
+  createContextProvider<ToastProviderContextValue>('ToastProvider')

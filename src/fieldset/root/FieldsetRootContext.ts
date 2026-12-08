@@ -18,9 +18,4 @@ export interface FieldsetRootContextValue {
 }
 
 export const [FieldsetRootProvider, useFieldsetRootContext] =
-  createContextProvider<FieldsetRootContextValue>('FieldsetRoot', {
-    missingMessage:
-      '@subf/ui: FieldsetRootContext is missing. Fieldset parts must be placed within <Fieldset.Root>.',
-  })
-
-export const FieldsetRootContext = FieldsetRootProvider
+  createContextProvider<FieldsetRootContextValue>('FieldsetRoot')
