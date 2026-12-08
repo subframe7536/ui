@@ -261,13 +261,8 @@ export function ShowcaseGrid(): JSX.Element {
                           </Select.Icon>
                         </Select.Trigger>
                         <Select.Portal>
-                          <Select.Positioner
-                            alignItemWithTrigger={false}
-                            align="end"
-                            sideOffset={4}
-                            class="z-40 outline-none"
-                          >
-                            <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) dark:border-neutral-600">
+                          <Select.Positioner sideOffset={4} class="z-40 outline-none">
+                            <Select.Popup class="min-w-[var(--anchor-width)] data-[side=none]:min-w-[calc(var(--anchor-width)+1.5rem)] origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-[0.96] opacity-0) data-[ending-style]:(scale-[0.96] opacity-0) data-[side=none]:data-[starting-style]:(scale-100 opacity-100 transition-none) data-[side=none]:data-[ending-style]:transition-none dark:border-neutral-600">
                               <Select.List class="outline-none">
                                 <For each={ROLE_OPTIONS}>
                                   {(role) => (
@@ -304,7 +299,7 @@ export function ShowcaseGrid(): JSX.Element {
                 </Popover.Trigger>
                 <Popover.Portal>
                   <Popover.Positioner sideOffset={6} class="z-40 outline-none">
-                    <Popover.Popup class="w-60 origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-3.5 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) dark:border-neutral-600">
+                    <Popover.Popup class="w-60 origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-3.5 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-[0.96] opacity-0) data-[ending-style]:(scale-[0.96] opacity-0) dark:border-neutral-600">
                       <Popover.Title class="text-[0.8125rem] font-semibold">
                         Anyone with the link
                       </Popover.Title>
@@ -407,7 +402,7 @@ export function ShowcaseGrid(): JSX.Element {
                 <Dialog.Portal>
                   <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/35 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
                   <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <Dialog.Popup class="w-full max-w-md border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                    <Dialog.Popup class="w-full max-w-md border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-[0.96] opacity-0) data-[ending-style]:(scale-[0.96] opacity-0)">
                       <Dialog.Title class="text-[1rem] font-bold">
                         Keyboard &amp; focus handled
                       </Dialog.Title>
@@ -430,7 +425,7 @@ export function ShowcaseGrid(): JSX.Element {
                 </AlertDialog.Trigger>
                 <AlertDialog.Portal>
                   <AlertDialog.Backdrop class="fixed inset-0 z-40 bg-black/35 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-                  <AlertDialog.Popup class="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                  <AlertDialog.Popup class="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-[0.96] opacity-0) data-[ending-style]:(scale-[0.96] opacity-0)">
                     <AlertDialog.Title class="text-[1rem] font-bold">
                       Discard unsaved changes?
                     </AlertDialog.Title>
