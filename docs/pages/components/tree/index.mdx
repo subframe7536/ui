@@ -1,0 +1,72 @@
+---
+title: Tree
+description: An accessible hierarchical tree view with keyboard navigation, selection, cascading checkboxes, and lazy loading.
+section: Components
+package: '@subf/ui/tree'
+---
+
+import { TreeBasicDemo } from './demos/basic'
+import { TreeCheckboxesDemo } from './demos/checkboxes'
+
+<Demo preview={<TreeBasicDemo />} title="Tree.tsx" />
+
+## Anatomy
+
+Import the component parts and compose custom item rows inside `Tree.Root`'s `renderItem` prop:
+
+```tsx title="Anatomy"
+import { Tree } from '@subf/ui/tree'
+
+export default () => (
+  <Tree.Root
+    aria-label="Files"
+    items={items}
+    getKey={(item) => item.id}
+    getChildren={(item) => item.children}
+    renderItem={(item) => (
+      <Tree.Item item={item}>
+        <Tree.ItemTrigger />
+        <Tree.ItemCheckbox />
+        <Tree.ItemLabel />
+        <Tree.ItemAction />
+      </Tree.Item>
+    )}
+  />
+)
+```
+
+## Examples
+
+### Cascading checkboxes
+
+Enable `checkable` to expose `aria-checked` and render `Tree.ItemCheckbox`. By default `checkCascade` is `true`, so checking a branch checks its enabled descendants and derives `indeterminate` state on partially checked parents.
+
+<Demo preview={<TreeCheckboxesDemo />} title="TreeCheckboxes.tsx" />
+
+## API reference
+
+import { TypesTree } from './types'
+
+### Root
+
+<TypesTree.Root />
+
+### Item
+
+<TypesTree.Item />
+
+### ItemTrigger
+
+<TypesTree.ItemTrigger />
+
+### ItemCheckbox
+
+<TypesTree.ItemCheckbox />
+
+### ItemLabel
+
+<TypesTree.ItemLabel />
+
+### ItemAction
+
+<TypesTree.ItemAction />

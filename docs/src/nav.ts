@@ -80,6 +80,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Toggle Group', href: '/components/toggle-group' },
       { title: 'Toolbar', href: '/components/toolbar' },
       { title: 'Tooltip', href: '/components/tooltip' },
+      { title: 'Tree', href: '/components/tree' },
     ],
   },
 ]
