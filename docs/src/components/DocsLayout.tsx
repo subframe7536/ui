@@ -188,7 +188,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
                             <span class="i-lucide:x size-4" />
                           </Dialog.Close>
                         </div>
-                        <div class="docs-scroll flex-1 overflow-y-auto pl-2 pr-2 pb-8">
+                        <div class="docs-scroll -mx-2 flex-1 overflow-y-auto px-2 pb-8">
                           <SidebarNav onNavigate={() => setMobileOpen(false)} />
                         </div>
                       </Dialog.Popup>
@@ -216,7 +216,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
       >
         <div class="mx-auto flex w-full max-w-[var(--breakpoint-max-layout-width)] flex-1 pt-[var(--header-height)] lg:px-12">
           <aside class="hidden w-[var(--sidebar-width)] shrink-0 lg:block">
-            <div class="docs-scroll fixed top-[var(--header-height)] h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2.5rem)] overflow-y-auto pb-10 pl-2 pr-4">
+            <div class="docs-scroll fixed top-[var(--header-height)] -ml-2 h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pb-10 pl-2 pr-4">
               <SidebarNav />
             </div>
           </aside>
