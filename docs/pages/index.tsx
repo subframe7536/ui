@@ -119,7 +119,7 @@ export default function LandingPage(): JSX.Element {
           <GridNode class="-bottom-1 -left-1" />
           <GridNode class="-bottom-1 -right-1" />
 
-          <div class="max-w-3xl">
+          <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
             <a
               href="https://github.com/subframe7536/ui/releases"
               target="_blank"
@@ -137,13 +137,52 @@ export default function LandingPage(): JSX.Element {
               Unstyled UI components for SolidJS 2.0
             </h1>
 
-            <p class="mt-4 max-w-2xl text-base leading-7 text-[var(--gray-t1)]">
-              Accessible building blocks for your design system.{' '}
-              <strong class="font-semibold text-[var(--color-foreground)]">@subf/ui</strong> handles
-              keyboard navigation, focus management, and ARIA — you own every pixel.
+            <p class="mt-4 max-w-2xl text-base leading-7 text-[var(--gray-t1)] [text-wrap:pretty]">
+              <a
+                href={withBase('/overview/accessibility')}
+                class="text-[var(--color-foreground)] underline decoration-neutral-400 decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--color-foreground)] dark:decoration-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                Accessible
+              </a>
+              ,{' '}
+              <a
+                href={withBase('/handbook/composition')}
+                class="text-[var(--color-foreground)] underline decoration-neutral-400 decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--color-foreground)] dark:decoration-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                composable
+              </a>{' '}
+              building blocks for your design system.{' '}
+              <a
+                href={withBase('/overview/about')}
+                class="font-semibold text-[var(--color-foreground)] underline decoration-neutral-400 decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--color-foreground)] dark:decoration-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                @subf/ui
+              </a>{' '}
+              handles keyboard navigation, focus management, and{' '}
+              <a
+                href={withBase('/handbook/customization')}
+                class="text-[var(--color-foreground)] underline decoration-neutral-400 decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--color-foreground)] dark:decoration-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                customization
+              </a>{' '}
+              — you own every pixel of{' '}
+              <a
+                href={withBase('/handbook/styling')}
+                class="text-[var(--color-foreground)] underline decoration-neutral-400 decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--color-foreground)] dark:decoration-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                styling
+              </a>{' '}
+              and{' '}
+              <a
+                href={withBase('/handbook/animation')}
+                class="text-[var(--color-foreground)] underline decoration-neutral-400 decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--color-foreground)] dark:decoration-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                animation
+              </a>
+              .
             </p>
 
-            <div class="mt-7 flex flex-wrap items-center gap-3">
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={withBase('/overview/quick-start')}
                 class="inline-flex h-10 items-center gap-2 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-4 text-sm font-medium text-[var(--color-content)] transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
