@@ -12,6 +12,7 @@ import {
   latest,
 } from 'solid-js'
 
+import { BrandLogo } from '../../pages'
 import { stripBase, withBase } from '../base'
 import { useTheme } from '../hooks/use-theme'
 import { DOCS_NAV } from '../nav'
@@ -110,13 +111,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
                 href={withBase('/')}
                 class="flex items-center gap-2 rounded-md text-base font-bold tracking-tight text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
               >
-                <span class="grid size-5 grid-cols-2 gap-0.5 rounded-sm bg-[var(--color-foreground)] p-0.5">
-                  <span class="rounded-xs bg-[var(--color-content)]" />
-                  <span class="rounded-xs bg-[var(--color-content)] opacity-35" />
-                  <span class="rounded-xs bg-[var(--color-content)] opacity-35" />
-                  <span class="rounded-xs bg-[var(--color-content)]" />
-                </span>
-                <span>@subf/ui</span>
+                <BrandLogo />
               </a>
             </div>
 

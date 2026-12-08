@@ -29,14 +29,11 @@ function GridNode(props: { class: string }): JSX.Element {
   )
 }
 
-function BrandLogo(): JSX.Element {
+export function BrandLogo(): JSX.Element {
   return (
     <span class="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[var(--color-foreground)]">
-      <span class="grid size-5 grid-cols-2 gap-0.5 bg-[var(--color-foreground)] p-0.5">
-        <span class="bg-[var(--color-content)]" />
-        <span class="bg-[var(--color-content)] opacity-35" />
-        <span class="bg-[var(--color-content)] opacity-35" />
-        <span class="bg-[var(--color-content)]" />
+      <span class="size-5">
+        <img src="/favicon.svg" />
       </span>
       <span>@subf/ui</span>
     </span>
@@ -73,7 +70,7 @@ export default function LandingPage(): JSX.Element {
   return (
     <div class="w-full overflow-x-clip">
       <div class="mx-auto flex min-h-dvh max-w-7xl flex-col border-x border-neutral-300 bg-[var(--color-content)] dark:border-neutral-700">
-        <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-300 bg-[var(--color-content)]/95 px-6 backdrop-blur-sm sm:px-10 dark:border-neutral-700">
+        <header class="sticky top-0 z-30 flex h-[var(--header-height)] items-center justify-between border-b border-neutral-300 bg-[var(--color-content)]/95 px-6 backdrop-blur-sm sm:px-10 dark:border-neutral-700">
           <GridNode class="-bottom-1 -left-1" />
           <GridNode class="-bottom-1 -right-1" />
 
