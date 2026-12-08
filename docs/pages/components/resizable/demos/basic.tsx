@@ -1,0 +1,25 @@
+import { Resizable } from '@subf/ui/resizable'
+
+export function ResizableBasicDemo() {
+  return (
+    <div class="h-48 w-full max-w-lg border border-neutral-300 dark:border-neutral-700">
+      <Resizable.Root defaultValue={{ sidebar: 35, content: 65 }} class="h-full w-full">
+        <Resizable.Panel
+          id="sidebar"
+          min={20}
+          class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+        >
+          Sidebar
+        </Resizable.Panel>
+        <Resizable.Handle class="w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white" />
+        <Resizable.Panel
+          id="content"
+          min={30}
+          class="flex items-center justify-center bg-white text-sm font-medium text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+        >
+          Content
+        </Resizable.Panel>
+      </Resizable.Root>
+    </div>
+  )
+}
