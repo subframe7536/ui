@@ -50,16 +50,21 @@ export function createTransitionStatus(
   options: CreateTransitionStatusOptions,
 ): TransitionStatusController {
   const elements = new Set<HTMLElement>()
+  const [hasAnimatedElements, setHasAnimatedElements] = createSignal(false)
   let driverState: TransitionDriverState = IDLE_DRIVER_STATE
 
-  const hasWebAnimations = (): boolean => {
+  const syncAnimatedElements = (): void => {
+    let found = false
     for (const el of elements) {
       if (typeof el.getAnimations === 'function') {
-        return true
+        found = true
+        break
       }
     }
-    return false
+    setHasAnimatedElements(found)
   }
+
+  const hasWebAnimations = (): boolean => hasAnimatedElements()
 
   const openState = createMemo<{ isOpen: boolean; gen: number }>((prev) => {
     const isOpen = options.open()
@@ -120,8 +125,10 @@ export function createTransitionStatus(
         return
       }
       elements.add(el)
+      syncAnimatedElements()
       return () => {
         elements.delete(el)
+        syncAnimatedElements()
       }
     })
   }
@@ -164,14 +171,19 @@ export function createTransitionStatus(
       untrack(() => options.onOpenChangeComplete?.(false))
     }
 
-    if (!hasWebAnimations()) {
+    if (!untrack(hasWebAnimations)) {
       untrack(() => options.onOpenChangeComplete?.(false))
       return
     }
 
+    let retryCount = 0
+    const MAX_ABORT_RETRIES = 3
+
     const checkExitAnimations = () => {
       if (
-        (driverState.phase !== 'exiting-frame' && driverState.phase !== 'exiting-microtask') ||
+        (driverState.phase !== 'exiting-frame' &&
+          driverState.phase !== 'exiting-microtask' &&
+          driverState.phase !== 'exiting-animations') ||
         driverState.gen !== gen
       ) {
         return
@@ -188,9 +200,22 @@ export function createTransitionStatus(
       }
 
       driverState = { phase: 'exiting-animations', gen }
-      void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-        finishClose()
-      })
+      void Promise.all(animations.map((a) => a.finished)).then(
+        () => {
+          finishClose()
+        },
+        () => {
+          if (driverState.phase !== 'exiting-animations' || driverState.gen !== gen) {
+            return
+          }
+          if (retryCount < MAX_ABORT_RETRIES) {
+            retryCount += 1
+            checkExitAnimations()
+          } else {
+            finishClose()
+          }
+        },
+      )
     }
 
     // Wait a frame so Solid flushes `data-ending-style` / `data-closed` to the DOM
@@ -224,8 +249,10 @@ export function createTransitionStatus(
   function createElementRef(): (element: HTMLElement) => void {
     return createElementRegistrationRef((element) => {
       elements.add(element)
+      syncAnimatedElements()
       return () => {
         elements.delete(element)
+        syncAnimatedElements()
       }
     })
   }

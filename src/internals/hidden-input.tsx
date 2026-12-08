@@ -14,6 +14,8 @@ export function dispatchClickWithModifiers(input: HTMLInputElement, event: Mouse
       new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
+        composed: true,
+        view: input.ownerDocument.defaultView,
         altKey: event.altKey,
         ctrlKey: event.ctrlKey,
         metaKey: event.metaKey,

@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { createMemo, createSignal, untrack } from 'solid-js'
+import { createMemo, createSignal, latest, untrack } from 'solid-js'
 
 export interface CancelableDetails {
   readonly isCanceled?: boolean
@@ -26,6 +26,7 @@ export function createControllableValue<T, TDetails extends CancelableDetails = 
 ) {
   const equals = options.equals ?? Object.is
   const initialDefaultValue = untrack(options.defaultValue)
+  let latestUncontrolled = initialDefaultValue
   const [uncontrolledValue, setUncontrolledValue] = createSignal<T>(
     (typeof initialDefaultValue === 'function'
       ? () => initialDefaultValue
@@ -42,7 +43,7 @@ export function createControllableValue<T, TDetails extends CancelableDetails = 
   )
 
   function setValue(update: ControllableValueUpdate<T>, eventDetails?: TDetails): boolean {
-    const controlled = untrack(options.value)
+    const controlled = untrack(() => latest(options.value))
     if (controlled !== undefined) {
       const nextValue = resolveUpdate(update, controlled)
       if (!equals(controlled, nextValue)) {
@@ -52,7 +53,7 @@ export function createControllableValue<T, TDetails extends CancelableDetails = 
       return false
     }
 
-    const previous = untrack(uncontrolledValue)
+    const previous = latestUncontrolled
     const nextValue = resolveUpdate(update, previous)
     if (equals(previous, nextValue)) {
       return false
@@ -63,6 +64,7 @@ export function createControllableValue<T, TDetails extends CancelableDetails = 
       return false
     }
 
+    latestUncontrolled = nextValue
     setUncontrolledValue(() => nextValue)
     return true
   }

@@ -1,3 +1,13 @@
+export function serializeSortedOptions(options?: object): string {
+  if (!options) {
+    return ''
+  }
+  const entries = Object.entries(options)
+    .filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return JSON.stringify(entries)
+}
+
 export function stringifyLocale(locale?: Intl.LocalesArgument): string {
   if (Array.isArray(locale)) {
     return locale.map((value) => stringifyLocale(value)).join(',')
@@ -23,10 +33,12 @@ export function getNumberFormatter(
     return defaultFormatter
   }
 
-  const cacheKey = `${stringifyLocale(locale)}|${JSON.stringify(options)}`
+  const cacheKey = `${stringifyLocale(locale)}|${serializeSortedOptions(options)}`
   const cachedFormatter = formatterCache.get(cacheKey)
 
   if (cachedFormatter) {
+    formatterCache.delete(cacheKey)
+    formatterCache.set(cacheKey, cachedFormatter)
     return cachedFormatter
   }
 

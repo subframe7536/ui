@@ -81,6 +81,10 @@ export interface FormContextValue {
    * Mutable counter tracking how many times submission has been attempted.
    */
   submitCountRef: { current: number }
+  /**
+   * Whether a real `<Form>` provider is present in the ancestor tree.
+   */
+  readonly hasProvider?: boolean
 }
 
 const NOOP = () => {}
@@ -89,17 +93,35 @@ const EMPTY_ERRORS: FormErrors = Object.freeze({})
 /**
  * Default fallback context value used when `useFormContext()` is called outside `<Form>`.
  */
+function createNoopFieldsMap(): Map<string, FormFieldRegistration> {
+  const empty = new Map<string, FormFieldRegistration>()
+  empty.set = () => empty
+  empty.delete = () => false
+  return empty
+}
+
 export const DEFAULT_FORM_CONTEXT: FormContextValue = {
-  elementRef: { current: null },
+  hasProvider: false,
+  elementRef: {
+    get current() {
+      return null
+    },
+    set current(_value: HTMLFormElement | null) {},
+  },
   formRef: {
     current: {
-      fields: new Map(),
+      fields: createNoopFieldsMap(),
     },
   },
   errors: () => EMPTY_ERRORS,
   clearErrors: NOOP,
   validationMode: () => 'onSubmit',
-  submitCountRef: { current: 0 },
+  submitCountRef: {
+    get current() {
+      return 0
+    },
+    set current(_value: number) {},
+  },
 }
 
 export const [FormContextProvider, useFormContext] = createContextProvider<FormContextValue>(

@@ -43,6 +43,9 @@ export function clamp(
 }
 
 export function valueToPercent(value: number, min: number, max: number): number {
+  if (max === min) {
+    return 0
+  }
   return ((value - min) * 100) / (max - min)
 }
 
@@ -129,7 +132,7 @@ export function mergeStyles(
   }
   if (typeof userStyle === 'string') {
     const baseStr = Object.entries(baseStyle)
-      .filter(([, value]) => value !== undefined)
+      .filter(([, value]) => value !== undefined && value !== null)
       .map(([key, value]) => {
         const cssKey = key.startsWith('--')
           ? key

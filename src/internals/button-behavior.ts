@@ -1,6 +1,25 @@
 import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 
+function dispatchClick(target: HTMLElement, event: KeyboardEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    target.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: target.ownerDocument.defaultView,
+        altKey: event.altKey,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+      }),
+    )
+    return
+  }
+  target.click()
+}
+
 export interface ButtonBehaviorOptions {
   disabled: Accessor<boolean>
   focusableWhenDisabled?: Accessor<boolean>
@@ -74,7 +93,6 @@ export function createButtonBehavior(options: ButtonBehaviorOptions): ButtonBeha
   function handleClick(event: MouseEvent, onActivate?: (event: MouseEvent) => void): boolean {
     if (options.disabled()) {
       event.preventDefault()
-      event.stopPropagation()
       return false
     }
     onActivate?.(event)
@@ -109,9 +127,12 @@ export function createButtonBehavior(options: ButtonBehaviorOptions): ButtonBeha
     }
 
     if (isEnter) {
+      if (event.defaultPrevented) {
+        return
+      }
       event.preventDefault()
       if (!event.repeat && event.currentTarget instanceof HTMLElement) {
-        event.currentTarget.click()
+        dispatchClick(event.currentTarget, event)
       }
     }
   }
@@ -128,7 +149,7 @@ export function createButtonBehavior(options: ButtonBehaviorOptions): ButtonBeha
     }
     event.preventDefault()
     if (event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.click()
+      dispatchClick(event.currentTarget, event)
     }
   }
 

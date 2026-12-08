@@ -1,5 +1,5 @@
 import type { Accessor, Setter } from 'solid-js'
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { createEffect, createSignal } from 'solid-js'
 
 export interface HighlightProjection<Key = string> {
   /**
@@ -80,32 +80,36 @@ export function createHighlightProjection<Key = string>(
   }
 
   function useHighlighted(getKey: Accessor<Key | null | undefined>): Accessor<boolean> {
-    const cell = createMemo(() => {
-      const key = getKey() ?? undefined
-      if (key === undefined) {
-        return undefined
-      }
-      return untrack(() => getCell(key))
-    })
+    const [cell, setCell] = createSignal<HighlightCell | undefined>(undefined)
 
     createEffect(
       () => getKey() ?? undefined,
       (key) => {
         if (key === undefined) {
+          setCell(undefined)
           return
         }
         const entry = getCell(key)
         entry.count += 1
+        setCell(entry)
         return () => {
           entry.count -= 1
           if (entry.count <= 0) {
             cells.delete(key)
           }
+          setCell(undefined)
         }
       },
     )
 
-    return () => cell()?.read() ?? false
+    return () => {
+      const currentCell = cell()
+      if (currentCell) {
+        return currentCell.read()
+      }
+      const key = getKey() ?? undefined
+      return key !== undefined && Object.is(activeKey(), key)
+    }
   }
 
   return {

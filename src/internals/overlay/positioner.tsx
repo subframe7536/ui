@@ -91,6 +91,7 @@ export interface UseOverlayPositionerOptions {
   onPlacementChange?: (side: Side, align: Align) => void
   onPositionedChange?: (positioned: boolean) => void
   syncPositionerSizeVars?: boolean
+  positionVersion?: Accessor<unknown>
 }
 
 export interface OverlayPositionerController {
@@ -103,8 +104,6 @@ export interface OverlayPositionerController {
   positionerContextValue: OverlayPositionerContextValue
 }
 
-const anchorHidden = (): boolean => false
-
 /**
  * Shared floating positioner controller encapsulating `@floating-ui/dom` setup, side/align sync,
  * arrow positioning state, and `--positioner-width`/`--positioner-height` CSS custom properties.
@@ -116,6 +115,7 @@ export function useOverlayPositioner(
   const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
   const [actualSide, setActualSide] = createSignal<Side>()
   const [actualAlign, setActualAlign] = createSignal<Align>()
+  const [anchorHidden, setAnchorHidden] = createSignal(false)
 
   const requestedSide = createMemo<Side>(() => options.side() ?? options.defaultSide ?? 'bottom')
   const requestedAlign = createMemo<Align>(() => options.align() ?? 'center')
@@ -194,6 +194,8 @@ export function useOverlayPositioner(
     sameWidth: () => Boolean(options.sameWidth?.()),
     useOffsetPosition: () => Boolean(options.useOffsetPosition?.()),
     skipTransform: () => Boolean(options.skipTransform?.()),
+    positionVersion: options.positionVersion,
+    onAnchorHiddenChange: setAnchorHidden,
     onArrowPositionChange: setArrowData,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)

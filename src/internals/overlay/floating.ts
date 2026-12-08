@@ -132,9 +132,11 @@ export interface FloatingPositionOptions {
   gutter: Accessor<number>
   hideWhenDetached?: Accessor<boolean>
   inline?: Accessor<Coords | undefined>
+  onAnchorHiddenChange?: (hidden: boolean) => void
   onArrowPositionChange?: (data: FloatingArrowData | undefined) => void
   onPlacementChange: (placement: Placement) => void
   onPositionedChange: (positioned: boolean) => void
+  positionVersion?: Accessor<unknown>
   open: Accessor<boolean>
   overlap?: Accessor<boolean>
   overflowPadding: Accessor<Padding>
@@ -170,6 +172,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
       ] as const,
     ([open, floating, reference, direction]) => {
       publishPositioned(false)
+      options.onAnchorHiddenChange?.(false)
       if (!open || !floating || !reference) {
         return
       }
@@ -285,9 +288,12 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
             ]) => {
               const avoidSide = collisionAvoidance?.side
               const avoidAlign = collisionAvoidance?.align
+              const fallbackAxisSide = collisionAvoidance?.fallbackAxisSide
+              const flipMainAxis = avoidSide !== 'none' && avoidSide !== 'shift'
+              const flipCrossAxis = avoidAlign === 'flip' ? 'alignment' : avoidAlign !== 'none'
               const flipOption =
-                avoidSide === 'none' && avoidAlign !== 'flip' ? false : (flipValue ?? true)
-              const overlap = sticky ?? overlapValue ?? true
+                !flipMainAxis && avoidAlign !== 'flip' ? false : (flipValue ?? true)
+              const overlap = avoidSide === 'shift' ? true : (sticky ?? overlapValue ?? true)
               const crossAxisOffset = shiftValue ?? 0
               const slide = avoidAlign === 'none' ? false : (slideValue ?? true)
               const strategy = positionMethod ?? 'absolute'
@@ -327,6 +333,14 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 middleware.push(
                   flip({
                     boundary,
+                    mainAxis: flipMainAxis,
+                    crossAxis: flipCrossAxis,
+                    fallbackAxisSideDirection:
+                      fallbackAxisSide === 'start' || fallbackAxisSide === 'end'
+                        ? fallbackAxisSide
+                        : fallbackAxisSide === 'none'
+                          ? 'none'
+                          : undefined,
                     fallbackPlacements,
                     padding: overflowPadding,
                   }),
@@ -443,8 +457,12 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   return
                 }
 
+                const isAnchorHidden = Boolean(
+                  hideWhenDetached && position.middlewareData.hide?.referenceHidden,
+                )
                 flush(() => {
                   options.onPlacementChange(position.placement)
+                  options.onAnchorHiddenChange?.(isAnchorHidden)
                   if (options.onArrowPositionChange) {
                     const arrowData = position.middlewareData.arrow
                     options.onArrowPositionChange(
@@ -494,6 +512,25 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 }
               }
 
+              const startAutoUpdate = () => {
+                if (!active || cleanupAutoUpdate) {
+                  return
+                }
+                if (
+                  floating.isConnected &&
+                  (!('isConnected' in reference) || reference.isConnected)
+                ) {
+                  cleanupAutoUpdate = autoUpdate(
+                    reference,
+                    floating,
+                    () => {
+                      void updatePosition()
+                    },
+                    { elementResize: typeof ResizeObserver === 'function' },
+                  )
+                }
+              }
+
               if (disableAnchorTracking) {
                 cleanupAutoUpdate?.()
                 cleanupAutoUpdate = undefined
@@ -504,20 +541,22 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 floating.isConnected &&
                 (!('isConnected' in reference) || reference.isConnected)
               ) {
-                cleanupAutoUpdate = autoUpdate(
-                  reference,
-                  floating,
-                  () => {
-                    void updatePosition()
-                  },
-                  { elementResize: typeof ResizeObserver === 'function' },
-                )
+                startAutoUpdate()
+              } else {
+                queueMicrotask(startAutoUpdate)
               }
               return () => {
                 requestVersion += 1
               }
             },
           )
+          if (options.positionVersion) {
+            createEffect(options.positionVersion, () => {
+              if (updatePosition) {
+                void updatePosition()
+              }
+            })
+          }
           return disposeRoot
         }),
       )

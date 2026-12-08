@@ -1,6 +1,8 @@
 import type { Accessor } from 'solid-js'
 import { createEffect, untrack } from 'solid-js'
 
+import { attachEventListener } from './event-listener'
+
 function getFormElement(element: Element | null | undefined): HTMLFormElement | null {
   if (!element) {
     return null
@@ -38,23 +40,21 @@ function getFormElement(element: Element | null | undefined): HTMLFormElement | 
 export function createFormResetListener(
   getElement: Accessor<Element | null | undefined>,
   onReset: (event: Event) => void,
+  formId?: Accessor<string | undefined>,
 ): void {
   const handleReset = (event: Event): void => {
     untrack(() => onReset(event))
   }
 
   createEffect(
-    () => getElement(),
-    (element) => {
+    () => [getElement(), formId?.()] as const,
+    ([element]) => {
       const form = getFormElement(element)
       if (!form) {
         return
       }
 
-      form.addEventListener('reset', handleReset)
-      return () => {
-        form.removeEventListener('reset', handleReset)
-      }
+      return attachEventListener(form, 'reset', handleReset)
     },
   )
 }
