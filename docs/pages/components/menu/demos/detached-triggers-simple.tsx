@@ -1,7 +1,10 @@
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For } from 'solid-js'
 
 const demoMenu = Menu.createHandle()
+
+const PRIMARY_ACTIONS = ['Rename', 'Duplicate', 'Move to folder'] as const
 
 export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
   return (
@@ -18,12 +21,12 @@ export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="start" class="outline-hidden">
             <Menu.Popup class={popupClass}>
-              <Menu.Item class={itemClass}>Rename</Menu.Item>
-              <Menu.Item class={itemClass}>Duplicate</Menu.Item>
-              <Menu.Item class={itemClass}>Move to folder</Menu.Item>
+              <For each={PRIMARY_ACTIONS}>
+                {(action) => <Menu.Item class={itemClass}>{action}</Menu.Item>}
+              </For>
               <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
               <Menu.Item class={itemClass}>Archive</Menu.Item>
-              <Menu.Item class={`${itemClass} text-red-600`}>Delete</Menu.Item>
+              <Menu.Item class={[itemClass, 'text-red-600']}>Delete</Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -39,7 +42,7 @@ const itemClass =
 
 function EllipsisHorizontalIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <circle cx="3" cy="8" r="1" />
       <circle cx="8" cy="8" r="1" />
       <circle cx="13" cy="8" r="1" />

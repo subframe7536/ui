@@ -1,5 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For } from 'solid-js'
+
+const PLAYLISTS = ['Get Up!', 'Inside Out', 'Night Beats'] as const
 
 export function OpenOnHoverMenuDemo(): JSX.Element {
   return (
@@ -13,9 +16,7 @@ export function OpenOnHoverMenuDemo(): JSX.Element {
       <Menu.Portal>
         <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <Menu.Item class={itemClass}>Get Up!</Menu.Item>
-            <Menu.Item class={itemClass}>Inside Out</Menu.Item>
-            <Menu.Item class={itemClass}>Night Beats</Menu.Item>
+            <For each={PLAYLISTS}>{(name) => <Menu.Item class={itemClass}>{name}</Menu.Item>}</For>
             <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
             <Menu.Item class={itemClass}>New playlist…</Menu.Item>
           </Menu.Popup>
@@ -30,7 +31,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )
