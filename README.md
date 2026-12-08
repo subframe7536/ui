@@ -49,7 +49,7 @@ export function App() {
 
 ## Documentation
 
-Full component references, interactive demos, and guides are available at [subframe7536.github.io/ui](https://subframe7536.github.io/ui/).
+Full component references, interactive demos, and guides are available at [ui.subf.dev](https://ui.subf.dev/).
 
 ## License
 
