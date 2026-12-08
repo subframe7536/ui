@@ -6,31 +6,30 @@ import { getDocsShikiCss } from './build/shiki.ts'
 
 const shortcuts = {
   'docs-h1':
-    'mb-4 text-[2.125rem] leading-[2.7rem] font-bold tracking-[-0.02em] text-[var(--color-foreground)] [text-wrap:balance]',
+    'mb-4 text-4xl leading-tight font-bold tracking-tight text-[var(--color-foreground)] [text-wrap:balance]',
   'docs-h2':
-    'mt-10 mb-4 text-[1.3125rem] leading-[1.625rem] font-bold tracking-[-0.015em] text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+    'mt-10 mb-4 text-xl leading-snug font-bold tracking-tight text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
   'docs-h3':
-    'mt-8 mb-1.5 text-[1.125rem] leading-[1.75rem] font-bold tracking-[-0.01em] text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+    'mt-8 mb-1.5 text-lg leading-7 font-bold tracking-tight text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
   'docs-h4':
-    'mt-8 mb-1.5 text-[1rem] leading-6 font-bold text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
-  'docs-p': 'mb-4 text-[1rem] leading-6 text-[var(--color-foreground)]',
-  'docs-ul':
-    'mb-4 ml-[1.125rem] list-disc space-y-0.5 text-[1rem] leading-6 text-[var(--color-foreground)]',
+    'mt-8 mb-1.5 text-base leading-6 font-bold text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+  'docs-p': 'mb-4 text-base leading-6 text-[var(--color-foreground)]',
+  'docs-ul': 'mb-4 ml-4 list-disc space-y-0.5 text-base leading-6 text-[var(--color-foreground)]',
   'docs-ol':
-    'mb-4 ml-7 list-decimal space-y-0.5 text-[1rem] leading-6 text-[var(--color-foreground)]',
+    'mb-4 ml-7 list-decimal space-y-0.5 text-base leading-6 text-[var(--color-foreground)]',
   'docs-li': 'mb-0.5 leading-6 [&>p]:mb-2',
   'docs-a':
-    'inline w-fit text-current underline decoration-1 underline-offset-4 hover:no-underline active:(bg-[var(--gray-t2)] text-[var(--gray-s1)]) focus-visible:(outline-2 outline-current outline-offset-2 rounded-[4px])',
+    'inline w-fit text-current underline decoration-1 underline-offset-4 hover:no-underline active:(bg-[var(--gray-t2)] text-[var(--gray-s1)]) focus-visible:(outline-2 outline-current outline-offset-2 rounded-sm)',
   'docs-blockquote':
-    'my-5 rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s2)] px-4 py-3 text-[0.875rem] leading-5 text-[var(--gray-t1)] [&>p]:mb-0',
+    'my-5 rounded-xl border border-[var(--color-border)] bg-[var(--gray-s2)] px-4 py-3 text-sm leading-5 text-[var(--gray-t1)] [&>p]:mb-0',
   'docs-inline-code':
-    'rounded-[5px] bg-[var(--color-line-highlight)] px-[0.35em] py-[0.1em] font-mono text-[0.875em] leading-normal tracking-[-0.01em] text-[var(--color-blue)]',
+    'rounded-sm bg-[var(--color-line-highlight)] px-1.5 py-0.5 font-mono text-sm leading-normal tracking-tight text-[var(--color-blue)]',
   'docs-strong': 'font-bold text-[var(--color-foreground)]',
   'docs-hr': 'my-8 border-0 border-t border-[var(--color-border)]',
   'docs-ghost-btn':
-    'relative inline-flex h-7 cursor-default items-center gap-1.5 rounded-[8px] px-2 text-[0.8125rem] leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
+    'relative inline-flex h-7 cursor-default items-center gap-1.5 rounded-lg px-2 text-sm leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
   'docs-ghost-icon-btn':
-    'relative inline-flex size-7 cursor-default items-center justify-center rounded-[8px] text-[0.8125rem] leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
+    'relative inline-flex size-7 cursor-default items-center justify-center rounded-lg text-sm leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
 }
 
 export default defineConfig<PresetWind4Theme>({

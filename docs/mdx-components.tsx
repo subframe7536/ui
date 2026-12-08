@@ -23,7 +23,7 @@ function HeadingLink(props: { id?: string; children?: JSX.Element }): JSX.Elemen
       {(id) => (
         <a
           href={`#${id()}`}
-          class="rounded-[6px] text-inherit no-underline hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+          class="rounded-md text-inherit no-underline hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
         >
           {props.children}
         </a>
@@ -96,23 +96,23 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
   kbd: (props: JSX.HTMLAttributes<HTMLElement>) => (
     <kbd
       {...props}
-      class="inline-flex items-center rounded-[4px] border border-[var(--color-border)] bg-[var(--gray-s2)] px-1.5 py-0.5 font-mono text-[0.75rem] leading-none text-[var(--color-foreground)]"
+      class="inline-flex items-center rounded-sm border border-[var(--color-border)] bg-[var(--gray-s2)] px-1.5 py-0.5 font-mono text-xs leading-none text-[var(--color-foreground)]"
     />
   ),
   hr: (props: JSX.HTMLAttributes<HTMLHRElement>) => <hr {...props} class="docs-hr" />,
   code: (props: JSX.HTMLAttributes<HTMLElement>) => <code {...props} class="docs-inline-code" />,
   table: (props: JSX.HTMLAttributes<HTMLTableElement>) => (
-    <div class="my-5 overflow-x-auto rounded-[12px] border border-[var(--color-border)]">
+    <div class="my-5 overflow-x-auto rounded-xl border border-[var(--color-border)]">
       <table
         {...props}
-        class="w-full border-separate border-spacing-0 text-left text-[0.875rem] leading-5 text-[var(--gray-t1)]"
+        class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-[var(--gray-t1)]"
       />
     </div>
   ),
   thead: (props: JSX.HTMLAttributes<HTMLTableSectionElement>) => (
     <thead
       {...props}
-      class="bg-[var(--gray-s2)] text-[0.875rem] font-normal text-[var(--color-foreground)]"
+      class="bg-[var(--gray-s2)] text-sm font-normal text-[var(--color-foreground)]"
     />
   ),
   tbody: (props: JSX.HTMLAttributes<HTMLTableSectionElement>) => <tbody {...props} />,

@@ -194,8 +194,8 @@ function HighlightedType(props: { code: string; multiline?: boolean }): JSX.Elem
     <code
       class={
         props.multiline
-          ? 'block whitespace-pre font-mono text-[0.8125rem] leading-5'
-          : 'font-mono text-[0.8125rem] leading-5'
+          ? 'block whitespace-pre font-mono text-sm leading-5'
+          : 'font-mono text-sm leading-5'
       }
     >
       <For each={tokens()}>
@@ -234,7 +234,7 @@ export function PropsTable(props: {
     props.partName ? `${props.partName.replaceAll('.', '')}-${propName}` : propName
 
   return (
-    <div class="my-5 flex flex-col overflow-hidden rounded-[12px] border border-[var(--color-border)] text-[0.875rem] leading-5 text-[var(--gray-t1)]">
+    <div class="my-5 flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] text-sm leading-5 text-[var(--gray-t1)]">
       <div class="grid grid-cols-[1fr_2.5rem] border-b border-[var(--color-border)] bg-[var(--gray-s2)] text-[var(--color-foreground)] sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]">
         <div class="flex min-h-10 items-center px-3 py-2 font-normal">{nameLabel()}</div>
         <div class="hidden min-h-10 items-center px-3 py-2 font-normal sm:flex">Type</div>
@@ -255,10 +255,10 @@ export function PropsTable(props: {
                 class="grid min-h-10 w-full scroll-mt-[calc(var(--header-height)+1rem)] cursor-default grid-cols-[1fr_2.5rem] items-center bg-[var(--color-content)] text-left hover:bg-[var(--color-trigger-hover)] focus-visible:(relative z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2) sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]"
               >
                 <div class="min-w-0 overflow-x-auto px-3 py-2 whitespace-nowrap [scrollbar-width:none]">
-                  <code class="font-mono text-[0.8125rem] leading-5 text-[var(--color-navy)]">
+                  <code class="font-mono text-sm leading-5 text-[var(--color-navy)]">
                     {row.name}
                     <Show when={row.required}>
-                      <sup class="relative -top-[0.3em] text-[var(--poppy-t1)]" title="Required">
+                      <sup class="relative -top-1 text-[var(--poppy-t1)]" title="Required">
                         *
                       </sup>
                     </Show>
@@ -273,9 +273,7 @@ export function PropsTable(props: {
                   <Show
                     when={!row.required && row.defaultValue !== undefined}
                     fallback={
-                      <code class="font-mono text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
-                        —
-                      </code>
+                      <code class="font-mono text-sm leading-5 text-[var(--gray-t1)]">—</code>
                     }
                   >
                     <HighlightedType code={row.defaultValue ?? ''} />
@@ -297,14 +295,14 @@ export function PropsTable(props: {
               </summary>
 
               <div class="ref-accordion-panel overflow-hidden">
-                <dl class="m-0 flex flex-col gap-3 p-3 text-[0.875rem] leading-5 text-[var(--gray-t1)] sm:(grid grid-cols-[14rem_1fr] gap-0 p-0) md:grid-cols-[5fr_11.5fr_2.5rem]">
+                <dl class="m-0 flex flex-col gap-3 p-3 text-sm leading-5 text-[var(--gray-t1)] sm:(grid grid-cols-[14rem_1fr] gap-0 p-0) md:grid-cols-[5fr_11.5fr_2.5rem]">
                   <div class="sm:contents">
                     <dt class="mb-1 flex items-start font-bold text-[var(--color-foreground)] sm:(mb-0 min-h-10 px-3 py-2.5 font-normal text-[var(--gray-t1)])">
                       Name
                     </dt>
                     <dd class="m-0 text-[var(--color-foreground)] sm:(min-h-10 px-3 py-2.5) md:col-span-2">
                       <a href={`#${anchorId()}`} class="docs-a">
-                        <code class="font-mono text-[0.8125rem] leading-5 text-[var(--color-blue)]">
+                        <code class="font-mono text-sm leading-5 text-[var(--color-blue)]">
                           {row.name}
                         </code>
                       </a>
@@ -327,7 +325,7 @@ export function PropsTable(props: {
                       Type
                     </dt>
                     <dd class="m-0 min-w-0 sm:(min-h-10 px-3 py-2.5) md:col-span-2">
-                      <div class="max-w-full overflow-x-auto overscroll-x-contain rounded-[12px] border border-[var(--color-border)] bg-[var(--color-content)] px-3 py-2">
+                      <div class="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-[var(--color-border)] bg-[var(--color-content)] px-3 py-2">
                         <HighlightedType code={detailedType()} multiline />
                       </div>
                     </dd>
@@ -358,11 +356,11 @@ function KeyValueReferenceTable(props: {
   rows: ReadonlyArray<AttributeRow>
 }): JSX.Element {
   return (
-    <div class="my-5 overflow-x-auto rounded-[12px] border border-[var(--color-border)]">
-      <table class="w-full border-separate border-spacing-0 text-left text-[0.875rem] leading-5 text-[var(--gray-t1)]">
+    <div class="my-5 overflow-x-auto rounded-xl border border-[var(--color-border)]">
+      <table class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-[var(--gray-t1)]">
         <thead>
           <tr class="bg-[var(--gray-s2)] text-[var(--color-foreground)]">
-            <th class="w-56 border-b border-[var(--color-border)] px-3 py-2.5 font-normal md:w-[30%]">
+            <th class="w-56 border-b border-[var(--color-border)] px-3 py-2.5 font-normal md:w-1/3">
               {props.label}
             </th>
             <th class="border-b border-[var(--color-border)] px-3 py-2.5 font-normal">
@@ -375,7 +373,7 @@ function KeyValueReferenceTable(props: {
             {(row) => (
               <tr class="align-top">
                 <td class="border-b border-[var(--color-border)] px-3 py-2.5 whitespace-nowrap [tr:last-child>&]:border-b-0">
-                  <code class="font-mono text-[0.8125rem] leading-5 text-[var(--color-navy)]">
+                  <code class="font-mono text-sm leading-5 text-[var(--color-navy)]">
                     {row.name}
                   </code>
                 </td>
