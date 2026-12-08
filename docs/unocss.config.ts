@@ -254,12 +254,22 @@ body {
 }
 
 /* Base UI collapsible demo code preview */
-.demo-code-collapsed {
-  max-height: calc(5.7 * 1.25rem + 0.5rem);
+.demo-code-viewport {
+  position: relative;
+  overflow: hidden;
+  transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo-code-viewport[data-open] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.demo-code-viewport[data-animating] {
   overflow: hidden;
 }
 
-.demo-code-collapsed::after {
+.demo-code-viewport::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -272,6 +282,27 @@ body {
     transparent 0%,
     color-mix(in srgb, var(--gray-s1), transparent 5%) 100%
   );
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.demo-code-collapsed {
+  max-height: calc(5.7 * 1.25rem + 0.5rem);
+}
+
+.demo-code-collapsed::after {
+  opacity: 1;
+}
+
+.demo-code-viewport[data-animating].demo-code-collapsed {
+  max-height: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-code-viewport,
+  .demo-code-viewport::after {
+    transition: none;
+  }
 }
 
 /* Base UI floating pill button on demo code block */
@@ -439,7 +470,7 @@ button:hover > .demo-collapse-pill {
   background-color: var(--color-line-highlight-strong-mark);
 }
 
-.demo-code-collapsed .shiki[data-has-focus] .line:not([data-focus-visible]) {
+.demo-code-collapsed:not([data-animating]) .shiki[data-has-focus] .line:not([data-focus-visible]) {
   display: none;
 }
 

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createSignal } from 'solid-js'
+import { Show, createSignal, flush, onCleanup } from 'solid-js'
 
 export interface DemoProps {
   preview: JSX.Element
@@ -9,9 +9,86 @@ export interface DemoProps {
   children?: JSX.Element
 }
 
+const TRANSITION_MS = 260
+
+function getCollapsedHeightPx(): number {
+  if (typeof window === 'undefined') {
+    return 122
+  }
+  const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  return (5.7 * 1.25 + 0.5) * rootFontSize
+}
+
 export function Demo(props: DemoProps): JSX.Element {
   const [open, setOpen] = createSignal(Boolean(props.defaultOpen))
+  const [animating, setAnimating] = createSignal(false)
   const [copied, setCopied] = createSignal(false)
+
+  let viewportRef: HTMLDivElement | undefined
+  let cleanupTransition: (() => void) | undefined
+
+  const finishTransition = () => {
+    cleanupTransition?.()
+    cleanupTransition = undefined
+    if (viewportRef) {
+      viewportRef.style.height = ''
+    }
+    setAnimating(false)
+  }
+
+  onCleanup(() => {
+    cleanupTransition?.()
+    cleanupTransition = undefined
+  })
+
+  const handleToggle = () => {
+    const nextOpen = !open()
+    const el = viewportRef
+
+    if (
+      !el ||
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      finishTransition()
+      setOpen(nextOpen)
+      return
+    }
+
+    cleanupTransition?.()
+    cleanupTransition = undefined
+
+    const startHeight = el.getBoundingClientRect().height
+    el.style.height = `${startHeight}px`
+    setAnimating(true)
+    setOpen(nextOpen)
+    flush()
+
+    const targetHeight = nextOpen
+      ? el.scrollHeight
+      : Math.min(el.scrollHeight, getCollapsedHeightPx())
+
+    if (Math.abs(targetHeight - startHeight) < 1) {
+      finishTransition()
+      return
+    }
+
+    // Commit start height before applying target height so the CSS transition triggers.
+    void el.getBoundingClientRect()
+    el.style.height = `${targetHeight}px`
+
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target === el && event.propertyName === 'height') {
+        finishTransition()
+      }
+    }
+    const timer = window.setTimeout(finishTransition, TRANSITION_MS + 60)
+    el.addEventListener('transitionend', onEnd)
+    cleanupTransition = () => {
+      window.clearTimeout(timer)
+      el.removeEventListener('transitionend', onEnd)
+    }
+  }
 
   const handleCopy = async () => {
     if (!props.code || typeof navigator === 'undefined' || !navigator.clipboard) {
@@ -67,18 +144,19 @@ export function Demo(props: DemoProps): JSX.Element {
 
         <div class="demo-code-container relative flex flex-col rounded-b-xl bg-[var(--gray-s1)]">
           <div
-            class={
-              open()
-                ? 'overflow-x-auto overscroll-x-contain rounded-b-xl pb-12'
-                : 'demo-code-collapsed relative rounded-b-xl'
-            }
+            ref={(el) => {
+              viewportRef = el
+            }}
+            data-open={open() ? '' : undefined}
+            data-animating={animating() ? '' : undefined}
+            class={['demo-code-viewport rounded-b-xl', open() ? 'pb-12' : 'demo-code-collapsed']}
           >
             {props.children}
           </div>
 
           <button
             type="button"
-            onClick={() => setOpen((prev) => !prev)}
+            onClick={handleToggle}
             aria-expanded={open() ? 'true' : 'false'}
             class={
               open()
