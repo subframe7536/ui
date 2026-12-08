@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
 import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import {
@@ -13,7 +13,6 @@ import { createChangeEventDetails, createGenericEventDetails } from '../../inter
 import { attachEventListener } from '../../internals/event-listener'
 import { getFilter } from '../../internals/filter'
 import { createHighlightProjection } from '../../internals/highlight-projection'
-import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { useOverlayHandle } from '../../internals/overlay/handle'
 import { createHoverController } from '../../internals/overlay/hover'
@@ -179,7 +178,10 @@ export function MenuRootInternal<Payload = unknown>(
   const contextMenuCtx = useOptionalContextMenuRootContext()
   const parentMenuCtx = useOptionalMenuRootContext()
   const menubarCtx = useOptionalMenubarContext()
-  const filterProviderCtx = useOptionalMenuFilterProviderContext()
+  const rawFilterProviderCtx = useOptionalMenuFilterProviderContext()
+  const filterProviderCtx = rawFilterProviderCtx?.options
+    ? { options: rawFilterProviderCtx.options }
+    : undefined
 
   const parent = createMemo<MenuParent>(() => {
     if (props.isSubmenu && parentMenuCtx) {
@@ -866,6 +868,13 @@ export function MenuRootInternal<Payload = unknown>(
     },
   )
 
+  onCleanup(() => {
+    const p = untrack(parent)
+    if (p.type === 'menubar' && untrack(open)) {
+      p.context.onSubmenuOpenChange(contextValue, false, REASONS.none)
+    }
+  })
+
   // Overlay stack, modal scroll lock, aria-hide, Escape, outside press
   createEffect(
     () => ({ isOpen: open(), isModal: modal(), reason: openReason() }),
@@ -879,14 +888,6 @@ export function MenuRootInternal<Payload = unknown>(
       const releaseScrollLock = shouldApplyModal
         ? acquireBodyScrollLock(untrack(triggerElement) ?? untrack(popupElement) ?? document.body)
         : undefined
-
-      let releaseAriaHide: (() => void) | undefined
-      if (shouldApplyModal) {
-        const popEl = untrack(popupElement)
-        if (popEl) {
-          releaseAriaHide = acquireAriaHideOutside(popEl)
-        }
-      }
 
       const releaseOutsidePointer = attachEventListener(
         document,
@@ -940,7 +941,6 @@ export function MenuRootInternal<Payload = unknown>(
       return () => {
         popLayer()
         releaseScrollLock?.()
-        releaseAriaHide?.()
         releaseOutsidePointer()
         releaseKeyDown()
       }
@@ -1162,7 +1162,7 @@ export function MenuRootInternal<Payload = unknown>(
   }
 
   return (
-    <MenuFilterProviderContextProvider value={null}>
+    <MenuFilterProviderContextProvider value={{ options: null }}>
       <MenuRootProvider value={contextValue as MenuRootContextValue}>
         {renderChildren()}
       </MenuRootProvider>

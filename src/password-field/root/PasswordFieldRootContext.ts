@@ -40,5 +40,3 @@ export interface PasswordFieldRootContextValue {
 
 export const [PasswordFieldRootContextProvider, usePasswordFieldRootContext] =
   createContextProvider<PasswordFieldRootContextValue>('PasswordFieldRoot')
-
-export const PasswordFieldRootContext = PasswordFieldRootContextProvider

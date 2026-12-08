@@ -1,6 +1,6 @@
 import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit, onCleanup } from 'solid-js'
+import { Show, omit, onCleanup, createEffect } from 'solid-js'
 
 import { isWebKitEngine } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
@@ -43,6 +43,12 @@ export function NumberFieldScrubAreaCursor(props: NumberFieldScrubAreaCursorProp
   const assignRef = (el: HTMLSpanElement): void => {
     scrubAreaCursorRef.current = el
   }
+
+  createEffect(shouldRender, (rendered) => {
+    if (!rendered) {
+      scrubAreaCursorRef.current = null
+    }
+  })
 
   onCleanup(() => {
     scrubAreaCursorRef.current = null

@@ -9,7 +9,7 @@ import { areArraysEqual } from '../../internals/item-equality'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
 
-import { AccordionRootContext } from './AccordionRootContext'
+import { AccordionRootProvider } from './AccordionRootContext'
 import type {
   AccordionRootChangeEventDetails,
   AccordionRootChangeEventReason,
@@ -211,7 +211,7 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
   )
 
   return (
-    <AccordionRootContext value={contextValue}>
+    <AccordionRootProvider value={contextValue}>
       <Render
         defaultTag="div"
         state={state}
@@ -219,7 +219,7 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
         data-orientation={orientation()}
         {...rest}
       />
-    </AccordionRootContext>
+    </AccordionRootProvider>
   )
 }
 

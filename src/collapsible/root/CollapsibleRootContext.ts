@@ -192,5 +192,5 @@ export function useManagedIdRegistration(
 /**
  * @internal
  */
-export const [CollapsibleRootContext, useCollapsibleRootContext] =
+export const [CollapsibleRootProvider, useCollapsibleRootContext] =
   createContextProvider<CollapsibleRootContextValue>('CollapsibleRoot')

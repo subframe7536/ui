@@ -15,7 +15,7 @@ import { createId, mergeGetterState } from '../../internals/utils'
 import type { AccordionRootState } from '../root/AccordionRoot'
 import { useAccordionRootContext } from '../root/AccordionRootContext'
 
-import { AccordionItemContext } from './AccordionItemContext'
+import { AccordionItemProvider } from './AccordionItemContext'
 import type { AccordionItemContextValue } from './AccordionItemContext'
 
 export type AccordionItemChangeEventReason = typeof REASONS.triggerPress | typeof REASONS.none
@@ -138,7 +138,7 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
   const rest = omit(props, 'ref', 'disabled', 'value', 'onOpenChange')
 
   return (
-    <AccordionItemContext value={itemContext}>
+    <AccordionItemProvider value={itemContext}>
       <Render
         defaultTag="div"
         state={state}
@@ -152,7 +152,7 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
         {...rest}
         ref={[props.ref, (el) => setItemEl(el as HTMLElement)]}
       />
-    </AccordionItemContext>
+    </AccordionItemProvider>
   )
 }
 

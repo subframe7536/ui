@@ -160,15 +160,28 @@ export function createCollapsiblePanel(
         setDimensions(getDimensions(el))
         return restoreLayoutStyles
       }
-      if (open || mounted || status !== 'idle') {
-        setDimensions(getDimensions(el))
+      if (!open && mounted) {
+        const nextDimensions = getDimensions(el)
+        if (
+          (nextDimensions.height ?? 0) > 0 ||
+          (nextDimensions.width ?? 0) > 0 ||
+          untrack(dimensions).height === undefined
+        ) {
+          setDimensions(nextDimensions)
+        }
       }
     },
   )
 
+  createEffect(shouldRender, (rendered) => {
+    if (!rendered) {
+      setPanelEl(null)
+    }
+  })
+
   createEffect(
     () => ({
-      el: panelEl(),
+      el: activePanelEl(),
       hidden: isHidden(),
       untilFound: hiddenUntilFound(),
     }),
@@ -188,7 +201,7 @@ export function createCollapsiblePanel(
     },
   )
 
-  createEffect(panelEl, (el) => {
+  createEffect(activePanelEl, (el) => {
     if (!el) {
       return
     }

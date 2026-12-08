@@ -1,10 +1,8 @@
 import { createContextProvider } from '../../internals/create-context-provider'
 
-const [ComboboxRowContextProvider, useRawComboboxRowContext] =
-  createContextProvider<boolean>('ComboboxRow')
-
-export { ComboboxRowContextProvider }
-
-export function useComboboxRowContext(): boolean {
-  return Boolean(useRawComboboxRowContext(true))
+export interface ComboboxRowContextValue {
+  readonly insideRow: boolean
 }
+
+export const [ComboboxRowProvider, useComboboxRowContext] =
+  createContextProvider<ComboboxRowContextValue>('ComboboxRow', { optional: true })

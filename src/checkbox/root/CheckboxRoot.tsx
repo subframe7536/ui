@@ -372,6 +372,9 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       return
     }
     const defaultVal = Boolean(untrack(() => props.defaultChecked))
+    if (defaultVal === untrack(checked)) {
+      return
+    }
     const details = createChangeEventDetails(REASONS.none, event)
     props.onCheckedChange?.(defaultVal, details)
     if (details.isCanceled) {

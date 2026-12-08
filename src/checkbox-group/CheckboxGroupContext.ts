@@ -25,13 +25,5 @@ export interface CheckboxGroupContextValue {
   registerControlId: LabelableContextValue['registerControlId']
 }
 
-const [CheckboxGroupContextProvider, useRawCheckboxGroupContext] =
-  createContextProvider<CheckboxGroupContextValue>('CheckboxGroup')
-
-export { CheckboxGroupContextProvider }
-
-export function useCheckboxGroupContext(): CheckboxGroupContextValue | undefined {
-  return useRawCheckboxGroupContext(true)
-}
-
-export const CheckboxGroupContext = CheckboxGroupContextProvider
+export const [CheckboxGroupContextProvider, useCheckboxGroupContext] =
+  createContextProvider<CheckboxGroupContextValue>('CheckboxGroup', { optional: true })

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createMemo, createSignal, omit } from 'solid-js'
+import { Show, createMemo, createSignal, omit, onCleanup } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
 import { composeHandlers } from '../../internals/events'
@@ -113,8 +113,8 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
   const csp = useCSPContext()
 
   const [hovering, setHovering] = createSignal(false)
-  const [scrollingX, setScrollingX] = createSignal(false)
-  const [scrollingY, setScrollingY] = createSignal(false)
+  const [scrollingX, setScrollingX] = createSignal(false, { ownedWrite: true })
+  const [scrollingY, setScrollingY] = createSignal(false, { ownedWrite: true })
   const [touchModality, setTouchModality] = createSignal(false)
   const [hasMeasuredScrollbar, setHasMeasuredScrollbar] = createSignal(false)
   const [cornerSize, setCornerSize] = createSignal<Size>(DEFAULT_SIZE)
@@ -204,25 +204,31 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     thumb?.setPointerCapture?.(event.pointerId)
   }
 
-  function handlePointerUp(event: PointerEvent): void {
-    if (event.pointerId !== activePointerId) {
-      return
-    }
-
+  function resetPointerDrag(): void {
+    const pointerId = activePointerId
     activePointerId = null
-    ;(currentOrientation === 'vertical' ? setScrollingY : setScrollingX)(false)
-
+    if (pointerId !== null) {
+      ;(currentOrientation === 'vertical' ? setScrollingY : setScrollingX)(false)
+      const thumb = currentOrientation === 'vertical' ? thumbYRef.current : thumbXRef.current
+      if (thumb?.hasPointerCapture?.(pointerId)) {
+        thumb.releasePointerCapture?.(pointerId)
+      }
+    }
     if (savedSnapType !== null) {
       if (viewportRef.current) {
         viewportRef.current.style.scrollSnapType = savedSnapType
       }
       savedSnapType = null
     }
+  }
 
-    const thumb = currentOrientation === 'vertical' ? thumbYRef.current : thumbXRef.current
-    if (thumb?.hasPointerCapture?.(event.pointerId)) {
-      thumb.releasePointerCapture?.(event.pointerId)
+  onCleanup(resetPointerDrag)
+
+  function handlePointerUp(event: PointerEvent): void {
+    if (event.pointerId !== activePointerId) {
+      return
     }
+    resetPointerDrag()
   }
 
   function handlePointerMove(event: PointerEvent): void {
@@ -317,6 +323,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
+    resetPointerDrag,
     handleScroll,
     disableViewportSnap,
     cornerSize,

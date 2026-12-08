@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, untrack, onCleanup } from 'solid-js'
 
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
@@ -77,6 +77,10 @@ export function Input(props: InputProps): JSX.Element {
 
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const inputRefObj: { current: HTMLInputElement | null } = { current: null }
+  let disposed = false
+  onCleanup(() => {
+    disposed = true
+  })
   const enterValidationTimeout = createTimeout()
 
   let uncontrolledValue = serializeValue(untrack(() => props.defaultValue)) ?? ''
@@ -248,7 +252,10 @@ export function Input(props: InputProps): JSX.Element {
 
       if (untrack(isControlled)) {
         queueMicrotask(() => {
-          const nextValue = field.validation.inputRef.current?.value
+          if (disposed) {
+            return
+          }
+          const nextValue = inputRefObj.current?.value
           if (
             nextValue !== undefined &&
             nextValue !== inputValue &&

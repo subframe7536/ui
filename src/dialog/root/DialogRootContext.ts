@@ -1,7 +1,7 @@
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
-import type { BaseUIChangeEventDetails } from '../../internals/event-details'
+import type { OverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
 import type { REASONS } from '../../internals/reasons'
 import type {
@@ -18,10 +18,11 @@ export type DialogRootChangeEventReason =
   | typeof REASONS.imperativeAction
   | typeof REASONS.none
 
-export type DialogRootChangeEventDetails = BaseUIChangeEventDetails<DialogRootChangeEventReason>
+export type DialogRootChangeEventDetails = OverlayChangeEventDetails<DialogRootChangeEventReason>
 
 export interface DialogRootActions {
   close: () => void
+  unmount: () => void
 }
 
 export interface DialogTriggerRegistration<Payload = unknown> {

@@ -128,12 +128,12 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
 
   const rest = omit(props, 'keepMounted', 'ref', 'onFocus', 'onBlur', 'onKeyDown')
 
-  const renderContent = (isHidden: boolean): JSX.Element => (
+  const renderContent = (isHidden: () => boolean): JSX.Element => (
     <NavigationMenuCompositeProvider value={composite}>
       <Render
         defaultTag="div"
         state={state}
-        hidden={isHidden ? true : undefined}
+        hidden={isHidden() ? true : undefined}
         inert={!open() && mounted() && !focusInside() ? true : undefined}
         data-open={open()}
         data-closed={!open()}
@@ -168,9 +168,11 @@ export function NavigationMenuContent(props: NavigationMenuContentProps): JSX.El
 
   return (
     <>
-      <Show when={shouldRenderInline()}>{renderContent(true)}</Show>
+      <Show when={shouldRenderInline()}>{renderContent(() => true)}</Show>
       <Show when={shouldRenderInPortal()}>
-        <Portal mount={portalContainer()}>{renderContent(keepMounted() && !mounted())}</Portal>
+        <Portal mount={portalContainer()}>
+          {renderContent(() => keepMounted() && !mounted())}
+        </Portal>
       </Show>
     </>
   )

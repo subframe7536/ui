@@ -71,5 +71,3 @@ export interface TabsRootContextValue {
 
 export const [TabsRootContextProvider, useTabsRootContext] =
   createContextProvider<TabsRootContextValue>('TabsRoot')
-
-export const TabsRootContext = TabsRootContextProvider

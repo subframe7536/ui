@@ -240,7 +240,9 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   createEffect(
     () => {
       const items = ctx.items()
-      const selectedItem = items.find((item) => ctx.isValueSelected(item.value)) ?? items[0]
+      const selectedItem = untrack(
+        () => items.find((item) => ctx.isValueSelected(item.value)) ?? items[0],
+      )
       return {
         open: ctx.open(),
         active: alignItemWithTriggerActive(),

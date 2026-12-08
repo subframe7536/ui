@@ -130,7 +130,7 @@ export function createOverlayDismissal<
             if (event.key !== 'Escape' || event.defaultPrevented) {
               return
             }
-            if (untrack(layerEntry.contentElement) && !isTopOverlay(layerEntry)) {
+            if (!isTopOverlay(layerEntry)) {
               return
             }
             const details = makeDetails(REASONS.escapeKey, event)
@@ -157,6 +157,7 @@ export function createOverlayDismissal<
           attachEventListener(doc, 'pointermove', handlers.pointermove, outsidePressCapture),
           attachEventListener(doc, 'pointerup', handlers.pointerup, outsidePressCapture),
           attachEventListener(doc, 'pointercancel', handlers.pointercancel, outsidePressCapture),
+          attachEventListener(doc, 'click', handlers.click, false),
           () => handlers.dispose(),
         )
       }

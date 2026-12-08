@@ -452,11 +452,23 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     },
   )
 
+  const resetDragState = (): void => {
+    stopListening()
+    root.pressedThumbIndexRef.current = -1
+    root.pressedThumbCenterOffsetRef.current = null
+    if (untrack(() => root.state.dragging)) {
+      root.setDragging(false)
+    }
+    if (untrack(() => root.state.activeThumbIndex) !== -1) {
+      root.setActive(-1)
+    }
+  }
+
   createEffect(
     () => root.state.disabled,
     (isDisabled) => {
       if (isDisabled) {
-        stopListening()
+        resetDragState()
       }
     },
   )
@@ -465,7 +477,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     if (focusFrameId !== undefined) {
       cancelAnimationFrame(focusFrameId)
     }
-    stopListening()
+    resetDragState()
   })
 
   const assignRef = (el: HTMLDivElement): void => {

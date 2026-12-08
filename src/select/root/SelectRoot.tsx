@@ -203,7 +203,7 @@ function sortItemsByDomOrder(list: Array<SelectRegisteredItem>): Array<SelectReg
 export function SelectRoot<Value = string, Multiple extends boolean | undefined = false>(
   props: SelectRootProps<Value, Multiple>,
 ): JSX.Element {
-  const filterProvider = useOptionalSelectFilterProviderContext() ?? null
+  const filterProvider = useOptionalSelectFilterProviderContext()?.config ?? null
   const multiple = () => Boolean(props.multiple)
   const field = useFieldRootContext(true)
   const form = useFormContext()
@@ -724,7 +724,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   })
 
   return (
-    <SelectFilterProviderContextProvider value={null}>
+    <SelectFilterProviderContextProvider value={{ config: null }}>
       <SelectProvider value={contextValue}>
         {props.children}
         <Show when={effectiveName() !== undefined}>

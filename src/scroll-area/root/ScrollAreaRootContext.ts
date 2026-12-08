@@ -38,6 +38,7 @@ export interface ScrollAreaRootContextValue {
   handlePointerDown: (event: PointerEvent) => void
   handlePointerMove: (event: PointerEvent) => void
   handlePointerUp: (event: PointerEvent) => void
+  resetPointerDrag: () => void
   handleScroll: (scrollPosition: Coords) => void
   disableViewportSnap: () => void
   rootId: Accessor<string>

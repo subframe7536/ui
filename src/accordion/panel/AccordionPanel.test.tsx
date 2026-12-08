@@ -175,6 +175,8 @@ describe('<Accordion.Panel />', () => {
   })
 
   it('throws when rendered outside Accordion.Root', () => {
-    expect(() => render(() => <Accordion.Panel />)).toThrow(/useAccordionRootContext must be used/)
+    expect(() => render(() => <Accordion.Panel />)).toThrow(
+      /@subf\/ui: AccordionRootContext is missing/,
+    )
   })
 })

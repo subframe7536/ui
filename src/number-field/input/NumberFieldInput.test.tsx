@@ -17,7 +17,9 @@ function pasteInto(input: HTMLInputElement, text: string) {
 
 describe('<NumberField.Input />', () => {
   it('throws a descriptive error when rendered outside <NumberField.Root>', () => {
-    expect(() => render(() => <NumberField.Input />)).toThrow(/useNumberFieldRootContext/)
+    expect(() => render(() => <NumberField.Input />)).toThrow(
+      /@subf\/ui: NumberFieldRootContext is missing/,
+    )
   })
 
   it('has textbox role and default attributes', () => {

@@ -6,7 +6,7 @@ import { createTransitionStatus } from '../../internals/transition-status'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { usePasswordFieldRootContext } from '../root/PasswordFieldRootContext'
-import { useOptionalPasswordFieldToggleContext } from '../toggle/PasswordFieldToggleContext'
+import { usePasswordFieldToggleContext } from '../toggle/PasswordFieldToggleContext'
 
 export interface PasswordFieldToggleIndicatorState extends Record<string, unknown> {
   /**
@@ -46,11 +46,11 @@ export function PasswordFieldToggleIndicator(
   props: PasswordFieldToggleIndicatorProps,
 ): JSX.Element {
   const root = usePasswordFieldRootContext()
-  const toggleDisabled = useOptionalPasswordFieldToggleContext()
+  const toggleCtx = usePasswordFieldToggleContext()
 
   const revealed = (): boolean => root.state.revealed
   // Inside a toggle, the indicator follows the toggle's own `disabled` prop too.
-  const disabled = (): boolean => (toggleDisabled ? toggleDisabled() : root.state.disabled)
+  const disabled = (): boolean => (toggleCtx ? toggleCtx.disabled : root.state.disabled)
 
   // Without `match`, the indicator always renders and reflects the state through `data-revealed`.
   const rendered = (): boolean => props.match === undefined || (props.match === 'on') === revealed()

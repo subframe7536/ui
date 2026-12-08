@@ -2,8 +2,8 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
-import { createChangeEventDetails } from '../../internals/event-details'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
+import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
 import { useOverlayHandle } from '../../internals/overlay/handle'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
@@ -98,23 +98,36 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
   const disablePointerDismissal = createMemo(() => props.disablePointerDismissal ?? false)
   const role = createMemo(() => props.role ?? 'dialog')
 
+  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
+
   const [open, setOpenState] = createControllableValue<boolean, DialogRootChangeEventDetails>({
     value: () => props.open,
     defaultValue: () => props.defaultOpen ?? false,
     onChange(nextOpen, eventDetails) {
-      if (nextOpen && parentDialog && eventDetails.event) {
-        parentDialog.notifyDescendantOpenEvent(eventDetails.event)
+      if (nextOpen) {
+        setUnmountPrevented(false)
+        if (parentDialog && eventDetails.event) {
+          parentDialog.notifyDescendantOpenEvent(eventDetails.event)
+        }
       }
       props.onOpenChange?.(nextOpen, eventDetails)
+      if (!nextOpen && !eventDetails.isCanceled && eventDetails.isUnmountPrevented?.()) {
+        setUnmountPrevented(true)
+      }
     },
   })
 
   const transition = createTransitionStatus({
     open,
     onOpenChangeComplete(nextOpen) {
+      if (!nextOpen && untrack(unmountPrevented)) {
+        return
+      }
       props.onOpenChangeComplete?.(nextOpen)
     },
   })
+
+  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
 
   const defaultPopupId = createId(undefined, 'dialog-popup')
   const [popupId, setPopupId] = createSignal(untrack(defaultPopupId))
@@ -130,6 +143,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
   const [nestedOpenDialogCount, setNestedOpenDialogCount] = createSignal(0)
 
   const localTriggers = new Map<string, DialogTriggerRegistration<Payload>>()
+  const [localTriggersVersion, setLocalTriggersVersion] = createSignal(0)
 
   const resolvedActiveTriggerId = createMemo<string | null>(() =>
     props.triggerId !== undefined ? props.triggerId : activeTriggerId(),
@@ -172,9 +186,11 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
 
   function registerTrigger(entry: DialogTriggerRegistration<Payload>): () => void {
     localTriggers.set(entry.id, entry)
+    setLocalTriggersVersion((v) => v + 1)
     return () => {
       if (localTriggers.get(entry.id) === entry) {
         localTriggers.delete(entry.id)
+        setLocalTriggersVersion((v) => v + 1)
       }
     }
   }
@@ -233,6 +249,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
         id: resolvedActiveTriggerId(),
         handle,
         triggersVersion: handle?.triggersVersion(),
+        localVersion: localTriggersVersion(),
       }
     },
     ({ id }) => {
@@ -262,7 +279,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     if (triggerId === null) {
       setActiveTriggerId(null)
       setTriggerElement(undefined)
-      setOpen(true, createChangeEventDetails(REASONS.imperativeAction))
+      setOpen(true, createOverlayChangeEventDetails(REASONS.imperativeAction))
       return
     }
     const entry = findTrigger(triggerId)
@@ -276,7 +293,7 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     }
     setOpen(
       true,
-      createChangeEventDetails(
+      createOverlayChangeEventDetails(
         REASONS.imperativeAction,
         undefined,
         entry ? untrack(entry.element) : undefined,
@@ -288,25 +305,42 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     setActiveTriggerId(null)
     setTriggerElement(undefined)
     setPayload(() => nextPayload)
-    setOpen(true, createChangeEventDetails(REASONS.imperativeAction))
+    setOpen(true, createOverlayChangeEventDetails(REASONS.imperativeAction))
   }
 
   function closeImperatively() {
-    setOpen(false, createChangeEventDetails(REASONS.imperativeAction))
+    setOpen(false, createOverlayChangeEventDetails(REASONS.imperativeAction))
   }
 
-  // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
-  if (props.actionsRef) {
-    untrack(() =>
-      props.actionsRef?.({
-        close: closeImperatively,
-      }),
-    )
+  function unmountImperatively() {
+    const wasPrevented = untrack(unmountPrevented)
+    if (wasPrevented) {
+      setUnmountPrevented(false)
+    }
+    if (untrack(open)) {
+      closeImperatively()
+    } else if (wasPrevented) {
+      props.onOpenChangeComplete?.(false)
+    }
   }
+
+  const actions: DialogRootActions = {
+    close: closeImperatively,
+    unmount: unmountImperatively,
+  }
+
+  createEffect(
+    () => props.actionsRef,
+    (refFn) => {
+      if (refFn) {
+        untrack(() => refFn(actions))
+      }
+    },
+  )
 
   const contextValue: DialogContextValue<Payload> = {
     open,
-    mounted: transition.mounted,
+    mounted,
     transitionStatus: transition.transitionStatus,
     transition,
     modal,

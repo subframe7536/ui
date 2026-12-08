@@ -115,7 +115,7 @@ export function TabsPanel(props: TabsPanelProps): JSX.Element {
         aria-labelledby={root.getTabIdByPanelValue(props.value)}
         hidden={hidden()}
         tabindex={props.tabindex ?? (open() ? 0 : -1)}
-        inert={(!open() ? '' : undefined) as unknown as boolean | undefined}
+        inert={!open() ? true : undefined}
         data-index={panelIndex() >= 0 ? panelIndex() : undefined}
         data-hidden={hidden()}
         data-orientation={root.orientation()}

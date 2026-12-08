@@ -9,11 +9,7 @@ export interface DrawerVirtualKeyboardContextValue {
   onTouchCancel: () => void
 }
 
-const [DrawerVirtualKeyboardContextProvider, useRawDrawerVirtualKeyboardContext] =
-  createContextProvider<DrawerVirtualKeyboardContextValue>('DrawerVirtualKeyboard')
-
-export { DrawerVirtualKeyboardContextProvider }
-
-export function useDrawerVirtualKeyboardContext(): DrawerVirtualKeyboardContextValue | undefined {
-  return useRawDrawerVirtualKeyboardContext(true)
-}
+export const [DrawerVirtualKeyboardContextProvider, useDrawerVirtualKeyboardContext] =
+  createContextProvider<DrawerVirtualKeyboardContextValue>('DrawerVirtualKeyboard', {
+    optional: true,
+  })

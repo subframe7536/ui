@@ -96,7 +96,7 @@ function isSequentiallyFocusable(element: HTMLElement): boolean {
 }
 
 export function focusWithoutScrolling(element: HTMLElement | undefined): void {
-  if (!element || element.ownerDocument.activeElement === element) {
+  if (!element || getActiveElement(element.ownerDocument) === element) {
     return
   }
 

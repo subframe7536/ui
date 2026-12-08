@@ -17,6 +17,9 @@ permissions:
   contents: write
   pull-requests: write
 
+env:
+  DOCS_DOMAIN: ui.subf.dev
+
 concurrency:
   group: docs-pages-gh-pages
   cancel-in-progress: false
@@ -34,17 +37,24 @@ jobs:
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           OWNER="${GITHUB_REPOSITORY%%/*}"
           BRANCH="${GITHUB_REF_NAME}"
+          if [ -n "${DOCS_DOMAIN:-}" ]; then
+            BASE_PREFIX=""
+            SITE_ORIGIN="https://${DOCS_DOMAIN}"
+          else
+            BASE_PREFIX="/${REPO_NAME}"
+            SITE_ORIGIN="https://${OWNER}.github.io/${REPO_NAME}"
+          fi
           if [ "$BRANCH" = "main" ]; then
             echo "is_main=true" >> "$GITHUB_OUTPUT"
             echo "slug=" >> "$GITHUB_OUTPUT"
-            echo "docs_base=/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
-            echo "preview_url=https://${OWNER}.github.io/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
+            echo "docs_base=${BASE_PREFIX}/" >> "$GITHUB_OUTPUT"
+            echo "preview_url=${SITE_ORIGIN}/" >> "$GITHUB_OUTPUT"
           else
             SLUG="$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-|-$//g')"
             echo "is_main=false" >> "$GITHUB_OUTPUT"
             echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
-            echo "docs_base=/${REPO_NAME}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
-            echo "preview_url=https://${OWNER}.github.io/${REPO_NAME}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
+            echo "docs_base=${BASE_PREFIX}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
+            echo "preview_url=${SITE_ORIGIN}/preview/${SLUG}/" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Mark PR preview comment as Building
@@ -136,8 +146,11 @@ jobs:
 
           if [ "$IS_MAIN" = "true" ]; then
             # Replace root files while preserving active branch previews under preview/
-            find "$WORK_DIR" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.nojekyll' ! -name 'preview' -exec rm -rf {} +
+            find "$WORK_DIR" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.nojekyll' ! -name 'CNAME' ! -name 'preview' -exec rm -rf {} +
             cp -R docs/dist/client/. "$WORK_DIR/"
+            if [ -n "${DOCS_DOMAIN:-}" ]; then
+              printf '%s\n' "$DOCS_DOMAIN" > "$WORK_DIR/CNAME"
+            fi
             COMMIT_MSG="docs: deploy main (${SHORT_SHA:0:7})"
           else
             TARGET_DIR="$WORK_DIR/preview/$SLUG"

@@ -28,6 +28,12 @@ import { RadioGroupContextProvider } from './RadioGroupContext'
 import type { RadioCompositeItem, RadioGroupContextValue } from './RadioGroupContext'
 
 function assignRef<T>(ref: JSX.Ref<T> | undefined, value: T): void {
+  if (Array.isArray(ref)) {
+    for (const item of ref) {
+      assignRef(item, value)
+    }
+    return
+  }
   if (typeof ref === 'function') {
     ;(ref as (el: T) => void)(value)
   }
@@ -180,7 +186,16 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
         firstEnabledInputEl = null
       }
       if (groupInputEl === input) {
-        setForwardedInput(null)
+        let fallback: HTMLInputElement | null = firstEnabledInputEl
+        if (!fallback) {
+          for (const el of field.validation.registeredInputs.keys()) {
+            if (el !== input && el instanceof HTMLInputElement && !el.disabled) {
+              fallback = el
+              break
+            }
+          }
+        }
+        setForwardedInput(fallback)
       }
     }
   }

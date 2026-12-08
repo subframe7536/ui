@@ -73,16 +73,25 @@ export function createTypeahead<TItem>(options: CreateTypeaheadOptions<TItem>) {
     const activeIndex = options.getActiveIndex?.() ?? -1
     let isRepeatedChar = nextBuffer.length > 1
     if (isRepeatedChar) {
-      const firstChar = nextBuffer[0]
+      const firstChar = nextBuffer[0]!.toLowerCase()
       for (let i = 1; i < nextBuffer.length; i += 1) {
-        if (nextBuffer[i] !== firstChar) {
+        if (nextBuffer[i]!.toLowerCase() !== firstChar) {
           isRepeatedChar = false
           break
         }
       }
     }
-    const searchQuery = isRepeatedChar ? nextBuffer[0]! : nextBuffer
-    const startIndex = isRepeatedChar ? (activeIndex + 1) % items.length : Math.max(0, activeIndex)
+    const allowRapidCycle =
+      isRepeatedChar &&
+      items.every((item) => {
+        if (options.isDisabled?.(item)) {
+          return true
+        }
+        const text = options.getText(item).trim()
+        return text.length < 2 || text[0]!.toLowerCase() !== text[1]!.toLowerCase()
+      })
+    const searchQuery = allowRapidCycle ? nextBuffer[0]! : nextBuffer
+    const startIndex = allowRapidCycle ? (activeIndex + 1) % items.length : Math.max(0, activeIndex)
 
     for (let offset = 0; offset < items.length; offset += 1) {
       const index = (startIndex + offset) % items.length

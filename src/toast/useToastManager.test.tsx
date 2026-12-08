@@ -62,7 +62,7 @@ describe('useToastManager', () => {
       return null
     }
     expect(() => render(() => <InvalidConsumer />)).toThrow(
-      'Base UI: useToastManager must be used within <Toast.Provider>.',
+      '@subf/ui: ToastProviderContext is missing. Ensure it is rendered within <ToastProvider>.',
     )
   })
 

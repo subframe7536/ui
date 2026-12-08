@@ -10,7 +10,7 @@ import { useToastProviderContext } from '../provider/ToastProviderContext'
 import type { ToastObject as ToastObjectType } from '../useToastManager'
 import { createToastSwipe } from '../utils/createToastSwipe'
 
-import { ToastRootContext } from './ToastRootContext'
+import { ToastRootProvider } from './ToastRootContext'
 import * as ToastRootCssVars from './ToastRootCssVars'
 
 export type ToastRootToastObject<Data extends object = any> = ToastObjectType<Data>
@@ -300,7 +300,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
   )
 
   return (
-    <ToastRootContext
+    <ToastRootProvider
       value={{
         toast,
         titleId,
@@ -337,7 +337,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         onPointerCancel={composeHandlers(props.onPointerCancel, handleSwipeEnd)}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
       />
-    </ToastRootContext>
+    </ToastRootProvider>
   )
 }
 

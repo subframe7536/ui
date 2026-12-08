@@ -44,5 +44,3 @@ export interface TabsListContextValue {
 
 export const [TabsListContextProvider, useTabsListContext] =
   createContextProvider<TabsListContextValue>('TabsList')
-
-export const TabsListContext = TabsListContextProvider

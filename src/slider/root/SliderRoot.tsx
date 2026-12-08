@@ -286,9 +286,9 @@ export function SliderRoot<
     current: SLIDER_REASONS.none,
   }
 
-  const [active, setActiveState] = createSignal(-1)
+  const [active, setActiveState] = createSignal(-1, { ownedWrite: true })
   const [lastUsedThumbIndex, setLastUsedThumbIndex] = createSignal(-1)
-  const [dragging, setDragging] = createSignal(false)
+  const [dragging, setDragging] = createSignal(false, { ownedWrite: true })
   const [indicatorPosition, setIndicatorPosition] = createSignal<Array<number | undefined>>([
     undefined,
     undefined,

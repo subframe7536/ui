@@ -3,8 +3,8 @@ import { createEffect, createSignal, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
-import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
+import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import {
   containFocusInContainer,
   focusContent,
@@ -155,7 +155,7 @@ export function createDialogPopupBehavior(
         if (!isTopOverlay(ctx.layerEntry)) {
           return
         }
-        const details = createChangeEventDetails(
+        const details = createOverlayChangeEventDetails(
           REASONS.escapeKey,
           event,
           untrack(ctx.triggerElement),
@@ -182,7 +182,11 @@ export function createDialogPopupBehavior(
           }
           ctx.setOpen(
             false,
-            createChangeEventDetails(REASONS.outsidePress, event, untrack(ctx.triggerElement)),
+            createOverlayChangeEventDetails(
+              REASONS.outsidePress,
+              event,
+              untrack(ctx.triggerElement),
+            ),
           )
         },
       })

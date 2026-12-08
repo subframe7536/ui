@@ -7,7 +7,7 @@ describe('comboboxPortalContext', () => {
   it('defaults to false outside Combobox.Portal', () => {
     let keepMounted: boolean | undefined
     function Probe() {
-      keepMounted = useComboboxPortalContext()
+      keepMounted = useComboboxPortalContext().keepMounted
       return null
     }
     render(() => <Probe />)

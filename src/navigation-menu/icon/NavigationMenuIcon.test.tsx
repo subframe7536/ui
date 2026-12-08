@@ -56,7 +56,9 @@ describe('<NavigationMenu.Icon />', () => {
             <NavigationMenu.Icon />
           </NavigationMenu.Root>
         )),
-      ).toThrow('Base UI: NavigationMenuItem parts must be used within a <NavigationMenu.Item>.')
+      ).toThrow(
+        '@subf/ui: NavigationMenuItemContext is missing. Ensure it is rendered within <NavigationMenuItemProvider>.',
+      )
     } finally {
       errorSpy.mockRestore()
       warnSpy.mockRestore()

@@ -92,6 +92,8 @@ describe('<Accordion.Item />', () => {
   })
 
   it('throws when rendered outside Accordion.Root', () => {
-    expect(() => render(() => <Accordion.Item />)).toThrow(/useAccordionRootContext must be used/)
+    expect(() => render(() => <Accordion.Item />)).toThrow(
+      /@subf\/ui: AccordionRootContext is missing/,
+    )
   })
 })

@@ -6,13 +6,8 @@ export interface MenuPortalContextValue {
   keepMounted: Accessor<boolean>
 }
 
-const [MenuPortalProvider, useMenuPortalContext] = createContextProvider<MenuPortalContextValue>(
-  'MenuPortal',
-  {
-    missingMessage:
-      'Base UI: MenuPortalContext is missing. Menu portal parts must be placed within <Menu.Portal>.',
-  },
-)
+const [MenuPortalProvider, useMenuPortalContext] =
+  createContextProvider<MenuPortalContextValue>('MenuPortal')
 
 export { MenuPortalProvider, useMenuPortalContext }
 

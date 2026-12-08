@@ -97,8 +97,9 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
       container.scrollTop = next
     }
 
-    syncVisibility()
-    if (untrack(visible)) {
+    const nextVisible = computeVisible(container)
+    setVisible(nextVisible)
+    if (nextVisible) {
       scrollTimeout.start(SCROLL_INTERVAL_MS, stepScroll)
     }
   }

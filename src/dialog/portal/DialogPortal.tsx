@@ -35,7 +35,13 @@ export function DialogPortal(props: DialogPortalProps): JSX.Element {
 
   return (
     <Show when={shouldRender()}>
-      <DialogPortalProvider value={true}>
+      <DialogPortalProvider
+        value={{
+          get keepMounted() {
+            return keepMounted()
+          },
+        }}
+      >
         <Portal mount={props.container ?? undefined}>
           <Render defaultTag="div" {...rest} ref={props.ref} />
         </Portal>

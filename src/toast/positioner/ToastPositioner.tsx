@@ -11,7 +11,7 @@ import { useToastProviderContext } from '../provider/ToastProviderContext'
 import * as ToastRootCssVars from '../root/ToastRootCssVars'
 import type { ToastObject } from '../useToastManager'
 
-import { ToastPositionerContext } from './ToastPositionerContext'
+import { ToastPositionerProvider } from './ToastPositionerContext'
 
 export type ToastCollisionBoundary =
   | 'clipping-ancestors'
@@ -116,6 +116,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   const [arrowData, setArrowData] = createSignal<FloatingArrowData | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('top')
   const [align, setAlign] = createSignal<Align>('center')
+  const [anchorHidden, setAnchorHidden] = createSignal(false)
 
   const toast = () => props.toast
   const positionerProps = () => toast().positionerProps
@@ -167,6 +168,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     overlap: () => Boolean(props.sticky ?? positionerProps()?.sticky),
     sameWidth: () => false,
     onArrowPositionChange: setArrowData,
+    onAnchorHiddenChange: setAnchorHidden,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
       setSide(parsed.side)
@@ -191,7 +193,9 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     get align() {
       return align()
     },
-    anchorHidden: false,
+    get anchorHidden() {
+      return anchorHidden()
+    },
   }
 
   const baseStyle = (): JSX.CSSProperties => {
@@ -224,7 +228,7 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   )
 
   return (
-    <ToastPositionerContext
+    <ToastPositionerProvider
       value={{
         side,
         align,
@@ -239,11 +243,12 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
         role="presentation"
         data-side={side()}
         data-align={align()}
+        data-anchor-hidden={anchorHidden()}
         {...rest}
         ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
         baseStyle={baseStyle()}
       />
-    </ToastPositionerContext>
+    </ToastPositionerProvider>
   )
 }
 

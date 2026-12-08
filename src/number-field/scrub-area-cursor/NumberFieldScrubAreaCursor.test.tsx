@@ -57,7 +57,7 @@ describe('<NumberField.ScrubAreaCursor />', () => {
           <NumberField.ScrubAreaCursor />
         </NumberField.Root>
       )),
-    ).toThrow(/useNumberFieldScrubAreaContext/)
+    ).toThrow(/@subf\/ui: NumberFieldScrubAreaContext is missing/)
   })
 
   it('renders cursor in document.body while scrubbing with mouse and removes it on pointerup', async () => {

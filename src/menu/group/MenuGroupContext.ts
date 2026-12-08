@@ -8,13 +8,8 @@ export interface MenuGroupContextValue {
   setLabelId: (id: string | undefined) => void
 }
 
-const [MenuGroupProvider, useMenuGroupContext] = createContextProvider<MenuGroupContextValue>(
-  'MenuGroup',
-  {
-    missingMessage:
-      'Base UI: MenuGroupContext is missing. Menu group parts must be placed within <Menu.Group>.',
-  },
-)
+const [MenuGroupProvider, useMenuGroupContext] =
+  createContextProvider<MenuGroupContextValue>('MenuGroup')
 
 export { MenuGroupProvider, useMenuGroupContext }
 

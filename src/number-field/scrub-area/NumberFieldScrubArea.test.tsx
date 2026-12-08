@@ -598,4 +598,52 @@ describe('<NumberField.ScrubArea />', () => {
     expect(handleLabelClick).toHaveBeenCalledTimes(1)
     expect(handleScrubAreaClick).toHaveBeenCalledTimes(1)
   })
+
+  it('calls exitPointerLock if async requestPointerLock resolves after pointerup', async () => {
+    let resolveLock!: () => void
+    const exitPointerLock = vi.fn<() => void>()
+    const origExit = document.exitPointerLock
+    const origRequest = document.body.requestPointerLock
+    Object.defineProperty(document, 'exitPointerLock', {
+      configurable: true,
+      value: exitPointerLock,
+    })
+
+    try {
+      render(() => (
+        <NumberField.Root defaultValue={0}>
+          <NumberField.ScrubArea data-testid="scrub" />
+          <NumberField.Input />
+        </NumberField.Root>
+      ))
+
+      const scrub = screen.getByTestId('scrub')
+      Object.defineProperty(document.body, 'requestPointerLock', {
+        configurable: true,
+        value: () =>
+          new Promise<void>((resolve) => {
+            resolveLock = resolve
+          }),
+      })
+
+      fireEvent.pointerDown(scrub, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 })
+      fireEvent.pointerUp(window, { button: 0, pointerType: 'mouse' })
+      exitPointerLock.mockClear()
+
+      resolveLock()
+      await Promise.resolve()
+      await Promise.resolve()
+
+      expect(exitPointerLock).toHaveBeenCalledTimes(1)
+    } finally {
+      Object.defineProperty(document, 'exitPointerLock', {
+        configurable: true,
+        value: origExit,
+      })
+      Object.defineProperty(document.body, 'requestPointerLock', {
+        configurable: true,
+        value: origRequest,
+      })
+    }
+  })
 })

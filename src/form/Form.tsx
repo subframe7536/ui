@@ -91,7 +91,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
   const submittedRef = { current: false }
   const submitCountRef = { current: 0 }
 
-  const [errors, setErrors] = createSignal<FormErrors>(untrack(() => props.errors) ?? EMPTY_ERRORS)
+  const [errors, setErrors] = createSignal<FormErrors>(() => props.errors ?? EMPTY_ERRORS)
 
   const validationMode = (): FormValidationMode => props.validationMode ?? 'onSubmit'
 
@@ -122,13 +122,6 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     }
     return hasInvalid
   }
-
-  createEffect(
-    () => props.errors,
-    (nextErrors) => {
-      setErrors(nextErrors ?? EMPTY_ERRORS)
-    },
-  )
 
   createEffect(
     () => errors(),
@@ -187,6 +180,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
     elementRef,
     formRef,
     validationMode,
+    hasProvider: true,
     errors,
     clearErrors,
     submitCountRef,

@@ -10,9 +10,6 @@ export interface MenuPositionerContextValue {
 }
 
 const [MenuPositionerProvider, useMenuPositionerContext] =
-  createContextProvider<MenuPositionerContextValue>('MenuPositioner', {
-    missingMessage:
-      'Base UI: MenuPositionerContext is missing. Menu positioner parts must be placed within <Menu.Positioner>.',
-  })
+  createContextProvider<MenuPositionerContextValue>('MenuPositioner')
 
 export { MenuPositionerProvider, useMenuPositionerContext }

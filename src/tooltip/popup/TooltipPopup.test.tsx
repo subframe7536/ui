@@ -43,7 +43,7 @@ describe('<Tooltip.Popup />', () => {
     ))
     expect(caught).toBeInstanceOf(Error)
     expect((caught as Error).message).toBe(
-      'Base UI: TooltipPositionerContext is missing. TooltipPositioner parts must be placed within <Tooltip.Positioner>.',
+      '@subf/ui: TooltipPositionerContext is missing. Ensure it is rendered within <TooltipPositionerProvider>.',
     )
   })
 

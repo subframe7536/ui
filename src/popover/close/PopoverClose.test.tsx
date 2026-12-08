@@ -212,7 +212,7 @@ describe('<Popover.Close />', () => {
 
   it('throws when rendered outside Popover.Root', () => {
     expect(() => render(() => <Popover.Close>Close</Popover.Close>)).toThrow(
-      /usePopoverContext must be used/,
+      /@subf\/ui: PopoverContext is missing/,
     )
   })
 })

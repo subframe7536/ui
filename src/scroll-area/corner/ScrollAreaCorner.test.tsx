@@ -105,7 +105,7 @@ describe('<ScrollArea.Corner />', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     expect(() => render(() => <ScrollArea.Corner />)).toThrow(
-      /useScrollAreaRootContext must be used/,
+      /@subf\/ui: ScrollAreaRootContext is missing/,
     )
   })
 })

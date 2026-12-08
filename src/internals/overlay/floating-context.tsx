@@ -1,7 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createContext, untrack, useContext } from 'solid-js'
+import { untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
+import { createContextProvider } from '../create-context-provider'
 import type { Align, Side } from '../types'
 
 export type FloatingOverlayOwner = 'Popover' | 'Tooltip' | 'PreviewCard' | 'NavigationMenu'
@@ -19,42 +20,19 @@ export interface OverlayPositionerContextValue {
   setArrowElement: (element: HTMLElement | undefined) => void
 }
 
-const PORTAL_MISSING_MESSAGES: Record<FloatingOverlayOwner, string> = {
-  Popover: 'Base UI: usePopoverPortalContext must be used inside <PopoverPortalProvider>.',
-  Tooltip: 'Base UI: <Tooltip.Portal> is missing.',
-  PreviewCard: 'Base UI: <PreviewCard.Portal> is missing.',
-  NavigationMenu: 'Base UI: <NavigationMenu.Portal> is missing.',
-}
+const PORTAL_CONTEXTS = {
+  Popover: createContextProvider<OverlayPortalContextValue>('PopoverPortal'),
+  Tooltip: createContextProvider<OverlayPortalContextValue>('TooltipPortal'),
+  PreviewCard: createContextProvider<OverlayPortalContextValue>('PreviewCardPortal'),
+  NavigationMenu: createContextProvider<OverlayPortalContextValue>('NavigationMenuPortal'),
+} as const
 
-const POSITIONER_MISSING_MESSAGES: Record<FloatingOverlayOwner, string> = {
-  Popover: 'Base UI: usePopoverPositionerContext must be used inside <PopoverPositionerProvider>.',
-  Tooltip:
-    'Base UI: TooltipPositionerContext is missing. TooltipPositioner parts must be placed within <Tooltip.Positioner>.',
-  PreviewCard:
-    'Base UI: PreviewCardPositionerContext is missing. PreviewCardPositioner parts must be placed within <PreviewCard.Positioner>.',
-  NavigationMenu:
-    'Base UI: NavigationMenuPositionerContext is missing. NavigationMenuPositioner parts must be placed within <NavigationMenu.Positioner>.',
-}
-
-const PORTAL_CONTEXTS: Record<
-  FloatingOverlayOwner,
-  ReturnType<typeof createContext<OverlayPortalContextValue | null>>
-> = {
-  Popover: createContext<OverlayPortalContextValue | null>(null),
-  Tooltip: createContext<OverlayPortalContextValue | null>(null),
-  PreviewCard: createContext<OverlayPortalContextValue | null>(null),
-  NavigationMenu: createContext<OverlayPortalContextValue | null>(null),
-}
-
-const POSITIONER_CONTEXTS: Record<
-  FloatingOverlayOwner,
-  ReturnType<typeof createContext<OverlayPositionerContextValue | null>>
-> = {
-  Popover: createContext<OverlayPositionerContextValue | null>(null),
-  Tooltip: createContext<OverlayPositionerContextValue | null>(null),
-  PreviewCard: createContext<OverlayPositionerContextValue | null>(null),
-  NavigationMenu: createContext<OverlayPositionerContextValue | null>(null),
-}
+const POSITIONER_CONTEXTS = {
+  Popover: createContextProvider<OverlayPositionerContextValue>('PopoverPositioner'),
+  Tooltip: createContextProvider<OverlayPositionerContextValue>('TooltipPositioner'),
+  PreviewCard: createContextProvider<OverlayPositionerContextValue>('PreviewCardPositioner'),
+  NavigationMenu: createContextProvider<OverlayPositionerContextValue>('NavigationMenuPositioner'),
+} as const
 
 /**
  * Provides portal mount state (`keepMounted`) scoped to the owning overlay primitive.
@@ -64,8 +42,9 @@ export function OverlayPortalProvider(props: {
   value: OverlayPortalContextValue
   children: JSX.Element
 }): JSX.Element {
-  const Context = PORTAL_CONTEXTS[untrack(() => props.owner)]
-  return <Context value={props.value}>{props.children}</Context>
+  const [Provider] = PORTAL_CONTEXTS[untrack(() => props.owner)]
+  const value = untrack(() => props.value)
+  return <Provider value={value}>{props.children}</Provider>
 }
 
 export function useOverlayPortalContext(
@@ -80,11 +59,8 @@ export function useOverlayPortalContext(
   owner: FloatingOverlayOwner,
   optional = false,
 ): OverlayPortalContextValue | undefined {
-  const value = useContext(PORTAL_CONTEXTS[owner])
-  if (!value && !optional) {
-    throw new Error(PORTAL_MISSING_MESSAGES[owner])
-  }
-  return value ?? undefined
+  const [, useOwnerContext] = PORTAL_CONTEXTS[owner]
+  return useOwnerContext(optional)
 }
 
 /**
@@ -95,8 +71,9 @@ export function OverlayPositionerProvider(props: {
   value: OverlayPositionerContextValue
   children: JSX.Element
 }): JSX.Element {
-  const Context = POSITIONER_CONTEXTS[untrack(() => props.owner)]
-  return <Context value={props.value}>{props.children}</Context>
+  const [Provider] = POSITIONER_CONTEXTS[untrack(() => props.owner)]
+  const value = untrack(() => props.value)
+  return <Provider value={value}>{props.children}</Provider>
 }
 
 export function useOverlayPositionerContext(
@@ -111,9 +88,6 @@ export function useOverlayPositionerContext(
   owner: FloatingOverlayOwner,
   optional = false,
 ): OverlayPositionerContextValue | undefined {
-  const value = useContext(POSITIONER_CONTEXTS[owner])
-  if (!value && !optional) {
-    throw new Error(POSITIONER_MISSING_MESSAGES[owner])
-  }
-  return value ?? undefined
+  const [, useOwnerContext] = POSITIONER_CONTEXTS[owner]
+  return useOwnerContext(optional)
 }

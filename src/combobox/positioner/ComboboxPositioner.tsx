@@ -4,6 +4,7 @@ import { createEffect, createMemo, createSignal, omit } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { useFloatingPosition } from '../../internals/overlay/floating'
+import type { FloatingArrowData } from '../../internals/overlay/floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { Render } from '../../internals/render'
 import type {
@@ -122,6 +123,8 @@ export interface ComboboxPositionerProps extends BaseUIComponentProps<
 export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const [el, setEl] = createSignal<HTMLElement>()
+  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
+  const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
 
   const positionerRef = createElementSetterRef(ctx.setPositionerElement, ctx.positionerElement)
 
@@ -178,6 +181,10 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
       ctx.setSide(parsed.side)
       ctx.setAlign(parsed.align)
     },
+    arrowElement: arrowEl,
+    arrowPadding: () => props.arrowPadding ?? 5,
+    onArrowPositionChange: setArrowData,
+    onAnchorHiddenChange: ctx.setAnchorHidden,
     onPositionedChange() {},
   })
 
@@ -198,7 +205,7 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
       return empty()
     },
     get instant() {
-      return undefined
+      return ctx.instantType()
     },
   }
 
@@ -234,6 +241,8 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         side: ctx.side,
         align: ctx.align,
         anchorHidden: ctx.anchorHidden,
+        setArrowElement: setArrowEl,
+        arrowData,
       }}
     >
       <Render

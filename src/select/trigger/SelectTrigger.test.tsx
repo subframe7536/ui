@@ -9,7 +9,7 @@ describe('select.Trigger', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     try {
-      expect(() => render(() => <Select.Trigger />)).toThrow(/useSelectContext must be used/)
+      expect(() => render(() => <Select.Trigger />)).toThrow(/@subf\/ui: SelectContext is missing/)
     } finally {
       errorSpy.mockRestore()
     }

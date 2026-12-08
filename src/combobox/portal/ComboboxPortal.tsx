@@ -6,7 +6,7 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
 
-import { ComboboxPortalContextProvider } from './ComboboxPortalContext'
+import { ComboboxPortalProvider } from './ComboboxPortalContext'
 
 export interface ComboboxPortalState extends Record<string, unknown> {}
 
@@ -36,11 +36,17 @@ export function ComboboxPortal(props: ComboboxPortalProps): JSX.Element {
 
   return (
     <Show when={keepMounted() || ctx.mounted()}>
-      <ComboboxPortalContextProvider value={keepMounted}>
+      <ComboboxPortalProvider
+        value={{
+          get keepMounted() {
+            return keepMounted()
+          },
+        }}
+      >
         <Portal mount={props.container ?? undefined}>
           <Render defaultTag="div" {...rest} ref={props.ref} />
         </Portal>
-      </ComboboxPortalContextProvider>
+      </ComboboxPortalProvider>
     </Show>
   )
 }

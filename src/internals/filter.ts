@@ -1,5 +1,5 @@
 import { stringifyAsLabel } from './item-equality'
-import { stringifyLocale } from './number-format'
+import { serializeSortedOptions, stringifyLocale } from './number-format'
 
 export { stringifyLocale }
 
@@ -18,10 +18,12 @@ export function getFilter(options: GetFilterParameters = {}): Filter {
     ...restOptions,
   }
 
-  const cacheKey = `${stringifyLocale(locale)}|${JSON.stringify(collatorOptions)}`
+  const cacheKey = `${stringifyLocale(locale)}|${serializeSortedOptions(collatorOptions)}`
   const cachedFilter = filterCache.get(cacheKey)
 
   if (cachedFilter) {
+    filterCache.delete(cacheKey)
+    filterCache.set(cacheKey, cachedFilter)
     return cachedFilter
   }
 

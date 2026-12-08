@@ -35,7 +35,7 @@ describe('<Toolbar.Link />', () => {
     expect(() =>
       render(() => <Toolbar.Link href="https://base-ui.com">Orphan</Toolbar.Link>),
     ).toThrow(
-      'Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.',
+      '@subf/ui: ToolbarRootContext is missing. Ensure it is rendered within <ToolbarRootProvider>.',
     )
   })
 

@@ -146,12 +146,16 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
     updateCursorTransform(virtualCursor, initialCoords.x, initialCoords.y)
   }
 
+  let disposed = false
+  onCleanup(() => {
+    disposed = true
+  })
+
   // Register global scrubbing pointer listeners while actively scrubbing.
   createEffect(
     () => [isScrubbing(), root.state.disabled, root.state.readOnly] as const,
     ([scrubbing, disabled, readOnly]) => {
-      const inputEl = untrack(root.inputElement)
-      if (!inputEl || disabled || readOnly || !scrubbing) {
+      if (disabled || readOnly || !scrubbing) {
         return
       }
 
@@ -239,7 +243,7 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
         }
       }
 
-      const win = inputEl.ownerDocument?.defaultView ?? window
+      const win = (root.inputElement() ?? scrubAreaEl())?.ownerDocument?.defaultView ?? window
       const unsubUp = attachEventListener(win, 'pointerup', handleScrubPointerUp, true)
       const unsubMove = attachEventListener(win, 'pointermove', handleScrubPointerMove, true)
 
@@ -330,14 +334,20 @@ export function NumberFieldScrubArea(props: NumberFieldScrubAreaProps): JSX.Elem
         const doc = scrubAreaRef.current?.ownerDocument ?? document
         if (typeof doc.body?.requestPointerLock === 'function') {
           await doc.body.requestPointerLock()
+          if (disposed || !isScrubbingRef.current) {
+            doc.exitPointerLock?.()
+            return
+          }
           setIsPointerLockDenied(false)
-        } else {
+        } else if (!disposed) {
           setIsPointerLockDenied(true)
         }
       } catch {
-        setIsPointerLockDenied(true)
+        if (!disposed) {
+          setIsPointerLockDenied(true)
+        }
       } finally {
-        if (isScrubbingRef.current) {
+        if (!disposed && isScrubbingRef.current) {
           onScrubbingChange(true, event)
         }
       }

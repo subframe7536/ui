@@ -16,10 +16,7 @@ export interface ToolbarRootContextValue {
 }
 
 export const [ToolbarRootContextProvider, useToolbarRootContext] =
-  createContextProvider<ToolbarRootContextValue>('ToolbarRoot', {
-    missingMessage:
-      'Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.',
-  })
+  createContextProvider<ToolbarRootContextValue>('ToolbarRoot')
 
 export function useToolbarCompositeItem(
   element: Accessor<HTMLElement | null>,

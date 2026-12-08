@@ -155,10 +155,7 @@ export function LabelableProvider(props: LabelableProviderProps): JSX.Element {
     return current === undefined ? defaultControlId : current
   }
 
-  // Effects do not run on the server, so fall back to the deterministic default label id
-  // when `isServer` is true. A registered client id always wins once effects execute.
-  const labelId: Accessor<string | undefined> = () =>
-    labelIdState() ?? (isServer ? defaultLabelId : undefined)
+  const labelId: Accessor<string | undefined> = () => labelIdState()
 
   const registerControlId = (source: symbol, nextId: string | null | undefined): void => {
     if (nextId === undefined) {
@@ -306,10 +303,6 @@ export function useLabelableId(params: UseLabelableIdParameters = {}): UseLabela
 
     if (enabled && context.hasProvider) {
       const registeredControlId = context.controlId()
-      // On SSR, effects do not run, so prefer an explicit string `id` if provided.
-      if (isServer && typeof id === 'string' && id) {
-        return id
-      }
       if (typeof registeredControlId === 'string' && registeredControlId) {
         return registeredControlId
       }

@@ -305,6 +305,10 @@ export interface FieldRootContextValue {
    * and deriving validation attributes.
    */
   validation: FieldValidation
+  /**
+   * Whether a real `<Field.Root>` provider is present in the ancestor tree.
+   */
+  readonly hasProvider?: boolean
 }
 
 const NOOP = () => {}
@@ -313,7 +317,15 @@ const EMPTY_OBJECT: Record<string, unknown> = Object.freeze({})
 /**
  * Default fallback context value used when `useFieldRootContext()` is called outside `<Field.Root>`.
  */
+function createNoopInputsMap(): FieldRegisteredInputs {
+  const empty = new Map<HTMLInputElement, FieldRegisteredInput>()
+  empty.set = () => empty
+  empty.delete = () => false
+  return empty
+}
+
 export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
+  hasProvider: false,
   invalid: () => undefined,
   name: () => undefined,
   validityData: () => DEFAULT_FIELD_VALIDITY_DATA,
@@ -323,7 +335,12 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
   setDirty: NOOP,
   setFilled: NOOP,
   setFocused: NOOP,
-  focusOwnerRef: { current: undefined },
+  focusOwnerRef: {
+    get current() {
+      return undefined
+    },
+    set current(_value: unknown) {},
+  },
   validationMode: () => 'onSubmit',
   shouldValidateOnChange: () => false,
   state: DEFAULT_FIELD_ROOT_STATE,
@@ -333,8 +350,13 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
       _disabled: boolean,
       props: TProps = EMPTY_OBJECT as TProps,
     ) => props as TProps & FieldAriaProps) as FieldValidation['getValidationProps'],
-    inputRef: { current: null },
-    registeredInputs: new Map(),
+    inputRef: {
+      get current() {
+        return null
+      },
+      set current(_value: HTMLInputElement | null) {},
+    },
+    registeredInputs: createNoopInputsMap(),
     registerInput: NOOP,
     getInputControl: () => null,
     commit: async () => {},
@@ -343,17 +365,13 @@ export const DEFAULT_FIELD_ROOT_CONTEXT: FieldRootContextValue = {
 }
 
 const [FieldRootContextProvider, useRawFieldRootContext] =
-  createContextProvider<FieldRootContextValue>('FieldRoot', {
-    missingMessage:
-      '@subf/ui: FieldRootContext is missing. Field parts must be placed within <Field.Root>.',
-  })
+  createContextProvider<FieldRootContextValue>('FieldRoot')
 
 export { FieldRootContextProvider }
 
 /**
  * Alias for `FieldRootContextProvider` matching upstream Base UI context naming.
  */
-export const FieldRootContext = FieldRootContextProvider
 
 export function useOptionalFieldRootContext(): FieldRootContextValue | undefined {
   return useRawFieldRootContext(true)
@@ -384,7 +402,10 @@ export function useSetFieldFocused(
   focusTarget: Accessor<Element | null | undefined> | { current: Element | null },
   onFocusedChange?: ((focused: boolean) => void) | undefined,
 ): (focused: boolean) => void {
-  const { setFocused, focusOwnerRef } = useFieldRootContext()
+  const fieldCtx = useFieldRootContext()
+  const { setFocused } = fieldCtx
+  const focusOwnerRef: { current: unknown } =
+    fieldCtx.hasProvider !== false ? fieldCtx.focusOwnerRef : { current: undefined }
 
   const readDisabled = (): boolean =>
     Boolean(typeof disabled === 'function' ? disabled() : disabled)

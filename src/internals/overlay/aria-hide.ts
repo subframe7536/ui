@@ -29,6 +29,17 @@ export function acquireAriaHideOutside(
     ariaHideLayers.set(ownerDocument, layers)
   }
   const hiddenElements = new Set<Element>()
+  const temporarilyUnhiddenAncestors = new Set<Element>()
+
+  for (const ancestor of getComposedElementAncestors(target)) {
+    if (ancestor === root) {
+      break
+    }
+    if (ariaHiddenStates.has(ancestor) && ancestor.getAttribute('aria-hidden') === 'true') {
+      ancestor.removeAttribute('aria-hidden')
+      temporarilyUnhiddenAncestors.add(ancestor)
+    }
+  }
 
   const hide = (element: Element): void => {
     if (hiddenElements.has(element)) {
@@ -136,6 +147,13 @@ export function acquireAriaHideOutside(
 
     released = true
     observer.disconnect()
+
+    for (const ancestor of temporarilyUnhiddenAncestors) {
+      if (ariaHiddenStates.has(ancestor)) {
+        ancestor.setAttribute('aria-hidden', 'true')
+      }
+    }
+    temporarilyUnhiddenAncestors.clear()
 
     for (const element of hiddenElements) {
       const state = ariaHiddenStates.get(element)

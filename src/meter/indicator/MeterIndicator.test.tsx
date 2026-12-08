@@ -101,6 +101,8 @@ describe('<Meter.Indicator />', () => {
   })
 
   it('throws when rendered outside Meter.Root', () => {
-    expect(() => render(() => <Meter.Indicator />)).toThrow(/useMeterRootContext must be used/)
+    expect(() => render(() => <Meter.Indicator />)).toThrow(
+      /@subf\/ui: MeterRootContext is missing/,
+    )
   })
 })

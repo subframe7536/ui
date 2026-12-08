@@ -7,7 +7,6 @@ import {
   DEFAULT_FIELD_ROOT_STATE,
   DEFAULT_FIELD_VALIDITY_DATA,
   DEFAULT_VALIDITY_STATE,
-  FieldRootContext,
   FieldRootContextProvider,
   useFieldRootContext,
   useSetFieldFocused,
@@ -147,12 +146,12 @@ describe('field-root-context', () => {
     }
 
     expect(() => render(() => <StrictConsumer />)).toThrow(
-      '@subf/ui: FieldRootContext is missing. Field parts must be placed within <Field.Root>.',
+      '@subf/ui: FieldRootContext is missing. Ensure it is rendered within <FieldRootProvider>.',
     )
   })
 
   it('propagates reactive state updates for name, disabled, validationMode, dirty, touched, filled, focused, and valid', () => {
-    expect(FieldRootContext).toBe(FieldRootContextProvider)
+    expect(FieldRootContextProvider).toBe(FieldRootContextProvider)
 
     const mock = createMockFieldContext({
       name: 'email',
@@ -270,13 +269,13 @@ describe('field-root-context', () => {
     }
 
     render(() => (
-      <FieldRootContext value={mock.contextValue}>
+      <FieldRootContextProvider value={mock.contextValue}>
         <ControlA />
         <Show when={showSecond()}>
           <ControlB />
         </Show>
         <Status />
-      </FieldRootContext>
+      </FieldRootContextProvider>
     ))
 
     const inputA = screen.getByTestId('control-a') as HTMLInputElement

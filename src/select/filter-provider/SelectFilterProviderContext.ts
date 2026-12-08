@@ -82,9 +82,13 @@ export interface SelectFilterProviderContextValue {
     | undefined
 }
 
+export interface SelectFilterProviderScopeValue {
+  config: SelectFilterProviderContextValue | null
+}
+
 export const [SelectFilterProviderContextProvider, useSelectFilterProviderContext] =
-  createContextProvider<SelectFilterProviderContextValue | null>('SelectFilterProvider', {
-    defaultValue: null,
+  createContextProvider<SelectFilterProviderScopeValue>('SelectFilterProvider', {
+    optional: true,
   })
 
 export interface SelectFilterContextValue {

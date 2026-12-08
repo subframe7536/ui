@@ -35,7 +35,7 @@ describe('<Toolbar.Input />', () => {
 
   it('throws when rendered outside Toolbar.Root', () => {
     expect(() => render(() => <Toolbar.Input defaultValue="" />)).toThrow(
-      'Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.',
+      '@subf/ui: ToolbarRootContext is missing. Ensure it is rendered within <ToolbarRootProvider>.',
     )
   })
 

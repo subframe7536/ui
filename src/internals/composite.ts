@@ -346,9 +346,19 @@ export function createCompositeNavigation<T extends CompositeItem>(
     return def
   })
 
+  const firstEnabledIndex = createMemo(() => {
+    const list = collection.items()
+    for (let i = 0; i < list.length; i += 1) {
+      if (!list[i]?.disabled?.()) {
+        return i
+      }
+    }
+    return -1
+  })
+
   const setActiveIndex = (index: number): void => {
     setOverrideState({ index, forDefault: untrack(defaultIndex) })
-    const currentItems = untrack(collection.items)
+    const currentItems = untrack(() => latest(collection.items))
     untrack(() => options.onActiveIndexChange?.(index, currentItems[index]))
   }
 
@@ -365,8 +375,7 @@ export function createCompositeNavigation<T extends CompositeItem>(
     if (current >= 0 && current < list.length && !list[current]?.disabled?.()) {
       return current === index ? 0 : -1
     }
-    const firstEnabled = findBoundaryEnabledIndex(list, false)
-    return firstEnabled === index ? 0 : -1
+    return firstEnabledIndex() === index ? 0 : -1
   }
 
   function handleKeyDown(event: KeyboardEvent): boolean {
