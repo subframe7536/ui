@@ -106,7 +106,7 @@ export function ShowcaseGrid(): JSX.Element {
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:border-r dark:border-neutral-700">
           <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
-          <CellHeader index="01" title="Notifications" href="/components/switch" />
+          <CellHeader index="01" title="Switches & State" href="/components/switch" />
           <div class="flex flex-1 flex-col justify-between p-6">
             <div>
               <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
@@ -156,7 +156,7 @@ export function ShowcaseGrid(): JSX.Element {
 
         <div class="relative flex min-w-0 flex-col border-b border-neutral-300 lg:border-r dark:border-neutral-700">
           <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
-          <CellHeader index="02" title="Account Access" href="/components/tabs" />
+          <CellHeader index="02" title="Tabs & Forms" href="/components/tabs" />
           <div class="flex flex-1 flex-col p-6">
             <Tabs.Root defaultValue="signin" class="flex flex-1 flex-col">
               <Tabs.List class="relative flex border-b border-neutral-300 dark:border-neutral-700">
@@ -226,7 +226,7 @@ export function ShowcaseGrid(): JSX.Element {
 
         <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:border-r lg:border-r-0 dark:border-neutral-700">
           <GridNode class="hidden md:block lg:hidden -bottom-[4px] -right-[4px]" />
-          <CellHeader index="03" title="Share Document" href="/components/select" />
+          <CellHeader index="03" title="Select & Popover" href="/components/select" />
           <div class="flex flex-1 flex-col justify-between p-6">
             <div>
               <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
@@ -261,7 +261,12 @@ export function ShowcaseGrid(): JSX.Element {
                           </Select.Icon>
                         </Select.Trigger>
                         <Select.Portal>
-                          <Select.Positioner sideOffset={4} class="z-40 outline-none">
+                          <Select.Positioner
+                            alignItemWithTrigger={false}
+                            align="end"
+                            sideOffset={4}
+                            class="z-40 outline-none"
+                          >
                             <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) dark:border-neutral-600">
                               <Select.List class="outline-none">
                                 <For each={ROLE_OPTIONS}>
