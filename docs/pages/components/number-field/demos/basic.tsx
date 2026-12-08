@@ -19,11 +19,11 @@ export function NumberFieldBasicDemo() {
       </NumberField.ScrubArea>
 
       <NumberField.Group class="flex h-8">
-        <NumberField.Decrement class={`${stepperClasses} border-r-0`}>
+        <NumberField.Decrement class={[stepperClasses, 'border-r-0']}>
           <MinusIcon />
         </NumberField.Decrement>
         <NumberField.Input class="h-full w-[7ch] border border-neutral-950 bg-white px-2 text-left text-sm font-normal text-neutral-950 tabular-nums any-pointer-coarse:text-base dark:border-white dark:bg-neutral-950 dark:text-white focus:z-1 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white" />
-        <NumberField.Increment class={`${stepperClasses} border-l-0`}>
+        <NumberField.Increment class={[stepperClasses, 'border-l-0']}>
           <PlusIcon />
         </NumberField.Increment>
       </NumberField.Group>

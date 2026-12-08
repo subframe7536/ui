@@ -26,11 +26,7 @@ function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m2.5 8.5 4 4 7-9" />
     </svg>

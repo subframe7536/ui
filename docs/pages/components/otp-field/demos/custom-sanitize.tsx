@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { OTPField } from '@subf/ui/otp-field'
-import { createSignal, createUniqueId, For, onCleanup } from 'solid-js'
+import { Repeat, createSignal, createUniqueId, onSettled } from 'solid-js'
 
 const CODE_LENGTH = 6
-const SLOTS = Array.from({ length: CODE_LENGTH }, (_, index) => index)
 
 function normalizeRecoveryCode(value: string) {
   return value.toUpperCase()
@@ -16,7 +15,7 @@ function createInvalidFeedback() {
   let invalidTimeout: ReturnType<typeof setTimeout> | null = null
   let skipClearOnNextValueChange = false
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (invalidTimeout !== null) {
       clearTimeout(invalidTimeout)
     }
@@ -93,14 +92,17 @@ export function OTPFieldCustomSanitizeDemo(): JSX.Element {
         aria-describedby={descriptionId}
         class="flex w-full gap-2"
       >
-        <For each={SLOTS}>
+        <Repeat count={CODE_LENGTH}>
           {(index) => (
             <OTPField.Input
               class={[
                 'm-0 h-10 w-10 rounded-none border bg-white dark:bg-neutral-950 text-center font-inherit text-base font-normal text-neutral-950 transition-colors focus:outline-2 focus:-outline-offset-1 dark:text-white',
-                activeInvalidIndex() === index
-                  ? 'border-red-700 focus:outline-red-700 dark:border-red-400 dark:focus:outline-red-400'
-                  : 'border-neutral-950 focus:outline-neutral-950 dark:border-white dark:focus:outline-white',
+                {
+                  'border-red-700 focus:outline-red-700 dark:border-red-400 dark:focus:outline-red-400':
+                    activeInvalidIndex() === index,
+                  'border-neutral-950 focus:outline-neutral-950 dark:border-white dark:focus:outline-white':
+                    activeInvalidIndex() !== index,
+                },
               ]}
               aria-label={index === 0 ? undefined : `Character ${index + 1} of ${CODE_LENGTH}`}
               onFocus={() => {
@@ -108,7 +110,7 @@ export function OTPFieldCustomSanitizeDemo(): JSX.Element {
               }}
             />
           )}
-        </For>
+        </Repeat>
       </OTPField.Root>
       <p id={descriptionId} class="m-0 text-sm text-neutral-600 dark:text-neutral-400">
         Letters and digits only. Letters are converted to uppercase.

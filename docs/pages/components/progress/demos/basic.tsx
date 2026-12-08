@@ -1,19 +1,16 @@
 import { Progress } from '@subf/ui/progress'
-import { createEffect, createSignal } from 'solid-js'
+import { createSignal, onSettled } from 'solid-js'
 
 export function ProgressBasicDemo() {
   const [value, setValue] = createSignal(20)
 
   // Simulate changes
-  createEffect(
-    () => undefined,
-    () => {
-      const interval = setInterval(() => {
-        setValue((current) => Math.min(100, Math.round(current + Math.random() * 25)))
-      }, 1000)
-      return () => clearInterval(interval)
-    },
-  )
+  onSettled(() => {
+    const interval = setInterval(() => {
+      setValue((current) => Math.min(100, Math.round(current + Math.random() * 25)))
+    }, 1000)
+    return () => clearInterval(interval)
+  })
 
   return (
     <Progress.Root class="grid max-w-full w-60 grid-cols-2 gap-y-2" value={value()}>
