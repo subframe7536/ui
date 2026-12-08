@@ -59,17 +59,26 @@ const DISCLOSURE_ITEMS = [
 ] as const
 
 const hairlineButton =
-  'inline-flex h-8 items-center justify-center gap-1.5 border border-[var(--color-border)] bg-[var(--color-content)] px-3 text-[0.8125rem] font-medium text-[var(--color-foreground)] select-none transition-colors hover:bg-[var(--gray-s2)] active:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)'
+  'inline-flex h-8 items-center justify-center gap-1.5 border border-neutral-300 dark:border-neutral-700 bg-[var(--color-content)] px-3 text-[0.8125rem] font-medium text-[var(--color-foreground)] select-none transition-colors hover:bg-[var(--gray-s2)] active:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)'
 
 const primaryButton =
   'inline-flex h-8 items-center justify-center gap-1.5 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-3 text-[0.8125rem] font-medium text-[var(--color-content)] select-none transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)'
 
 const hairlineInput =
-  'h-8 w-full border border-[var(--color-border)] bg-[var(--color-content)] px-2.5 text-[0.8125rem] text-[var(--color-foreground)] placeholder:text-[var(--gray-p1)] focus:(border-[var(--color-foreground)] outline-none)'
+  'h-8 w-full border border-neutral-300 dark:border-neutral-700 bg-[var(--color-content)] px-2.5 text-[0.8125rem] text-[var(--color-foreground)] placeholder:text-[var(--gray-p1)] focus:(border-[var(--color-foreground)] outline-none)'
+
+function GridNode(props: { class: string }): JSX.Element {
+  return (
+    <span
+      aria-hidden="true"
+      class={`pointer-events-none absolute z-10 size-[7px] border border-neutral-400 bg-[var(--color-content)] dark:border-neutral-500 ${props.class}`}
+    />
+  )
+}
 
 function CellHeader(props: { index: string; title: string; href: string }): JSX.Element {
   return (
-    <div class="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-3">
+    <div class="flex items-center justify-between border-b border-neutral-300 px-6 py-3 dark:border-neutral-700">
       <div class="flex items-center gap-2.5">
         <span class="font-mono text-[0.6875rem] text-[var(--gray-p1)]">{props.index}</span>
         <span class="text-[0.8125rem] font-medium text-[var(--color-foreground)]">
@@ -78,7 +87,7 @@ function CellHeader(props: { index: string; title: string; href: string }): JSX.
       </div>
       <a
         href={withBase(props.href)}
-        class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+        class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
       >
         <span>Docs</span>
         <span class="i-lucide:arrow-up-right size-3" />
@@ -94,15 +103,16 @@ export function ShowcaseGrid(): JSX.Element {
 
   return (
     <section aria-label="Live component previews">
-      <div class="grid grid-cols-1 divide-y divide-[var(--color-border)] md:grid-cols-2 lg:grid-cols-3">
-        <div class="flex flex-col md:border-r md:border-[var(--color-border)]">
+      <div class="grid grid-cols-1 divide-y divide-neutral-300 md:grid-cols-2 lg:grid-cols-3 dark:divide-neutral-700">
+        <div class="relative flex flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
+          <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="01" title="Notifications" href="/components/switch" />
           <div class="flex flex-1 flex-col justify-between p-6">
             <div>
               <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
                 Choose when you want to hear from us.
               </p>
-              <div class="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+              <div class="mt-4 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-neutral-700 dark:border-neutral-700">
                 <For each={NOTIFICATIONS}>
                   {(item) => (
                     <label class="flex cursor-pointer items-center justify-between gap-4 py-3 select-none">
@@ -114,9 +124,9 @@ export function ShowcaseGrid(): JSX.Element {
                       </div>
                       <Switch.Root
                         defaultChecked={item.defaultChecked}
-                        class="flex h-5 w-9 shrink-0 items-center border border-[var(--color-border)] bg-[var(--gray-s2)] p-0.5 transition-colors duration-150 data-[checked]:(border-[var(--color-foreground)] bg-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                        class="flex h-5 w-9 shrink-0 items-center border border-neutral-400 bg-neutral-300 p-0.5 transition-colors duration-150 data-[checked]:(border-neutral-900 bg-neutral-900) dark:border-neutral-600 dark:bg-neutral-600 dark:data-[checked]:(border-white bg-white) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
                       >
-                        <Switch.Thumb class="size-3.5 bg-[var(--color-foreground)] transition-[transform,background-color] duration-150 data-[checked]:(translate-x-4 bg-[var(--color-content)])" />
+                        <Switch.Thumb class="size-3.5 bg-white transition-transform duration-150 data-[checked]:translate-x-4 dark:bg-neutral-950" />
                       </Switch.Root>
                     </label>
                   )}
@@ -144,11 +154,12 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="flex flex-col lg:border-r lg:border-[var(--color-border)]">
+        <div class="relative flex flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+          <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="02" title="Account Access" href="/components/tabs" />
           <div class="flex flex-1 flex-col p-6">
             <Tabs.Root defaultValue="signin" class="flex flex-1 flex-col">
-              <Tabs.List class="relative flex border-b border-[var(--color-border)]">
+              <Tabs.List class="relative flex border-b border-neutral-300 dark:border-neutral-700">
                 <Tabs.Tab
                   value="signin"
                   class="relative z-1 px-3 pb-2.5 text-[0.8125rem] font-medium text-[var(--gray-t1)] outline-none select-none transition-colors hover:text-[var(--color-foreground)] data-[active]:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
@@ -176,7 +187,7 @@ export function ShowcaseGrid(): JSX.Element {
                 <label class="mt-1 flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[var(--color-foreground)] select-none">
                   <Checkbox.Root
                     defaultChecked
-                    class="flex size-4 shrink-0 items-center justify-center border border-[var(--color-border)] bg-[var(--color-content)] text-[var(--color-content)] transition-colors data-[checked]:(border-[var(--color-foreground)] bg-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                    class="flex size-4 shrink-0 items-center justify-center border border-neutral-400 bg-[var(--color-content)] text-[var(--color-content)] transition-colors data-[checked]:(border-[var(--color-foreground)] bg-[var(--color-foreground)]) dark:border-neutral-600 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
                   >
                     <Checkbox.Indicator class="flex items-center justify-center data-[unchecked]:hidden">
                       <span class="i-lucide:check size-3" />
@@ -213,19 +224,20 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="flex flex-col md:border-r md:border-[var(--color-border)] lg:border-r-0">
+        <div class="relative flex flex-col md:border-r md:border-neutral-300 lg:border-r-0 dark:md:border-neutral-700">
+          <GridNode class="hidden md:block lg:hidden -bottom-[4px] -right-[4px]" />
           <CellHeader index="03" title="Share Document" href="/components/select" />
           <div class="flex flex-1 flex-col justify-between p-6">
             <div>
               <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
                 Manage who can view or edit this workspace.
               </p>
-              <div class="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+              <div class="mt-4 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-neutral-700 dark:border-neutral-700">
                 <For each={MEMBERS}>
                   {(member) => (
                     <div class="flex items-center justify-between gap-3 py-2.5">
                       <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="flex size-7 shrink-0 items-center justify-center border border-[var(--color-border)] font-mono text-[0.6875rem] text-[var(--color-foreground)]">
+                        <span class="flex size-7 shrink-0 items-center justify-center border border-neutral-300 font-mono text-[0.6875rem] text-[var(--color-foreground)] dark:border-neutral-700">
                           {member.initials}
                         </span>
                         <div class="min-w-0">
@@ -241,7 +253,7 @@ export function ShowcaseGrid(): JSX.Element {
                       <Select.Root items={ROLE_OPTIONS} defaultValue={member.defaultRole}>
                         <Select.Trigger
                           aria-label={`Role for ${member.name}`}
-                          class="flex h-7 min-w-24 shrink-0 items-center justify-between gap-1.5 border border-[var(--color-border)] bg-[var(--color-content)] px-2 text-[0.75rem] text-[var(--color-foreground)] select-none transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+                          class="flex h-7 min-w-24 shrink-0 items-center justify-between gap-1.5 border border-neutral-300 bg-[var(--color-content)] px-2 text-[0.75rem] text-[var(--color-foreground)] select-none transition-colors hover:bg-[var(--gray-s2)] dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
                         >
                           <Select.Value />
                           <Select.Icon class="text-[var(--gray-t1)]">
@@ -250,7 +262,7 @@ export function ShowcaseGrid(): JSX.Element {
                         </Select.Trigger>
                         <Select.Portal>
                           <Select.Positioner sideOffset={4} class="z-40 outline-none">
-                            <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] border border-[var(--color-border)] bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                            <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) dark:border-neutral-600">
                               <Select.List class="outline-none">
                                 <For each={ROLE_OPTIONS}>
                                   {(role) => (
@@ -287,7 +299,7 @@ export function ShowcaseGrid(): JSX.Element {
                 </Popover.Trigger>
                 <Popover.Portal>
                   <Popover.Positioner sideOffset={6} class="z-40 outline-none">
-                    <Popover.Popup class="w-60 origin-[var(--transform-origin)] border border-[var(--color-border)] bg-[var(--color-popup)] p-3.5 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                    <Popover.Popup class="w-60 origin-[var(--transform-origin)] border border-neutral-400 bg-[var(--color-popup)] p-3.5 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0) dark:border-neutral-600">
                       <Popover.Title class="text-[0.8125rem] font-semibold">
                         Anyone with the link
                       </Popover.Title>
@@ -302,7 +314,8 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="flex flex-col lg:border-r lg:border-[var(--color-border)]">
+        <div class="relative flex flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+          <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="04" title="Sliders & Signals" href="/components/slider" />
           <div class="flex flex-1 flex-col justify-between p-6">
             <div class="flex flex-col gap-5">
@@ -319,7 +332,7 @@ export function ShowcaseGrid(): JSX.Element {
                   }}
                 >
                   <Slider.Control class="flex w-full touch-none items-center py-2 select-none">
-                    <Slider.Track class="h-1 w-full bg-[var(--gray-c2)]">
+                    <Slider.Track class="h-1 w-full bg-neutral-300 dark:bg-neutral-700">
                       <Slider.Indicator class="bg-[var(--color-foreground)]" />
                       <Slider.Thumb
                         aria-label="Surface opacity"
@@ -346,7 +359,7 @@ export function ShowcaseGrid(): JSX.Element {
                   }}
                 >
                   <Slider.Control class="flex w-full touch-none items-center py-2 select-none">
-                    <Slider.Track class="h-1 w-full bg-[var(--gray-c2)]">
+                    <Slider.Track class="h-1 w-full bg-neutral-300 dark:bg-neutral-700">
                       <Slider.Indicator class="bg-[var(--color-foreground)]" />
                       <Slider.Thumb
                         aria-label="Padding scale"
@@ -358,7 +371,7 @@ export function ShowcaseGrid(): JSX.Element {
               </div>
             </div>
 
-            <div class="mt-5 border border-[var(--color-border)] p-3">
+            <div class="mt-5 border border-neutral-300 p-3 dark:border-neutral-700">
               <div
                 class="border border-[var(--color-foreground)] text-[0.75rem] text-[var(--color-foreground)] transition-[padding,opacity] duration-100"
                 style={{
@@ -372,7 +385,8 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="flex flex-col md:border-r md:border-[var(--color-border)]">
+        <div class="relative flex flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
+          <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="05" title="Dialogs & Overlays" href="/components/dialog" />
           <div class="flex flex-1 flex-col justify-between p-6">
             <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
@@ -428,7 +442,7 @@ export function ShowcaseGrid(): JSX.Element {
               </AlertDialog.Root>
             </div>
 
-            <div class="border-t border-[var(--color-border)] pt-3 text-[0.75rem] text-[var(--gray-t1)]">
+            <div class="border-t border-neutral-300 pt-3 text-[0.75rem] text-[var(--gray-t1)] dark:border-neutral-700">
               Press <kbd class="font-mono text-[var(--color-foreground)]">Esc</kbd> to dismiss
               dialogs cleanly.
             </div>
@@ -440,7 +454,7 @@ export function ShowcaseGrid(): JSX.Element {
           <div class="flex flex-1 flex-col p-6">
             <Accordion.Root
               defaultValue={[DISCLOSURE_ITEMS[0].title]}
-              class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]"
+              class="divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-neutral-700 dark:border-neutral-700"
             >
               <For each={DISCLOSURE_ITEMS}>
                 {(item) => (
