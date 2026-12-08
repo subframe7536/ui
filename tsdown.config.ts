@@ -45,6 +45,7 @@ const componentEntries = {
   'toggle-group': './src/toggle-group/index.ts',
   toolbar: './src/toolbar/index.ts',
   tooltip: './src/tooltip/index.ts',
+  tree: './src/tree/index.ts',
 }
 
 const entry = {

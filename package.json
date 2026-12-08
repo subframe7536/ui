@@ -153,6 +153,9 @@
       "tooltip": [
         "./dist/tooltip.d.mts"
       ],
+      "tree": [
+        "./dist/tree.d.mts"
+      ],
       "types": [
         "./dist/types.d.mts"
       ]
@@ -368,6 +371,11 @@
       "types": "./dist/tooltip.d.mts",
       "solid": "./dist/tooltip.jsx",
       "default": "./dist/tooltip.mjs"
+    },
+    "./tree": {
+      "types": "./dist/tree.d.mts",
+      "solid": "./dist/tree.jsx",
+      "default": "./dist/tree.mjs"
     },
     "./types": {
       "types": "./dist/types.d.mts",
