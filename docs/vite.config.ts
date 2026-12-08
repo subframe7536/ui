@@ -4,6 +4,7 @@ import path from 'pathe'
 import { fileRouter } from 'solid-file-router/plugin'
 import { defineConfig } from 'vite'
 
+import { createDocsLlmsPlugin } from './build/llms.ts'
 import { createDocsMdxOptions } from './build/mdx.ts'
 import { createDocsSearchPlugin } from './build/search-index.ts'
 import unocfg from './unocss.config.ts'
@@ -20,10 +21,13 @@ function normalizeBase(raw?: string): string {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
 }
 
+const docsBase = normalizeBase(process.env.DOCS_BASE)
+
 export default defineConfig({
-  base: normalizeBase(process.env.DOCS_BASE),
+  base: docsBase,
   plugins: [
     createDocsSearchPlugin(docsRoot),
+    createDocsLlmsPlugin(docsRoot),
     {
       name: 'subf-ui-docs-demo-hmr',
       handleHotUpdate({ file, server }) {
@@ -53,7 +57,7 @@ export default defineConfig({
         ignore: ['**/demos/**'],
       },
       eager: ['/'],
-      mdx: createDocsMdxOptions(),
+      mdx: createDocsMdxOptions(docsBase),
       output: 'routes.d.ts',
       ssg: { enable: 'build-only', crawlLinks: false },
     }),

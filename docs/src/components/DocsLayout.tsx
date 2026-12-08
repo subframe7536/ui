@@ -36,8 +36,9 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
                   <li class="flex">
                     <a
                       href={withBase(item.href)}
+                      rel={item.external ? 'external' : undefined}
                       onClick={() => props.onNavigate?.()}
-                      data-active={isCurrent(item.href)}
+                      data-active={!item.external && isCurrent(item.href)}
                       class="-ml-2 block grow rounded-md data-[active]:bg-[var(--gray-c1)] px-2 py-1.5 font-normal text-[var(--color-foreground)] select-none hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-t2)]) focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
                     >
                       <span>{item.title}</span>

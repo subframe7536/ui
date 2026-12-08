@@ -212,6 +212,12 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
     }
     event.preventDefault()
 
+    if (entry.external) {
+      props.onOpenChange(false)
+      window.location.assign(withBase(entry.url))
+      return
+    }
+
     const [targetPath, targetHash] = entry.url.split('#')
     const currentPath = stripBase(location.pathname).replace(/\/+$/, '') || '/'
     props.onOpenChange(false)
@@ -312,6 +318,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                                   <a
                                     {...(itemProps as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}
                                     href={withBase(entry.url)}
+                                    rel={entry.external ? 'external' : undefined}
                                   />
                                 )}
                                 class="flex h-8 cursor-default items-center gap-1 rounded-md pr-2 pl-6 text-base leading-none font-normal text-[var(--gray-t2)] no-underline outline-none select-none data-[highlighted]:bg-[var(--gray-c1)]"

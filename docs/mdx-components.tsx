@@ -32,6 +32,14 @@ function HeadingLink(props: { id?: string; children?: JSX.Element }): JSX.Elemen
   )
 }
 
+function isStaticTextAssetHref(href?: string): boolean {
+  if (!href || !href.startsWith('/')) {
+    return false
+  }
+  const pathname = href.split('#')[0]?.split('?')[0] ?? ''
+  return pathname.endsWith('.txt') || pathname.endsWith('.md')
+}
+
 export const DOCS_MDX_COMPONENTS: MDXComponents = {
   wrapper: (props: MdxWrapperProps<DocFrontmatter>) => (
     <DocPage
@@ -81,13 +89,27 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
   ul: (props: JSX.HTMLAttributes<HTMLUListElement>) => <ul {...props} class="docs-ul" />,
   ol: (props: JSX.HTMLAttributes<HTMLOListElement>) => <ol {...props} class="docs-ol" />,
   li: (props: JSX.LiHTMLAttributes<HTMLLIElement>) => <li {...props} class="docs-li" />,
-  a: (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a
-      {...props}
-      href={typeof props.href === 'string' ? withBase(props.href) : props.href}
-      class="docs-a"
-    />
-  ),
+  a: (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+    const isExternalAsset = () =>
+      typeof props.href === 'string' && isStaticTextAssetHref(props.href)
+    const rel = () => {
+      if (!isExternalAsset()) {
+        return props.rel
+      }
+      if (typeof props.rel !== 'string' || !props.rel) {
+        return 'external'
+      }
+      return props.rel.includes('external') ? props.rel : `${props.rel} external`
+    }
+    return (
+      <a
+        {...props}
+        href={typeof props.href === 'string' ? withBase(props.href) : props.href}
+        rel={rel()}
+        class="docs-a"
+      />
+    )
+  },
   blockquote: (props: JSX.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
     <blockquote {...props} class="docs-blockquote" />
   ),
