@@ -69,7 +69,7 @@ export function PasswordFieldToggle(props: PasswordFieldToggleProps): JSX.Elemen
   // A pointer press on the toggle keeps focus (and the caret) on a focused input, so the
   // user can keep typing. Keyboard activation has no `mousedown` and focuses the toggle.
   const handleMouseDown = (event: MouseEvent): void => {
-    const input = root.inputRef.current
+    const input = root.getInputElement()
     if (event.button !== 0 || !input) {
       return
     }

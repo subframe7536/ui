@@ -126,12 +126,12 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
   const waitForAnimationsTimeout = createTimeout()
 
   function computeThumbPosition(): void {
-    const viewport = root.viewportRef.current
-    const scrollbarYEl = root.scrollbarYRef.current
-    const scrollbarXEl = root.scrollbarXRef.current
-    const thumbYEl = root.thumbYRef.current
-    const thumbXEl = root.thumbXRef.current
-    const cornerEl = root.cornerRef.current
+    const viewport = root.getViewportElement()
+    const scrollbarYEl = root.getScrollbarYElement()
+    const scrollbarXEl = root.getScrollbarXElement()
+    const thumbYEl = root.getThumbYElement()
+    const thumbXEl = root.getThumbXElement()
+    const cornerEl = root.getCornerElement()
 
     if (!viewport) {
       return
@@ -337,8 +337,8 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
         active = false
         resizeObserver?.disconnect()
         waitForAnimationsTimeout.clear()
-        if (root.viewportRef.current === el) {
-          root.viewportRef.current = null
+        if (root.getViewportElement() === el) {
+          root.setViewportElement(null)
         }
       }
     },
@@ -375,7 +375,7 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
   }
 
   function handleScrollEvent(): void {
-    const viewport = root.viewportRef.current
+    const viewport = root.getViewportElement()
     if (!viewport) {
       return
     }
@@ -423,7 +423,7 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
           props.ref,
           (el) => {
             const divEl = el as HTMLDivElement
-            root.viewportRef.current = divEl
+            root.setViewportElement(divEl)
             setViewportEl(divEl)
           },
         ]}

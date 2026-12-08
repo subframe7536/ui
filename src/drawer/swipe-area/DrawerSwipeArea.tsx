@@ -124,7 +124,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
 
   function disableDismissForSwipe() {
     releaseGuardCleanup?.()
-    drawerCtx.outsidePressEnabledRef.current = false
+    drawerCtx.setOutsidePressEnabled(false)
   }
 
   function enableDismissAfterRelease() {
@@ -140,7 +140,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
       releaseGuardCleanup = undefined
       doc.removeEventListener('pointerdown', restore, true)
       doc.removeEventListener('click', restore, true)
-      drawerCtx.outsidePressEnabledRef.current = true
+      drawerCtx.setOutsidePressEnabled(true)
     }
 
     releaseGuardCleanup = restore
@@ -248,7 +248,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
       frontmostHeight: openProgress > 0 ? frontmost : 0,
     })
     appliedSwipeStyles = true
-    drawerCtx.swipeAreaActiveRef.current = true
+    drawerCtx.setSwipeAreaActive(true)
   }
 
   function clearSwipeStyles() {
@@ -273,12 +273,12 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
     appliedSwipeStyles = false
     swipePopupElement = null
     swipeBackdropElement = null
-    drawerCtx.swipeAreaActiveRef.current = false
+    drawerCtx.setSwipeAreaActive(false)
   }
 
   function openDrawer(event?: PointerEvent | TouchEvent) {
     openedBySwipe = true
-    drawerCtx.swipeAreaActiveRef.current = true
+    drawerCtx.setSwipeAreaActive(true)
     const details = createChangeEventDetails(DRAWER_SWIPE_REASON, event, untrack(el))
     ctx.setOpen(true, details as unknown as Parameters<typeof ctx.setOpen>[1])
   }
@@ -395,7 +395,7 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
     () => {
       return () => {
         releaseGuardCleanup?.()
-        drawerCtx.outsidePressEnabledRef.current = true
+        drawerCtx.setOutsidePressEnabled(true)
       }
     },
   )

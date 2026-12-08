@@ -62,10 +62,15 @@ export function ContextMenuRoot(props: ContextMenuRootProps): JSX.Element {
   const [anchor, setAnchor] = createSignal<ReferenceElement>(createVirtualAnchor(0, 0))
   const rootId = createId(undefined, 'context-menu-root')
 
+  let backdropEl: HTMLElement | undefined
+
   const contextValue: ContextMenuRootContextValue = {
     anchor,
     setAnchor,
-    backdropRef: { current: undefined },
+    getBackdropElement: () => backdropEl,
+    setBackdropElement: (el) => {
+      backdropEl = el
+    },
     rootId,
   }
 

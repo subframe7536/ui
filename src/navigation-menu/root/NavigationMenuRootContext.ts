@@ -60,10 +60,14 @@ export interface NavigationMenuRootContextValue<Value = any> {
   setSideGetter: (getter: Accessor<Side> | undefined) => void
   openReason: Accessor<NavigationMenuRootChangeEventReason | undefined>
   setOpenReason: (reason: NavigationMenuRootChangeEventReason | undefined) => void
-  beforeInsideRef: { current: HTMLSpanElement | null }
-  afterInsideRef: { current: HTMLSpanElement | null }
-  beforeOutsideRef: { current: HTMLSpanElement | null }
-  afterOutsideRef: { current: HTMLSpanElement | null }
+  getBeforeInsideElement: () => HTMLSpanElement | null
+  setBeforeInsideElement: (element: HTMLSpanElement | null) => void
+  getAfterInsideElement: () => HTMLSpanElement | null
+  setAfterInsideElement: (element: HTMLSpanElement | null) => void
+  getBeforeOutsideElement: () => HTMLSpanElement | null
+  setBeforeOutsideElement: (element: HTMLSpanElement | null) => void
+  getAfterOutsideElement: () => HTMLSpanElement | null
+  setAfterOutsideElement: (element: HTMLSpanElement | null) => void
   registerBeforeValueSwitch: (listener: (() => void) | undefined) => () => void
   layerEntry: OverlayStackEntry
   scheduleHoverOpen: (

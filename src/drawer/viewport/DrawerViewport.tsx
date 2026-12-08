@@ -856,7 +856,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
   // Reset swipe state when opening (unless driven by SwipeArea)
   createEffect(ctx.open, (isOpen) => {
     if (isOpen) {
-      if (!drawerCtx.swipeAreaActiveRef.current) {
+      if (!drawerCtx.isSwipeAreaActive()) {
         swipe.reset()
       }
       clearSwipeRelease()

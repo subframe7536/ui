@@ -35,12 +35,14 @@ export interface DrawerRootContextValue {
    * Whether `Drawer.SwipeArea` is currently driving an open gesture (writing the popup's
    * swipe-movement vars imperatively). The viewport reads this to skip resetting them on open.
    */
-  swipeAreaActiveRef: { current: boolean }
+  isSwipeAreaActive: () => boolean
+  setSwipeAreaActive: (active: boolean) => void
   /**
    * Controls whether outside-press dismissal is enabled (temporarily disabled while
    * `Drawer.SwipeArea` is completing a swipe-open gesture).
    */
-  outsidePressEnabledRef: { current: boolean }
+  isOutsidePressEnabled: () => boolean
+  setOutsidePressEnabled: (enabled: boolean) => void
   /**
    * Whether to disable velocity-based snap skipping.
    */

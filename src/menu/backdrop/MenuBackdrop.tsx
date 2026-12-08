@@ -34,7 +34,7 @@ export function MenuBackdrop(props: MenuBackdropProps): JSX.Element {
   createEffect(el, (node) => {
     const p = untrack(ctx.parent)
     if (p.type === 'context-menu') {
-      p.context.backdropRef.current = node
+      p.context.setBackdropElement(node)
     }
   })
 

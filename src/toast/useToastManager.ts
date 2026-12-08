@@ -28,7 +28,7 @@ export interface ToastObject<Data extends object> {
   /**
    * The ref for the toast element.
    */
-  ref?: { current: HTMLElement | null } | undefined
+  ref?: HTMLElement | null | undefined
   /**
    * The title of the toast.
    */

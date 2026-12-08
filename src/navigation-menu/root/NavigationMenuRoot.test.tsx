@@ -854,13 +854,19 @@ describe('<NavigationMenu.Root />', () => {
     })
 
     it('fires with imperativeAction reason when actionsRef.close() is called', () => {
-      const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
+      let actions: NavigationMenuRootActions | undefined
       const onValueChange = vi.fn<(...args: Array<any>) => any>()
       render(() => (
-        <BasicMenu defaultValue="item-1" actionsRef={actionsRef} onValueChange={onValueChange} />
+        <BasicMenu
+          defaultValue="item-1"
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onValueChange={onValueChange}
+        />
       ))
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(onValueChange).toHaveBeenCalledWith(
         null,
@@ -1494,18 +1500,8 @@ describe('<NavigationMenu.Root />', () => {
   })
 
   describe('prop: actionsRef', () => {
-    it('closes an open menu imperatively via actionsRef.current.close()', () => {
-      const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
-      render(() => <BasicMenu defaultValue="item-1" actionsRef={actionsRef} />)
-      expect(screen.getByTestId('content-1')).toBeTruthy()
-
-      actionsRef.current?.close()
-      flush()
-      expect(screen.queryByTestId('content-1')).toBeNull()
-    })
-
-    it('supports callback function form of actionsRef', () => {
-      let actions: NavigationMenuRootActions | null = null
+    it('closes an open menu imperatively via actionsRef callback close()', () => {
+      let actions: NavigationMenuRootActions | undefined
       render(() => (
         <BasicMenu
           defaultValue="item-1"
@@ -1514,20 +1510,23 @@ describe('<NavigationMenu.Root />', () => {
           }}
         />
       ))
-      expect(actions).not.toBeNull()
-      ;(actions as NavigationMenuRootActions | null)?.close()
+      expect(screen.getByTestId('content-1')).toBeTruthy()
+
+      actions?.close()
       flush()
       expect(screen.queryByTestId('content-1')).toBeNull()
     })
 
     it('keeps popup mounted until unmount() when preventUnmountOnClose is called', () => {
-      const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
+      let actions: NavigationMenuRootActions | undefined
       const onOpenChangeComplete = vi.fn<(...args: Array<any>) => any>()
 
       render(() => (
         <BasicMenu
           defaultValue="item-1"
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
           onOpenChangeComplete={onOpenChangeComplete}
           onValueChange={(nextValue, details) => {
             if (nextValue === undefined || nextValue === null) {
@@ -1539,43 +1538,37 @@ describe('<NavigationMenu.Root />', () => {
 
       expect(screen.getByTestId('popup')).toBeTruthy()
 
-      actionsRef.current?.unmount()
+      actions?.unmount()
       flush()
       expect(screen.getByTestId('popup')).toBeTruthy()
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       const popup = screen.getByTestId('popup')
       expect(popup.hasAttribute('data-closed')).toBe(true)
       expect(popup.hasAttribute('data-ending-style')).toBe(true)
       expect(onOpenChangeComplete).not.toHaveBeenCalledWith(false)
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(screen.getByTestId('popup')).toBeTruthy()
 
-      actionsRef.current?.unmount()
+      actions?.unmount()
       flush()
       expect(screen.queryByTestId('popup')).toBeNull()
       expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
       expect(onOpenChangeComplete).toHaveBeenCalledTimes(1)
     })
 
-    it('clears actionsRef.current to null on unmount', () => {
-      const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
-      const { unmount } = render(() => <BasicMenu actionsRef={actionsRef} />)
-      expect(actionsRef.current).not.toBeNull()
-      unmount()
-      expect(actionsRef.current).toBeNull()
-    })
-
     it('resets preventUnmountOnClose when reopened before unmount() is called', () => {
-      const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
+      let actions: NavigationMenuRootActions | undefined
       let prevent = true
       render(() => (
         <BasicMenu
           defaultValue="item-1"
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
           onValueChange={(next, details) => {
             if (next === null && prevent) {
               details.preventUnmountOnClose()
@@ -1584,7 +1577,7 @@ describe('<NavigationMenu.Root />', () => {
         />
       ))
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(screen.getByTestId('popup').hasAttribute('data-closed')).toBe(true)
 
@@ -1594,7 +1587,7 @@ describe('<NavigationMenu.Root />', () => {
       expect(screen.getByTestId('popup').hasAttribute('data-open')).toBe(true)
 
       prevent = false
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(screen.queryByTestId('popup')).toBeNull()
     })
@@ -2340,10 +2333,17 @@ describe('<NavigationMenu.Root />', () => {
     })
 
     it('does not throw when actionsRef.close() is called while already closed', () => {
-      const actionsRef: { current: NavigationMenuRootActions | null } = { current: null }
+      let actions: NavigationMenuRootActions | undefined
       const onValueChange = vi.fn<(...args: Array<any>) => any>()
-      render(() => <BasicMenu actionsRef={actionsRef} onValueChange={onValueChange} />)
-      expect(() => actionsRef.current?.close()).not.toThrow()
+      render(() => (
+        <BasicMenu
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onValueChange={onValueChange}
+        />
+      ))
+      expect(() => actions?.close()).not.toThrow()
       expect(onValueChange).not.toHaveBeenCalled()
     })
 
