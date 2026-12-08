@@ -1,0 +1,1 @@
+import{at as e,q as t}from"./base-Bc1j-paV.js";import{r as n,t as r}from"./DialogTrigger-DM5LEl2Z.js";function i(r){return t(n,e(r,{modal:!0,disablePointerDismissal:!0,role:`alertdialog`}))}function a(e){return t(r,e)}export{i as n,a as t};
