@@ -41,11 +41,7 @@ function TrashIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke="currentColor"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="square" d="M2.5 4h11" />
       <path stroke-linecap="round" d="M6.5 4V3c0-.82843.67157-1.5 1.5-1.5s1.5.67157 1.5 1.5v1" />

@@ -1,25 +1,28 @@
 import type { JSX } from '@solidjs/web'
 import { Popover } from '@subf/ui/popover'
+import { For } from 'solid-js'
 
 const demoPopover = Popover.createHandle<() => JSX.Element>()
 
-const triggerClassName =
+const PANELS = [
+  { label: 'Shipping', content: ShippingPanel },
+  { label: 'Returns', content: ReturnsPanel },
+  { label: 'Profile', content: ProfilePanel },
+] as const
+
+const triggerClass =
   'flex h-8 items-center justify-center border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm font-normal whitespace-nowrap text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 data-[pressed]:bg-neutral-100 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function PopoverDetachedTriggersFullDemo(): JSX.Element {
   return (
     <div class="flex gap-2">
-      <Popover.Trigger class={triggerClassName} handle={demoPopover} payload={ShippingPanel}>
-        Shipping
-      </Popover.Trigger>
-
-      <Popover.Trigger class={triggerClassName} handle={demoPopover} payload={ReturnsPanel}>
-        Returns
-      </Popover.Trigger>
-
-      <Popover.Trigger class={triggerClassName} handle={demoPopover} payload={ProfilePanel}>
-        Profile
-      </Popover.Trigger>
+      <For each={PANELS}>
+        {(panel) => (
+          <Popover.Trigger class={triggerClass} handle={demoPopover} payload={panel.content}>
+            {panel.label}
+          </Popover.Trigger>
+        )}
+      </For>
 
       <Popover.Root handle={demoPopover}>
         {(ctx) => (
@@ -140,11 +143,7 @@ function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m4.5 4.5 7 7m-7 0 7-7" />
     </svg>
