@@ -2,8 +2,7 @@ import { useLocation, useNavigate } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { Autocomplete } from '@subf/ui/autocomplete'
 import { Dialog } from '@subf/ui/dialog'
-import { For, Show, createMemo, createSignal } from 'solid-js'
-import { DOCS_SEARCH_INDEX } from 'virtual:docs-search-index'
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 import type { DocsSearchEntry } from 'virtual:docs-search-index'
 
 import { stripBase, withBase } from '../base'
@@ -25,18 +24,19 @@ interface IndexedEntry {
   keywordsLower: string
 }
 
-const INDEXED_ENTRIES: ReadonlyArray<IndexedEntry> = DOCS_SEARCH_INDEX.map((entry) => ({
-  entry,
-  titleLower: entry.title.toLowerCase(),
-  headingLower: entry.heading?.toLowerCase() ?? '',
-  keywordsLower: entry.keywords.toLowerCase(),
-}))
+interface PreparedSearchIndex {
+  indexedEntries: ReadonlyArray<IndexedEntry>
+  sectionOrder: ReadonlyArray<string>
+  defaultPageGroups: ReadonlyArray<SearchGroup>
+}
 
-const SECTION_ORDER: ReadonlyArray<string> = Array.from(
-  new Set(DOCS_SEARCH_INDEX.map((entry) => entry.section)),
-)
+let cachedSearchIndex: PreparedSearchIndex | null = null
+let pendingSearchIndex: Promise<PreparedSearchIndex> | null = null
 
-function groupEntries(entries: ReadonlyArray<DocsSearchEntry>): Array<SearchGroup> {
+function groupEntries(
+  entries: ReadonlyArray<DocsSearchEntry>,
+  sectionOrder: ReadonlyArray<string>,
+): Array<SearchGroup> {
   const bySection = new Map<string, Array<DocsSearchEntry>>()
   for (const entry of entries) {
     let bucket = bySection.get(entry.section)
@@ -48,7 +48,7 @@ function groupEntries(entries: ReadonlyArray<DocsSearchEntry>): Array<SearchGrou
   }
 
   const groups: Array<SearchGroup> = []
-  for (const section of SECTION_ORDER) {
+  for (const section of sectionOrder) {
     const items = bySection.get(section)
     if (items && items.length > 0) {
       groups.push({ value: section, items })
@@ -57,9 +57,38 @@ function groupEntries(entries: ReadonlyArray<DocsSearchEntry>): Array<SearchGrou
   return groups
 }
 
-const DEFAULT_PAGE_GROUPS: ReadonlyArray<SearchGroup> = groupEntries(
-  DOCS_SEARCH_INDEX.filter((entry) => !entry.heading),
-)
+function buildPreparedIndex(entries: ReadonlyArray<DocsSearchEntry>): PreparedSearchIndex {
+  const indexedEntries: ReadonlyArray<IndexedEntry> = entries.map((entry) => ({
+    entry,
+    titleLower: entry.title.toLowerCase(),
+    headingLower: entry.heading?.toLowerCase() ?? '',
+    keywordsLower: entry.keywords.toLowerCase(),
+  }))
+  const sectionOrder = Array.from(new Set(entries.map((entry) => entry.section)))
+  const defaultPageGroups = groupEntries(
+    entries.filter((entry) => !entry.heading),
+    sectionOrder,
+  )
+  return { indexedEntries, sectionOrder, defaultPageGroups }
+}
+
+function loadSearchIndex(): Promise<PreparedSearchIndex> {
+  if (cachedSearchIndex) {
+    return Promise.resolve(cachedSearchIndex)
+  }
+  if (!pendingSearchIndex) {
+    pendingSearchIndex = import('virtual:docs-search-index')
+      .then(({ DOCS_SEARCH_INDEX }) => {
+        cachedSearchIndex = buildPreparedIndex(DOCS_SEARCH_INDEX)
+        return cachedSearchIndex
+      })
+      .catch((error: unknown) => {
+        pendingSearchIndex = null
+        throw error
+      })
+  }
+  return pendingSearchIndex
+}
 
 function scoreEntry(item: IndexedEntry, rawQuery: string, tokens: ReadonlyArray<string>): number {
   let score = 0
@@ -90,16 +119,16 @@ function scoreEntry(item: IndexedEntry, rawQuery: string, tokens: ReadonlyArray<
   return score
 }
 
-function searchDocs(rawQuery: string): ReadonlyArray<SearchGroup> {
+function searchDocs(index: PreparedSearchIndex, rawQuery: string): ReadonlyArray<SearchGroup> {
   const trimmed = rawQuery.trim().toLowerCase()
   if (!trimmed) {
-    return DEFAULT_PAGE_GROUPS
+    return index.defaultPageGroups
   }
 
   const tokens = trimmed.split(/\s+/).filter(Boolean)
   const matches: Array<{ entry: DocsSearchEntry; score: number }> = []
 
-  for (const item of INDEXED_ENTRIES) {
+  for (const item of index.indexedEntries) {
     if (tokens.every((token) => item.keywordsLower.includes(token))) {
       matches.push({
         entry: item.entry,
@@ -109,7 +138,10 @@ function searchDocs(rawQuery: string): ReadonlyArray<SearchGroup> {
   }
 
   matches.sort((a, b) => b.score - a.score)
-  return groupEntries(matches.slice(0, 50).map((m) => m.entry))
+  return groupEntries(
+    matches.slice(0, 50).map((m) => m.entry),
+    index.sectionOrder,
+  )
 }
 
 function SearchBreadcrumbSeparator(): JSX.Element {
@@ -136,9 +168,37 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
   const navigate = useNavigate()
   const location = useLocation()
   const [query, setQuery] = createSignal('')
+  const [searchIndex, setSearchIndex] = createSignal<PreparedSearchIndex | null>(cachedSearchIndex)
+  const [loading, setLoading] = createSignal(false)
   let inputRef: HTMLInputElement | undefined
 
-  const visibleGroups = createMemo(() => searchDocs(query()))
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open || searchIndex()) {
+        return
+      }
+      setLoading(true)
+      void loadSearchIndex()
+        .then((prepared) => {
+          setSearchIndex(prepared)
+        })
+        .catch(() => {
+          // Leave search index unset so the next open can retry.
+        })
+        .finally(() => {
+          setLoading(false)
+        })
+    },
+  )
+
+  const visibleGroups = createMemo(() => {
+    const index = searchIndex()
+    if (!index) {
+      return []
+    }
+    return searchDocs(index, query())
+  })
 
   function handleOpenChangeComplete(nextOpen: boolean) {
     if (!nextOpen) {
@@ -223,55 +283,64 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
 
               <div class="flex min-h-20 flex-1 overflow-hidden">
                 <div class="docs-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-9 scroll-pb-2">
-                  <Autocomplete.Empty class="empty:hidden">
-                    <div class="px-3 py-6 text-center text-base font-normal text-[var(--gray-t1)]">
-                      No results found.
-                    </div>
-                  </Autocomplete.Empty>
+                  <Show
+                    when={!loading() || searchIndex()}
+                    fallback={
+                      <div class="px-3 py-6 text-center text-base font-normal text-[var(--gray-t1)]">
+                        Loading…
+                      </div>
+                    }
+                  >
+                    <Autocomplete.Empty class="empty:hidden">
+                      <div class="px-3 py-6 text-center text-base font-normal text-[var(--gray-t1)]">
+                        No results found.
+                      </div>
+                    </Autocomplete.Empty>
 
-                  <Autocomplete.List class="p-2 outline-none data-[empty]:hidden">
-                    {(group: SearchGroup) => (
-                      <Autocomplete.Group items={group.items} class="block">
-                        <Autocomplete.GroupLabel class="flex h-8 items-center pl-2 text-base leading-none font-normal text-[var(--gray-t1)] select-none">
-                          {group.value}
-                        </Autocomplete.GroupLabel>
-                        <Autocomplete.Collection>
-                          {(entry: DocsSearchEntry) => (
-                            <Autocomplete.Item
-                              value={entry}
-                              onClick={(event) => handleSelectEntry(event, entry)}
-                              render={(itemProps) => (
-                                <a
-                                  {...(itemProps as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}
-                                  href={withBase(entry.url)}
-                                />
-                              )}
-                              class="flex h-8 cursor-default items-center gap-1 rounded-md pr-2 pl-6 text-base leading-none font-normal text-[var(--gray-t2)] no-underline outline-none select-none data-[highlighted]:bg-[var(--gray-c1)]"
-                            >
-                              <For each={entry.breadcrumbs}>
-                                {(part, idx) => (
-                                  <>
-                                    <span
-                                      class={
-                                        idx() === entry.breadcrumbs.length - 1
-                                          ? 'flex h-full items-center overflow-hidden text-ellipsis whitespace-nowrap'
-                                          : 'flex h-full shrink-0 items-center whitespace-nowrap'
-                                      }
-                                    >
-                                      {part}
-                                    </span>
-                                    <Show when={idx() < entry.breadcrumbs.length - 1}>
-                                      <SearchBreadcrumbSeparator />
-                                    </Show>
-                                  </>
+                    <Autocomplete.List class="p-2 outline-none data-[empty]:hidden">
+                      {(group: SearchGroup) => (
+                        <Autocomplete.Group items={group.items} class="block">
+                          <Autocomplete.GroupLabel class="flex h-8 items-center pl-2 text-base leading-none font-normal text-[var(--gray-t1)] select-none">
+                            {group.value}
+                          </Autocomplete.GroupLabel>
+                          <Autocomplete.Collection>
+                            {(entry: DocsSearchEntry) => (
+                              <Autocomplete.Item
+                                value={entry}
+                                onClick={(event) => handleSelectEntry(event, entry)}
+                                render={(itemProps) => (
+                                  <a
+                                    {...(itemProps as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}
+                                    href={withBase(entry.url)}
+                                  />
                                 )}
-                              </For>
-                            </Autocomplete.Item>
-                          )}
-                        </Autocomplete.Collection>
-                      </Autocomplete.Group>
-                    )}
-                  </Autocomplete.List>
+                                class="flex h-8 cursor-default items-center gap-1 rounded-md pr-2 pl-6 text-base leading-none font-normal text-[var(--gray-t2)] no-underline outline-none select-none data-[highlighted]:bg-[var(--gray-c1)]"
+                              >
+                                <For each={entry.breadcrumbs}>
+                                  {(part, idx) => (
+                                    <>
+                                      <span
+                                        class={
+                                          idx() === entry.breadcrumbs.length - 1
+                                            ? 'flex h-full items-center overflow-hidden text-ellipsis whitespace-nowrap'
+                                            : 'flex h-full shrink-0 items-center whitespace-nowrap'
+                                        }
+                                      >
+                                        {part}
+                                      </span>
+                                      <Show when={idx() < entry.breadcrumbs.length - 1}>
+                                        <SearchBreadcrumbSeparator />
+                                      </Show>
+                                    </>
+                                  )}
+                                </For>
+                              </Autocomplete.Item>
+                            )}
+                          </Autocomplete.Collection>
+                        </Autocomplete.Group>
+                      )}
+                    </Autocomplete.List>
+                  </Show>
                 </div>
               </div>
 
