@@ -103,8 +103,8 @@ export function ShowcaseGrid(): JSX.Element {
 
   return (
     <section aria-label="Live component previews">
-      <div class="grid grid-cols-1 divide-y divide-neutral-300 md:grid-cols-2 lg:grid-cols-3 dark:divide-neutral-700">
-        <div class="relative flex min-w-0 flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+        <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:border-r dark:border-neutral-700">
           <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="01" title="Notifications" href="/components/switch" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -112,10 +112,10 @@ export function ShowcaseGrid(): JSX.Element {
               <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
                 Choose when you want to hear from us.
               </p>
-              <div class="mt-4 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-neutral-700 dark:border-neutral-700">
+              <div class="mt-4 border-y border-neutral-300 dark:border-neutral-700">
                 <For each={NOTIFICATIONS}>
                   {(item) => (
-                    <label class="flex cursor-pointer items-center justify-between gap-4 py-3 select-none">
+                    <label class="flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-300 py-3 last:border-b-0 select-none dark:border-neutral-700">
                       <div>
                         <div class="text-[0.8125rem] font-medium text-[var(--color-foreground)]">
                           {item.title}
@@ -154,7 +154,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex min-w-0 flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col border-b border-neutral-300 lg:border-r dark:border-neutral-700">
           <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="02" title="Account Access" href="/components/tabs" />
           <div class="flex flex-1 flex-col p-6">
@@ -224,7 +224,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex min-w-0 flex-col md:border-r md:border-neutral-300 lg:border-r-0 dark:md:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:border-r lg:border-r-0 dark:border-neutral-700">
           <GridNode class="hidden md:block lg:hidden -bottom-[4px] -right-[4px]" />
           <CellHeader index="03" title="Share Document" href="/components/select" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -232,10 +232,10 @@ export function ShowcaseGrid(): JSX.Element {
               <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
                 Manage who can view or edit this workspace.
               </p>
-              <div class="mt-4 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-neutral-700 dark:border-neutral-700">
+              <div class="mt-4 border-y border-neutral-300 dark:border-neutral-700">
                 <For each={MEMBERS}>
                   {(member) => (
-                    <div class="flex items-center justify-between gap-3 py-2.5">
+                    <div class="flex items-center justify-between gap-3 border-b border-neutral-300 py-2.5 last:border-b-0 dark:border-neutral-700">
                       <div class="flex min-w-0 items-center gap-2.5">
                         <span class="flex size-7 shrink-0 items-center justify-center border border-neutral-300 font-mono text-[0.6875rem] text-[var(--color-foreground)] dark:border-neutral-700">
                           {member.initials}
@@ -314,7 +314,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex min-w-0 flex-col lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col border-b border-neutral-300 lg:border-b-0 lg:border-r dark:border-neutral-700">
           <GridNode class="hidden lg:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="04" title="Sliders & Signals" href="/components/slider" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -385,7 +385,7 @@ export function ShowcaseGrid(): JSX.Element {
           </div>
         </div>
 
-        <div class="relative flex min-w-0 flex-col md:border-r md:border-neutral-300 dark:md:border-neutral-700">
+        <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:border-b-0 md:border-r dark:border-neutral-700">
           <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
           <CellHeader index="05" title="Dialogs & Overlays" href="/components/dialog" />
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -454,11 +454,14 @@ export function ShowcaseGrid(): JSX.Element {
           <div class="flex flex-1 flex-col p-6">
             <Accordion.Root
               defaultValue={[DISCLOSURE_ITEMS[0].title]}
-              class="divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-neutral-700 dark:border-neutral-700"
+              class="border-y border-neutral-300 dark:border-neutral-700"
             >
               <For each={DISCLOSURE_ITEMS}>
                 {(item) => (
-                  <Accordion.Item value={item.title}>
+                  <Accordion.Item
+                    value={item.title}
+                    class="border-b border-neutral-300 last:border-b-0 dark:border-neutral-700"
+                  >
                     <Accordion.Header>
                       <Accordion.Trigger class="group flex w-full items-center justify-between gap-3 py-3 text-left text-[0.8125rem] font-medium text-[var(--color-foreground)] select-none transition-colors hover:text-[var(--gray-t1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)">
                         <span>{item.title}</span>

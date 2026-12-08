@@ -73,55 +73,56 @@ export default function LandingPage(): JSX.Element {
   return (
     <div class="w-full overflow-x-clip">
       <div class="mx-auto flex min-h-dvh max-w-[1200px] flex-col border-x border-neutral-300 bg-[var(--color-content)] dark:border-neutral-700">
-        <section class="relative grid grid-cols-1 border-b border-neutral-300 lg:grid-cols-12 lg:divide-x lg:divide-neutral-300 dark:border-neutral-700 dark:lg:divide-neutral-700">
+        <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-300 bg-[var(--color-content)]/95 px-6 backdrop-blur-sm sm:px-10 dark:border-neutral-700">
           <GridNode class="-bottom-[4px] -left-[4px]" />
           <GridNode class="-bottom-[4px] -right-[4px]" />
 
-          <div class="min-w-0 px-6 py-10 sm:px-10 sm:py-14 lg:col-span-8">
-            <div class="mb-8 flex items-center justify-between gap-3">
-              <a
-                href={withBase('/')}
-                class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
-              >
-                <BrandLogo />
-              </a>
+          <a
+            href={withBase('/')}
+            class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
+          >
+            <BrandLogo />
+          </a>
 
-              <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleOpenSearch}
-                  aria-label="Search documentation"
-                  class="inline-flex h-8 items-center gap-1.5 border border-transparent px-2 text-[0.8125rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
-                >
-                  <span class="i-lucide:search size-4" />
-                  <span class="hidden sm:inline">Search</span>
-                  <span class="hidden text-[0.75rem] text-[var(--gray-p1)] sm:inline">
-                    (<span class="docs-shortcut-mac">⌘k</span>
-                    <span class="docs-shortcut-other">Ctrl+k</span>)
-                  </span>
-                </button>
-                <a
-                  href="https://github.com/subframe7536/ui"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub repository"
-                  class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
-                >
-                  <span class="i-lucide:github size-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label="Toggle color theme"
-                  class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
-                >
-                  <span
-                    class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'}
-                  />
-                </button>
-              </div>
-            </div>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleOpenSearch}
+              aria-label="Search documentation"
+              class="inline-flex h-8 items-center gap-1.5 border border-transparent px-2 text-[0.8125rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+            >
+              <span class="i-lucide:search size-4" />
+              <span class="hidden sm:inline">Search</span>
+              <span class="hidden text-[0.75rem] text-[var(--gray-p1)] sm:inline">
+                (<span class="docs-shortcut-mac">⌘k</span>
+                <span class="docs-shortcut-other">Ctrl+k</span>)
+              </span>
+            </button>
+            <a
+              href="https://github.com/subframe7536/ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub repository"
+              class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+            >
+              <span class="i-lucide:github size-4" />
+            </a>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+            >
+              <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
+            </button>
+          </div>
+        </header>
 
+        <section class="relative grid grid-cols-1 border-b border-neutral-300 lg:grid-cols-12 dark:border-neutral-700">
+          <GridNode class="-bottom-[4px] -left-[4px]" />
+          <GridNode class="-bottom-[4px] -right-[4px]" />
+
+          <div class="min-w-0 px-6 py-10 sm:px-10 sm:py-14 lg:col-span-8 lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
             <a
               href="https://github.com/subframe7536/ui/releases"
               target="_blank"
@@ -154,18 +155,18 @@ export default function LandingPage(): JSX.Element {
                 <span class="i-lucide:arrow-right size-4" />
               </a>
               <a
-                href={withBase('/components/dialog')}
+                href={withBase('/components/accordion')}
                 class="inline-flex h-10 items-center gap-2 border border-neutral-300 bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--gray-s2)] dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
               >
-                <span>Browse 38 Components</span>
+                <span>Browse Components</span>
               </a>
             </div>
           </div>
 
-          <div class="relative flex min-w-0 flex-col justify-between divide-y divide-neutral-300 border-t border-neutral-300 lg:col-span-4 lg:border-t-0 dark:divide-neutral-700 dark:border-neutral-700">
+          <div class="relative flex min-w-0 flex-col justify-between border-t border-neutral-300 lg:col-span-4 lg:border-t-0 dark:border-neutral-700">
             <GridNode class="hidden lg:block -bottom-[4px] -left-[4px]" />
 
-            <div class="flex min-w-0 flex-1 flex-col justify-center">
+            <div class="flex min-w-0 flex-1 flex-col justify-center border-b border-neutral-300 dark:border-neutral-700">
               <div class="flex items-center justify-between border-b border-neutral-300 px-5 py-2.5 dark:border-neutral-700">
                 <div class="flex items-center gap-3" role="group" aria-label="Package manager">
                   <For each={INSTALL_MANAGERS}>
@@ -205,14 +206,14 @@ export default function LandingPage(): JSX.Element {
               </div>
             </div>
 
-            <div class="grid grid-cols-3 divide-x divide-neutral-300 text-center dark:divide-neutral-700">
-              <div class="px-3 py-4">
+            <div class="grid grid-cols-3 text-center">
+              <div class="border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
                 <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
                   38
                 </div>
                 <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Components</div>
               </div>
-              <div class="px-3 py-4">
+              <div class="border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
                 <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
                   0 CSS
                 </div>
