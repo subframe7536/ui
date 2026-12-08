@@ -47,17 +47,11 @@ export default defineConfig({
       ssr: true,
     }),
     fileRouter({
-      pagesDir: [
-        {
-          dir: 'routes',
-          extensions: ['ts', 'tsx'],
-        },
-        {
-          dir: 'pages',
-          extensions: ['mdx'],
-          ignore: ['**/demos/**'],
-        },
-      ],
+      pagesDir: {
+        dir: 'pages',
+        extensions: ['ts', 'tsx', 'mdx'],
+        ignore: ['**/demos/**'],
+      },
       eager: ['/'],
       mdx: createDocsMdxOptions(),
       output: 'routes.d.ts',

@@ -38,12 +38,8 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
                     <a
                       href={withBase(item.href)}
                       onClick={() => props.onNavigate?.()}
-                      data-active={isCurrent(item.href) ? '' : undefined}
-                      class={
-                        isCurrent(item.href)
-                          ? '-ml-2 block grow rounded-[6px] bg-[var(--gray-s2)] px-2 py-[0.1875rem] font-normal text-[var(--color-foreground)] outline-1 outline-[var(--gray-c2)] -outline-offset-1 select-none focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
-                          : '-ml-2 block grow rounded-[6px] border-y border-transparent px-2 py-[calc(0.1875rem-1px)] font-normal text-[var(--color-foreground)] select-none hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-t2)]) focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
-                      }
+                      data-active={isCurrent(item.href)}
+                      class="-ml-2 block grow rounded-md data-[active]:bg-[var(--gray-c1)] px-2 py-[calc(0.1875rem-1px)] font-normal text-[var(--color-foreground)] select-none hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-t2)]) focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
                     >
                       <span>{item.title}</span>
                       <Show when={item.badge}>
