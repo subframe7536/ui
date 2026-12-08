@@ -117,9 +117,9 @@ export function ComboboxChipRemove(props: ComboboxChipRemoveProps): JSX.Element 
           return
         }
         if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
           const eventDetails = removeChip(event)
           if (!eventDetails.isPropagationAllowed) {
-            event.preventDefault()
             event.stopPropagation()
           }
         }

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { For, untrack } from 'solid-js'
+import { For } from 'solid-js'
 
 import { useOptionalComboboxGroupContext } from '../group/ComboboxGroupContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -24,7 +24,7 @@ export function ComboboxCollection(props: ComboboxCollectionProps): JSX.Element 
 
   const itemsToRender = () => groupCtx?.items?.() ?? rootCtx.filteredItems()
 
-  return <For each={itemsToRender()}>{(item, index) => props.children(item, untrack(index))}</For>
+  return <For each={itemsToRender()}>{(item, index) => <>{props.children(item, index())}</>}</For>
 }
 
 export namespace ComboboxCollection {

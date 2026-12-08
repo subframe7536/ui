@@ -121,8 +121,6 @@ export interface MenuPositionerProps extends BaseUIComponentProps<'div', MenuPos
   collisionAvoidance?: CollisionAvoidance | undefined
 }
 
-const anchorHidden = (): boolean => false
-
 /**
  * Positions the menu popup against the trigger.
  * Renders a `<div>` element.
@@ -135,6 +133,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLElement>()
   const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
   const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
+  const [anchorHidden, setAnchorHidden] = createSignal(false)
 
   const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
@@ -247,6 +246,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
     overlap: () => Boolean(props.sticky),
     sameWidth: () => false,
     onArrowPositionChange: setArrowData,
+    onAnchorHiddenChange: setAnchorHidden,
     onPlacementChange(actualPlacement) {
       const parsed = parseFloatingPlacement(actualPlacement)
       ctx.setSide(parsed.side)

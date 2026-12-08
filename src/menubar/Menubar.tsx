@@ -71,7 +71,7 @@ export function Menubar(props: MenubarProps): JSX.Element {
   const id = createId(() => props.id, 'menubar')
 
   const [contentElement, setContentElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [hasSubmenuOpen, setHasSubmenuOpen] = createSignal(false)
+  const [hasSubmenuOpen, setHasSubmenuOpen] = createSignal(false, { ownedWrite: true })
   const openMenus = new Set<object>()
   const triggerMap = new Map<HTMLElement, MenubarTriggerEntry>()
 

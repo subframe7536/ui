@@ -776,5 +776,22 @@ describe('<Combobox.Input />', () => {
       flush()
       expect(input.hasAttribute('data-touched')).toBe(true)
     })
+
+    it('does not overwrite DOM input value on synchronous input event without flush()', () => {
+      render(() => (
+        <Combobox.Root items={FRUITS}>
+          <Combobox.Input />
+        </Combobox.Root>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      input.value = 'ap'
+      // Dispatch native InputEvent directly without @solidjs/testing-library's automatic flush()
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'ap' }))
+      expect(input.value).toBe('ap')
+      flush()
+      expect(input.value).toBe('ap')
+    })
   })
 })

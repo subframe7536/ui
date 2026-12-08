@@ -67,6 +67,21 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
   const direction = useDirection()
 
   const [el, setEl] = createSignal<HTMLInputElement>()
+  const [domSyncTick, setDomSyncTick] = createSignal(0)
+
+  createEffect(domSyncTick, (tick) => {
+    if (tick === 0) {
+      return
+    }
+    const target = untrack(el)
+    if (!target) {
+      return
+    }
+    const synced = untrack(() => props.value ?? ctx.inputValue())
+    if (synced !== undefined && target.value !== String(synced)) {
+      target.value = String(synced)
+    }
+  })
   const [pressed, setPressed] = createSignal(false)
   const [composingValue, setComposingValue] = createSignal<string | null>(null)
   let isComposing = false
@@ -233,10 +248,7 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
             return
           }
           commitInput(event.currentTarget.value, event)
-          const synced = untrack(() => props.value ?? ctx.inputValue())
-          if (synced !== undefined && event.currentTarget.value !== String(synced)) {
-            event.currentTarget.value = String(synced)
-          }
+          setDomSyncTick((t) => t + 1)
         },
       )}
       onChange={composeHandlers(

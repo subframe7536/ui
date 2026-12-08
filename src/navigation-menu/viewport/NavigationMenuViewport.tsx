@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, omit, untrack } from 'solid-js'
+import { Show, omit, onCleanup, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
@@ -43,6 +43,11 @@ export function NavigationMenuViewport(props: NavigationMenuViewportProps): JSX.
 
   const referenceElement = () => root.positionerElement() ?? root.viewportElement()
   const showGuards = () => hasPositioner || root.open()
+
+  onCleanup(() => {
+    root.beforeInsideRef.current = null
+    root.afterInsideRef.current = null
+  })
 
   const renderGuards = (inner: JSX.Element): JSX.Element => (
     <>

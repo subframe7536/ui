@@ -1,5 +1,7 @@
 import type { JSX } from '@solidjs/web'
 
+import { createElementSetterRef } from '../../internals/element-ref'
+import { getFloatingArrowStyles } from '../../internals/overlay/floating'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useComboboxPositionerContext } from '../positioner/ComboboxPositionerContext'
@@ -36,6 +38,9 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const posCtx = useComboboxPositionerContext()
 
+  const arrowRef = createElementSetterRef(posCtx.setArrowElement)
+  const uncentered = () => Boolean(posCtx.arrowData()?.centerOffset)
+
   const state: ComboboxArrowState = {
     get open() {
       return ctx.open()
@@ -46,7 +51,9 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
     get align() {
       return posCtx.align()
     },
-    uncentered: false,
+    get uncentered() {
+      return uncentered()
+    },
   }
 
   return (
@@ -58,7 +65,10 @@ export function ComboboxArrow(props: ComboboxArrowProps): JSX.Element {
       data-closed={!ctx.open()}
       data-side={posCtx.side()}
       data-align={posCtx.align()}
+      data-uncentered={uncentered()}
+      baseStyle={getFloatingArrowStyles(posCtx.arrowData())}
       {...props}
+      ref={[props.ref, arrowRef]}
     />
   )
 }

@@ -517,7 +517,7 @@ export function AriaCombobox<
     current: null,
   }
 
-  let preventUnmountOnCloseFlag = false
+  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
 
   const transition = createTransitionStatus({
     open: () => open() || inline(),
@@ -578,7 +578,7 @@ export function AriaCombobox<
   // Expose imperative actionsRef
   const actions: AriaComboboxActions = {
     unmount() {
-      preventUnmountOnCloseFlag = false
+      setUnmountPrevented(false)
       setOpenInternal(false)
     },
     close() {
@@ -612,10 +612,12 @@ export function AriaCombobox<
     if (currentOpen === nextOpen) {
       return
     }
-    preventUnmountOnCloseFlag = false
+    let preventUnmount = false
+    setUnmountPrevented(false)
     const openDetails: ComboboxOpenChangeEventDetails = Object.assign(eventDetails, {
       preventUnmountOnClose() {
-        preventUnmountOnCloseFlag = true
+        preventUnmount = true
+        setUnmountPrevented(true)
       },
     })
     props.onOpenChange?.(nextOpen, openDetails)
@@ -632,7 +634,7 @@ export function AriaCombobox<
     if (!nextOpen) {
       setCloseQuery(String(untrack(inputValue)).trim())
       setQueryChangedAfterOpen(false)
-      if (preventUnmountOnCloseFlag) {
+      if (preventUnmount) {
         // Keep mounted until actionsRef.current.unmount() is called
         setOpenInternal(false)
         return
@@ -1153,7 +1155,7 @@ export function AriaCombobox<
     selectionMode,
     multiple,
     open: () => open() || inline(),
-    mounted: () => transition.mounted() || inline(),
+    mounted: () => transition.mounted() || unmountPrevented() || inline(),
     transitionStatus: transition.transitionStatus,
     transition,
     setOpen,
@@ -1232,6 +1234,7 @@ export function AriaCombobox<
 
   onCleanup(() => {
     registeredItemsMap.clear()
+    hiddenInputs.clear()
   })
 
   return (
@@ -1268,20 +1271,29 @@ export function AriaCombobox<
             }
           >
             <For each={serializedHiddenValues()}>
-              {(val, idx) => (
-                <HiddenInput
-                  ref={(el) => {
-                    if (idx() === 0) {
-                      setHiddenInputElement(el)
-                    }
-                    hiddenInputs.set(el, () => val)
-                  }}
-                  name={name()}
-                  form={form()}
-                  value={val}
-                  disabled={disabled()}
-                />
-              )}
+              {(val, idx) => {
+                let itemEl: HTMLInputElement | undefined
+                onCleanup(() => {
+                  if (itemEl) {
+                    hiddenInputs.delete(itemEl)
+                  }
+                })
+                return (
+                  <HiddenInput
+                    ref={(el) => {
+                      itemEl = el
+                      if (untrack(idx) === 0) {
+                        setHiddenInputElement(el)
+                      }
+                      hiddenInputs.set(el, () => val)
+                    }}
+                    name={name()}
+                    form={form()}
+                    value={val}
+                    disabled={disabled()}
+                  />
+                )
+              }}
             </For>
           </Show>
         </Show>
