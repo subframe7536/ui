@@ -118,11 +118,11 @@ export default function LandingPage(): JSX.Element {
           </div>
         </header>
 
-        <section class="relative grid grid-cols-1 border-b border-neutral-300 lg:grid-cols-12 dark:border-neutral-700">
+        <section class="relative border-b border-neutral-300 px-6 py-10 sm:px-10 sm:py-14 dark:border-neutral-700">
           <GridNode class="-bottom-[4px] -left-[4px]" />
           <GridNode class="-bottom-[4px] -right-[4px]" />
 
-          <div class="min-w-0 px-6 py-10 sm:px-10 sm:py-14 lg:col-span-8 lg:border-r lg:border-neutral-300 dark:lg:border-neutral-700">
+          <div class="max-w-3xl">
             <a
               href="https://github.com/subframe7536/ui/releases"
               target="_blank"
@@ -140,7 +140,7 @@ export default function LandingPage(): JSX.Element {
               Unstyled UI components for SolidJS 2.0
             </h1>
 
-            <p class="mt-4 max-w-xl text-[1rem] leading-7 text-[var(--gray-t1)]">
+            <p class="mt-4 max-w-2xl text-[1rem] leading-7 text-[var(--gray-t1)]">
               Accessible building blocks for your design system.{' '}
               <strong class="font-semibold text-[var(--color-foreground)]">@subf/ui</strong> handles
               keyboard navigation, focus management, and ARIA — you own every pixel.
@@ -162,69 +162,77 @@ export default function LandingPage(): JSX.Element {
               </a>
             </div>
           </div>
+        </section>
 
-          <div class="relative flex min-w-0 flex-col justify-between border-t border-neutral-300 lg:col-span-4 lg:border-t-0 dark:border-neutral-700">
-            <GridNode class="hidden lg:block -bottom-[4px] -left-[4px]" />
+        <section
+          aria-label="Installation and stats"
+          class="relative grid grid-cols-1 border-b border-neutral-300 md:grid-cols-12 dark:border-neutral-700"
+        >
+          <GridNode class="-bottom-[4px] -left-[4px]" />
+          <GridNode class="-bottom-[4px] -right-[4px]" />
 
-            <div class="flex min-w-0 flex-1 flex-col justify-center border-b border-neutral-300 dark:border-neutral-700">
-              <div class="flex items-center justify-between border-b border-neutral-300 px-5 py-2.5 dark:border-neutral-700">
-                <div class="flex items-center gap-3" role="group" aria-label="Package manager">
-                  <For each={INSTALL_MANAGERS}>
-                    {(item) => (
-                      <button
-                        type="button"
-                        onClick={() => setManager(item.id)}
-                        data-active={manager() === item.id || undefined}
-                        class="font-mono text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] data-[active]:(font-semibold text-[var(--color-foreground)] underline underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-                      >
-                        {item.label}
-                      </button>
-                    )}
-                  </For>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  aria-label={copied() ? 'Copied install command' : 'Copy install command'}
-                  class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-                >
-                  <span
-                    class={
-                      copied()
-                        ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
-                        : 'i-lucide:copy size-3.5'
-                    }
-                  />
-                  <span>{copied() ? 'Copied' : 'Copy'}</span>
-                </button>
+          <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:col-span-7 md:border-b-0 md:border-r dark:border-neutral-700">
+            <GridNode class="hidden md:block -bottom-[4px] -right-[4px]" />
+            <GridNode class="hidden md:block -top-[4px] -right-[4px]" />
+
+            <div class="flex items-center justify-between border-b border-neutral-300 px-6 py-2 sm:px-10 dark:border-neutral-700">
+              <div class="flex items-center gap-3" role="group" aria-label="Package manager">
+                <For each={INSTALL_MANAGERS}>
+                  {(item) => (
+                    <button
+                      type="button"
+                      onClick={() => setManager(item.id)}
+                      data-active={manager() === item.id || undefined}
+                      class="font-mono text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] data-[active]:(font-semibold text-[var(--color-foreground)] underline underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </For>
               </div>
-              <div class="overflow-x-auto px-5 py-4 font-mono text-[0.8125rem] leading-5 text-[var(--color-foreground)]">
-                <code class="whitespace-nowrap">
-                  <span class="mr-2 select-none text-[var(--gray-p1)]">$</span>
-                  {currentCmd()}
-                </code>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopy}
+                aria-label={copied() ? 'Copied install command' : 'Copy install command'}
+                class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                <span
+                  class={
+                    copied()
+                      ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
+                      : 'i-lucide:copy size-3.5'
+                  }
+                />
+                <span>{copied() ? 'Copied' : 'Copy'}</span>
+              </button>
             </div>
 
-            <div class="grid grid-cols-3 text-center">
-              <div class="border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
-                <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
-                  38
-                </div>
-                <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Components</div>
+            <div class="flex flex-1 items-center overflow-x-auto px-6 py-3.5 font-mono text-[0.8125rem] leading-5 text-[var(--color-foreground)] sm:px-10">
+              <code class="whitespace-nowrap">
+                <span class="mr-2 select-none text-[var(--gray-p1)]">$</span>
+                {currentCmd()}
+              </code>
+            </div>
+          </div>
+
+          <div class="grid min-w-0 grid-cols-3 text-center md:col-span-5">
+            <div class="flex flex-col items-center justify-center border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
+              <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
+                38
               </div>
-              <div class="border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
-                <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
-                  0 CSS
-                </div>
-                <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Unstyled</div>
+              <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Components</div>
+            </div>
+            <div class="flex flex-col items-center justify-center border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
+              <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
+                0 CSS
               </div>
-              <div class="px-3 py-4">
-                <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
-                  MIT
-                </div>
-                <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Open source</div>
+              <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Unstyled</div>
+            </div>
+            <div class="flex flex-col items-center justify-center px-3 py-4">
+              <div class="font-mono text-[0.9375rem] font-semibold text-[var(--color-foreground)]">
+                MIT
               </div>
+              <div class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">Open source</div>
             </div>
           </div>
         </section>

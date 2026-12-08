@@ -373,7 +373,7 @@ export function ShowcaseGrid(): JSX.Element {
 
             <div class="mt-5 border border-neutral-300 p-3 dark:border-neutral-700">
               <div
-                class="border border-[var(--color-foreground)] p-4 text-[0.75rem] text-[var(--color-foreground)] transition-[border-radius,opacity] duration-100"
+                class="border-2 border-[var(--color-foreground)] p-4 text-[0.75rem] text-[var(--color-foreground)] transition-[border-radius,opacity] duration-100"
                 style={{
                   opacity: opacity() / 100,
                   'border-radius': `${radius()}px`,
