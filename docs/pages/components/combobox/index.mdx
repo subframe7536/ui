@@ -77,13 +77,7 @@ export default () => (
 Each `<Combobox.Item>` takes a `value` prop identifying it. Pass the item being rendered:
 
 ```tsx title="Using item objects as values"
-<Combobox.List>
-  {(item) => (
-    <Combobox.Item key={item.id} value={item}>
-      {item.label}
-    </Combobox.Item>
-  )}
-</Combobox.List>
+<Combobox.List>{(item) => <Combobox.Item value={item}>{item.label}</Combobox.Item>}</Combobox.List>
 ```
 
 That item is what `value`, `defaultValue`, and `onValueChange` receive. To store IDs instead, see [Value selection with IDs](#value-selection-with-ids).
@@ -192,12 +186,14 @@ const CHIP_LIMIT = 3
     // @highlight-end
     return (
       <>
-        {visibleValue.map((item) => (
-          <Combobox.Chip aria-description="Press Backspace or Delete to remove">
-            {item}
-            <Combobox.ChipRemove aria-label={`Remove ${item}`} />
-          </Combobox.Chip>
-        ))}
+        <For each={visibleValue}>
+          {(item) => (
+            <Combobox.Chip aria-description="Press Backspace or Delete to remove">
+              {item}
+              <Combobox.ChipRemove aria-label={`Remove ${item}`} />
+            </Combobox.Chip>
+          )}
+        </For>
         {/* @highlight-start */}
         {hiddenCount > 0 && <span>{`+${hiddenCount} more`}</span>}
         {/* @highlight-end */}

@@ -286,16 +286,18 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   const [hiddenInputElement, setHiddenInputElement] = createSignal<HTMLInputElement | null>(null)
   let hiddenInputEl: HTMLInputElement | null = null
 
-  // Synchronous mirror of the latest value across press-and-hold ticks before Solid 2 flushes signals.
-  let latestValue: number | null = untrack(value)
+  // Synchronous mirror of the latest uncontrolled value across press-and-hold ticks before Solid 2 flushes signals.
+  let latestUncontrolledValue: number | null = untrack(() => props.defaultValue ?? null)
   let hasPendingCommit = false
   let allowInputSync = true
   let lastChangedValue: number | null = null
 
+  const getLatestValue = (): number | null =>
+    untrack(isControlled) ? untrack(value) : latestUncontrolledValue
+
   createEffect(
     () => value(),
     (currentValue) => {
-      latestValue = currentValue
       field.setFilled(currentValue !== null)
     },
   )
@@ -429,9 +431,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
 
       if (!untrack(isControlled)) {
         setUncontrolledValue(validatedValue)
-        latestValue = validatedValue
-      } else {
-        latestValue = untrack(value)
+        latestUncontrolledValue = validatedValue
       }
       field.setDirty(validatedValue !== untrack(field.validityData).initialValue)
       hasPendingCommit = true
@@ -452,7 +452,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     { direction, currentValue, event, reason }: IncrementValueParameters,
   ): boolean => {
     const prevValue =
-      currentValue === undefined || currentValue === null ? latestValue : currentValue
+      currentValue === undefined || currentValue === null ? getLatestValue() : currentValue
 
     if (typeof prevValue !== 'number') {
       return setValue(0, createChangeEventDetails(reason, event as never))
@@ -515,7 +515,7 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
 
     allowInputSync = true
     setUncontrolledValue(resetValue)
-    latestValue = resetValue
+    latestUncontrolledValue = resetValue
     lastChangedValue = resetValue
     setInputValue(formatNumber(resetValue, untrack(locale), untrack(format)))
     field.setDirty(resetValue !== untrack(field.validityData).initialValue)

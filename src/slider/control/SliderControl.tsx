@@ -95,13 +95,6 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
   let latestValues: ReadonlyArray<number> = untrack(() => root.state.values)
   let focusFrameId: number | undefined
 
-  createEffect(
-    () => root.state.values,
-    (vals) => {
-      latestValues = vals
-    },
-  )
-
   function updatePressedThumb(nextIndex: number): void {
     root.setPressedThumbIndex(nextIndex)
     if (!root.getThumbElements()[nextIndex]) {

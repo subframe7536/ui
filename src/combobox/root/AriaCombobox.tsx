@@ -178,7 +178,7 @@ export interface AriaComboboxProps<
   /**
    * Ref to the input element.
    */
-  inputRef?: ((el: HTMLInputElement | null) => void) | undefined
+  inputRef?: JSX.Ref<HTMLInputElement> | undefined
   /**
    * Whether the items are arranged in a 2D grid.
    * @default false
@@ -550,12 +550,27 @@ export function AriaCombobox<
     },
   )
 
+  const assignInputRef = (
+    ref: JSX.Ref<HTMLInputElement> | undefined,
+    value: HTMLInputElement | null,
+  ): void => {
+    if (Array.isArray(ref)) {
+      for (const item of ref) {
+        assignInputRef(item, value)
+      }
+      return
+    }
+    if (typeof ref === 'function') {
+      ;(ref as (el: HTMLInputElement | null) => void)(value)
+    }
+  }
+
   // Forward inputRef prop when inputElement changes
   createEffect(inputElement, (el) => {
     const refProp = props.inputRef
-    refProp?.(el ?? null)
+    assignInputRef(refProp, el ?? null)
     return () => {
-      refProp?.(null)
+      assignInputRef(refProp, null)
     }
   })
 

@@ -250,11 +250,13 @@ Wrap `<Select.Root>` in `<Select.FilterProvider>`, add `<Select.Input>` to the p
           <Select.Clear>Clear</Select.Clear>
           <Select.Empty>No results.</Select.Empty>
           <Select.List>
-            {countries.map((country) => (
-              <Select.Item value={country.value}>
-                <Select.ItemText>{country.label}</Select.ItemText>
-              </Select.Item>
-            ))}
+            <For each={countries}>
+              {(country) => (
+                <Select.Item value={country.value}>
+                  <Select.ItemText>{country.label}</Select.ItemText>
+                </Select.Item>
+              )}
+            </For>
           </Select.List>
         </Select.Popup>
       </Select.Positioner>
