@@ -1,0 +1,264 @@
+import type { JSX } from '@solidjs/web'
+import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+
+import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, Orientation } from '../../internals/types'
+import { createId } from '../../internals/utils'
+import { useResizableRootContext } from '../root/ResizableRootContext'
+import type { ResizableItem, ResizablePanelRegistration } from '../root/ResizableRootContext'
+import { clamp, fixToPrecision } from '../utils/size'
+
+import { ResizablePanelProvider } from './ResizablePanelContext'
+import type { ResizablePanelContextValue } from './ResizablePanelContext'
+
+export interface ResizablePanelState extends Record<string, unknown> {
+  /**
+   * The layout axis of the owning resizable group.
+   */
+  orientation: Orientation
+  /**
+   * The current size of the panel as a percentage of the group (0-100).
+   */
+  size: number
+  /**
+   * Whether the panel is collapsible and currently collapsed.
+   */
+  collapsed: boolean
+  /**
+   * Whether the panel is collapsible and currently expanded.
+   */
+  expanded: boolean
+  /**
+   * Whether a pointer drag is actively resizing panels in the group.
+   */
+  resizing: boolean
+  /**
+   * Whether the panel is transitioning after a collapse or expand toggle.
+   */
+  transitioning: boolean
+}
+
+export interface ResizablePanelActions {
+  /**
+   * Collapses the panel to `collapsedSize`.
+   */
+  collapse: () => void
+  /**
+   * Expands the panel to its last expanded size, or `min`.
+   */
+  expand: () => void
+  /**
+   * Resizes the panel to a percentage of the group (0-100).
+   */
+  resize: (size: number) => void
+  /**
+   * Returns the current size of the panel as a percentage of the group (0-100).
+   */
+  getSize: () => number
+  /**
+   * Returns whether the panel is currently collapsed.
+   */
+  isCollapsed: () => boolean
+}
+
+export interface ResizablePanelProps extends BaseUIComponentProps<'div', ResizablePanel.State> {
+  /**
+   * Panel id. Used as the key in layout records and as the DOM id.
+   * Generated automatically when omitted.
+   */
+  id?: string | undefined
+  /**
+   * Minimum size as a percentage of the group (0-100).
+   * @default 0
+   */
+  min?: number | undefined
+  /**
+   * Maximum size as a percentage of the group (0-100). Never smaller than `min`.
+   * @default 100
+   */
+  max?: number | undefined
+  /**
+   * Whether the panel can be resized by handle interactions.
+   * When `false`, adjacent handles are disabled.
+   * @default true
+   */
+  resizable?: boolean | undefined
+  /**
+   * Whether the panel can collapse to `collapsedSize`.
+   * @default false
+   */
+  collapsible?: boolean | undefined
+  /**
+   * Size in percent applied when the panel is collapsed. Clamped between `0` and `min`.
+   * @default 0
+   */
+  collapsedSize?: number | undefined
+  /**
+   * Callback fired when the panel transitions to collapsed.
+   * Not called for the initial layout.
+   */
+  onCollapse?: (() => void) | undefined
+  /**
+   * Callback fired when the panel transitions out of collapsed.
+   * Not called for the initial layout.
+   */
+  onExpand?: (() => void) | undefined
+  /**
+   * A ref callback receiving imperative panel actions.
+   */
+  actionsRef?: ((actions: ResizablePanelActions) => void) | undefined
+}
+
+/**
+ * A resizable content pane inside `Resizable.Root`.
+ * Renders a `<div>` element.
+ */
+export function ResizablePanel(props: ResizablePanelProps): JSX.Element {
+  const ctx = useResizableRootContext()
+
+  const [element, setElement] = createSignal<HTMLElement>()
+  const panelId = createId(() => props.id, 'resizable-panel')
+  const min = (): number => clamp(props.min ?? 0, 0, 100)
+  const max = (): number => Math.max(min(), clamp(props.max ?? 100, 0, 100))
+  const collapsedSize = (): number => clamp(props.collapsedSize ?? 0, 0, min())
+
+  const registration: ResizablePanelRegistration = {
+    id: panelId,
+    element,
+    min,
+    max,
+    resizable: () => props.resizable !== false,
+    collapsible: () => props.collapsible === true,
+    collapsedSize,
+    onCollapse: () => untrack(() => props.onCollapse)?.(),
+    onExpand: () => untrack(() => props.onExpand)?.(),
+  }
+
+  const item: ResizableItem = { kind: 'panel', seq: 0, panel: registration }
+  onCleanup(ctx.registerItem(item))
+
+  const size = (): number | undefined => ctx.panelSize(registration)
+  const collapsed = (): boolean => ctx.panelCollapsed(registration)
+  const expanded = (): boolean => registration.collapsible() && !collapsed()
+  const transitioning = (): boolean => ctx.panelTransitioning(registration)
+
+  const flexStyle = (): JSX.CSSProperties => {
+    if (!ctx.settled()) {
+      const basis = ctx.panelPreSettleBasis(registration)
+      return basis === undefined
+        ? { 'flex-grow': 1, 'flex-shrink': 1, 'flex-basis': '0%' }
+        : { 'flex-grow': 0, 'flex-shrink': 1, 'flex-basis': `${basis}%` }
+    }
+
+    return {
+      'flex-grow': 0,
+      'flex-shrink': 1,
+      'flex-basis': `${fixToPrecision(size() ?? 0)}%`,
+    }
+  }
+
+  const actions: ResizablePanelActions = {
+    collapse: () => ctx.collapsePanel(panelId()),
+    expand: () => ctx.expandPanel(panelId()),
+    resize: (nextSize) => ctx.resizePanel(panelId(), nextSize),
+    getSize: () => size() ?? 0,
+    isCollapsed: collapsed,
+  }
+
+  createEffect(
+    () => props.actionsRef,
+    (actionsRef) => {
+      if (typeof actionsRef === 'function') {
+        actionsRef(actions)
+      }
+    },
+  )
+
+  const panelContext: ResizablePanelContextValue = {
+    get id() {
+      return panelId()
+    },
+    size: () => size() ?? 0,
+    collapsed,
+    collapse: actions.collapse,
+    expand: actions.expand,
+    resize: actions.resize,
+  }
+
+  const state: ResizablePanelState = {
+    get orientation() {
+      return ctx.orientation()
+    },
+    get size() {
+      return size() ?? 0
+    },
+    get collapsed() {
+      return collapsed()
+    },
+    get expanded() {
+      return expanded()
+    },
+    get resizing() {
+      return ctx.resizing()
+    },
+    get transitioning() {
+      return transitioning()
+    },
+  }
+
+  const onInternalTransitionEnd = (event: TransitionEvent) => {
+    if (event.propertyName === 'flex-basis' && event.target === event.currentTarget) {
+      ctx.clearPanelTransition(panelId())
+    }
+  }
+
+  const onInternalTransitionCancel = (event: TransitionEvent) => {
+    if (event.target === event.currentTarget) {
+      ctx.clearPanelTransition(panelId())
+    }
+  }
+
+  const elementProps = omit(
+    props,
+    'id',
+    'min',
+    'max',
+    'resizable',
+    'collapsible',
+    'collapsedSize',
+    'onCollapse',
+    'onExpand',
+    'actionsRef',
+    'ref',
+    'onTransitionEnd',
+    'onTransitionCancel',
+    'children',
+  )
+
+  return (
+    <Render
+      defaultTag="div"
+      state={state}
+      {...elementProps}
+      id={panelId()}
+      ref={[props.ref, setElement]}
+      baseStyle={flexStyle()}
+      data-orientation={ctx.orientation()}
+      data-collapsed={collapsed() ? '' : undefined}
+      data-expanded={expanded() ? '' : undefined}
+      data-resizing={ctx.resizing() ? '' : undefined}
+      data-transitioning={transitioning() ? '' : undefined}
+      onTransitionEnd={composeHandlers(props.onTransitionEnd, onInternalTransitionEnd)}
+      onTransitionCancel={composeHandlers(props.onTransitionCancel, onInternalTransitionCancel)}
+    >
+      <ResizablePanelProvider value={panelContext}>{props.children}</ResizablePanelProvider>
+    </Render>
+  )
+}
+
+export namespace ResizablePanel {
+  export type Props = ResizablePanelProps
+  export type State = ResizablePanelState
+  export type Actions = ResizablePanelActions
+}
