@@ -1,9 +1,15 @@
 name: Docs Pages
 
+# Production (site root) deploys only from `v*` release tags; pushes to `main` never deploy.
+# Every other branch deploys a preview under `preview/<branch-slug>/`.
 on:
   push:
     branches-ignore:
+      - main
       - gh-pages
+    # Path filters are not evaluated for tag pushes, so every `v*` tag deploys.
+    tags:
+      - 'v*'
     paths:
       - 'docs/**'
       - 'src/**'
@@ -27,7 +33,10 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Docs (${{ github.ref_name }})
-    if: github.event_name != 'delete'
+    # Manual runs must target a `v*` tag (production) or a non-main branch (preview).
+    if: >-
+      github.event_name != 'delete' &&
+      !(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - name: Compute deploy target
@@ -37,6 +46,7 @@ jobs:
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           OWNER="${GITHUB_REPOSITORY%%/*}"
           BRANCH="${GITHUB_REF_NAME}"
+          REF_TYPE="${GITHUB_REF_TYPE}"
           if [ -n "${DOCS_DOMAIN:-}" ]; then
             BASE_PREFIX=""
             SITE_ORIGIN="https://${DOCS_DOMAIN}"
@@ -44,7 +54,11 @@ jobs:
             BASE_PREFIX="/${REPO_NAME}"
             SITE_ORIGIN="https://${OWNER}.github.io/${REPO_NAME}"
           fi
-          if [ "$BRANCH" = "main" ]; then
+          if [ "$REF_TYPE" = "tag" ]; then
+            case "$BRANCH" in
+              v*) ;;
+              *) echo "::error::Production docs deploy only from v* tags (got '$BRANCH')."; exit 1 ;;
+            esac
             echo "is_main=true" >> "$GITHUB_OUTPUT"
             echo "slug=" >> "$GITHUB_OUTPUT"
             echo "docs_base=${BASE_PREFIX}/" >> "$GITHUB_OUTPUT"
@@ -106,6 +120,20 @@ jobs:
             }
 
       - uses: actions/checkout@v7
+        with:
+          # Full history for release tags so the main-ancestry check below works ('0' is a truthy string).
+          fetch-depth: ${{ steps.target.outputs.is_main == 'true' && '0' || '1' }}
+
+      - name: Verify release tag is on main
+        if: steps.target.outputs.is_main == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag ${GITHUB_REF_NAME} (${GITHUB_SHA:0:7}) is not reachable from main; refusing to deploy production docs."
+            exit 1
+          fi
 
       - uses: pnpm/setup@v3
         with:
@@ -152,7 +180,7 @@ jobs:
             if [ -n "${DOCS_DOMAIN:-}" ]; then
               printf '%s\n' "$DOCS_DOMAIN" > "$WORK_DIR/CNAME"
             fi
-            COMMIT_MSG="docs: deploy main (${SHORT_SHA:0:7})"
+            COMMIT_MSG="docs: deploy ${BRANCH} (${SHORT_SHA:0:7})"
           else
             TARGET_DIR="$WORK_DIR/preview/$SLUG"
             rm -rf "$TARGET_DIR"
@@ -180,7 +208,7 @@ jobs:
           {
             echo "### Docs Deployment"
             echo ""
-            echo "- **Branch**: \`${{ github.ref_name }}\`"
+            echo "- **Ref**: \`${{ github.ref_name }}\` (${{ github.ref_type }})"
             echo "- **Commit**: \`${GITHUB_SHA:0:7}\`"
             echo "- **Build**: \`${{ steps.publish.outputs.build_sha }}\`"
             echo "- **Base Path**: \`${{ steps.target.outputs.docs_base }}\`"

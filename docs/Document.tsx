@@ -12,6 +12,14 @@ export default function Document(props: { children?: JSX.Element }): JSX.Element
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="@subf/ui" />
+        <meta property="og:image" content="https://ui.subf.dev/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="@subf/ui — Unstyled UI components for SolidJS 2.0" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://ui.subf.dev/og-image.png" />
         <script>{THEME_INIT}</script>
         <HydrationScript />
       </head>

@@ -1,10 +1,18 @@
+<p align="center">
+  <a href="https://ui.subf.dev">
+    <img src="./docs/public/og-image.png" alt="@subf/ui — Unstyled UI components for SolidJS 2.0" width="800" />
+  </a>
+</p>
+
 # @subf/ui
 
 Unstyled, accessible UI primitives built natively for **SolidJS 2.0**, inspired by [Base UI](https://base-ui.com) ergonomics.
 
-- **Native SolidJS 2.0** — Direct Solid 2 JSX, fine-grained reactivity, `omit()` prop forwarding, and native ref arrays without React adapter overhead.
-- **Zero shipped CSS** — Style with UnoCSS, Tailwind CSS, CSS Modules, or plain CSS via `data-*` state attributes, CSS variables, and functional `class`/`style` props.
-- **Tree-shakeable** — Subpath entries for every module (`@subf/ui/<component>`) with `sideEffects: false` and only `@floating-ui/dom` as a runtime dependency.
+- **Built for SolidJS 2.0** — Written in plain Solid JSX with fine-grained reactivity. No React compatibility layer.
+- **Accessible by default** — Keyboard navigation, focus management, and ARIA attributes work out of the box.
+- **Bring your own styles** — Ships zero CSS. Style with any tool (UnoCSS, Tailwind, CSS Modules, plain CSS) using `data-*` state attributes, CSS variables, or `class` / `style` functions.
+- **Small and tree-shakeable** — Import each component from its own path (`@subf/ui/dialog`). The only runtime dependency is `@floating-ui/dom`.
+- **Familiar API** — Same parts, props, and behavior as [Base UI](https://base-ui.com), so its docs and examples translate directly.
 
 ## Quick Start
 
