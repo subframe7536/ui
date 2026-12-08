@@ -520,4 +520,52 @@ describe('<Collapsible.Panel />', () => {
       expect(panel.hasAttribute(CollapsiblePanelDataAttributes.open)).toBe(true)
     })
   })
+
+  it('preserves measured height when starting transitions to idle after restoring layout styles', () => {
+    const rafCallbacks: Array<FrameRequestCallback> = []
+    const rafSpy = vi
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        rafCallbacks.push(cb)
+        return rafCallbacks.length
+      })
+    const cafSpy = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {})
+    const scrollHeightSpy = vi
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        // Simulates a `flex-col justify-end` panel at height 0: scrollHeight is only
+        // non-zero while `resetLayoutStyles` overrides `justify-content: initial`.
+        return this.style.getPropertyValue('justify-content') === 'initial' ? 84 : 0
+      })
+
+    try {
+      render(() => (
+        <Collapsible.Root>
+          <Collapsible.Trigger>Toggle</Collapsible.Trigger>
+          <Collapsible.Panel>{PANEL_CONTENT}</Collapsible.Panel>
+        </Collapsible.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle' }))
+      const panel = screen.getByText(PANEL_CONTENT)
+      expect(panel.style.getPropertyValue(CollapsiblePanelCssVars.collapsiblePanelHeight)).toBe(
+        '84px',
+      )
+
+      const pending = rafCallbacks.splice(0)
+      for (const cb of pending) {
+        cb(16)
+      }
+      flush()
+
+      expect(panel.hasAttribute(CollapsiblePanelDataAttributes.startingStyle)).toBe(false)
+      expect(panel.style.getPropertyValue(CollapsiblePanelCssVars.collapsiblePanelHeight)).toBe(
+        '84px',
+      )
+    } finally {
+      scrollHeightSpy.mockRestore()
+      rafSpy.mockRestore()
+      cafSpy.mockRestore()
+    }
+  })
 })

@@ -160,8 +160,15 @@ export function createCollapsiblePanel(
         setDimensions(getDimensions(el))
         return restoreLayoutStyles
       }
-      if (open || mounted || status !== 'idle') {
-        setDimensions(getDimensions(el))
+      if (!open && mounted) {
+        const nextDimensions = getDimensions(el)
+        if (
+          (nextDimensions.height ?? 0) > 0 ||
+          (nextDimensions.width ?? 0) > 0 ||
+          untrack(dimensions).height === undefined
+        ) {
+          setDimensions(nextDimensions)
+        }
       }
     },
   )
