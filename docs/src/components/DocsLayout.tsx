@@ -83,6 +83,10 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
     }
   }
 
+  function handleOpenSearch() {
+    setSearchOpen(true)
+  }
+
   createEffect(
     () => true,
     () => {
@@ -90,7 +94,11 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
         return
       }
       window.addEventListener('keydown', handleSearchKeyDown, true)
-      return () => window.removeEventListener('keydown', handleSearchKeyDown, true)
+      window.addEventListener('docs:open-search', handleOpenSearch)
+      return () => {
+        window.removeEventListener('keydown', handleSearchKeyDown, true)
+        window.removeEventListener('docs:open-search', handleOpenSearch)
+      }
     },
   )
 

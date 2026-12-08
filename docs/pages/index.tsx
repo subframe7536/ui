@@ -43,6 +43,12 @@ function BrandLogo(): JSX.Element {
   )
 }
 
+function handleOpenSearch() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('docs:open-search'))
+  }
+}
+
 export default function LandingPage(): JSX.Element {
   const { theme, toggleTheme } = useTheme()
   const [manager, setManager] = createSignal<(typeof INSTALL_MANAGERS)[number]['id']>('pnpm')
@@ -72,30 +78,28 @@ export default function LandingPage(): JSX.Element {
           <GridNode class="-bottom-[4px] -right-[4px]" />
 
           <div class="min-w-0 px-6 py-10 sm:px-10 sm:py-14 lg:col-span-8">
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-3">
-                <a
-                  href={withBase('/')}
-                  class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
-                >
-                  <BrandLogo />
-                </a>
-
-                <a
-                  href="https://github.com/subframe7536/ui/releases"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 border border-neutral-300 px-2.5 py-0.5 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-500 text-[var(--color-foreground)] underline underline-offset-4 decoration-1) dark:border-neutral-700 dark:hover:border-neutral-500 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-                >
-                  <span class="size-1.5 bg-[var(--green-t1)]" />
-                  <span class="font-mono">v0.1.0</span>
-                  <span class="text-[var(--gray-p1)]">/</span>
-                  <span>SolidJS 2.0</span>
-                  <span class="i-lucide:arrow-up-right size-3" />
-                </a>
-              </div>
+            <div class="mb-8 flex items-center justify-between gap-3">
+              <a
+                href={withBase('/')}
+                class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
+              >
+                <BrandLogo />
+              </a>
 
               <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleOpenSearch}
+                  aria-label="Search documentation"
+                  class="inline-flex h-8 items-center gap-1.5 border border-transparent px-2 text-[0.8125rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+                >
+                  <span class="i-lucide:search size-4" />
+                  <span class="hidden sm:inline">Search</span>
+                  <span class="hidden text-[0.75rem] text-[var(--gray-p1)] sm:inline">
+                    (<span class="docs-shortcut-mac">⌘k</span>
+                    <span class="docs-shortcut-other">Ctrl+k</span>)
+                  </span>
+                </button>
                 <a
                   href="https://github.com/subframe7536/ui"
                   target="_blank"
@@ -118,6 +122,19 @@ export default function LandingPage(): JSX.Element {
               </div>
             </div>
 
+            <a
+              href="https://github.com/subframe7536/ui/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mb-4 inline-flex items-center gap-1.5 border border-neutral-300 px-2.5 py-0.5 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:(border-neutral-500 text-[var(--color-foreground)] underline underline-offset-4 decoration-1) dark:border-neutral-700 dark:hover:border-neutral-500 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+            >
+              <span class="size-1.5 bg-[var(--green-t1)]" />
+              <span class="font-mono">v0.1.0</span>
+              <span class="text-[var(--gray-p1)]">/</span>
+              <span>SolidJS 2.0</span>
+              <span class="i-lucide:arrow-up-right size-3" />
+            </a>
+
             <h1 class="text-4xl font-bold tracking-[-0.03em] text-[var(--color-foreground)] sm:text-[3rem] sm:leading-[1.08] [text-wrap:balance]">
               Unstyled UI components for SolidJS 2.0
             </h1>
@@ -131,14 +148,14 @@ export default function LandingPage(): JSX.Element {
             <div class="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href={withBase('/overview/quick-start')}
-                class="inline-flex h-10 items-center gap-2 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-4 text-[0.875rem] font-medium text-[var(--color-content)] transition-opacity hover:(opacity-90 underline underline-offset-4 decoration-1) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                class="inline-flex h-10 items-center gap-2 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-4 text-[0.875rem] font-medium text-[var(--color-content)] transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
               >
                 <span>Get Started</span>
                 <span class="i-lucide:arrow-right size-4" />
               </a>
               <a
                 href={withBase('/components/dialog')}
-                class="inline-flex h-10 items-center gap-2 border border-neutral-300 bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:(bg-[var(--gray-s2)] underline underline-offset-4 decoration-1) dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                class="inline-flex h-10 items-center gap-2 border border-neutral-300 bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--gray-s2)] dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
               >
                 <span>Browse 38 Components</span>
               </a>
