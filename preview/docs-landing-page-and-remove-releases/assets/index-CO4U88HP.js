@@ -4111,7 +4111,7 @@ const virtualizedItems: Array<VirtualizedItem> = Array.from({ length: 10_000 }, 
 <span class="line"><span class="__shiki_1zt9fc">  )</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">;</span><span class="__shiki_1k5ro0">&#x3C;</span><span class="__shiki_1zt9fc">Combobox.List</span><span class="__shiki_1k5ro0">></span><span class="__shiki_1zt9fc">{(item: Fruit) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_xbrvme">FruitItem</span><span class="__shiki_29s5v0"> item</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> />}</span><span class="__shiki_1k5ro0">&#x3C;/</span><span class="__shiki_1zt9fc">Combobox.List</span><span class="__shiki_1k5ro0">></span></span></code></pre>`,code:`interface Fruit {
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> &#x3C;</span><span class="__shiki_xbrvme">Combobox.List</span><span class="__shiki_1mh1ba">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> Fruit</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_xbrvme">FruitItem</span><span class="__shiki_29s5v0"> item</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> /></span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1mh1ba">&#x3C;/</span><span class="__shiki_xbrvme">Combobox.List</span><span class="__shiki_1mh1ba">></span></span></code></pre>`,code:`interface Fruit {
   id: string
   label: string
 }
@@ -4125,7 +4125,7 @@ function FruitItem(props: { item: Fruit }) {
   )
 }
 
-;<Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>`,lang:`tsx`,title:`Memoizing list items`}),`
+export default () => <Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>`,lang:`tsx`,title:`Memoizing list items`}),`
 `,t(a.h2,{id:`api-reference`,children:`API reference`}),`
 `,`
 `,t(a.h3,{id:`root`,children:`Root`}),`

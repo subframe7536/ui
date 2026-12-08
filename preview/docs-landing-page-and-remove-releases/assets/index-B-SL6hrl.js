@@ -21,15 +21,13 @@ require inline \`<style>\` or \`<script>\` tags.
 `,t(o.p,{children:`Import the component and wrap it around your app:`}),`
 `,t(s,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { CSPProvider } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/csp-provider'</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1cd83c">// prettier-ignore</span></span>
-<span class="line"><span class="__shiki_1zt9fc">;</span><span class="__shiki_1k5ro0">&#x3C;</span><span class="__shiki_1zt9fc">CSPProvider nonce</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"..."</span><span class="__shiki_1k5ro0">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">  {</span><span class="__shiki_1cd83c">/* Your app or a group of components */</span><span class="__shiki_1zt9fc">}</span></span>
-<span class="line"><span class="__shiki_1k5ro0">&#x3C;/</span><span class="__shiki_1zt9fc">CSPProvider</span><span class="__shiki_1k5ro0">></span></span></code></pre>`,code:`import { CSPProvider } from '@subf/ui/csp-provider'
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> (</span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;</span><span class="__shiki_xbrvme">CSPProvider</span><span class="__shiki_29s5v0"> nonce</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"..."</span><span class="__shiki_1mh1ba">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1cd83c">/* Your app or a group of components */</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1mh1ba">&#x3C;/</span><span class="__shiki_xbrvme">CSPProvider</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">)</span></span></code></pre>`,code:`import { CSPProvider } from '@subf/ui/csp-provider'
 
-// prettier-ignore
-;<CSPProvider nonce="...">
-  {/* Your app or a group of components */}
-</CSPProvider>`,lang:`tsx`,title:`Anatomy`}),`
+export default () => (
+  <CSPProvider nonce="...">{/* Your app or a group of components */}</CSPProvider>
+)`,lang:`tsx`,title:`Anatomy`}),`
 `,n(o.p,{children:[`Some @subf/ui components render inline `,t(o.code,{children:`<style>`}),` or `,t(o.code,{children:`<script>`}),` tags for functionality such as removing scrollbars or pre-hydration behavior. Under a strict Content Security Policy (CSP), these tags may be blocked unless they include a matching `,t(o.a,{href:`https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/nonce`,children:`nonce`}),` attribute.`]}),`
 `,n(o.p,{children:[t(o.code,{children:`CSPProvider`}),` allows configuring this behavior globally for all @subf/ui components within its tree.`]}),`
 `,t(o.h2,{id:`supplying-a-nonce`,children:`Supplying a nonce`}),`

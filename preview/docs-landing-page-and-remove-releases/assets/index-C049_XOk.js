@@ -190,29 +190,33 @@ const panelClass =
 `,n(a.p,{children:[`Use the `,t(a.code,{children:`render`}),` prop with `,t(a.code,{children:`nativeButton={false}`}),` on `,t(a.code,{children:`<Tabs.Tab>`}),` to render tabs as anchor elements:`]}),`
 `,t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Tabs } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/tabs'</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">;</span><span class="__shiki_1k5ro0">&#x3C;</span><span class="__shiki_1zt9fc">Tabs.Root defaultValue</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"overview"</span><span class="__shiki_1k5ro0">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">  &#x3C;</span><span class="__shiki_xbrvme">Tabs.List</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">Tabs.Tab</span></span>
-<span class="line"><span class="__shiki_29s5v0">      nativeButton</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">false</span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_29s5v0">      render</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_2c0kud">a</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> href</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"/overview"</span><span class="__shiki_1zt9fc"> /></span><span class="__shiki_1lq1vq">}</span></span>
-<span class="line"><span class="__shiki_29s5v0">      value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"overview"</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    ></span></span>
-<span class="line"><span class="__shiki_1zt9fc">      Overview</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">Tabs.Tab</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">  &#x3C;/</span><span class="__shiki_xbrvme">Tabs.List</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1k5ro0">&#x3C;/</span><span class="__shiki_1zt9fc">Tabs.Root</span><span class="__shiki_1k5ro0">></span></span></code></pre>`,code:`import { Tabs } from '@subf/ui/tabs'
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> (</span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;</span><span class="__shiki_xbrvme">Tabs.Root</span><span class="__shiki_29s5v0"> defaultValue</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"overview"</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">Tabs.List</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Tabs.Tab</span></span>
+<span class="line"><span class="__shiki_29s5v0">        nativeButton</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">false</span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_29s5v0">        render</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_2c0kud">a</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> href</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"/overview"</span><span class="__shiki_1zt9fc"> /></span><span class="__shiki_1lq1vq">}</span></span>
+<span class="line"><span class="__shiki_29s5v0">        value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_141hbl">"overview"</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      ></span></span>
+<span class="line"><span class="__shiki_1zt9fc">        Overview</span></span>
+<span class="line"><span class="__shiki_1zt9fc">      &#x3C;/</span><span class="__shiki_xbrvme">Tabs.Tab</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">Tabs.List</span><span class="__shiki_1zt9fc">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;/</span><span class="__shiki_xbrvme">Tabs.Root</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">)</span></span></code></pre>`,code:`import { Tabs } from '@subf/ui/tabs'
 
-;<Tabs.Root defaultValue="overview">
-  <Tabs.List>
-    <Tabs.Tab
-      nativeButton={false}
-      render={(props) => <a {...props} href="/overview" />}
-      value="overview"
-    >
-      Overview
-    </Tabs.Tab>
-  </Tabs.List>
-</Tabs.Root>`,lang:`tsx`,title:`TabsAsLinks.tsx`}),`
+export default () => (
+  <Tabs.Root defaultValue="overview">
+    <Tabs.List>
+      <Tabs.Tab
+        nativeButton={false}
+        render={(props) => <a {...props} href="/overview" />}
+        value="overview"
+      >
+        Overview
+      </Tabs.Tab>
+    </Tabs.List>
+  </Tabs.Root>
+)`,lang:`tsx`,title:`TabsAsLinks.tsx`}),`
 `,t(a.h2,{id:`api-reference`,children:`API reference`}),`
 `,`
 `,t(a.h3,{id:`root`,children:`Root`}),`

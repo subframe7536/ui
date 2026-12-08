@@ -58,13 +58,17 @@ export default () => <Button>Submit</Button>`,lang:`tsx`,title:`Anatomy`}),`
 `,n(a.p,{children:[`Keep keyboard accessibility while rendering as another element such as a `,t(a.code,{children:`<div>`}),` by setting `,t(a.code,{children:`nativeButton={false}`}),`:`]}),`
 `,t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">import</span><span class="__shiki_1zt9fc"> { Button } </span><span class="__shiki_1k5ro0">from</span><span class="__shiki_141hbl"> '@subf/ui/button'</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">;</span><span class="__shiki_1k5ro0">&#x3C;</span><span class="__shiki_1zt9fc">Button render</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1zt9fc">{(props) => &#x3C;div {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props} />} nativeButton</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1zt9fc">{false}</span><span class="__shiki_1k5ro0">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">  Button that can contain complex children</span></span>
-<span class="line"><span class="__shiki_1k5ro0">&#x3C;/</span><span class="__shiki_1zt9fc">Button</span><span class="__shiki_1k5ro0">></span></span></code></pre>`,code:`import { Button } from '@subf/ui/button'
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> (</span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;</span><span class="__shiki_xbrvme">Button</span><span class="__shiki_29s5v0"> render</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_2c0kud">div</span><span class="__shiki_1lq1vq"> {</span><span class="__shiki_1k5ro0">...</span><span class="__shiki_1zt9fc">props</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> /></span><span class="__shiki_1lq1vq">}</span><span class="__shiki_29s5v0"> nativeButton</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1xjoh3">false</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1zt9fc">    Button that can contain complex children</span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;/</span><span class="__shiki_xbrvme">Button</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">)</span></span></code></pre>`,code:`import { Button } from '@subf/ui/button'
 
-;<Button render={(props) => <div {...props} />} nativeButton={false}>
-  Button that can contain complex children
-</Button>`,lang:`tsx`,title:`CustomTagButton.tsx`}),`
+export default () => (
+  <Button render={(props) => <div {...props} />} nativeButton={false}>
+    Button that can contain complex children
+  </Button>
+)`,lang:`tsx`,title:`CustomTagButton.tsx`}),`
 `,t(a.h3,{id:`rendering-links-as-buttons`,children:`Rendering links as buttons`}),`
 `,n(a.p,{children:[`The Button component enforces button semantics. `,t(a.code,{children:`nativeButton={false}`}),` signals that the rendered tag is not a `,t(a.code,{children:`<button>`}),`, but it must still be a tag that can receive button semantics (`,t(a.code,{children:`role="button"`}),`, keyboard interaction handlers). Links (`,t(a.code,{children:`<a>`}),`) have their own semantics and should not be rendered as buttons through the `,t(a.code,{children:`render`}),` prop.`]}),`
 `,n(a.p,{children:[`If a link needs to look like a button visually, style the `,t(a.code,{children:`<a>`}),` element directly with CSS rather than using the Button component.`]}),`

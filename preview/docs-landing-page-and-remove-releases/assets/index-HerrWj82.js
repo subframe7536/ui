@@ -3045,7 +3045,9 @@ const virtualizedItems: Array<VirtualizedItem> = Array.from({ length: 10_000 }, 
 <span class="line"><span class="__shiki_1zt9fc">  )</span></span>
 <span class="line"><span class="__shiki_1zt9fc">}</span></span>
 <span class="line"></span>
-<span class="line"><span class="__shiki_1zt9fc">;</span><span class="__shiki_1k5ro0">&#x3C;</span><span class="__shiki_1zt9fc">Autocomplete.List</span><span class="__shiki_1k5ro0">></span><span class="__shiki_1zt9fc">{(item: Suggestion) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_xbrvme">SuggestionItem</span><span class="__shiki_29s5v0"> item</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> />}</span><span class="__shiki_1k5ro0">&#x3C;/</span><span class="__shiki_1zt9fc">Autocomplete.List</span><span class="__shiki_1k5ro0">></span></span></code></pre>`,code:`interface Suggestion {
+<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> (</span></span>
+<span class="line"><span class="__shiki_1mh1ba">  &#x3C;</span><span class="__shiki_xbrvme">Autocomplete.List</span><span class="__shiki_1mh1ba">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> Suggestion</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_xbrvme">SuggestionItem</span><span class="__shiki_29s5v0"> item</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> /></span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1mh1ba">&#x3C;/</span><span class="__shiki_xbrvme">Autocomplete.List</span><span class="__shiki_1mh1ba">></span></span>
+<span class="line"><span class="__shiki_1mh1ba">)</span></span></code></pre>`,code:`interface Suggestion {
   id: string
   label: string
   description: string
@@ -3060,7 +3062,9 @@ function SuggestionItem(props: { item: Suggestion }) {
   )
 }
 
-;<Autocomplete.List>{(item: Suggestion) => <SuggestionItem item={item} />}</Autocomplete.List>`,lang:`tsx`,title:`Memoizing list items`}),`
+export default () => (
+  <Autocomplete.List>{(item: Suggestion) => <SuggestionItem item={item} />}</Autocomplete.List>
+)`,lang:`tsx`,title:`Memoizing list items`}),`
 `,t(a.h2,{id:`api-reference`,children:`API reference`}),`
 `,`
 `,t(a.h3,{id:`root`,children:`Root`}),`
