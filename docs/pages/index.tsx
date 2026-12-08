@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { defineRoute } from 'solid-file-router'
 import { For, createSignal } from 'solid-js'
 
+import { version } from '../../package.json'
 import { withBase } from '../src/base'
 import { ShowcaseGrid } from '../src/components/landing/ShowcaseGrid'
 import { useTheme } from '../src/hooks/use-theme'
@@ -127,7 +128,7 @@ export default function LandingPage(): JSX.Element {
               class="mb-4 inline-flex items-center gap-1.5 border border-neutral-300 px-2.5 py-0.5 text-xs text-[var(--gray-t1)] transition-colors hover:(border-neutral-500 text-[var(--color-foreground)] underline underline-offset-4 decoration-1) dark:border-neutral-700 dark:hover:border-neutral-500 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
             >
               <span class="size-1.5 bg-[var(--green-t1)]" />
-              <span class="font-mono">v0.1.0</span>
+              <span class="font-mono">v{version}</span>
               <span class="text-[var(--gray-p1)]">/</span>
               <span>SolidJS 2.0</span>
               <span class="i-lucide:arrow-up-right size-3" />
