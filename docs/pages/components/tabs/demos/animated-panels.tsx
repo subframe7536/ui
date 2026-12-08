@@ -1,30 +1,33 @@
 import { Tabs } from '@subf/ui/tabs'
+import { For } from 'solid-js'
+
+const TABS = [
+  { value: 'overview', label: 'Overview', content: 'Workspace stats and activity.' },
+  { value: 'projects', label: 'Projects', content: 'Milestones and deadlines.' },
+  { value: 'account', label: 'Account', content: 'Profile and preferences.' },
+] as const
 
 export function TabsAnimatedPanelsDemo() {
   return (
     <Tabs.Root class="w-full max-w-xs" defaultValue="overview">
       <Tabs.List class="relative z-1 -mb-px flex gap-1">
-        <Tabs.Tab class={tabClass} value="overview">
-          Overview
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="projects">
-          Projects
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="account">
-          Account
-        </Tabs.Tab>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Tab class={tabClass} value={tab.value}>
+              {tab.label}
+            </Tabs.Tab>
+          )}
+        </For>
         <Tabs.Indicator class="absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t border-neutral-950 bg-white transition-[translate,width] duration-150 ease-in-out dark:border-white dark:bg-neutral-950" />
       </Tabs.List>
       <div class="relative grid min-h-32 w-full grid-cols-1 overflow-hidden border border-neutral-950 bg-white dark:border-white dark:bg-neutral-950">
-        <Tabs.Panel class={panelClass} value="overview">
-          <p>Workspace stats and activity.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="projects">
-          <p>Milestones and deadlines.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="account">
-          <p>Profile and preferences.</p>
-        </Tabs.Panel>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Panel class={panelClass} value={tab.value}>
+              <p>{tab.content}</p>
+            </Tabs.Panel>
+          )}
+        </For>
       </div>
     </Tabs.Root>
   )

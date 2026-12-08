@@ -1,6 +1,16 @@
 import type { JSX } from '@solidjs/web'
 import { Toggle } from '@subf/ui/toggle'
 import { ToggleGroup } from '@subf/ui/toggle-group'
+import { For } from 'solid-js'
+
+const FORMATS = [
+  { value: 'bold', label: 'Bold', icon: BoldIcon },
+  { value: 'italic', label: 'Italic', icon: ItalicIcon },
+  { value: 'underline', label: 'Underline', icon: UnderlineIcon },
+] as const
+
+const toggleClass =
+  'flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white'
 
 export function ToggleGroupMultipleDemo() {
   return (
@@ -10,27 +20,13 @@ export function ToggleGroupMultipleDemo() {
       aria-label="Text formatting options"
       class="flex gap-px border border-neutral-950 p-px dark:border-white"
     >
-      <Toggle
-        aria-label="Bold"
-        value="bold"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <BoldIcon />
-      </Toggle>
-      <Toggle
-        aria-label="Italic"
-        value="italic"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <ItalicIcon />
-      </Toggle>
-      <Toggle
-        aria-label="Underline"
-        value="underline"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <UnderlineIcon />
-      </Toggle>
+      <For each={FORMATS}>
+        {(item) => (
+          <Toggle aria-label={item.label} value={item.value} class={toggleClass}>
+            <item.icon />
+          </Toggle>
+        )}
+      </For>
     </ToggleGroup>
   )
 }

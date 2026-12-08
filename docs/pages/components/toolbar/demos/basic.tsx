@@ -3,40 +3,48 @@ import { Select } from '@subf/ui/select'
 import { Toggle } from '@subf/ui/toggle'
 import { ToggleGroup } from '@subf/ui/toggle-group'
 import { Toolbar } from '@subf/ui/toolbar'
+import { For } from 'solid-js'
+
+const ALIGNMENTS = [
+  { value: 'align-left', ariaLabel: 'Align left', label: 'Align Left' },
+  { value: 'align-right', ariaLabel: 'Align right', label: 'Align Right' },
+] as const
+
+const NUMBER_FORMATS = [
+  { ariaLabel: 'Format as currency', symbol: '$' },
+  { ariaLabel: 'Format as percent', symbol: '%' },
+] as const
+
+const FONTS = ['Helvetica', 'Arial'] as const
+
+const buttonClass =
+  'flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white'
 
 export function ToolbarBasicDemo() {
   return (
     <Toolbar.Root class="flex w-150 max-w-full items-center gap-px border border-neutral-950 bg-white p-px dark:border-white dark:bg-neutral-950">
       <ToggleGroup class="flex gap-px" aria-label="Alignment">
-        <Toolbar.Button
-          render={(props) => <Toggle {...props} value="align-left" />}
-          aria-label="Align left"
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent px-3 font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-        >
-          Align Left
-        </Toolbar.Button>
-        <Toolbar.Button
-          render={(props) => <Toggle {...props} value="align-right" />}
-          aria-label="Align right"
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent px-3 font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-        >
-          Align Right
-        </Toolbar.Button>
+        <For each={ALIGNMENTS}>
+          {(item) => (
+            <Toolbar.Button
+              render={(props) => <Toggle {...props} value={item.value} />}
+              aria-label={item.ariaLabel}
+              class={[buttonClass, 'px-3']}
+            >
+              {item.label}
+            </Toolbar.Button>
+          )}
+        </For>
       </ToggleGroup>
       <Toolbar.Separator class="m-1 h-4 w-px bg-neutral-950 dark:bg-white" />
       <Toolbar.Group class="flex gap-px" aria-label="Numerical format">
-        <Toolbar.Button
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-          aria-label="Format as currency"
-        >
-          $
-        </Toolbar.Button>
-        <Toolbar.Button
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-          aria-label="Format as percent"
-        >
-          %
-        </Toolbar.Button>
+        <For each={NUMBER_FORMATS}>
+          {(item) => (
+            <Toolbar.Button class={buttonClass} aria-label={item.ariaLabel}>
+              {item.symbol}
+            </Toolbar.Button>
+          )}
+        </For>
       </Toolbar.Group>
       <Toolbar.Separator class="m-1 h-4 w-px bg-neutral-950 dark:bg-white" />
       <Select.Root defaultValue="Helvetica">
@@ -52,24 +60,19 @@ export function ToolbarBasicDemo() {
         <Select.Portal>
           <Select.Positioner class="z-10 outline-none" sideOffset={4}>
             <Select.Popup class="group max-h-[var(--available-height)] min-w-[var(--anchor-width)] origin-[var(--transform-origin)] overflow-y-auto border border-neutral-950 bg-white bg-clip-padding text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-none transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] data-[side=none]:translate-y-px data-[side=none]:scale-100 data-[side=none]:opacity-100 data-[side=none]:transition-none data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-              <Select.Item
-                value="Helvetica"
-                class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white pointer-coarse:py-2.5 dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
-              >
-                <Select.ItemIndicator class="col-start-1">
-                  <CheckIcon />
-                </Select.ItemIndicator>
-                <Select.ItemText class="col-start-2">Helvetica</Select.ItemText>
-              </Select.Item>
-              <Select.Item
-                value="Arial"
-                class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white pointer-coarse:py-2.5 dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
-              >
-                <Select.ItemIndicator class="col-start-1">
-                  <CheckIcon />
-                </Select.ItemIndicator>
-                <Select.ItemText class="col-start-2">Arial</Select.ItemText>
-              </Select.Item>
+              <For each={FONTS}>
+                {(font) => (
+                  <Select.Item
+                    value={font}
+                    class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white pointer-coarse:py-2.5 dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
+                  >
+                    <Select.ItemIndicator class="col-start-1">
+                      <CheckIcon />
+                    </Select.ItemIndicator>
+                    <Select.ItemText class="col-start-2">{font}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
             </Select.Popup>
           </Select.Positioner>
         </Select.Portal>
