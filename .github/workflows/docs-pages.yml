@@ -116,6 +116,7 @@ jobs:
         id: build
         env:
           DOCS_BASE: ${{ steps.target.outputs.docs_base }}
+          DOCS_SITE_URL: ${{ steps.target.outputs.preview_url }}
         run: pnpm run docs:build
 
       - name: Publish to gh-pages

@@ -22,6 +22,7 @@ export interface DocsSearchEntry {
   description?: string
   url: string
   keywords: string
+  external?: boolean
 }
 
 const VIRTUAL_ID = 'virtual:docs-search-index'
@@ -93,6 +94,24 @@ function buildSearchIndex(docsRoot: string): Array<DocsSearchEntry> {
 
   for (const navSection of DOCS_NAV) {
     for (const item of navSection.items) {
+      if (item.external) {
+        const description =
+          item.href === '/llms.txt' ? 'LLM-friendly documentation index for @subf/ui.' : undefined
+        entries.push({
+          id: item.href,
+          section: navSection.title,
+          title: item.title,
+          breadcrumbs: [item.title],
+          description,
+          url: item.href,
+          keywords: [navSection.title, item.title, description, 'llm markdown ai']
+            .filter(Boolean)
+            .join(' '),
+          external: true,
+        })
+        continue
+      }
+
       const filePath = resolvePageFile(pagesDir, item.href)
       if (!filePath) {
         entries.push({

@@ -2,6 +2,7 @@ export interface NavItem {
   title: string
   href: string
   badge?: string
+  external?: boolean
 }
 
 export interface NavSection {
@@ -28,6 +29,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Customization', href: '/handbook/customization' },
       { title: 'Forms', href: '/handbook/forms' },
       { title: 'TypeScript', href: '/handbook/typescript' },
+      { title: 'llms.txt', href: '/llms.txt', external: true },
     ],
   },
   {
@@ -86,17 +88,19 @@ export const FLAT_NAV_ITEMS: ReadonlyArray<NavItem & { section: string }> = DOCS
   (section) => section.items.map((item) => ({ ...item, section: section.title })),
 )
 
+const PAGE_NAV_ITEMS = FLAT_NAV_ITEMS.filter((item) => !item.external)
+
 export function getPrevNextNav(pathname: string): {
   prev?: NavItem & { section: string }
   next?: NavItem & { section: string }
 } {
   const normalized = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
-  const index = FLAT_NAV_ITEMS.findIndex((item) => item.href === normalized)
+  const index = PAGE_NAV_ITEMS.findIndex((item) => item.href === normalized)
   if (index === -1) {
     return {}
   }
   return {
-    prev: index > 0 ? FLAT_NAV_ITEMS[index - 1] : undefined,
-    next: index < FLAT_NAV_ITEMS.length - 1 ? FLAT_NAV_ITEMS[index + 1] : undefined,
+    prev: index > 0 ? PAGE_NAV_ITEMS[index - 1] : undefined,
+    next: index < PAGE_NAV_ITEMS.length - 1 ? PAGE_NAV_ITEMS[index + 1] : undefined,
   }
 }

@@ -234,7 +234,8 @@ function createCodeHighlightPlugin() {
   })
 }
 
-export function createDocsMdxOptions(): MdxOptions {
+export function createDocsMdxOptions(base = '/'): MdxOptions {
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`
   return {
     components: './mdx-components.tsx',
     features: {
@@ -247,16 +248,22 @@ export function createDocsMdxOptions(): MdxOptions {
       injectIds: true,
     },
     mdastPlugins: [createDemoSourcePlugin, createCodeHighlightPlugin()],
-    extendRoute({ frontmatter }) {
+    extendRoute({ frontmatter }, context) {
       const title = typeof frontmatter.title === 'string' ? frontmatter.title : SITE_NAME
       const description =
         typeof frontmatter.description === 'string'
           ? frontmatter.description
           : 'Unstyled, accessible SolidJS 2.0 UI primitives aligned with Base UI.'
+      const cleanRoute = (context.routePath ?? '').replace(/\/+$/, '')
+      const links =
+        cleanRoute && cleanRoute !== '/'
+          ? [{ rel: 'alternate', href: `${normalizedBase}${cleanRoute.slice(1)}.md` }]
+          : undefined
       return {
         metadata: {
           title: `${title} — ${SITE_NAME}`,
           description,
+          ...(links ? { links } : {}),
         },
         info: {
           title,

@@ -10,6 +10,7 @@ declare module 'virtual:docs-search-index' {
     description?: string
     url: string
     keywords: string
+    external?: boolean
   }
 
   export const DOCS_SEARCH_INDEX: Array<DocsSearchEntry>
