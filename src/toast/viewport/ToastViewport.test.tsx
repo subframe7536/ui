@@ -56,7 +56,9 @@ afterEach(() => {
 describe('<Toast.Viewport />', () => {
   describe('rendering, ARIA & styling', () => {
     it('throws when rendered outside Toast.Provider', () => {
-      expect(() => render(() => <Toast.Viewport />)).toThrow(/Toast\.Provider/)
+      expect(() => render(() => <Toast.Viewport />)).toThrow(
+        /@subf\/ui: ToastProviderContext is missing/,
+      )
     })
 
     it('renders a div with default ARIA live region attributes', () => {

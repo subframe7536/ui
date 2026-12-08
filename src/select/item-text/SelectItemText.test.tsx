@@ -14,7 +14,7 @@ describe('select.ItemText', () => {
             <Select.ItemText>Orphan</Select.ItemText>
           </Select.Root>
         )),
-      ).toThrow(/useSelectItemContext must be used/)
+      ).toThrow(/@subf\/ui: SelectItemContext is missing/)
     } finally {
       errorSpy.mockRestore()
     }

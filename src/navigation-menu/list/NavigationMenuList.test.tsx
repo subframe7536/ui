@@ -7,7 +7,7 @@ import { NavigationMenu } from '../index'
 describe('<NavigationMenu.List />', () => {
   it('throws a descriptive error when rendered outside <NavigationMenu.Root>', () => {
     expect(() => render(() => <NavigationMenu.List />)).toThrow(
-      'Base UI: NavigationMenuRootContext is missing. Navigation Menu parts must be placed within <NavigationMenu.Root>.',
+      '@subf/ui: NavigationMenuRootContext is missing. Ensure it is rendered within <NavigationMenuRootProvider>.',
     )
   })
 

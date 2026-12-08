@@ -65,7 +65,7 @@ describe('<Meter.Label />', () => {
 
   it('throws when rendered outside Meter.Root', () => {
     expect(() => render(() => <Meter.Label>Orphan</Meter.Label>)).toThrow(
-      /useMeterRootContext must be used/,
+      /@subf\/ui: MeterRootContext is missing/,
     )
   })
 

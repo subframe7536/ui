@@ -29,7 +29,7 @@ describe('<Toolbar.Group />', () => {
 
   it('throws when rendered outside Toolbar.Root', () => {
     expect(() => render(() => <Toolbar.Group />)).toThrow(
-      'Base UI: ToolbarRootContext is missing. Toolbar parts must be placed within <Toolbar.Root>.',
+      '@subf/ui: ToolbarRootContext is missing. Ensure it is rendered within <ToolbarRootProvider>.',
     )
   })
 

@@ -96,7 +96,9 @@ function performSwipe(
 
 describe('<Toast.Root />', () => {
   it('throws when rendered outside Toast.Provider', () => {
-    expect(() => render(() => <Toast.Root toast={{ id: 'orphan' }} />)).toThrow(/Toast\.Provider/)
+    expect(() => render(() => <Toast.Root toast={{ id: 'orphan' }} />)).toThrow(
+      /@subf\/ui: ToastProviderContext is missing/,
+    )
   })
 
   it('sets dialog role, aria-modal="false", tabindex=0, and wires aria-labelledby/describedby for low priority', () => {

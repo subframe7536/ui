@@ -84,6 +84,8 @@ describe('<Accordion.Header />', () => {
   })
 
   it('throws when rendered outside Accordion.Item', () => {
-    expect(() => render(() => <Accordion.Header />)).toThrow(/useAccordionItemContext must be used/)
+    expect(() => render(() => <Accordion.Header />)).toThrow(
+      /@subf\/ui: AccordionItemContext is missing/,
+    )
   })
 })

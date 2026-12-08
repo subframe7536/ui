@@ -6,7 +6,7 @@ import { Collapsible, CollapsibleTriggerDataAttributes } from '../index'
 describe('<Collapsible.Trigger />', () => {
   it('throws when rendered outside a Collapsible.Root', () => {
     expect(() => render(() => <Collapsible.Trigger>Orphan</Collapsible.Trigger>)).toThrow(
-      /useCollapsibleRootContext must be used/,
+      /@subf\/ui: CollapsibleRootContext is missing/,
     )
   })
 
