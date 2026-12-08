@@ -793,7 +793,7 @@ Native scrollbars are visible while transitioning content, so we recommend using
 
 The popup stays rendered until its closing animation finishes.
 See [JavaScript animations](https://ui.subf.dev/handbook/animation.md#javascript-animations) for animating it with Motion and for manual control.
-For Navigation Menu, call `eventDetails.preventUnmountOnClose()` in `onValueChange` when the value becomes `null`, and use `actionsRef.current.close()` instead of setting `value` to `null` directly.
+For Navigation Menu, call `eventDetails.preventUnmountOnClose()` in `onValueChange` when the value becomes `null`, and call `close()` from the `actionsRef` callback instead of setting `value` to `null` directly.
 
 ## API reference
 
@@ -806,7 +806,7 @@ Renders a `<nav>` element at the root, or `<div>` element when nested.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| actionsRef | `((actions: NavigationMenuRootActions) => void) \| { current: NavigationMenuRootActions \| null }` | - | A ref to imperative actions. - `unmount`: Ends the closing phase of the navigation menu popup after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onValueChange` first, otherwise the navigation menu popup completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the navigation menu imperatively when called. |
+| actionsRef | `((actions: NavigationMenuRootActions) => void)` | - | A ref to imperative actions. - `unmount`: Ends the closing phase of the navigation menu popup after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onValueChange` first, otherwise the navigation menu popup completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the navigation menu imperatively when called. |
 | onOpenChangeComplete | `((open: boolean) => void)` | - | Event handler called after any animations complete when the navigation menu is closed. |
 | value | `Value \| null` | `null` | The controlled value of the navigation menu item that should be currently open. When non-nullish, the menu will be open. When nullish, the menu will be closed. To render an uncontrolled navigation menu, use the `defaultValue` prop instead. |
 | defaultValue | `Value \| null` | `null` | The uncontrolled value of the item that should be initially selected. To render a controlled navigation menu, use the `value` prop instead. |

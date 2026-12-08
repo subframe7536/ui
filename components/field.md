@@ -74,7 +74,7 @@ Renders a `<div>` element.
 | invalid | `boolean` | - | Whether the field is forcefully marked as invalid. |
 | dirty | `boolean` | - | Whether the field's value has been changed from its initial value. |
 | touched | `boolean` | - | Whether the field has been touched. |
-| actionsRef | `((actions: FieldRootActions) => void) \| { current: FieldRootActions \| null }` | - | A ref to imperative actions. |
+| actionsRef | `((actions: FieldRootActions) => void)` | - | A ref to imperative actions. |
 | class | `ClassValue \| ((state: FieldRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: FieldRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, FieldRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |

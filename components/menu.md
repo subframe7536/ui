@@ -15,6 +15,13 @@ A list of actions in a dropdown, enhanced with keyboard navigation, submenus, ch
 ```tsx title="BasicMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function BasicMenuDemo(): JSX.Element {
   return (
@@ -25,14 +32,18 @@ export function BasicMenuDemo(): JSX.Element {
       <Menu.Portal>
         <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <Menu.Item class={itemClass}>Add to Library</Menu.Item>
-            <Menu.Item class={itemClass}>Add to Playlist</Menu.Item>
-            <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Play Next</Menu.Item>
-            <Menu.Item class={itemClass}>Play Last</Menu.Item>
-            <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Favorite</Menu.Item>
-            <Menu.Item class={itemClass}>Share</Menu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <Menu.Item class={itemClass}>{label}</Menu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -45,7 +56,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )
@@ -100,6 +111,9 @@ To create a menu that opens on hover, add the `openOnHover` prop to `<Menu.Trigg
 ```tsx title="OpenOnHoverMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For } from 'solid-js'
+
+const PLAYLISTS = ['Get Up!', 'Inside Out', 'Night Beats'] as const
 
 export function OpenOnHoverMenuDemo(): JSX.Element {
   return (
@@ -113,9 +127,7 @@ export function OpenOnHoverMenuDemo(): JSX.Element {
       <Menu.Portal>
         <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <Menu.Item class={itemClass}>Get Up!</Menu.Item>
-            <Menu.Item class={itemClass}>Inside Out</Menu.Item>
-            <Menu.Item class={itemClass}>Night Beats</Menu.Item>
+            <For each={PLAYLISTS}>{(name) => <Menu.Item class={itemClass}>{name}</Menu.Item>}</For>
             <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
             <Menu.Item class={itemClass}>New playlist…</Menu.Item>
           </Menu.Popup>
@@ -130,7 +142,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )
@@ -577,8 +589,11 @@ const demoMenu = Menu.createHandle()
 ```tsx title="DetachedTriggersSimpleMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For } from 'solid-js'
 
 const demoMenu = Menu.createHandle()
+
+const PRIMARY_ACTIONS = ['Rename', 'Duplicate', 'Move to folder'] as const
 
 export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
   return (
@@ -595,12 +610,12 @@ export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="start" class="outline-hidden">
             <Menu.Popup class={popupClass}>
-              <Menu.Item class={itemClass}>Rename</Menu.Item>
-              <Menu.Item class={itemClass}>Duplicate</Menu.Item>
-              <Menu.Item class={itemClass}>Move to folder</Menu.Item>
+              <For each={PRIMARY_ACTIONS}>
+                {(action) => <Menu.Item class={itemClass}>{action}</Menu.Item>}
+              </For>
               <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
               <Menu.Item class={itemClass}>Archive</Menu.Item>
-              <Menu.Item class={`${itemClass} text-red-600`}>Delete</Menu.Item>
+              <Menu.Item class={[itemClass, 'text-red-600']}>Delete</Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -616,7 +631,7 @@ const itemClass =
 
 function EllipsisHorizontalIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <circle cx="3" cy="8" r="1" />
       <circle cx="8" cy="8" r="1" />
       <circle cx="13" cy="8" r="1" />
@@ -675,9 +690,9 @@ const demoMenu = Menu.createHandle<{ items: string[] }>()
       <Menu.Positioner>
         <Menu.Popup>
           <Menu.Viewport>
-            {(payload?.items ?? []).map((item) => (
-              <Menu.Item>{item}</Menu.Item>
-            ))}
+            <For each={payload?.items ?? []}>
+              {(item) => <Menu.Item>{item}</Menu.Item>}
+            </For>
           </Menu.Viewport>
         </Menu.Popup>
       </Menu.Positioner>
@@ -819,6 +834,13 @@ Use the `<Menu.Arrow>` part inside the popup to visually connect the menu to its
 ```tsx title="ArrowMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function ArrowMenuDemo(): JSX.Element {
   return (
@@ -833,14 +855,18 @@ export function ArrowMenuDemo(): JSX.Element {
         >
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Menu.Arrow class="relative block h-1.5 w-3 overflow-clip data-[side=bottom]:top-[-6px] data-[side=left]:right-[-9px] data-[side=left]:rotate-90 data-[side=right]:left-[-9px] data-[side=right]:-rotate-90 data-[side=top]:bottom-[-6px] data-[side=top]:rotate-180 before:absolute before:bottom-0 before:left-1/2 before:h-[calc(6px*sqrt(2))] before:w-[calc(6px*sqrt(2))] before:[transform:translate(-50%,50%)_rotate(45deg)] before:border before:border-neutral-950 before:bg-white before:content-[''] dark:before:border-white dark:before:bg-neutral-950" />
-            <Menu.Item class={itemClass}>Add to Library</Menu.Item>
-            <Menu.Item class={itemClass}>Add to Playlist</Menu.Item>
-            <Menu.Separator class="m-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Play Next</Menu.Item>
-            <Menu.Item class={itemClass}>Play Last</Menu.Item>
-            <Menu.Separator class="m-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Favorite</Menu.Item>
-            <Menu.Item class={itemClass}>Share</Menu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <Menu.Separator class="m-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <Menu.Item class={itemClass}>{label}</Menu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -853,7 +879,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )

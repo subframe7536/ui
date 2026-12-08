@@ -236,16 +236,20 @@ Instead, the `onOpenChange` callback receives an additional argument, `eventDeta
 
 ```tsx title="AlertDialogDetachedTriggersControlled.tsx"
 import { AlertDialog } from '@subf/ui/alert-dialog'
-import { createSignal } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 
 type AlertPayload = { message: string }
 
 const demoAlertDialog = AlertDialog.createHandle<AlertPayload>()
 
-const buttonClasses =
-  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
+const TRIGGERS = [
+  { id: 'alert-trigger-1', label: 'Discard', message: 'Discard draft?', danger: true },
+  { id: 'alert-trigger-2', label: 'Delete', message: 'Delete project?', danger: true },
+  { id: 'alert-trigger-3', label: 'Sign out', message: 'Sign out?', danger: false },
+] as const
 
-const dangerButtonClasses = `${buttonClasses} text-red-700 dark:text-red-400`
+const buttonClass =
+  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
 
 export function AlertDialogDetachedTriggersControlledDemo() {
   const [open, setOpen] = createSignal(false)
@@ -259,36 +263,22 @@ export function AlertDialogDetachedTriggersControlledDemo() {
   return (
     <>
       <div class="flex flex-wrap gap-2 justify-center">
-        <AlertDialog.Trigger
-          class={dangerButtonClasses}
-          handle={demoAlertDialog}
-          id="alert-trigger-1"
-          payload={{ message: 'Discard draft?' }}
-        >
-          Discard
-        </AlertDialog.Trigger>
-
-        <AlertDialog.Trigger
-          class={dangerButtonClasses}
-          handle={demoAlertDialog}
-          id="alert-trigger-2"
-          payload={{ message: 'Delete project?' }}
-        >
-          Delete
-        </AlertDialog.Trigger>
-
-        <AlertDialog.Trigger
-          class={buttonClasses}
-          handle={demoAlertDialog}
-          id="alert-trigger-3"
-          payload={{ message: 'Sign out?' }}
-        >
-          Sign out
-        </AlertDialog.Trigger>
+        <For each={TRIGGERS}>
+          {(trigger) => (
+            <AlertDialog.Trigger
+              class={[buttonClass, { 'text-red-700 dark:text-red-400': trigger.danger }]}
+              handle={demoAlertDialog}
+              id={trigger.id}
+              payload={{ message: trigger.message }}
+            >
+              {trigger.label}
+            </AlertDialog.Trigger>
+          )}
+        </For>
 
         <button
           type="button"
-          class={buttonClasses}
+          class={buttonClass}
           onClick={() => {
             setTriggerId('alert-trigger-2')
             setOpen(true)
@@ -317,8 +307,10 @@ export function AlertDialogDetachedTriggersControlledDemo() {
                 </AlertDialog.Description>
               </div>
               <div class="flex justify-end gap-3">
-                <AlertDialog.Close class={buttonClasses}>Cancel</AlertDialog.Close>
-                <AlertDialog.Close class={dangerButtonClasses}>Confirm</AlertDialog.Close>
+                <AlertDialog.Close class={buttonClass}>Cancel</AlertDialog.Close>
+                <AlertDialog.Close class={[buttonClass, 'text-red-700 dark:text-red-400']}>
+                  Confirm
+                </AlertDialog.Close>
               </div>
             </AlertDialog.Popup>
           </AlertDialog.Portal>
@@ -376,7 +368,7 @@ export function AlertDialogOpenFromMenuDemo() {
             </div>
             <div class="flex justify-end gap-3">
               <AlertDialog.Close class={buttonClass}>Cancel</AlertDialog.Close>
-              <AlertDialog.Close class={`${buttonClass} text-red-700 dark:text-red-400`}>
+              <AlertDialog.Close class={[buttonClass, 'text-red-700 dark:text-red-400']}>
                 Delete
               </AlertDialog.Close>
             </div>
@@ -401,11 +393,7 @@ function CaretDownIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       viewBox="0 0 16 16"
       fill="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M12 6H4l4 4.5z" />
     </svg>

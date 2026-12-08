@@ -210,13 +210,7 @@ export default () => (
 Each `<Combobox.Item>` takes a `value` prop identifying it. Pass the item being rendered:
 
 ```tsx title="Using item objects as values"
-<Combobox.List>
-  {(item) => (
-    <Combobox.Item key={item.id} value={item}>
-      {item.label}
-    </Combobox.Item>
-  )}
-</Combobox.List>
+<Combobox.List>{(item) => <Combobox.Item value={item}>{item.label}</Combobox.Item>}</Combobox.List>
 ```
 
 That item is what `value`, `defaultValue`, and `onValueChange` receive. To store IDs instead, see [Value selection with IDs](#value-selection-with-ids).
@@ -593,12 +587,14 @@ const CHIP_LIMIT = 3
     const hiddenCount = selectedValue.length - visibleValue.length
     return (
       <>
-        {visibleValue.map((item) => (
-          <Combobox.Chip aria-description="Press Backspace or Delete to remove">
-            {item}
-            <Combobox.ChipRemove aria-label={`Remove ${item}`} />
-          </Combobox.Chip>
-        ))}
+        <For each={visibleValue}>
+          {(item) => (
+            <Combobox.Chip aria-description="Press Backspace or Delete to remove">
+              {item}
+              <Combobox.ChipRemove aria-label={`Remove ${item}`} />
+            </Combobox.Chip>
+          )}
+        </For>
         {hiddenCount > 0 && <span>{`+${hiddenCount} more`}</span>}
         <Combobox.Input
           aria-description={
@@ -1711,7 +1707,7 @@ function createVirtualList(config: {
 
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  const virtualizerRef: { current: Virtualizer | null } = { current: null }
+  let virtualizer: Virtualizer | null = null
 
   return (
     <Combobox.Root
@@ -1721,8 +1717,6 @@ export function VirtualizedComboboxDemo(): JSX.Element {
       onOpenChange={setOpen}
       itemToStringLabel={getItemLabel}
       onItemHighlighted={(item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current
-
         if (!item || !virtualizer) {
           return
         }
@@ -1752,7 +1746,12 @@ export function VirtualizedComboboxDemo(): JSX.Element {
               </div>
             </Combobox.Empty>
             <Combobox.List class="p-0">
-              <VirtualizedList open={open()} virtualizerRef={virtualizerRef} />
+              <VirtualizedList
+                open={open()}
+                onVirtualizer={(v) => {
+                  virtualizer = v
+                }}
+              />
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>
@@ -1763,7 +1762,7 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
 function VirtualizedList(props: {
   open: boolean
-  virtualizerRef: { current: Virtualizer | null }
+  onVirtualizer: (virtualizer: Virtualizer | null) => void
 }) {
   const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
 
@@ -1782,9 +1781,12 @@ function VirtualizedList(props: {
   })
 
   createEffect(
-    () => props.virtualizerRef,
-    (ref) => {
-      ref.current = virtualizer
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
     },
   )
 
@@ -1921,7 +1923,7 @@ Doesn't render its own HTML element.
 | itemToStringValue | `((itemValue: Value) => string)` | - | When the item values are objects (`<Combobox.Item value={object}>`), this function converts the object value to a string representation for form submission. |
 | isItemEqualToValue | `((itemValue: Value, value: Value) => boolean)` | - | Custom comparison logic used to determine if a combobox item value matches the current selected value. Defaults to `Object.is` comparison. |
 | defaultValue | `ComboboxInputValue<Value, Multiple> \| null` | - | The uncontrolled selected value of the combobox when it's initially rendered. To render a controlled combobox, use the `value` prop instead. |
-| actionsRef | `{ current: ComboboxRoot.Actions \| null } \| ((actions: ComboboxRoot.Actions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
+| actionsRef | `((actions: ComboboxRoot.Actions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
 | onOpenChange | `((open: boolean, eventDetails: ComboboxRoot.OpenChangeEventDetails) => void)` | - | Event handler called when the popup is opened or closed. |
 | onInputValueChange | `((inputValue: string, eventDetails: ComboboxRoot.ChangeEventDetails) => void)` | - | Event handler called when the input value changes. |
 | onItemHighlighted | `(( highlightedValue: Value, eventDetails: ComboboxRoot.HighlightEventDetails, ) => void)` | - | Callback fired when an item is highlighted or unhighlighted. |
@@ -2183,7 +2185,7 @@ Renders a `<div>` element.
 | sideOffset | `number` | `0` | Distance between the anchor and the popup in pixels. |
 | alignOffset | `number` | `0` | Additional offset along the alignment axis in pixels. |
 | collisionPadding | `number` | `5` | Additional space to maintain from the edge of the collision boundary. |
-| anchor | `ReferenceElement \| null \| { current: ReferenceElement \| null } \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
+| anchor | `ReferenceElement \| null \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
 | positionMethod | `'absolute' \| 'fixed'` | `'absolute'` | Determines which CSS `position` property to use. |
 | sticky | `boolean` | - | Whether the popup remains mounted in the DOM when closed. |
 | arrowPadding | `number` | `5` | Minimum padding between the arrow and the edges of the popup. |
@@ -2225,8 +2227,8 @@ Renders a `<div>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| initialFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
-| finalFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
+| initialFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
+| finalFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
 | class | `ClassValue \| ((state: ComboboxPopupState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: ComboboxPopupState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, ComboboxPopupState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |

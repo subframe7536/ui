@@ -1220,7 +1220,7 @@ function createVirtualList(config: {
 }
 
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  const virtualizerRef: { current: Virtualizer | null } = { current: null }
+  let virtualizer: Virtualizer | null = null
 
   return (
     <Autocomplete.Root
@@ -1229,8 +1229,6 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
       openOnInputClick
       itemToStringValue={getItemLabel}
       onItemHighlighted={(item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current
-
         if (!item || !virtualizer) {
           return
         }
@@ -1260,7 +1258,11 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
               </div>
             </Autocomplete.Empty>
             <Autocomplete.List class="p-0">
-              <VirtualizedList virtualizerRef={virtualizerRef} />
+              <VirtualizedList
+                onVirtualizer={(v) => {
+                  virtualizer = v
+                }}
+              />
             </Autocomplete.List>
           </Autocomplete.Popup>
         </Autocomplete.Positioner>
@@ -1269,7 +1271,7 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
   )
 }
 
-function VirtualizedList(props: { virtualizerRef: { current: Virtualizer | null } }) {
+function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | null) => void }) {
   const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
 
   let scrollElement: HTMLDivElement | null = null
@@ -1286,9 +1288,12 @@ function VirtualizedList(props: { virtualizerRef: { current: Virtualizer | null 
   })
 
   createEffect(
-    () => props.virtualizerRef,
-    (ref) => {
-      ref.current = virtualizer
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
     },
   )
 
@@ -1415,7 +1420,7 @@ Doesn't render its own HTML element.
 | onValueChange | `((value: string, eventDetails: AutocompleteRootChangeEventDetails) => void)` | - | Event handler called when the input value of the autocomplete changes. |
 | submitOnItemClick | `boolean` | `false` | Whether clicking an item should submit the autocomplete's owning form. |
 | itemToStringValue | `((itemValue: ItemValue) => string)` | - | Converts an object item value to a string representation for display and form submission. |
-| actionsRef | `{ current: AutocompleteRootActions \| null } \| ((actions: AutocompleteRootActions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
+| actionsRef | `((actions: AutocompleteRootActions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
 | onOpenChange | `((open: boolean, eventDetails: AutocompleteRootOpenChangeEventDetails) => void)` | - | Event handler called when the popup is opened or closed. |
 | onItemHighlighted | `(( highlightedValue: ItemValue, eventDetails: AutocompleteRootHighlightEventDetails, ) => void)` | - | Callback fired when an item is highlighted or unhighlighted. |
 | openOnInputClick | `boolean` | `false` | Whether the popup opens when clicking the input. |
@@ -1625,7 +1630,7 @@ Renders a `<div>` element.
 | sideOffset | `number` | `0` | Distance between the anchor and the popup in pixels. |
 | alignOffset | `number` | `0` | Additional offset along the alignment axis in pixels. |
 | collisionPadding | `number` | `5` | Additional space to maintain from the edge of the collision boundary. |
-| anchor | `ReferenceElement \| null \| { current: ReferenceElement \| null } \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
+| anchor | `ReferenceElement \| null \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
 | positionMethod | `'absolute' \| 'fixed'` | `'absolute'` | Determines which CSS `position` property to use. |
 | sticky | `boolean` | - | Whether the popup remains mounted in the DOM when closed. |
 | arrowPadding | `number` | `5` | Minimum padding between the arrow and the edges of the popup. |
@@ -1667,8 +1672,8 @@ Renders a `<div>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| initialFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
-| finalFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
+| initialFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
+| finalFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
 | class | `ClassValue \| ((state: ComboboxPopupState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: ComboboxPopupState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, ComboboxPopupState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |

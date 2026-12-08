@@ -1425,51 +1425,49 @@ A set of collapsible panels with headings and keyboard navigation.
 ```tsx title="Accordion.tsx"
 import type { JSX } from '@solidjs/web'
 import { Accordion } from '@subf/ui/accordion'
+import { For } from 'solid-js'
+
+const ITEMS = [
+  {
+    trigger: 'What is Base UI?',
+    content:
+      'Base UI is a library of high-quality unstyled SolidJS components for design systems and web apps.',
+  },
+  {
+    trigger: 'How do I get started?',
+    content:
+      'Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before, you’ll feel at home.',
+  },
+  {
+    trigger: 'Can I use it for my project?',
+    content: 'Of course! Base UI is free and open source.',
+  },
+] as const
+
+const triggerClass =
+  'group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800'
+
+const panelClass =
+  'h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0'
 
 export function AccordionBasicDemo() {
   return (
     <Accordion.Root class="flex w-full max-w-80 flex-col border border-neutral-950 text-neutral-950 dark:border-white dark:text-white">
-      <Accordion.Item>
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            What is Base UI?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Base UI is a library of high-quality unstyled SolidJS components for design systems and
-            web apps.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How do I get started?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before,
-            you’ll feel at home.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            Can I use it for my project?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">Of course! Base UI is free and open source.</div>
-        </Accordion.Panel>
-      </Accordion.Item>
+      <For each={ITEMS}>
+        {(item, index) => (
+          <Accordion.Item class={{ 'border-t border-neutral-950 dark:border-white': index() > 0 }}>
+            <Accordion.Header>
+              <Accordion.Trigger class={triggerClass}>
+                {item.trigger}
+                <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel class={panelClass}>
+              <div class="px-3 py-2">{item.content}</div>
+            </Accordion.Panel>
+          </Accordion.Item>
+        )}
+      </For>
     </Accordion.Root>
   )
 }
@@ -1485,11 +1483,7 @@ function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M1.5 8h13M8 14.5v-13" />
     </svg>
@@ -1525,6 +1519,30 @@ Set `multiple` on `Accordion.Root` to allow several panels to stay open at the s
 ```tsx title="AccordionMultiple.tsx"
 import type { JSX } from '@solidjs/web'
 import { Accordion } from '@subf/ui/accordion'
+import { For } from 'solid-js'
+
+const ITEMS = [
+  {
+    trigger: 'What is Base UI?',
+    content:
+      'Base UI is a library of high-quality unstyled SolidJS components for design systems and web apps.',
+  },
+  {
+    trigger: 'How do I get started?',
+    content:
+      'Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before, you’ll feel at home.',
+  },
+  {
+    trigger: 'Can I use it for my project?',
+    content: 'Of course! Base UI is free and open source.',
+  },
+] as const
+
+const triggerClass =
+  'group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800'
+
+const panelClass =
+  'h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0'
 
 export function AccordionMultipleDemo() {
   return (
@@ -1532,47 +1550,21 @@ export function AccordionMultipleDemo() {
       multiple
       class="flex w-full max-w-80 flex-col border border-neutral-950 text-neutral-950 dark:border-white dark:text-white"
     >
-      <Accordion.Item>
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            What is Base UI?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Base UI is a library of high-quality unstyled SolidJS components for design systems and
-            web apps.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How do I get started?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before,
-            you’ll feel at home.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            Can I use it for my project?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">Of course! Base UI is free and open source.</div>
-        </Accordion.Panel>
-      </Accordion.Item>
+      <For each={ITEMS}>
+        {(item, index) => (
+          <Accordion.Item class={{ 'border-t border-neutral-950 dark:border-white': index() > 0 }}>
+            <Accordion.Header>
+              <Accordion.Trigger class={triggerClass}>
+                {item.trigger}
+                <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel class={panelClass}>
+              <div class="px-3 py-2">{item.content}</div>
+            </Accordion.Panel>
+          </Accordion.Item>
+        )}
+      </For>
     </Accordion.Root>
   )
 }
@@ -1588,11 +1580,7 @@ function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M1.5 8h13M8 14.5v-13" />
     </svg>
@@ -1611,6 +1599,36 @@ Older browsers that don't support `hidden="until-found"` keep panels hidden unti
 ```tsx title="AccordionHiddenUntilFound.tsx"
 import type { JSX } from '@solidjs/web'
 import { Accordion } from '@subf/ui/accordion'
+import { For } from 'solid-js'
+
+const ITEMS = [
+  {
+    trigger: 'How long does shipping take?',
+    content:
+      'Standard shipping takes 3–5 business days. Express delivery arrives in 1–2 business days.',
+  },
+  {
+    trigger: 'What is your return policy?',
+    content:
+      'You can return any item within 30 days of delivery. Opened items may be subject to a 10% restocking fee.',
+  },
+  {
+    trigger: 'Do you ship internationally?',
+    content:
+      'Yes, we ship to over 40 countries. International orders typically arrive within 7–14 business days.',
+  },
+  {
+    trigger: 'How can I track my order?',
+    content:
+      'Once your order ships, you’ll receive a tracking link by email. Tracking updates can take up to 24 hours to appear.',
+  },
+] as const
+
+const triggerClass =
+  'group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800'
+
+const panelClass =
+  'h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0'
 
 export function AccordionHiddenUntilFoundDemo() {
   return (
@@ -1618,65 +1636,21 @@ export function AccordionHiddenUntilFoundDemo() {
       hiddenUntilFound
       class="flex w-full max-w-80 flex-col border border-neutral-950 text-neutral-950 dark:border-white dark:text-white"
     >
-      <Accordion.Item>
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How long does shipping take?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Standard shipping takes 3–5 business days. Express delivery arrives in 1–2 business
-            days.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            What is your return policy?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            You can return any item within 30 days of delivery. Opened items may be subject to a 10%
-            restocking fee.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            Do you ship internationally?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Yes, we ship to over 40 countries. International orders typically arrive within 7–14
-            business days.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How can I track my order?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Once your order ships, you’ll receive a tracking link by email. Tracking updates can
-            take up to 24 hours to appear.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
+      <For each={ITEMS}>
+        {(item, index) => (
+          <Accordion.Item class={{ 'border-t border-neutral-950 dark:border-white': index() > 0 }}>
+            <Accordion.Header>
+              <Accordion.Trigger class={triggerClass}>
+                {item.trigger}
+                <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel class={panelClass}>
+              <div class="px-3 py-2">{item.content}</div>
+            </Accordion.Panel>
+          </Accordion.Item>
+        )}
+      </For>
     </Accordion.Root>
   )
 }
@@ -1692,11 +1666,7 @@ function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M1.5 8h13M8 14.5v-13" />
     </svg>
@@ -2061,16 +2031,20 @@ Instead, the `onOpenChange` callback receives an additional argument, `eventDeta
 
 ```tsx title="AlertDialogDetachedTriggersControlled.tsx"
 import { AlertDialog } from '@subf/ui/alert-dialog'
-import { createSignal } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 
 type AlertPayload = { message: string }
 
 const demoAlertDialog = AlertDialog.createHandle<AlertPayload>()
 
-const buttonClasses =
-  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
+const TRIGGERS = [
+  { id: 'alert-trigger-1', label: 'Discard', message: 'Discard draft?', danger: true },
+  { id: 'alert-trigger-2', label: 'Delete', message: 'Delete project?', danger: true },
+  { id: 'alert-trigger-3', label: 'Sign out', message: 'Sign out?', danger: false },
+] as const
 
-const dangerButtonClasses = `${buttonClasses} text-red-700 dark:text-red-400`
+const buttonClass =
+  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
 
 export function AlertDialogDetachedTriggersControlledDemo() {
   const [open, setOpen] = createSignal(false)
@@ -2084,36 +2058,22 @@ export function AlertDialogDetachedTriggersControlledDemo() {
   return (
     <>
       <div class="flex flex-wrap gap-2 justify-center">
-        <AlertDialog.Trigger
-          class={dangerButtonClasses}
-          handle={demoAlertDialog}
-          id="alert-trigger-1"
-          payload={{ message: 'Discard draft?' }}
-        >
-          Discard
-        </AlertDialog.Trigger>
-
-        <AlertDialog.Trigger
-          class={dangerButtonClasses}
-          handle={demoAlertDialog}
-          id="alert-trigger-2"
-          payload={{ message: 'Delete project?' }}
-        >
-          Delete
-        </AlertDialog.Trigger>
-
-        <AlertDialog.Trigger
-          class={buttonClasses}
-          handle={demoAlertDialog}
-          id="alert-trigger-3"
-          payload={{ message: 'Sign out?' }}
-        >
-          Sign out
-        </AlertDialog.Trigger>
+        <For each={TRIGGERS}>
+          {(trigger) => (
+            <AlertDialog.Trigger
+              class={[buttonClass, { 'text-red-700 dark:text-red-400': trigger.danger }]}
+              handle={demoAlertDialog}
+              id={trigger.id}
+              payload={{ message: trigger.message }}
+            >
+              {trigger.label}
+            </AlertDialog.Trigger>
+          )}
+        </For>
 
         <button
           type="button"
-          class={buttonClasses}
+          class={buttonClass}
           onClick={() => {
             setTriggerId('alert-trigger-2')
             setOpen(true)
@@ -2142,8 +2102,10 @@ export function AlertDialogDetachedTriggersControlledDemo() {
                 </AlertDialog.Description>
               </div>
               <div class="flex justify-end gap-3">
-                <AlertDialog.Close class={buttonClasses}>Cancel</AlertDialog.Close>
-                <AlertDialog.Close class={dangerButtonClasses}>Confirm</AlertDialog.Close>
+                <AlertDialog.Close class={buttonClass}>Cancel</AlertDialog.Close>
+                <AlertDialog.Close class={[buttonClass, 'text-red-700 dark:text-red-400']}>
+                  Confirm
+                </AlertDialog.Close>
               </div>
             </AlertDialog.Popup>
           </AlertDialog.Portal>
@@ -2201,7 +2163,7 @@ export function AlertDialogOpenFromMenuDemo() {
             </div>
             <div class="flex justify-end gap-3">
               <AlertDialog.Close class={buttonClass}>Cancel</AlertDialog.Close>
-              <AlertDialog.Close class={`${buttonClass} text-red-700 dark:text-red-400`}>
+              <AlertDialog.Close class={[buttonClass, 'text-red-700 dark:text-red-400']}>
                 Delete
               </AlertDialog.Close>
             </div>
@@ -2226,11 +2188,7 @@ function CaretDownIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       viewBox="0 0 16 16"
       fill="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M12 6H4l4 4.5z" />
     </svg>
@@ -3644,7 +3602,7 @@ function createVirtualList(config: {
 }
 
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  const virtualizerRef: { current: Virtualizer | null } = { current: null }
+  let virtualizer: Virtualizer | null = null
 
   return (
     <Autocomplete.Root
@@ -3653,8 +3611,6 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
       openOnInputClick
       itemToStringValue={getItemLabel}
       onItemHighlighted={(item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current
-
         if (!item || !virtualizer) {
           return
         }
@@ -3684,7 +3640,11 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
               </div>
             </Autocomplete.Empty>
             <Autocomplete.List class="p-0">
-              <VirtualizedList virtualizerRef={virtualizerRef} />
+              <VirtualizedList
+                onVirtualizer={(v) => {
+                  virtualizer = v
+                }}
+              />
             </Autocomplete.List>
           </Autocomplete.Popup>
         </Autocomplete.Positioner>
@@ -3693,7 +3653,7 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
   )
 }
 
-function VirtualizedList(props: { virtualizerRef: { current: Virtualizer | null } }) {
+function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | null) => void }) {
   const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
 
   let scrollElement: HTMLDivElement | null = null
@@ -3710,9 +3670,12 @@ function VirtualizedList(props: { virtualizerRef: { current: Virtualizer | null 
   })
 
   createEffect(
-    () => props.virtualizerRef,
-    (ref) => {
-      ref.current = virtualizer
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
     },
   )
 
@@ -3839,7 +3802,7 @@ Doesn't render its own HTML element.
 | onValueChange | `((value: string, eventDetails: AutocompleteRootChangeEventDetails) => void)` | - | Event handler called when the input value of the autocomplete changes. |
 | submitOnItemClick | `boolean` | `false` | Whether clicking an item should submit the autocomplete's owning form. |
 | itemToStringValue | `((itemValue: ItemValue) => string)` | - | Converts an object item value to a string representation for display and form submission. |
-| actionsRef | `{ current: AutocompleteRootActions \| null } \| ((actions: AutocompleteRootActions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
+| actionsRef | `((actions: AutocompleteRootActions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
 | onOpenChange | `((open: boolean, eventDetails: AutocompleteRootOpenChangeEventDetails) => void)` | - | Event handler called when the popup is opened or closed. |
 | onItemHighlighted | `(( highlightedValue: ItemValue, eventDetails: AutocompleteRootHighlightEventDetails, ) => void)` | - | Callback fired when an item is highlighted or unhighlighted. |
 | openOnInputClick | `boolean` | `false` | Whether the popup opens when clicking the input. |
@@ -4049,7 +4012,7 @@ Renders a `<div>` element.
 | sideOffset | `number` | `0` | Distance between the anchor and the popup in pixels. |
 | alignOffset | `number` | `0` | Additional offset along the alignment axis in pixels. |
 | collisionPadding | `number` | `5` | Additional space to maintain from the edge of the collision boundary. |
-| anchor | `ReferenceElement \| null \| { current: ReferenceElement \| null } \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
+| anchor | `ReferenceElement \| null \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
 | positionMethod | `'absolute' \| 'fixed'` | `'absolute'` | Determines which CSS `position` property to use. |
 | sticky | `boolean` | - | Whether the popup remains mounted in the DOM when closed. |
 | arrowPadding | `number` | `5` | Minimum padding between the arrow and the edges of the popup. |
@@ -4091,8 +4054,8 @@ Renders a `<div>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| initialFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
-| finalFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
+| initialFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
+| finalFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
 | class | `ClassValue \| ((state: ComboboxPopupState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: ComboboxPopupState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, ComboboxPopupState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -4485,14 +4448,14 @@ For buttons that enter a loading state after activation, specify `focusableWhenD
 
 ```tsx title="ButtonLoading.tsx"
 import { Button } from '@subf/ui/button'
-import { createSignal, onCleanup } from 'solid-js'
+import { createSignal, createUniqueId, onSettled } from 'solid-js'
 
 export function ButtonLoadingDemo() {
   const [loading, setLoading] = createSignal(false)
-  const labelId = 'button-loading-label'
+  const labelId = createUniqueId()
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (timer) {
       clearTimeout(timer)
     }
@@ -4554,11 +4517,7 @@ function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m2.5 8.5 4 4 7-9" />
     </svg>
@@ -4712,47 +4671,42 @@ Provides shared selection state and parent-child coordination for a series of ch
 import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
+import { For, createUniqueId } from 'solid-js'
+
+const APPLES = [
+  { value: 'fuji-apple', label: 'Fuji' },
+  { value: 'gala-apple', label: 'Gala' },
+  { value: 'granny-smith-apple', label: 'Granny Smith' },
+] as const
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function CheckboxGroupBasicDemo() {
+  const captionId = createUniqueId()
+
   return (
     <CheckboxGroup
-      aria-labelledby="checkbox-group-basic-caption"
+      aria-labelledby={captionId}
       defaultValue={['fuji-apple']}
       class="flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
-      <div class="text-sm font-bold" id="checkbox-group-basic-caption">
+      <div class="text-sm font-bold" id={captionId}>
         Apples
       </div>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root name="apple" value="fuji-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Fuji
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root name="apple" value="gala-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Gala
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root name="apple" value="granny-smith-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Granny Smith
-      </label>
+      <For each={APPLES}>
+        {(apple) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root name="apple" value={apple.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {apple.label}
+          </label>
+        )}
+      </For>
     </CheckboxGroup>
   )
 }
@@ -4869,26 +4823,33 @@ The group controls the parent checkbox's [indeterminate](#checkbox) state when s
 import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { Show, createSignal } from 'solid-js'
+import { For, Show, createSignal, createUniqueId } from 'solid-js'
 
-const fruits = ['fuji-apple', 'gala-apple', 'granny-smith-apple']
+const APPLES = [
+  { value: 'fuji-apple', label: 'Fuji' },
+  { value: 'gala-apple', label: 'Gala' },
+  { value: 'granny-smith-apple', label: 'Granny Smith' },
+] as const
+
+const allAppleValues = APPLES.map((item) => item.value)
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function CheckboxGroupParentDemo() {
   const [value, setValue] = createSignal<Array<string>>([])
+  const captionId = createUniqueId()
 
   return (
     <CheckboxGroup
-      aria-labelledby="apples-caption"
+      aria-labelledby={captionId}
       value={value()}
-      onValueChange={(next) => setValue(next)}
-      allValues={fruits}
+      onValueChange={setValue}
+      allValues={allAppleValues}
       class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
-        id="apples-caption"
+        id={captionId}
         class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
         <Checkbox.Root parent class={checkboxClass}>
@@ -4906,32 +4867,18 @@ export function CheckboxGroupParentDemo() {
         Apples
       </label>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="fuji-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Fuji
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="gala-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Gala
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="granny-smith-apple" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Granny Smith
-      </label>
+      <For each={APPLES}>
+        {(apple) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root value={apple.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {apple.label}
+          </label>
+        )}
+      </For>
     </CheckboxGroup>
   )
 }
@@ -4984,10 +4931,22 @@ Compose nested `<CheckboxGroup>` instances to represent hierarchical permissions
 import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
-import { Show, createSignal } from 'solid-js'
+import { For, Show, createSignal, createUniqueId } from 'solid-js'
+
+const MAIN_ITEMS = [
+  { value: 'view-dashboard', label: 'View Dashboard' },
+  { value: 'access-reports', label: 'Access Reports' },
+] as const
+
+const USER_MANAGEMENT_ITEMS = [
+  { value: 'create-user', label: 'Create User' },
+  { value: 'edit-user', label: 'Edit User' },
+  { value: 'delete-user', label: 'Delete User' },
+  { value: 'assign-roles', label: 'Assign Roles' },
+] as const
 
 const mainPermissions = ['view-dashboard', 'manage-users', 'access-reports']
-const userManagementPermissions = ['create-user', 'edit-user', 'delete-user', 'assign-roles']
+const userManagementPermissions = USER_MANAGEMENT_ITEMS.map((item) => item.value)
 
 const checkboxClass =
   'flex size-4 shrink-0 items-center justify-center border rounded-none p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 data-[indeterminate]:bg-neutral-950 data-[indeterminate]:text-white dark:data-[indeterminate]:bg-white dark:data-[indeterminate]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
@@ -4995,10 +4954,12 @@ const checkboxClass =
 export function CheckboxGroupNestedDemo() {
   const [mainValue, setMainValue] = createSignal<Array<string>>([])
   const [managementValue, setManagementValue] = createSignal<Array<string>>([])
+  const permissionsId = createUniqueId()
+  const manageUsersId = createUniqueId()
 
   return (
     <CheckboxGroup
-      aria-labelledby="permissions-caption"
+      aria-labelledby={permissionsId}
       value={mainValue()}
       onValueChange={(value) => {
         if (value.includes('manage-users')) {
@@ -5012,7 +4973,7 @@ export function CheckboxGroupNestedDemo() {
       class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
     >
       <label
-        id="permissions-caption"
+        id={permissionsId}
         class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
       >
         <Checkbox.Root
@@ -5037,26 +4998,21 @@ export function CheckboxGroupNestedDemo() {
         User Permissions
       </label>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="view-dashboard" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        View Dashboard
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Checkbox.Root value="access-reports" class={checkboxClass}>
-          <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-            <CheckIcon />
-          </Checkbox.Indicator>
-        </Checkbox.Root>
-        Access Reports
-      </label>
+      <For each={MAIN_ITEMS}>
+        {(item) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Checkbox.Root value={item.value} class={checkboxClass}>
+              <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                <CheckIcon />
+              </Checkbox.Indicator>
+            </Checkbox.Root>
+            {item.label}
+          </label>
+        )}
+      </For>
 
       <CheckboxGroup
-        aria-labelledby="manage-users-caption"
+        aria-labelledby={manageUsersId}
         value={managementValue()}
         onValueChange={(value) => {
           if (value.length === userManagementPermissions.length) {
@@ -5070,7 +5026,7 @@ export function CheckboxGroupNestedDemo() {
         class="ml-4 flex flex-col items-start gap-1 text-neutral-950 dark:text-white"
       >
         <label
-          id="manage-users-caption"
+          id={manageUsersId}
           class="-ml-4 flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white"
         >
           <Checkbox.Root parent class={checkboxClass}>
@@ -5088,41 +5044,18 @@ export function CheckboxGroupNestedDemo() {
           Manage Users
         </label>
 
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="create-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Create User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="edit-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Edit User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="delete-user" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Delete User
-        </label>
-
-        <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-          <Checkbox.Root value="assign-roles" class={checkboxClass}>
-            <Checkbox.Indicator class="flex data-[unchecked]:hidden">
-              <CheckIcon />
-            </Checkbox.Indicator>
-          </Checkbox.Root>
-          Assign Roles
-        </label>
+        <For each={USER_MANAGEMENT_ITEMS}>
+          {(item) => (
+            <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+              <Checkbox.Root value={item.value} class={checkboxClass}>
+                <Checkbox.Indicator class="flex data-[unchecked]:hidden">
+                  <CheckIcon />
+                </Checkbox.Indicator>
+              </Checkbox.Root>
+              {item.label}
+            </label>
+          )}
+        </For>
       </CheckboxGroup>
     </CheckboxGroup>
   )
@@ -5179,6 +5112,9 @@ A collapsible panel controlled by a button with transition and hidden-until-foun
 ```tsx title="Collapsible.tsx"
 import type { JSX } from '@solidjs/web'
 import { Collapsible } from '@subf/ui/collapsible'
+import { For } from 'solid-js'
+
+const RECOVERY_KEYS = ['alien-bean-pasta', 'wild-irish-burrito', 'horse-battery-staple'] as const
 
 export function CollapsibleBasicDemo() {
   return (
@@ -5189,9 +5125,7 @@ export function CollapsibleBasicDemo() {
       </Collapsible.Trigger>
       <Collapsible.Panel class="flex h-[var(--collapsible-panel-height)] flex-col justify-end overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] [&[hidden]:not([hidden='until-found'])]:hidden data-[ending-style]:h-0 data-[starting-style]:h-0">
         <div class="flex flex-col gap-2 px-3.5 py-2">
-          <div>alien-bean-pasta</div>
-          <div>wild-irish-burrito</div>
-          <div>horse-battery-staple</div>
+          <For each={RECOVERY_KEYS}>{(key) => <div>{key}</div>}</For>
         </div>
       </Collapsible.Panel>
     </Collapsible.Root>
@@ -5206,11 +5140,7 @@ function CaretRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       viewBox="0 0 16 16"
       fill="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M6 12V4l4.5 4z" />
     </svg>
@@ -5532,13 +5462,7 @@ export default () => (
 Each `<Combobox.Item>` takes a `value` prop identifying it. Pass the item being rendered:
 
 ```tsx title="Using item objects as values"
-<Combobox.List>
-  {(item) => (
-    <Combobox.Item key={item.id} value={item}>
-      {item.label}
-    </Combobox.Item>
-  )}
-</Combobox.List>
+<Combobox.List>{(item) => <Combobox.Item value={item}>{item.label}</Combobox.Item>}</Combobox.List>
 ```
 
 That item is what `value`, `defaultValue`, and `onValueChange` receive. To store IDs instead, see [Value selection with IDs](#value-selection-with-ids).
@@ -5915,12 +5839,14 @@ const CHIP_LIMIT = 3
     const hiddenCount = selectedValue.length - visibleValue.length
     return (
       <>
-        {visibleValue.map((item) => (
-          <Combobox.Chip aria-description="Press Backspace or Delete to remove">
-            {item}
-            <Combobox.ChipRemove aria-label={`Remove ${item}`} />
-          </Combobox.Chip>
-        ))}
+        <For each={visibleValue}>
+          {(item) => (
+            <Combobox.Chip aria-description="Press Backspace or Delete to remove">
+              {item}
+              <Combobox.ChipRemove aria-label={`Remove ${item}`} />
+            </Combobox.Chip>
+          )}
+        </For>
         {hiddenCount > 0 && <span>{`+${hiddenCount} more`}</span>}
         <Combobox.Input
           aria-description={
@@ -7033,7 +6959,7 @@ function createVirtualList(config: {
 
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  const virtualizerRef: { current: Virtualizer | null } = { current: null }
+  let virtualizer: Virtualizer | null = null
 
   return (
     <Combobox.Root
@@ -7043,8 +6969,6 @@ export function VirtualizedComboboxDemo(): JSX.Element {
       onOpenChange={setOpen}
       itemToStringLabel={getItemLabel}
       onItemHighlighted={(item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current
-
         if (!item || !virtualizer) {
           return
         }
@@ -7074,7 +6998,12 @@ export function VirtualizedComboboxDemo(): JSX.Element {
               </div>
             </Combobox.Empty>
             <Combobox.List class="p-0">
-              <VirtualizedList open={open()} virtualizerRef={virtualizerRef} />
+              <VirtualizedList
+                open={open()}
+                onVirtualizer={(v) => {
+                  virtualizer = v
+                }}
+              />
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>
@@ -7085,7 +7014,7 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
 function VirtualizedList(props: {
   open: boolean
-  virtualizerRef: { current: Virtualizer | null }
+  onVirtualizer: (virtualizer: Virtualizer | null) => void
 }) {
   const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
 
@@ -7104,9 +7033,12 @@ function VirtualizedList(props: {
   })
 
   createEffect(
-    () => props.virtualizerRef,
-    (ref) => {
-      ref.current = virtualizer
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
     },
   )
 
@@ -7243,7 +7175,7 @@ Doesn't render its own HTML element.
 | itemToStringValue | `((itemValue: Value) => string)` | - | When the item values are objects (`<Combobox.Item value={object}>`), this function converts the object value to a string representation for form submission. |
 | isItemEqualToValue | `((itemValue: Value, value: Value) => boolean)` | - | Custom comparison logic used to determine if a combobox item value matches the current selected value. Defaults to `Object.is` comparison. |
 | defaultValue | `ComboboxInputValue<Value, Multiple> \| null` | - | The uncontrolled selected value of the combobox when it's initially rendered. To render a controlled combobox, use the `value` prop instead. |
-| actionsRef | `{ current: ComboboxRoot.Actions \| null } \| ((actions: ComboboxRoot.Actions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
+| actionsRef | `((actions: ComboboxRoot.Actions) => void)` | - | A ref to imperative actions (`unmount`, `close`). |
 | onOpenChange | `((open: boolean, eventDetails: ComboboxRoot.OpenChangeEventDetails) => void)` | - | Event handler called when the popup is opened or closed. |
 | onInputValueChange | `((inputValue: string, eventDetails: ComboboxRoot.ChangeEventDetails) => void)` | - | Event handler called when the input value changes. |
 | onItemHighlighted | `(( highlightedValue: Value, eventDetails: ComboboxRoot.HighlightEventDetails, ) => void)` | - | Callback fired when an item is highlighted or unhighlighted. |
@@ -7505,7 +7437,7 @@ Renders a `<div>` element.
 | sideOffset | `number` | `0` | Distance between the anchor and the popup in pixels. |
 | alignOffset | `number` | `0` | Additional offset along the alignment axis in pixels. |
 | collisionPadding | `number` | `5` | Additional space to maintain from the edge of the collision boundary. |
-| anchor | `ReferenceElement \| null \| { current: ReferenceElement \| null } \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
+| anchor | `ReferenceElement \| null \| (() => ReferenceElement \| null)` | - | An element to position the popup against. |
 | positionMethod | `'absolute' \| 'fixed'` | `'absolute'` | Determines which CSS `position` property to use. |
 | sticky | `boolean` | - | Whether the popup remains mounted in the DOM when closed. |
 | arrowPadding | `number` | `5` | Minimum padding between the arrow and the edges of the popup. |
@@ -7547,8 +7479,8 @@ Renders a `<div>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| initialFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
-| finalFocus | `boolean \| { current: HTMLElement \| null } \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
+| initialFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is opened. |
+| finalFocus | `boolean \| HTMLElement \| (() => HTMLElement \| null) \| ((interactionType: string) => HTMLElement \| null \| boolean \| void)` | - | Determines the element to focus when the popup is closed. |
 | class | `ClassValue \| ((state: ComboboxPopupState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: ComboboxPopupState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, ComboboxPopupState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -7812,6 +7744,13 @@ A menu that appears at the pointer on right click or long press, supporting subm
 ```tsx title="BasicContextMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { ContextMenu } from '@subf/ui/context-menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function BasicContextMenuDemo(): JSX.Element {
   return (
@@ -7822,14 +7761,18 @@ export function BasicContextMenuDemo(): JSX.Element {
       <ContextMenu.Portal>
         <ContextMenu.Positioner class="z-50 outline-hidden">
           <ContextMenu.Popup class="origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <ContextMenu.Item class={itemClass}>Add to Library</ContextMenu.Item>
-            <ContextMenu.Item class={itemClass}>Add to Playlist</ContextMenu.Item>
-            <ContextMenu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <ContextMenu.Item class={itemClass}>Play Next</ContextMenu.Item>
-            <ContextMenu.Item class={itemClass}>Play Last</ContextMenu.Item>
-            <ContextMenu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <ContextMenu.Item class={itemClass}>Favorite</ContextMenu.Item>
-            <ContextMenu.Item class={itemClass}>Share</ContextMenu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <ContextMenu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <ContextMenu.Item class={itemClass}>{label}</ContextMenu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </ContextMenu.Popup>
         </ContextMenu.Positioner>
       </ContextMenu.Portal>
@@ -9314,9 +9257,14 @@ Instead, the `onOpenChange` callback receives an additional argument, `eventDeta
 
 ```tsx title="DialogDetachedTriggersControlled.tsx"
 import { Dialog } from '@subf/ui/dialog'
-import { createSignal, Show } from 'solid-js'
+import { For, Show, createSignal } from 'solid-js'
 
 const demoDialog = Dialog.createHandle<number>()
+
+const TRIGGERS = [1, 2, 3] as const
+
+const buttonClass =
+  'flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function DialogDetachedTriggersControlledDemo() {
   const [open, setOpen] = createSignal(false)
@@ -9330,36 +9278,22 @@ export function DialogDetachedTriggersControlledDemo() {
   return (
     <>
       <div class="flex flex-wrap gap-2 justify-center">
-        <Dialog.Trigger
-          class="flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
-          handle={demoDialog}
-          id="trigger-1"
-          payload={1}
-        >
-          Open 1
-        </Dialog.Trigger>
-
-        <Dialog.Trigger
-          class="flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
-          handle={demoDialog}
-          id="trigger-2"
-          payload={2}
-        >
-          Open 2
-        </Dialog.Trigger>
-
-        <Dialog.Trigger
-          class="flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
-          handle={demoDialog}
-          id="trigger-3"
-          payload={3}
-        >
-          Open 3
-        </Dialog.Trigger>
+        <For each={TRIGGERS}>
+          {(num) => (
+            <Dialog.Trigger
+              class={buttonClass}
+              handle={demoDialog}
+              id={`trigger-${num}`}
+              payload={num}
+            >
+              Open {num}
+            </Dialog.Trigger>
+          )}
+        </For>
 
         <button
           type="button"
-          class="flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:bg-neutral-100 dark:hover:bg-neutral-800 active:bg-neutral-200 dark:active:bg-neutral-700 disabled:border-neutral-500 disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+          class={buttonClass}
           onClick={() => {
             setTriggerId('trigger-2')
             setOpen(true)
@@ -9384,9 +9318,7 @@ export function DialogDetachedTriggersControlledDemo() {
               </Show>
 
               <div class="flex justify-end gap-3">
-                <Dialog.Close class="flex h-8 items-center justify-center gap-2 border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm leading-none whitespace-nowrap font-normal text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white">
-                  Close
-                </Dialog.Close>
+                <Dialog.Close class={buttonClass}>Close</Dialog.Close>
               </div>
             </Dialog.Popup>
           </Dialog.Portal>
@@ -9466,11 +9398,7 @@ function CaretDownIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       viewBox="0 0 16 16"
       fill="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M12 6H4l4 4.5z" />
     </svg>
@@ -10836,7 +10764,7 @@ Renders a `<div>` element.
 | invalid | `boolean` | - | Whether the field is forcefully marked as invalid. |
 | dirty | `boolean` | - | Whether the field's value has been changed from its initial value. |
 | touched | `boolean` | - | Whether the field has been touched. |
-| actionsRef | `((actions: FieldRootActions) => void) \| { current: FieldRootActions \| null }` | - | A ref to imperative actions. |
+| actionsRef | `((actions: FieldRootActions) => void)` | - | A ref to imperative actions. |
 | class | `ClassValue \| ((state: FieldRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: FieldRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, FieldRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -11451,6 +11379,13 @@ A list of actions in a dropdown, enhanced with keyboard navigation, submenus, ch
 ```tsx title="BasicMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function BasicMenuDemo(): JSX.Element {
   return (
@@ -11461,14 +11396,18 @@ export function BasicMenuDemo(): JSX.Element {
       <Menu.Portal>
         <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <Menu.Item class={itemClass}>Add to Library</Menu.Item>
-            <Menu.Item class={itemClass}>Add to Playlist</Menu.Item>
-            <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Play Next</Menu.Item>
-            <Menu.Item class={itemClass}>Play Last</Menu.Item>
-            <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Favorite</Menu.Item>
-            <Menu.Item class={itemClass}>Share</Menu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <Menu.Item class={itemClass}>{label}</Menu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -11481,7 +11420,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )
@@ -11536,6 +11475,9 @@ To create a menu that opens on hover, add the `openOnHover` prop to `<Menu.Trigg
 ```tsx title="OpenOnHoverMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For } from 'solid-js'
+
+const PLAYLISTS = ['Get Up!', 'Inside Out', 'Night Beats'] as const
 
 export function OpenOnHoverMenuDemo(): JSX.Element {
   return (
@@ -11549,9 +11491,7 @@ export function OpenOnHoverMenuDemo(): JSX.Element {
       <Menu.Portal>
         <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <Menu.Item class={itemClass}>Get Up!</Menu.Item>
-            <Menu.Item class={itemClass}>Inside Out</Menu.Item>
-            <Menu.Item class={itemClass}>Night Beats</Menu.Item>
+            <For each={PLAYLISTS}>{(name) => <Menu.Item class={itemClass}>{name}</Menu.Item>}</For>
             <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
             <Menu.Item class={itemClass}>New playlist…</Menu.Item>
           </Menu.Popup>
@@ -11566,7 +11506,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )
@@ -12013,8 +11953,11 @@ const demoMenu = Menu.createHandle()
 ```tsx title="DetachedTriggersSimpleMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For } from 'solid-js'
 
 const demoMenu = Menu.createHandle()
+
+const PRIMARY_ACTIONS = ['Rename', 'Duplicate', 'Move to folder'] as const
 
 export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
   return (
@@ -12031,12 +11974,12 @@ export function DetachedTriggersSimpleMenuDemo(): JSX.Element {
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="start" class="outline-hidden">
             <Menu.Popup class={popupClass}>
-              <Menu.Item class={itemClass}>Rename</Menu.Item>
-              <Menu.Item class={itemClass}>Duplicate</Menu.Item>
-              <Menu.Item class={itemClass}>Move to folder</Menu.Item>
+              <For each={PRIMARY_ACTIONS}>
+                {(action) => <Menu.Item class={itemClass}>{action}</Menu.Item>}
+              </For>
               <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
               <Menu.Item class={itemClass}>Archive</Menu.Item>
-              <Menu.Item class={`${itemClass} text-red-600`}>Delete</Menu.Item>
+              <Menu.Item class={[itemClass, 'text-red-600']}>Delete</Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -12052,7 +11995,7 @@ const itemClass =
 
 function EllipsisHorizontalIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <circle cx="3" cy="8" r="1" />
       <circle cx="8" cy="8" r="1" />
       <circle cx="13" cy="8" r="1" />
@@ -12111,9 +12054,9 @@ const demoMenu = Menu.createHandle<{ items: string[] }>()
       <Menu.Positioner>
         <Menu.Popup>
           <Menu.Viewport>
-            {(payload?.items ?? []).map((item) => (
-              <Menu.Item>{item}</Menu.Item>
-            ))}
+            <For each={payload?.items ?? []}>
+              {(item) => <Menu.Item>{item}</Menu.Item>}
+            </For>
           </Menu.Viewport>
         </Menu.Popup>
       </Menu.Positioner>
@@ -12255,6 +12198,13 @@ Use the `<Menu.Arrow>` part inside the popup to visually connect the menu to its
 ```tsx title="ArrowMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { Menu } from '@subf/ui/menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function ArrowMenuDemo(): JSX.Element {
   return (
@@ -12269,14 +12219,18 @@ export function ArrowMenuDemo(): JSX.Element {
         >
           <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Menu.Arrow class="relative block h-1.5 w-3 overflow-clip data-[side=bottom]:top-[-6px] data-[side=left]:right-[-9px] data-[side=left]:rotate-90 data-[side=right]:left-[-9px] data-[side=right]:-rotate-90 data-[side=top]:bottom-[-6px] data-[side=top]:rotate-180 before:absolute before:bottom-0 before:left-1/2 before:h-[calc(6px*sqrt(2))] before:w-[calc(6px*sqrt(2))] before:[transform:translate(-50%,50%)_rotate(45deg)] before:border before:border-neutral-950 before:bg-white before:content-[''] dark:before:border-white dark:before:bg-neutral-950" />
-            <Menu.Item class={itemClass}>Add to Library</Menu.Item>
-            <Menu.Item class={itemClass}>Add to Playlist</Menu.Item>
-            <Menu.Separator class="m-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Play Next</Menu.Item>
-            <Menu.Item class={itemClass}>Play Last</Menu.Item>
-            <Menu.Separator class="m-1 h-px bg-neutral-950 dark:bg-white" />
-            <Menu.Item class={itemClass}>Favorite</Menu.Item>
-            <Menu.Item class={itemClass}>Share</Menu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <Menu.Separator class="m-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <Menu.Item class={itemClass}>{label}</Menu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -12289,7 +12243,7 @@ const itemClass =
 
 function CaretDownIcon(): JSX.Element {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: block">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="block">
       <path d="M12 6H4l4 4.5z" />
     </svg>
   )
@@ -14544,7 +14498,7 @@ Native scrollbars are visible while transitioning content, so we recommend using
 
 The popup stays rendered until its closing animation finishes.
 See [JavaScript animations](#animation) for animating it with Motion and for manual control.
-For Navigation Menu, call `eventDetails.preventUnmountOnClose()` in `onValueChange` when the value becomes `null`, and use `actionsRef.current.close()` instead of setting `value` to `null` directly.
+For Navigation Menu, call `eventDetails.preventUnmountOnClose()` in `onValueChange` when the value becomes `null`, and call `close()` from the `actionsRef` callback instead of setting `value` to `null` directly.
 
 #### API reference
 
@@ -14557,7 +14511,7 @@ Renders a `<nav>` element at the root, or `<div>` element when nested.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| actionsRef | `((actions: NavigationMenuRootActions) => void) \| { current: NavigationMenuRootActions \| null }` | - | A ref to imperative actions. - `unmount`: Ends the closing phase of the navigation menu popup after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onValueChange` first, otherwise the navigation menu popup completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the navigation menu imperatively when called. |
+| actionsRef | `((actions: NavigationMenuRootActions) => void)` | - | A ref to imperative actions. - `unmount`: Ends the closing phase of the navigation menu popup after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onValueChange` first, otherwise the navigation menu popup completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the navigation menu imperatively when called. |
 | onOpenChangeComplete | `((open: boolean) => void)` | - | Event handler called after any animations complete when the navigation menu is closed. |
 | value | `Value \| null` | `null` | The controlled value of the navigation menu item that should be currently open. When non-nullish, the menu will be open. When nullish, the menu will be closed. To render an uncontrolled navigation menu, use the `defaultValue` prop instead. |
 | defaultValue | `Value \| null` | `null` | The uncontrolled value of the item that should be initially selected. To render a controlled navigation menu, use the `value` prop instead. |
@@ -14861,11 +14815,11 @@ export function NumberFieldBasicDemo() {
       </NumberField.ScrubArea>
 
       <NumberField.Group class="flex h-8">
-        <NumberField.Decrement class={`${stepperClasses} border-r-0`}>
+        <NumberField.Decrement class={[stepperClasses, 'border-r-0']}>
           <MinusIcon />
         </NumberField.Decrement>
         <NumberField.Input class="h-full w-[7ch] border border-neutral-950 bg-white px-2 text-left text-sm font-normal text-neutral-950 tabular-nums any-pointer-coarse:text-base dark:border-white dark:bg-neutral-950 dark:text-white focus:z-1 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white" />
-        <NumberField.Increment class={`${stepperClasses} border-l-0`}>
+        <NumberField.Increment class={[stepperClasses, 'border-l-0']}>
           <PlusIcon />
         </NumberField.Increment>
       </NumberField.Group>
@@ -15382,10 +15336,9 @@ Pair custom rules with `inputMode` for keyboard hints and `onValueInvalid` for r
 ```tsx title="OTPFieldCustomSanitize.tsx"
 import type { JSX } from '@solidjs/web'
 import { OTPField } from '@subf/ui/otp-field'
-import { createSignal, createUniqueId, For, onCleanup } from 'solid-js'
+import { Repeat, createSignal, createUniqueId, onSettled } from 'solid-js'
 
 const CODE_LENGTH = 6
-const SLOTS = Array.from({ length: CODE_LENGTH }, (_, index) => index)
 
 function normalizeRecoveryCode(value: string) {
   return value.toUpperCase()
@@ -15398,7 +15351,7 @@ function createInvalidFeedback() {
   let invalidTimeout: ReturnType<typeof setTimeout> | null = null
   let skipClearOnNextValueChange = false
 
-  onCleanup(() => {
+  onSettled(() => () => {
     if (invalidTimeout !== null) {
       clearTimeout(invalidTimeout)
     }
@@ -15475,14 +15428,17 @@ export function OTPFieldCustomSanitizeDemo(): JSX.Element {
         aria-describedby={descriptionId}
         class="flex w-full gap-2"
       >
-        <For each={SLOTS}>
+        <Repeat count={CODE_LENGTH}>
           {(index) => (
             <OTPField.Input
               class={[
                 'm-0 h-10 w-10 rounded-none border bg-white dark:bg-neutral-950 text-center font-inherit text-base font-normal text-neutral-950 transition-colors focus:outline-2 focus:-outline-offset-1 dark:text-white',
-                activeInvalidIndex() === index
-                  ? 'border-red-700 focus:outline-red-700 dark:border-red-400 dark:focus:outline-red-400'
-                  : 'border-neutral-950 focus:outline-neutral-950 dark:border-white dark:focus:outline-white',
+                {
+                  'border-red-700 focus:outline-red-700 dark:border-red-400 dark:focus:outline-red-400':
+                    activeInvalidIndex() === index,
+                  'border-neutral-950 focus:outline-neutral-950 dark:border-white dark:focus:outline-white':
+                    activeInvalidIndex() !== index,
+                },
               ]}
               aria-label={index === 0 ? undefined : `Character ${index + 1} of ${CODE_LENGTH}`}
               onFocus={() => {
@@ -15490,7 +15446,7 @@ export function OTPFieldCustomSanitizeDemo(): JSX.Element {
               }}
             />
           )}
-        </For>
+        </Repeat>
       </OTPField.Root>
       <p id={descriptionId} class="m-0 text-sm text-neutral-600 dark:text-neutral-400">
         Letters and digits only. Letters are converted to uppercase.
@@ -16239,17 +16195,13 @@ import { Popover } from '@subf/ui/popover'
 
 const demoPopover = Popover.createHandle()
 
-const triggerClassName =
+const triggerClass =
   'flex size-8 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 data-[pressed]:bg-neutral-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function PopoverDetachedTriggersSimpleDemo(): JSX.Element {
   return (
     <>
-      <Popover.Trigger
-        class={triggerClassName}
-        handle={demoPopover}
-        aria-label="Shipping information"
-      >
+      <Popover.Trigger class={triggerClass} handle={demoPopover} aria-label="Shipping information">
         <InfoIcon />
       </Popover.Trigger>
 
@@ -16293,11 +16245,7 @@ function InfoIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <circle cx="8" cy="8" r="6.5" />
       <path d="M8 7.5v3.5" />
@@ -16317,11 +16265,7 @@ function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m4.5 4.5 7 7m-7 0 7-7" />
     </svg>
@@ -16498,11 +16442,13 @@ Instead, the `onOpenChange` callback receives an additional argument, `eventDeta
 ```tsx title="PopoverDetachedTriggersControlled.tsx"
 import type { JSX } from '@solidjs/web'
 import { Popover } from '@subf/ui/popover'
-import { createSignal } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 
 const demoPopover = Popover.createHandle()
 
-const triggerClassName =
+const TRIGGERS = [1, 2, 3] as const
+
+const triggerClass =
   'flex h-8 items-center justify-center border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm font-normal whitespace-nowrap text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 data-[pressed]:bg-neutral-100 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function PopoverDetachedTriggersControlledDemo(): JSX.Element {
@@ -16517,21 +16463,17 @@ export function PopoverDetachedTriggersControlledDemo(): JSX.Element {
   return (
     <>
       <div class="flex gap-2 flex-wrap justify-center">
-        <Popover.Trigger class={triggerClassName} handle={demoPopover} id="trigger-1">
-          Trigger 1
-        </Popover.Trigger>
-
-        <Popover.Trigger class={triggerClassName} handle={demoPopover} id="trigger-2">
-          Trigger 2
-        </Popover.Trigger>
-
-        <Popover.Trigger class={triggerClassName} handle={demoPopover} id="trigger-3">
-          Trigger 3
-        </Popover.Trigger>
+        <For each={TRIGGERS}>
+          {(num) => (
+            <Popover.Trigger class={triggerClass} handle={demoPopover} id={`trigger-${num}`}>
+              Trigger {num}
+            </Popover.Trigger>
+          )}
+        </For>
 
         <button
           type="button"
-          class="flex h-8 items-center justify-center border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm font-normal whitespace-nowrap text-neutral-950 dark:text-white select-none hover:bg-neutral-100 dark:hover:bg-neutral-800 active:bg-neutral-200 dark:active:bg-neutral-700 disabled:border-neutral-500 disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+          class={triggerClass}
           onClick={() => {
             setTriggerId('trigger-2')
             setOpen(true)
@@ -16589,11 +16531,7 @@ function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m4.5 4.5 7 7m-7 0 7-7" />
     </svg>
@@ -16630,26 +16568,29 @@ You can use these attributes to style the enter and exit animations.
 ```tsx title="PopoverDetachedTriggersFull.tsx"
 import type { JSX } from '@solidjs/web'
 import { Popover } from '@subf/ui/popover'
+import { For } from 'solid-js'
 
 const demoPopover = Popover.createHandle<() => JSX.Element>()
 
-const triggerClassName =
+const PANELS = [
+  { label: 'Shipping', content: ShippingPanel },
+  { label: 'Returns', content: ReturnsPanel },
+  { label: 'Profile', content: ProfilePanel },
+] as const
+
+const triggerClass =
   'flex h-8 items-center justify-center border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-3 text-sm font-normal whitespace-nowrap text-neutral-950 dark:text-white select-none hover:not-data-[disabled]:bg-neutral-100 dark:hover:not-data-[disabled]:bg-neutral-800 active:not-data-[disabled]:bg-neutral-200 dark:active:not-data-[disabled]:bg-neutral-700 data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 disabled:border-neutral-500 disabled:text-neutral-500 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400 data-[pressed]:bg-neutral-100 dark:data-[pressed]:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function PopoverDetachedTriggersFullDemo(): JSX.Element {
   return (
     <div class="flex gap-2">
-      <Popover.Trigger class={triggerClassName} handle={demoPopover} payload={ShippingPanel}>
-        Shipping
-      </Popover.Trigger>
-
-      <Popover.Trigger class={triggerClassName} handle={demoPopover} payload={ReturnsPanel}>
-        Returns
-      </Popover.Trigger>
-
-      <Popover.Trigger class={triggerClassName} handle={demoPopover} payload={ProfilePanel}>
-        Profile
-      </Popover.Trigger>
+      <For each={PANELS}>
+        {(panel) => (
+          <Popover.Trigger class={triggerClass} handle={demoPopover} payload={panel.content}>
+            {panel.label}
+          </Popover.Trigger>
+        )}
+      </For>
 
       <Popover.Root handle={demoPopover}>
         {(ctx) => (
@@ -16770,11 +16711,7 @@ function XIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="m4.5 4.5 7 7m-7 0 7-7" />
     </svg>
@@ -17816,21 +17753,18 @@ Displays the status of a task that takes a long time.
 
 ```tsx title="Progress.tsx"
 import { Progress } from '@subf/ui/progress'
-import { createEffect, createSignal } from 'solid-js'
+import { createSignal, onSettled } from 'solid-js'
 
 export function ProgressBasicDemo() {
   const [value, setValue] = createSignal(20)
 
   // Simulate changes
-  createEffect(
-    () => undefined,
-    () => {
-      const interval = setInterval(() => {
-        setValue((current) => Math.min(100, Math.round(current + Math.random() * 25)))
-      }, 1000)
-      return () => clearInterval(interval)
-    },
-  )
+  onSettled(() => {
+    const interval = setInterval(() => {
+      setValue((current) => Math.min(100, Math.round(current + Math.random() * 25)))
+    }, 1000)
+    return () => clearInterval(interval)
+  })
 
   return (
     <Progress.Root class="grid max-w-full w-60 grid-cols-2 gap-y-2" value={value()}>
@@ -17986,10 +17920,20 @@ Provides shared single-selection state, roving focus, and form integration for a
 ```tsx title="RadioGroup.tsx"
 import { Radio } from '@subf/ui/radio'
 import { RadioGroup } from '@subf/ui/radio-group'
-import { createUniqueId } from 'solid-js'
+import { For, createUniqueId } from 'solid-js'
+
+const APPLES = [
+  { value: 'fuji-apple', label: 'Fuji' },
+  { value: 'gala-apple', label: 'Gala' },
+  { value: 'granny-smith-apple', label: 'Granny Smith' },
+] as const
+
+const radioClass =
+  'flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white'
 
 export function RadioGroupBasicDemo() {
   const id = createUniqueId()
+
   return (
     <RadioGroup
       aria-labelledby={id}
@@ -18000,35 +17944,16 @@ export function RadioGroupBasicDemo() {
         Best apple
       </div>
 
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Radio.Root
-          value="fuji-apple"
-          class="flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
-        >
-          <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:content-[''] before:size-2 before:rounded-full before:bg-current" />
-        </Radio.Root>
-        Fuji
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Radio.Root
-          value="gala-apple"
-          class="flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
-        >
-          <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:content-[''] before:size-2 before:rounded-full before:bg-current" />
-        </Radio.Root>
-        Gala
-      </label>
-
-      <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
-        <Radio.Root
-          value="granny-smith-apple"
-          class="flex size-4 shrink-0 items-center justify-center border rounded-full p-0 border-neutral-950 bg-white text-white dark:border-white dark:bg-neutral-950 dark:text-neutral-950 data-[checked]:bg-neutral-950 data-[checked]:text-white dark:data-[checked]:bg-white dark:data-[checked]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
-        >
-          <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:content-[''] before:size-2 before:rounded-full before:bg-current" />
-        </Radio.Root>
-        Granny Smith
-      </label>
+      <For each={APPLES}>
+        {(apple) => (
+          <label class="flex items-center gap-2 text-sm font-normal text-neutral-950 dark:text-white">
+            <Radio.Root value={apple.value} class={radioClass}>
+              <Radio.Indicator class="flex items-center justify-center data-[unchecked]:hidden before:content-[''] before:size-2 before:rounded-full before:bg-current" />
+            </Radio.Root>
+            {apple.label}
+          </label>
+        )}
+      </For>
     </RadioGroup>
   )
 }
@@ -19439,11 +19364,13 @@ Wrap `<Select.Root>` in `<Select.FilterProvider>`, add `<Select.Input>` to the p
           <Select.Clear>Clear</Select.Clear>
           <Select.Empty>No results.</Select.Empty>
           <Select.List>
-            {countries.map((country) => (
-              <Select.Item value={country.value}>
-                <Select.ItemText>{country.label}</Select.ItemText>
-              </Select.Item>
-            ))}
+            <For each={countries}>
+              {(country) => (
+                <Select.Item value={country.value}>
+                  <Select.ItemText>{country.label}</Select.ItemText>
+                </Select.Item>
+              )}
+            </For>
           </Select.List>
         </Select.Popup>
       </Select.Positioner>
@@ -20939,6 +20866,13 @@ A component for toggling between related panels on the same page with animated i
 
 ```tsx title="Tabs.tsx"
 import { Tabs } from '@subf/ui/tabs'
+import { For } from 'solid-js'
+
+const TABS = [
+  { value: 'overview', label: 'Overview', content: 'Workspace stats and activity.' },
+  { value: 'projects', label: 'Projects', content: 'Milestones and deadlines.' },
+  { value: 'account', label: 'Account', content: 'Profile and preferences.' },
+] as const
 
 const tabClass =
   'flex h-[calc(2rem+1px)] items-center justify-center bg-transparent px-2 py-0 font-inherit text-sm font-normal leading-5 break-keep whitespace-nowrap text-neutral-600 outline-none select-none hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white data-[active]:text-neutral-950 dark:text-neutral-300 dark:hover:text-white dark:data-[active]:text-white'
@@ -20950,27 +20884,23 @@ export function TabsBasicDemo() {
   return (
     <Tabs.Root class="w-full max-w-xs" defaultValue="overview">
       <Tabs.List class="relative z-1 -mb-px flex gap-1">
-        <Tabs.Tab class={tabClass} value="overview">
-          Overview
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="projects">
-          Projects
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="account">
-          Account
-        </Tabs.Tab>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Tab class={tabClass} value={tab.value}>
+              {tab.label}
+            </Tabs.Tab>
+          )}
+        </For>
         <Tabs.Indicator class="absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t border-neutral-950 bg-white transition-[translate,width] duration-150 ease-in-out dark:border-white dark:bg-neutral-950" />
       </Tabs.List>
       <div class="grid min-h-32 w-full grid-cols-1 border border-neutral-950 dark:border-white">
-        <Tabs.Panel class={panelClass} value="overview">
-          <p>Workspace stats and activity.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="projects">
-          <p>Milestones and deadlines.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="account">
-          <p>Profile and preferences.</p>
-        </Tabs.Panel>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Panel class={panelClass} value={tab.value}>
+              <p>{tab.content}</p>
+            </Tabs.Panel>
+          )}
+        </For>
       </div>
     </Tabs.Root>
   )
@@ -21005,32 +20935,35 @@ Animate panels as they activate using `data-starting-style`, `data-ending-style`
 
 ```tsx title="TabsAnimatedPanels.tsx"
 import { Tabs } from '@subf/ui/tabs'
+import { For } from 'solid-js'
+
+const TABS = [
+  { value: 'overview', label: 'Overview', content: 'Workspace stats and activity.' },
+  { value: 'projects', label: 'Projects', content: 'Milestones and deadlines.' },
+  { value: 'account', label: 'Account', content: 'Profile and preferences.' },
+] as const
 
 export function TabsAnimatedPanelsDemo() {
   return (
     <Tabs.Root class="w-full max-w-xs" defaultValue="overview">
       <Tabs.List class="relative z-1 -mb-px flex gap-1">
-        <Tabs.Tab class={tabClass} value="overview">
-          Overview
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="projects">
-          Projects
-        </Tabs.Tab>
-        <Tabs.Tab class={tabClass} value="account">
-          Account
-        </Tabs.Tab>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Tab class={tabClass} value={tab.value}>
+              {tab.label}
+            </Tabs.Tab>
+          )}
+        </For>
         <Tabs.Indicator class="absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t border-neutral-950 bg-white transition-[translate,width] duration-150 ease-in-out dark:border-white dark:bg-neutral-950" />
       </Tabs.List>
       <div class="relative grid min-h-32 w-full grid-cols-1 overflow-hidden border border-neutral-950 bg-white dark:border-white dark:bg-neutral-950">
-        <Tabs.Panel class={panelClass} value="overview">
-          <p>Workspace stats and activity.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="projects">
-          <p>Milestones and deadlines.</p>
-        </Tabs.Panel>
-        <Tabs.Panel class={panelClass} value="account">
-          <p>Profile and preferences.</p>
-        </Tabs.Panel>
+        <For each={TABS}>
+          {(tab) => (
+            <Tabs.Panel class={panelClass} value={tab.value}>
+              <p>{tab.content}</p>
+            </Tabs.Panel>
+          )}
+        </For>
       </div>
     </Tabs.Root>
   )
@@ -22520,6 +22453,16 @@ Provides shared selection state and roving keyboard focus for a series of toggle
 import type { JSX } from '@solidjs/web'
 import { Toggle } from '@subf/ui/toggle'
 import { ToggleGroup } from '@subf/ui/toggle-group'
+import { For } from 'solid-js'
+
+const ALIGNMENTS = [
+  { value: 'left', label: 'Align left', icon: AlignLeftIcon },
+  { value: 'center', label: 'Align center', icon: AlignCenterIcon },
+  { value: 'right', label: 'Align right', icon: AlignRightIcon },
+] as const
+
+const toggleClass =
+  'flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white'
 
 export function ToggleGroupBasicDemo() {
   return (
@@ -22528,27 +22471,13 @@ export function ToggleGroupBasicDemo() {
       defaultValue={['left']}
       class="flex gap-px border border-neutral-950 p-px dark:border-white"
     >
-      <Toggle
-        aria-label="Align left"
-        value="left"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <AlignLeftIcon />
-      </Toggle>
-      <Toggle
-        aria-label="Align center"
-        value="center"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <AlignCenterIcon />
-      </Toggle>
-      <Toggle
-        aria-label="Align right"
-        value="right"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <AlignRightIcon />
-      </Toggle>
+      <For each={ALIGNMENTS}>
+        {(item) => (
+          <Toggle aria-label={item.label} value={item.value} class={toggleClass}>
+            <item.icon />
+          </Toggle>
+        )}
+      </For>
     </ToggleGroup>
   )
 }
@@ -22613,6 +22542,16 @@ Add the `multiple` prop to allow pressing more than one toggle at a time.
 import type { JSX } from '@solidjs/web'
 import { Toggle } from '@subf/ui/toggle'
 import { ToggleGroup } from '@subf/ui/toggle-group'
+import { For } from 'solid-js'
+
+const FORMATS = [
+  { value: 'bold', label: 'Bold', icon: BoldIcon },
+  { value: 'italic', label: 'Italic', icon: ItalicIcon },
+  { value: 'underline', label: 'Underline', icon: UnderlineIcon },
+] as const
+
+const toggleClass =
+  'flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white'
 
 export function ToggleGroupMultipleDemo() {
   return (
@@ -22622,27 +22561,13 @@ export function ToggleGroupMultipleDemo() {
       aria-label="Text formatting options"
       class="flex gap-px border border-neutral-950 p-px dark:border-white"
     >
-      <Toggle
-        aria-label="Bold"
-        value="bold"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <BoldIcon />
-      </Toggle>
-      <Toggle
-        aria-label="Italic"
-        value="italic"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <ItalicIcon />
-      </Toggle>
-      <Toggle
-        aria-label="Underline"
-        value="underline"
-        class="flex size-8 items-center justify-center rounded-none border-none bg-transparent text-neutral-950 select-none hover:bg-neutral-100 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:bg-neutral-950 data-[pressed]:hover:text-white focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:bg-white dark:data-[pressed]:hover:text-neutral-950 dark:focus-visible:outline-white"
-      >
-        <UnderlineIcon />
-      </Toggle>
+      <For each={FORMATS}>
+        {(item) => (
+          <Toggle aria-label={item.label} value={item.value} class={toggleClass}>
+            <item.icon />
+          </Toggle>
+        )}
+      </For>
     </ToggleGroup>
   )
 }
@@ -22686,40 +22611,48 @@ import { Select } from '@subf/ui/select'
 import { Toggle } from '@subf/ui/toggle'
 import { ToggleGroup } from '@subf/ui/toggle-group'
 import { Toolbar } from '@subf/ui/toolbar'
+import { For } from 'solid-js'
+
+const ALIGNMENTS = [
+  { value: 'align-left', ariaLabel: 'Align left', label: 'Align Left' },
+  { value: 'align-right', ariaLabel: 'Align right', label: 'Align Right' },
+] as const
+
+const NUMBER_FORMATS = [
+  { ariaLabel: 'Format as currency', symbol: '$' },
+  { ariaLabel: 'Format as percent', symbol: '%' },
+] as const
+
+const FONTS = ['Helvetica', 'Arial'] as const
+
+const buttonClass =
+  'flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white'
 
 export function ToolbarBasicDemo() {
   return (
     <Toolbar.Root class="flex w-150 max-w-full items-center gap-px border border-neutral-950 bg-white p-px dark:border-white dark:bg-neutral-950">
       <ToggleGroup class="flex gap-px" aria-label="Alignment">
-        <Toolbar.Button
-          render={(props) => <Toggle {...props} value="align-left" />}
-          aria-label="Align left"
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent px-3 font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-        >
-          Align Left
-        </Toolbar.Button>
-        <Toolbar.Button
-          render={(props) => <Toggle {...props} value="align-right" />}
-          aria-label="Align right"
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent px-3 font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-        >
-          Align Right
-        </Toolbar.Button>
+        <For each={ALIGNMENTS}>
+          {(item) => (
+            <Toolbar.Button
+              render={(props) => <Toggle {...props} value={item.value} />}
+              aria-label={item.ariaLabel}
+              class={[buttonClass, 'px-3']}
+            >
+              {item.label}
+            </Toolbar.Button>
+          )}
+        </For>
       </ToggleGroup>
       <Toolbar.Separator class="m-1 h-4 w-px bg-neutral-950 dark:bg-white" />
       <Toolbar.Group class="flex gap-px" aria-label="Numerical format">
-        <Toolbar.Button
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-          aria-label="Format as currency"
-        >
-          $
-        </Toolbar.Button>
-        <Toolbar.Button
-          class="flex h-8 min-w-8 items-center justify-center gap-2 border-0 bg-transparent font-[inherit] text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:not-data-[pressed]:bg-neutral-200 data-[pressed]:bg-neutral-950 data-[pressed]:text-white data-[pressed]:hover:not-data-[disabled]:bg-neutral-950 data-[pressed]:hover:not-data-[disabled]:text-white focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[pressed]:bg-neutral-700 dark:data-[pressed]:bg-white dark:data-[pressed]:text-neutral-950 dark:data-[pressed]:hover:not-data-[disabled]:bg-white dark:data-[pressed]:hover:not-data-[disabled]:text-neutral-950 dark:focus-visible:outline-white"
-          aria-label="Format as percent"
-        >
-          %
-        </Toolbar.Button>
+        <For each={NUMBER_FORMATS}>
+          {(item) => (
+            <Toolbar.Button class={buttonClass} aria-label={item.ariaLabel}>
+              {item.symbol}
+            </Toolbar.Button>
+          )}
+        </For>
       </Toolbar.Group>
       <Toolbar.Separator class="m-1 h-4 w-px bg-neutral-950 dark:bg-white" />
       <Select.Root defaultValue="Helvetica">
@@ -22735,24 +22668,19 @@ export function ToolbarBasicDemo() {
         <Select.Portal>
           <Select.Positioner class="z-10 outline-none" sideOffset={4}>
             <Select.Popup class="group max-h-[var(--available-height)] min-w-[var(--anchor-width)] origin-[var(--transform-origin)] overflow-y-auto border border-neutral-950 bg-white bg-clip-padding text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-none transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] data-[side=none]:translate-y-px data-[side=none]:scale-100 data-[side=none]:opacity-100 data-[side=none]:transition-none data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-              <Select.Item
-                value="Helvetica"
-                class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white pointer-coarse:py-2.5 dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
-              >
-                <Select.ItemIndicator class="col-start-1">
-                  <CheckIcon />
-                </Select.ItemIndicator>
-                <Select.ItemText class="col-start-2">Helvetica</Select.ItemText>
-              </Select.Item>
-              <Select.Item
-                value="Arial"
-                class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white pointer-coarse:py-2.5 dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
-              >
-                <Select.ItemIndicator class="col-start-1">
-                  <CheckIcon />
-                </Select.ItemIndicator>
-                <Select.ItemText class="col-start-2">Arial</Select.ItemText>
-              </Select.Item>
+              <For each={FONTS}>
+                {(font) => (
+                  <Select.Item
+                    value={font}
+                    class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-neutral-950 data-[highlighted]:text-white pointer-coarse:py-2.5 dark:data-[highlighted]:bg-white dark:data-[highlighted]:text-neutral-950"
+                  >
+                    <Select.ItemIndicator class="col-start-1">
+                      <CheckIcon />
+                    </Select.ItemIndicator>
+                    <Select.ItemText class="col-start-2">{font}</Select.ItemText>
+                  </Select.Item>
+                )}
+              </For>
             </Select.Popup>
           </Select.Positioner>
         </Select.Portal>
@@ -22978,52 +22906,35 @@ A popup that appears when an element is hovered or focused, showing a hint for s
 ```tsx title="BasicTooltip.tsx"
 import type { JSX } from '@solidjs/web'
 import { Tooltip } from '@subf/ui/tooltip'
+import { For } from 'solid-js'
+
+const ACTIONS = [
+  { label: 'Bold', icon: BoldIcon },
+  { label: 'Italic', icon: ItalicIcon },
+  { label: 'Underline', icon: UnderlineIcon },
+] as const
 
 export function BasicTooltipDemo(): JSX.Element {
   return (
     <Tooltip.Provider>
       <div class="flex border border-neutral-950 bg-white dark:border-white dark:bg-neutral-950">
-        <Tooltip.Root>
-          <Tooltip.Trigger class={triggerClass} aria-label="Bold">
-            <BoldIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-          <Tooltip.Portal>
-            <Tooltip.Positioner sideOffset={11}>
-              <Tooltip.Popup class={popupClass}>
-                <Tooltip.Arrow class={arrowClass} />
-                Bold
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </Tooltip.Portal>
-        </Tooltip.Root>
-
-        <Tooltip.Root>
-          <Tooltip.Trigger class={triggerClass} aria-label="Italic">
-            <ItalicIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-          <Tooltip.Portal>
-            <Tooltip.Positioner sideOffset={11}>
-              <Tooltip.Popup class={popupClass}>
-                <Tooltip.Arrow class={arrowClass} />
-                Italic
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </Tooltip.Portal>
-        </Tooltip.Root>
-
-        <Tooltip.Root>
-          <Tooltip.Trigger class={triggerClass} aria-label="Underline">
-            <UnderlineIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-          <Tooltip.Portal>
-            <Tooltip.Positioner sideOffset={11}>
-              <Tooltip.Popup class={popupClass}>
-                <Tooltip.Arrow class={arrowClass} />
-                Underline
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </Tooltip.Portal>
-        </Tooltip.Root>
+        <For each={ACTIONS}>
+          {(action) => (
+            <Tooltip.Root>
+              <Tooltip.Trigger class={triggerClass} aria-label={action.label}>
+                <action.icon aria-hidden="true" />
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Positioner sideOffset={11}>
+                  <Tooltip.Popup class={popupClass}>
+                    <Tooltip.Arrow class={arrowClass} />
+                    {action.label}
+                  </Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          )}
+        </For>
       </div>
     </Tooltip.Provider>
   )
@@ -23184,11 +23095,7 @@ function TrashIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke="currentColor"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="square" d="M2.5 4h11" />
       <path stroke-linecap="round" d="M6.5 4V3c0-.82843.67157-1.5 1.5-1.5s1.5.67157 1.5 1.5v1" />
@@ -23335,9 +23242,15 @@ Instead, the `onOpenChange` callback receives an additional argument, `eventDeta
 ```tsx title="TooltipDetachedTriggersControlled.tsx"
 import type { JSX } from '@solidjs/web'
 import { Tooltip } from '@subf/ui/tooltip'
-import { createSignal } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 
 const demoTooltip = Tooltip.createHandle()
+
+const TRIGGERS = [
+  { id: 'trigger-1', icon: HeadphonesIcon },
+  { id: 'trigger-2', icon: StopwatchIcon },
+  { id: 'trigger-3', icon: TrashIcon },
+] as const
 
 export function TooltipDetachedTriggersControlledDemo() {
   const [open, setOpen] = createSignal(false)
@@ -23352,32 +23265,18 @@ export function TooltipDetachedTriggersControlledDemo() {
     <Tooltip.Provider>
       <div class="flex gap-2 flex-wrap justify-center">
         <div class="flex">
-          <Tooltip.Trigger
-            class={iconButtonClass}
-            handle={demoTooltip}
-            id="trigger-1"
-            aria-label="Controlled tooltip"
-          >
-            <HeadphonesIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-
-          <Tooltip.Trigger
-            class={`${iconButtonClass} border-l-0`}
-            handle={demoTooltip}
-            id="trigger-2"
-            aria-label="Controlled tooltip"
-          >
-            <StopwatchIcon aria-hidden="true" />
-          </Tooltip.Trigger>
-
-          <Tooltip.Trigger
-            class={`${iconButtonClass} border-l-0`}
-            handle={demoTooltip}
-            id="trigger-3"
-            aria-label="Controlled tooltip"
-          >
-            <TrashIcon aria-hidden="true" />
-          </Tooltip.Trigger>
+          <For each={TRIGGERS}>
+            {(trigger, index) => (
+              <Tooltip.Trigger
+                class={[iconButtonClass, { 'border-l-0': index() > 0 }]}
+                handle={demoTooltip}
+                id={trigger.id}
+                aria-label="Controlled tooltip"
+              >
+                <trigger.icon aria-hidden="true" />
+              </Tooltip.Trigger>
+            )}
+          </For>
         </div>
 
         <button
@@ -23436,11 +23335,7 @@ function HeadphonesIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="round" d="M1.5 11V7.5c0-2.5 2.5-6 6.5-6s6.5 3.5 6.5 6V11" />
       <path d="M12 7.5c1.3807 0 2.5 1.11929 2.5 2.5v2c0 1.3807-1.1193 2.5-2.5 2.5h-1.5v-7zm-8 0h1.5v7H4c-1.38071 0-2.5-1.1193-2.5-2.5v-2c0-1.38071 1.11929-2.5 2.5-2.5Z" />
@@ -23457,11 +23352,7 @@ function StopwatchIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <circle cx="8" cy="8.5" r="6" />
       <path
@@ -23483,11 +23374,7 @@ function TrashIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke="currentColor"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="square" d="M2.5 4h11" />
       <path stroke-linecap="round" d="M6.5 4V3c0-.82843.67157-1.5 1.5-1.5s1.5.67157 1.5 1.5v1" />
@@ -23529,39 +23416,32 @@ You can use these attributes to style the enter and exit animations.
 ```tsx title="TooltipDetachedTriggersFull.tsx"
 import type { JSX } from '@solidjs/web'
 import { Tooltip } from '@subf/ui/tooltip'
+import { For } from 'solid-js'
 
 const demoTooltip = Tooltip.createHandle<JSX.Element>()
+
+const TRIGGERS = [
+  { label: 'Listen to audio preview', icon: HeadphonesIcon },
+  { label: 'Set a timer', icon: StopwatchIcon },
+  { label: 'Delete: This action cannot be undone', icon: TrashIcon },
+] as const
 
 export function TooltipDetachedTriggersFullDemo() {
   return (
     <Tooltip.Provider>
       <div class="flex">
-        <Tooltip.Trigger
-          class={triggerClass}
-          handle={demoTooltip}
-          payload="Listen to audio preview"
-          aria-label="Listen to audio preview"
-        >
-          <HeadphonesIcon aria-hidden="true" />
-        </Tooltip.Trigger>
-
-        <Tooltip.Trigger
-          class={`${triggerClass} border-l-0`}
-          handle={demoTooltip}
-          payload="Set a timer"
-          aria-label="Set a timer"
-        >
-          <StopwatchIcon aria-hidden="true" />
-        </Tooltip.Trigger>
-
-        <Tooltip.Trigger
-          class={`${triggerClass} border-l-0`}
-          handle={demoTooltip}
-          payload="Delete: This action cannot be undone"
-          aria-label="Delete: This action cannot be undone"
-        >
-          <TrashIcon aria-hidden="true" />
-        </Tooltip.Trigger>
+        <For each={TRIGGERS}>
+          {(trigger, index) => (
+            <Tooltip.Trigger
+              class={[triggerClass, { 'border-l-0': index() > 0 }]}
+              handle={demoTooltip}
+              payload={trigger.label}
+              aria-label={trigger.label}
+            >
+              <trigger.icon aria-hidden="true" />
+            </Tooltip.Trigger>
+          )}
+        </For>
       </div>
 
       <Tooltip.Root handle={demoTooltip}>
@@ -23651,11 +23531,7 @@ function HeadphonesIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="round" d="M1.5 11V7.5c0-2.5 2.5-6 6.5-6s6.5 3.5 6.5 6V11" />
       <path d="M12 7.5c1.3807 0 2.5 1.11929 2.5 2.5v2c0 1.3807-1.1193 2.5-2.5 2.5h-1.5v-7zm-8 0h1.5v7H4c-1.38071 0-2.5-1.1193-2.5-2.5v-2c0-1.38071 1.11929-2.5 2.5-2.5Z" />
@@ -23672,11 +23548,7 @@ function StopwatchIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       fill="none"
       stroke="currentColor"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <circle cx="8" cy="8.5" r="6" />
       <path
@@ -23698,11 +23570,7 @@ function TrashIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke="currentColor"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path stroke-linecap="square" d="M2.5 4h11" />
       <path stroke-linecap="round" d="M6.5 4V3c0-.82843.67157-1.5 1.5-1.5s1.5.67157 1.5 1.5v1" />

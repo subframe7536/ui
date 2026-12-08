@@ -15,51 +15,49 @@ A set of collapsible panels with headings and keyboard navigation.
 ```tsx title="Accordion.tsx"
 import type { JSX } from '@solidjs/web'
 import { Accordion } from '@subf/ui/accordion'
+import { For } from 'solid-js'
+
+const ITEMS = [
+  {
+    trigger: 'What is Base UI?',
+    content:
+      'Base UI is a library of high-quality unstyled SolidJS components for design systems and web apps.',
+  },
+  {
+    trigger: 'How do I get started?',
+    content:
+      'Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before, you’ll feel at home.',
+  },
+  {
+    trigger: 'Can I use it for my project?',
+    content: 'Of course! Base UI is free and open source.',
+  },
+] as const
+
+const triggerClass =
+  'group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800'
+
+const panelClass =
+  'h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0'
 
 export function AccordionBasicDemo() {
   return (
     <Accordion.Root class="flex w-full max-w-80 flex-col border border-neutral-950 text-neutral-950 dark:border-white dark:text-white">
-      <Accordion.Item>
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            What is Base UI?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Base UI is a library of high-quality unstyled SolidJS components for design systems and
-            web apps.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How do I get started?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before,
-            you’ll feel at home.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            Can I use it for my project?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">Of course! Base UI is free and open source.</div>
-        </Accordion.Panel>
-      </Accordion.Item>
+      <For each={ITEMS}>
+        {(item, index) => (
+          <Accordion.Item class={{ 'border-t border-neutral-950 dark:border-white': index() > 0 }}>
+            <Accordion.Header>
+              <Accordion.Trigger class={triggerClass}>
+                {item.trigger}
+                <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel class={panelClass}>
+              <div class="px-3 py-2">{item.content}</div>
+            </Accordion.Panel>
+          </Accordion.Item>
+        )}
+      </For>
     </Accordion.Root>
   )
 }
@@ -75,11 +73,7 @@ function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M1.5 8h13M8 14.5v-13" />
     </svg>
@@ -115,6 +109,30 @@ Set `multiple` on `Accordion.Root` to allow several panels to stay open at the s
 ```tsx title="AccordionMultiple.tsx"
 import type { JSX } from '@solidjs/web'
 import { Accordion } from '@subf/ui/accordion'
+import { For } from 'solid-js'
+
+const ITEMS = [
+  {
+    trigger: 'What is Base UI?',
+    content:
+      'Base UI is a library of high-quality unstyled SolidJS components for design systems and web apps.',
+  },
+  {
+    trigger: 'How do I get started?',
+    content:
+      'Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before, you’ll feel at home.',
+  },
+  {
+    trigger: 'Can I use it for my project?',
+    content: 'Of course! Base UI is free and open source.',
+  },
+] as const
+
+const triggerClass =
+  'group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800'
+
+const panelClass =
+  'h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0'
 
 export function AccordionMultipleDemo() {
   return (
@@ -122,47 +140,21 @@ export function AccordionMultipleDemo() {
       multiple
       class="flex w-full max-w-80 flex-col border border-neutral-950 text-neutral-950 dark:border-white dark:text-white"
     >
-      <Accordion.Item>
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            What is Base UI?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Base UI is a library of high-quality unstyled SolidJS components for design systems and
-            web apps.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How do I get started?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Head to the “Quick start” guide in the docs. If you’ve used unstyled libraries before,
-            you’ll feel at home.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            Can I use it for my project?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">Of course! Base UI is free and open source.</div>
-        </Accordion.Panel>
-      </Accordion.Item>
+      <For each={ITEMS}>
+        {(item, index) => (
+          <Accordion.Item class={{ 'border-t border-neutral-950 dark:border-white': index() > 0 }}>
+            <Accordion.Header>
+              <Accordion.Trigger class={triggerClass}>
+                {item.trigger}
+                <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel class={panelClass}>
+              <div class="px-3 py-2">{item.content}</div>
+            </Accordion.Panel>
+          </Accordion.Item>
+        )}
+      </For>
     </Accordion.Root>
   )
 }
@@ -178,11 +170,7 @@ function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M1.5 8h13M8 14.5v-13" />
     </svg>
@@ -201,6 +189,36 @@ Older browsers that don't support `hidden="until-found"` keep panels hidden unti
 ```tsx title="AccordionHiddenUntilFound.tsx"
 import type { JSX } from '@solidjs/web'
 import { Accordion } from '@subf/ui/accordion'
+import { For } from 'solid-js'
+
+const ITEMS = [
+  {
+    trigger: 'How long does shipping take?',
+    content:
+      'Standard shipping takes 3–5 business days. Express delivery arrives in 1–2 business days.',
+  },
+  {
+    trigger: 'What is your return policy?',
+    content:
+      'You can return any item within 30 days of delivery. Opened items may be subject to a 10% restocking fee.',
+  },
+  {
+    trigger: 'Do you ship internationally?',
+    content:
+      'Yes, we ship to over 40 countries. International orders typically arrive within 7–14 business days.',
+  },
+  {
+    trigger: 'How can I track my order?',
+    content:
+      'Once your order ships, you’ll receive a tracking link by email. Tracking updates can take up to 24 hours to appear.',
+  },
+] as const
+
+const triggerClass =
+  'group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800'
+
+const panelClass =
+  'h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0'
 
 export function AccordionHiddenUntilFoundDemo() {
   return (
@@ -208,65 +226,21 @@ export function AccordionHiddenUntilFoundDemo() {
       hiddenUntilFound
       class="flex w-full max-w-80 flex-col border border-neutral-950 text-neutral-950 dark:border-white dark:text-white"
     >
-      <Accordion.Item>
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How long does shipping take?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Standard shipping takes 3–5 business days. Express delivery arrives in 1–2 business
-            days.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            What is your return policy?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            You can return any item within 30 days of delivery. Opened items may be subject to a 10%
-            restocking fee.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            Do you ship internationally?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Yes, we ship to over 40 countries. International orders typically arrive within 7–14
-            business days.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item class="border-t border-neutral-950 dark:border-white">
-        <Accordion.Header>
-          <Accordion.Trigger class="group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-left text-sm font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:focus-visible:outline-white dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800">
-            How can I track my order?
-            <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
-          </Accordion.Trigger>
-        </Accordion.Header>
-        <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <div class="px-3 py-2">
-            Once your order ships, you’ll receive a tracking link by email. Tracking updates can
-            take up to 24 hours to appear.
-          </div>
-        </Accordion.Panel>
-      </Accordion.Item>
+      <For each={ITEMS}>
+        {(item, index) => (
+          <Accordion.Item class={{ 'border-t border-neutral-950 dark:border-white': index() > 0 }}>
+            <Accordion.Header>
+              <Accordion.Trigger class={triggerClass}>
+                {item.trigger}
+                <PlusIcon class="shrink-0 transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-45" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel class={panelClass}>
+              <div class="px-3 py-2">{item.content}</div>
+            </Accordion.Panel>
+          </Accordion.Item>
+        )}
+      </For>
     </Accordion.Root>
   )
 }
@@ -282,11 +256,7 @@ function PlusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       stroke-linecap="square"
       stroke-linejoin="round"
       {...props}
-      style={
-        typeof props.style === 'object'
-          ? { display: 'block', ...props.style }
-          : { display: 'block' }
-      }
+      class={['block', props.class]}
     >
       <path d="M1.5 8h13M8 14.5v-13" />
     </svg>

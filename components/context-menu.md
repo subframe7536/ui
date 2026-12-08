@@ -15,6 +15,13 @@ A menu that appears at the pointer on right click or long press, supporting subm
 ```tsx title="BasicContextMenu.tsx"
 import type { JSX } from '@solidjs/web'
 import { ContextMenu } from '@subf/ui/context-menu'
+import { For, Show } from 'solid-js'
+
+const MENU_GROUPS = [
+  ['Add to Library', 'Add to Playlist'],
+  ['Play Next', 'Play Last'],
+  ['Favorite', 'Share'],
+] as const
 
 export function BasicContextMenuDemo(): JSX.Element {
   return (
@@ -25,14 +32,18 @@ export function BasicContextMenuDemo(): JSX.Element {
       <ContextMenu.Portal>
         <ContextMenu.Positioner class="z-50 outline-hidden">
           <ContextMenu.Popup class="origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <ContextMenu.Item class={itemClass}>Add to Library</ContextMenu.Item>
-            <ContextMenu.Item class={itemClass}>Add to Playlist</ContextMenu.Item>
-            <ContextMenu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <ContextMenu.Item class={itemClass}>Play Next</ContextMenu.Item>
-            <ContextMenu.Item class={itemClass}>Play Last</ContextMenu.Item>
-            <ContextMenu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
-            <ContextMenu.Item class={itemClass}>Favorite</ContextMenu.Item>
-            <ContextMenu.Item class={itemClass}>Share</ContextMenu.Item>
+            <For each={MENU_GROUPS}>
+              {(group, groupIndex) => (
+                <>
+                  <Show when={groupIndex() > 0}>
+                    <ContextMenu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
+                  </Show>
+                  <For each={group}>
+                    {(label) => <ContextMenu.Item class={itemClass}>{label}</ContextMenu.Item>}
+                  </For>
+                </>
+              )}
+            </For>
           </ContextMenu.Popup>
         </ContextMenu.Positioner>
       </ContextMenu.Portal>
