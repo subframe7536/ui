@@ -901,11 +901,13 @@ describe('<Combobox.Root />', () => {
 
     it('provides preventUnmountOnClose on open change details', () => {
       let called = false
-      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+      let actions: Combobox.Root.Actions | undefined
       render(() => (
         <TestCombobox
           defaultOpen
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
           onOpenChange={(next, details) => {
             if (!next) {
               called = true
@@ -919,7 +921,7 @@ describe('<Combobox.Root />', () => {
       fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
       flush()
       expect(called).toBe(true)
-      actionsRef.current?.unmount()
+      actions?.unmount()
       flush()
     })
 
@@ -949,13 +951,21 @@ describe('<Combobox.Root />', () => {
       expect(onOpenChange).not.toHaveBeenCalled()
     })
 
-    it('fires with reason "none" when actionsRef.current.close() is invoked', () => {
+    it('fires with reason "none" when actionsRef close() is invoked', () => {
       const onOpenChange = vi.fn<(...args: Array<any>) => any>()
-      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
-      render(() => <TestCombobox defaultOpen actionsRef={actionsRef} onOpenChange={onOpenChange} />)
+      let actions: Combobox.Root.Actions | undefined
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onOpenChange={onOpenChange}
+        />
+      ))
       flush()
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'none' }))
     })
@@ -4698,35 +4708,33 @@ describe('<Combobox.Root />', () => {
     })
 
     it('populates actionsRef with close() and unmount() methods', () => {
-      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
-      render(() => <TestCombobox defaultOpen actionsRef={actionsRef} />)
+      let actions: Combobox.Root.Actions | undefined
+      render(() => (
+        <TestCombobox
+          defaultOpen
+          actionsRef={(a) => {
+            actions = a
+          }}
+        />
+      ))
       flush()
 
-      expect(typeof actionsRef.current?.close).toBe('function')
-      expect(typeof actionsRef.current?.unmount).toBe('function')
+      expect(typeof actions?.close).toBe('function')
+      expect(typeof actions?.unmount).toBe('function')
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(screen.queryByRole('listbox')).toBeNull()
     })
 
-    it('clears actionsRef.current on unmount', () => {
-      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
-      const { unmount } = render(() => <TestCombobox actionsRef={actionsRef} />)
-      flush()
-      expect(actionsRef.current).not.toBeNull()
-
-      unmount()
-      flush()
-      expect(actionsRef.current).toBeNull()
-    })
-
-    it('supports actionsRef.current.unmount() after preventUnmountOnClose', () => {
-      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
+    it('supports actionsRef unmount() after preventUnmountOnClose', () => {
+      let actions: Combobox.Root.Actions | undefined
       render(() => (
         <TestCombobox
           defaultOpen
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
           onOpenChange={(next, details) => {
             if (!next) {
               details.preventUnmountOnClose()
@@ -4738,16 +4746,9 @@ describe('<Combobox.Root />', () => {
 
       fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
       flush()
-      actionsRef.current?.unmount()
+      actions?.unmount()
       flush()
       expect(screen.queryByRole('listbox')).toBeNull()
-    })
-
-    it('forwards inputRef as a ref object', () => {
-      const inputRef: { current: HTMLInputElement | null } = { current: null }
-      render(() => <TestCombobox inputRef={inputRef} />)
-      flush()
-      expect(inputRef.current).toBe(screen.getByRole('combobox'))
     })
 
     it('forwards inputRef as a callback function', () => {
@@ -4823,26 +4824,39 @@ describe('<Combobox.Root />', () => {
       expect(onValueChange).toHaveBeenLastCalledWith(['Apple', 'Date'], expect.any(Object))
     })
 
-    it('supports actionsRef.current.close() when already closed as a no-op', () => {
+    it('supports actionsRef close() when already closed as a no-op', () => {
       const onOpenChange = vi.fn<(...args: Array<any>) => any>()
-      const actionsRef: { current: Combobox.Root.Actions | null } = { current: null }
-      render(() => <TestCombobox actionsRef={actionsRef} onOpenChange={onOpenChange} />)
+      let actions: Combobox.Root.Actions | undefined
+      render(() => (
+        <TestCombobox
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onOpenChange={onOpenChange}
+        />
+      ))
       flush()
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(onOpenChange).not.toHaveBeenCalled()
     })
 
     it('passes inputRef null on unmount', () => {
-      const inputRef: { current: HTMLInputElement | null } = { current: null }
-      const { unmount } = render(() => <TestCombobox inputRef={inputRef} />)
+      let inputEl: HTMLInputElement | null = null
+      const { unmount } = render(() => (
+        <TestCombobox
+          inputRef={(el) => {
+            inputEl = el
+          }}
+        />
+      ))
       flush()
-      expect(inputRef.current).toBeTruthy()
+      expect(inputEl).toBeTruthy()
 
       unmount()
       flush()
-      expect(inputRef.current).toBeNull()
+      expect(inputEl).toBeNull()
     })
   })
 

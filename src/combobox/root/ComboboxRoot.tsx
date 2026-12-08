@@ -107,10 +107,7 @@ export type ComboboxRootProps<
   /**
    * A ref to imperative actions (`unmount`, `close`).
    */
-  actionsRef?:
-    | { current: ComboboxRoot.Actions | null }
-    | ((actions: ComboboxRoot.Actions) => void)
-    | undefined
+  actionsRef?: ((actions: ComboboxRoot.Actions) => void) | undefined
   /**
    * Event handler called when the popup is opened or closed.
    */

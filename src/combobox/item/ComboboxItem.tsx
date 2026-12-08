@@ -136,7 +136,7 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
           if (untrack(disabled) || untrack(ctx.readOnly)) {
             return
           }
-          const originatingEvent = ctx.selectionEventRef.current ?? event
+          const originatingEvent = ctx.getSelectionEvent() ?? event
           ctx.handleSelection(untrack(itemValue), originatingEvent, 'item-press')
         })}
       />

@@ -1120,28 +1120,41 @@ describe('<Autocomplete.Root />', () => {
       expect(screen.getByRole('listbox')).toBeTruthy()
     })
 
-    it('closes popup imperatively via actionsRef.current.close()', () => {
-      const actionsRef: { current: Autocomplete.Root.Actions | null } = { current: null }
+    it('closes popup imperatively via actionsRef callback close()', () => {
+      let actions: Autocomplete.Root.Actions | undefined
       const onOpenChange = vi.fn<(...args: Array<any>) => any>()
       render(() => (
-        <TestAutocomplete defaultOpen actionsRef={actionsRef} onOpenChange={onOpenChange} />
+        <TestAutocomplete
+          defaultOpen
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onOpenChange={onOpenChange}
+        />
       ))
       flush()
 
       expect(screen.getByRole('listbox')).toBeTruthy()
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(screen.queryByRole('listbox')).toBeNull()
       expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'none' }))
     })
 
-    it('does not call onOpenChange when actionsRef.current.close() is called while closed', () => {
-      const actionsRef: { current: Autocomplete.Root.Actions | null } = { current: null }
+    it('does not call onOpenChange when actionsRef close() is called while closed', () => {
+      let actions: Autocomplete.Root.Actions | undefined
       const onOpenChange = vi.fn<(...args: Array<any>) => any>()
-      render(() => <TestAutocomplete actionsRef={actionsRef} onOpenChange={onOpenChange} />)
+      render(() => (
+        <TestAutocomplete
+          actionsRef={(a) => {
+            actions = a
+          }}
+          onOpenChange={onOpenChange}
+        />
+      ))
       flush()
 
-      actionsRef.current?.close()
+      actions?.close()
       flush()
       expect(onOpenChange).not.toHaveBeenCalled()
     })
@@ -1164,12 +1177,14 @@ describe('<Autocomplete.Root />', () => {
       expect(screen.queryByRole('listbox')).toBeNull()
     })
 
-    it('supports preventUnmountOnClose and actionsRef.current.unmount()', () => {
-      const actionsRef: { current: Autocomplete.Root.Actions | null } = { current: null }
+    it('supports preventUnmountOnClose and actionsRef unmount()', () => {
+      let actions: Autocomplete.Root.Actions | undefined
       render(() => (
         <TestAutocomplete
           defaultOpen
-          actionsRef={actionsRef}
+          actionsRef={(a) => {
+            actions = a
+          }}
           onOpenChange={(nextOpen, details) => {
             if (!nextOpen) {
               details.preventUnmountOnClose()
@@ -1180,9 +1195,9 @@ describe('<Autocomplete.Root />', () => {
       flush()
 
       expect(screen.getByRole('listbox')).toBeTruthy()
-      actionsRef.current?.close()
+      actions?.close()
       flush()
-      actionsRef.current?.unmount()
+      actions?.unmount()
       flush()
       expect(screen.queryByRole('listbox')).toBeNull()
     })
@@ -1233,11 +1248,17 @@ describe('<Autocomplete.Root />', () => {
     })
 
     it('forwards inputRef prop to the underlying HTMLInputElement', () => {
-      const inputRef: { current: HTMLInputElement | null } = { current: null }
-      render(() => <TestAutocomplete inputRef={inputRef} />)
+      let inputEl: HTMLInputElement | null = null
+      render(() => (
+        <TestAutocomplete
+          inputRef={(el) => {
+            inputEl = el
+          }}
+        />
+      ))
       flush()
 
-      expect(inputRef.current).toBe(screen.getByRole('combobox'))
+      expect(inputEl).toBe(screen.getByRole('combobox'))
     })
 
     it('supports callback inputRef prop', () => {

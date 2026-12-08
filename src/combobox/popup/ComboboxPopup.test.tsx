@@ -110,19 +110,19 @@ describe('<Combobox.Popup />', () => {
     expect(document.activeElement).not.toBe(screen.getByTestId('popup-input'))
   })
 
-  it('supports initialFocus as a ref object', () => {
-    const customTargetRef: { current: HTMLElement | null } = { current: null }
+  it('supports initialFocus as an element getter', () => {
+    let customTarget: HTMLElement | null = null
     render(() => (
       <Combobox.Root items={['Apple']} defaultOpen>
         <Combobox.Trigger>Open</Combobox.Trigger>
         <Combobox.Portal>
           <Combobox.Positioner>
-            <Combobox.Popup initialFocus={customTargetRef} data-testid="popup">
+            <Combobox.Popup initialFocus={() => customTarget} data-testid="popup">
               <button
                 type="button"
                 data-testid="custom-focus"
                 ref={(el) => {
-                  customTargetRef.current = el
+                  customTarget = el
                 }}
               >
                 Focus me
@@ -194,15 +194,15 @@ describe('<Combobox.Popup />', () => {
     expect(finalFocus).toHaveBeenCalledTimes(1)
   })
 
-  it('returns focus to an explicitly provided element via finalFocus ref when popup closes', () => {
-    const returnRef: { current: HTMLElement | null } = { current: null }
+  it('returns focus to an explicitly provided element via finalFocus getter when popup closes', () => {
+    let returnTarget: HTMLElement | null = null
     render(() => (
       <div>
         <button
           type="button"
           data-testid="return-target"
           ref={(el) => {
-            returnRef.current = el
+            returnTarget = el
           }}
         >
           Return target
@@ -211,7 +211,7 @@ describe('<Combobox.Popup />', () => {
           <Combobox.Input />
           <Combobox.Portal>
             <Combobox.Positioner>
-              <Combobox.Popup finalFocus={returnRef} data-testid="popup">
+              <Combobox.Popup finalFocus={() => returnTarget} data-testid="popup">
                 <Combobox.List>
                   {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
                 </Combobox.List>

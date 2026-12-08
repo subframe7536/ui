@@ -53,8 +53,8 @@ export function clickHighlightedItem(
   const listItem = item ? untrack(item.element) : undefined
 
   if (listItem) {
-    ctx.selectionEventRef.current = nativeEvent
+    ctx.setSelectionEvent(nativeEvent)
     listItem.click()
-    ctx.selectionEventRef.current = null
+    ctx.setSelectionEvent(null)
   }
 }

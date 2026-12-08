@@ -78,12 +78,7 @@ export interface ComboboxPositionerProps extends BaseUIComponentProps<
   /**
    * An element to position the popup against.
    */
-  anchor?:
-    | ReferenceElement
-    | null
-    | { current: ReferenceElement | null }
-    | (() => ReferenceElement | null | undefined)
-    | undefined
+  anchor?: ReferenceElement | null | (() => ReferenceElement | null | undefined) | undefined
   /**
    * Determines which CSS `position` property to use.
    * @default 'absolute'
@@ -144,9 +139,6 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
     const anchorProp = props.anchor
     if (typeof anchorProp === 'function') {
       return anchorProp() ?? undefined
-    }
-    if (anchorProp && typeof anchorProp === 'object' && 'current' in anchorProp) {
-      return anchorProp.current ?? undefined
     }
     if (anchorProp) {
       return anchorProp

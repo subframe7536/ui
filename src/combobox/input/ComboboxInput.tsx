@@ -343,7 +343,7 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
           const [previousChipKey] = getChipNavigationKeys(direction())
           const inputEl = event.currentTarget
           const atStart = inputEl.selectionStart === 0 && inputEl.selectionEnd === 0
-          const chips = chipsCtx.chipsRef.current
+          const chips = chipsCtx.getChips()
 
           if (event.key === previousChipKey && atStart && chips.length > 0) {
             event.preventDefault()

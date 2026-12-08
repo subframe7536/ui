@@ -156,7 +156,8 @@ export interface ComboboxRootContextValue {
   storeItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
   filteredItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>>>
   // Selection event ref for keyboard Enter -> item.click() attribution
-  selectionEventRef: { current: MouseEvent | PointerEvent | KeyboardEvent | null }
+  getSelectionEvent: () => MouseEvent | PointerEvent | KeyboardEvent | null
+  setSelectionEvent: (event: MouseEvent | PointerEvent | KeyboardEvent | null) => void
   // Clear selection / input helper
   handleClear: (event: MouseEvent | KeyboardEvent) => void
   // Navigation helpers

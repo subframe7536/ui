@@ -48,7 +48,8 @@ export interface ComboboxPopupProps extends BaseUIComponentProps<'div', Combobox
    */
   initialFocus?:
     | boolean
-    | { current: HTMLElement | null }
+    | HTMLElement
+    | (() => HTMLElement | null | undefined)
     | ((interactionType: string) => HTMLElement | null | boolean | void)
     | undefined
   /**
@@ -56,7 +57,8 @@ export interface ComboboxPopupProps extends BaseUIComponentProps<'div', Combobox
    */
   finalFocus?:
     | boolean
-    | { current: HTMLElement | null }
+    | HTMLElement
+    | (() => HTMLElement | null | undefined)
     | ((interactionType: string) => HTMLElement | null | boolean | void)
     | undefined
 }
@@ -109,8 +111,8 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
           } else if (target === true && inside) {
             untrack(ctx.inputElement)?.focus({ preventScroll: true })
           }
-        } else if (initialFocus && typeof initialFocus === 'object' && initialFocus.current) {
-          initialFocus.current.focus({ preventScroll: true })
+        } else if (initialFocus instanceof HTMLElement) {
+          initialFocus.focus({ preventScroll: true })
         } else if (inside) {
           untrack(ctx.inputElement)?.focus({ preventScroll: true })
         }
@@ -125,8 +127,8 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
           if (target instanceof HTMLElement) {
             target.focus({ preventScroll: true })
           }
-        } else if (finalFocus && typeof finalFocus === 'object' && finalFocus.current) {
-          finalFocus.current.focus({ preventScroll: true })
+        } else if (finalFocus instanceof HTMLElement) {
+          finalFocus.focus({ preventScroll: true })
         }
       }
     },
