@@ -54,6 +54,7 @@ The library is designed to be composable and styling agnostic.
 - [Preview Card](https://ui.subf.dev/preview/feat-resizable/components/preview-card.md): A popup that appears when a link is hovered or focused, showing a preview for sighted users with safe-polygon corridors, inline positioning, detached triggers, and viewport transitions.
 - [Progress](https://ui.subf.dev/preview/feat-resizable/components/progress.md): Displays the status of a task that takes a long time.
 - [Radio Group](https://ui.subf.dev/preview/feat-resizable/components/radio-group.md): Provides shared single-selection state, roving focus, and form integration for a series of radio buttons.
+- [Resizable](https://ui.subf.dev/preview/feat-resizable/components/resizable.md): A split layout of draggable, keyboard-accessible panels for multi-pane interfaces.
 - [Scroll Area](https://ui.subf.dev/preview/feat-resizable/components/scroll-area.md): A native scroll container with custom scrollbars, overflow hooks, and CSP-aware style injection.
 - [Select](https://ui.subf.dev/preview/feat-resizable/components/select.md): A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
 - [Separator](https://ui.subf.dev/preview/feat-resizable/components/separator.md): A separator element accessible to screen readers.
