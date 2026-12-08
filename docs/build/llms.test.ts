@@ -1,14 +1,31 @@
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
 import path from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import { DOCS_NAV } from '../src/nav.ts'
 
 import { buildLlmsOutputs, convertMdxToMarkdown } from './llms.ts'
 
 const docsRoot = path.resolve(import.meta.dirname, '..')
+const projectRoot = path.resolve(docsRoot, '..')
 
 describe('docs llms.txt and markdown generation', () => {
+  beforeAll(() => {
+    const dialogTypesMd = path.join(docsRoot, 'pages/components/dialog/types.md')
+    if (!fs.existsSync(dialogTypesMd)) {
+      const result = spawnSync(
+        process.execPath,
+        [path.join(projectRoot, 'scripts/generate-docs-api.mjs'), '--md-only'],
+        { cwd: projectRoot, stdio: 'pipe' },
+      )
+      if (result.status !== 0) {
+        throw new Error(`generate-docs-api.mjs --md-only failed: ${result.stderr.toString()}`)
+      }
+    }
+  })
+
   it('converts MDX with imports, code emphasis directives, and internal links into clean markdown', () => {
     const mdx = `---
 title: Example
