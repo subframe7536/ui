@@ -1,0 +1,1 @@
+import{J as e,ct as t,st as n}from"./base-DM2bulnY.js";import{t as r}from"./render-BLBv9dtq.js";function i(i){let a=()=>i.orientation??`horizontal`,o={get orientation(){return a()}},s=t(i,`orientation`);return e(r,n({defaultTag:`div`,state:o,role:`separator`,get"aria-orientation"(){return a()},get"data-orientation"(){return a()}},s))}export{i as t};
