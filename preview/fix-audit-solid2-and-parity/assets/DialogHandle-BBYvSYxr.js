@@ -1,0 +1,1 @@
+import{t as e}from"./handle-SQDFx4PL.js";var t=class extends e{};function n(){return new t}export{n,t};

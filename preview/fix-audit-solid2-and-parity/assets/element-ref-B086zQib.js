@@ -1,0 +1,1 @@
+import{$ as e,Ot as t,Y as n}from"./base-nJuVuDxP.js";function r(t){let[r,i]=e(void 0);return n(r,e=>{if(e)return t(e)}),e=>{i(()=>e)}}function i(e,n){return r(r=>(e(r),()=>{n&&t(n)!==r||e(void 0)}))}export{i as n,r as t};
