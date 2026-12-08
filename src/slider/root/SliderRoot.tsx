@@ -277,14 +277,12 @@ export function SliderRoot<
   )
 
   const [sliderEl, setSliderEl] = createSignal<HTMLDivElement | null>(null)
-  const sliderRef: { current: HTMLDivElement | null } = { current: null }
-  const controlRef: { current: HTMLElement | null } = { current: null }
-  const thumbRefs: { current: Array<HTMLElement | null> } = { current: [] }
-  const pressedThumbCenterOffsetRef: { current: number | null } = { current: null }
-  const pressedThumbIndexRef = { current: -1 }
-  const lastChangeReasonRef: { current: SliderRoot.ChangeEventReason } = {
-    current: SLIDER_REASONS.none,
-  }
+  let sliderNode: HTMLDivElement | null = null
+  let controlEl: HTMLElement | null = null
+  let thumbElements: Array<HTMLElement | null> = []
+  let pressedThumbCenterOffset: number | null = null
+  let pressedThumbIndex = -1
+  let lastChangeReason: SliderRoot.ChangeEventReason = SLIDER_REASONS.none
 
   const [active, setActiveState] = createSignal(-1, { ownedWrite: true })
   const [lastUsedThumbIndex, setLastUsedThumbIndex] = createSignal(-1)
@@ -308,7 +306,7 @@ export function SliderRoot<
       const next = idx === -1 ? [...prev, entry] : prev.map((item, i) => (i === idx ? entry : item))
       // Keep DOM order when elements are attached.
       next.sort((a, b) => compareDomPosition(a.element, b.element))
-      thumbRefs.current = next.map((item) => item.element)
+      thumbElements = next.map((item) => item.element)
       return next
     })
   }
@@ -316,7 +314,7 @@ export function SliderRoot<
   const unregisterThumb = (entryId: symbol): void => {
     setThumbEntries((prev) => {
       const next = prev.filter((item) => item.id !== entryId)
-      thumbRefs.current = next.map((item) => item.element)
+      thumbElements = next.map((item) => item.element)
       return next
     })
   }
@@ -431,7 +429,7 @@ export function SliderRoot<
       return false
     }
 
-    lastChangeReasonRef.current = details.reason
+    lastChangeReason = details.reason
     if (!untrack(isControlled)) {
       setUncontrolledValue(newValue)
     }
@@ -476,7 +474,7 @@ export function SliderRoot<
       if (!isDisabled) {
         return
       }
-      const el = sliderRef.current
+      const el = sliderNode
       if (el) {
         const activeEl = getActiveElement(el.ownerDocument ?? document)
         if (activeEl && el.contains(activeEl) && activeEl instanceof HTMLElement) {
@@ -520,7 +518,10 @@ export function SliderRoot<
   })
 
   const contextValue: SliderRootContextValue = {
-    controlRef,
+    getControlElement: () => controlEl,
+    setControlElement: (el) => {
+      controlEl = el
+    },
     format,
     handleInputChange,
     indicatorPosition,
@@ -530,13 +531,19 @@ export function SliderRoot<
     rootLabelId,
     largeStep,
     lastUsedThumbIndex,
-    lastChangeReasonRef,
+    getLastChangeReason: () => lastChangeReason,
     form,
     locale,
     name,
     onValueCommitted,
-    pressedThumbCenterOffsetRef,
-    pressedThumbIndexRef,
+    getPressedThumbCenterOffset: () => pressedThumbCenterOffset,
+    setPressedThumbCenterOffset: (offset) => {
+      pressedThumbCenterOffset = offset
+    },
+    getPressedThumbIndex: () => pressedThumbIndex,
+    setPressedThumbIndex: (index) => {
+      pressedThumbIndex = index
+    },
     setActive,
     setDragging,
     setIndicatorPosition,
@@ -547,11 +554,11 @@ export function SliderRoot<
     thumbEntries,
     registerThumb,
     unregisterThumb,
-    thumbRefs,
+    getThumbElements: () => thumbElements,
   }
 
   const assignRef = (el: HTMLDivElement): void => {
-    sliderRef.current = el
+    sliderNode = el
     setSliderEl(el)
   }
 

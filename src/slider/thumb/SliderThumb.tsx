@@ -137,8 +137,8 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   const thumbSymbol = Symbol('slider-thumb')
   const [thumbElement, setThumbElement] = createSignal<HTMLDivElement | null>(null)
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
-  const thumbRef: { current: HTMLDivElement | null } = { current: null }
-  const inputRef: { current: HTMLInputElement | null } = { current: null }
+  let thumbEl: HTMLDivElement | null = null
+  let inputEl: HTMLInputElement | null = null
 
   const setFocused = useSetFieldFocused(disabled, inputElement)
 
@@ -156,7 +156,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   )
 
   onCleanup(() => {
-    if (inputRef.current && field.validation.getInputElement() === inputRef.current) {
+    if (inputEl && field.validation.getInputElement() === inputEl) {
       field.validation.setInputElement(null)
     }
   })
@@ -176,8 +176,8 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   const [positionPercent, setPositionPercent] = createSignal<number | undefined>(undefined)
 
   const updateInsetPosition = (): void => {
-    const control = root.controlRef.current
-    const thumb = thumbRef.current
+    const control = root.getControlElement()
+    const thumb = thumbEl
     if (!control || !thumb) {
       return
     }
@@ -224,7 +224,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
           return
         }
         updateInsetPosition()
-        const control = root.controlRef.current
+        const control = root.getControlElement()
         if (typeof ResizeObserver === 'function' && control) {
           observer = new ResizeObserver(() => {
             updateInsetPosition()
@@ -311,12 +311,12 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   }
 
   const assignThumbRef = (el: HTMLDivElement): void => {
-    thumbRef.current = el
+    thumbEl = el
     setThumbElement(el)
   }
 
   const assignInputRef = (el: HTMLInputElement): void => {
-    inputRef.current = el
+    inputEl = el
     field.validation.setInputElement(el)
     setInputElement(el)
   }
@@ -327,11 +327,10 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     if (untrack(disabled)) {
       return
     }
-    root.pressedThumbIndexRef.current = untrack(index)
+    root.setPressedThumbIndex(untrack(index))
     const isVertical = untrack(vertical)
     const midpoint = getMidpoint(event.currentTarget, isVertical)
-    root.pressedThumbCenterOffsetRef.current =
-      (isVertical ? event.clientY : event.clientX) - midpoint
+    root.setPressedThumbCenterOffset((isVertical ? event.clientY : event.clientX) - midpoint)
   }
 
   const handleRangeChange = (
@@ -351,7 +350,7 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     root.setActive(-1)
 
     const relatedTarget = event.relatedTarget as Node | null
-    if (relatedTarget && root.thumbRefs.current.some((thumb) => thumb?.contains(relatedTarget))) {
+    if (relatedTarget && root.getThumbElements().some((thumb) => thumb?.contains(relatedTarget))) {
       return
     }
 

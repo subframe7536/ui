@@ -69,8 +69,8 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
   const setFocused = useSetFieldFocused(() => root.state.disabled, inputElement)
 
-  const blockRevalidationRef = { current: false }
-  const pendingCaretRef: { current: number | null } = { current: null }
+  let blockRevalidation = false
+  let pendingCaret: number | null = null
 
   useRegisterFieldControl({
     field,
@@ -99,9 +99,9 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       if (el.value !== currentInputValue) {
         el.value = currentInputValue
       }
-      if (pendingCaretRef.current !== undefined && pendingCaretRef.current !== null) {
-        const caret = pendingCaretRef.current
-        pendingCaretRef.current = null
+      if (pendingCaret !== null) {
+        const caret = pendingCaret
+        pendingCaret = null
         try {
           el.setSelectionRange(caret, caret)
         } catch {
@@ -122,8 +122,8 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       previousValue = nextValue
       formContext.clearErrors(untrack(root.name))
 
-      if (blockRevalidationRef.current && !field.shouldValidateOnChange()) {
-        blockRevalidationRef.current = false
+      if (blockRevalidation && !field.shouldValidateOnChange()) {
+        blockRevalidation = false
         return
       }
 
@@ -161,10 +161,10 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       return
     }
 
-    const hadManualInput = !root.allowInputSyncRef.current
-    const hadPendingProgrammaticChange = root.hasPendingCommitRef.current
+    const hadManualInput = !root.getAllowInputSync()
+    const hadPendingProgrammaticChange = root.getHasPendingCommit()
 
-    root.allowInputSyncRef.current = true
+    root.setAllowInputSync(true)
 
     const currentInputValue = currentState.inputValue
     const currentValue = currentState.value
@@ -208,15 +208,15 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     let committedValue = committed
     if (shouldUpdateValue) {
       const changeDetails = createChangeEventDetails(NUMBER_FIELD_REASONS.inputBlur, event)
-      blockRevalidationRef.current = true
+      blockRevalidation = true
       root.setValue(committed, changeDetails)
       if (changeDetails.isCanceled) {
-        blockRevalidationRef.current = false
+        blockRevalidation = false
         return
       }
-      committedValue = root.lastChangedValueRef.current
+      committedValue = root.getLastChangedValue()
       if (committedValue === currentValue) {
-        blockRevalidationRef.current = false
+        blockRevalidation = false
       }
     }
     if (untrack(field.validationMode) === 'onBlur') {
@@ -243,7 +243,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     const currentInputValue = untrack(() => root.state.inputValue)
 
     if (targetValue.trim() === '') {
-      root.allowInputSyncRef.current = false
+      root.setAllowInputSync(false)
       root.setInputValue(targetValue)
       root.setValue(null, createChangeEventDetails(NUMBER_FIELD_REASONS.inputClear, event))
       return
@@ -264,7 +264,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       return
     }
 
-    root.allowInputSyncRef.current = false
+    root.setAllowInputSync(false)
     const parsedValue = parseNumber(targetValue, untrack(root.locale), untrack(root.format))
 
     root.setInputValue(targetValue)
@@ -296,7 +296,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
       return
     }
 
-    const hadManualInput = !root.allowInputSyncRef.current
+    const hadManualInput = !root.getAllowInputSync()
     const allowedNonNumericKeys = root.getAllowedNonNumericKeys()
     let isAllowedNonNumericKey = allowedNonNumericKeys.has(event.key)
 
@@ -387,11 +387,11 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
 
     let changed = false
     if (isStepKey || boundaryValue !== null) {
-      root.allowInputSyncRef.current = true
+      root.setAllowInputSync(true)
     }
     if (isStepKey) {
       if (!hadManualInput) {
-        root.lastChangedValueRef.current = untrack(() => root.state.value)
+        root.setLastChangedValue(untrack(() => root.state.value))
       }
       changed = root.incrementValue(amount, {
         direction: event.key === 'ArrowUp' ? 1 : -1,
@@ -407,7 +407,7 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     }
 
     if (changed) {
-      root.onValueCommitted(root.lastChangedValueRef.current, commitDetails)
+      root.onValueCommitted(root.getLastChangedValue(), commitDetails)
     }
   }
 
@@ -439,8 +439,8 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
     const parsedValue = parseNumber(nextText, untrack(root.locale), untrack(root.format))
 
     if (parsedValue !== null) {
-      root.allowInputSyncRef.current = false
-      pendingCaretRef.current = selectionStart + pastedData.length
+      root.setAllowInputSync(false)
+      pendingCaret = selectionStart + pastedData.length
       root.setValue(
         parsedValue,
         createChangeEventDetails(NUMBER_FIELD_REASONS.inputPaste, event as never),

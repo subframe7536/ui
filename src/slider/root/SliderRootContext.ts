@@ -16,7 +16,8 @@ export interface SliderRootContextValue {
    * The index of the most recently interacted thumb.
    */
   lastUsedThumbIndex: Accessor<number>
-  controlRef: { current: HTMLElement | null }
+  getControlElement: () => HTMLElement | null
+  setControlElement: (element: HTMLElement | null) => void
   /**
    * Options to format the value.
    */
@@ -36,7 +37,7 @@ export interface SliderRootContextValue {
    * @default 10
    */
   largeStep: Accessor<number>
-  lastChangeReasonRef: { current: SliderRoot.ChangeEventReason }
+  getLastChangeReason: () => SliderRoot.ChangeEventReason
   /**
    * The locale used by `Intl.NumberFormat` when formatting the value.
    */
@@ -50,8 +51,10 @@ export interface SliderRootContextValue {
     newValue: number | ReadonlyArray<number>,
     data: SliderRoot.CommitEventDetails,
   ) => void
-  pressedThumbCenterOffsetRef: { current: number | null }
-  pressedThumbIndexRef: { current: number }
+  getPressedThumbCenterOffset: () => number | null
+  setPressedThumbCenterOffset: (offset: number | null) => void
+  getPressedThumbIndex: () => number
+  setPressedThumbIndex: (index: number) => void
   setActive: (index: number) => void
   setDragging: Setter<boolean>
   setIndicatorPosition: Setter<Array<number | undefined>>
@@ -66,7 +69,7 @@ export interface SliderRootContextValue {
   thumbEntries: Accessor<Array<RegisteredThumb>>
   registerThumb: (entry: RegisteredThumb) => void
   unregisterThumb: (id: symbol) => void
-  thumbRefs: { current: Array<HTMLElement | null> }
+  getThumbElements: () => ReadonlyArray<HTMLElement | null>
 }
 
 export const [SliderRootContextProvider, useSliderRootContext] =

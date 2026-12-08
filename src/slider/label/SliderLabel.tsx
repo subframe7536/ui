@@ -30,7 +30,7 @@ const handleMouseDown = (
  * Documentation: [Base UI Slider](https://base-ui.com/react/components/slider)
  */
 export function SliderLabel(props: SliderLabelProps): JSX.Element {
-  const { state, setLabelId, controlRef, rootLabelId } = useSliderRootContext()
+  const { state, setLabelId, getControlElement, rootLabelId } = useSliderRootContext()
 
   createEffect(
     () => rootLabelId(),
@@ -43,7 +43,7 @@ export function SliderLabel(props: SliderLabelProps): JSX.Element {
   )
 
   const handleClick = (): void => {
-    const inputs = controlRef.current?.querySelectorAll('input[type="range"]')
+    const inputs = getControlElement()?.querySelectorAll('input[type="range"]')
     const singleInput = inputs?.length === 1 ? inputs[0] : null
     if (singleInput instanceof HTMLElement) {
       singleInput.focus()
