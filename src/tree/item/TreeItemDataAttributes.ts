@@ -1,0 +1,34 @@
+export enum TreeItemDataAttributes {
+  /**
+   * Present when the branch item is expanded.
+   */
+  expanded = 'data-expanded',
+  /**
+   * Present when the item is selected.
+   */
+  selected = 'data-selected',
+  /**
+   * Present when the item's check state is `'checked'`.
+   */
+  checked = 'data-checked',
+  /**
+   * Present when the item's check state is `'indeterminate'`.
+   */
+  indeterminate = 'data-indeterminate',
+  /**
+   * Present when the item is disabled.
+   */
+  disabled = 'data-disabled',
+  /**
+   * Present when the item has no children and cannot load any.
+   */
+  leaf = 'data-leaf',
+  /**
+   * Present while a lazy branch item is loading its children.
+   */
+  loading = 'data-loading',
+  /**
+   * Present when the item currently holds focus within the tree.
+   */
+  focused = 'data-focused',
+}
