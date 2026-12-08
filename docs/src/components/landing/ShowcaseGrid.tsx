@@ -1,6 +1,9 @@
 import type { JSX } from '@solidjs/web'
+import { Accordion } from '@subf/ui/accordion'
+import { AlertDialog } from '@subf/ui/alert-dialog'
 import { Checkbox } from '@subf/ui/checkbox'
 import { Dialog } from '@subf/ui/dialog'
+import { Input } from '@subf/ui/input'
 import { Popover } from '@subf/ui/popover'
 import { Select } from '@subf/ui/select'
 import { Slider } from '@subf/ui/slider'
@@ -10,248 +13,453 @@ import { For, createSignal } from 'solid-js'
 
 import { withBase } from '../../base'
 
-const STYLING_OPTIONS = [
-  { label: 'UnoCSS', value: 'unocss' },
-  { label: 'Tailwind CSS', value: 'tailwind' },
-  { label: 'CSS Modules', value: 'css-modules' },
-  { label: 'Plain CSS', value: 'plain-css' },
+const ROLE_OPTIONS = [
+  { label: 'Can edit', value: 'edit' },
+  { label: 'Can view', value: 'view' },
+  { label: 'Owner', value: 'owner' },
 ] as const
 
-const showcaseButtonClass =
-  'inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-content)] px-3.5 text-[0.8125rem] font-medium text-[var(--color-foreground)] shadow-[var(--shadow-1)] select-none transition-colors hover:bg-[var(--gray-s2)] active:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)'
+const MEMBERS = [
+  { initials: 'AL', name: 'Alex Lin', email: 'alex@subf.dev', defaultRole: 'owner' },
+  { initials: 'MK', name: 'Maya Kim', email: 'maya@subf.dev', defaultRole: 'edit' },
+  { initials: 'JR', name: 'Jordan Park', email: 'jordan@subf.dev', defaultRole: 'view' },
+] as const
 
-function CardHeader(props: { title: string; subtitle: string; href: string }): JSX.Element {
+const NOTIFICATIONS = [
+  {
+    title: 'Disputes',
+    description: 'Alert when a payment is disputed.',
+    defaultChecked: true,
+  },
+  {
+    title: 'Mentions',
+    description: 'Notify when someone tags you in a thread.',
+    defaultChecked: true,
+  },
+  {
+    title: 'Product updates',
+    description: 'Monthly release notes and guides.',
+    defaultChecked: false,
+  },
+] as const
+
+const DISCLOSURE_ITEMS = [
+  {
+    title: 'Works with any CSS setup',
+    body: 'Zero stylesheets shipped. Use UnoCSS, Tailwind CSS, CSS Modules, or plain CSS via data-* state attributes.',
+  },
+  {
+    title: 'Keyboard & screen reader ready',
+    body: 'Arrow-key navigation, focus containment, and WAI-ARIA roles come built into every primitive.',
+  },
+  {
+    title: 'Import only what you need',
+    body: 'Subpath exports like @subf/ui/dialog keep your bundle lean with only @floating-ui/dom as a dependency.',
+  },
+] as const
+
+const hairlineButton =
+  'inline-flex h-8 items-center justify-center gap-1.5 border border-[var(--color-border)] bg-[var(--color-content)] px-3 text-[0.8125rem] font-medium text-[var(--color-foreground)] select-none transition-colors hover:bg-[var(--gray-s2)] active:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)'
+
+const primaryButton =
+  'inline-flex h-8 items-center justify-center gap-1.5 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-3 text-[0.8125rem] font-medium text-[var(--color-content)] select-none transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)'
+
+const hairlineInput =
+  'h-8 w-full border border-[var(--color-border)] bg-[var(--color-content)] px-2.5 text-[0.8125rem] text-[var(--color-foreground)] placeholder:text-[var(--gray-p1)] focus:(border-[var(--color-foreground)] outline-none)'
+
+function CellHeader(props: { index: string; title: string; href: string }): JSX.Element {
   return (
-    <div class="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3.5">
-      <div>
-        <h3 class="text-[0.875rem] font-semibold text-[var(--color-foreground)]">{props.title}</h3>
-        <p class="mt-0.5 text-[0.75rem] text-[var(--gray-t1)]">{props.subtitle}</p>
+    <div class="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-3">
+      <div class="flex items-center gap-2.5">
+        <span class="font-mono text-[0.6875rem] text-[var(--gray-p1)]">{props.index}</span>
+        <span class="text-[0.8125rem] font-medium text-[var(--color-foreground)]">
+          {props.title}
+        </span>
       </div>
       <a
         href={withBase(props.href)}
-        class="inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-1 text-[0.75rem] font-medium text-[var(--gray-t1)] transition-colors hover:(bg-[var(--gray-c1)] text-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-1)"
+        class="inline-flex items-center gap-1 text-[0.75rem] text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
       >
         <span>Docs</span>
-        <span class="i-lucide:arrow-up-right size-3.5" />
+        <span class="i-lucide:arrow-up-right size-3" />
       </a>
     </div>
   )
 }
 
 export function ShowcaseGrid(): JSX.Element {
-  const [opacity, setOpacity] = createSignal(72)
+  const [opacity, setOpacity] = createSignal(80)
+  const [spacing, setSpacing] = createSignal(16)
+  const [savedNote, setSavedNote] = createSignal(false)
 
   return (
-    <section class="mt-20">
-      <div class="max-w-2xl">
-        <h2 class="text-[1.5rem] font-bold tracking-[-0.02em] text-[var(--color-foreground)] sm:text-[1.75rem]">
-          Try the components live
-        </h2>
-        <p class="mt-2 text-[0.9375rem] leading-6 text-[var(--gray-t1)]">
-          Click, drag, or navigate with your keyboard. Every widget below is built directly with{' '}
-          <code class="docs-inline-code">@subf/ui</code>.
-        </p>
-      </div>
+    <section aria-label="Live component previews">
+      <div class="grid grid-cols-1 divide-y divide-[var(--color-border)] md:grid-cols-2 lg:grid-cols-3">
+        <div class="flex flex-col md:border-r md:border-[var(--color-border)]">
+          <CellHeader index="01" title="Notifications" href="/components/switch" />
+          <div class="flex flex-1 flex-col justify-between p-6">
+            <div>
+              <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
+                Choose when you want to hear from us.
+              </p>
+              <div class="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+                <For each={NOTIFICATIONS}>
+                  {(item) => (
+                    <label class="flex cursor-pointer items-center justify-between gap-4 py-3 select-none">
+                      <div>
+                        <div class="text-[0.8125rem] font-medium text-[var(--color-foreground)]">
+                          {item.title}
+                        </div>
+                        <div class="text-[0.75rem] text-[var(--gray-t1)]">{item.description}</div>
+                      </div>
+                      <Switch.Root
+                        defaultChecked={item.defaultChecked}
+                        class="flex h-5 w-9 shrink-0 items-center border border-[var(--color-border)] bg-[var(--gray-s2)] p-0.5 transition-colors duration-150 data-[checked]:(border-[var(--color-foreground)] bg-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                      >
+                        <Switch.Thumb class="size-3.5 bg-[var(--color-foreground)] transition-[transform,background-color] duration-150 data-[checked]:(translate-x-4 bg-[var(--color-content)])" />
+                      </Switch.Root>
+                    </label>
+                  )}
+                </For>
+              </div>
+            </div>
 
-      <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div class="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s1)]">
-          <CardHeader
-            title="Dialog & Popover"
-            subtitle="Focus trapping, Escape to close, and smooth CSS transitions"
-            href="/components/dialog"
-          />
-          <div class="flex flex-1 flex-wrap items-center justify-center gap-3 p-6 sm:min-h-48">
-            <Dialog.Root>
-              <Dialog.Trigger class={showcaseButtonClass}>
-                <span class="i-lucide:panel-top size-3.5 text-[var(--gray-t1)]" />
-                <span>Open Dialog</span>
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/35 backdrop-blur-[1px] transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-                <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                  <Dialog.Popup class="w-full max-w-md rounded-[12px] border border-[var(--color-border)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-                    <Dialog.Title class="text-[1rem] font-bold text-[var(--color-foreground)]">
-                      Keyboard &amp; focus handled
-                    </Dialog.Title>
-                    <Dialog.Description class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
-                      Focus stays inside this dialog while it is open, and returns to the button
-                      when you press Escape or click Close.
-                    </Dialog.Description>
-                    <div class="mt-6 flex justify-end gap-2">
-                      <Dialog.Close class={showcaseButtonClass}>Close</Dialog.Close>
-                    </div>
-                  </Dialog.Popup>
-                </Dialog.Viewport>
-              </Dialog.Portal>
-            </Dialog.Root>
-
-            <Popover.Root>
-              <Popover.Trigger class={showcaseButtonClass}>
-                <span class="i-lucide:message-square size-3.5 text-[var(--gray-t1)]" />
-                <span>Open Popover</span>
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Positioner sideOffset={8} class="z-40 outline-none">
-                  <Popover.Popup class="w-64 origin-[var(--transform-origin)] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-popup)] p-4 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-                    <Popover.Title class="text-[0.875rem] font-semibold text-[var(--color-foreground)]">
-                      Smart positioning
-                    </Popover.Title>
-                    <Popover.Description class="mt-1 text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
-                      Automatically stays in view and flips if there is not enough room on screen.
-                    </Popover.Description>
-                  </Popover.Popup>
-                </Popover.Positioner>
-              </Popover.Portal>
-            </Popover.Root>
-          </div>
-        </div>
-
-        <div class="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s1)]">
-          <CardHeader
-            title="Select"
-            subtitle="Accessible dropdown with arrow-key navigation and typeahead"
-            href="/components/select"
-          />
-          <div class="flex flex-1 items-center justify-center p-6 sm:min-h-48">
-            <div class="flex w-full max-w-64 flex-col gap-1.5">
-              <Select.Root items={STYLING_OPTIONS} defaultValue="unocss">
-                <Select.Label class="text-[0.75rem] font-medium text-[var(--gray-t1)]">
-                  Preferred styling tool
-                </Select.Label>
-                <Select.Trigger class="flex h-9 w-full items-center justify-between gap-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-content)] px-3 text-[0.8125rem] text-[var(--color-foreground)] shadow-[var(--shadow-1)] select-none transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)">
-                  <Select.Value placeholder="Choose a styling tool" />
-                  <Select.Icon class="text-[var(--gray-t1)]">
-                    <span class="i-lucide:chevrons-up-down size-3.5" />
-                  </Select.Icon>
-                </Select.Trigger>
-                <Select.Portal>
-                  <Select.Positioner sideOffset={6} class="z-40 outline-none">
-                    <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-                      <Select.List class="max-h-[var(--available-height)] overflow-y-auto outline-none">
-                        <For each={STYLING_OPTIONS}>
-                          {(item) => (
-                            <Select.Item
-                              value={item.value}
-                              class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 rounded-[6px] px-2 py-1.5 text-[0.8125rem] outline-none select-none data-[highlighted]:bg-[var(--gray-c1)]"
-                            >
-                              <Select.ItemIndicator class="col-start-1 flex items-center justify-center text-[var(--color-foreground)]">
-                                <span class="i-lucide:check size-3.5" />
-                              </Select.ItemIndicator>
-                              <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
-                            </Select.Item>
-                          )}
-                        </For>
-                      </Select.List>
-                    </Select.Popup>
-                  </Select.Positioner>
-                </Select.Portal>
-              </Select.Root>
+            <div class="mt-5 flex items-center justify-between gap-3">
+              <span class="text-[0.75rem] text-[var(--gray-t1)]">
+                {savedNote() ? 'Preferences saved.' : 'Changes apply immediately.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSavedNote(true)
+                  if (typeof window !== 'undefined') {
+                    window.setTimeout(() => setSavedNote(false), 1800)
+                  }
+                }}
+                class={hairlineButton}
+              >
+                Save
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s1)]">
-          <CardHeader
-            title="Form Controls"
-            subtitle="Switch, Checkbox, and Slider with reactive state"
-            href="/components/switch"
-          />
-          <div class="flex flex-1 items-center justify-center p-6 sm:min-h-48">
-            <div class="flex w-full max-w-72 flex-col gap-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-content)] p-4">
-              <label class="flex cursor-pointer items-center justify-between gap-3 text-[0.8125rem] text-[var(--color-foreground)] select-none">
-                <span>Enable notifications</span>
-                <Switch.Root
-                  defaultChecked
-                  class="flex h-5 w-9 shrink-0 items-center rounded-full border border-[var(--color-border)] bg-[var(--gray-c2)] p-0.5 transition-colors duration-150 data-[checked]:(border-transparent bg-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+        <div class="flex flex-col lg:border-r lg:border-[var(--color-border)]">
+          <CellHeader index="02" title="Account Access" href="/components/tabs" />
+          <div class="flex flex-1 flex-col p-6">
+            <Tabs.Root defaultValue="signin" class="flex flex-1 flex-col">
+              <Tabs.List class="relative flex border-b border-[var(--color-border)]">
+                <Tabs.Tab
+                  value="signin"
+                  class="relative z-1 px-3 pb-2.5 text-[0.8125rem] font-medium text-[var(--gray-t1)] outline-none select-none transition-colors hover:text-[var(--color-foreground)] data-[active]:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
                 >
-                  <Switch.Thumb class="size-3.5 rounded-full bg-[var(--color-content)] shadow-[var(--shadow-1)] transition-transform duration-150 data-[checked]:translate-x-4" />
-                </Switch.Root>
-              </label>
-
-              <label class="flex cursor-pointer items-center gap-2.5 text-[0.8125rem] text-[var(--color-foreground)] select-none">
-                <Checkbox.Root
-                  defaultChecked
-                  class="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-[var(--gray-c3)] bg-[var(--color-content)] text-[var(--color-content)] transition-colors data-[checked]:(border-[var(--color-foreground)] bg-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                  Sign in
+                </Tabs.Tab>
+                <Tabs.Tab
+                  value="register"
+                  class="relative z-1 px-3 pb-2.5 text-[0.8125rem] font-medium text-[var(--gray-t1)] outline-none select-none transition-colors hover:text-[var(--color-foreground)] data-[active]:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
                 >
-                  <Checkbox.Indicator class="flex items-center justify-center data-[unchecked]:hidden">
-                    <span class="i-lucide:check size-3" />
-                  </Checkbox.Indicator>
-                </Checkbox.Root>
-                <span>Send weekly summary email</span>
-              </label>
+                  Create account
+                </Tabs.Tab>
+                <Tabs.Indicator class="absolute bottom-[-1px] left-0 h-[2px] w-(--active-tab-width) translate-x-(--active-tab-left) bg-[var(--color-foreground)] transition-[translate,width] duration-150 ease-out" />
+              </Tabs.List>
 
-              <div class="pt-1">
-                <div class="mb-1.5 flex items-center justify-between text-[0.75rem]">
-                  <span class="text-[var(--gray-t1)]">Backdrop opacity</span>
+              <Tabs.Panel value="signin" class="mt-4 flex flex-1 flex-col gap-3 [&[hidden]]:hidden">
+                <label class="flex flex-col gap-1 text-[0.75rem] text-[var(--gray-t1)]">
+                  <span>Email</span>
+                  <Input type="email" placeholder="you@example.com" class={hairlineInput} />
+                </label>
+                <label class="flex flex-col gap-1 text-[0.75rem] text-[var(--gray-t1)]">
+                  <span>Password</span>
+                  <Input type="password" placeholder="••••••••" class={hairlineInput} />
+                </label>
+                <label class="mt-1 flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[var(--color-foreground)] select-none">
+                  <Checkbox.Root
+                    defaultChecked
+                    class="flex size-4 shrink-0 items-center justify-center border border-[var(--color-border)] bg-[var(--color-content)] text-[var(--color-content)] transition-colors data-[checked]:(border-[var(--color-foreground)] bg-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                  >
+                    <Checkbox.Indicator class="flex items-center justify-center data-[unchecked]:hidden">
+                      <span class="i-lucide:check size-3" />
+                    </Checkbox.Indicator>
+                  </Checkbox.Root>
+                  <span>Keep me signed in</span>
+                </label>
+                <div class="mt-auto pt-3">
+                  <button type="button" class={`${primaryButton} w-full`}>
+                    Continue
+                  </button>
+                </div>
+              </Tabs.Panel>
+
+              <Tabs.Panel
+                value="register"
+                class="mt-4 flex flex-1 flex-col gap-3 [&[hidden]]:hidden"
+              >
+                <label class="flex flex-col gap-1 text-[0.75rem] text-[var(--gray-t1)]">
+                  <span>Name</span>
+                  <Input placeholder="Your name" class={hairlineInput} />
+                </label>
+                <label class="flex flex-col gap-1 text-[0.75rem] text-[var(--gray-t1)]">
+                  <span>Work email</span>
+                  <Input type="email" placeholder="you@company.com" class={hairlineInput} />
+                </label>
+                <div class="mt-auto pt-3">
+                  <button type="button" class={`${primaryButton} w-full`}>
+                    Create account
+                  </button>
+                </div>
+              </Tabs.Panel>
+            </Tabs.Root>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:border-r md:border-[var(--color-border)] lg:border-r-0">
+          <CellHeader index="03" title="Share Document" href="/components/select" />
+          <div class="flex flex-1 flex-col justify-between p-6">
+            <div>
+              <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
+                Manage who can view or edit this workspace.
+              </p>
+              <div class="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+                <For each={MEMBERS}>
+                  {(member) => (
+                    <div class="flex items-center justify-between gap-3 py-2.5">
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <span class="flex size-7 shrink-0 items-center justify-center border border-[var(--color-border)] font-mono text-[0.6875rem] text-[var(--color-foreground)]">
+                          {member.initials}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="truncate text-[0.8125rem] font-medium text-[var(--color-foreground)]">
+                            {member.name}
+                          </div>
+                          <div class="truncate text-[0.75rem] text-[var(--gray-t1)]">
+                            {member.email}
+                          </div>
+                        </div>
+                      </div>
+
+                      <Select.Root items={ROLE_OPTIONS} defaultValue={member.defaultRole}>
+                        <Select.Trigger
+                          aria-label={`Role for ${member.name}`}
+                          class="flex h-7 min-w-24 shrink-0 items-center justify-between gap-1.5 border border-[var(--color-border)] bg-[var(--color-content)] px-2 text-[0.75rem] text-[var(--color-foreground)] select-none transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+                        >
+                          <Select.Value />
+                          <Select.Icon class="text-[var(--gray-t1)]">
+                            <span class="i-lucide:chevrons-up-down size-3" />
+                          </Select.Icon>
+                        </Select.Trigger>
+                        <Select.Portal>
+                          <Select.Positioner sideOffset={4} class="z-40 outline-none">
+                            <Select.Popup class="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] border border-[var(--color-border)] bg-[var(--color-popup)] p-1 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                              <Select.List class="outline-none">
+                                <For each={ROLE_OPTIONS}>
+                                  {(role) => (
+                                    <Select.Item
+                                      value={role.value}
+                                      class="grid cursor-default grid-cols-[0.875rem_1fr] items-center gap-1.5 px-2 py-1 text-[0.75rem] outline-none select-none data-[highlighted]:(bg-[var(--color-foreground)] text-[var(--color-content)])"
+                                    >
+                                      <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
+                                        <span class="i-lucide:check size-3" />
+                                      </Select.ItemIndicator>
+                                      <Select.ItemText class="col-start-2">
+                                        {role.label}
+                                      </Select.ItemText>
+                                    </Select.Item>
+                                  )}
+                                </For>
+                              </Select.List>
+                            </Select.Popup>
+                          </Select.Positioner>
+                        </Select.Portal>
+                      </Select.Root>
+                    </div>
+                  )}
+                </For>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between">
+              <span class="font-mono text-[0.75rem] text-[var(--gray-t1)]">ui.subf.dev/doc</span>
+              <Popover.Root>
+                <Popover.Trigger class={hairlineButton}>
+                  <span class="i-lucide:link size-3.5 text-[var(--gray-t1)]" />
+                  <span>Link info</span>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Positioner sideOffset={6} class="z-40 outline-none">
+                    <Popover.Popup class="w-60 origin-[var(--transform-origin)] border border-[var(--color-border)] bg-[var(--color-popup)] p-3.5 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-100 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                      <Popover.Title class="text-[0.8125rem] font-semibold">
+                        Anyone with the link
+                      </Popover.Title>
+                      <Popover.Description class="mt-1 text-[0.75rem] leading-5 text-[var(--gray-t1)]">
+                        Viewers can inspect components and copy code snippets without signing in.
+                      </Popover.Description>
+                    </Popover.Popup>
+                  </Popover.Positioner>
+                </Popover.Portal>
+              </Popover.Root>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col lg:border-r lg:border-[var(--color-border)]">
+          <CellHeader index="04" title="Sliders & Signals" href="/components/slider" />
+          <div class="flex flex-1 flex-col justify-between p-6">
+            <div class="flex flex-col gap-5">
+              <div>
+                <div class="mb-2 flex items-center justify-between text-[0.75rem]">
+                  <span class="text-[var(--gray-t1)]">Surface opacity</span>
                   <span class="font-mono text-[var(--color-foreground)]">{opacity()}%</span>
                 </div>
                 <Slider.Root
                   value={opacity()}
                   onValueChange={(next) => {
-                    const value = Array.isArray(next) ? (next[0] ?? 72) : next
+                    const value = Array.isArray(next) ? (next[0] ?? 80) : next
                     setOpacity(value)
                   }}
                 >
                   <Slider.Control class="flex w-full touch-none items-center py-2 select-none">
-                    <Slider.Track class="h-1.5 w-full rounded-full bg-[var(--gray-c2)]">
-                      <Slider.Indicator class="rounded-full bg-[var(--color-foreground)]" />
+                    <Slider.Track class="h-1 w-full bg-[var(--gray-c2)]">
+                      <Slider.Indicator class="bg-[var(--color-foreground)]" />
                       <Slider.Thumb
-                        aria-label="Backdrop opacity"
-                        class="size-4 rounded-full border border-[var(--color-foreground)] bg-[var(--color-content)] shadow-[var(--shadow-1)] has-[:focus-visible]:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                        aria-label="Surface opacity"
+                        class="size-3.5 border border-[var(--color-foreground)] bg-[var(--color-content)] has-[:focus-visible]:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                      />
+                    </Slider.Track>
+                  </Slider.Control>
+                </Slider.Root>
+              </div>
+
+              <div>
+                <div class="mb-2 flex items-center justify-between text-[0.75rem]">
+                  <span class="text-[var(--gray-t1)]">Padding scale</span>
+                  <span class="font-mono text-[var(--color-foreground)]">{spacing()}px</span>
+                </div>
+                <Slider.Root
+                  min={8}
+                  max={28}
+                  step={2}
+                  value={spacing()}
+                  onValueChange={(next) => {
+                    const value = Array.isArray(next) ? (next[0] ?? 16) : next
+                    setSpacing(value)
+                  }}
+                >
+                  <Slider.Control class="flex w-full touch-none items-center py-2 select-none">
+                    <Slider.Track class="h-1 w-full bg-[var(--gray-c2)]">
+                      <Slider.Indicator class="bg-[var(--color-foreground)]" />
+                      <Slider.Thumb
+                        aria-label="Padding scale"
+                        class="size-3.5 border border-[var(--color-foreground)] bg-[var(--color-content)] has-[:focus-visible]:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
                       />
                     </Slider.Track>
                   </Slider.Control>
                 </Slider.Root>
               </div>
             </div>
+
+            <div class="mt-5 border border-[var(--color-border)] p-3">
+              <div
+                class="border border-[var(--color-foreground)] text-[0.75rem] text-[var(--color-foreground)] transition-[padding,opacity] duration-100"
+                style={{
+                  opacity: opacity() / 100,
+                  padding: `${spacing()}px`,
+                }}
+              >
+                Fine-grained SolidJS 2.0 signal updates only this style attribute.
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--gray-s1)]">
-          <CardHeader
-            title="Tabs"
-            subtitle="Animated active indicator with roving keyboard focus"
-            href="/components/tabs"
-          />
-          <div class="flex flex-1 items-center justify-center p-6 sm:min-h-48">
-            <Tabs.Root defaultValue="unstyled" class="w-full max-w-80">
-              <Tabs.List class="relative z-0 inline-flex w-full rounded-[8px] border border-[var(--color-border)] bg-[var(--gray-s2)] p-1">
-                <Tabs.Tab
-                  value="unstyled"
-                  class="relative z-1 flex-1 rounded-[6px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-[var(--gray-t1)] outline-none select-none transition-colors hover:text-[var(--color-foreground)] data-[active]:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
-                >
-                  Unstyled
-                </Tabs.Tab>
-                <Tabs.Tab
-                  value="accessible"
-                  class="relative z-1 flex-1 rounded-[6px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-[var(--gray-t1)] outline-none select-none transition-colors hover:text-[var(--color-foreground)] data-[active]:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
-                >
-                  Accessible
-                </Tabs.Tab>
-                <Tabs.Tab
-                  value="solid"
-                  class="relative z-1 flex-1 rounded-[6px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-[var(--gray-t1)] outline-none select-none transition-colors hover:text-[var(--color-foreground)] data-[active]:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
-                >
-                  Solid 2
-                </Tabs.Tab>
-                <Tabs.Indicator class="absolute top-1 left-0 z-0 h-[calc(100%-0.5rem)] w-(--active-tab-width) translate-x-(--active-tab-left) rounded-[6px] bg-[var(--color-content)] shadow-[var(--shadow-1)] transition-[translate,width] duration-150 ease-out" />
-              </Tabs.List>
+        <div class="flex flex-col md:border-r md:border-[var(--color-border)]">
+          <CellHeader index="05" title="Dialogs & Overlays" href="/components/dialog" />
+          <div class="flex flex-1 flex-col justify-between p-6">
+            <p class="text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
+              Focus trapping, Escape dismissal, and CSS enter/exit transitions out of the box.
+            </p>
 
-              <div class="mt-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-content)] p-4 text-[0.8125rem] leading-6 text-[var(--gray-t1)]">
-                <Tabs.Panel value="unstyled" class="[&[hidden]]:hidden">
-                  Zero default themes to fight. Style every part with UnoCSS, Tailwind, or plain
-                  CSS.
-                </Tabs.Panel>
-                <Tabs.Panel value="accessible" class="[&[hidden]]:hidden">
-                  Try pressing the Left and Right arrow keys on the tabs above — keyboard navigation
-                  is built in.
-                </Tabs.Panel>
-                <Tabs.Panel value="solid" class="[&[hidden]]:hidden">
-                  Powered by SolidJS 2.0 signals so only the exact DOM nodes that change ever
-                  update.
-                </Tabs.Panel>
-              </div>
-            </Tabs.Root>
+            <div class="my-6 flex flex-col gap-2.5">
+              <Dialog.Root>
+                <Dialog.Trigger class={`${hairlineButton} w-full justify-between`}>
+                  <span>Open modal dialog</span>
+                  <span class="font-mono text-[0.6875rem] text-[var(--gray-p1)]">Dialog</span>
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/35 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+                  <Dialog.Viewport class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <Dialog.Popup class="w-full max-w-md border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                      <Dialog.Title class="text-[1rem] font-bold">
+                        Keyboard &amp; focus handled
+                      </Dialog.Title>
+                      <Dialog.Description class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
+                        Tab stays trapped inside this dialog while open, and focus returns to the
+                        trigger when closed.
+                      </Dialog.Description>
+                      <div class="mt-6 flex justify-end gap-2">
+                        <Dialog.Close class={hairlineButton}>Close</Dialog.Close>
+                      </div>
+                    </Dialog.Popup>
+                  </Dialog.Viewport>
+                </Dialog.Portal>
+              </Dialog.Root>
+
+              <AlertDialog.Root>
+                <AlertDialog.Trigger class={`${hairlineButton} w-full justify-between`}>
+                  <span>Confirm destructive action</span>
+                  <span class="font-mono text-[0.6875rem] text-[var(--gray-p1)]">AlertDialog</span>
+                </AlertDialog.Trigger>
+                <AlertDialog.Portal>
+                  <AlertDialog.Backdrop class="fixed inset-0 z-40 bg-black/35 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+                  <AlertDialog.Popup class="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[transform,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                    <AlertDialog.Title class="text-[1rem] font-bold">
+                      Discard unsaved changes?
+                    </AlertDialog.Title>
+                    <AlertDialog.Description class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
+                      AlertDialog requires an explicit choice — clicking outside will not dismiss
+                      it.
+                    </AlertDialog.Description>
+                    <div class="mt-6 flex justify-end gap-2">
+                      <AlertDialog.Close class={hairlineButton}>Cancel</AlertDialog.Close>
+                      <AlertDialog.Close class={primaryButton}>Discard</AlertDialog.Close>
+                    </div>
+                  </AlertDialog.Popup>
+                </AlertDialog.Portal>
+              </AlertDialog.Root>
+            </div>
+
+            <div class="border-t border-[var(--color-border)] pt-3 text-[0.75rem] text-[var(--gray-t1)]">
+              Press <kbd class="font-mono text-[var(--color-foreground)]">Esc</kbd> to dismiss
+              dialogs cleanly.
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col">
+          <CellHeader index="06" title="Accordion" href="/components/accordion" />
+          <div class="flex flex-1 flex-col p-6">
+            <Accordion.Root
+              defaultValue={[DISCLOSURE_ITEMS[0].title]}
+              class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]"
+            >
+              <For each={DISCLOSURE_ITEMS}>
+                {(item) => (
+                  <Accordion.Item value={item.title}>
+                    <Accordion.Header>
+                      <Accordion.Trigger class="group flex w-full items-center justify-between gap-3 py-3 text-left text-[0.8125rem] font-medium text-[var(--color-foreground)] select-none transition-colors hover:text-[var(--gray-t1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)">
+                        <span>{item.title}</span>
+                        <span class="i-lucide:plus size-3.5 shrink-0 text-[var(--gray-t1)] transition-transform duration-150 group-data-[panel-open]:rotate-45" />
+                      </Accordion.Trigger>
+                    </Accordion.Header>
+                    <Accordion.Panel class="h-[var(--accordion-panel-height)] overflow-hidden transition-[height] duration-150 ease-out data-[starting-style]:h-0 data-[ending-style]:h-0">
+                      <p class="pb-3 text-[0.8125rem] leading-5 text-[var(--gray-t1)]">
+                        {item.body}
+                      </p>
+                    </Accordion.Panel>
+                  </Accordion.Item>
+                )}
+              </For>
+            </Accordion.Root>
           </div>
         </div>
       </div>
