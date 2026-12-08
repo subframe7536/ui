@@ -1005,8 +1005,9 @@ function renderPartMarkdown(part) {
       '| :-------- | :--- | :---------- |',
     )
     for (const attr of part.dataAttributes) {
+      const typeCell = attr.type ? escapeTableCell(attr.type) : '-'
       const descCell = attr.description ? escapeTableCell(attr.description) : '-'
-      lines.push(`| ${attr.name} | ${attr.type} | ${descCell} |`)
+      lines.push(`| ${attr.name} | ${typeCell} | ${descCell} |`)
     }
     lines.push('')
   }
@@ -1019,8 +1020,9 @@ function renderPartMarkdown(part) {
       '| :------- | :--- | :---------- |',
     )
     for (const v of part.cssVariables) {
+      const typeCell = v.type ? escapeTableCell(v.type) : '-'
       const descCell = v.description ? escapeTableCell(v.description) : '-'
-      lines.push(`| ${v.name} | ${v.type} | ${descCell} |`)
+      lines.push(`| ${v.name} | ${typeCell} | ${descCell} |`)
     }
     lines.push('')
   }
