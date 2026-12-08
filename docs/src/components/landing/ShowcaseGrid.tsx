@@ -351,7 +351,7 @@ export function ShowcaseGrid(): JSX.Element {
                 <Slider.Root
                   min={0}
                   max={24}
-                  step={2}
+                  step={1}
                   value={radius()}
                   onValueChange={(next) => {
                     const value = Array.isArray(next) ? (next[0] ?? 8) : next
@@ -373,7 +373,7 @@ export function ShowcaseGrid(): JSX.Element {
 
             <div class="mt-5 border border-neutral-300 p-3 dark:border-neutral-700">
               <div
-                class="border-2 border-[var(--color-foreground)] p-4 text-[0.75rem] text-[var(--color-foreground)] transition-[border-radius,opacity] duration-100"
+                class="border-2 border-[var(--color-foreground)] p-4 text-[0.9375rem] font-medium leading-6 text-[var(--color-foreground)]"
                 style={{
                   opacity: opacity() / 100,
                   'border-radius': `${radius()}px`,
@@ -419,23 +419,29 @@ export function ShowcaseGrid(): JSX.Element {
               </Dialog.Root>
 
               <AlertDialog.Root>
-                <AlertDialog.Trigger class={`${hairlineButton} w-full justify-between`}>
+                <AlertDialog.Trigger class="inline-flex h-8 w-full items-center justify-between gap-1.5 border border-red-300 bg-red-50 px-3 text-[0.8125rem] font-medium text-red-700 select-none transition-colors hover:bg-red-100 active:bg-red-200 dark:(border-red-800 bg-red-950/60 text-red-300 hover:bg-red-950 active:bg-red-900/70) focus-visible:(outline-2 outline-red-600 -outline-offset-1)">
                   <span>Confirm destructive action</span>
-                  <span class="font-mono text-[0.6875rem] text-[var(--gray-p1)]">AlertDialog</span>
+                  <span class="font-mono text-[0.6875rem] text-red-600/80 dark:text-red-400/80">
+                    AlertDialog
+                  </span>
                 </AlertDialog.Trigger>
                 <AlertDialog.Portal>
                   <AlertDialog.Backdrop class="fixed inset-0 z-40 bg-black/35 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-                  <AlertDialog.Popup class="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border border-[var(--color-foreground)] bg-[var(--color-popup)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-4)] transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-[0.96] opacity-0) data-[ending-style]:(scale-[0.96] opacity-0)">
-                    <AlertDialog.Title class="text-[1rem] font-bold">
+                  <AlertDialog.Popup class="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border border-red-600 bg-red-50 p-6 text-red-950 shadow-[var(--shadow-4)] transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-[0.96] opacity-0) data-[ending-style]:(scale-[0.96] opacity-0) dark:(border-red-500 bg-red-950 text-red-100)">
+                    <AlertDialog.Title class="text-[1rem] font-bold text-red-700 dark:text-red-300">
                       Discard unsaved changes?
                     </AlertDialog.Title>
-                    <AlertDialog.Description class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
+                    <AlertDialog.Description class="mt-2 text-[0.875rem] leading-6 text-red-800/90 dark:text-red-200/85">
                       AlertDialog requires an explicit choice — clicking outside will not dismiss
                       it.
                     </AlertDialog.Description>
                     <div class="mt-6 flex justify-end gap-2">
-                      <AlertDialog.Close class={hairlineButton}>Cancel</AlertDialog.Close>
-                      <AlertDialog.Close class={primaryButton}>Discard</AlertDialog.Close>
+                      <AlertDialog.Close class="inline-flex h-8 items-center justify-center border border-red-300 bg-transparent px-3 text-[0.8125rem] font-medium text-red-800 select-none transition-colors hover:bg-red-100 dark:(border-red-800 text-red-200 hover:bg-red-900/60) focus-visible:(outline-2 outline-red-600 -outline-offset-1)">
+                        Cancel
+                      </AlertDialog.Close>
+                      <AlertDialog.Close class="inline-flex h-8 items-center justify-center border border-red-600 bg-red-600 px-3 text-[0.8125rem] font-medium text-white select-none transition-colors hover:bg-red-700 dark:(border-red-500 bg-red-600 hover:bg-red-500) focus-visible:(outline-2 outline-red-600 outline-offset-2)">
+                        Discard
+                      </AlertDialog.Close>
                     </div>
                   </AlertDialog.Popup>
                 </AlertDialog.Portal>
