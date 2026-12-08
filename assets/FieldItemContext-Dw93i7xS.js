@@ -1,0 +1,1 @@
+import{t as e}from"./create-context-provider-lc5k-BBu.js";var[t,n]=e(`FieldItem`,{defaultValue:{disabled:()=>!1}});export{n as t};
