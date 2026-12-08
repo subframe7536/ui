@@ -254,7 +254,7 @@ export default () => (
 `,n(a.li,{children:[`Pass the full list of child values to `,t(a.code,{children:`allValues`}),`.`]}),`
 `,n(a.li,{children:[`Add the `,t(a.code,{children:`parent`}),` prop to the parent `,t(a.code,{children:`<Checkbox.Root>`}),`.`]}),`
 `]}),`
-`,n(a.p,{children:[`The group controls the parent checkbox's `,t(a.a,{href:`/components/checkbox#CheckboxRoot-indeterminate`,children:`indeterminate`}),` state when some, but not all, child checkboxes are checked.`]}),`
+`,n(a.p,{children:[`The group controls the parent checkbox's `,t(a.a,{href:`/components/checkbox#Root-indeterminate`,children:`indeterminate`}),` state when some, but not all, child checkboxes are checked.`]}),`
 `,t(s,{preview:t(me,{}),title:`CheckboxGroupParent.tsx`,code:`import type { JSX } from '@solidjs/web'
 import { Checkbox } from '@subf/ui/checkbox'
 import { CheckboxGroup } from '@subf/ui/checkbox-group'
