@@ -254,7 +254,7 @@ export function PropsTable(props: {
                 id={anchorId()}
                 class="grid min-h-10 w-full scroll-mt-[calc(var(--header-height)+1rem)] cursor-default grid-cols-[1fr_2.5rem] items-center bg-[var(--color-content)] text-left hover:bg-[var(--color-trigger-hover)] focus-visible:(relative z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2) sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]"
               >
-                <div class="min-w-0 overflow-x-auto px-3 py-2 whitespace-nowrap [scrollbar-width:none]">
+                <div class="min-w-0 overflow-hidden truncate px-3 py-2">
                   <code class="font-mono text-sm leading-5 text-[var(--color-navy)]">
                     {row.name}
                     <Show when={row.required}>
@@ -265,19 +265,23 @@ export function PropsTable(props: {
                   </code>
                 </div>
 
-                <div class="hidden min-w-0 overflow-x-auto px-3 py-2 whitespace-nowrap [scrollbar-width:none] sm:flex sm:items-center">
-                  <HighlightedType code={shortType()} />
+                <div class="hidden min-w-0 overflow-hidden px-3 py-2 sm:flex sm:items-center">
+                  <span class="min-w-0 truncate">
+                    <HighlightedType code={shortType()} />
+                  </span>
                 </div>
 
-                <div class="hidden min-w-0 overflow-x-auto px-3 py-2 whitespace-nowrap [scrollbar-width:none] md:flex md:items-center">
-                  <Show
-                    when={!row.required && row.defaultValue !== undefined}
-                    fallback={
-                      <code class="font-mono text-sm leading-5 text-[var(--gray-t1)]">—</code>
-                    }
-                  >
-                    <HighlightedType code={row.defaultValue ?? ''} />
-                  </Show>
+                <div class="hidden min-w-0 overflow-hidden px-3 py-2 md:flex md:items-center">
+                  <span class="min-w-0 truncate">
+                    <Show
+                      when={!row.required && row.defaultValue !== undefined}
+                      fallback={
+                        <code class="font-mono text-sm leading-5 text-[var(--gray-t1)]">—</code>
+                      }
+                    >
+                      <HighlightedType code={row.defaultValue ?? ''} />
+                    </Show>
+                  </span>
                 </div>
 
                 <div class="flex items-center justify-center text-[var(--gray-t1)]">
