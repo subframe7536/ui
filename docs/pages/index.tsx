@@ -1,83 +1,292 @@
 import type { JSX } from '@solidjs/web'
 import { defineRoute } from 'solid-file-router'
+import { For, createSignal } from 'solid-js'
 
 import { withBase } from '../src/base'
+import { ShowcaseGrid } from '../src/components/landing/ShowcaseGrid'
+import { useTheme } from '../src/hooks/use-theme'
 
 export const route = defineRoute({
   metadata: {
-    title: '@subf/ui — Native SolidJS 2.0 Unstyled UI Primitives',
+    title: '@subf/ui — Unstyled UI Components for SolidJS 2.0',
     description:
-      'Unstyled, accessible UI primitives built natively for SolidJS 2.0 with fine-grained reactivity, zero shipped CSS, and Base UI-inspired ergonomics.',
+      'Accessible, unstyled UI components built natively for SolidJS 2.0. Keep full control over your styles while keyboard navigation, focus management, and ARIA semantics work out of the box.',
   },
 })
 
-export default function LandingPage(): JSX.Element {
+const INSTALL_MANAGERS = [
+  { id: 'pnpm', label: 'pnpm', cmd: 'pnpm add @subf/ui solid-js @solidjs/web' },
+  { id: 'npm', label: 'npm', cmd: 'npm install @subf/ui solid-js @solidjs/web' },
+  { id: 'bun', label: 'bun', cmd: 'bun add @subf/ui solid-js @solidjs/web' },
+] as const
+
+function GridNode(props: { class: string }): JSX.Element {
   return (
-    <div class="mx-auto max-w-[1040px] px-6 pb-24 pt-14 sm:px-10 sm:pt-24">
-      <section class="max-w-3xl">
-        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--gray-s2)] px-3 py-1 text-[0.75rem] text-[var(--gray-t1)]">
-          <span class="size-1.5 rounded-full bg-[var(--green-t1)]" />
-          <span>Built natively for SolidJS 2.0</span>
-        </div>
+    <span
+      aria-hidden="true"
+      class={`pointer-events-none absolute z-10 size-2 border border-neutral-400 bg-[var(--color-content)] dark:border-neutral-500 ${props.class}`}
+    />
+  )
+}
 
-        <h1 class="text-4xl font-bold tracking-[-0.03em] text-[var(--color-foreground)] sm:text-[3.25rem] sm:leading-[1.08] [text-wrap:balance]">
-          Unstyled UI primitives built natively for SolidJS 2.0
-        </h1>
+function BrandLogo(): JSX.Element {
+  return (
+    <span class="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[var(--color-foreground)]">
+      <span class="grid size-5 grid-cols-2 gap-0.5 bg-[var(--color-foreground)] p-0.5">
+        <span class="bg-[var(--color-content)]" />
+        <span class="bg-[var(--color-content)] opacity-35" />
+        <span class="bg-[var(--color-content)] opacity-35" />
+        <span class="bg-[var(--color-content)]" />
+      </span>
+      <span>@subf/ui</span>
+    </span>
+  )
+}
 
-        <p class="mt-6 max-w-2xl text-[1.125rem] leading-7 text-[var(--gray-t1)]">
-          <strong class="font-bold text-[var(--color-foreground)]">@subf/ui</strong> is a headless
-          component library designed from the ground up for SolidJS 2.0&apos;s fine-grained
-          reactivity and native JSX — adopting Base UI&apos;s familiar compound ergonomics and
-          accessibility patterns without React-style adapter overhead.
-        </p>
+function handleOpenSearch() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('docs:open-search'))
+  }
+}
 
-        <div class="mt-8 flex flex-wrap items-center gap-3">
+export default function LandingPage(): JSX.Element {
+  const { theme, toggleTheme } = useTheme()
+  const [manager, setManager] = createSignal<(typeof INSTALL_MANAGERS)[number]['id']>('pnpm')
+  const [copied, setCopied] = createSignal(false)
+
+  const currentCmd = () =>
+    INSTALL_MANAGERS.find((item) => item.id === manager())?.cmd ?? INSTALL_MANAGERS[0].cmd
+
+  const handleCopy = async () => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard) {
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(currentCmd())
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // Ignore clipboard errors in restricted environments.
+    }
+  }
+
+  return (
+    <div class="w-full overflow-x-clip">
+      <div class="mx-auto flex min-h-dvh max-w-7xl flex-col border-x border-neutral-300 bg-[var(--color-content)] dark:border-neutral-700">
+        <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-300 bg-[var(--color-content)]/95 px-6 backdrop-blur-sm sm:px-10 dark:border-neutral-700">
+          <GridNode class="-bottom-1 -left-1" />
+          <GridNode class="-bottom-1 -right-1" />
+
           <a
-            href={withBase('/overview/quick-start')}
-            class="inline-flex h-10 items-center gap-2 rounded-[8px] bg-[var(--color-foreground)] px-4 text-[0.875rem] font-medium text-[var(--color-content)] transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+            href={withBase('/')}
+            class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
           >
-            <span>Quick Start</span>
-            <span class="i-lucide:arrow-right size-4" />
+            <BrandLogo />
           </a>
-          <a
-            href={withBase('/components/accordion')}
-            class="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-content)] px-4 text-[0.875rem] font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
-          >
-            <span>Browse Components</span>
-          </a>
-        </div>
-      </section>
 
-      <section class="mt-16 grid grid-cols-1 gap-8 border-t border-[var(--color-border)] pt-12 md:grid-cols-3">
-        <div>
-          <h2 class="text-[1rem] font-bold text-[var(--color-foreground)]">Native SolidJS 2.0</h2>
-          <p class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
-            Direct Solid 2 JSX, fine-grained signals, <code class="docs-inline-code">omit()</code>{' '}
-            prop forwarding, native ref arrays, and lazy state getters with zero wrapper proxies.
-          </p>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleOpenSearch}
+              aria-label="Search documentation"
+              class="inline-flex h-8 items-center gap-1.5 border border-transparent px-2 text-sm text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+            >
+              <span class="i-lucide:search size-4" />
+              <span class="hidden sm:inline">Search</span>
+              <span class="hidden text-xs text-[var(--gray-p1)] sm:inline">
+                (<span class="docs-shortcut-mac">⌘k</span>
+                <span class="docs-shortcut-other">Ctrl+k</span>)
+              </span>
+            </button>
+            <a
+              href="https://github.com/subframe7536/ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub repository"
+              class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+            >
+              <span class="i-lucide:github size-4" />
+            </a>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              class="inline-flex size-8 items-center justify-center border border-transparent text-[var(--gray-t1)] transition-colors hover:(border-neutral-300 text-[var(--color-foreground)]) dark:hover:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)"
+            >
+              <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
+            </button>
+          </div>
+        </header>
+
+        <section class="relative border-b border-neutral-300 px-6 py-10 sm:px-10 sm:py-14 dark:border-neutral-700">
+          <GridNode class="-bottom-1 -left-1" />
+          <GridNode class="-bottom-1 -right-1" />
+
+          <div class="max-w-3xl">
+            <a
+              href="https://github.com/subframe7536/ui/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mb-4 inline-flex items-center gap-1.5 border border-neutral-300 px-2.5 py-0.5 text-xs text-[var(--gray-t1)] transition-colors hover:(border-neutral-500 text-[var(--color-foreground)] underline underline-offset-4 decoration-1) dark:border-neutral-700 dark:hover:border-neutral-500 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+            >
+              <span class="size-1.5 bg-[var(--green-t1)]" />
+              <span class="font-mono">v0.1.0</span>
+              <span class="text-[var(--gray-p1)]">/</span>
+              <span>SolidJS 2.0</span>
+              <span class="i-lucide:arrow-up-right size-3" />
+            </a>
+
+            <h1 class="text-4xl font-bold tracking-tight text-[var(--color-foreground)] sm:text-5xl sm:leading-tight [text-wrap:balance]">
+              Unstyled UI components for SolidJS 2.0
+            </h1>
+
+            <p class="mt-4 max-w-2xl text-base leading-7 text-[var(--gray-t1)]">
+              Accessible building blocks for your design system.{' '}
+              <strong class="font-semibold text-[var(--color-foreground)]">@subf/ui</strong> handles
+              keyboard navigation, focus management, and ARIA — you own every pixel.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href={withBase('/overview/quick-start')}
+                class="inline-flex h-10 items-center gap-2 border border-[var(--color-foreground)] bg-[var(--color-foreground)] px-4 text-sm font-medium text-[var(--color-content)] transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                <span>Get Started</span>
+                <span class="i-lucide:arrow-right size-4" />
+              </a>
+              <a
+                href={withBase('/components/accordion')}
+                class="inline-flex h-10 items-center gap-2 border border-neutral-300 bg-[var(--color-content)] px-4 text-sm font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--gray-s2)] dark:border-neutral-700 focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                <span>Browse Components</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-label="Installation and stats"
+          class="relative grid grid-cols-1 border-b border-neutral-300 md:grid-cols-12 dark:border-neutral-700"
+        >
+          <GridNode class="-bottom-1 -left-1" />
+          <GridNode class="-bottom-1 -right-1" />
+
+          <div class="relative flex min-w-0 flex-col border-b border-neutral-300 md:col-span-7 md:border-b-0 md:border-r dark:border-neutral-700">
+            <GridNode class="hidden md:block -bottom-1 -right-1" />
+            <GridNode class="hidden md:block -top-1 -right-1" />
+
+            <div class="flex items-center justify-between border-b border-neutral-300 px-6 py-2 sm:px-10 dark:border-neutral-700">
+              <div class="flex items-center gap-3" role="group" aria-label="Package manager">
+                <For each={INSTALL_MANAGERS}>
+                  {(item) => (
+                    <button
+                      type="button"
+                      onClick={() => setManager(item.id)}
+                      data-active={manager() === item.id || undefined}
+                      class="font-mono text-xs text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] data-[active]:(font-semibold text-[var(--color-foreground)] underline underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </For>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopy}
+                aria-label={copied() ? 'Copied install command' : 'Copy install command'}
+                class="inline-flex items-center gap-1 text-xs text-[var(--gray-t1)] transition-colors hover:text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+              >
+                <span
+                  class={
+                    copied()
+                      ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
+                      : 'i-lucide:copy size-3.5'
+                  }
+                />
+                <span>{copied() ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+
+            <div class="flex flex-1 items-center overflow-x-auto px-6 py-3.5 font-mono text-sm leading-5 text-[var(--color-foreground)] sm:px-10">
+              <code class="whitespace-nowrap">
+                <span class="mr-2 select-none text-[var(--gray-p1)]">$</span>
+                {currentCmd()}
+              </code>
+            </div>
+          </div>
+
+          <div class="grid min-w-0 grid-cols-3 text-center md:col-span-5">
+            <div class="flex flex-col items-center justify-center border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
+              <div class="font-mono text-base font-semibold text-[var(--color-foreground)]">38</div>
+              <div class="mt-0.5 text-xs text-[var(--gray-t1)]">Components</div>
+            </div>
+            <div class="flex flex-col items-center justify-center border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
+              <div class="font-mono text-base font-semibold text-[var(--color-foreground)]">
+                0 CSS
+              </div>
+              <div class="mt-0.5 text-xs text-[var(--gray-t1)]">Unstyled</div>
+            </div>
+            <div class="flex flex-col items-center justify-center px-3 py-4">
+              <div class="font-mono text-base font-semibold text-[var(--color-foreground)]">
+                MIT
+              </div>
+              <div class="mt-0.5 text-xs text-[var(--gray-t1)]">Open source</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="relative flex-1 border-b border-neutral-300 dark:border-neutral-700">
+          <ShowcaseGrid />
+          <GridNode class="-bottom-1 -left-1" />
+          <GridNode class="-bottom-1 -right-1" />
         </div>
 
-        <div>
-          <h2 class="text-[1rem] font-bold text-[var(--color-foreground)]">
-            Accessible by default
-          </h2>
-          <p class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
-            WAI-ARIA roles, focus containment, nested overlay stack coordination, scroll locking,
-            and keyboard navigation built into every primitive.
-          </p>
-        </div>
-
-        <div>
-          <h2 class="text-[1rem] font-bold text-[var(--color-foreground)]">
-            Unstyled &amp; composable
-          </h2>
-          <p class="mt-2 text-[0.875rem] leading-6 text-[var(--gray-t1)]">
-            Zero shipped CSS. Style states with <code class="docs-inline-code">data-*</code>{' '}
-            attributes, CSS variables, or functional <code class="docs-inline-code">class</code>{' '}
-            props, and customize markup via <code class="docs-inline-code">render</code>.
-          </p>
-        </div>
-      </section>
+        <footer class="flex flex-col items-start justify-between gap-3 px-6 py-5 text-sm text-[var(--gray-t1)] sm:flex-row sm:items-center sm:px-10">
+          <div class="flex items-center gap-2">
+            <BrandLogo />
+            <span class="text-[var(--gray-p1)]">·</span>
+            <span>MIT Licensed</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-5">
+            <a
+              href={withBase('/overview/quick-start')}
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              Quick Start
+            </a>
+            <a
+              href={withBase('/components/accordion')}
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              Components
+            </a>
+            <a
+              href="https://github.com/subframe7536/ui/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              Releases
+            </a>
+            <a
+              href="https://github.com/subframe7536/ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.npmjs.com/package/@subf/ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:(text-[var(--color-foreground)] underline underline-offset-4 decoration-1)"
+            >
+              npm
+            </a>
+          </div>
+        </footer>
+      </div>
     </div>
   )
 }

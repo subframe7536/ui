@@ -159,7 +159,9 @@ function SuggestionItem(props: { item: Suggestion }) {
   )
 }
 
-;<Autocomplete.List>{(item: Suggestion) => <SuggestionItem item={item} />}</Autocomplete.List>
+export default () => (
+  <Autocomplete.List>{(item: Suggestion) => <SuggestionItem item={item} />}</Autocomplete.List>
+)
 ```
 
 ## API reference

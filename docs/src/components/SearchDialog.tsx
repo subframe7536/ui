@@ -176,10 +176,10 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
     >
       <Dialog.Portal>
         <Dialog.Backdrop class="fixed inset-0 z-50 bg-black/20 transition-opacity duration-150 dark:bg-black/70 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <Dialog.Viewport class="fixed inset-0 z-50 flex items-start justify-center overflow-hidden pt-[4.5rem]">
+        <Dialog.Viewport class="fixed inset-0 z-50 flex items-start justify-center overflow-hidden px-4 pt-20">
           <Dialog.Popup
             initialFocus={() => inputRef}
-            class="relative flex max-h-[min(29.5rem,calc(100dvh-6rem))] w-[min(34rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[16px] bg-[var(--gray-s1)] text-[var(--gray-t2)] shadow-[var(--shadow-4)] outline outline-1 outline-[var(--color-border)] transition duration-150 dark:bg-[oklch(20%_0.005_264deg)] dark:outline-[hsl(0deg_0%_100%/25%)] data-[starting-style]:(-translate-y-4 scale-95 opacity-0) data-[ending-style]:(-translate-y-4 scale-95 opacity-0)"
+            class="relative flex max-h-96 w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-[var(--gray-s1)] text-[var(--gray-t2)] shadow-[var(--shadow-4)] outline outline-1 outline-[var(--color-border)] transition duration-150 dark:bg-[oklch(20%_0.005_264deg)] dark:outline-[hsl(0deg_0%_100%/25%)] data-[starting-style]:(-translate-y-4 scale-95 opacity-0) data-[ending-style]:(-translate-y-4 scale-95 opacity-0)"
           >
             <Dialog.Title class="sr-only">Search documentation</Dialog.Title>
 
@@ -193,7 +193,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
               autoHighlight="always"
               keepHighlight
             >
-              <div class="relative flex h-[2.875rem] shrink-0 items-center border-b border-[var(--gray-c1)]">
+              <div class="relative flex h-12 shrink-0 items-center border-b border-[var(--gray-c1)]">
                 <span
                   aria-hidden="true"
                   class="i-lucide:search pointer-events-none absolute left-4 size-4 text-[var(--gray-p1)]"
@@ -204,7 +204,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                   }}
                   placeholder="Search"
                   aria-label="Search"
-                  class="size-full bg-transparent pr-10 pl-10 text-[1rem] font-normal text-[var(--gray-t2)] outline-none placeholder:text-[var(--gray-p1)]"
+                  class="size-full bg-transparent pr-10 pl-10 text-base font-normal text-[var(--gray-t2)] outline-none placeholder:text-[var(--gray-p1)]"
                 />
                 <Show when={query().length > 0}>
                   <button
@@ -214,17 +214,17 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                       setQuery('')
                       inputRef?.focus()
                     }}
-                    class="absolute right-3 inline-flex size-6 items-center justify-center rounded-[5px] text-[var(--gray-p1)] transition-colors hover:(bg-[var(--gray-c1)] text-[var(--color-foreground)])"
+                    class="absolute right-3 inline-flex size-6 items-center justify-center rounded-sm text-[var(--gray-p1)] transition-colors hover:(bg-[var(--gray-c1)] text-[var(--color-foreground)])"
                   >
                     <span aria-hidden="true" class="i-lucide:x size-3.5" />
                   </button>
                 </Show>
               </div>
 
-              <div class="flex min-h-[4.5rem] flex-1 overflow-hidden">
-                <div class="docs-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-[2.25rem] scroll-pb-2">
+              <div class="flex min-h-20 flex-1 overflow-hidden">
+                <div class="docs-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-9 scroll-pb-2">
                   <Autocomplete.Empty class="empty:hidden">
-                    <div class="px-3 py-6 text-center text-[0.9375rem] font-normal text-[var(--gray-t1)]">
+                    <div class="px-3 py-6 text-center text-base font-normal text-[var(--gray-t1)]">
                       No results found.
                     </div>
                   </Autocomplete.Empty>
@@ -232,7 +232,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                   <Autocomplete.List class="p-2 outline-none data-[empty]:hidden">
                     {(group: SearchGroup) => (
                       <Autocomplete.Group items={group.items} class="block">
-                        <Autocomplete.GroupLabel class="flex h-8 items-center pl-2 text-[0.9375rem] leading-none font-normal text-[var(--gray-t1)] select-none">
+                        <Autocomplete.GroupLabel class="flex h-8 items-center pl-2 text-base leading-none font-normal text-[var(--gray-t1)] select-none">
                           {group.value}
                         </Autocomplete.GroupLabel>
                         <Autocomplete.Collection>
@@ -246,7 +246,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                                   href={withBase(entry.url)}
                                 />
                               )}
-                              class="flex h-8 cursor-default items-center gap-1 rounded-[6px] pr-2 pl-6 text-[0.9375rem] leading-none font-normal text-[var(--gray-t2)] no-underline outline-none select-none data-[highlighted]:bg-[var(--gray-c1)]"
+                              class="flex h-8 cursor-default items-center gap-1 rounded-md pr-2 pl-6 text-base leading-none font-normal text-[var(--gray-t2)] no-underline outline-none select-none data-[highlighted]:bg-[var(--gray-c1)]"
                             >
                               <For each={entry.breadcrumbs}>
                                 {(part, idx) => (
@@ -275,11 +275,11 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                 </div>
               </div>
 
-              <div class="flex shrink-0 items-center border-t border-[var(--gray-c1)] py-2 pr-2 pl-4 text-[0.8125rem] leading-none text-[var(--gray-p1)]">
+              <div class="flex shrink-0 items-center border-t border-[var(--gray-c1)] py-2 pr-2 pl-4 text-sm leading-none text-[var(--gray-p1)]">
                 <div class="flex items-center gap-3">
                   <kbd
                     aria-label="Enter"
-                    class="flex size-5 items-center justify-center rounded-[4px] border border-[var(--gray-c3)] bg-[var(--gray-s2)] text-[0.625rem] text-[var(--gray-t1)]"
+                    class="flex size-5 items-center justify-center rounded-sm border border-[var(--gray-c3)] bg-[var(--gray-s2)] text-xs text-[var(--gray-t1)]"
                   >
                     <span aria-hidden="true" class="i-lucide:corner-down-left size-3" />
                   </kbd>

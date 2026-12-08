@@ -15,7 +15,6 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
     items: [
       { title: 'Quick Start', href: '/overview/quick-start' },
       { title: 'Accessibility', href: '/overview/accessibility' },
-      { title: 'Releases', href: '/overview/releases' },
       { title: 'Community', href: '/overview/community' },
       { title: 'About', href: '/overview/about' },
     ],

@@ -299,7 +299,7 @@ function FruitItem(props: { item: Fruit }) {
   )
 }
 
-;<Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>
+export default () => <Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>
 ```
 
 ## API reference

@@ -35,9 +35,11 @@ Keep keyboard accessibility while rendering as another element such as a `<div>`
 ```tsx title="CustomTagButton.tsx"
 import { Button } from '@subf/ui/button'
 
-;<Button render={(props) => <div {...props} />} nativeButton={false}>
-  Button that can contain complex children
-</Button>
+export default () => (
+  <Button render={(props) => <div {...props} />} nativeButton={false}>
+    Button that can contain complex children
+  </Button>
+)
 ```
 
 ### Rendering links as buttons

@@ -10,12 +10,15 @@ import { highlightCode } from './shiki.ts'
 
 const SITE_NAME = '@subf/ui'
 
-function buildCodeBlockNode(result: {
-  html: string
-  code: string
-  lang: string
-  title?: string
-}): MdxJsxFlowElement {
+function buildCodeBlockNode(
+  result: {
+    html: string
+    code: string
+    lang: string
+    title?: string
+  },
+  embedded = false,
+): MdxJsxFlowElement {
   const attributes: Array<MdxJsxAttributeUnion> = [
     {
       type: 'mdxJsxAttribute',
@@ -23,14 +26,6 @@ function buildCodeBlockNode(result: {
       value: {
         type: 'mdxJsxAttributeValueExpression',
         value: JSON.stringify(result.html),
-      },
-    },
-    {
-      type: 'mdxJsxAttribute',
-      name: 'code',
-      value: {
-        type: 'mdxJsxAttributeValueExpression',
-        value: JSON.stringify(result.code),
       },
     },
     {
@@ -43,15 +38,31 @@ function buildCodeBlockNode(result: {
     },
   ]
 
-  if (result.title) {
+  if (embedded) {
     attributes.push({
       type: 'mdxJsxAttribute',
-      name: 'title',
+      name: 'embedded',
+      value: null,
+    })
+  } else {
+    attributes.push({
+      type: 'mdxJsxAttribute',
+      name: 'code',
       value: {
         type: 'mdxJsxAttributeValueExpression',
-        value: JSON.stringify(result.title),
+        value: JSON.stringify(result.code),
       },
     })
+    if (result.title) {
+      attributes.push({
+        type: 'mdxJsxAttribute',
+        name: 'title',
+        value: {
+          type: 'mdxJsxAttributeValueExpression',
+          value: JSON.stringify(result.title),
+        },
+      })
+    }
   }
 
   return {
@@ -187,11 +198,22 @@ function createDemoSourcePlugin(ctx: PluginFactoryContext) {
       const ext = path.extname(resolvedFile).slice(1) || 'tsx'
       const title = getStringAttr(node, 'title') ?? path.basename(resolvedFile)
       const highlighted = await highlightCode(rawCode, ext, `title="${title}"`)
-      const codeBlock = buildCodeBlockNode(highlighted)
+      const codeBlock = buildCodeBlockNode(highlighted, true)
 
-      const nextAttributes = node.attributes.filter(
-        (attr) => attr.type !== 'mdxJsxAttribute' || attr.name !== 'src',
-      )
+      const nextAttributes: Array<MdxJsxAttributeUnion> = [
+        ...node.attributes.filter(
+          (attr) =>
+            attr.type !== 'mdxJsxAttribute' || (attr.name !== 'src' && attr.name !== 'code'),
+        ),
+        {
+          type: 'mdxJsxAttribute',
+          name: 'code',
+          value: {
+            type: 'mdxJsxAttributeValueExpression',
+            value: JSON.stringify(rawCode),
+          },
+        },
+      ]
 
       return {
         ...node,

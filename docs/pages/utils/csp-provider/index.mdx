@@ -15,10 +15,9 @@ Import the component and wrap it around your app:
 ```tsx title="Anatomy"
 import { CSPProvider } from '@subf/ui/csp-provider'
 
-// prettier-ignore
-;<CSPProvider nonce="...">
-  {/* Your app or a group of components */}
-</CSPProvider>
+export default () => (
+  <CSPProvider nonce="...">{/* Your app or a group of components */}</CSPProvider>
+)
 ```
 
 Some @subf/ui components render inline `<style>` or `<script>` tags for functionality such as removing scrollbars or pre-hydration behavior. Under a strict Content Security Policy (CSP), these tags may be blocked unless they include a matching [nonce](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/nonce) attribute.
