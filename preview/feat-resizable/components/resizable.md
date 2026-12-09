@@ -346,7 +346,7 @@ export function ResizableNestedDemo() {
           Explorer
         </Resizable.Panel>
         <Resizable.Handle intersection class={HORIZONTAL_HANDLE_CLASS} />
-        <Resizable.Panel id="workspace" min={35} class="overflow-hidden">
+        <Resizable.Panel id="workspace" min={35}>
           <Resizable.Root
             orientation="vertical"
             defaultValue={{ editor: 60, terminal: 40 }}
@@ -442,8 +442,28 @@ Renders a `<div>` element.
 Draggable and keyboard-accessible divider between two `Resizable.Panel` siblings.
 Renders a `<div>` element with `role="separator"`.
 
-**Handle Parameters:**
+**Handle Props:**
 
-| Parameter | Type | Default | Description |
-| :-------- | :--- | :------ | :---------- |
-| props* | `ResizableHandleProps` | - | - |
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| intersection | `boolean` | `false` | Extends the hit target to crossing handles of nested resizable groups so the junction drags on both axes at once. |
+| disabled | `boolean` | `false` | Whether this handle ignores user interaction. |
+| class | `ClassValue \| ((state: ResizableHandle.State) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: ResizableHandle.State) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, ResizableHandle.State>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Handle Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the layout axis of the owning resizable group (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the handle is disabled. |
+| data-active | - | Present when the handle is hovered, focused, cross-hovered, or being dragged. |
+| data-dragging | - | Present while a pointer drag on this handle is in progress. |
+| data-cross | - | Present when hovering a nested intersection junction involving this handle. |
+| data-collapsed | - | Present when the collapsible neighbor toggled by this handle is currently collapsed. |
+
+### usePanel
+
+Returns the imperative panel API for the nearest enclosing `Resizable.Panel`.
+Throws when called outside a `Resizable.Panel`.
