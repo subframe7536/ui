@@ -374,15 +374,15 @@ Renders a `<ul>` element with `role="tree"`.
 
 ### Item
 
-Renders a single `role="treeitem"` node and, for expanded branches, its nested
-`role="group"` child list.
+Renders a single `role="treeitem"` node and, for open branches, its nested
+`role="group"` child list (automatically unless a `Tree.Group` child is provided).
 Renders an `<li>` element.
 
 **Item Props:**
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| item* | `TreeItemInstance<T>` | - | The tree item instance received from `renderItem`. |
+| item* | `TreeItemInstance<T>` | - | The tree item instance received from `Tree.Root`'s `children` render function. |
 | class | `ClassValue \| ((state: TreeItem.State) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: TreeItem.State) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, TreeItem.State>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -391,7 +391,8 @@ Renders an `<li>` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-expanded | - | Present when the branch item is expanded. |
+| data-open | - | Present when the branch item is open. |
+| data-closed | - | Present when the branch item is closed. |
 | data-selected | - | Present when the item is selected. |
 | data-checked | - | Present when the item's check state is `'checked'`. |
 | data-indeterminate | - | Present when the item's check state is `'indeterminate'`. |
@@ -424,7 +425,8 @@ Renders a `<span>` element.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| data-expanded | - | Present when the owning branch item is expanded. |
+| data-open | - | Present when the owning branch item is open. |
+| data-closed | - | Present when the owning branch item is closed. |
 | data-leaf | - | Present when the owning item is a leaf with no children. |
 | data-loading | - | Present while the owning lazy branch is loading its children. |
 | data-disabled | - | Present when the owning item is disabled. |
@@ -439,6 +441,7 @@ Renders a `<button>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
 | class | `ClassValue \| ((state: TreeItemCheckbox.State) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: TreeItemCheckbox.State) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, TreeItemCheckbox.State>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
