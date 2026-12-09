@@ -23,6 +23,19 @@ export interface CreateCollapsiblePanelOptions {
   id: Accessor<string | JSX.RemoveAttribute>
   hiddenUntilFound: Accessor<boolean>
   keepMounted: Accessor<boolean>
+  /**
+   * Optional CSS custom property name for height (e.g. `--collapsible-panel-height`).
+   * When provided, closing from an `auto` height locks the measured pixel height without
+   * triggering a transition before applying `data-ending-style` so exit transitions animate smoothly.
+   */
+  heightVar?: string | undefined
+  /**
+   * When true, clears measured pixel dimensions back to `auto` once the opening
+   * transition settles to `idle` and any active animations finish (useful for nested
+   * collapsible groups such as `Tree.Group`).
+   * @default false
+   */
+  resetDimensionsOnIdle?: boolean | undefined
 }
 
 export interface CollapsiblePanelController {
@@ -104,7 +117,7 @@ function resetLayoutStyles(element: HTMLElement): () => void {
 }
 
 /**
- * Shared panel behavior for `Collapsible.Panel` and `Accordion.Panel`:
+ * Shared panel behavior for `Collapsible.Panel`, `Accordion.Panel`, and `Tree.Group`:
  * panel ID registration, exit-animation element registration, scroll dimensions measurement,
  * `hidden="until-found"` DOM sync, and `beforematch` reveal handling.
  * @internal
@@ -112,7 +125,14 @@ function resetLayoutStyles(element: HTMLElement): () => void {
 export function createCollapsiblePanel(
   options: CreateCollapsiblePanelOptions,
 ): CollapsiblePanelController {
-  const { context, id: idProp, hiddenUntilFound, keepMounted } = options
+  const {
+    context,
+    id: idProp,
+    hiddenUntilFound,
+    keepMounted,
+    heightVar,
+    resetDimensionsOnIdle = false,
+  } = options
 
   const [panelEl, setPanelElSignal] = createSignal<HTMLElement | null>(null)
   const transitionRef = context.createPanelElementRef()
@@ -160,13 +180,68 @@ export function createCollapsiblePanel(
         setDimensions(getDimensions(el))
         return restoreLayoutStyles
       }
+      if (open && status === 'idle' && resetDimensionsOnIdle) {
+        if (untrack(dimensions).height === undefined) {
+          return
+        }
+        let canceled = false
+        const clearDimensions = (): void => {
+          if (!canceled) {
+            setDimensions({ height: undefined, width: undefined })
+          }
+        }
+        const settleToAuto = (): void => {
+          if (canceled) {
+            return
+          }
+          const animations =
+            typeof el.getAnimations === 'function'
+              ? el.getAnimations().filter((a) => {
+                  const timing = a.effect?.getComputedTiming()
+                  return timing ? Number.isFinite(timing.duration) : true
+                })
+              : []
+          if (animations.length === 0) {
+            clearDimensions()
+            return
+          }
+          void Promise.all(animations.map((a) => a.finished)).then(clearDimensions, clearDimensions)
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          const rafId = requestAnimationFrame(settleToAuto)
+          return () => {
+            canceled = true
+            cancelAnimationFrame(rafId)
+          }
+        }
+        settleToAuto()
+        return () => {
+          canceled = true
+        }
+      }
       if (!open && mounted) {
+        const wasAuto = untrack(dimensions).height === undefined
+        if (wasAuto && heightVar) {
+          const prevTransition = el.style.transition
+          const hadEndingStyle = el.hasAttribute('data-ending-style')
+          el.style.transition = 'none'
+          if (hadEndingStyle) {
+            el.removeAttribute('data-ending-style')
+          }
+          const nextDimensions = getDimensions(el)
+          if (nextDimensions.height !== undefined) {
+            el.style.setProperty(heightVar, `${nextDimensions.height}px`)
+          }
+          void el.offsetHeight
+          el.style.transition = prevTransition
+          if (hadEndingStyle) {
+            el.setAttribute('data-ending-style', '')
+          }
+          setDimensions(nextDimensions)
+          return
+        }
         const nextDimensions = getDimensions(el)
-        if (
-          (nextDimensions.height ?? 0) > 0 ||
-          (nextDimensions.width ?? 0) > 0 ||
-          untrack(dimensions).height === undefined
-        ) {
+        if ((nextDimensions.height ?? 0) > 0 || (nextDimensions.width ?? 0) > 0 || wasAuto) {
           setDimensions(nextDimensions)
         }
       }
@@ -315,6 +390,7 @@ export function CollapsiblePanel(props: CollapsiblePanelProps): JSX.Element {
     id: () => props.id,
     hiddenUntilFound,
     keepMounted,
+    heightVar: CollapsiblePanelCssVars.collapsiblePanelHeight,
   })
 
   const rest = omit(props, 'ref', 'id', 'hiddenUntilFound', 'keepMounted')
