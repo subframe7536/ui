@@ -102,6 +102,9 @@
       "otp-field": [
         "./dist/otp-field.d.mts"
       ],
+      "pagination": [
+        "./dist/pagination.d.mts"
+      ],
       "password-field": [
         "./dist/password-field.d.mts"
       ],
@@ -286,6 +289,11 @@
       "types": "./dist/otp-field.d.mts",
       "solid": "./dist/otp-field.jsx",
       "default": "./dist/otp-field.mjs"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.mts",
+      "solid": "./dist/pagination.jsx",
+      "default": "./dist/pagination.mjs"
     },
     "./password-field": {
       "types": "./dist/password-field.d.mts",
