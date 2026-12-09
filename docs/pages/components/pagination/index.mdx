@@ -61,9 +61,9 @@ Control the active page and items per page externally with `page`, `onPageChange
 
 <Demo preview={<PaginationControlledDemo />} title="PaginationControlled.tsx" />
 
-### Fixed items without ellipsis
+### Fixed items
 
-Pass `fixedItems="no-ellipsis"` to keep a fixed number of rendered page items without ellipses. Use `siblingCount` and `boundaryCount` to tune visible ranges.
+Switch `fixedItems` between `false` (compact), `true` (fixed slot count with ellipses), and `"no-ellipsis"` (fixed page window without ellipses). Use `siblingCount` and `boundaryCount` to tune visible ranges.
 
 <Demo preview={<PaginationFixedItemsDemo />} title="PaginationFixedItems.tsx" />
 
