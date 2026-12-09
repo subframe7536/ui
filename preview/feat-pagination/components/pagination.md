@@ -53,6 +53,14 @@ export function PaginationBasicDemo() {
 }
 ```
 
+## Usage guidelines
+
+- **Landmark label**: `Pagination.Root` renders a `<nav>` with `aria-label="Pagination"` by default. When placing multiple pagination controls on the same page, provide a distinct `aria-label` on each `Pagination.Root` so assistive technologies can differentiate them.
+- **Prevent layout shift with `fixedItems`**: Enable `fixedItems` (or `fixedItems="no-ellipsis"`) for large data sets so the number of rendered page items stays constant as the active page changes.
+- **Use `getHref` for URL-backed navigation**: Provide `getHref` on `Pagination.Root` when pages map to shareable URLs or routes. `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` automatically render as `<a>` elements, omit `href` with `aria-disabled="true"` when disabled, and let modified clicks (Ctrl/Cmd/Shift/Alt) open in a new tab.
+- **Reset or clamp `page` when filters or `pageSize` change**: `Pagination.Root` automatically clamps `page` to `[1, totalPages]` when `total` or `pageSize` shrinks, but in controlled mode you should also reset `page` to `1` (or clamp it) when filters or `pageSize` change so the displayed records stay in sync.
+- **Preserve list semantics**: Wrap `Pagination.Previous`, `Pagination.Item`, `Pagination.Ellipsis`, and `Pagination.Next` inside `<li>` elements within `Pagination.List` (`<ul>`) so screen readers announce the pagination structure accurately.
+
 ## Anatomy
 
 Import the component parts and compose them inside `Pagination.Root`:
