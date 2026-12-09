@@ -2,7 +2,7 @@ import { Pagination } from '@subf/ui/pagination'
 import { Show } from 'solid-js'
 
 const BUTTON_CLASS =
-  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded border border-neutral-300 bg-white px-1.5 text-xs font-medium text-neutral-900 transition-colors hover:not-data-[disabled]:not-data-[current]:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[current]:hover:not-data-[disabled]:bg-neutral-800 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 sm:h-8 sm:min-w-8 sm:px-2 sm:text-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:not-data-[disabled]:not-data-[current]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950 dark:data-[current]:hover:not-data-[disabled]:bg-neutral-200'
+  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-none border border-neutral-950 bg-white px-1.5 text-xs leading-none font-normal text-neutral-950 select-none hover:not-data-[disabled]:not-data-[current]:bg-neutral-100 active:not-data-[disabled]:not-data-[current]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[current]:bg-neutral-950 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 sm:h-8 sm:min-w-8 sm:px-2 sm:text-sm dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:not-data-[current]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[current]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
 
 export function PaginationDisabledDemo() {
   return (
@@ -20,7 +20,7 @@ export function PaginationDisabledDemo() {
               <Show
                 when={item.type === 'page'}
                 fallback={
-                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 sm:h-8 sm:w-8 sm:text-sm">
+                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
                     …
                   </Pagination.Ellipsis>
                 }
@@ -52,8 +52,8 @@ function ChevronLeftIcon() {
       fill="none"
       stroke="currentColor"
       stroke-width="1.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
       aria-hidden="true"
       class="block shrink-0"
     >
@@ -71,8 +71,8 @@ function ChevronRightIcon() {
       fill="none"
       stroke="currentColor"
       stroke-width="1.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
       aria-hidden="true"
       class="block shrink-0"
     >
