@@ -255,15 +255,30 @@ export function createDocsMdxOptions(base = '/'): MdxOptions {
           ? frontmatter.description
           : 'Unstyled, accessible SolidJS 2.0 UI primitives aligned with Base UI.'
       const cleanRoute = (context.routePath ?? '').replace(/\/+$/, '')
-      const links =
+      const fullTitle = `${title} — ${SITE_NAME}`
+      const pageUrl =
         cleanRoute && cleanRoute !== '/'
+          ? `https://ui.subf.dev${cleanRoute}`
+          : 'https://ui.subf.dev/'
+      const links = [
+        { rel: 'canonical', href: pageUrl },
+        ...(cleanRoute && cleanRoute !== '/'
           ? [{ rel: 'alternate', href: `${normalizedBase}${cleanRoute.slice(1)}.md` }]
-          : undefined
+          : []),
+      ]
       return {
         metadata: {
-          title: `${title} — ${SITE_NAME}`,
+          title: fullTitle,
           description,
-          ...(links ? { links } : {}),
+          meta: [
+            { property: 'og:title', content: fullTitle },
+            { property: 'og:description', content: description },
+            { property: 'og:url', content: pageUrl },
+            { name: 'twitter:title', content: fullTitle },
+            { name: 'twitter:description', content: description },
+            { name: 'twitter:url', content: pageUrl },
+          ],
+          links,
         },
         info: {
           title,

@@ -234,8 +234,8 @@ export function PropsTable(props: {
     props.partName ? `${props.partName.replaceAll('.', '')}-${propName}` : propName
 
   return (
-    <div class="my-5 flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] text-sm leading-5 text-[var(--gray-t1)]">
-      <div class="grid grid-cols-[1fr_2.5rem] border-b border-[var(--color-border)] bg-[var(--gray-s2)] text-[var(--color-foreground)] sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]">
+    <div class="my-5 flex flex-col overflow-hidden rounded-xl border border-(--color-border) text-sm leading-5 text-(--gray-t1)">
+      <div class="grid grid-cols-[1fr_2.5rem] border-b border-(--color-border) bg-(--gray-s2) text-(--color-foreground) sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]">
         <div class="flex min-h-10 items-center px-3 py-2 font-normal">{nameLabel()}</div>
         <div class="hidden min-h-10 items-center px-3 py-2 font-normal sm:flex">Type</div>
         <div class="hidden min-h-10 items-center px-3 py-2 font-normal md:flex">Default</div>
@@ -249,16 +249,16 @@ export function PropsTable(props: {
           const detailedType = () => toDetailedType(row.type)
 
           return (
-            <details class="ref-accordion-item border-b border-[var(--color-border)] last:border-b-0">
+            <details class="ref-accordion-item border-b border-(--color-border) last:border-b-0">
               <summary
                 id={anchorId()}
-                class="grid min-h-10 w-full scroll-mt-[calc(var(--header-height)+1rem)] cursor-default grid-cols-[1fr_2.5rem] items-center bg-[var(--color-content)] text-left hover:bg-[var(--color-trigger-hover)] focus-visible:(relative z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2) sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]"
+                class="grid min-h-10 w-full scroll-mt-[calc(var(--header-height)+1rem)] cursor-default grid-cols-[1fr_2.5rem] items-center bg-(--color-content) text-left hover:bg-(--color-trigger-hover) focus-visible:(relative z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2) sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]"
               >
                 <div class="min-w-0 overflow-hidden truncate px-3 py-2">
-                  <code class="font-mono text-sm leading-5 text-[var(--color-navy)]">
+                  <code class="font-mono text-sm leading-5 text-(--color-navy)">
                     {row.name}
                     <Show when={row.required}>
-                      <sup class="relative -top-1 text-[var(--poppy-t1)]" title="Required">
+                      <sup class="relative -top-1 text-(--poppy-t1)" title="Required">
                         *
                       </sup>
                     </Show>
@@ -275,16 +275,14 @@ export function PropsTable(props: {
                   <span class="min-w-0 truncate">
                     <Show
                       when={!row.required && row.defaultValue !== undefined}
-                      fallback={
-                        <code class="font-mono text-sm leading-5 text-[var(--gray-t1)]">—</code>
-                      }
+                      fallback={<code class="font-mono text-sm leading-5 text-(--gray-t1)">—</code>}
                     >
                       <HighlightedType code={row.defaultValue ?? ''} />
                     </Show>
                   </span>
                 </div>
 
-                <div class="flex items-center justify-center text-[var(--gray-t1)]">
+                <div class="flex items-center justify-center text-(--gray-t1)">
                   <svg
                     class="ref-accordion-chevron size-3 shrink-0 translate-y-px transition-transform duration-150"
                     width="10"
@@ -299,14 +297,14 @@ export function PropsTable(props: {
               </summary>
 
               <div class="ref-accordion-panel overflow-hidden">
-                <dl class="m-0 flex flex-col gap-3 p-3 text-sm leading-5 text-[var(--gray-t1)] sm:(grid grid-cols-[14rem_1fr] gap-0 p-0) md:grid-cols-[5fr_11.5fr_2.5rem]">
+                <dl class="m-0 flex flex-col gap-3 p-3 text-sm leading-5 text-(--gray-t1) sm:(grid grid-cols-[14rem_1fr] gap-0 p-0) md:grid-cols-[5fr_11.5fr_2.5rem]">
                   <div class="sm:contents">
-                    <dt class="mb-1 flex items-start font-bold text-[var(--color-foreground)] sm:(mb-0 min-h-10 px-3 py-2.5 font-normal text-[var(--gray-t1)])">
+                    <dt class="mb-1 flex items-start font-bold text-(--color-foreground) sm:(mb-0 min-h-10 px-3 py-2.5 font-normal) sm:text-(--gray-t1)">
                       Name
                     </dt>
-                    <dd class="m-0 text-[var(--color-foreground)] sm:(min-h-10 px-3 py-2.5) md:col-span-2">
+                    <dd class="m-0 text-(--color-foreground) sm:(min-h-10 px-3 py-2.5) md:col-span-2">
                       <a href={`#${anchorId()}`} class="docs-a">
-                        <code class="font-mono text-sm leading-5 text-[var(--color-blue)]">
+                        <code class="font-mono text-sm leading-5 text-(--color-blue)">
                           {row.name}
                         </code>
                       </a>
@@ -314,30 +312,30 @@ export function PropsTable(props: {
                   </div>
 
                   <Show when={row.description}>
-                    <div class="border-t border-[var(--color-border)] pt-3 sm:(contents border-0 pt-0)">
-                      <dt class="mb-1 flex items-start font-bold text-[var(--color-foreground)] sm:(mb-0 min-h-10 px-3 py-2.5 font-normal text-[var(--gray-t1)])">
+                    <div class="border-t border-(--color-border) pt-3 sm:(contents border-0 pt-0)">
+                      <dt class="mb-1 flex items-start font-bold text-(--color-foreground) sm:(mb-0 min-h-10 px-3 py-2.5 font-normal) sm:text-(--gray-t1)">
                         Description
                       </dt>
-                      <dd class="m-0 text-[var(--color-foreground)] [text-wrap:pretty] sm:(min-h-10 px-3 py-2.5) md:col-span-2">
+                      <dd class="m-0 text-(--color-foreground) [text-wrap:pretty] sm:(min-h-10 px-3 py-2.5) md:col-span-2">
                         <InlineCodeText text={row.description} />
                       </dd>
                     </div>
                   </Show>
 
-                  <div class="border-t border-[var(--color-border)] pt-3 sm:(contents border-0 pt-0)">
-                    <dt class="mb-1 flex items-start font-bold text-[var(--color-foreground)] sm:(mb-0 min-h-10 px-3 py-2.5 font-normal text-[var(--gray-t1)])">
+                  <div class="border-t border-(--color-border) pt-3 sm:(contents border-0 pt-0)">
+                    <dt class="mb-1 flex items-start font-bold text-(--color-foreground) sm:(mb-0 min-h-10 px-3 py-2.5 font-normal) sm:text-(--gray-t1)">
                       Type
                     </dt>
                     <dd class="m-0 min-w-0 sm:(min-h-10 px-3 py-2.5) md:col-span-2">
-                      <div class="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-[var(--color-border)] bg-[var(--color-content)] px-3 py-2">
+                      <div class="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-(--color-border) bg-(--color-content) px-3 py-2">
                         <HighlightedType code={detailedType()} multiline />
                       </div>
                     </dd>
                   </div>
 
                   <Show when={!row.required && row.defaultValue !== undefined}>
-                    <div class="border-t border-[var(--color-border)] pt-3 sm:(contents border-0 pt-0)">
-                      <dt class="mb-1 flex items-start font-bold text-[var(--color-foreground)] sm:(mb-0 min-h-10 px-3 py-2.5 font-normal text-[var(--gray-t1)])">
+                    <div class="border-t border-(--color-border) pt-3 sm:(contents border-0 pt-0)">
+                      <dt class="mb-1 flex items-start font-bold text-(--color-foreground) sm:(mb-0 min-h-10 px-3 py-2.5 font-normal) sm:text-(--gray-t1)">
                         Default
                       </dt>
                       <dd class="m-0 sm:(min-h-10 px-3 py-2.5) md:col-span-2">
@@ -360,28 +358,24 @@ function KeyValueReferenceTable(props: {
   rows: ReadonlyArray<AttributeRow>
 }): JSX.Element {
   return (
-    <div class="my-5 overflow-x-auto rounded-xl border border-[var(--color-border)]">
-      <table class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-[var(--gray-t1)]">
+    <div class="my-5 overflow-x-auto rounded-xl border border-(--color-border)">
+      <table class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-(--gray-t1)">
         <thead>
-          <tr class="bg-[var(--gray-s2)] text-[var(--color-foreground)]">
-            <th class="w-56 border-b border-[var(--color-border)] px-3 py-2.5 font-normal md:w-1/3">
+          <tr class="bg-(--gray-s2) text-(--color-foreground)">
+            <th class="w-56 border-b border-(--color-border) px-3 py-2.5 font-normal md:w-1/3">
               {props.label}
             </th>
-            <th class="border-b border-[var(--color-border)] px-3 py-2.5 font-normal">
-              Description
-            </th>
+            <th class="border-b border-(--color-border) px-3 py-2.5 font-normal">Description</th>
           </tr>
         </thead>
         <tbody>
           <For each={props.rows}>
             {(row) => (
               <tr class="align-top">
-                <td class="border-b border-[var(--color-border)] px-3 py-2.5 whitespace-nowrap [tr:last-child>&]:border-b-0">
-                  <code class="font-mono text-sm leading-5 text-[var(--color-navy)]">
-                    {row.name}
-                  </code>
+                <td class="border-b border-(--color-border) px-3 py-2.5 whitespace-nowrap [tr:last-child>&]:border-b-0">
+                  <code class="font-mono text-sm leading-5 text-(--color-navy)">{row.name}</code>
                 </td>
-                <td class="border-b border-[var(--color-border)] px-3 py-2.5 text-[var(--gray-t1)] [text-wrap:pretty] [tr:last-child>&]:border-b-0">
+                <td class="border-b border-(--color-border) px-3 py-2.5 text-(--gray-t1) [text-wrap:pretty] [tr:last-child>&]:border-b-0">
                   <InlineCodeText text={row.description} />
                 </td>
               </tr>

@@ -50,7 +50,7 @@ export function TreeCheckboxesDemo() {
         </Tree.ItemCheckbox>
         <Tree.ItemLabel class="ml-2 truncate" />
       </Tree.ItemRow>
-      <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
+      <Tree.Group class="h-(--tree-group-height) overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
         {renderItem}
       </Tree.Group>
     </Tree.Item>

@@ -29,7 +29,7 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
       <For each={DOCS_NAV}>
         {(section, index) => (
           <div class={index() > 0 ? 'mt-4' : ''}>
-            <div class="inline-flex py-1 font-normal text-[var(--gray-t1)]">{section.title}</div>
+            <div class="inline-flex py-1 font-normal text-(--gray-t1)">{section.title}</div>
             <ul>
               <For each={section.items}>
                 {(item) => (
@@ -39,11 +39,11 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
                       rel={item.external ? 'external' : undefined}
                       onClick={() => props.onNavigate?.()}
                       data-active={!item.external && isCurrent(item.href)}
-                      class="-ml-2 block grow rounded-md data-[active]:bg-[var(--gray-c1)] px-2 py-1.5 font-normal text-[var(--color-foreground)] select-none hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-t2)]) focus-visible:(z-1 outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
+                      class="-ml-2 block grow rounded-md data-[active]:bg-(--gray-c1) px-2 py-1.5 font-normal text-(--color-foreground) select-none hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-t2) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                     >
                       <span>{item.title}</span>
                       <Show when={item.badge}>
-                        <span class="ml-1 inline-block -translate-y-0.5 px-0.5 align-middle text-xs font-bold uppercase tracking-wider text-[var(--poppy-t1)] select-none">
+                        <span class="ml-1 inline-block -translate-y-0.5 px-0.5 align-middle text-xs font-bold uppercase tracking-wider text-(--poppy-t1) select-none">
                           {item.badge}
                         </span>
                       </Show>
@@ -103,33 +103,33 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
   )
 
   return (
-    <div class="relative z-0 flex min-h-dvh flex-col bg-[var(--color-content)] text-[var(--color-foreground)]">
+    <div class="relative z-0 flex min-h-dvh flex-col bg-(--color-content) text-(--color-foreground)">
       <Show when={!isLanding()}>
-        <header class="fixed inset-x-0 top-0 z-30 h-[var(--header-height)] bg-[var(--color-content)] xl:bg-transparent xl:pointer-events-none">
-          <div class="mx-auto flex h-full max-w-[var(--breakpoint-max-layout-width)] items-center justify-between px-6 sm:px-10 md:px-12">
+        <header class="fixed inset-x-0 top-0 z-30 h-(--header-height) bg-(--color-content) xl:bg-transparent xl:pointer-events-none">
+          <div class="mx-auto flex h-full max-w-(--breakpoint-max-layout-width) items-center justify-between px-6 sm:px-10 md:px-12">
             <div class="flex items-center gap-6 xl:pointer-events-auto">
               <a
                 href={withBase('/')}
-                class="flex items-center gap-2 rounded-md text-base font-bold tracking-tight text-[var(--color-foreground)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-4)"
+                class="flex items-center gap-2 rounded-md text-base font-bold tracking-tight text-(--color-foreground) focus-visible:(outline-2 outline-offset-4) focus-visible:outline-(--gray-t2)"
               >
                 <BrandLogo />
               </a>
             </div>
 
-            <div class="flex items-center gap-1 xl:pointer-events-auto xl:w-[var(--sidebar-width)] xl:shrink-0 xl:justify-between xl:pl-8">
+            <div class="flex items-center gap-1 xl:pointer-events-auto xl:w-(--sidebar-width) xl:shrink-0 xl:justify-between xl:pl-8">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                class="hidden items-baseline gap-1.5 rounded-md px-2 py-1 text-base leading-snug text-[var(--color-foreground)] transition-colors hover:underline hover:decoration-[var(--gray-p1)] hover:decoration-1 hover:underline-offset-2 focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2) xl:inline-flex"
+                class="hidden items-baseline gap-1.5 rounded-md px-2 py-1 text-base leading-snug text-(--color-foreground) transition-colors hover:underline hover:decoration-(--gray-p1) hover:decoration-1 hover:underline-offset-2 focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2) xl:inline-flex"
               >
                 <span>Search</span>
-                <span class="text-[var(--gray-t1)]">
+                <span class="text-(--gray-t1)">
                   (<span class="docs-shortcut-mac">⌘k</span>
                   <span class="docs-shortcut-other">Ctrl+k</span>)
                 </span>
               </button>
 
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-2.5 sm:gap-2 lg:gap-1">
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
@@ -174,10 +174,10 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
                   <Drawer.Portal>
                     <Drawer.Backdrop class="[--backdrop-opacity:0.25] fixed inset-0 z-40 bg-black backdrop-blur-xs opacity-[calc(var(--backdrop-opacity)*(1-var(--drawer-swipe-progress)))] transition-opacity duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:duration-0 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)] supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
                     <Drawer.Viewport class="fixed inset-0 z-50 flex items-stretch justify-start">
-                      <Drawer.Popup class="[--bleed:3rem] -ml-[var(--bleed)] flex h-full w-[calc(18rem+var(--bleed))] max-w-[calc(100vw-3rem+var(--bleed))] flex-col border-r border-[var(--color-border)] bg-[var(--color-content)] py-4 pl-[calc(1.5rem+var(--bleed))] pr-6 shadow-[var(--shadow-4)] outline-none overscroll-contain touch-auto [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:select-none data-[swiping]:duration-0 data-[starting-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)]">
+                      <Drawer.Popup class="[--bleed:3rem] -ml-(--bleed) flex h-full w-[calc(18rem+var(--bleed))] max-w-[calc(100vw-3rem+var(--bleed))] flex-col border-r border-(--color-border) bg-(--color-content) py-4 pl-[calc(1.5rem+var(--bleed))] pr-6 shadow-(--shadow-4) outline-none overscroll-contain touch-auto [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:select-none data-[swiping]:duration-0 data-[starting-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)]">
                         <Drawer.Content class="flex min-h-0 flex-1 flex-col">
                           <div class="mb-4 flex items-center justify-between">
-                            <Drawer.Title class="text-sm font-bold text-[var(--color-foreground)]">
+                            <Drawer.Title class="text-sm font-bold text-(--color-foreground)">
                               Navigation
                             </Drawer.Title>
                             <Drawer.Close
@@ -214,9 +214,9 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
           </main>
         }
       >
-        <div class="mx-auto flex w-full max-w-[var(--breakpoint-max-layout-width)] flex-1 pt-[var(--header-height)] lg:px-12">
-          <aside class="hidden w-[var(--sidebar-width)] shrink-0 lg:block">
-            <div class="docs-scroll fixed top-[var(--header-height)] -ml-2 h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pb-10 pl-2 pr-4">
+        <div class="mx-auto flex w-full max-w-(--breakpoint-max-layout-width) flex-1 pt-(--header-height) lg:px-12">
+          <aside class="hidden w-(--sidebar-width) shrink-0 lg:block">
+            <div class="docs-scroll fixed top-(--header-height) -ml-2 h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pb-10 pl-2 pr-4">
               <SidebarNav />
             </div>
           </aside>

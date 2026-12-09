@@ -88,7 +88,7 @@ export function AsyncAutocompleteDemo(): JSX.Element {
       <Autocomplete.Portal hidden={!statusContent()}>
         <Autocomplete.Positioner class="outline-hidden" sideOffset={4} align="start">
           <Autocomplete.Popup
-            class="w-[var(--anchor-width)] max-w-[var(--available-width)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none"
+            class="w-(--anchor-width) max-w-(--available-width) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none"
             aria-busy={isPending() ? 'true' : undefined}
           >
             <div class="max-h-[min(var(--available-height),22.5rem)] overflow-y-auto overscroll-contain py-1 scroll-pt-1 scroll-pb-1">

@@ -160,7 +160,7 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
-          <Combobox.Popup class="w-[var(--anchor-width)] max-w-[var(--available-width)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+          <Combobox.Popup class="w-(--anchor-width) max-w-(--available-width) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Combobox.Empty>
               <div class="py-3 px-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
                 No items found.
@@ -224,7 +224,7 @@ function VirtualizedList(props: {
         role="presentation"
         ref={handleScrollElementRef}
         onScroll={virtualizer.handleScroll}
-        class="h-[min(22.5rem,var(--total-size))] max-h-[var(--available-height)] overflow-auto overscroll-contain scroll-py-1"
+        class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
         style={{ '--total-size': `${virtualizer.getTotalSize()}px` }}
       >
         <div

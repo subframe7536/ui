@@ -11,7 +11,7 @@ export function CollapsibleBasicDemo() {
         Recovery keys
         <CaretRightIcon class="transition-transform duration-100 ease-[ease-out] group-data-[panel-open]:rotate-90" />
       </Collapsible.Trigger>
-      <Collapsible.Panel class="flex h-[var(--collapsible-panel-height)] flex-col justify-end overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] [&[hidden]:not([hidden='until-found'])]:hidden data-[ending-style]:h-0 data-[starting-style]:h-0">
+      <Collapsible.Panel class="flex h-(--collapsible-panel-height) flex-col justify-end overflow-hidden text-sm transition-[height] duration-150 ease-[ease-out] [&[hidden]:not([hidden='until-found'])]:hidden data-[ending-style]:h-0 data-[starting-style]:h-0">
         <div class="flex flex-col gap-2 px-3.5 py-2">
           <For each={RECOVERY_KEYS}>{(key) => <div>{key}</div>}</For>
         </div>

@@ -34,6 +34,16 @@ export function DocPage(props: DocPageProps): JSX.Element {
     const normalized = props.routePath.replace(/\/+$/, '')
     return normalized && normalized !== '/' ? withBase(`${normalized}.md`) : ''
   }
+  const sourceHref = () => {
+    const pkg = props.packagePath?.trim()
+    if (!pkg) {
+      return ''
+    }
+    const subpath = pkg.replace(/^@subf\/ui\/?/, '')
+    return subpath
+      ? `https://github.com/subframe7536/ui/tree/main/src/${subpath}`
+      : 'https://github.com/subframe7536/ui/tree/main/src'
+  }
 
   createEffect(
     () => props.headings ?? [],
@@ -69,12 +79,12 @@ export function DocPage(props: DocPageProps): JSX.Element {
       <article class="mx-auto min-w-0 w-full max-w-3xl flex-1 lg:mx-0">
         <header class="mb-6">
           <h1 class="docs-h1">{props.title}</h1>
-          <Show when={props.description || markdownHref() || props.packagePath || props.baseUiHref}>
-            <div class="-mt-3 flex flex-col items-start gap-4 text-lg leading-7 text-[var(--gray-t1)] [text-wrap:pretty]">
+          <Show when={props.description || markdownHref() || sourceHref() || props.baseUiHref}>
+            <div class="-mt-3 flex flex-col items-start gap-4 text-lg leading-7 text-(--gray-t1) [text-wrap:pretty]">
               <Show when={props.description}>
                 <p class="m-0">{props.description}</p>
               </Show>
-              <Show when={markdownHref() || props.packagePath || props.baseUiHref}>
+              <Show when={markdownHref() || sourceHref() || props.baseUiHref}>
                 <div class="flex max-w-full flex-wrap items-center gap-x-6 gap-y-0">
                   <Show when={markdownHref()}>
                     {(href) => (
@@ -83,30 +93,35 @@ export function DocPage(props: DocPageProps): JSX.Element {
                         rel="alternate external"
                         type="text/markdown"
                         aria-label="View markdown source"
-                        class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-[var(--color-foreground)] hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
+                        class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                       >
-                        <MarkdownIcon class="size-4 translate-y-[3px] text-[var(--gray-t1)]" />
+                        <MarkdownIcon class="size-4 translate-y-[3px] text-(--gray-t1)" />
                         <span>View as Markdown</span>
                       </a>
                     )}
                   </Show>
-                  <Show when={props.packagePath}>
-                    <span class="-mx-2 inline-flex items-baseline gap-1.5 px-2 py-1 text-sm leading-5 text-[var(--color-foreground)]">
-                      <span class="i-lucide:package size-3.5 translate-y-0.5 text-[var(--gray-t1)]" />
-                      <code class="font-mono text-sm text-[var(--color-foreground)]">
-                        {props.packagePath}
-                      </code>
-                    </span>
+                  <Show when={sourceHref()}>
+                    {(href) => (
+                      <a
+                        href={href()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                      >
+                        <span class="i-lucide:github size-3.5 translate-y-0.5 text-(--gray-t1)" />
+                        <span>View source</span>
+                      </a>
+                    )}
                   </Show>
                   <Show when={props.baseUiHref}>
                     <a
                       href={props.baseUiHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-[var(--color-foreground)] hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
+                      class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                     >
                       <span>Base UI reference</span>
-                      <span class="i-lucide:arrow-up-right size-3.5 translate-y-0.5 text-[var(--gray-t1)]" />
+                      <span class="i-lucide:arrow-up-right size-3.5 translate-y-0.5 text-(--gray-t1)" />
                     </a>
                   </Show>
                 </div>
@@ -120,20 +135,20 @@ export function DocPage(props: DocPageProps): JSX.Element {
         <Show when={pager().prev || pager().next}>
           <nav
             aria-label="Pagination"
-            class="mt-14 grid grid-cols-1 gap-3 border-t border-[var(--color-border)] pt-6 sm:grid-cols-2"
+            class="mt-14 grid grid-cols-1 gap-3 border-t border-(--color-border) pt-6 sm:grid-cols-2"
           >
             <div>
               <Show when={pager().prev}>
                 {(prev) => (
                   <a
                     href={withBase(prev().href)}
-                    class="group flex flex-col rounded-xl border border-[var(--color-border)] p-4 transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                    class="group flex flex-col rounded-xl border border-(--color-border) p-4 transition-colors hover:bg-(--gray-s2) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
                   >
-                    <span class="flex items-center gap-1 text-sm text-[var(--gray-t1)]">
+                    <span class="flex items-center gap-1 text-sm text-(--gray-t1)">
                       <span class="i-lucide:arrow-left size-3.5 transition-transform group-hover:-translate-x-0.5" />
                       <span>Previous</span>
                     </span>
-                    <span class="mt-1 text-sm font-medium text-[var(--color-foreground)]">
+                    <span class="mt-1 text-sm font-medium text-(--color-foreground)">
                       {prev().title}
                     </span>
                   </a>
@@ -145,13 +160,13 @@ export function DocPage(props: DocPageProps): JSX.Element {
                 {(next) => (
                   <a
                     href={withBase(next().href)}
-                    class="group flex flex-col items-end rounded-xl border border-[var(--color-border)] p-4 text-right transition-colors hover:bg-[var(--gray-s2)] focus-visible:(outline-2 outline-[var(--gray-t2)] outline-offset-2)"
+                    class="group flex flex-col items-end rounded-xl border border-(--color-border) p-4 text-right transition-colors hover:bg-(--gray-s2) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
                   >
-                    <span class="flex items-center gap-1 text-sm text-[var(--gray-t1)]">
+                    <span class="flex items-center gap-1 text-sm text-(--gray-t1)">
                       <span>Next</span>
                       <span class="i-lucide:arrow-right size-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
-                    <span class="mt-1 text-sm font-medium text-[var(--color-foreground)]">
+                    <span class="mt-1 text-sm font-medium text-(--color-foreground)">
                       {next().title}
                     </span>
                   </a>
@@ -163,12 +178,12 @@ export function DocPage(props: DocPageProps): JSX.Element {
       </article>
 
       <Show when={(props.headings?.length ?? 0) > 0}>
-        <div class="hidden w-[var(--sidebar-width)] shrink-0 pl-8 xl:block">
+        <div class="hidden w-(--sidebar-width) shrink-0 pl-8 xl:block">
           <nav
             aria-label="On this page"
-            class="docs-scroll fixed top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pt-1 pb-6 text-sm leading-snug"
+            class="docs-scroll fixed top-(--header-height) max-h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pt-1 pb-6 text-sm leading-snug"
           >
-            <ul class="flex flex-col items-start text-[var(--gray-t1)]">
+            <ul class="flex flex-col items-start text-(--gray-t1)">
               <li>
                 <a
                   href="#"
@@ -190,7 +205,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
                       window.location.pathname + window.location.search,
                     )
                   }}
-                  class="inline-flex rounded-md px-2 py-1 text-[var(--gray-t1)] hover:(underline decoration-[var(--gray-p1)] decoration-1 underline-offset-2) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)"
+                  class="inline-flex rounded-md px-2 py-1 text-(--gray-t1) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                 >
                   (Top)
                 </a>
@@ -204,8 +219,8 @@ export function DocPage(props: DocPageProps): JSX.Element {
                         href={`#${heading.slug}`}
                         class={
                           isActive()
-                            ? 'inline-flex rounded-md px-2 py-1 font-medium text-[var(--color-foreground)] hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-p1)]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
-                            : 'inline-flex rounded-md px-2 py-1 text-[var(--gray-t1)] hover:(underline decoration-1 underline-offset-2 decoration-[var(--gray-p1)]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-2)'
+                            ? 'inline-flex rounded-md px-2 py-1 font-medium text-(--color-foreground) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)'
+                            : 'inline-flex rounded-md px-2 py-1 text-(--gray-t1) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)'
                         }
                       >
                         {heading.text}
