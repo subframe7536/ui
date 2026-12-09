@@ -45,6 +45,9 @@
       "button": [
         "./dist/button.d.mts"
       ],
+      "calendar": [
+        "./dist/calendar.d.mts"
+      ],
       "checkbox": [
         "./dist/checkbox.d.mts"
       ],
@@ -194,6 +197,11 @@
       "types": "./dist/button.d.mts",
       "solid": "./dist/button.jsx",
       "default": "./dist/button.mjs"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.mts",
+      "solid": "./dist/calendar.jsx",
+      "default": "./dist/calendar.mjs"
     },
     "./checkbox": {
       "types": "./dist/checkbox.d.mts",

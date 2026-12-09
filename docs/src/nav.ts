@@ -47,6 +47,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Autocomplete', href: '/components/autocomplete' },
       { title: 'Avatar', href: '/components/avatar' },
       { title: 'Button', href: '/components/button' },
+      { title: 'Calendar', href: '/components/calendar' },
       { title: 'Checkbox', href: '/components/checkbox' },
       { title: 'Checkbox Group', href: '/components/checkbox-group' },
       { title: 'Collapsible', href: '/components/collapsible' },

@@ -1,0 +1,204 @@
+---
+title: Calendar
+description: An accessible, headless calendar primitive supporting single, multiple, and range selection, multi-month layouts, day/month/year views, and week numbers.
+section: Components
+package: '@subf/ui/calendar'
+---
+
+import { CalendarBasicDemo } from './demos/basic'
+import { CalendarControlledDemo } from './demos/controlled'
+import { CalendarDatePickerDemo } from './demos/date-picker'
+import { CalendarDisabledDatesDemo } from './demos/disabled-dates'
+import { CalendarLocaleDemo } from './demos/locale'
+import { CalendarMultiMonthDemo } from './demos/multi-month'
+import { CalendarMultipleDemo } from './demos/multiple'
+import { CalendarRangeDemo } from './demos/range'
+import { CalendarViewsDemo } from './demos/views'
+import { CalendarWeekNumbersDemo } from './demos/week-numbers'
+
+<Demo preview={<CalendarBasicDemo />} title="Calendar.tsx" />
+
+## Usage guidelines
+
+- **Pass an explicit `today` prop for SSR**: Because the server and client may run in different timezones, pass a deterministic `today` (`CalendarDate`) when server-rendering to prevent hydration mismatches.
+- **Form controls must have an accessible name**: Wrap `<Calendar.Root>` in [Field](/components/field) with a `<Field.Label>`, or provide an `aria-label` / `aria-labelledby` on `<Calendar.Root>`. See the [forms guide](/handbook/forms).
+- **Distinguish disabled vs. unavailable dates**: Use `minDate`, `maxDate`, or `isDateDisabled` for out-of-bounds dates, and `isDateUnavailable` for booked or blackout dates that stay keyboard-focusable so screen readers can announce their status while blocking selection.
+- **Use `Calendar.ViewTrigger` for distant dates**: When users pick dates far from the current month (such as birthdates or schedules across years), compose `Calendar.ViewTrigger` with `Calendar.Grid` (`view="month"` and `view="year"`) so they can jump directly instead of stepping month by month.
+- **Compose with Popover for date pickers**: Keep `<Calendar.Root>` focused on calendar selection and wrap it inside [Popover](/components/popover) when you need a dropdown date picker.
+
+## Anatomy
+
+Import the component parts and compose `Calendar.Header`, `Calendar.Grid`, `Calendar.Cell`, and `Calendar.CellTrigger` inside `Calendar.Root`:
+
+```tsx title="Anatomy"
+import { Calendar } from '@subf/ui/calendar'
+import { For } from 'solid-js'
+
+export default () => (
+  <Calendar.Root>
+    {(calendar) => (
+      <>
+        <Calendar.Header>
+          <Calendar.PrevTrigger>
+            <ChevronLeftIcon />
+          </Calendar.PrevTrigger>
+          <Calendar.ViewTrigger>
+            <Calendar.Heading />
+          </Calendar.ViewTrigger>
+          <Calendar.NextTrigger>
+            <ChevronRightIcon />
+          </Calendar.NextTrigger>
+        </Calendar.Header>
+
+        <Calendar.Grid>
+          <Calendar.GridHead>
+            <Calendar.GridHeadRow>
+              <For each={calendar.weekdays()}>{(day) => <Calendar.HeadCell weekday={day} />}</For>
+            </Calendar.GridHeadRow>
+          </Calendar.GridHead>
+
+          <Calendar.GridBody>
+            <For each={calendar.months()[0]!.weeks}>
+              {(week) => (
+                <Calendar.GridRow>
+                  <For each={week.days}>
+                    {(date) => (
+                      <Calendar.Cell date={date}>
+                        <Calendar.CellTrigger />
+                      </Calendar.Cell>
+                    )}
+                  </For>
+                </Calendar.GridRow>
+              )}
+            </For>
+          </Calendar.GridBody>
+        </Calendar.Grid>
+      </>
+    )}
+  </Calendar.Root>
+)
+```
+
+## Examples
+
+### Range selection
+
+Set `mode="range"` to select an inclusive `{ start, end }` range with hover preview (`data-highlighted`) and `Escape` cancellation.
+
+<Demo preview={<CalendarRangeDemo />} title="CalendarRange.tsx" />
+
+### Multiple selection
+
+Set `mode="multiple"` to toggle multiple dates, optionally constrained by `minSelection` and `maxSelection`.
+
+<Demo preview={<CalendarMultipleDemo />} title="CalendarMultiple.tsx" />
+
+### Multi-month layout
+
+Use `numberOfMonths={2}` with `pagedNavigation` and `fixedWeeks` for side-by-side month grids.
+
+<Demo preview={<CalendarMultiMonthDemo />} title="CalendarMultiMonth.tsx" />
+
+### Day, month, and year views
+
+Use `Calendar.ViewTrigger` together with `Calendar.Grid` (`view="day"`, `view="month"`, `view="year"`) to drill up and down between days, months, and years.
+
+<Demo preview={<CalendarViewsDemo />} title="CalendarViews.tsx" />
+
+### Localization
+
+Pass a BCP 47 `locale` string (such as `zh-CN` or `en-US`) to localize month headings, weekday labels, accessible date names, and the default start of the week.
+
+<Demo preview={<CalendarLocaleDemo />} title="CalendarLocale.tsx" />
+
+### Week numbers
+
+Render `Calendar.WeekNumber` at the start of each `Calendar.GridRow` to display ISO 8601 (when `weekStartsOn={1}`) or locale-aligned week numbers.
+
+<Demo preview={<CalendarWeekNumbersDemo />} title="CalendarWeekNumbers.tsx" />
+
+### Disabled and unavailable dates
+
+Constrain selectable dates with `minDate`, `maxDate`, `isDateDisabled`, and `isDateUnavailable`.
+
+<Demo preview={<CalendarDisabledDatesDemo />} title="CalendarDisabledDates.tsx" />
+
+### Controlled value and imperative actions
+
+Control selection with `value` / `onValueChange` and invoke imperative helpers via `actionsRef`.
+
+<Demo preview={<CalendarControlledDemo />} title="CalendarControlled.tsx" />
+
+### Composing a date picker with Popover
+
+Combine `Calendar` with `Popover` to build a custom date picker dropdown.
+
+<Demo preview={<CalendarDatePickerDemo />} title="CalendarDatePicker.tsx" />
+
+## API reference
+
+import { TypesCalendar } from './types'
+
+### Root
+
+<TypesCalendar.Root />
+
+### Header
+
+<TypesCalendar.Header />
+
+### Heading
+
+<TypesCalendar.Heading />
+
+### ViewTrigger
+
+<TypesCalendar.ViewTrigger />
+
+### PrevTrigger
+
+<TypesCalendar.PrevTrigger />
+
+### NextTrigger
+
+<TypesCalendar.NextTrigger />
+
+### Grid
+
+<TypesCalendar.Grid />
+
+### GridHead
+
+<TypesCalendar.GridHead />
+
+### GridHeadRow
+
+<TypesCalendar.GridHeadRow />
+
+### HeadCell
+
+<TypesCalendar.HeadCell />
+
+### GridBody
+
+<TypesCalendar.GridBody />
+
+### GridRow
+
+<TypesCalendar.GridRow />
+
+### WeekNumber
+
+<TypesCalendar.WeekNumber />
+
+### Cell
+
+<TypesCalendar.Cell />
+
+### CellTrigger
+
+<TypesCalendar.CellTrigger />
+
+### useCalendar
+
+<TypesCalendar.useCalendar />
