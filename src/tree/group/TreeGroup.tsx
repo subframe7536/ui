@@ -18,7 +18,7 @@ export interface TreeGroupState extends Record<string, unknown> {
   disabled: boolean
 }
 
-export interface TreeGroupProps extends BaseUIComponentProps<'ul', TreeGroup.State> {
+export interface TreeGroupProps extends BaseUIComponentProps<'div', TreeGroup.State> {
   /**
    * Whether to keep the nested child group mounted in the DOM while closed.
    * Overrides `keepMounted` on `Tree.Root`.
@@ -34,7 +34,7 @@ export interface TreeGroupProps extends BaseUIComponentProps<'ul', TreeGroup.Sta
 /**
  * Renders the nested `role="group"` child list of a `Tree.Item`.
  * Optional: when omitted inside `Tree.Item`, a default `role="group"` list is rendered automatically.
- * Renders a `<ul>` element.
+ * Renders a `<div>` element.
  */
 export function TreeGroup(props: TreeGroupProps): JSX.Element {
   const rootContext = useTreeRootContext()
@@ -77,7 +77,7 @@ export function TreeGroup(props: TreeGroupProps): JSX.Element {
   return (
     <Show when={shouldRender()}>
       <Render
-        defaultTag="ul"
+        defaultTag="div"
         state={state}
         role="group"
         hidden={itemContext.item.open ? undefined : hiddenUntilFound() ? 'until-found' : true}

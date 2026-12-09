@@ -68,7 +68,7 @@ export interface TreeItemState extends Record<string, unknown> {
   focused: boolean
 }
 
-export interface TreeItemProps<T = unknown> extends BaseUIComponentProps<'li', TreeItem.State> {
+export interface TreeItemProps<T = unknown> extends BaseUIComponentProps<'div', TreeItem.State> {
   /**
    * The tree item instance received from `Tree.Root`'s `children` render function.
    */
@@ -78,7 +78,7 @@ export interface TreeItemProps<T = unknown> extends BaseUIComponentProps<'li', T
 /**
  * Renders a single `role="treeitem"` node and, for open branches, its nested
  * `role="group"` child list (automatically unless a `Tree.Group` child is provided).
- * Renders an `<li>` element.
+ * Renders a `<div>` element.
  */
 export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
   const rootContext = useTreeRootContext()
@@ -179,7 +179,7 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
       }}
     >
       <Render
-        defaultTag="li"
+        defaultTag="div"
         state={state}
         role="treeitem"
         aria-label={props.item.label}

@@ -68,12 +68,14 @@ describe('<Tree.Root />', () => {
       ))
 
       const tree = getByRole('tree')
+      expect(tree.tagName).toBe('DIV')
       expect(tree.getAttribute('aria-label')).toBe('Files')
       expect(tree.getAttribute('data-selection-mode')).toBe('single')
       expect(tree.getAttribute('aria-multiselectable')).toBeNull()
 
       const srcItem = getTreeItem(container, 'src')
       const pkgItem = getTreeItem(container, 'package.json')
+      expect(srcItem.tagName).toBe('DIV')
       expect(srcItem.getAttribute('aria-level')).toBe('1')
       expect(srcItem.getAttribute('aria-posinset')).toBe('1')
       expect(srcItem.getAttribute('aria-setsize')).toBe('3')
@@ -98,6 +100,7 @@ describe('<Tree.Root />', () => {
       expect(srcItem.hasAttribute('data-closed')).toBe(false)
       expect(srcItem.hasAttribute('data-selected')).toBe(true)
 
+      expect(srcItem.querySelector(':scope > [role="group"]')?.tagName).toBe('DIV')
       const componentsItem = getTreeItem(container, 'components')
       expect(componentsItem.getAttribute('aria-level')).toBe('2')
       expect(componentsItem.getAttribute('aria-posinset')).toBe('1')

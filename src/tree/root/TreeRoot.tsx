@@ -104,7 +104,7 @@ export interface TreeRootActions<T = unknown> {
 }
 
 export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'single'> extends Omit<
-  BaseUIComponentProps<'ul', TreeRoot.State>,
+  BaseUIComponentProps<'div', TreeRoot.State>,
   'children'
 > {
   /**
@@ -268,7 +268,7 @@ function DefaultTreeItem<T>(props: { item: TreeItemInstance<T> }): JSX.Element {
 /**
  * Groups all parts of an accessible hierarchical tree view with keyboard navigation,
  * expansion, single/multi selection, cascading checkboxes, and lazy loading.
- * Renders a `<ul>` element with `role="tree"`.
+ * Renders a `<div>` element with `role="tree"`.
  */
 export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>(
   props: TreeRootProps<T, Mode>,
@@ -420,7 +420,7 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
       }}
     >
       <Render
-        defaultTag="ul"
+        defaultTag="div"
         state={state}
         role="tree"
         aria-disabled={props.disabled ? 'true' : undefined}
