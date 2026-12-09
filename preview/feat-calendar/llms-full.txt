@@ -4484,6 +4484,1151 @@ export function ButtonLoadingDemo() {
 
 <TypesButton />
 
+### Calendar
+
+An accessible, headless calendar primitive supporting single, multiple, and range selection, multi-month layouts, day/month/year views, and week numbers.
+
+```tsx title="Calendar.tsx"
+import { Calendar } from '@subf/ui/calendar'
+import type { CalendarDate } from '@subf/ui/calendar'
+import { For } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-semibold data-[today]:underline data-[selected]:bg-neutral-900 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarBasicDemo() {
+  return (
+    <Calendar.Root
+      today={TODAY}
+      defaultValue={TODAY}
+      locale="en-US"
+      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+    >
+      {(calendar) => (
+        <>
+          <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+          </Calendar.Header>
+
+          <Calendar.Grid class="border-collapse">
+            <Calendar.GridHead>
+              <Calendar.GridHeadRow>
+                <For each={calendar.weekdays()}>
+                  {(day) => (
+                    <Calendar.HeadCell
+                      weekday={day}
+                      class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                    />
+                  )}
+                </For>
+              </Calendar.GridHeadRow>
+            </Calendar.GridHead>
+
+            <Calendar.GridBody>
+              <For each={calendar.months()[0]!.weeks}>
+                {(week) => (
+                  <Calendar.GridRow>
+                    <For each={week.days}>
+                      {(date) => (
+                        <Calendar.Cell date={date} class="p-0.5 text-center">
+                          <Calendar.CellTrigger class={CELL_BTN} />
+                        </Calendar.Cell>
+                      )}
+                    </For>
+                  </Calendar.GridRow>
+                )}
+              </For>
+            </Calendar.GridBody>
+          </Calendar.Grid>
+        </>
+      )}
+    </Calendar.Root>
+  )
+}
+```
+
+#### Anatomy
+
+Import the component parts and compose `Calendar.Header`, `Calendar.Grid`, `Calendar.Cell`, and `Calendar.CellTrigger` inside `Calendar.Root`:
+
+```tsx title="Anatomy"
+import { Calendar } from '@subf/ui/calendar'
+import { For } from 'solid-js'
+
+export default () => (
+  <Calendar.Root>
+    {(calendar) => (
+      <>
+        <Calendar.Header>
+          <Calendar.PrevTrigger>‹</Calendar.PrevTrigger>
+          <Calendar.ViewTrigger>
+            <Calendar.Heading />
+          </Calendar.ViewTrigger>
+          <Calendar.NextTrigger>›</Calendar.NextTrigger>
+        </Calendar.Header>
+
+        <Calendar.Grid>
+          <Calendar.GridHead>
+            <Calendar.GridHeadRow>
+              <For each={calendar.weekdays()}>{(day) => <Calendar.HeadCell weekday={day} />}</For>
+            </Calendar.GridHeadRow>
+          </Calendar.GridHead>
+
+          <Calendar.GridBody>
+            <For each={calendar.months()[0]!.weeks}>
+              {(week) => (
+                <Calendar.GridRow>
+                  <For each={week.days}>
+                    {(date) => (
+                      <Calendar.Cell date={date}>
+                        <Calendar.CellTrigger />
+                      </Calendar.Cell>
+                    )}
+                  </For>
+                </Calendar.GridRow>
+              )}
+            </For>
+          </Calendar.GridBody>
+        </Calendar.Grid>
+      </>
+    )}
+  </Calendar.Root>
+)
+```
+
+#### Examples
+
+##### Range selection
+
+Set `mode="range"` to select an inclusive `{ start, end }` range with hover preview (`data-highlighted`) and `Escape` cancellation.
+
+```tsx title="CalendarRange.tsx"
+import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
+import type { CalendarDate, CalendarDateRange } from '@subf/ui/calendar'
+import { For, createSignal } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[in-range]:rounded-none data-[in-range]:bg-neutral-100 data-[highlighted]:bg-neutral-100 data-[range-start]:rounded-l-md data-[range-start]:bg-neutral-900 data-[range-start]:text-white data-[range-end]:rounded-r-md data-[range-end]:bg-neutral-900 data-[range-end]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[in-range]:bg-neutral-800 dark:data-[highlighted]:bg-neutral-800 dark:data-[range-start]:bg-white dark:data-[range-start]:text-neutral-950 dark:data-[range-end]:bg-white dark:data-[range-end]:text-neutral-950'
+
+export function CalendarRangeDemo() {
+  const [range, setRange] = createSignal<CalendarDateRange | null>({
+    start: { year: 2026, month: 12, day: 10 },
+    end: { year: 2026, month: 12, day: 16 },
+  })
+
+  return (
+    <div class="flex flex-col items-start gap-3">
+      <Calendar.Root
+        mode="range"
+        today={TODAY}
+        locale="en-US"
+        value={range()}
+        onValueChange={setRange}
+        class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      >
+        {(calendar) => (
+          <>
+            <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            </Calendar.Header>
+
+            <Calendar.Grid class="border-collapse">
+              <Calendar.GridHead>
+                <Calendar.GridHeadRow>
+                  <For each={calendar.weekdays()}>
+                    {(day) => (
+                      <Calendar.HeadCell
+                        weekday={day}
+                        class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                      />
+                    )}
+                  </For>
+                </Calendar.GridHeadRow>
+              </Calendar.GridHead>
+              <Calendar.GridBody>
+                <For each={calendar.months()[0]!.weeks}>
+                  {(week) => (
+                    <Calendar.GridRow>
+                      <For each={week.days}>
+                        {(date) => (
+                          <Calendar.Cell date={date} class="p-0 text-center">
+                            <Calendar.CellTrigger class={CELL_BTN} />
+                          </Calendar.Cell>
+                        )}
+                      </For>
+                    </Calendar.GridRow>
+                  )}
+                </For>
+              </Calendar.GridBody>
+            </Calendar.Grid>
+          </>
+        )}
+      </Calendar.Root>
+
+      <div class="text-xs text-neutral-600 dark:text-neutral-400">
+        Range:{' '}
+        {range()
+          ? `${formatCalendarDate(range()!.start)} → ${range()!.end ? formatCalendarDate(range()!.end!) : '…'}`
+          : 'None'}
+      </div>
+    </div>
+  )
+}
+```
+
+##### Multiple selection
+
+Set `mode="multiple"` to toggle multiple dates, optionally constrained by `minSelection` and `maxSelection`.
+
+```tsx title="CalendarMultiple.tsx"
+import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
+import type { CalendarDate } from '@subf/ui/calendar'
+import { For, createSignal } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarMultipleDemo() {
+  const [dates, setDates] = createSignal<Array<CalendarDate>>([
+    { year: 2026, month: 12, day: 5 },
+    { year: 2026, month: 12, day: 9 },
+    { year: 2026, month: 12, day: 18 },
+  ])
+
+  return (
+    <div class="flex flex-col items-start gap-3">
+      <Calendar.Root
+        mode="multiple"
+        today={TODAY}
+        locale="en-US"
+        value={dates()}
+        onValueChange={setDates}
+        maxSelection={5}
+        class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      >
+        {(calendar) => (
+          <>
+            <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            </Calendar.Header>
+
+            <Calendar.Grid class="border-collapse">
+              <Calendar.GridHead>
+                <Calendar.GridHeadRow>
+                  <For each={calendar.weekdays()}>
+                    {(day) => (
+                      <Calendar.HeadCell
+                        weekday={day}
+                        class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                      />
+                    )}
+                  </For>
+                </Calendar.GridHeadRow>
+              </Calendar.GridHead>
+              <Calendar.GridBody>
+                <For each={calendar.months()[0]!.weeks}>
+                  {(week) => (
+                    <Calendar.GridRow>
+                      <For each={week.days}>
+                        {(date) => (
+                          <Calendar.Cell date={date} class="p-0.5 text-center">
+                            <Calendar.CellTrigger class={CELL_BTN} />
+                          </Calendar.Cell>
+                        )}
+                      </For>
+                    </Calendar.GridRow>
+                  )}
+                </For>
+              </Calendar.GridBody>
+            </Calendar.Grid>
+          </>
+        )}
+      </Calendar.Root>
+
+      <div class="text-xs text-neutral-600 dark:text-neutral-400">
+        Selected ({dates().length}/5): {dates().map(formatCalendarDate).join(', ') || 'None'}
+      </div>
+    </div>
+  )
+}
+```
+
+##### Multi-month layout
+
+Use `numberOfMonths={2}` with `pagedNavigation` and `fixedWeeks` for side-by-side month grids.
+
+```tsx title="CalendarMultiMonth.tsx"
+import { Calendar } from '@subf/ui/calendar'
+import type { CalendarDate, CalendarDateRange } from '@subf/ui/calendar'
+import { For, createSignal } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:invisible data-[in-range]:rounded-none data-[in-range]:bg-neutral-100 data-[highlighted]:bg-neutral-100 data-[range-start]:rounded-l-md data-[range-start]:bg-neutral-900 data-[range-start]:text-white data-[range-end]:rounded-r-md data-[range-end]:bg-neutral-900 data-[range-end]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[in-range]:bg-neutral-800 dark:data-[highlighted]:bg-neutral-800 dark:data-[range-start]:bg-white dark:data-[range-start]:text-neutral-950 dark:data-[range-end]:bg-white dark:data-[range-end]:text-neutral-950'
+
+export function CalendarMultiMonthDemo() {
+  const [range, setRange] = createSignal<CalendarDateRange | null>({
+    start: { year: 2026, month: 12, day: 22 },
+    end: { year: 2027, month: 1, day: 5 },
+  })
+
+  return (
+    <Calendar.Root
+      mode="range"
+      numberOfMonths={2}
+      pagedNavigation
+      fixedWeeks
+      today={TODAY}
+      locale="en-US"
+      value={range()}
+      onValueChange={setRange}
+      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+    >
+      {(calendar) => (
+        <>
+          <Calendar.Header class="mb-4 flex items-center justify-between gap-2">
+            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+          </Calendar.Header>
+
+          <div class="flex flex-wrap gap-6">
+            <For each={calendar.months()}>
+              {(month, index) => (
+                <div>
+                  <Calendar.Heading
+                    monthIndex={index()}
+                    class="mb-2 text-center text-xs font-medium text-neutral-600 dark:text-neutral-400"
+                  />
+                  <Calendar.Grid monthIndex={index()} class="border-collapse">
+                    <Calendar.GridHead>
+                      <Calendar.GridHeadRow>
+                        <For each={calendar.weekdays()}>
+                          {(day) => (
+                            <Calendar.HeadCell
+                              weekday={day}
+                              class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                            />
+                          )}
+                        </For>
+                      </Calendar.GridHeadRow>
+                    </Calendar.GridHead>
+                    <Calendar.GridBody>
+                      <For each={month.weeks}>
+                        {(week) => (
+                          <Calendar.GridRow>
+                            <For each={week.days}>
+                              {(date) => (
+                                <Calendar.Cell date={date} class="p-0 text-center">
+                                  <Calendar.CellTrigger class={CELL_BTN} />
+                                </Calendar.Cell>
+                              )}
+                            </For>
+                          </Calendar.GridRow>
+                        )}
+                      </For>
+                    </Calendar.GridBody>
+                  </Calendar.Grid>
+                </div>
+              )}
+            </For>
+          </div>
+        </>
+      )}
+    </Calendar.Root>
+  )
+}
+```
+
+##### Day, month, and year views
+
+Use `Calendar.ViewTrigger` together with `Calendar.Grid` (`view="day"`, `view="month"`, `view="year"`) to drill up and down between days, months, and years.
+
+```tsx title="CalendarViews.tsx"
+import { Calendar } from '@subf/ui/calendar'
+import type { CalendarDate } from '@subf/ui/calendar'
+import { For } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const DAY_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+const PERIOD_BTN =
+  'inline-flex h-10 w-20 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[selected]:bg-neutral-900 data-[selected]:text-white data-[today]:font-semibold dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarViewsDemo() {
+  return (
+    <Calendar.Root
+      today={TODAY}
+      defaultValue={TODAY}
+      locale="en-US"
+      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+    >
+      {(calendar) => (
+        <>
+          <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.ViewTrigger class="rounded-md px-2.5 py-1 text-sm font-semibold text-neutral-900 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-60 dark:text-neutral-100 dark:hover:bg-neutral-800" />
+            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+          </Calendar.Header>
+
+          <Calendar.Grid view="day" class="border-collapse">
+            <Calendar.GridHead>
+              <Calendar.GridHeadRow>
+                <For each={calendar.weekdays()}>
+                  {(day) => (
+                    <Calendar.HeadCell
+                      weekday={day}
+                      class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                    />
+                  )}
+                </For>
+              </Calendar.GridHeadRow>
+            </Calendar.GridHead>
+            <Calendar.GridBody>
+              <For each={calendar.months()[0]!.weeks}>
+                {(week) => (
+                  <Calendar.GridRow>
+                    <For each={week.days}>
+                      {(date) => (
+                        <Calendar.Cell date={date} class="p-0.5 text-center">
+                          <Calendar.CellTrigger class={DAY_BTN} />
+                        </Calendar.Cell>
+                      )}
+                    </For>
+                  </Calendar.GridRow>
+                )}
+              </For>
+            </Calendar.GridBody>
+          </Calendar.Grid>
+
+          <Calendar.Grid view="month" class="border-collapse">
+            <Calendar.GridBody>
+              <For each={calendar.monthRows()}>
+                {(row) => (
+                  <Calendar.GridRow>
+                    <For each={row}>
+                      {(item) => (
+                        <Calendar.Cell date={item.date} class="p-1 text-center">
+                          <Calendar.CellTrigger class={PERIOD_BTN}>
+                            {item.shortLabel}
+                          </Calendar.CellTrigger>
+                        </Calendar.Cell>
+                      )}
+                    </For>
+                  </Calendar.GridRow>
+                )}
+              </For>
+            </Calendar.GridBody>
+          </Calendar.Grid>
+
+          <Calendar.Grid view="year" class="border-collapse">
+            <Calendar.GridBody>
+              <For each={calendar.yearRows()}>
+                {(row) => (
+                  <Calendar.GridRow>
+                    <For each={row}>
+                      {(item) => (
+                        <Calendar.Cell date={item.date} class="p-1 text-center">
+                          <Calendar.CellTrigger class={PERIOD_BTN}>
+                            {item.label}
+                          </Calendar.CellTrigger>
+                        </Calendar.Cell>
+                      )}
+                    </For>
+                  </Calendar.GridRow>
+                )}
+              </For>
+            </Calendar.GridBody>
+          </Calendar.Grid>
+        </>
+      )}
+    </Calendar.Root>
+  )
+}
+```
+
+##### Week numbers
+
+Render `Calendar.WeekNumber` at the start of each `Calendar.GridRow` to display ISO 8601 (when `weekStartsOn={1}`) or locale-aligned week numbers.
+
+```tsx title="CalendarWeekNumbers.tsx"
+import { Calendar } from '@subf/ui/calendar'
+import type { CalendarDate } from '@subf/ui/calendar'
+import { For } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarWeekNumbersDemo() {
+  return (
+    <Calendar.Root
+      today={TODAY}
+      defaultValue={TODAY}
+      weekStartsOn={1}
+      locale="en-US"
+      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+    >
+      {(calendar) => (
+        <>
+          <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+          </Calendar.Header>
+
+          <Calendar.Grid class="border-collapse">
+            <Calendar.GridHead>
+              <Calendar.GridHeadRow>
+                <Calendar.HeadCell class="h-8 w-8 border-r border-neutral-200 pr-1.5 text-center text-xs font-medium text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
+                  Wk
+                </Calendar.HeadCell>
+                <For each={calendar.weekdays()}>
+                  {(day) => (
+                    <Calendar.HeadCell
+                      weekday={day}
+                      class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                    />
+                  )}
+                </For>
+              </Calendar.GridHeadRow>
+            </Calendar.GridHead>
+            <Calendar.GridBody>
+              <For each={calendar.months()[0]!.weeks}>
+                {(week) => (
+                  <Calendar.GridRow>
+                    <Calendar.WeekNumber
+                      weekNumber={week.weekNumber}
+                      class="w-8 border-r border-neutral-200 pr-1.5 text-center text-xs font-normal text-neutral-400 dark:border-neutral-800 dark:text-neutral-500"
+                    />
+                    <For each={week.days}>
+                      {(date) => (
+                        <Calendar.Cell date={date} class="p-0.5 text-center">
+                          <Calendar.CellTrigger class={CELL_BTN} />
+                        </Calendar.Cell>
+                      )}
+                    </For>
+                  </Calendar.GridRow>
+                )}
+              </For>
+            </Calendar.GridBody>
+          </Calendar.Grid>
+        </>
+      )}
+    </Calendar.Root>
+  )
+}
+```
+
+##### Disabled and unavailable dates
+
+Constrain selectable dates with `minDate`, `maxDate`, `isDateDisabled`, and `isDateUnavailable`.
+
+```tsx title="CalendarDisabledDates.tsx"
+import { Calendar } from '@subf/ui/calendar'
+import type { CalendarDate } from '@subf/ui/calendar'
+import { For } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+const UNAVAILABLE_DAYS = new Set([12, 13, 24, 25])
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-35 data-[unavailable]:cursor-not-allowed data-[unavailable]:line-through data-[unavailable]:opacity-50 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarDisabledDatesDemo() {
+  return (
+    <Calendar.Root
+      today={TODAY}
+      locale="en-US"
+      minDate={{ year: 2026, month: 12, day: 1 }}
+      maxDate={{ year: 2026, month: 12, day: 31 }}
+      isDateDisabled={(d) => d.day < 5}
+      isDateUnavailable={(d) => d.month === 12 && UNAVAILABLE_DAYS.has(d.day)}
+      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+    >
+      {(calendar) => (
+        <>
+          <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+          </Calendar.Header>
+
+          <Calendar.Grid class="border-collapse">
+            <Calendar.GridHead>
+              <Calendar.GridHeadRow>
+                <For each={calendar.weekdays()}>
+                  {(day) => (
+                    <Calendar.HeadCell
+                      weekday={day}
+                      class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                    />
+                  )}
+                </For>
+              </Calendar.GridHeadRow>
+            </Calendar.GridHead>
+            <Calendar.GridBody>
+              <For each={calendar.months()[0]!.weeks}>
+                {(week) => (
+                  <Calendar.GridRow>
+                    <For each={week.days}>
+                      {(date) => (
+                        <Calendar.Cell date={date} class="p-0.5 text-center">
+                          <Calendar.CellTrigger class={CELL_BTN} />
+                        </Calendar.Cell>
+                      )}
+                    </For>
+                  </Calendar.GridRow>
+                )}
+              </For>
+            </Calendar.GridBody>
+          </Calendar.Grid>
+        </>
+      )}
+    </Calendar.Root>
+  )
+}
+```
+
+##### Controlled value and imperative actions
+
+Control selection with `value` / `onValueChange` and invoke imperative helpers via `actionsRef`.
+
+```tsx title="CalendarControlled.tsx"
+import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
+import type { CalendarDate, CalendarRootActions } from '@subf/ui/calendar'
+import { For, createSignal } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarControlledDemo() {
+  const [value, setValue] = createSignal<CalendarDate | null>(TODAY)
+  let actions: CalendarRootActions | undefined
+
+  return (
+    <div class="flex flex-col items-start gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          onClick={() => {
+            setValue(TODAY)
+            actions?.navigateToToday()
+          }}
+        >
+          Jump to today
+        </button>
+        <button
+          type="button"
+          class="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          onClick={() => actions?.clear()}
+        >
+          Clear
+        </button>
+        <span class="text-xs text-neutral-600 dark:text-neutral-400">
+          Value: {value() ? formatCalendarDate(value()!) : 'null'}
+        </span>
+      </div>
+
+      <Calendar.Root
+        today={TODAY}
+        locale="en-US"
+        value={value()}
+        onValueChange={setValue}
+        deselectable
+        actionsRef={(a) => {
+          actions = a
+        }}
+        class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      >
+        {(calendar) => (
+          <>
+            <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            </Calendar.Header>
+
+            <Calendar.Grid class="border-collapse">
+              <Calendar.GridHead>
+                <Calendar.GridHeadRow>
+                  <For each={calendar.weekdays()}>
+                    {(day) => (
+                      <Calendar.HeadCell
+                        weekday={day}
+                        class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                      />
+                    )}
+                  </For>
+                </Calendar.GridHeadRow>
+              </Calendar.GridHead>
+              <Calendar.GridBody>
+                <For each={calendar.months()[0]!.weeks}>
+                  {(week) => (
+                    <Calendar.GridRow>
+                      <For each={week.days}>
+                        {(date) => (
+                          <Calendar.Cell date={date} class="p-0.5 text-center">
+                            <Calendar.CellTrigger class={CELL_BTN} />
+                          </Calendar.Cell>
+                        )}
+                      </For>
+                    </Calendar.GridRow>
+                  )}
+                </For>
+              </Calendar.GridBody>
+            </Calendar.Grid>
+          </>
+        )}
+      </Calendar.Root>
+    </div>
+  )
+}
+```
+
+##### Composing a date picker with Popover
+
+Combine `Calendar` with `Popover` to build a custom date picker dropdown.
+
+```tsx title="CalendarDatePicker.tsx"
+import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
+import type { CalendarDate } from '@subf/ui/calendar'
+import { Popover } from '@subf/ui/popover'
+import { For, createSignal } from 'solid-js'
+
+const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
+
+const NAV_BTN =
+  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+
+const CELL_BTN =
+  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+
+export function CalendarDatePickerDemo() {
+  const [open, setOpen] = createSignal(false)
+  const [date, setDate] = createSignal<CalendarDate | null>(TODAY)
+
+  return (
+    <Popover.Root open={open()} onOpenChange={setOpen}>
+      <Popover.Trigger class="inline-flex h-9 items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 shadow-sm hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus-visible:outline-white">
+        <span>{date() ? formatCalendarDate(date()!) : 'Pick a date'}</span>
+      </Popover.Trigger>
+
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={8} align="start">
+          <Popover.Popup class="rounded-lg border border-neutral-200 bg-white p-4 shadow-lg dark:border-neutral-800 dark:bg-neutral-950">
+            <Calendar.Root
+              today={TODAY}
+              locale="en-US"
+              value={date()}
+              onValueChange={(next) => {
+                setDate(next)
+                setOpen(false)
+              }}
+            >
+              {(calendar) => (
+                <>
+                  <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
+                    <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+                    <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+                    <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+                  </Calendar.Header>
+
+                  <Calendar.Grid class="border-collapse">
+                    <Calendar.GridHead>
+                      <Calendar.GridHeadRow>
+                        <For each={calendar.weekdays()}>
+                          {(day) => (
+                            <Calendar.HeadCell
+                              weekday={day}
+                              class="h-8 w-9 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400"
+                            />
+                          )}
+                        </For>
+                      </Calendar.GridHeadRow>
+                    </Calendar.GridHead>
+                    <Calendar.GridBody>
+                      <For each={calendar.months()[0]!.weeks}>
+                        {(week) => (
+                          <Calendar.GridRow>
+                            <For each={week.days}>
+                              {(dayDate) => (
+                                <Calendar.Cell date={dayDate} class="p-0.5 text-center">
+                                  <Calendar.CellTrigger class={CELL_BTN} />
+                                </Calendar.Cell>
+                              )}
+                            </For>
+                          </Calendar.GridRow>
+                        )}
+                      </For>
+                    </Calendar.GridBody>
+                  </Calendar.Grid>
+                </>
+              )}
+            </Calendar.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups all parts of the calendar and coordinates selection, view switching,
+keyboard navigation, localization, and form/field integration.
+Renders a `<div>` element.
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-mode | - | Indicates the active selection mode (`'single'`, `'multiple'`, or `'range'`). |
+| data-view | - | Indicates the active drill-down view (`'day'`, `'month'`, or `'year'`). |
+| data-disabled | - | Present when the calendar is disabled. |
+| data-readonly | - | Present when the calendar is read-only. |
+| data-valid | - | Present when the surrounding field is valid. |
+| data-invalid | - | Present when the surrounding field is invalid. |
+| data-touched | - | Present when the surrounding field has been touched. |
+| data-dirty | - | Present when the calendar value has changed from its initial value. |
+| data-filled | - | Present when the calendar has a selected value. |
+| data-focused | - | Present when a focusable control inside the calendar has focus. |
+
+##### Header
+
+Container for the calendar navigation triggers and heading.
+Renders a `<header>` element.
+
+**Header Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CalendarHeaderState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarHeaderState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarHeaderState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Header Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the calendar is disabled. |
+
+##### Heading
+
+Live-region heading displaying the formatted active month, year, or year range.
+Renders a `<div>` element with `aria-live="polite"`.
+
+**Heading Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| monthIndex | `number` | - | Optional 0-based visible month index when rendering per-month headings in a multi-month calendar. |
+| class | `ClassValue \| ((state: CalendarHeadingState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarHeadingState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarHeadingState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Heading Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the calendar is disabled. |
+| data-view | - | Indicates the active calendar view (`'day'`, `'month'`, or `'year'`). |
+
+##### ViewTrigger
+
+Button that switches the calendar to a higher-level view (`day` -> `month` -> `year`)
+or to an explicit `targetView`. Renders a `<button>` element.
+
+**ViewTrigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| targetView | `CalendarView` | - | Explicit target view to switch to. When omitted, steps up one level (`day -> month -> year`). |
+| class | `ClassValue \| ((state: CalendarViewTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarViewTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarViewTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ViewTrigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the view trigger is disabled (for example when already at `maxView`). |
+| data-view | - | Indicates the active calendar view (`'day'`, `'month'`, or `'year'`). |
+
+##### PrevTrigger
+
+Button that navigates the calendar backward by one month, page, year, or decade
+depending on `step` and the active view. Renders a `<button>` element.
+
+**PrevTrigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| step | `CalendarNavigationStep` | `'auto'` | Navigation step unit (`'auto'`, `'month'`, `'year'`, or `'decade'`). |
+| class | `ClassValue \| ((state: CalendarPrevTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarPrevTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarPrevTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**PrevTrigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when navigating backward is disabled. |
+
+##### NextTrigger
+
+Button that navigates the calendar forward by one month, page, year, or decade
+depending on `step` and the active view. Renders a `<button>` element.
+
+**NextTrigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| step | `CalendarNavigationStep` | `'auto'` | Navigation step unit (`'auto'`, `'month'`, `'year'`, or `'decade'`). |
+| class | `ClassValue \| ((state: CalendarNextTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarNextTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarNextTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**NextTrigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when navigating forward is disabled. |
+
+##### Grid
+
+Accessible calendar grid (`role="grid"`) for day, month, or year selection.
+Renders a `<table>` element when its `view` matches `<Calendar.Root>`'s active view.
+
+**Grid Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| view | `CalendarView` | `'day'` | Calendar view this grid belongs to. Automatically hides when `<Calendar.Root>` is in a different view. |
+| monthIndex | `number` | `0` | 0-based index of the visible month for multi-month `'day'` view layouts. |
+| class | `ClassValue \| ((state: CalendarGridState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarGridState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarGridState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Grid Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-view | - | Indicates which view this grid represents (`'day'`, `'month'`, or `'year'`). |
+| data-disabled | - | Present when the calendar is disabled. |
+| data-readonly | - | Present when the calendar is read-only. |
+
+##### GridHead
+
+Groups weekday column headers inside `<Calendar.Grid>`.
+Renders a `<thead>` element.
+
+**GridHead Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CalendarGridHeadState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarGridHeadState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarGridHeadState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### GridHeadRow
+
+Row of weekday column headers inside `<Calendar.GridHead>`.
+Renders a `<tr>` element.
+
+**GridHeadRow Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CalendarGridHeadRowState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarGridHeadRowState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarGridHeadRowState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### HeadCell
+
+Column header cell inside `<Calendar.GridHeadRow>` for a weekday or week-number column.
+Renders a `<th scope="col">` element.
+
+**HeadCell Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| weekday | `CalendarWeekdayInfo` | - | Optional weekday metadata from `calendar.weekdays()`. When provided, sets `<th abbr>` to `weekday.long`, `data-weekend` when applicable, and defaults children to `weekday.short`. |
+| class | `ClassValue \| ((state: CalendarHeadCellState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarHeadCellState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarHeadCellState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**HeadCell Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-weekend | - | Present when the weekday column represents a weekend day for the active locale. |
+
+##### GridBody
+
+Body container for calendar rows inside `<Calendar.Grid>`.
+Renders a `<tbody>` element.
+
+**GridBody Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CalendarGridBodyState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarGridBodyState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarGridBodyState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### GridRow
+
+A single row of calendar cells inside `<Calendar.GridBody>`.
+Renders a `<tr>` element.
+
+**GridRow Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CalendarGridRowState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarGridRowState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarGridRowState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### WeekNumber
+
+Row header displaying the week number for a `<Calendar.GridRow>`.
+Renders a `<th scope="row">` element.
+
+**WeekNumber Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| weekNumber* | `number` | - | Week number to display (typically `week.weekNumber`). |
+| class | `ClassValue \| ((state: CalendarWeekNumberState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarWeekNumberState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarWeekNumberState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**WeekNumber Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-week-number | - | Present on every week number row header cell. |
+
+##### Cell
+
+Grid cell (`role="gridcell"`) representing a single day, month, or year inside `<Calendar.GridRow>`.
+Renders a `<td>` element.
+
+**Cell Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| date* | `CalendarDate` | - | The `CalendarDate` represented by this cell. |
+| class | `ClassValue \| ((state: CalendarCellState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarCellState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarCellState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Cell Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-selected | - | Present when the cell is selected. |
+| data-disabled | - | Present when the cell is disabled. |
+| data-unavailable | - | Present when the date is marked unavailable via `isDateUnavailable`. |
+| data-outside-month | - | Present when the day belongs to an adjacent month outside the current grid's month. |
+| data-today | - | Present when the cell represents today (in day view) or the current month/year. |
+| data-in-range | - | Present when the cell falls within an active selected range. |
+| data-range-start | - | Present when the cell is the start of the selected range. |
+| data-range-end | - | Present when the cell is the end of the selected range. |
+| data-highlighted | - | Present when the cell falls within an in-progress hover/focus range preview. |
+| data-highlighted-range-start | - | Present when the cell is the start of the hover/focus range preview. |
+| data-highlighted-range-end | - | Present when the cell is the end of the hover/focus range preview. |
+| data-weekend | - | Present when the cell falls on a weekend day (day view). |
+
+##### CellTrigger
+
+Interactive button inside `<Calendar.Cell>` that carries roving `tabindex`,
+keyboard grid navigation, and date/month/year selection.
+Renders a `<button>` element.
+
+**CellTrigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| class | `ClassValue \| ((state: CalendarCellTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CalendarCellTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CalendarCellTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**CellTrigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-selected | - | Present when the cell is selected. |
+| data-disabled | - | Present when the cell is disabled. |
+| data-unavailable | - | Present when the date is marked unavailable via `isDateUnavailable`. |
+| data-outside-month | - | Present when the day belongs to an adjacent month outside the current grid's month. |
+| data-today | - | Present when the cell represents today (in day view) or the current month/year. |
+| data-focused | - | Present when the cell is the active roving-focus target. |
+| data-in-range | - | Present when the cell falls within an active selected range. |
+| data-range-start | - | Present when the cell is the start of the selected range. |
+| data-range-end | - | Present when the cell is the end of the selected range. |
+| data-highlighted | - | Present when the cell falls within an in-progress hover/focus range preview. |
+| data-highlighted-range-start | - | Present when the cell is the start of the hover/focus range preview. |
+| data-highlighted-range-end | - | Present when the cell is the end of the hover/focus range preview. |
+| data-weekend | - | Present when the cell falls on a weekend day (day view). |
+
+##### useCalendar
+
+Returns the reactive `CalendarInstance` for the nearest `<Calendar.Root>` ancestor.
+
+Must be called inside `<Calendar.Root>`.
+
 ### Checkbox
 
 An easily stylable checkbox component with indeterminate state and form integration.
