@@ -9,6 +9,7 @@ const componentEntries = {
   autocomplete: './src/autocomplete/index.ts',
   avatar: './src/avatar/index.ts',
   button: './src/button/index.ts',
+  calendar: './src/calendar/index.ts',
   checkbox: './src/checkbox/index.ts',
   'checkbox-group': './src/checkbox-group/index.ts',
   collapsible: './src/collapsible/index.ts',
