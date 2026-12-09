@@ -17,6 +17,14 @@ import { CalendarWeekNumbersDemo } from './demos/week-numbers'
 
 <Demo preview={<CalendarBasicDemo />} title="Calendar.tsx" />
 
+## Usage guidelines
+
+- **Pass an explicit `today` prop for SSR**: Because the server and client may run in different timezones, pass a deterministic `today` (`CalendarDate`) when server-rendering to prevent hydration mismatches.
+- **Form controls must have an accessible name**: Wrap `<Calendar.Root>` in [Field](/components/field) with a `<Field.Label>`, or provide an `aria-label` / `aria-labelledby` on `<Calendar.Root>`. See the [forms guide](/handbook/forms).
+- **Distinguish disabled vs. unavailable dates**: Use `minDate`, `maxDate`, or `isDateDisabled` for out-of-bounds dates, and `isDateUnavailable` for booked or blackout dates that stay keyboard-focusable so screen readers can announce their status while blocking selection.
+- **Use `Calendar.ViewTrigger` for distant dates**: When users pick dates far from the current month (such as birthdates or schedules across years), compose `Calendar.ViewTrigger` with `Calendar.Grid` (`view="month"` and `view="year"`) so they can jump directly instead of stepping month by month.
+- **Compose with Popover for date pickers**: Keep `<Calendar.Root>` focused on calendar selection and wrap it inside [Popover](/components/popover) when you need a dropdown date picker.
+
 ## Anatomy
 
 Import the component parts and compose `Calendar.Header`, `Calendar.Grid`, `Calendar.Cell`, and `Calendar.CellTrigger` inside `Calendar.Root`:
