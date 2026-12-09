@@ -15612,7 +15612,7 @@ const BUTTON_CLASS =
 
 export function PaginationBasicDemo() {
   return (
-    <Pagination.Root count={10} defaultValue={1}>
+    <Pagination.Root total={100} defaultPage={1} fixedItems>
       <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
         <li>
           <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
@@ -15628,8 +15628,8 @@ export function PaginationBasicDemo() {
                   </Pagination.Ellipsis>
                 }
               >
-                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
-                  {item.value}
+                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                  {item.page}
                 </Pagination.Item>
               </Show>
             </li>
@@ -15652,7 +15652,7 @@ Import the component parts and compose them inside `Pagination.Root`:
 import { Pagination } from '@subf/ui/pagination'
 
 export default () => (
-  <Pagination.Root count={10} defaultValue={1}>
+  <Pagination.Root total={100} defaultPage={1} fixedItems>
     <Pagination.List>
       <li>
         <Pagination.Previous>Previous</Pagination.Previous>
@@ -15661,7 +15661,7 @@ export default () => (
         {(item) => (
           <li>
             {item.type === 'page' ? (
-              <Pagination.Item value={item.value}>{item.value}</Pagination.Item>
+              <Pagination.Item page={item.page}>{item.page}</Pagination.Item>
             ) : (
               <Pagination.Ellipsis>…</Pagination.Ellipsis>
             )}
@@ -15678,26 +15678,58 @@ export default () => (
 
 #### Examples
 
-##### Controlled value
+##### Controlled page and page size
 
-Control the active page externally with `value` and `onValueChange`.
+Control the active page and items per page externally with `page`, `onPageChange`, `pageSize`, and `onPageSizeChange`.
 
 ```tsx title="PaginationControlled.tsx"
 import { Pagination } from '@subf/ui/pagination'
-import { createSignal, Show } from 'solid-js'
+import { createSignal, For, Show } from 'solid-js'
 
 const BUTTON_CLASS =
   'inline-flex h-8 min-w-8 items-center justify-center rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
 
+const PAGE_SIZES = [10, 20, 40] as const
+
 export function PaginationControlledDemo() {
+  const total = 120
   const [page, setPage] = createSignal(3)
+  const [pageSize, setPageSize] = createSignal(10)
+  const totalPages = () => Math.max(1, Math.ceil(total / pageSize()))
 
   return (
     <div class="flex flex-col items-center gap-3">
-      <p class="m-0 text-sm text-neutral-600 dark:text-neutral-400">
-        Current page: <strong class="text-neutral-900 dark:text-neutral-100">{page()}</strong> of 12
-      </p>
-      <Pagination.Root count={12} value={page()} onValueChange={setPage}>
+      <div class="flex flex-wrap items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400">
+        <span>
+          Page <strong class="text-neutral-900 dark:text-neutral-100">{page()}</strong> of{' '}
+          {totalPages()} ({total} items)
+        </span>
+        <div class="flex items-center gap-1">
+          <For each={PAGE_SIZES}>
+            {(size) => (
+              <button
+                type="button"
+                class={BUTTON_CLASS}
+                data-current={pageSize() === size ? '' : undefined}
+                onClick={() => {
+                  setPageSize(size)
+                  setPage((current) => Math.min(current, Math.max(1, Math.ceil(total / size))))
+                }}
+              >
+                {size}/page
+              </button>
+            )}
+          </For>
+        </div>
+      </div>
+      <Pagination.Root
+        total={total}
+        page={page()}
+        onPageChange={setPage}
+        pageSize={pageSize()}
+        onPageSizeChange={setPageSize}
+        fixedItems
+      >
         <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
           <li>
             <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
@@ -15713,8 +15745,8 @@ export function PaginationControlledDemo() {
                     </Pagination.Ellipsis>
                   }
                 >
-                  <Pagination.Item value={item.value} class={BUTTON_CLASS}>
-                    {item.value}
+                  <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                    {item.page}
                   </Pagination.Item>
                 </Show>
               </li>
@@ -15730,9 +15762,9 @@ export function PaginationControlledDemo() {
 }
 ```
 
-##### Fixed items
+##### Fixed items without ellipsis
 
-Set `fixedItems` on `Pagination.Root` to keep the total number of rendered entries constant across pages and avoid layout shift. Use `siblingCount` and `boundaryCount` to tune visible ranges.
+Pass `fixedItems="no-ellipsis"` to keep a fixed number of rendered page items without ellipses. Use `siblingCount` and `boundaryCount` to tune visible ranges.
 
 ```tsx title="PaginationFixedItems.tsx"
 import { Pagination } from '@subf/ui/pagination'
@@ -15743,7 +15775,13 @@ const BUTTON_CLASS =
 
 export function PaginationFixedItemsDemo() {
   return (
-    <Pagination.Root count={15} defaultValue={1} siblingCount={1} boundaryCount={1} fixedItems>
+    <Pagination.Root
+      total={150}
+      defaultPage={1}
+      siblingCount={1}
+      boundaryCount={1}
+      fixedItems="no-ellipsis"
+    >
       <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
         <li>
           <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
@@ -15759,8 +15797,8 @@ export function PaginationFixedItemsDemo() {
                   </Pagination.Ellipsis>
                 }
               >
-                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
-                  {item.value}
+                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                  {item.page}
                 </Pagination.Item>
               </Show>
             </li>
@@ -15777,7 +15815,7 @@ export function PaginationFixedItemsDemo() {
 
 ##### Rendering as links
 
-Use the `render` prop with `nativeButton={false}` on `Pagination.Item` to render anchor elements or router links.
+Provide `getHref` on `Pagination.Root` to render `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` as `<a>` elements with resolved URLs.
 
 ```tsx title="PaginationLinks.tsx"
 import { Pagination } from '@subf/ui/pagination'
@@ -15788,10 +15826,12 @@ const LINK_CLASS =
 
 export function PaginationLinksDemo() {
   return (
-    <Pagination.Root count={8} defaultValue={2}>
+    <Pagination.Root total={80} defaultPage={2} fixedItems getHref={(page) => `#page-${page}`}>
       <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
         <li>
-          <Pagination.Previous class={LINK_CLASS}>Prev</Pagination.Previous>
+          <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+            Prev
+          </Pagination.Previous>
         </li>
         <Pagination.Items>
           {(item) => (
@@ -15805,20 +15845,20 @@ export function PaginationLinksDemo() {
                 }
               >
                 <Pagination.Item
-                  value={item.value}
-                  nativeButton={false}
+                  page={item.page}
                   class={LINK_CLASS}
                   onClick={(event) => event.preventDefault()}
-                  render={(props) => <a {...props} href={`#page-${item.value}`} />}
                 >
-                  {item.value}
+                  {item.page}
                 </Pagination.Item>
               </Show>
             </li>
           )}
         </Pagination.Items>
         <li>
-          <Pagination.Next class={LINK_CLASS}>Next</Pagination.Next>
+          <Pagination.Next class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+            Next
+          </Pagination.Next>
         </li>
       </Pagination.List>
     </Pagination.Root>
@@ -15839,7 +15879,7 @@ const BUTTON_CLASS =
 
 export function PaginationDisabledDemo() {
   return (
-    <Pagination.Root count={8} defaultValue={3} disabled>
+    <Pagination.Root total={80} defaultPage={3} fixedItems disabled>
       <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
         <li>
           <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
@@ -15855,8 +15895,8 @@ export function PaginationDisabledDemo() {
                   </Pagination.Ellipsis>
                 }
               >
-                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
-                  {item.value}
+                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                  {item.page}
                 </Pagination.Item>
               </Show>
             </li>
