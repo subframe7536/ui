@@ -3,7 +3,9 @@ import { createEffect, createSignal, For, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { TreeGroup } from '../group/TreeGroup'
 import { TreeItemCheckbox } from '../item-checkbox/TreeItemCheckbox'
+import { TreeItemContent } from '../item-content/TreeItemContent'
 import { TreeItemLabel } from '../item-label/TreeItemLabel'
 import { TreeItemTrigger } from '../item-trigger/TreeItemTrigger'
 import { TreeItem } from '../item/TreeItem'
@@ -13,6 +15,7 @@ import type {
   TreeItemInstance,
   TreeRootChangeEventDetails,
   TreeRootChangeEventReason,
+  TreeSelectionValueInput,
 } from '../utils/state'
 
 import { TreeRootProvider } from './TreeRootContext'
@@ -25,7 +28,23 @@ export type {
   TreeSelectionMode,
 }
 
+export type TreeRootValue<Mode extends TreeSelectionMode = 'single'> = Mode extends 'multiple'
+  ? ReadonlyArray<string>
+  : Mode extends 'none'
+    ? never
+    : string | null
+
+export type TreeRootOutputValue<Mode extends TreeSelectionMode = 'single'> = Mode extends 'multiple'
+  ? Array<string>
+  : Mode extends 'none'
+    ? never
+    : string | null
+
 export interface TreeRootState extends Record<string, unknown> {
+  /**
+   * Whether the entire tree is disabled.
+   */
+  disabled: boolean
   /**
    * The active selection mode (`'none'`, `'single'`, or `'multiple'`).
    */
@@ -38,78 +57,82 @@ export interface TreeRootState extends Record<string, unknown> {
 
 export interface TreeRootActions<T = unknown> {
   /** Expands a branch. A lazy branch loads its children first. */
-  expand: (key: string) => void
-  /** Collapses an expanded branch. */
-  collapse: (key: string) => void
-  /** Toggles a branch's expansion state. */
-  toggle: (key: string) => void
+  expand: (value: string) => void
+  /** Collapses an open branch. */
+  collapse: (value: string) => void
+  /** Toggles a branch's open state. */
+  toggle: (value: string) => void
   /** Expands every enabled branch. */
   expandAll: () => void
-  /** Collapses every expanded branch except disabled ones. */
+  /** Collapses every open branch except disabled ones. */
   collapseAll: () => void
   /** Expands every ancestor of the item so it becomes visible. */
-  expandTo: (key: string) => void
+  expandTo: (value: string) => void
   /** Selects the item. */
-  select: (key: string) => void
+  select: (value: string) => void
   /** Removes the item from the selection. */
-  deselect: (key: string) => void
+  deselect: (value: string) => void
   /** Toggles selection of the item. */
-  toggleSelect: (key: string) => void
+  toggleSelect: (value: string) => void
   /** Selects every enabled loaded item in `'multiple'` mode. */
   selectAll: () => void
   /** Clears all selected items. */
   clearSelection: () => void
   /** Checks the item (and enabled descendants when `checkCascade` is enabled). */
-  check: (key: string) => void
+  check: (value: string) => void
   /** Unchecks the item (and enabled descendants when `checkCascade` is enabled). */
-  uncheck: (key: string) => void
+  uncheck: (value: string) => void
   /** Toggles the check state of the item. */
-  toggleCheck: (key: string) => void
+  toggleCheck: (value: string) => void
   /** Moves the roving tab stop and DOM focus to the item, expanding ancestors if needed. */
-  focus: (key: string) => void
-  /** Returns the item instance for a key, or `undefined`. */
-  getItem: (key: string) => TreeItemInstance<T> | undefined
-  /** Returns whether the branch with this key is currently loading its children. */
-  isLoading: (key: string) => boolean
-  /** Returns the currently expanded keys. */
-  getExpandedKeys: () => ReadonlyArray<string>
-  /** Returns the currently selected keys. */
-  getSelectedKeys: () => ReadonlyArray<string>
-  /** Returns the currently checked keys. */
-  getCheckedKeys: () => ReadonlyArray<string>
-  /** Returns the currently focused item key, if any. */
-  getFocusedKey: () => string | undefined
+  focus: (value: string) => void
+  /** Returns the item instance for a value, or `undefined`. */
+  getItem: (value: string) => TreeItemInstance<T> | undefined
+  /** Returns whether the branch with this value is currently loading its children. */
+  isLoading: (value: string) => boolean
+  /** Returns the currently expanded item values. */
+  getExpandedValue: () => ReadonlyArray<string>
+  /** Returns the currently selected item values. */
+  getValue: () => ReadonlyArray<string>
+  /** Returns the currently checked item values. */
+  getCheckedValue: () => ReadonlyArray<string>
+  /** Returns the currently focused item value, if any. */
+  getFocusedValue: () => string | undefined
   /** Returns the visible items in pre-order. */
   getFlattenedItems: () => ReadonlyArray<TreeItemInstance<T>>
 }
 
-export interface TreeRootProps<T = unknown> extends BaseUIComponentProps<'ul', TreeRoot.State> {
+export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'single'> extends Omit<
+  BaseUIComponentProps<'ul', TreeRoot.State>,
+  'children'
+> {
   /**
    * The root items to render in the tree.
    */
   items: ReadonlyArray<T>
   /**
-   * Returns the unique, stable key of an item.
+   * Converts an item to its unique string identifier.
+   * Defaults to the item itself when it is a string, otherwise `item.id`, `item.value`, or its index path.
    */
-  getKey: (item: T) => string
+  itemToStringValue?: ((item: T) => string) | undefined
   /**
-   * Returns the children of an item. Return `undefined` or an empty array when the item
-   * has no children; with `loadChildren`, `undefined` makes it a lazy branch.
+   * Converts an item to its accessible label and typeahead string.
+   * Defaults to the item itself when it is a string, otherwise `item.label`, `item.name`, or its value.
    */
-  getChildren?: ((item: T) => ReadonlyArray<T> | undefined) | undefined
+  itemToStringLabel?: ((item: T) => string | undefined) | undefined
   /**
-   * Returns the text used for the item's accessible name, default label, and typeahead.
-   * Defaults to the item itself when it is a string, otherwise its key.
+   * Returns the children of an item. Defaults to `item.children` when present.
+   * Return `undefined` with `loadChildren` set to mark an item as a lazy branch.
    */
-  getItemLabel?: ((item: T) => string | undefined) | undefined
+  getItemChildren?: ((item: T) => ReadonlyArray<T> | undefined) | undefined
   /**
-   * Returns whether an item is disabled.
+   * Returns whether an item is disabled. Defaults to `Boolean(item.disabled)`.
    */
   isItemDisabled?: ((item: T) => boolean) | undefined
   /**
    * Marks an item as a leaf so it is never treated as a lazy branch when `loadChildren` is set.
    */
-  isLeaf?: ((item: T) => boolean) | undefined
+  isItemLeaf?: ((item: T) => boolean) | undefined
   /**
    * Loads the children of a lazy branch on demand.
    */
@@ -123,22 +146,32 @@ export interface TreeRootProps<T = unknown> extends BaseUIComponentProps<'ul', T
    */
   onLoadChildrenError?: ((details: { item: T; error: unknown }) => void) | undefined
   /**
-   * Controlled keys of expanded branches.
+   * Whether the entire tree should ignore user interaction.
+   * @default false
    */
-  expandedKeys?: ReadonlyArray<string> | undefined
+  disabled?: boolean | undefined
   /**
-   * Initial keys of expanded branches for uncontrolled usage.
+   * Whether arrow-key navigation loops from the last visible item back to the first and vice versa.
+   * @default false
+   */
+  loopFocus?: boolean | undefined
+  /**
+   * Controlled values of open branches.
+   */
+  expandedValue?: ReadonlyArray<string> | undefined
+  /**
+   * Initial values of open branches for uncontrolled usage.
    * @default []
    */
-  defaultExpandedKeys?: ReadonlyArray<string> | undefined
+  defaultExpandedValue?: ReadonlyArray<string> | undefined
   /**
-   * Event handler called when the expanded keys change.
+   * Event handler called when the open branches change.
    */
-  onExpandedKeysChange?:
-    | ((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
+  onExpandedValueChange?:
+    | ((value: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
     | undefined
   /**
-   * Whether clicking a branch row toggles its expansion state.
+   * Whether clicking a branch row toggles its open state.
    * @default true
    */
   expandOnClick?: boolean | undefined
@@ -146,21 +179,20 @@ export interface TreeRootProps<T = unknown> extends BaseUIComponentProps<'ul', T
    * How many items can be selected (`'none'`, `'single'`, or `'multiple'`).
    * @default 'single'
    */
-  selectionMode?: TreeSelectionMode | undefined
+  selectionMode?: Mode | undefined
   /**
-   * Controlled keys of selected items.
+   * Controlled selected value (`string | null` in `'single'` mode, `ReadonlyArray<string>` in `'multiple'` mode).
    */
-  selectedKeys?: ReadonlyArray<string> | undefined
+  value?: TreeRootValue<Mode> | undefined
   /**
-   * Initial keys of selected items for uncontrolled usage.
-   * @default []
+   * Initial selected value for uncontrolled usage (`string | null` in `'single'` mode, `ReadonlyArray<string>` in `'multiple'` mode).
    */
-  defaultSelectedKeys?: ReadonlyArray<string> | undefined
+  defaultValue?: TreeRootValue<Mode> | undefined
   /**
-   * Event handler called when the selected keys change.
+   * Event handler called when the selected value changes.
    */
-  onSelectedKeysChange?:
-    | ((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
+  onValueChange?:
+    | ((value: TreeRootOutputValue<Mode>, eventDetails: TreeRootChangeEventDetails) => void)
     | undefined
   /**
    * Whether items expose a check state (`aria-checked` and `Tree.ItemCheckbox`).
@@ -173,19 +205,19 @@ export interface TreeRootProps<T = unknown> extends BaseUIComponentProps<'ul', T
    */
   checkCascade?: boolean | undefined
   /**
-   * Controlled keys of checked items.
+   * Controlled values of checked items.
    */
-  checkedKeys?: ReadonlyArray<string> | undefined
+  checkedValue?: ReadonlyArray<string> | undefined
   /**
-   * Initial keys of checked items for uncontrolled usage.
+   * Initial values of checked items for uncontrolled usage.
    * @default []
    */
-  defaultCheckedKeys?: ReadonlyArray<string> | undefined
+  defaultCheckedValue?: ReadonlyArray<string> | undefined
   /**
-   * Event handler called when the checked keys change.
+   * Event handler called when the checked values change.
    */
-  onCheckedKeysChange?:
-    | ((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
+  onCheckedValueChange?:
+    | ((value: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
     | undefined
   /**
    * Whether typing characters moves focus to the next matching visible item.
@@ -197,15 +229,21 @@ export interface TreeRootProps<T = unknown> extends BaseUIComponentProps<'ul', T
    */
   onAction?: ((item: TreeItemInstance<T>) => void) | undefined
   /**
-   * Whether collapsed branches keep their child `role="group"` mounted in the DOM.
+   * Whether closed branches keep their child `role="group"` mounted in the DOM.
    * @default false
    */
   keepMounted?: boolean | undefined
   /**
-   * Renders each visible item. Defaults to a `Tree.Item` with `Tree.ItemTrigger`,
-   * `Tree.ItemCheckbox`, and `Tree.ItemLabel`.
+   * Allows the browser's built-in page search to find and expand closed branch contents
+   * using `hidden="until-found"`.
+   * @default false
    */
-  renderItem?: ((item: TreeItemInstance<T>) => JSX.Element) | undefined
+  hiddenUntilFound?: boolean | undefined
+  /**
+   * Render function for each visible item. Defaults to a `Tree.Item` with
+   * `Tree.ItemContent`, `Tree.ItemTrigger`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`.
+   */
+  children?: ((item: TreeItemInstance<T>) => JSX.Element) | undefined
   /**
    * A ref callback receiving imperative tree actions.
    */
@@ -215,9 +253,12 @@ export interface TreeRootProps<T = unknown> extends BaseUIComponentProps<'ul', T
 function DefaultTreeItem<T>(props: { item: TreeItemInstance<T> }): JSX.Element {
   return (
     <TreeItem item={props.item}>
-      <TreeItemTrigger />
-      <TreeItemCheckbox />
-      <TreeItemLabel />
+      <TreeItemContent>
+        <TreeItemTrigger />
+        <TreeItemCheckbox />
+        <TreeItemLabel />
+      </TreeItemContent>
+      <TreeGroup />
     </TreeItem>
   )
 }
@@ -227,34 +268,49 @@ function DefaultTreeItem<T>(props: { item: TreeItemInstance<T> }): JSX.Element {
  * expansion, single/multi selection, cascading checkboxes, and lazy loading.
  * Renders a `<ul>` element with `role="tree"`.
  */
-export function TreeRoot<T = unknown>(props: TreeRootProps<T>): JSX.Element {
+export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>(
+  props: TreeRootProps<T, Mode>,
+): JSX.Element {
   const [rootElement, setRootElement] = createSignal<HTMLElement>()
 
   const treeState = createTreeState<T>({
     items: () => props.items,
-    getKey: (item) => props.getKey(item),
-    getChildren: (item) => props.getChildren?.(item),
-    getItemLabel: (item) => props.getItemLabel?.(item),
-    isItemDisabled: (item) => Boolean(props.isItemDisabled?.(item)),
-    isLeaf: (item) => Boolean(props.isLeaf?.(item)),
+    get itemToStringValue() {
+      return props.itemToStringValue
+    },
+    get getItemChildren() {
+      return props.getItemChildren
+    },
+    get itemToStringLabel() {
+      return props.itemToStringLabel
+    },
+    get isItemDisabled() {
+      return props.isItemDisabled
+    },
+    get isItemLeaf() {
+      return props.isItemLeaf
+    },
     get loadChildren() {
       return props.loadChildren
     },
     onLoadChildrenSuccess: (details) => props.onLoadChildrenSuccess?.(details),
     onLoadChildrenError: (details) => props.onLoadChildrenError?.(details),
-    expandedKeys: () => props.expandedKeys,
-    defaultExpandedKeys: () => props.defaultExpandedKeys,
-    onExpandedKeysChange: (keys, details) => props.onExpandedKeysChange?.(keys, details),
+    disabled: () => Boolean(props.disabled),
+    loopFocus: () => Boolean(props.loopFocus),
+    expandedValue: () => props.expandedValue,
+    defaultExpandedValue: () => props.defaultExpandedValue,
+    onExpandedValueChange: (value, details) => props.onExpandedValueChange?.(value, details),
     expandOnClick: () => props.expandOnClick !== false,
     selectionMode: () => props.selectionMode ?? 'single',
-    selectedKeys: () => props.selectedKeys,
-    defaultSelectedKeys: () => props.defaultSelectedKeys,
-    onSelectedKeysChange: (keys, details) => props.onSelectedKeysChange?.(keys, details),
+    value: () => props.value as TreeSelectionValueInput,
+    defaultValue: () => props.defaultValue as TreeSelectionValueInput,
+    onValueChange: (value, details) =>
+      props.onValueChange?.(value as TreeRootOutputValue<Mode>, details),
     checkable: () => Boolean(props.checkable),
     checkCascade: () => props.checkCascade !== false,
-    checkedKeys: () => props.checkedKeys,
-    defaultCheckedKeys: () => props.defaultCheckedKeys,
-    onCheckedKeysChange: (keys, details) => props.onCheckedKeysChange?.(keys, details),
+    checkedValue: () => props.checkedValue,
+    defaultCheckedValue: () => props.defaultCheckedValue,
+    onCheckedValueChange: (value, details) => props.onCheckedValueChange?.(value, details),
     typeahead: () => props.typeahead !== false,
     onAction: (item) => props.onAction?.(item),
   })
@@ -267,27 +323,27 @@ export function TreeRoot<T = unknown>(props: TreeRootProps<T>): JSX.Element {
   })
 
   const actions: TreeRootActions<T> = {
-    expand: (key) => treeState.expand(key),
-    collapse: (key) => treeState.collapse(key),
-    toggle: (key) => treeState.toggle(key),
+    expand: (value) => treeState.expand(value),
+    collapse: (value) => treeState.collapse(value),
+    toggle: (value) => treeState.toggle(value),
     expandAll: () => treeState.expandAll(),
     collapseAll: () => treeState.collapseAll(),
-    expandTo: (key) => treeState.expandTo(key),
-    select: (key) => treeState.select(key),
-    deselect: (key) => treeState.deselect(key),
-    toggleSelect: (key) => treeState.toggleSelect(key),
+    expandTo: (value) => treeState.expandTo(value),
+    select: (value) => treeState.select(value),
+    deselect: (value) => treeState.deselect(value),
+    toggleSelect: (value) => treeState.toggleSelect(value),
     selectAll: () => treeState.selectAll(),
     clearSelection: () => treeState.clearSelection(),
-    check: (key) => treeState.check(key),
-    uncheck: (key) => treeState.uncheck(key),
-    toggleCheck: (key) => treeState.toggleCheck(key),
-    focus: (key) => treeState.focus(key),
-    getItem: (key) => treeState.getItem(key),
-    isLoading: (key) => treeState.isLoading(key),
-    getExpandedKeys: () => treeState.expandedKeys(),
-    getSelectedKeys: () => treeState.selectedKeys(),
-    getCheckedKeys: () => treeState.checkedKeys(),
-    getFocusedKey: () => treeState.navigation.focusedKey(),
+    check: (value) => treeState.check(value),
+    uncheck: (value) => treeState.uncheck(value),
+    toggleCheck: (value) => treeState.toggleCheck(value),
+    focus: (value) => treeState.focus(value),
+    getItem: (value) => treeState.getItem(value),
+    isLoading: (value) => treeState.isLoading(value),
+    getExpandedValue: () => treeState.expandedKeys(),
+    getValue: () => treeState.selectedKeys(),
+    getCheckedValue: () => treeState.checkedKeys(),
+    getFocusedValue: () => treeState.navigation.focusedKey(),
     getFlattenedItems: () => treeState.flattenedItems(),
   }
 
@@ -301,11 +357,14 @@ export function TreeRoot<T = unknown>(props: TreeRootProps<T>): JSX.Element {
   )
 
   const renderItem = (item: TreeItemInstance<T>): JSX.Element => {
-    const custom = props.renderItem
-    return custom ? custom(item) : <DefaultTreeItem item={item} />
+    const custom = props.children
+    return typeof custom === 'function' ? custom(item) : <DefaultTreeItem item={item} />
   }
 
   const state: TreeRootState = {
+    get disabled() {
+      return Boolean(props.disabled)
+    },
     get selectionMode() {
       return treeState.selectionMode()
     },
@@ -317,31 +376,33 @@ export function TreeRoot<T = unknown>(props: TreeRootProps<T>): JSX.Element {
   const elementProps = omit(
     props,
     'items',
-    'getKey',
-    'getChildren',
-    'getItemLabel',
+    'itemToStringValue',
+    'itemToStringLabel',
+    'getItemChildren',
     'isItemDisabled',
-    'isLeaf',
+    'isItemLeaf',
     'loadChildren',
     'onLoadChildrenSuccess',
     'onLoadChildrenError',
-    'expandedKeys',
-    'defaultExpandedKeys',
-    'onExpandedKeysChange',
+    'disabled',
+    'loopFocus',
+    'expandedValue',
+    'defaultExpandedValue',
+    'onExpandedValueChange',
     'expandOnClick',
     'selectionMode',
-    'selectedKeys',
-    'defaultSelectedKeys',
-    'onSelectedKeysChange',
+    'value',
+    'defaultValue',
+    'onValueChange',
     'checkable',
     'checkCascade',
-    'checkedKeys',
-    'defaultCheckedKeys',
-    'onCheckedKeysChange',
+    'checkedValue',
+    'defaultCheckedValue',
+    'onCheckedValueChange',
     'typeahead',
     'onAction',
     'keepMounted',
-    'renderItem',
+    'hiddenUntilFound',
     'actionsRef',
     'ref',
     'children',
@@ -352,6 +413,7 @@ export function TreeRoot<T = unknown>(props: TreeRootProps<T>): JSX.Element {
       value={{
         state: treeState,
         keepMounted: () => Boolean(props.keepMounted),
+        hiddenUntilFound: () => Boolean(props.hiddenUntilFound),
         renderItem,
       }}
     >
@@ -359,25 +421,28 @@ export function TreeRoot<T = unknown>(props: TreeRootProps<T>): JSX.Element {
         defaultTag="ul"
         state={state}
         role="tree"
+        aria-disabled={props.disabled ? 'true' : undefined}
         aria-multiselectable={treeState.selectionMode() === 'multiple' ? 'true' : undefined}
         {...elementProps}
         ref={[props.ref, setRootElement]}
+        data-disabled={props.disabled ? '' : undefined}
         data-selection-mode={treeState.selectionMode()}
         data-checkable={props.checkable ? '' : undefined}
       >
         <For each={treeState.rootItems()}>{(item) => renderItem(item)}</For>
-        {props.children}
       </Render>
     </TreeRootProvider>
   )
 }
 
 export namespace TreeRoot {
-  export type Props<T = unknown> = TreeRootProps<T>
+  export type Props<T = unknown, Mode extends TreeSelectionMode = 'single'> = TreeRootProps<T, Mode>
   export type State = TreeRootState
   export type Actions<T = unknown> = TreeRootActions<T>
   export type ItemInstance<T = unknown> = TreeItemInstance<T>
   export type SelectionMode = TreeSelectionMode
+  export type Value<Mode extends TreeSelectionMode = 'single'> = TreeRootValue<Mode>
+  export type OutputValue<Mode extends TreeSelectionMode = 'single'> = TreeRootOutputValue<Mode>
   export type CheckedState = TreeCheckedState
   export type ChangeEventReason = TreeRootChangeEventReason
   export type ChangeEventDetails = TreeRootChangeEventDetails

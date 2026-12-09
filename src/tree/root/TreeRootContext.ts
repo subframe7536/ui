@@ -6,6 +6,7 @@ import type { TreeItemInstance, TreeState } from '../utils/state'
 export interface TreeRootContextValue<T = unknown> {
   state: TreeState<T>
   keepMounted: () => boolean
+  hiddenUntilFound: () => boolean
   renderItem: (item: TreeItemInstance<T>) => JSX.Element
 }
 
