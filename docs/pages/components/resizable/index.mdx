@@ -71,6 +71,8 @@ Set `collapsible` on a `Resizable.Panel` to allow collapsing it by dragging past
 
 Nest a `Resizable.Root` inside any `Resizable.Panel` to compose multi-axis layouts. Pass `intersection` to `Resizable.Handle` so dragging the junction resizes both axes at once.
 
+When an intersection is detected, `Resizable.Handle` renders hit-target elements with `data-resizable-start-target` and `data-resizable-end-target`, and sets `data-cross` on both crossing handles while the junction is hovered (useful for applying `cursor-move` or shared highlight styles).
+
 <Demo preview={<ResizableNestedDemo />} title="ResizableNested.tsx" />
 
 ## API reference

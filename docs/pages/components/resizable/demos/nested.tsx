@@ -1,10 +1,10 @@
 import { Resizable } from '@subf/ui/resizable'
 
 const HORIZONTAL_HANDLE_CLASS =
-  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 data-[cross]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:data-[cross]:bg-neutral-400 dark:focus-visible:outline-white"
+  "w-1.5 shrink-0 cursor-ew-resize data-[cross]:cursor-move [&>[data-resizable-start-target]]:cursor-move [&>[data-resizable-end-target]]:cursor-move bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 data-[cross]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:data-[cross]:bg-neutral-400 dark:focus-visible:outline-white"
 
 const VERTICAL_HANDLE_CLASS =
-  "h-1.5 shrink-0 cursor-row-resize bg-neutral-200 transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 data-[cross]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:data-[cross]:bg-neutral-400 dark:focus-visible:outline-white"
+  "h-1.5 shrink-0 cursor-ns-resize data-[cross]:cursor-move [&>[data-resizable-start-target]]:cursor-move [&>[data-resizable-end-target]]:cursor-move bg-neutral-200 transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 data-[cross]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:data-[cross]:bg-neutral-400 dark:focus-visible:outline-white"
 
 export function ResizableNestedDemo() {
   return (
