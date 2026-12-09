@@ -9,7 +9,9 @@ import type { BaseUIComponentProps } from '../../internals/types'
 import {
   arePaginationEntriesEqual,
   clampPage,
+  DEFAULT_PAGE_SIZE,
   getPaginationItems,
+  getTotalPages,
   MAX_BOUNDARY_COUNT,
   MAX_SIBLING_COUNT,
   normalizeInteger,
@@ -38,17 +40,29 @@ export interface PaginationRootActions {
    * Navigates to the next page if available.
    */
   next: () => void
+  /**
+   * Updates the number of items displayed per page.
+   */
+  setPageSize: (pageSize: number) => void
 }
 
 export interface PaginationRootState extends Record<string, unknown> {
   /**
    * The active 1-indexed page number.
    */
-  value: number
+  page: number
   /**
-   * The total number of pages.
+   * The total number of items.
    */
-  count: number
+  total: number
+  /**
+   * The number of items displayed per page.
+   */
+  pageSize: number
+  /**
+   * The computed total number of pages.
+   */
+  totalPages: number
   /**
    * Whether the pagination component is disabled.
    */
@@ -57,24 +71,45 @@ export interface PaginationRootState extends Record<string, unknown> {
 
 export interface PaginationRootProps extends BaseUIComponentProps<'nav', PaginationRootState> {
   /**
-   * The total number of pages. Non-integer or values less than `1` are normalized to at least `1`.
+   * The total number of items. Used together with `pageSize` to compute the total number of pages.
    */
-  count: number
+  total: number
   /**
    * The controlled 1-indexed page number.
    */
-  value?: number | undefined
+  page?: number | undefined
   /**
    * The uncontrolled initial 1-indexed page number.
    * @default 1
    */
-  defaultValue?: number | undefined
+  defaultPage?: number | undefined
   /**
    * Event handler called when the page number changes.
    */
-  onValueChange?:
-    | ((value: number, eventDetails: PaginationRootChangeEventDetails) => void)
+  onPageChange?:
+    | ((page: number, eventDetails: PaginationRootChangeEventDetails) => void)
     | undefined
+  /**
+   * The controlled number of items per page.
+   */
+  pageSize?: number | undefined
+  /**
+   * The uncontrolled initial number of items per page.
+   * @default 10
+   */
+  defaultPageSize?: number | undefined
+  /**
+   * Event handler called when the page size changes.
+   */
+  onPageSizeChange?:
+    | ((pageSize: number, eventDetails: PaginationRootChangeEventDetails) => void)
+    | undefined
+  /**
+   * Returns a URL for a given 1-indexed page number.
+   * When provided, `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next`
+   * render as `<a>` elements with the resolved `href`.
+   */
+  getHref?: ((page: number) => string | undefined) | undefined
   /**
    * Number of always-visible sibling pages on each side of the current page.
    * @default 1
@@ -107,8 +142,9 @@ export interface PaginationRootProps extends BaseUIComponentProps<'nav', Paginat
  * Renders a `<nav>` element.
  */
 export function PaginationRoot(props: PaginationRootProps): JSX.Element {
-  const count = createMemo(() => normalizeInteger(props.count, 1, 1, Number.MAX_SAFE_INTEGER))
+  const total = createMemo(() => normalizeInteger(props.total, 0, 0, Number.MAX_SAFE_INTEGER))
   const disabled = () => Boolean(props.disabled)
+  const getHref = () => props.getHref
   const siblingCount = createMemo(() =>
     normalizeInteger(props.siblingCount, 1, 0, MAX_SIBLING_COUNT),
   )
@@ -117,26 +153,41 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
   )
   const fixedItems = (): PaginationFixedItems => props.fixedItems ?? false
 
-  const [rawValue, setRawValue] = createControllableValue<number, PaginationRootChangeEventDetails>(
-    {
-      value: () =>
-        props.value !== undefined
-          ? normalizeInteger(props.value, 1, 1, Number.MAX_SAFE_INTEGER)
-          : undefined,
-      defaultValue: () => normalizeInteger(props.defaultValue, 1, 1, Number.MAX_SAFE_INTEGER),
-      onChange: (nextValue, eventDetails) => {
-        props.onValueChange?.(nextValue, eventDetails)
-      },
+  const [pageSize, setRawPageSize] = createControllableValue<
+    number,
+    PaginationRootChangeEventDetails
+  >({
+    value: () =>
+      props.pageSize !== undefined
+        ? normalizeInteger(props.pageSize, DEFAULT_PAGE_SIZE, 1, Number.MAX_SAFE_INTEGER)
+        : undefined,
+    defaultValue: () =>
+      normalizeInteger(props.defaultPageSize, DEFAULT_PAGE_SIZE, 1, Number.MAX_SAFE_INTEGER),
+    onChange: (nextPageSize, eventDetails) => {
+      props.onPageSizeChange?.(nextPageSize, eventDetails)
     },
-  )
+  })
 
-  const value = createMemo(() => clampPage(rawValue(), count()))
+  const totalPages = createMemo(() => getTotalPages(total(), pageSize()))
+
+  const [rawPage, setRawPage] = createControllableValue<number, PaginationRootChangeEventDetails>({
+    value: () =>
+      props.page !== undefined
+        ? normalizeInteger(props.page, 1, 1, Number.MAX_SAFE_INTEGER)
+        : undefined,
+    defaultValue: () => normalizeInteger(props.defaultPage, 1, 1, Number.MAX_SAFE_INTEGER),
+    onChange: (nextPage, eventDetails) => {
+      props.onPageChange?.(nextPage, eventDetails)
+    },
+  })
+
+  const page = createMemo(() => clampPage(rawPage(), totalPages()))
 
   const items = createMemo(
     () =>
       getPaginationItems({
-        value: value(),
-        count: count(),
+        page: page(),
+        totalPages: totalPages(),
         siblingCount: siblingCount(),
         boundaryCount: boundaryCount(),
         fixedItems: fixedItems(),
@@ -154,9 +205,9 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
       return
     }
 
-    const normalized = normalizeInteger(targetPage, value(), 1, Number.MAX_SAFE_INTEGER)
-    const next = clampPage(normalized, count())
-    if (next === value()) {
+    const normalized = normalizeInteger(targetPage, page(), 1, Number.MAX_SAFE_INTEGER)
+    const next = clampPage(normalized, totalPages())
+    if (next === page()) {
       return
     }
 
@@ -165,18 +216,44 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
       event as never,
       trigger,
     ) as PaginationRootChangeEventDetails
-    setRawValue(next, details)
+    setRawPage(next, details)
+  }
+
+  const selectPageSize: PaginationRootContextValue['selectPageSize'] = (
+    targetPageSize,
+    reason,
+    event,
+    trigger,
+  ) => {
+    if (disabled() && reason !== REASONS.imperativeAction) {
+      return
+    }
+
+    const next = normalizeInteger(targetPageSize, pageSize(), 1, Number.MAX_SAFE_INTEGER)
+    if (next === pageSize()) {
+      return
+    }
+
+    const details = createChangeEventDetails(
+      reason,
+      event as never,
+      trigger,
+    ) as PaginationRootChangeEventDetails
+    setRawPageSize(next, details)
   }
 
   const actions: PaginationRootActions = {
-    goToPage(page) {
-      selectPage(page, REASONS.imperativeAction)
+    goToPage(nextPage) {
+      selectPage(nextPage, REASONS.imperativeAction)
     },
     previous() {
-      selectPage(value() - 1, REASONS.imperativeAction)
+      selectPage(page() - 1, REASONS.imperativeAction)
     },
     next() {
-      selectPage(value() + 1, REASONS.imperativeAction)
+      selectPage(page() + 1, REASONS.imperativeAction)
+    },
+    setPageSize(nextPageSize) {
+      selectPageSize(nextPageSize, REASONS.imperativeAction)
     },
   }
 
@@ -190,19 +267,29 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
   )
 
   const contextValue: PaginationRootContextValue = {
-    value,
-    count,
+    page,
+    total,
+    pageSize,
+    totalPages,
     disabled,
+    getHref,
     items,
     selectPage,
+    selectPageSize,
   }
 
   const state: PaginationRootState = {
-    get value() {
-      return value()
+    get page() {
+      return page()
     },
-    get count() {
-      return count()
+    get total() {
+      return total()
+    },
+    get pageSize() {
+      return pageSize()
+    },
+    get totalPages() {
+      return totalPages()
     },
     get disabled() {
       return disabled()
@@ -211,10 +298,14 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
 
   const rest = omit(
     props,
-    'count',
-    'value',
-    'defaultValue',
-    'onValueChange',
+    'total',
+    'page',
+    'defaultPage',
+    'onPageChange',
+    'pageSize',
+    'defaultPageSize',
+    'onPageSizeChange',
+    'getHref',
     'siblingCount',
     'boundaryCount',
     'fixedItems',

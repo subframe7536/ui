@@ -8,11 +8,19 @@ export interface PaginationListState extends Record<string, unknown> {
   /**
    * The active 1-indexed page number.
    */
-  value: number
+  page: number
   /**
-   * The total number of pages.
+   * The total number of items.
    */
-  count: number
+  total: number
+  /**
+   * The number of items displayed per page.
+   */
+  pageSize: number
+  /**
+   * The computed total number of pages.
+   */
+  totalPages: number
   /**
    * Whether the pagination component is disabled.
    */
@@ -29,11 +37,17 @@ export function PaginationList(props: PaginationListProps): JSX.Element {
   const root = usePaginationRootContext()
 
   const state: PaginationListState = {
-    get value() {
-      return root.value()
+    get page() {
+      return root.page()
     },
-    get count() {
-      return root.count()
+    get total() {
+      return root.total()
+    },
+    get pageSize() {
+      return root.pageSize()
+    },
+    get totalPages() {
+      return root.totalPages()
     },
     get disabled() {
       return root.disabled()

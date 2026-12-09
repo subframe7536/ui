@@ -4,17 +4,17 @@ import { describe, expect, it, vi } from 'vitest'
 import { Pagination } from '..'
 import type { PaginationRootChangeEventDetails } from '..'
 
-type OnValueChange = (value: number, eventDetails: PaginationRootChangeEventDetails) => void
+type OnPageChange = (page: number, eventDetails: PaginationRootChangeEventDetails) => void
 
 describe('<Pagination.Item />', () => {
   it('supports rendering as a link via render prop with nativeButton={false}', () => {
-    const onValueChange = vi.fn<OnValueChange>()
+    const onPageChange = vi.fn<OnPageChange>()
     render(() => (
-      <Pagination.Root count={5} defaultValue={1} onValueChange={onValueChange}>
+      <Pagination.Root total={50} defaultPage={1} onPageChange={onPageChange}>
         <Pagination.List>
           <li>
             <Pagination.Item
-              value={2}
+              page={2}
               nativeButton={false}
               render={(props) => <a {...props} href="#page-2" />}
             >
@@ -31,16 +31,16 @@ describe('<Pagination.Item />', () => {
     expect(link.getAttribute('tabindex')).toBe('0')
 
     fireEvent.click(link)
-    expect(onValueChange).toHaveBeenCalledWith(2, expect.objectContaining({ reason: 'item-press' }))
+    expect(onPageChange).toHaveBeenCalledWith(2, expect.objectContaining({ reason: 'item-press' }))
   })
 
   it('supports focusableWhenDisabled and per-item disabled', () => {
-    const onValueChange = vi.fn<OnValueChange>()
+    const onPageChange = vi.fn<OnPageChange>()
     render(() => (
-      <Pagination.Root count={5} defaultValue={1} onValueChange={onValueChange}>
+      <Pagination.Root total={50} defaultPage={1} onPageChange={onPageChange}>
         <Pagination.List>
           <li>
-            <Pagination.Item value={2} disabled focusableWhenDisabled>
+            <Pagination.Item page={2} disabled focusableWhenDisabled>
               2
             </Pagination.Item>
           </li>
@@ -55,16 +55,16 @@ describe('<Pagination.Item />', () => {
     expect(button.getAttribute('tabindex')).toBe('0')
 
     fireEvent.click(button)
-    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onPageChange).not.toHaveBeenCalled()
   })
 
   it('passes reactive state to function class and style props', () => {
     render(() => (
-      <Pagination.Root count={3} defaultValue={1}>
+      <Pagination.Root total={30} defaultPage={1}>
         <Pagination.List>
           <li>
             <Pagination.Item
-              value={1}
+              page={1}
               class={(state) => (state.current ? 'is-current' : 'is-idle')}
               style={(state) => ({ opacity: state.current ? '1' : '0.5' })}
             >
@@ -72,10 +72,7 @@ describe('<Pagination.Item />', () => {
             </Pagination.Item>
           </li>
           <li>
-            <Pagination.Item
-              value={2}
-              class={(state) => (state.current ? 'is-current' : 'is-idle')}
-            >
+            <Pagination.Item page={2} class={(state) => (state.current ? 'is-current' : 'is-idle')}>
               2
             </Pagination.Item>
           </li>

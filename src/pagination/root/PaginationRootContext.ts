@@ -15,12 +15,21 @@ export type PaginationRootChangeEventDetails =
   BaseUIChangeEventDetails<PaginationRootChangeEventReason>
 
 export interface PaginationRootContextValue {
-  value: Accessor<number>
-  count: Accessor<number>
+  page: Accessor<number>
+  total: Accessor<number>
+  pageSize: Accessor<number>
+  totalPages: Accessor<number>
   disabled: Accessor<boolean>
+  getHref: Accessor<((page: number) => string | undefined) | undefined>
   items: Accessor<ReadonlyArray<PaginationEntry>>
   selectPage: (
     targetPage: number,
+    reason: PaginationRootChangeEventReason,
+    event?: Event,
+    trigger?: Element,
+  ) => void
+  selectPageSize: (
+    targetPageSize: number,
     reason: PaginationRootChangeEventReason,
     event?: Event,
     trigger?: Element,

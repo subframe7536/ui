@@ -1,22 +1,30 @@
 import { describe, expect, it } from 'vitest'
 
-import { arePaginationEntriesEqual, getPaginationItems } from './range'
+import { arePaginationEntriesEqual, getPaginationItems, getTotalPages } from './range'
 import type { PaginationEntry } from './range'
 
 function formatEntries(entries: ReadonlyArray<PaginationEntry>): Array<number | string> {
-  return entries.map((entry) =>
-    entry.type === 'page' ? entry.value : `${entry.position}-ellipsis`,
-  )
+  return entries.map((entry) => (entry.type === 'page' ? entry.page : `${entry.position}-ellipsis`))
 }
+
+describe('getTotalPages', () => {
+  it('computes total pages from total items and pageSize', () => {
+    expect(getTotalPages(100, 10)).toBe(10)
+    expect(getTotalPages(101, 10)).toBe(11)
+    expect(getTotalPages(0, 10)).toBe(1)
+    expect(getTotalPages(-5, 10)).toBe(1)
+    expect(getTotalPages(25, 0)).toBe(25)
+  })
+})
 
 describe('getPaginationItems', () => {
   describe('compact mode (fixedItems: false)', () => {
-    it('renders all pages when count is small', () => {
+    it('renders all pages when totalPages is small', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 1,
-            count: 4,
+            page: 1,
+            totalPages: 4,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: false,
@@ -29,8 +37,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 1,
-            count: 10,
+            page: 1,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: false,
@@ -41,8 +49,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 4,
-            count: 10,
+            page: 4,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: false,
@@ -53,8 +61,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 5,
-            count: 10,
+            page: 5,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: false,
@@ -65,8 +73,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 10,
-            count: 10,
+            page: 10,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: false,
@@ -79,8 +87,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 5,
-            count: 10,
+            page: 5,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 0,
             fixedItems: false,
@@ -91,8 +99,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 6,
-            count: 12,
+            page: 6,
+            totalPages: 12,
             siblingCount: 1,
             boundaryCount: 2,
             fixedItems: false,
@@ -104,10 +112,10 @@ describe('getPaginationItems', () => {
 
   describe('fixedItems: true', () => {
     it('maintains constant length across all pages', () => {
-      for (let value = 1; value <= 10; value += 1) {
+      for (let page = 1; page <= 10; page += 1) {
         const result = getPaginationItems({
-          value,
-          count: 10,
+          page,
+          totalPages: 10,
           siblingCount: 1,
           boundaryCount: 1,
           fixedItems: true,
@@ -118,8 +126,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 1,
-            count: 10,
+            page: 1,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: true,
@@ -130,8 +138,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 5,
-            count: 10,
+            page: 5,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: true,
@@ -142,8 +150,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 10,
-            count: 10,
+            page: 10,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: true,
@@ -155,10 +163,10 @@ describe('getPaginationItems', () => {
 
   describe('fixedItems: "no-ellipsis"', () => {
     it('keeps a constant page count without emitting ellipses', () => {
-      for (let value = 1; value <= 10; value += 1) {
+      for (let page = 1; page <= 10; page += 1) {
         const result = getPaginationItems({
-          value,
-          count: 10,
+          page,
+          totalPages: 10,
           siblingCount: 1,
           boundaryCount: 1,
           fixedItems: 'no-ellipsis',
@@ -170,8 +178,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 1,
-            count: 10,
+            page: 1,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: 'no-ellipsis',
@@ -182,8 +190,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 10,
-            count: 10,
+            page: 10,
+            totalPages: 10,
             siblingCount: 1,
             boundaryCount: 1,
             fixedItems: 'no-ellipsis',
@@ -194,12 +202,12 @@ describe('getPaginationItems', () => {
   })
 
   describe('normalization and equality', () => {
-    it('normalizes invalid count, value, siblingCount, and boundaryCount', () => {
+    it('normalizes invalid totalPages, page, siblingCount, and boundaryCount', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: Number.NaN,
-            count: 0,
+            page: Number.NaN,
+            totalPages: 0,
             siblingCount: -2,
             boundaryCount: -1,
             fixedItems: false,
@@ -210,8 +218,8 @@ describe('getPaginationItems', () => {
       expect(
         formatEntries(
           getPaginationItems({
-            value: 99,
-            count: 5.9,
+            page: 99,
+            totalPages: 5.9,
             siblingCount: 1.8,
             boundaryCount: 1.4,
             fixedItems: false,
@@ -222,22 +230,22 @@ describe('getPaginationItems', () => {
 
     it('compares pagination entry arrays structurally', () => {
       const a = getPaginationItems({
-        value: 5,
-        count: 10,
+        page: 5,
+        totalPages: 10,
         siblingCount: 1,
         boundaryCount: 1,
         fixedItems: true,
       })
       const b = getPaginationItems({
-        value: 5,
-        count: 10,
+        page: 5,
+        totalPages: 10,
         siblingCount: 1,
         boundaryCount: 1,
         fixedItems: true,
       })
       const c = getPaginationItems({
-        value: 6,
-        count: 10,
+        page: 6,
+        totalPages: 10,
         siblingCount: 1,
         boundaryCount: 1,
         fixedItems: true,

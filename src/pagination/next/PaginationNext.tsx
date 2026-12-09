@@ -29,30 +29,44 @@ export interface PaginationNextProps
   focusableWhenDisabled?: boolean | undefined
 }
 
+function isModifiedClick(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
+}
+
 /**
- * A button that navigates to the next page.
- * Renders a `<button>` element.
+ * A button or link that navigates to the next page.
+ * Renders a `<button>` element, or an `<a>` element when `getHref` is provided on `Pagination.Root`.
  */
 export function PaginationNext(props: PaginationNextProps): JSX.Element {
   const root = usePaginationRootContext()
 
   const isDisabled = () =>
-    Boolean(props.disabled) || root.disabled() || root.value() >= root.count()
+    Boolean(props.disabled) || root.disabled() || root.page() >= root.totalPages()
+  const isLink = () => Boolean(root.getHref())
+  const href = () => {
+    if (isDisabled()) {
+      return undefined
+    }
+    return root.getHref()?.(root.page() + 1)
+  }
   const focusableWhenDisabled = () => Boolean(props.focusableWhenDisabled)
   const isNativeButton = () => props.nativeButton ?? true
 
   const behavior = createButtonBehavior({
     disabled: isDisabled,
     focusableWhenDisabled,
-    nativeButton: isNativeButton,
+    nativeButton: () => isLink() || isNativeButton(),
     tabIndex: () => props.tabindex,
     type: () => props.type,
   })
 
   const handleClick = (event: MouseEvent): void => {
     behavior.handleClick(event, (ev) => {
+      if (isLink() && isModifiedClick(ev)) {
+        return
+      }
       root.selectPage(
-        root.value() + 1,
+        root.page() + 1,
         REASONS.triggerPress,
         ev,
         ev.currentTarget instanceof Element ? ev.currentTarget : undefined,
@@ -78,16 +92,24 @@ export function PaginationNext(props: PaginationNextProps): JSX.Element {
     'onKeyUp',
   )
 
+  const linkTabIndex = () => {
+    if (!isDisabled()) {
+      return props.tabindex
+    }
+    return focusableWhenDisabled() ? (props.tabindex ?? 0) : undefined
+  }
+
   return (
     <Render
-      defaultTag="button"
+      defaultTag={(isLink() ? 'a' : 'button') as 'button'}
       state={state}
-      type={behavior.type()}
-      role={behavior.role()}
-      disabled={behavior.disabled()}
-      aria-disabled={behavior.ariaDisabled()}
+      type={isLink() ? undefined : behavior.type()}
+      role={isLink() ? (isDisabled() ? 'link' : undefined) : behavior.role()}
+      disabled={isLink() ? undefined : behavior.disabled()}
+      aria-disabled={isLink() ? (isDisabled() ? 'true' : undefined) : behavior.ariaDisabled()}
       data-disabled={behavior.dataDisabled()}
-      tabindex={behavior.tabIndex()}
+      tabindex={isLink() ? linkTabIndex() : behavior.tabIndex()}
+      {...(href() !== undefined ? { href: href() } : {})}
       {...rest}
       onClick={(event) => {
         if (isDisabled()) {

@@ -5,11 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { Pagination } from '..'
 import type { PaginationRootActions, PaginationRootChangeEventDetails } from '..'
 
-type OnValueChange = (value: number, eventDetails: PaginationRootChangeEventDetails) => void
+type OnPageChange = (page: number, eventDetails: PaginationRootChangeEventDetails) => void
+type OnPageSizeChange = (pageSize: number, eventDetails: PaginationRootChangeEventDetails) => void
 
-function renderPagination(props: Partial<Pagination.Root.Props> & { count?: number } = {}) {
+function renderPagination(props: Partial<Pagination.Root.Props> & { total?: number } = {}) {
   return render(() => (
-    <Pagination.Root count={props.count ?? 10} {...props}>
+    <Pagination.Root total={props.total ?? 100} {...props}>
       <Pagination.List>
         <li>
           <Pagination.Previous>Previous</Pagination.Previous>
@@ -21,9 +22,7 @@ function renderPagination(props: Partial<Pagination.Root.Props> & { count?: numb
                 when={item.type === 'page' ? item : undefined}
                 fallback={<Pagination.Ellipsis>…</Pagination.Ellipsis>}
               >
-                {(entry) => (
-                  <Pagination.Item value={entry().value}>{entry().value}</Pagination.Item>
-                )}
+                {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
               </Show>
             </li>
           )}
@@ -38,7 +37,7 @@ function renderPagination(props: Partial<Pagination.Root.Props> & { count?: numb
 
 describe('<Pagination.Root />', () => {
   it('renders a nav landmark with default aria-label and page 1 active', () => {
-    renderPagination({ count: 5 })
+    renderPagination({ total: 50 })
 
     const nav = screen.getByRole('navigation', { name: 'Pagination' })
     expect(nav.tagName).toBe('NAV')
@@ -56,21 +55,21 @@ describe('<Pagination.Root />', () => {
   })
 
   it('supports uncontrolled navigation via Item, Previous, and Next', () => {
-    const onValueChange = vi.fn<OnValueChange>()
-    renderPagination({ count: 5, defaultValue: 2, onValueChange })
+    const onPageChange = vi.fn<OnPageChange>()
+    renderPagination({ total: 50, defaultPage: 2, onPageChange })
 
     expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-current')).toBe('page')
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('button', { name: '3' }).getAttribute('aria-current')).toBe('page')
-    expect(onValueChange).toHaveBeenLastCalledWith(
+    expect(onPageChange).toHaveBeenLastCalledWith(
       3,
       expect.objectContaining({ reason: 'trigger-press' }),
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
     expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-current')).toBe('page')
-    expect(onValueChange).toHaveBeenLastCalledWith(
+    expect(onPageChange).toHaveBeenLastCalledWith(
       2,
       expect.objectContaining({ reason: 'trigger-press' }),
     )
@@ -78,24 +77,24 @@ describe('<Pagination.Root />', () => {
     fireEvent.click(screen.getByRole('button', { name: '5' }))
     expect(screen.getByRole('button', { name: '5' }).getAttribute('aria-current')).toBe('page')
     expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true)
-    expect(onValueChange).toHaveBeenLastCalledWith(
+    expect(onPageChange).toHaveBeenLastCalledWith(
       5,
       expect.objectContaining({ reason: 'item-press' }),
     )
   })
 
-  it('does not call onValueChange when clicking the already active page', () => {
-    const onValueChange = vi.fn<OnValueChange>()
-    renderPagination({ count: 5, defaultValue: 2, onValueChange })
+  it('does not call onPageChange when clicking the already active page', () => {
+    const onPageChange = vi.fn<OnPageChange>()
+    renderPagination({ total: 50, defaultPage: 2, onPageChange })
 
     fireEvent.click(screen.getByRole('button', { name: '2' }))
-    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onPageChange).not.toHaveBeenCalled()
   })
 
-  it('supports controlled value and onValueChange', () => {
-    const [value, setValue] = createSignal(2)
+  it('supports controlled page and onPageChange', () => {
+    const [page, setPage] = createSignal(2)
     render(() => (
-      <Pagination.Root count={5} value={value()} onValueChange={(next) => setValue(next)}>
+      <Pagination.Root total={50} page={page()} onPageChange={(next) => setPage(next)}>
         <Pagination.List>
           <li>
             <Pagination.Previous>Previous</Pagination.Previous>
@@ -105,7 +104,7 @@ describe('<Pagination.Root />', () => {
               <Show when={item.type === 'page' ? item : undefined}>
                 {(entry) => (
                   <li>
-                    <Pagination.Item value={entry().value}>{entry().value}</Pagination.Item>
+                    <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>
                   </li>
                 )}
               </Show>
@@ -121,29 +120,53 @@ describe('<Pagination.Root />', () => {
     expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-current')).toBe('page')
 
     fireEvent.click(screen.getByRole('button', { name: '5' }))
-    expect(value()).toBe(5)
+    expect(page()).toBe(5)
     expect(screen.getByRole('button', { name: '5' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('computes totalPages from total and pageSize and fires onPageSizeChange via actionsRef', () => {
+    let actions: PaginationRootActions | undefined
+    const onPageSizeChange = vi.fn<OnPageSizeChange>()
+    renderPagination({
+      total: 100,
+      defaultPage: 8,
+      defaultPageSize: 10,
+      onPageSizeChange,
+      actionsRef: (a) => {
+        actions = a
+      },
+    })
+
+    expect(screen.getByRole('button', { name: '8' }).getAttribute('aria-current')).toBe('page')
+
+    actions?.setPageSize(25)
+    flush()
+    expect(onPageSizeChange).toHaveBeenCalledWith(
+      25,
+      expect.objectContaining({ reason: 'imperative-action' }),
+    )
+    expect(screen.getByRole('button', { name: '4' }).getAttribute('aria-current')).toBe('page')
+  })
+
   it('cancels page change when eventDetails.cancel() is called', () => {
-    const onValueChange = vi.fn<OnValueChange>((_next, details) => {
+    const onPageChange = vi.fn<OnPageChange>((_next, details) => {
       details.cancel()
     })
-    renderPagination({ count: 5, defaultValue: 1, onValueChange })
+    renderPagination({ total: 50, defaultPage: 1, onPageChange })
 
     fireEvent.click(screen.getByRole('button', { name: '2' }))
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onPageChange).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: '1' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('skips internal navigation when event.preventBaseUIHandler() is called', () => {
-    const onValueChange = vi.fn<OnValueChange>()
+    const onPageChange = vi.fn<OnPageChange>()
     render(() => (
-      <Pagination.Root count={5} defaultValue={1} onValueChange={onValueChange}>
+      <Pagination.Root total={50} defaultPage={1} onPageChange={onPageChange}>
         <Pagination.List>
           <li>
             <Pagination.Item
-              value={2}
+              page={2}
               onClick={(event) => {
                 event.preventBaseUIHandler()
               }}
@@ -156,12 +179,12 @@ describe('<Pagination.Root />', () => {
     ))
 
     fireEvent.click(screen.getByRole('button', { name: '2' }))
-    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onPageChange).not.toHaveBeenCalled()
   })
 
   it('disables all controls and items when Root is disabled', () => {
-    const onValueChange = vi.fn<OnValueChange>()
-    renderPagination({ count: 5, defaultValue: 3, disabled: true, onValueChange })
+    const onPageChange = vi.fn<OnPageChange>()
+    renderPagination({ total: 50, defaultPage: 3, disabled: true, onPageChange })
 
     const nav = screen.getByRole('navigation', { name: 'Pagination' })
     expect(nav.getAttribute('data-disabled')).toBe('')
@@ -173,16 +196,16 @@ describe('<Pagination.Root />', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     fireEvent.click(screen.getByRole('button', { name: '4' }))
-    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onPageChange).not.toHaveBeenCalled()
   })
 
   it('supports imperative navigation via actionsRef', () => {
     let actions: PaginationRootActions | undefined
-    const onValueChange = vi.fn<OnValueChange>()
+    const onPageChange = vi.fn<OnPageChange>()
     renderPagination({
-      count: 6,
-      defaultValue: 1,
-      onValueChange,
+      total: 60,
+      defaultPage: 1,
+      onPageChange,
       actionsRef: (a) => {
         actions = a
       },
@@ -191,7 +214,7 @@ describe('<Pagination.Root />', () => {
     actions?.goToPage(4)
     flush()
     expect(screen.getByRole('button', { name: '4' }).getAttribute('aria-current')).toBe('page')
-    expect(onValueChange).toHaveBeenLastCalledWith(
+    expect(onPageChange).toHaveBeenLastCalledWith(
       4,
       expect.objectContaining({ reason: 'imperative-action' }),
     )
@@ -205,17 +228,17 @@ describe('<Pagination.Root />', () => {
     expect(screen.getByRole('button', { name: '4' }).getAttribute('aria-current')).toBe('page')
   })
 
-  it('clamps active value when count decreases dynamically', () => {
-    const [count, setCount] = createSignal(10)
+  it('clamps active page when total decreases dynamically', () => {
+    const [total, setTotal] = createSignal(100)
     render(() => (
-      <Pagination.Root count={count()} defaultValue={8}>
+      <Pagination.Root total={total()} defaultPage={8}>
         <Pagination.List>
           <Pagination.Items>
             {(item) => (
               <Show when={item.type === 'page' ? item : undefined}>
                 {(entry) => (
                   <li>
-                    <Pagination.Item value={entry().value}>{entry().value}</Pagination.Item>
+                    <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>
                   </li>
                 )}
               </Show>
@@ -227,15 +250,50 @@ describe('<Pagination.Root />', () => {
 
     expect(screen.getByRole('button', { name: '8' }).getAttribute('aria-current')).toBe('page')
 
-    setCount(4)
+    setTotal(40)
     flush()
     expect(screen.getByRole('button', { name: '4' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('renders anchor elements with resolved hrefs when getHref is provided', () => {
+    const onPageChange = vi.fn<OnPageChange>()
+    renderPagination({
+      total: 50,
+      defaultPage: 1,
+      fixedItems: true,
+      getHref: (page) => `#page-${page}`,
+      onPageChange,
+    })
+
+    const prev = screen.getByRole('link', { name: 'Previous' })
+    expect(prev.tagName).toBe('A')
+    expect(prev.getAttribute('href')).toBeNull()
+    expect(prev.getAttribute('aria-disabled')).toBe('true')
+    expect(prev.getAttribute('data-disabled')).toBe('')
+
+    const next = screen.getByRole('link', { name: 'Next' })
+    expect(next.tagName).toBe('A')
+    expect(next.getAttribute('href')).toBe('#page-2')
+
+    const page3 = screen.getByRole('link', { name: '3' })
+    expect(page3.tagName).toBe('A')
+    expect(page3.getAttribute('href')).toBe('#page-3')
+
+    // Modified click (e.g. Ctrl+Click to open in a new tab) should not mutate active page
+    fireEvent.click(page3, { ctrlKey: true })
+    expect(onPageChange).not.toHaveBeenCalled()
+
+    // Normal click updates active page
+    fireEvent.click(page3)
+    expect(onPageChange).toHaveBeenCalledWith(3, expect.objectContaining({ reason: 'item-press' }))
+    expect(screen.getByRole('link', { name: 'Previous' }).getAttribute('href')).toBe('#page-2')
+    expect(screen.getByRole('link', { name: 'Next' }).getAttribute('href')).toBe('#page-4')
+  })
+
   it('renders ellipses with aria-hidden="true" and respects boundaryCount / fixedItems', () => {
     const { container } = renderPagination({
-      count: 10,
-      defaultValue: 5,
+      total: 100,
+      defaultPage: 5,
       siblingCount: 1,
       boundaryCount: 1,
       fixedItems: true,
@@ -249,13 +307,13 @@ describe('<Pagination.Root />', () => {
     let navEl: HTMLElement | undefined
     render(() => (
       <Pagination.Root
-        count={5}
-        defaultValue={2}
+        total={50}
+        defaultPage={2}
         ref={(el) => {
           navEl = el
         }}
-        class={(state) => `page-${state.value}`}
-        style={(state) => ({ '--page': String(state.value) })}
+        class={(state) => `page-${state.page}-of-${state.totalPages}`}
+        style={(state) => ({ '--page': String(state.page) })}
         render={(props) => <div data-testid="custom-nav" {...props} />}
       >
         <Pagination.List />
@@ -264,7 +322,7 @@ describe('<Pagination.Root />', () => {
 
     const customNav = screen.getByTestId('custom-nav')
     expect(navEl).toBe(customNav)
-    expect(customNav.classList.contains('page-2')).toBe(true)
+    expect(customNav.classList.contains('page-2-of-5')).toBe(true)
     expect(customNav.style.getPropertyValue('--page')).toBe('2')
   })
 })
