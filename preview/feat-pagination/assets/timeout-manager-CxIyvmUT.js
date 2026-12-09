@@ -1,0 +1,1 @@
+import{Dn as e,ct as t}from"./base-CGD3KUV6.js";function n(){let n;function r(){n!==void 0&&(clearTimeout(n),n=void 0)}function i(e,t){r(),n=setTimeout(()=>{n=void 0,t()},e)}function a(){return n!==void 0}return e()&&t(r),{start:i,clear:r,isStarted:a}}export{n as t};
