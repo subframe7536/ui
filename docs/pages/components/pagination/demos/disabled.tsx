@@ -2,7 +2,7 @@ import { Pagination } from '@subf/ui/pagination'
 import { Show } from 'solid-js'
 
 const BUTTON_CLASS =
-  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded border border-neutral-300 bg-white px-1.5 text-xs font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 sm:h-8 sm:min-w-8 sm:px-2 sm:text-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded border border-neutral-300 bg-white px-1.5 text-xs font-medium text-neutral-900 transition-colors hover:not-data-[disabled]:not-data-[current]:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[current]:hover:not-data-[disabled]:bg-neutral-800 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 sm:h-8 sm:min-w-8 sm:px-2 sm:text-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:not-data-[disabled]:not-data-[current]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950 dark:data-[current]:hover:not-data-[disabled]:bg-neutral-200'
 
 export function PaginationDisabledDemo() {
   return (
