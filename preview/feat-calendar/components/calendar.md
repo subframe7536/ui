@@ -13,6 +13,7 @@ package: '@subf/ui/calendar'
 An accessible, headless calendar primitive supporting single, multiple, and range selection, multi-month layouts, day/month/year views, and week numbers.
 
 ```tsx title="Calendar.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For } from 'solid-js'
@@ -36,9 +37,13 @@ export function CalendarBasicDemo() {
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.PrevTrigger class={NAV_BTN}>
+              <ChevronLeftIcon />
+            </Calendar.PrevTrigger>
             <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            <Calendar.NextTrigger class={NAV_BTN}>
+              <ChevronRightIcon />
+            </Calendar.NextTrigger>
           </Calendar.Header>
 
           <Calendar.Grid class="border-collapse">
@@ -76,6 +81,42 @@ export function CalendarBasicDemo() {
     </Calendar.Root>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ## Usage guidelines
@@ -99,11 +140,15 @@ export default () => (
     {(calendar) => (
       <>
         <Calendar.Header>
-          <Calendar.PrevTrigger>‹</Calendar.PrevTrigger>
+          <Calendar.PrevTrigger>
+            <ChevronLeftIcon />
+          </Calendar.PrevTrigger>
           <Calendar.ViewTrigger>
             <Calendar.Heading />
           </Calendar.ViewTrigger>
-          <Calendar.NextTrigger>›</Calendar.NextTrigger>
+          <Calendar.NextTrigger>
+            <ChevronRightIcon />
+          </Calendar.NextTrigger>
         </Calendar.Header>
 
         <Calendar.Grid>
@@ -142,6 +187,7 @@ export default () => (
 Set `mode="range"` to select an inclusive `{ start, end }` range with hover preview (`data-highlighted`) and `Escape` cancellation.
 
 ```tsx title="CalendarRange.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
 import type { CalendarDate, CalendarDateRange } from '@subf/ui/calendar'
 import { For, createSignal } from 'solid-js'
@@ -173,9 +219,13 @@ export function CalendarRangeDemo() {
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.PrevTrigger class={NAV_BTN}>
+                <ChevronLeftIcon />
+              </Calendar.PrevTrigger>
               <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+              <Calendar.NextTrigger class={NAV_BTN}>
+                <ChevronRightIcon />
+              </Calendar.NextTrigger>
             </Calendar.Header>
 
             <Calendar.Grid class="border-collapse">
@@ -220,6 +270,42 @@ export function CalendarRangeDemo() {
     </div>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Multiple selection
@@ -227,6 +313,7 @@ export function CalendarRangeDemo() {
 Set `mode="multiple"` to toggle multiple dates, optionally constrained by `minSelection` and `maxSelection`.
 
 ```tsx title="CalendarMultiple.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For, createSignal } from 'solid-js'
@@ -260,9 +347,13 @@ export function CalendarMultipleDemo() {
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.PrevTrigger class={NAV_BTN}>
+                <ChevronLeftIcon />
+              </Calendar.PrevTrigger>
               <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+              <Calendar.NextTrigger class={NAV_BTN}>
+                <ChevronRightIcon />
+              </Calendar.NextTrigger>
             </Calendar.Header>
 
             <Calendar.Grid class="border-collapse">
@@ -304,6 +395,42 @@ export function CalendarMultipleDemo() {
     </div>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Multi-month layout
@@ -311,6 +438,7 @@ export function CalendarMultipleDemo() {
 Use `numberOfMonths={2}` with `pagedNavigation` and `fixedWeeks` for side-by-side month grids.
 
 ```tsx title="CalendarMultiMonth.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate, CalendarDateRange } from '@subf/ui/calendar'
 import { For, createSignal } from 'solid-js'
@@ -344,9 +472,13 @@ export function CalendarMultiMonthDemo() {
       {(calendar) => (
         <>
           <Calendar.Header class="mb-4 flex items-center justify-between gap-2">
-            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.PrevTrigger class={NAV_BTN}>
+              <ChevronLeftIcon />
+            </Calendar.PrevTrigger>
             <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            <Calendar.NextTrigger class={NAV_BTN}>
+              <ChevronRightIcon />
+            </Calendar.NextTrigger>
           </Calendar.Header>
 
           <div class="flex flex-wrap gap-6">
@@ -395,6 +527,42 @@ export function CalendarMultiMonthDemo() {
     </Calendar.Root>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Day, month, and year views
@@ -402,6 +570,7 @@ export function CalendarMultiMonthDemo() {
 Use `Calendar.ViewTrigger` together with `Calendar.Grid` (`view="day"`, `view="month"`, `view="year"`) to drill up and down between days, months, and years.
 
 ```tsx title="CalendarViews.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For } from 'solid-js'
@@ -428,9 +597,13 @@ export function CalendarViewsDemo() {
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.PrevTrigger class={NAV_BTN}>
+              <ChevronLeftIcon />
+            </Calendar.PrevTrigger>
             <Calendar.ViewTrigger class="px-2.5 py-1 text-sm font-bold text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 disabled:pointer-events-none disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:disabled:text-neutral-500 dark:focus-visible:outline-white" />
-            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            <Calendar.NextTrigger class={NAV_BTN}>
+              <ChevronRightIcon />
+            </Calendar.NextTrigger>
           </Calendar.Header>
 
           <Calendar.Grid view="day" class="border-collapse">
@@ -507,6 +680,42 @@ export function CalendarViewsDemo() {
     </Calendar.Root>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Localization
@@ -514,6 +723,7 @@ export function CalendarViewsDemo() {
 Pass a BCP 47 `locale` string (such as `zh-CN` or `en-US`) to localize month headings, weekday labels, accessible date names, and the default start of the week.
 
 ```tsx title="CalendarLocale.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For, createSignal } from 'solid-js'
@@ -568,9 +778,13 @@ export function CalendarLocaleDemo() {
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.PrevTrigger class={NAV_BTN}>
+                <ChevronLeftIcon />
+              </Calendar.PrevTrigger>
               <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+              <Calendar.NextTrigger class={NAV_BTN}>
+                <ChevronRightIcon />
+              </Calendar.NextTrigger>
             </Calendar.Header>
 
             <Calendar.Grid class="border-collapse">
@@ -608,6 +822,42 @@ export function CalendarLocaleDemo() {
     </div>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Week numbers
@@ -615,6 +865,7 @@ export function CalendarLocaleDemo() {
 Render `Calendar.WeekNumber` at the start of each `Calendar.GridRow` to display ISO 8601 (when `weekStartsOn={1}`) or locale-aligned week numbers.
 
 ```tsx title="CalendarWeekNumbers.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For } from 'solid-js'
@@ -639,9 +890,13 @@ export function CalendarWeekNumbersDemo() {
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.PrevTrigger class={NAV_BTN}>
+              <ChevronLeftIcon />
+            </Calendar.PrevTrigger>
             <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            <Calendar.NextTrigger class={NAV_BTN}>
+              <ChevronRightIcon />
+            </Calendar.NextTrigger>
           </Calendar.Header>
 
           <Calendar.Grid class="border-collapse">
@@ -685,6 +940,42 @@ export function CalendarWeekNumbersDemo() {
     </Calendar.Root>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Disabled and unavailable dates
@@ -692,6 +983,7 @@ export function CalendarWeekNumbersDemo() {
 Constrain selectable dates with `minDate`, `maxDate`, `isDateDisabled`, and `isDateUnavailable`.
 
 ```tsx title="CalendarDisabledDates.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For } from 'solid-js'
@@ -719,9 +1011,13 @@ export function CalendarDisabledDatesDemo() {
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.PrevTrigger class={NAV_BTN}>
+              <ChevronLeftIcon />
+            </Calendar.PrevTrigger>
             <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            <Calendar.NextTrigger class={NAV_BTN}>
+              <ChevronRightIcon />
+            </Calendar.NextTrigger>
           </Calendar.Header>
 
           <Calendar.Grid class="border-collapse">
@@ -758,6 +1054,42 @@ export function CalendarDisabledDatesDemo() {
     </Calendar.Root>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Controlled value and imperative actions
@@ -765,6 +1097,7 @@ export function CalendarDisabledDatesDemo() {
 Control selection with `value` / `onValueChange` and invoke imperative helpers via `actionsRef`.
 
 ```tsx title="CalendarControlled.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
 import type { CalendarDate, CalendarRootActions } from '@subf/ui/calendar'
 import { For, createSignal } from 'solid-js'
@@ -819,9 +1152,13 @@ export function CalendarControlledDemo() {
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-              <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+              <Calendar.PrevTrigger class={NAV_BTN}>
+                <ChevronLeftIcon />
+              </Calendar.PrevTrigger>
               <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-              <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+              <Calendar.NextTrigger class={NAV_BTN}>
+                <ChevronRightIcon />
+              </Calendar.NextTrigger>
             </Calendar.Header>
 
             <Calendar.Grid class="border-collapse">
@@ -859,6 +1196,42 @@ export function CalendarControlledDemo() {
     </div>
   )
 }
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
 ```
 
 ### Composing a date picker with Popover
@@ -866,6 +1239,7 @@ export function CalendarControlledDemo() {
 Combine `Calendar` with `Popover` to build a custom date picker dropdown.
 
 ```tsx title="CalendarDatePicker.tsx"
+import type { JSX } from '@solidjs/web'
 import { Calendar, formatCalendarDate } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { Popover } from '@subf/ui/popover'
@@ -904,9 +1278,13 @@ export function CalendarDatePickerDemo() {
               {(calendar) => (
                 <>
                   <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-                    <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+                    <Calendar.PrevTrigger class={NAV_BTN}>
+                      <ChevronLeftIcon />
+                    </Calendar.PrevTrigger>
                     <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
-                    <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+                    <Calendar.NextTrigger class={NAV_BTN}>
+                      <ChevronRightIcon />
+                    </Calendar.NextTrigger>
                   </Calendar.Header>
 
                   <Calendar.Grid class="border-collapse">
@@ -945,6 +1323,42 @@ export function CalendarDatePickerDemo() {
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  )
+}
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
   )
 }
 ```
