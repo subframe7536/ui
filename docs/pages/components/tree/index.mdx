@@ -9,6 +9,7 @@ import { TreeBasicDemo } from './demos/basic'
 import { TreeCheckboxesDemo } from './demos/checkboxes'
 import { TreeControlledDemo } from './demos/controlled'
 import { TreeDisabledDemo } from './demos/disabled'
+import { TreeExpandOnClickDemo } from './demos/expand-on-click'
 import { TreeLazyLoadDemo } from './demos/lazy-load'
 import { TreeMultipleDemo } from './demos/multiple'
 
@@ -44,6 +45,12 @@ export default () => (
 ```
 
 ## Examples
+
+### Expand on click
+
+Set `expandOnClick={false}` and wrap `Tree.ItemIndicator` inside `Tree.ItemTrigger` so clicking an item row only selects it while clicking the trigger toggles branch expansion.
+
+<Demo preview={<TreeExpandOnClickDemo />} title="TreeExpandOnClick.tsx" />
 
 ### Controlled
 
