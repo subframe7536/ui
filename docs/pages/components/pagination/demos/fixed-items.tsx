@@ -6,7 +6,13 @@ const BUTTON_CLASS =
 
 export function PaginationFixedItemsDemo() {
   return (
-    <Pagination.Root count={15} defaultValue={1} siblingCount={1} boundaryCount={1} fixedItems>
+    <Pagination.Root
+      total={150}
+      defaultPage={1}
+      siblingCount={1}
+      boundaryCount={1}
+      fixedItems="no-ellipsis"
+    >
       <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
         <li>
           <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
@@ -22,8 +28,8 @@ export function PaginationFixedItemsDemo() {
                   </Pagination.Ellipsis>
                 }
               >
-                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
-                  {item.value}
+                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                  {item.page}
                 </Pagination.Item>
               </Show>
             </li>

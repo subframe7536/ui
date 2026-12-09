@@ -21,7 +21,7 @@ Import the component parts and compose them inside `Pagination.Root`:
 import { Pagination } from '@subf/ui/pagination'
 
 export default () => (
-  <Pagination.Root count={10} defaultValue={1}>
+  <Pagination.Root total={100} defaultPage={1} fixedItems>
     <Pagination.List>
       <li>
         <Pagination.Previous>Previous</Pagination.Previous>
@@ -30,7 +30,7 @@ export default () => (
         {(item) => (
           <li>
             {item.type === 'page' ? (
-              <Pagination.Item value={item.value}>{item.value}</Pagination.Item>
+              <Pagination.Item page={item.page}>{item.page}</Pagination.Item>
             ) : (
               <Pagination.Ellipsis>…</Pagination.Ellipsis>
             )}
@@ -47,21 +47,21 @@ export default () => (
 
 ## Examples
 
-### Controlled value
+### Controlled page and page size
 
-Control the active page externally with `value` and `onValueChange`.
+Control the active page and items per page externally with `page`, `onPageChange`, `pageSize`, and `onPageSizeChange`.
 
 <Demo preview={<PaginationControlledDemo />} title="PaginationControlled.tsx" />
 
-### Fixed items
+### Fixed items without ellipsis
 
-Set `fixedItems` on `Pagination.Root` to keep the total number of rendered entries constant across pages and avoid layout shift. Use `siblingCount` and `boundaryCount` to tune visible ranges.
+Pass `fixedItems="no-ellipsis"` to keep a fixed number of rendered page items without ellipses. Use `siblingCount` and `boundaryCount` to tune visible ranges.
 
 <Demo preview={<PaginationFixedItemsDemo />} title="PaginationFixedItems.tsx" />
 
 ### Rendering as links
 
-Use the `render` prop with `nativeButton={false}` on `Pagination.Item` to render anchor elements or router links.
+Provide `getHref` on `Pagination.Root` to render `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` as `<a>` elements with resolved URLs.
 
 <Demo preview={<PaginationLinksDemo />} title="PaginationLinks.tsx" />
 

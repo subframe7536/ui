@@ -6,10 +6,12 @@ const LINK_CLASS =
 
 export function PaginationLinksDemo() {
   return (
-    <Pagination.Root count={8} defaultValue={2}>
+    <Pagination.Root total={80} defaultPage={2} fixedItems getHref={(page) => `#page-${page}`}>
       <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
         <li>
-          <Pagination.Previous class={LINK_CLASS}>Prev</Pagination.Previous>
+          <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+            Prev
+          </Pagination.Previous>
         </li>
         <Pagination.Items>
           {(item) => (
@@ -23,20 +25,20 @@ export function PaginationLinksDemo() {
                 }
               >
                 <Pagination.Item
-                  value={item.value}
-                  nativeButton={false}
+                  page={item.page}
                   class={LINK_CLASS}
                   onClick={(event) => event.preventDefault()}
-                  render={(props) => <a {...props} href={`#page-${item.value}`} />}
                 >
-                  {item.value}
+                  {item.page}
                 </Pagination.Item>
               </Show>
             </li>
           )}
         </Pagination.Items>
         <li>
-          <Pagination.Next class={LINK_CLASS}>Next</Pagination.Next>
+          <Pagination.Next class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+            Next
+          </Pagination.Next>
         </li>
       </Pagination.List>
     </Pagination.Root>
