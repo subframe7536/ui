@@ -68,7 +68,7 @@ export function TreeBasicDemo() {
             </Switch>
             <Tree.ItemLabel class="ml-1.5 truncate" />
           </Tree.ItemContent>
-          <Tree.Group />
+          <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
         </Tree.Item>
       )}
     </Tree.Root>
@@ -271,7 +271,7 @@ export function TreeControlledDemo() {
               </Tree.ItemTrigger>
               <Tree.ItemLabel class="ml-1.5 truncate" />
             </Tree.ItemContent>
-            <Tree.Group />
+            <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
           </Tree.Item>
         )}
       </Tree.Root>
@@ -363,7 +363,7 @@ export function TreeMultipleDemo() {
               </Tree.ItemTrigger>
               <Tree.ItemLabel class="ml-1.5 truncate" />
             </Tree.ItemContent>
-            <Tree.Group />
+            <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
           </Tree.Item>
         )}
       </Tree.Root>
@@ -463,7 +463,7 @@ export function TreeCheckboxesDemo() {
             </Tree.ItemCheckbox>
             <Tree.ItemLabel class="ml-2 truncate" />
           </Tree.ItemContent>
-          <Tree.Group />
+          <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
         </Tree.Item>
       )}
     </Tree.Root>
@@ -600,7 +600,7 @@ export function TreeLazyLoadDemo() {
             </Tree.ItemTrigger>
             <Tree.ItemLabel class="ml-1.5 truncate" />
           </Tree.ItemContent>
-          <Tree.Group />
+          <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
         </Tree.Item>
       )}
     </Tree.Root>
@@ -713,7 +713,7 @@ export function TreeDisabledDemo() {
               </Tree.ItemTrigger>
               <Tree.ItemLabel class="ml-1.5 truncate group-data-[disabled]/row:opacity-40" />
             </Tree.ItemContent>
-            <Tree.Group />
+            <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
           </Tree.Item>
         )}
       </Tree.Root>
@@ -907,6 +907,15 @@ Renders a `<div>` element.
 | data-open | - | Present when the owning branch item is open. |
 | data-closed | - | Present when the owning branch item is closed. |
 | data-disabled | - | Present when the owning branch item is disabled. |
+| data-starting-style | - | Present when the group begins animating in. |
+| data-ending-style | - | Present when the group is animating out. |
+
+**Group CSS Variables:**
+
+| Variable | Type | Description |
+| :------- | :--- | :---------- |
+| --tree-group-height | number | The tree group's height. |
+| --tree-group-width | number | The tree group's width. |
 
 ### ItemTrigger
 
