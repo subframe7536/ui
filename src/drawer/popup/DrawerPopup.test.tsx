@@ -508,6 +508,160 @@ describe('drawer.Popup', () => {
     expect(parentPopup.hasAttribute('data-nested-drawer-open')).toBe(false)
   })
 
+  it('propagates --nested-drawers and --drawer-frontmost-height across 3 nested levels', () => {
+    const heights: Record<string, number> = {
+      'level-1': 240,
+      'level-2': 340,
+      'level-3': 520,
+    }
+    const origOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() {
+        const id = this.getAttribute?.('data-testid')
+        return id && heights[id] ? heights[id] : 0
+      },
+    })
+
+    try {
+      render(() => (
+        <Drawer.Root>
+          <Drawer.Trigger>Open 1</Drawer.Trigger>
+          <Drawer.Portal>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="level-1">
+                <Drawer.Root>
+                  <Drawer.Trigger>Open 2</Drawer.Trigger>
+                  <Drawer.Portal>
+                    <Drawer.Viewport>
+                      <Drawer.Popup data-testid="level-2">
+                        <Drawer.Root>
+                          <Drawer.Trigger>Open 3</Drawer.Trigger>
+                          <Drawer.Portal>
+                            <Drawer.Viewport>
+                              <Drawer.Popup data-testid="level-3">
+                                <Drawer.Close>Close 3</Drawer.Close>
+                              </Drawer.Popup>
+                            </Drawer.Viewport>
+                          </Drawer.Portal>
+                        </Drawer.Root>
+                      </Drawer.Popup>
+                    </Drawer.Viewport>
+                  </Drawer.Portal>
+                </Drawer.Root>
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open 1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Open 2', hidden: true }))
+      fireEvent.click(screen.getByRole('button', { name: 'Open 3', hidden: true }))
+
+      const level1 = screen.getByTestId('level-1')
+      const level2 = screen.getByTestId('level-2')
+      const level3 = screen.getByTestId('level-3')
+
+      expect(level1.style.getPropertyValue('--nested-drawers')).toBe('2')
+      expect(level1.style.getPropertyValue('--drawer-frontmost-height')).toBe('520px')
+      expect(level1.style.getPropertyValue('--drawer-height')).toBe('240px')
+
+      expect(level2.style.getPropertyValue('--nested-drawers')).toBe('1')
+      expect(level2.style.getPropertyValue('--drawer-frontmost-height')).toBe('520px')
+      expect(level2.style.getPropertyValue('--drawer-height')).toBe('340px')
+
+      expect(level3.style.getPropertyValue('--nested-drawers')).toBe('0')
+      expect(level3.style.getPropertyValue('--drawer-frontmost-height')).toBe('520px')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close 3', hidden: true }))
+
+      expect(level1.style.getPropertyValue('--nested-drawers')).toBe('1')
+      expect(level1.style.getPropertyValue('--drawer-frontmost-height')).toBe('340px')
+      expect(level2.style.getPropertyValue('--nested-drawers')).toBe('0')
+      expect(level2.style.getPropertyValue('--drawer-frontmost-height')).toBe('340px')
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', origOffsetHeight)
+    }
+  })
+
+  it('resets frontmost height on close so reopening a nested drawer flushes parent height first', () => {
+    const heights: Record<string, number> = {
+      'parent-drawer': 340,
+      'child-drawer': 520,
+    }
+    const parentSnapshotsOnMeasure: Array<{ height: string; frontmost: string }> = []
+    let childInitialSwipeY = ''
+    const origOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() {
+        const id = this.getAttribute?.('data-testid')
+        if (id === 'parent-drawer') {
+          parentSnapshotsOnMeasure.push({
+            height: this.style.getPropertyValue('--drawer-height'),
+            frontmost: this.style.getPropertyValue('--drawer-frontmost-height'),
+          })
+        } else if (id === 'child-drawer' && !childInitialSwipeY) {
+          childInitialSwipeY = this.style.getPropertyValue('--drawer-swipe-movement-y')
+        }
+        return id && heights[id] ? heights[id] : 0
+      },
+    })
+
+    try {
+      render(() => (
+        <Drawer.Root defaultOpen>
+          <Drawer.Portal>
+            <Drawer.Viewport>
+              <Drawer.Popup data-testid="parent-drawer">
+                <Drawer.Root>
+                  <Drawer.Trigger>Open Child</Drawer.Trigger>
+                  <Drawer.Portal>
+                    <Drawer.Viewport>
+                      <Drawer.Popup data-testid="child-drawer">
+                        <Drawer.Close>Close Child</Drawer.Close>
+                      </Drawer.Popup>
+                    </Drawer.Viewport>
+                  </Drawer.Portal>
+                </Drawer.Root>
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ))
+
+      const parent = screen.getByTestId('parent-drawer')
+      parentSnapshotsOnMeasure.length = 0
+
+      // First open
+      fireEvent.click(screen.getByRole('button', { name: 'Open Child', hidden: true }))
+      expect(childInitialSwipeY).toBe('0px')
+      expect(parentSnapshotsOnMeasure).toContainEqual({
+        height: '340px',
+        frontmost: '340px',
+      })
+      expect(parent.style.getPropertyValue('--drawer-frontmost-height')).toBe('520px')
+
+      // Close nested drawer
+      fireEvent.click(screen.getByRole('button', { name: 'Close Child', hidden: true }))
+      expect(parent.style.getPropertyValue('--drawer-frontmost-height')).toBe('340px')
+      parentSnapshotsOnMeasure.length = 0
+
+      // Reopen nested drawer: parent must flush layout at its own concrete height (340px)
+      // before transitioning --drawer-frontmost-height to 520px
+      fireEvent.click(screen.getByRole('button', { name: 'Open Child', hidden: true }))
+      expect(parentSnapshotsOnMeasure).toContainEqual({
+        height: '340px',
+        frontmost: '340px',
+      })
+      expect(parent.style.getPropertyValue('--drawer-frontmost-height')).toBe('520px')
+      expect(parent.style.getPropertyValue('--drawer-height')).toBe('340px')
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', origOffsetHeight)
+    }
+  })
+
   it('sets data-nested-drawer-swiping on parent popup when a nested drawer is swiped', () => {
     render(() => (
       <Drawer.Root defaultOpen>

@@ -1,6 +1,6 @@
 import { useIsRouting, useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
-import { Dialog } from '@subf/ui/dialog'
+import { Drawer } from '@subf/ui/drawer'
 import {
   For,
   Show,
@@ -160,35 +160,41 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
                   />
                 </button>
 
-                <Dialog.Root open={mobileOpen()} onOpenChange={(next) => setMobileOpen(next)}>
-                  <Dialog.Trigger
+                <Drawer.Root
+                  swipeDirection="left"
+                  open={mobileOpen()}
+                  onOpenChange={(next) => setMobileOpen(next)}
+                >
+                  <Drawer.Trigger
                     aria-label="Open navigation menu"
                     class="docs-ghost-icon-btn lg:hidden"
                   >
                     <span class="i-lucide:menu size-4" />
-                  </Dialog.Trigger>
-                  <Dialog.Portal>
-                    <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/25 backdrop-blur-xs transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-                    <Dialog.Viewport class="fixed inset-0 z-50 flex justify-start">
-                      <Dialog.Popup class="flex h-full w-72 max-w-xs flex-col border-r border-[var(--color-border)] bg-[var(--color-content)] px-6 py-4 shadow-[var(--shadow-4)] transition-transform duration-200 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full">
-                        <div class="mb-4 flex items-center justify-between">
-                          <Dialog.Title class="text-sm font-bold text-[var(--color-foreground)]">
-                            Navigation
-                          </Dialog.Title>
-                          <Dialog.Close
-                            aria-label="Close navigation menu"
-                            class="docs-ghost-icon-btn"
-                          >
-                            <span class="i-lucide:x size-4" />
-                          </Dialog.Close>
-                        </div>
-                        <div class="docs-scroll -mx-2 flex-1 overflow-y-auto px-2 pb-8">
-                          <SidebarNav onNavigate={() => setMobileOpen(false)} />
-                        </div>
-                      </Dialog.Popup>
-                    </Dialog.Viewport>
-                  </Dialog.Portal>
-                </Dialog.Root>
+                  </Drawer.Trigger>
+                  <Drawer.Portal>
+                    <Drawer.Backdrop class="[--backdrop-opacity:0.25] fixed inset-0 z-40 bg-black backdrop-blur-xs opacity-[calc(var(--backdrop-opacity)*(1-var(--drawer-swipe-progress)))] transition-opacity duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:duration-0 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)] supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+                    <Drawer.Viewport class="fixed inset-0 z-50 flex items-stretch justify-start">
+                      <Drawer.Popup class="[--bleed:3rem] -ml-[var(--bleed)] flex h-full w-[calc(18rem+var(--bleed))] max-w-[calc(100vw-3rem+var(--bleed))] flex-col border-r border-[var(--color-border)] bg-[var(--color-content)] py-4 pl-[calc(1.5rem+var(--bleed))] pr-6 shadow-[var(--shadow-4)] outline-none overscroll-contain touch-auto [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:select-none data-[swiping]:duration-0 data-[starting-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)]">
+                        <Drawer.Content class="flex min-h-0 flex-1 flex-col">
+                          <div class="mb-4 flex items-center justify-between">
+                            <Drawer.Title class="text-sm font-bold text-[var(--color-foreground)]">
+                              Navigation
+                            </Drawer.Title>
+                            <Drawer.Close
+                              aria-label="Close navigation menu"
+                              class="docs-ghost-icon-btn"
+                            >
+                              <span class="i-lucide:x size-4" />
+                            </Drawer.Close>
+                          </div>
+                          <div class="docs-scroll -mx-2 flex-1 overflow-y-auto px-2 pb-8">
+                            <SidebarNav onNavigate={() => setMobileOpen(false)} />
+                          </div>
+                        </Drawer.Content>
+                      </Drawer.Popup>
+                    </Drawer.Viewport>
+                  </Drawer.Portal>
+                </Drawer.Root>
               </div>
             </div>
           </div>

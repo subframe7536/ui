@@ -19,7 +19,6 @@ import type {
   DrawerRootContextValue,
   DrawerSnapPoint,
   DrawerSwipeDirection,
-  DrawerViewportSwipeContextValue,
 } from './DrawerRootContext'
 import { createDrawerSnapPoints } from './useDrawerSnapPoints'
 
@@ -263,9 +262,6 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   const [nestedOpenDrawerCount, setNestedOpenDrawerCount] = createSignal(0)
   const [nestedSwiping, setNestedSwiping] = createSignal(false)
   const [viewportElement, setViewportElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [viewportSwipe, setViewportSwipe] = createSignal<
-    DrawerViewportSwipeContextValue | undefined
-  >(undefined)
   const [nestedSwipeProgress, setNestedSwipeProgress] = createSignal(0)
 
   const resolvedDefaultSnapPoint = createMemo<DrawerSnapPoint | null>(() =>
@@ -321,8 +317,8 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
   function onPopupHeightChange(height: number) {
     setPopupHeight(height)
 
-    if (!isNestedDrawerOpen && height > 0) {
-      setFrontmostHeight(height)
+    if (!isNestedDrawerOpen) {
+      setFrontmostHeight(height > 0 ? height : 0)
     }
   }
 
@@ -333,7 +329,9 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
     swipeProgress: nestedSwipeProgress,
     registerOpen: () => {
       setNestedOpenDrawerCount((count) => count + 1)
+      const unregisterParent = parentDrawerRootContext?.nestedChannel.registerOpen()
       return () => {
+        unregisterParent?.()
         setNestedOpenDrawerCount((count) => Math.max(0, count - 1))
       }
     },
@@ -349,9 +347,7 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
 
       isNestedDrawerOpen = false
       const ownHeight = untrack(popupHeight)
-      if (ownHeight > 0) {
-        setFrontmostHeight(ownHeight)
-      }
+      setFrontmostHeight(ownHeight > 0 ? ownHeight : 0)
     },
     reportSwiping: (swiping) => {
       setNestedSwiping(swiping)
@@ -413,8 +409,6 @@ export function DrawerRoot<Payload = unknown>(props: DrawerRootProps<Payload>): 
     nestedChannel,
     viewportElement,
     setViewportElement,
-    viewportSwipe,
-    setViewportSwipe,
     snapPointsController,
   }
 
