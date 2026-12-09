@@ -34,8 +34,8 @@ export function TooltipDetachedTriggersFullDemo() {
             <Tooltip.Positioner
               sideOffset={11}
               class="
-                h-[var(--positioner-height)] w-[var(--positioner-width)]
-                max-w-[var(--available-width)]
+                h-(--positioner-height) w-(--positioner-width)
+                max-w-(--available-width)
                 transition-[top,left,right,bottom,transform]
                 duration-[0.35s]
                 ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -44,12 +44,12 @@ export function TooltipDetachedTriggersFullDemo() {
               <Tooltip.Popup
                 class="
                   relative
-                  h-[var(--popup-height,auto)] w-[var(--popup-width,auto)]
+                  h-(--popup-height,auto) w-(--popup-width,auto)
                   max-w-[500px]
                   border border-neutral-950 dark:border-white
                   bg-white dark:bg-neutral-950
                   text-sm text-neutral-950 dark:text-white
-                  origin-[var(--transform-origin)]
+                  origin-(--transform-origin)
                   shadow-[0.25rem_0.25rem_0] shadow-black/12 dark:shadow-none
                   transition-[width,height,opacity,transform]
                   duration-[0.35s]
@@ -66,7 +66,7 @@ export function TooltipDetachedTriggersFullDemo() {
                     relative
                     h-full w-full
                     overflow-clip
-                    px-[var(--viewport-inline-padding)] py-1
+                    px-(--viewport-inline-padding) py-1
                     [&_[data-previous]]:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding))]
                     [&_[data-previous]]:translate-x-0
                     [&_[data-previous]]:opacity-100
