@@ -24584,26 +24584,28 @@ Import the component parts and compose custom full-width item rows inside `Tree.
 ```tsx title="Anatomy"
 import { Tree } from '@subf/ui/tree'
 
-const renderItem = (item: Tree.Root.ItemInstance<Node>) => (
-  <Tree.Item item={item}>
-    <Tree.ItemRow>
-      <Tree.IndentGuide />
-      <Tree.ItemTrigger>
-        <Tree.ItemIndicator />
-      </Tree.ItemTrigger>
-      <Tree.ItemCheckbox />
-      <Tree.ItemLabel />
-      <Tree.ItemAction />
-    </Tree.ItemRow>
-    <Tree.Group>{renderItem}</Tree.Group>
-  </Tree.Item>
-)
+export default () => {
+  const renderItem = (item: Tree.Root.ItemInstance<Node>) => (
+    <Tree.Item item={item}>
+      <Tree.ItemRow>
+        <Tree.IndentGuide />
+        <Tree.ItemTrigger>
+          <Tree.ItemIndicator />
+        </Tree.ItemTrigger>
+        <Tree.ItemCheckbox />
+        <Tree.ItemLabel />
+        <Tree.ItemAction />
+      </Tree.ItemRow>
+      <Tree.Group>{renderItem}</Tree.Group>
+    </Tree.Item>
+  )
 
-export default () => (
-  <Tree.Root aria-label="Files" items={items}>
-    {renderItem}
-  </Tree.Root>
-)
+  return (
+    <Tree.Root aria-label="Files" items={items}>
+      {renderItem}
+    </Tree.Root>
+  )
+}
 ```
 
 #### Examples
