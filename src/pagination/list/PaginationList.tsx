@@ -27,11 +27,11 @@ export interface PaginationListState extends Record<string, unknown> {
   disabled: boolean
 }
 
-export interface PaginationListProps extends BaseUIComponentProps<'ul', PaginationListState> {}
+export interface PaginationListProps extends BaseUIComponentProps<'div', PaginationListState> {}
 
 /**
  * Contains the list of pagination controls and page items.
- * Renders a `<ul>` element.
+ * Renders a `<div>` element.
  */
 export function PaginationList(props: PaginationListProps): JSX.Element {
   const root = usePaginationRootContext()
@@ -54,7 +54,7 @@ export function PaginationList(props: PaginationListProps): JSX.Element {
     },
   }
 
-  return <Render defaultTag="ul" state={state} {...props} />
+  return <Render defaultTag="div" state={state} {...props} />
 }
 
 export namespace PaginationList {

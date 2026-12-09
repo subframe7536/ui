@@ -12,15 +12,13 @@ describe('<Pagination.Item />', () => {
     render(() => (
       <Pagination.Root total={50} defaultPage={1} onPageChange={onPageChange}>
         <Pagination.List>
-          <li>
-            <Pagination.Item
-              page={2}
-              nativeButton={false}
-              render={(props) => <a {...props} href="#page-2" />}
-            >
-              2
-            </Pagination.Item>
-          </li>
+          <Pagination.Item
+            page={2}
+            nativeButton={false}
+            render={(props) => <a {...props} href="#page-2" />}
+          >
+            2
+          </Pagination.Item>
         </Pagination.List>
       </Pagination.Root>
     ))
@@ -39,11 +37,9 @@ describe('<Pagination.Item />', () => {
     render(() => (
       <Pagination.Root total={50} defaultPage={1} onPageChange={onPageChange}>
         <Pagination.List>
-          <li>
-            <Pagination.Item page={2} disabled focusableWhenDisabled>
-              2
-            </Pagination.Item>
-          </li>
+          <Pagination.Item page={2} disabled focusableWhenDisabled>
+            2
+          </Pagination.Item>
         </Pagination.List>
       </Pagination.Root>
     ))
@@ -62,20 +58,16 @@ describe('<Pagination.Item />', () => {
     render(() => (
       <Pagination.Root total={30} defaultPage={1}>
         <Pagination.List>
-          <li>
-            <Pagination.Item
-              page={1}
-              class={(state) => (state.current ? 'is-current' : 'is-idle')}
-              style={(state) => ({ opacity: state.current ? '1' : '0.5' })}
-            >
-              1
-            </Pagination.Item>
-          </li>
-          <li>
-            <Pagination.Item page={2} class={(state) => (state.current ? 'is-current' : 'is-idle')}>
-              2
-            </Pagination.Item>
-          </li>
+          <Pagination.Item
+            page={1}
+            class={(state) => (state.current ? 'is-current' : 'is-idle')}
+            style={(state) => ({ opacity: state.current ? '1' : '0.5' })}
+          >
+            1
+          </Pagination.Item>
+          <Pagination.Item page={2} class={(state) => (state.current ? 'is-current' : 'is-idle')}>
+            2
+          </Pagination.Item>
         </Pagination.List>
       </Pagination.Root>
     ))

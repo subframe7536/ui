@@ -12,24 +12,18 @@ function renderPagination(props: Partial<Pagination.Root.Props> & { total?: numb
   return render(() => (
     <Pagination.Root total={props.total ?? 100} {...props}>
       <Pagination.List>
-        <li>
-          <Pagination.Previous>Previous</Pagination.Previous>
-        </li>
+        <Pagination.Previous>Previous</Pagination.Previous>
         <Pagination.Items>
           {(item) => (
-            <li>
-              <Show
-                when={item.type === 'page' ? item : undefined}
-                fallback={<Pagination.Ellipsis>…</Pagination.Ellipsis>}
-              >
-                {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
-              </Show>
-            </li>
+            <Show
+              when={item.type === 'page' ? item : undefined}
+              fallback={<Pagination.Ellipsis>…</Pagination.Ellipsis>}
+            >
+              {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
+            </Show>
           )}
         </Pagination.Items>
-        <li>
-          <Pagination.Next>Next</Pagination.Next>
-        </li>
+        <Pagination.Next>Next</Pagination.Next>
       </Pagination.List>
     </Pagination.Root>
   ))
@@ -96,23 +90,15 @@ describe('<Pagination.Root />', () => {
     render(() => (
       <Pagination.Root total={50} page={page()} onPageChange={(next) => setPage(next)}>
         <Pagination.List>
-          <li>
-            <Pagination.Previous>Previous</Pagination.Previous>
-          </li>
+          <Pagination.Previous>Previous</Pagination.Previous>
           <Pagination.Items>
             {(item) => (
               <Show when={item.type === 'page' ? item : undefined}>
-                {(entry) => (
-                  <li>
-                    <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>
-                  </li>
-                )}
+                {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
               </Show>
             )}
           </Pagination.Items>
-          <li>
-            <Pagination.Next>Next</Pagination.Next>
-          </li>
+          <Pagination.Next>Next</Pagination.Next>
         </Pagination.List>
       </Pagination.Root>
     ))
@@ -164,16 +150,14 @@ describe('<Pagination.Root />', () => {
     render(() => (
       <Pagination.Root total={50} defaultPage={1} onPageChange={onPageChange}>
         <Pagination.List>
-          <li>
-            <Pagination.Item
-              page={2}
-              onClick={(event) => {
-                event.preventBaseUIHandler()
-              }}
-            >
-              2
-            </Pagination.Item>
-          </li>
+          <Pagination.Item
+            page={2}
+            onClick={(event) => {
+              event.preventBaseUIHandler()
+            }}
+          >
+            2
+          </Pagination.Item>
         </Pagination.List>
       </Pagination.Root>
     ))
@@ -236,11 +220,7 @@ describe('<Pagination.Root />', () => {
           <Pagination.Items>
             {(item) => (
               <Show when={item.type === 'page' ? item : undefined}>
-                {(entry) => (
-                  <li>
-                    <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>
-                  </li>
-                )}
+                {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
               </Show>
             )}
           </Pagination.Items>

@@ -7,41 +7,35 @@ const LINK_CLASS =
 export function PaginationLinksDemo() {
   return (
     <Pagination.Root total={80} defaultPage={2} getHref={(page) => `#page-${page}`}>
-      <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
-        <li>
-          <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
-            <ChevronLeftIcon />
-            <span class="sr-only sm:not-sr-only">Prev</span>
-          </Pagination.Previous>
-        </li>
+      <Pagination.List class="flex flex-wrap items-center justify-center gap-1">
+        <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+          <ChevronLeftIcon />
+          <span class="sr-only sm:not-sr-only">Prev</span>
+        </Pagination.Previous>
         <Pagination.Items>
           {(item) => (
-            <li>
-              <Show
-                when={item.type === 'page'}
-                fallback={
-                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
-                    …
-                  </Pagination.Ellipsis>
-                }
+            <Show
+              when={item.type === 'page'}
+              fallback={
+                <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
+                  …
+                </Pagination.Ellipsis>
+              }
+            >
+              <Pagination.Item
+                page={item.page}
+                class={LINK_CLASS}
+                onClick={(event) => event.preventDefault()}
               >
-                <Pagination.Item
-                  page={item.page}
-                  class={LINK_CLASS}
-                  onClick={(event) => event.preventDefault()}
-                >
-                  {item.page}
-                </Pagination.Item>
-              </Show>
-            </li>
+                {item.page}
+              </Pagination.Item>
+            </Show>
           )}
         </Pagination.Items>
-        <li>
-          <Pagination.Next class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
-            <span class="sr-only sm:not-sr-only">Next</span>
-            <ChevronRightIcon />
-          </Pagination.Next>
-        </li>
+        <Pagination.Next class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+          <span class="sr-only sm:not-sr-only">Next</span>
+          <ChevronRightIcon />
+        </Pagination.Next>
       </Pagination.List>
     </Pagination.Root>
   )
