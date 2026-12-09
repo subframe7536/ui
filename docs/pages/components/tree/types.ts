@@ -7,6 +7,7 @@ export const TypesTree = createMultipleTypes(typesMd, [
   'Item',
   'ItemContent',
   'Group',
+  'IndentGuide',
   'ItemTrigger',
   'ItemCheckbox',
   'ItemLabel',

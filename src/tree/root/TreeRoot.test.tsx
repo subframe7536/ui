@@ -434,4 +434,47 @@ describe('<Tree.Root />', () => {
     expect(indexRow.hasAttribute('data-selected')).toBe(false)
     expect(indexRow.hasAttribute('data-focused')).toBe(false)
   })
+
+  it('renders Tree.IndentGuide segments matching ancestor depth', () => {
+    const { container } = render(() => (
+      <Tree.Root
+        aria-label="Files"
+        items={SAMPLE_TREE}
+        defaultExpandedValue={['src', 'components']}
+      >
+        {(item) => (
+          <Tree.Item item={item}>
+            <Tree.ItemContent class="tree-row">
+              <Tree.IndentGuide class="indent-guide" />
+              <Tree.ItemTrigger />
+              <Tree.ItemLabel />
+            </Tree.ItemContent>
+            <Tree.Group />
+          </Tree.Item>
+        )}
+      </Tree.Root>
+    ))
+
+    const srcRow = getTreeItem(container, 'src').querySelector<HTMLElement>(':scope > .tree-row')!
+    const componentsRow = getTreeItem(container, 'components').querySelector<HTMLElement>(
+      ':scope > .tree-row',
+    )!
+    const buttonRow = getTreeItem(container, 'Button.tsx').querySelector<HTMLElement>(
+      ':scope > .tree-row',
+    )!
+
+    expect(srcRow.querySelectorAll('[data-tree-indent-guide]').length).toBe(0)
+
+    const componentsGuides = componentsRow.querySelectorAll('[data-tree-indent-guide]')
+    expect(componentsGuides.length).toBe(1)
+    expect(componentsGuides[0]?.getAttribute('data-depth')).toBe('0')
+    expect(componentsGuides[0]?.getAttribute('data-level')).toBe('2')
+    expect(componentsGuides[0]?.getAttribute('aria-hidden')).toBe('true')
+
+    const buttonGuides = buttonRow.querySelectorAll('[data-tree-indent-guide]')
+    expect(buttonGuides.length).toBe(2)
+    expect(buttonGuides[0]?.getAttribute('data-depth')).toBe('0')
+    expect(buttonGuides[1]?.getAttribute('data-depth')).toBe('1')
+    expect(buttonGuides[1]?.getAttribute('data-level')).toBe('3')
+  })
 })

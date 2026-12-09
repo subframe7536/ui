@@ -7,12 +7,16 @@ package: '@subf/ui/tree'
 
 import { TreeBasicDemo } from './demos/basic'
 import { TreeCheckboxesDemo } from './demos/checkboxes'
+import { TreeControlledDemo } from './demos/controlled'
+import { TreeDisabledDemo } from './demos/disabled'
+import { TreeLazyLoadDemo } from './demos/lazy-load'
+import { TreeMultipleDemo } from './demos/multiple'
 
 <Demo preview={<TreeBasicDemo />} title="Tree.tsx" />
 
 ## Anatomy
 
-Import the component parts and compose custom item rows inside `Tree.Root`'s `children` render function:
+Import the component parts and compose custom full-width item rows inside `Tree.Root`'s `children` render function:
 
 ```tsx title="Anatomy"
 import { Tree } from '@subf/ui/tree'
@@ -22,6 +26,7 @@ export default () => (
     {(item) => (
       <Tree.Item item={item}>
         <Tree.ItemContent>
+          <Tree.IndentGuide />
           <Tree.ItemTrigger />
           <Tree.ItemCheckbox />
           <Tree.ItemLabel />
@@ -36,11 +41,35 @@ export default () => (
 
 ## Examples
 
+### Controlled
+
+Control expansion and selection externally with `expandedValue` / `onExpandedValueChange` and `value` / `onValueChange`, or invoke imperative helpers via `actionsRef`.
+
+<Demo preview={<TreeControlledDemo />} title="TreeControlled.tsx" />
+
+### Multiple selection
+
+Set `selectionMode="multiple"` to narrow `value` and `onValueChange` to `string[]`, enabling `Cmd/Ctrl+Click`, `Shift+Click`, and `Cmd/Ctrl+A`.
+
+<Demo preview={<TreeMultipleDemo />} title="TreeMultiple.tsx" />
+
 ### Cascading checkboxes
 
 Enable `checkable` to expose `aria-checked` and render `Tree.ItemCheckbox`. By default `checkCascade` is `true`, so checking a branch checks its enabled descendants and derives `indeterminate` state on partially checked parents.
 
 <Demo preview={<TreeCheckboxesDemo />} title="TreeCheckboxes.tsx" />
+
+### Lazy loading
+
+Provide `loadChildren` and `isItemLeaf` to load branch children asynchronously when a branch is opened.
+
+<Demo preview={<TreeLazyLoadDemo />} title="TreeLazyLoad.tsx" />
+
+### Disabled
+
+Disable individual items via `item.disabled` (or `isItemDisabled`) or disable the entire tree with `disabled` on `Tree.Root`. Disabled items are skipped during keyboard navigation.
+
+<Demo preview={<TreeDisabledDemo />} title="TreeDisabled.tsx" />
 
 ## API reference
 
@@ -57,6 +86,10 @@ import { TypesTree } from './types'
 ### ItemContent
 
 <TypesTree.ItemContent />
+
+### IndentGuide
+
+<TypesTree.IndentGuide />
 
 ### Group
 

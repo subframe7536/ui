@@ -4,6 +4,7 @@ import { createEffect, createSignal, For, omit } from 'solid-js'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { TreeGroup } from '../group/TreeGroup'
+import { TreeIndentGuide } from '../indent-guide/TreeIndentGuide'
 import { TreeItemCheckbox } from '../item-checkbox/TreeItemCheckbox'
 import { TreeItemContent } from '../item-content/TreeItemContent'
 import { TreeItemLabel } from '../item-label/TreeItemLabel'
@@ -241,7 +242,7 @@ export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'si
   hiddenUntilFound?: boolean | undefined
   /**
    * Render function for each visible item. Defaults to a `Tree.Item` with
-   * `Tree.ItemContent`, `Tree.ItemTrigger`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`.
+   * `Tree.ItemContent`, `Tree.IndentGuide`, `Tree.ItemTrigger`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`.
    */
   children?: ((item: TreeItemInstance<T>) => JSX.Element) | undefined
   /**
@@ -254,6 +255,7 @@ function DefaultTreeItem<T>(props: { item: TreeItemInstance<T> }): JSX.Element {
   return (
     <TreeItem item={props.item}>
       <TreeItemContent>
+        <TreeIndentGuide />
         <TreeItemTrigger />
         <TreeItemCheckbox />
         <TreeItemLabel />

@@ -40,11 +40,12 @@ export function TreeCheckboxesDemo() {
     >
       {(item) => (
         <Tree.Item item={item} class="list-none outline-none">
-          <Tree.ItemContent class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-neutral-100 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[focused]:outline-white">
+          <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:[:focus-visible>&]:outline-white">
+            <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
               <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
             </Tree.ItemTrigger>
-            <Tree.ItemCheckbox class="inline-flex size-4 shrink-0 items-center justify-center border border-neutral-400 bg-white text-white data-[checked]:border-neutral-900 data-[checked]:bg-neutral-900 data-[indeterminate]:border-neutral-900 data-[indeterminate]:bg-neutral-900 dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-950 dark:data-[checked]:border-white dark:data-[checked]:bg-white dark:data-[indeterminate]:border-white dark:data-[indeterminate]:bg-white">
+            <Tree.ItemCheckbox class="ml-1.5 inline-flex size-4 shrink-0 items-center justify-center rounded-xs border border-neutral-400 bg-white text-white data-[checked]:border-neutral-900 data-[checked]:bg-neutral-900 data-[indeterminate]:border-neutral-900 data-[indeterminate]:bg-neutral-900 dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-950 dark:data-[checked]:border-white dark:data-[checked]:bg-white dark:data-[indeterminate]:border-white dark:data-[indeterminate]:bg-white">
               <Switch>
                 <Match when={item.checkedState === 'checked'}>
                   <CheckIcon class="size-3" />
@@ -54,9 +55,9 @@ export function TreeCheckboxesDemo() {
                 </Match>
               </Switch>
             </Tree.ItemCheckbox>
-            <Tree.ItemLabel />
+            <Tree.ItemLabel class="ml-2 truncate" />
           </Tree.ItemContent>
-          <Tree.Group class="list-none pl-4" />
+          <Tree.Group class="m-0 list-none p-0" />
         </Tree.Item>
       )}
     </Tree.Root>
