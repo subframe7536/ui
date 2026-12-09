@@ -1,1 +1,0 @@
-import{J as e,st as t}from"./base-DM2bulnY.js";import{r as n,t as r}from"./DialogTrigger-BYQrR9wu.js";function i(r){return e(n,t(r,{modal:!0,disablePointerDismissal:!0,role:`alertdialog`}))}function a(t){return e(r,t)}export{i as n,a as t};

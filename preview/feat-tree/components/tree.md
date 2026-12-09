@@ -13,7 +13,9 @@ package: '@subf/ui/tree'
 An accessible hierarchical tree view with keyboard navigation, selection, cascading checkboxes, and lazy loading.
 
 ```tsx title="Tree.tsx"
+import type { JSX } from '@solidjs/web'
 import { Tree } from '@subf/ui/tree'
+import { Match, Switch } from 'solid-js'
 
 interface FileNode {
   id: string
@@ -50,18 +52,111 @@ export function TreeBasicDemo() {
       getChildren={(node) => node.children}
       getItemLabel={(node) => node.name}
       defaultExpandedKeys={['src', 'components']}
-      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 dark:text-neutral-100"
+      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
       renderItem={(item) => (
         <Tree.Item item={item} class="list-none outline-none [&>ul]:list-none [&>ul]:pl-4">
-          <div class="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:bg-neutral-100 in-data-[selected]:bg-neutral-200 in-data-[focused]:outline-2 in-data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:in-data-[selected]:bg-neutral-700 dark:in-data-[focused]:outline-white">
-            <Tree.ItemTrigger class="inline-flex size-4 items-center justify-center text-xs text-neutral-500 data-[leaf]:invisible">
-              {item.expanded ? '▾' : '▸'}
+          <div
+            data-selected={item.selected ? '' : undefined}
+            data-focused={item.focused ? '' : undefined}
+            class="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:bg-neutral-100 data-[selected]:bg-neutral-200 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:data-[focused]:outline-white"
+          >
+            <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[expanded]:rotate-90" />
             </Tree.ItemTrigger>
+            <Switch fallback={<FileIcon class="size-4 shrink-0 text-neutral-500" />}>
+              <Match when={!item.leaf && item.expanded}>
+                <FolderOpenIcon class="size-4 shrink-0 text-neutral-500" />
+              </Match>
+              <Match when={!item.leaf}>
+                <FolderIcon class="size-4 shrink-0 text-neutral-500" />
+              </Match>
+            </Switch>
             <Tree.ItemLabel />
           </div>
         </Tree.Item>
       )}
     />
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="m6 4 4 4-4 4" />
+    </svg>
+  )
+}
+
+function FolderIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+    </svg>
+  )
+}
+
+function FolderOpenIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+    </svg>
+  )
+}
+
+function FileIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    </svg>
   )
 }
 ```
@@ -98,7 +193,9 @@ export default () => (
 Enable `checkable` to expose `aria-checked` and render `Tree.ItemCheckbox`. By default `checkCascade` is `true`, so checking a branch checks its enabled descendants and derives `indeterminate` state on partially checked parents.
 
 ```tsx title="TreeCheckboxes.tsx"
+import type { JSX } from '@solidjs/web'
 import { Tree } from '@subf/ui/tree'
+import { Match, Switch } from 'solid-js'
 
 interface PermissionNode {
   id: string
@@ -137,25 +234,90 @@ export function TreeCheckboxesDemo() {
       defaultExpandedKeys={['repo', 'issues']}
       defaultCheckedKeys={['repo:read', 'issues']}
       checkable
-      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 dark:text-neutral-100"
+      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
       renderItem={(item) => (
         <Tree.Item item={item} class="list-none outline-none [&>ul]:list-none [&>ul]:pl-4">
-          <div class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800">
-            <Tree.ItemTrigger class="inline-flex size-4 items-center justify-center text-xs text-neutral-500 data-[leaf]:invisible">
-              {item.expanded ? '▾' : '▸'}
+          <div
+            data-focused={item.focused ? '' : undefined}
+            class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-neutral-100 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[focused]:outline-white"
+          >
+            <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[expanded]:rotate-90" />
             </Tree.ItemTrigger>
-            <Tree.ItemCheckbox class="inline-flex size-4 items-center justify-center border border-neutral-400 bg-white text-xs text-white data-[checked]:border-neutral-900 data-[checked]:bg-neutral-900 data-[indeterminate]:border-neutral-900 data-[indeterminate]:bg-neutral-900 dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-950 dark:data-[checked]:border-white dark:data-[checked]:bg-white dark:data-[indeterminate]:border-white dark:data-[indeterminate]:bg-white">
-              {item.checkedState === 'checked'
-                ? '✓'
-                : item.checkedState === 'indeterminate'
-                  ? '−'
-                  : ''}
+            <Tree.ItemCheckbox class="inline-flex size-4 shrink-0 items-center justify-center border border-neutral-400 bg-white text-white data-[checked]:border-neutral-900 data-[checked]:bg-neutral-900 data-[indeterminate]:border-neutral-900 data-[indeterminate]:bg-neutral-900 dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-950 dark:data-[checked]:border-white dark:data-[checked]:bg-white dark:data-[indeterminate]:border-white dark:data-[indeterminate]:bg-white">
+              <Switch>
+                <Match when={item.checkedState === 'checked'}>
+                  <CheckIcon class="size-3" />
+                </Match>
+                <Match when={item.checkedState === 'indeterminate'}>
+                  <MinusIcon class="size-3" />
+                </Match>
+              </Switch>
             </Tree.ItemCheckbox>
             <Tree.ItemLabel />
           </div>
         </Tree.Item>
       )}
     />
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="m6 4 4 4-4 4" />
+    </svg>
+  )
+}
+
+function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="m3 8.5 3.5 3.5 6.5-8" />
+    </svg>
+  )
+}
+
+function MinusIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="M3.5 8h9" />
+    </svg>
   )
 }
 ```
