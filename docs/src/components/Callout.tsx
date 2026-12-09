@@ -8,20 +8,20 @@ export interface CalloutProps {
 }
 
 const ICON_BY_TYPE = {
-  info: 'i-lucide:info text-[var(--color-foreground)]',
-  tip: 'i-lucide:sparkles text-[var(--green-t1)]',
-  warning: 'i-lucide:alert-triangle text-[var(--poppy-t1)]',
+  info: 'i-lucide:info text-(--color-foreground)',
+  tip: 'i-lucide:sparkles text-(--green-t1)',
+  warning: 'i-lucide:alert-triangle text-(--poppy-t1)',
 } as const
 
 export function Callout(props: CalloutProps): JSX.Element {
   const variant = () => props.type ?? 'info'
 
   return (
-    <div class="my-5 flex gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--gray-s2)] p-4 text-sm leading-5 text-[var(--gray-t1)]">
+    <div class="my-5 flex gap-3 rounded-xl border border-(--color-border) bg-(--gray-s2) p-4 text-sm leading-5 text-(--gray-t1)">
       <span class={`mt-0.5 size-4 shrink-0 ${ICON_BY_TYPE[variant()]}`} />
-      <div class="min-w-0 flex-1 [&>p]:(mb-0 text-sm leading-5 text-[var(--gray-t1)])">
+      <div class="min-w-0 flex-1 [&>p]:(mb-0 text-sm leading-5) [&>p]:text-(--gray-t1)">
         <Show when={props.title}>
-          <div class="mb-1 font-bold text-[var(--color-foreground)]">{props.title}</div>
+          <div class="mb-1 font-bold text-(--color-foreground)">{props.title}</div>
         </Show>
         {props.children}
       </div>

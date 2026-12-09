@@ -104,10 +104,10 @@ export function Demo(props: DemoProps): JSX.Element {
   }
 
   return (
-    <div class="my-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-content)]">
+    <div class="my-6 rounded-xl border border-(--color-border) bg-(--color-content)">
       <div
         class={[
-          'overflow-x-auto overscroll-x-contain rounded-t-xl bg-[var(--color-content)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
+          'overflow-x-auto overscroll-x-contain rounded-t-xl bg-(--color-content) focus-visible:(outline-2 -outline-offset-1) focus-visible:outline-(--gray-t2)',
           { 'rounded-b-xl': !props.children },
         ]}
       >
@@ -117,8 +117,8 @@ export function Demo(props: DemoProps): JSX.Element {
       </div>
 
       <Show when={props.children}>
-        <div class="flex h-9 items-center justify-between gap-2 border-y border-[var(--color-border)] bg-[var(--gray-s2)] pl-3 pr-1 text-sm leading-none text-[var(--gray-t2)] select-none">
-          <span class="min-w-0 truncate font-mono text-sm text-[var(--gray-t2)]">
+        <div class="flex h-9 items-center justify-between gap-2 border-y border-(--color-border) bg-(--gray-s2) pl-3 pr-1 text-sm leading-none text-(--gray-t2) select-none">
+          <span class="min-w-0 truncate font-mono text-sm text-(--gray-t2)">
             {props.title ?? 'index.tsx'}
           </span>
           <Show when={props.code}>
@@ -131,16 +131,14 @@ export function Demo(props: DemoProps): JSX.Element {
             >
               <span
                 class={
-                  copied()
-                    ? 'i-lucide:check size-3.5 text-[var(--green-t1)]'
-                    : 'i-lucide:copy size-3.5'
+                  copied() ? 'i-lucide:check size-3.5 text-(--green-t1)' : 'i-lucide:copy size-3.5'
                 }
               />
             </button>
           </Show>
         </div>
 
-        <div class="demo-code-container relative flex flex-col rounded-b-xl bg-[var(--gray-s1)]">
+        <div class="demo-code-container relative flex flex-col rounded-b-xl bg-(--gray-s1)">
           <div
             ref={(el) => {
               viewportRef = el
@@ -158,8 +156,8 @@ export function Demo(props: DemoProps): JSX.Element {
             aria-expanded={open() ? 'true' : 'false'}
             class={
               open()
-                ? 'sticky bottom-3 z-2 -mt-10 mb-3 self-center cursor-default appearance-none border-0 bg-transparent p-0 text-sm font-medium leading-none text-[var(--color-foreground)] select-none focus-visible:outline-none'
-                : 'absolute inset-0 z-2 flex cursor-default appearance-none items-end justify-center border-0 bg-transparent pb-3 text-sm font-medium leading-none text-[var(--color-foreground)] select-none focus-visible:outline-none'
+                ? 'sticky bottom-3 z-2 -mt-10 mb-3 self-center cursor-default appearance-none border-0 bg-transparent p-0 text-sm font-medium leading-none text-(--color-foreground) select-none focus-visible:outline-none'
+                : 'absolute inset-0 z-2 flex cursor-default appearance-none items-end justify-center border-0 bg-transparent pb-3 text-sm font-medium leading-none text-(--color-foreground) select-none focus-visible:outline-none'
             }
           >
             <span class="demo-collapse-pill">
