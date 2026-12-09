@@ -83,3 +83,12 @@ export function CalendarLocaleDemo() {
                       </For>
                     </Calendar.GridRow>
                   )}
+                </For>
+              </Calendar.GridBody>
+            </Calendar.Grid>
+          </>
+        )}
+      </Calendar.Root>
+    </div>
+  )
+}
