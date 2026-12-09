@@ -161,6 +161,15 @@ function FileIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 }
 ```
 
+## Usage guidelines
+
+- **Provide an accessible name**: Always label `<Tree.Root>` with `aria-label` or `aria-labelledby` so assistive technologies announce the purpose of the tree view.
+- **Avoid for site navigation**: A `role="tree"` widget is designed for hierarchical data browsers (such as file explorers, outlines, or permission pickers) with arrow-key roving focus. For primary website navigation, use [Navigation Menu](https://ui.subf.dev/preview/feat-tree/components/navigation-menu.md) or nested links instead.
+- **Style rows on `<Tree.ItemRow>`**: Apply hover, selection, and focus styles to `<Tree.ItemRow>` rather than `<Tree.Item>`. Because `<Tree.Item>` wraps both the row and its nested `<Tree.Group>`, styling `<Tree.ItemRow>` keeps state attributes (`data-selected`, `data-disabled`, `data-open`) scoped to that row without leaking to descendants.
+- **Choose between `<Tree.ItemIndicator>` and `<Tree.ItemTrigger>`**: Render `<Tree.ItemIndicator>` directly when clicking anywhere on a branch row should toggle expansion (`expandOnClick={true}`, the default). When setting `expandOnClick={false}` so clicking a row only selects it, wrap `<Tree.ItemIndicator>` in `<Tree.ItemTrigger>` to provide a dedicated expand/collapse control.
+- **Isolate inline row actions**: Wrap secondary buttons or menus inside `<Tree.ItemRow>` with `<Tree.ItemAction>` so pointer interactions do not trigger row selection or branch expansion.
+- **Animating `<Tree.Group>`**: Animate branch height using `var(--tree-group-height)` with `overflow: hidden`, setting `height: 0` on `[data-starting-style]` and `[data-ending-style]`. `<Tree.Group>` remains mounted until its closing animation completes.
+
 ## Anatomy
 
 Import the component parts and compose custom full-width item rows inside `Tree.Root`'s `children` render function, passing explicit children to `Tree.Group`:
