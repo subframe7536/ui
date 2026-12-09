@@ -18,7 +18,7 @@ export function CalendarMultipleDemo() {
   ])
 
   return (
-    <div class="flex flex-col items-start gap-3">
+    <div class="flex w-min flex-col gap-3">
       <Calendar.Root
         mode="multiple"
         today={TODAY}
@@ -69,7 +69,7 @@ export function CalendarMultipleDemo() {
         )}
       </Calendar.Root>
 
-      <div class="text-xs text-neutral-600 dark:text-neutral-400">
+      <div class="min-h-8 text-xs leading-4 text-neutral-600 dark:text-neutral-400">
         Selected ({dates().length}/5): {dates().map(formatCalendarDate).join(', ') || 'None'}
       </div>
     </div>

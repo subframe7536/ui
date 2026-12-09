@@ -9,6 +9,7 @@ import { CalendarBasicDemo } from './demos/basic'
 import { CalendarControlledDemo } from './demos/controlled'
 import { CalendarDatePickerDemo } from './demos/date-picker'
 import { CalendarDisabledDatesDemo } from './demos/disabled-dates'
+import { CalendarLocaleDemo } from './demos/locale'
 import { CalendarMultiMonthDemo } from './demos/multi-month'
 import { CalendarMultipleDemo } from './demos/multiple'
 import { CalendarRangeDemo } from './demos/range'
@@ -99,6 +100,12 @@ Use `numberOfMonths={2}` with `pagedNavigation` and `fixedWeeks` for side-by-sid
 Use `Calendar.ViewTrigger` together with `Calendar.Grid` (`view="day"`, `view="month"`, `view="year"`) to drill up and down between days, months, and years.
 
 <Demo preview={<CalendarViewsDemo />} title="CalendarViews.tsx" />
+
+### Localization
+
+Pass a BCP 47 `locale` string (such as `zh-CN` or `en-US`) to localize month headings, weekday labels, accessible date names, and the default start of the week.
+
+<Demo preview={<CalendarLocaleDemo />} title="CalendarLocale.tsx" />
 
 ### Week numbers
 
