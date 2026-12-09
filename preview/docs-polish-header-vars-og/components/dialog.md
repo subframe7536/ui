@@ -350,7 +350,7 @@ export function OutsideScrollDialogDemo(): JSX.Element {
         Open dialog
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/20 dark:bg-black/50 transition-opacity duration-[600ms] ease-[var(--ease-out-fast)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[350ms] data-[ending-style]:ease-[cubic-bezier(0.375,0.015,0.545,0.455)] supports-[-webkit-touch-callout:none]:absolute" />
+        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/20 dark:bg-black/50 transition-opacity duration-[600ms] ease-(--ease-out-fast) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[350ms] data-[ending-style]:ease-[cubic-bezier(0.375,0.015,0.545,0.455)] supports-[-webkit-touch-callout:none]:absolute" />
         <Dialog.Viewport class="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
           <div class="flex min-h-full items-center overflow-clip">
             <Dialog.Popup
@@ -1000,7 +1000,7 @@ export function DialogOpenFromMenuDemo() {
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner class="outline-hidden" sideOffset={8} align="start">
-            <Menu.Popup class="relative origin-[var(--transform-origin)] border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+            <Menu.Popup class="relative origin-(--transform-origin) border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
               <Menu.Item class={itemClass}>Play</Menu.Item>
               <Menu.Item class={itemClass}>Share</Menu.Item>
               <Menu.Separator class="mx-1 my-1 h-px bg-neutral-950 dark:bg-white" />
