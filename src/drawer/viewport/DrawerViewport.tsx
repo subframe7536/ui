@@ -17,7 +17,7 @@ import * as DrawerPopupCssVars from '../popup/DrawerPopupCssVars'
 import * as DrawerPopupDataAttributes from '../popup/DrawerPopupDataAttributes'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
 import type { DrawerRootSnapPointChangeEventDetails } from '../root/DrawerRoot'
-import { useDrawerRootContext } from '../root/DrawerRootContext'
+import { DrawerViewportSwipeProvider, useDrawerRootContext } from '../root/DrawerRootContext'
 import { closestSnapPointIndex, getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
 import type { ResolvedDrawerSnapPoint } from '../root/useDrawerSnapPoints'
 import {
@@ -114,7 +114,6 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     popupHeight,
   } = drawerCtx.snapPointsController
 
-  const [el, setEl] = createSignal<HTMLElement>()
   const [swipeRelease, setSwipeRelease] = createSignal<number | null>(null)
 
   const viewportRef = createElementSetterRef(drawerCtx.setViewportElement)
@@ -708,14 +707,6 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
     getDragStyles: swipe.getDragStyles,
     swipeStrength: swipeRelease,
   }
-  createEffect(el, (node) => {
-    drawerCtx.setViewportSwipe(node ? viewportSwipe : undefined)
-    return () => {
-      if (untrack(drawerCtx.viewportSwipe) === viewportSwipe) {
-        drawerCtx.setViewportSwipe(undefined)
-      }
-    }
-  })
 
   // Non-passive document touchmove listener for scroll arbitration while open
   createEffect(
@@ -936,7 +927,7 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
       {...ctx.transition.dataAttrs}
       data-nested={drawerCtx.nested()}
       {...rest}
-      ref={[props.ref, viewportRef, (node) => setEl(node)]}
+      ref={[props.ref, viewportRef]}
       onPointerDown={composeHandlers(props.onPointerDown, (event) => {
         lastPointerType = event.pointerType
         ignoreNextTouchStartFromPen = event.pointerType === 'pen'
@@ -1066,7 +1057,9 @@ export function DrawerViewport(props: DrawerViewportProps): JSX.Element {
         swipe.onTouchCancel(event)
       })}
     >
-      {props.children}
+      <DrawerViewportSwipeProvider value={viewportSwipe}>
+        {props.children}
+      </DrawerViewportSwipeProvider>
     </Render>
   )
 }

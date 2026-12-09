@@ -10,7 +10,7 @@ import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import * as DrawerBackdropCssVars from '../backdrop/DrawerBackdropCssVars'
-import { useDrawerRootContext } from '../root/DrawerRootContext'
+import { useDrawerRootContext, useDrawerViewportSwipeContext } from '../root/DrawerRootContext'
 import type { DrawerSwipeDirection } from '../root/DrawerRootContext'
 import { getSnapPointSwipeMovement } from '../root/useDrawerSnapPoints'
 
@@ -137,7 +137,7 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   const ctx = useDialogContext()
   const drawerCtx = useDrawerRootContext()
   useDialogPortalContext()
-  const swipe = drawerCtx.viewportSwipe
+  const swipe = useDrawerViewportSwipeContext()
   const { snapPoints, activeSnapPoint, activeSnapPointOffset } = drawerCtx.snapPointsController
 
   const { el, setEl, handleKeyDown } = createDialogPopupBehavior({
@@ -152,8 +152,8 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   let popupHeightRef = 0
 
   const nestedDrawerOpen = createMemo(() => drawerCtx.nestedChannel.openCount() > 0)
-  const swiping = () => swipe()?.swiping() ?? false
-  const swipeStrength = () => swipe()?.swipeStrength() ?? null
+  const swiping = () => swipe?.swiping() ?? false
+  const swipeStrength = () => swipe?.swipeStrength() ?? null
 
   function measureHeight(node: HTMLElement | undefined) {
     if (!node) {
@@ -187,13 +187,17 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
     drawerCtx.onPopupHeightChange(nextHeight)
   }
 
+  function resetHeight() {
+    popupHeightRef = 0
+    setPopupHeight(0)
+    drawerCtx.onPopupHeightChange(0)
+  }
+
   createEffect(
-    () => ({ mounted: ctx.mounted(), node: el(), nestedOpen: nestedDrawerOpen() }),
+    () => ({ mounted: ctx.mounted(), node: el() }),
     ({ mounted, node }) => {
       if (!mounted) {
-        popupHeightRef = 0
-        setPopupHeight(0)
-        drawerCtx.onPopupHeightChange(0)
+        resetHeight()
         return
       }
 
@@ -205,16 +209,24 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       measureHeight(node)
 
       if (typeof ResizeObserver !== 'function') {
-        return
+        return resetHeight
       }
 
       const resizeObserver = new ResizeObserver(() => measureHeight(node))
       resizeObserver.observe(node)
       return () => {
         resizeObserver.disconnect()
+        resetHeight()
       }
     },
   )
+
+  createEffect(nestedDrawerOpen, (_isNestedOpen, prev) => {
+    if (prev === undefined || !untrack(ctx.mounted)) {
+      return
+    }
+    measureHeight(untrack(el))
+  })
 
   createEffect(
     () => ({ node: el(), progress: drawerCtx.nestedChannel.swipeProgress() }),
@@ -235,30 +247,35 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
   createEffect(
     () => ({ isOpen: ctx.open(), frontmost: drawerCtx.frontmostHeight() }),
     ({ isOpen, frontmost }) => {
-      if (!isOpen) {
+      if (!isOpen || frontmost <= 0) {
         return
       }
       drawerCtx.nestedChannel.parent?.reportFrontmostHeight(frontmost)
-      return () => {
-        drawerCtx.nestedChannel.parent?.reportFrontmostHeight(0)
-      }
     },
   )
 
-  createEffect(
-    () => ({ isOpen: ctx.open(), status: ctx.transitionStatus() }),
-    ({ isOpen, status }) => {
-      const parentChannel = drawerCtx.nestedChannel.parent
-      if (!parentChannel) {
-        return
-      }
-      const present = isOpen || status === 'ending'
-      parentChannel.reportPresence(present)
-      return () => {
-        parentChannel.reportPresence(false)
-      }
-    },
-  )
+  createEffect(ctx.open, (isOpen) => {
+    if (!isOpen) {
+      return
+    }
+    return () => {
+      drawerCtx.nestedChannel.parent?.reportFrontmostHeight(0)
+    }
+  })
+
+  const isEnding = createMemo(() => ctx.transitionStatus() === 'ending')
+  const isPresent = createMemo(() => ctx.open() || isEnding())
+
+  createEffect(isPresent, (present) => {
+    const parentChannel = drawerCtx.nestedChannel.parent
+    if (!parentChannel) {
+      return
+    }
+    parentChannel.reportPresence(present)
+    return () => {
+      parentChannel.reportPresence(false)
+    }
+  })
 
   const state: DrawerPopupState = {
     get open() {
@@ -293,14 +310,14 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
     const offset = activeSnapPointOffset()
     const pHeight = popupHeight()
     const frontmost = drawerCtx.frontmostHeight()
-    const status = ctx.transitionStatus()
+    const ending = isEnding()
     const hasNested = drawerCtx.nestedChannel.hasNestedDrawer()
     const nestedCount = drawerCtx.nestedChannel.openCount()
     const isSwiping = swiping()
     const strength = swipeStrength()
 
     let popupHeightCssVarValue: string | undefined
-    const shouldUseAutoHeight = !hasNested && status !== 'ending'
+    const shouldUseAutoHeight = !hasNested && !ending
     if (pHeight && !shouldUseAutoHeight) {
       popupHeightCssVarValue = `${pHeight}px`
     }
@@ -312,9 +329,8 @@ export function DrawerPopup(props: DrawerPopupProps): JSX.Element {
       snapPointOffsetValue = dir === 'up' ? -offset : offset
     }
 
-    const currentSwipe = swipe()
-    let dragStyles: Record<string, string | number | undefined> = currentSwipe
-      ? { ...(currentSwipe.getDragStyles() as Record<string, string | number | undefined>) }
+    let dragStyles: Record<string, string | number | undefined> = swipe
+      ? { ...(swipe.getDragStyles() as Record<string, string | number | undefined>) }
       : {}
 
     if (shouldApplySnapPoints && dir === 'down') {

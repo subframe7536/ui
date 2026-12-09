@@ -87,10 +87,13 @@ export interface DrawerRootContextValue {
    */
   viewportElement: Accessor<HTMLElement | undefined>
   setViewportElement: (el: HTMLElement | undefined) => void
-  viewportSwipe: Accessor<DrawerViewportSwipeContextValue | undefined>
-  setViewportSwipe: (swipe: DrawerViewportSwipeContextValue | undefined) => void
   snapPointsController: DrawerSnapPointsController
 }
 
 export const [DrawerRootProvider, useDrawerRootContext] =
   createContextProvider<DrawerRootContextValue>('DrawerRoot')
+
+export const [DrawerViewportSwipeProvider, useDrawerViewportSwipeContext] =
+  createContextProvider<DrawerViewportSwipeContextValue>('DrawerViewportSwipe', {
+    optional: true,
+  })
