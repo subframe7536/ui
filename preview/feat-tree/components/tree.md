@@ -48,23 +48,17 @@ export function TreeBasicDemo() {
     <Tree.Root
       aria-label="Project files"
       items={FILES}
-      getKey={(node) => node.id}
-      getChildren={(node) => node.children}
-      getItemLabel={(node) => node.name}
-      defaultExpandedKeys={['src', 'components']}
+      defaultExpandedValue={['src', 'components']}
       class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
-      renderItem={(item) => (
-        <Tree.Item item={item} class="list-none outline-none [&>ul]:list-none [&>ul]:pl-4">
-          <div
-            data-selected={item.selected ? '' : undefined}
-            data-focused={item.focused ? '' : undefined}
-            class="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:bg-neutral-100 data-[selected]:bg-neutral-200 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:data-[focused]:outline-white"
-          >
+    >
+      {(item) => (
+        <Tree.Item item={item} class="list-none outline-none">
+          <Tree.ItemContent class="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:bg-neutral-100 data-[selected]:bg-neutral-200 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:data-[focused]:outline-white">
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
-              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[expanded]:rotate-90" />
+              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
             </Tree.ItemTrigger>
             <Switch fallback={<FileIcon class="size-4 shrink-0 text-neutral-500" />}>
-              <Match when={!item.leaf && item.expanded}>
+              <Match when={!item.leaf && item.open}>
                 <FolderOpenIcon class="size-4 shrink-0 text-neutral-500" />
               </Match>
               <Match when={!item.leaf}>
@@ -72,10 +66,11 @@ export function TreeBasicDemo() {
               </Match>
             </Switch>
             <Tree.ItemLabel />
-          </div>
+          </Tree.ItemContent>
+          <Tree.Group class="list-none pl-4" />
         </Tree.Item>
       )}
-    />
+    </Tree.Root>
   )
 }
 
@@ -163,26 +158,25 @@ function FileIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 
 ## Anatomy
 
-Import the component parts and compose custom item rows inside `Tree.Root`'s `renderItem` prop:
+Import the component parts and compose custom item rows inside `Tree.Root`'s `children` render function:
 
 ```tsx title="Anatomy"
 import { Tree } from '@subf/ui/tree'
 
 export default () => (
-  <Tree.Root
-    aria-label="Files"
-    items={items}
-    getKey={(item) => item.id}
-    getChildren={(item) => item.children}
-    renderItem={(item) => (
+  <Tree.Root aria-label="Files" items={items}>
+    {(item) => (
       <Tree.Item item={item}>
-        <Tree.ItemTrigger />
-        <Tree.ItemCheckbox />
-        <Tree.ItemLabel />
-        <Tree.ItemAction />
+        <Tree.ItemContent>
+          <Tree.ItemTrigger />
+          <Tree.ItemCheckbox />
+          <Tree.ItemLabel />
+          <Tree.ItemAction />
+        </Tree.ItemContent>
+        <Tree.Group />
       </Tree.Item>
     )}
-  />
+  </Tree.Root>
 )
 ```
 
@@ -228,21 +222,16 @@ export function TreeCheckboxesDemo() {
     <Tree.Root
       aria-label="Permissions"
       items={PERMISSIONS}
-      getKey={(node) => node.id}
-      getChildren={(node) => node.children}
-      getItemLabel={(node) => node.name}
-      defaultExpandedKeys={['repo', 'issues']}
-      defaultCheckedKeys={['repo:read', 'issues']}
+      defaultExpandedValue={['repo', 'issues']}
+      defaultCheckedValue={['repo:read', 'issues']}
       checkable
       class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
-      renderItem={(item) => (
-        <Tree.Item item={item} class="list-none outline-none [&>ul]:list-none [&>ul]:pl-4">
-          <div
-            data-focused={item.focused ? '' : undefined}
-            class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-neutral-100 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[focused]:outline-white"
-          >
+    >
+      {(item) => (
+        <Tree.Item item={item} class="list-none outline-none">
+          <Tree.ItemContent class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-neutral-100 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[focused]:outline-white">
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
-              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[expanded]:rotate-90" />
+              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
             </Tree.ItemTrigger>
             <Tree.ItemCheckbox class="inline-flex size-4 shrink-0 items-center justify-center border border-neutral-400 bg-white text-white data-[checked]:border-neutral-900 data-[checked]:bg-neutral-900 data-[indeterminate]:border-neutral-900 data-[indeterminate]:bg-neutral-900 dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-950 dark:data-[checked]:border-white dark:data-[checked]:bg-white dark:data-[indeterminate]:border-white dark:data-[indeterminate]:bg-white">
               <Switch>
@@ -255,10 +244,11 @@ export function TreeCheckboxesDemo() {
               </Switch>
             </Tree.ItemCheckbox>
             <Tree.ItemLabel />
-          </div>
+          </Tree.ItemContent>
+          <Tree.Group class="list-none pl-4" />
         </Tree.Item>
       )}
-    />
+    </Tree.Root>
   )
 }
 
@@ -410,6 +400,58 @@ Renders an `<li>` element.
 | Variable | Type | Description |
 | :------- | :--- | :---------- |
 | --tree-level | - | Zero-based nesting depth of the tree item (`level - 1`). |
+
+### ItemContent
+
+Row container for a `Tree.Item` that carries the item's own state attributes
+(`data-selected`, `data-focused`, `data-open`, etc.) without leaking to nested children.
+Renders a `<div>` element.
+
+**ItemContent Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: TreeItemContent.State) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: TreeItemContent.State) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, TreeItemContent.State>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemContent Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-open | - | Present when the branch item is open. |
+| data-closed | - | Present when the branch item is closed. |
+| data-selected | - | Present when the item is selected. |
+| data-checked | - | Present when the item's check state is `'checked'`. |
+| data-indeterminate | - | Present when the item's check state is `'indeterminate'`. |
+| data-disabled | - | Present when the item is disabled. |
+| data-leaf | - | Present when the item has no children and cannot load any. |
+| data-loading | - | Present while a lazy branch item is loading its children. |
+| data-focused | - | Present when the item currently holds focus within the tree. |
+
+### Group
+
+Renders the nested `role="group"` child list of a `Tree.Item`.
+Optional: when omitted inside `Tree.Item`, a default `role="group"` list is rendered automatically.
+Renders a `<ul>` element.
+
+**Group Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| keepMounted | `boolean` | - | Whether to keep the nested child group mounted in the DOM while closed. Overrides `keepMounted` on `Tree.Root`. |
+| hiddenUntilFound | `boolean` | - | Allows the browser's built-in page search to find and expand closed branch contents using `hidden="until-found"`. Overrides `hiddenUntilFound` on `Tree.Root`. |
+| class | `ClassValue \| ((state: TreeGroup.State) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: TreeGroup.State) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, TreeGroup.State>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Group Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-open | - | Present when the owning branch item is open. |
+| data-closed | - | Present when the owning branch item is closed. |
+| data-disabled | - | Present when the owning branch item is disabled. |
 
 ### ItemTrigger
 
