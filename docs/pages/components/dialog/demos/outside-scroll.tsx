@@ -11,7 +11,7 @@ export function OutsideScrollDialogDemo(): JSX.Element {
         Open dialog
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/20 dark:bg-black/50 transition-opacity duration-[600ms] ease-[var(--ease-out-fast)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[350ms] data-[ending-style]:ease-[cubic-bezier(0.375,0.015,0.545,0.455)] supports-[-webkit-touch-callout:none]:absolute" />
+        <Dialog.Backdrop class="fixed inset-0 z-40 bg-black/20 dark:bg-black/50 transition-opacity duration-[600ms] ease-(--ease-out-fast) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[350ms] data-[ending-style]:ease-[cubic-bezier(0.375,0.015,0.545,0.455)] supports-[-webkit-touch-callout:none]:absolute" />
         <Dialog.Viewport class="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
           <div class="flex min-h-full items-center overflow-clip">
             <Dialog.Popup
