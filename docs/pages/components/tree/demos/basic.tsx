@@ -33,23 +33,17 @@ export function TreeBasicDemo() {
     <Tree.Root
       aria-label="Project files"
       items={FILES}
-      getKey={(node) => node.id}
-      getChildren={(node) => node.children}
-      getItemLabel={(node) => node.name}
-      defaultExpandedKeys={['src', 'components']}
+      defaultExpandedValue={['src', 'components']}
       class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
-      renderItem={(item) => (
-        <Tree.Item item={item} class="list-none outline-none [&>ul]:list-none [&>ul]:pl-4">
-          <div
-            data-selected={item.selected ? '' : undefined}
-            data-focused={item.focused ? '' : undefined}
-            class="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:bg-neutral-100 data-[selected]:bg-neutral-200 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:data-[focused]:outline-white"
-          >
+    >
+      {(item) => (
+        <Tree.Item item={item} class="list-none outline-none">
+          <Tree.ItemContent class="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:bg-neutral-100 data-[selected]:bg-neutral-200 data-[focused]:outline-2 data-[focused]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:data-[focused]:outline-white">
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
-              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[expanded]:rotate-90" />
+              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
             </Tree.ItemTrigger>
             <Switch fallback={<FileIcon class="size-4 shrink-0 text-neutral-500" />}>
-              <Match when={!item.leaf && item.expanded}>
+              <Match when={!item.leaf && item.open}>
                 <FolderOpenIcon class="size-4 shrink-0 text-neutral-500" />
               </Match>
               <Match when={!item.leaf}>
@@ -57,10 +51,11 @@ export function TreeBasicDemo() {
               </Match>
             </Switch>
             <Tree.ItemLabel />
-          </div>
+          </Tree.ItemContent>
+          <Tree.Group class="list-none pl-4" />
         </Tree.Item>
       )}
-    />
+    </Tree.Root>
   )
 }
 

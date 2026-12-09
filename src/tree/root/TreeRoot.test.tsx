@@ -45,15 +45,12 @@ function getTreeItem(container: HTMLElement, label: string): HTMLElement {
 }
 
 describe('<Tree.Root />', () => {
-  it('renders tree with ARIA attributes, roving tabindex, and expands/collapses on click', () => {
+  it('renders tree with default accessors, ARIA attributes, roving tabindex, and open/closed data attributes', () => {
+    const onValueChange =
+      vi.fn<(value: string | null, details: TreeRootChangeEventDetails) => void>()
+
     const { container, getByRole } = render(() => (
-      <Tree.Root
-        aria-label="Files"
-        items={SAMPLE_TREE}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
-      />
+      <Tree.Root aria-label="Files" items={SAMPLE_TREE} onValueChange={onValueChange} />
     ))
 
     const tree = getByRole('tree')
@@ -66,44 +63,49 @@ describe('<Tree.Root />', () => {
     expect(srcItem.getAttribute('aria-posinset')).toBe('1')
     expect(srcItem.getAttribute('aria-setsize')).toBe('3')
     expect(srcItem.getAttribute('aria-expanded')).toBe('false')
+    expect(srcItem.hasAttribute('data-closed')).toBe(true)
+    expect(srcItem.hasAttribute('data-open')).toBe(false)
     expect(srcItem.getAttribute('tabindex')).toBe('0')
     expect(pkgItem.getAttribute('tabindex')).toBe('-1')
     expect(pkgItem.getAttribute('aria-expanded')).toBeNull()
     expect(pkgItem.hasAttribute('data-leaf')).toBe(true)
+    expect(pkgItem.hasAttribute('data-closed')).toBe(false)
 
-    // Clicking branch selects and expands it
+    // Clicking branch selects (narrowed single string value) and opens it
     fireEvent.click(srcItem)
+    expect(onValueChange).toHaveBeenCalledWith('src', expect.anything())
     expect(srcItem.getAttribute('aria-expanded')).toBe('true')
     expect(srcItem.getAttribute('aria-selected')).toBe('true')
-    expect(srcItem.hasAttribute('data-expanded')).toBe(true)
+    expect(srcItem.hasAttribute('data-open')).toBe(true)
+    expect(srcItem.hasAttribute('data-closed')).toBe(false)
     expect(srcItem.hasAttribute('data-selected')).toBe(true)
 
     const componentsItem = getTreeItem(container, 'components')
     expect(componentsItem.getAttribute('aria-level')).toBe('2')
     expect(componentsItem.style.getPropertyValue('--tree-level')).toBe('1')
 
-    // Clicking again collapses it
+    // Clicking again closes it
     fireEvent.click(srcItem)
     expect(srcItem.getAttribute('aria-expanded')).toBe('false')
+    expect(srcItem.hasAttribute('data-closed')).toBe(true)
     expect(container.querySelectorAll('[role="treeitem"]').length).toBe(3)
   })
 
-  it('supports keyboard navigation (Arrows, Home, End, *, Enter, Space, Typeahead, and RTL)', () => {
+  it('supports keyboard navigation (Arrows, Home, End, *, Enter, Space, Typeahead, loopFocus, and RTL)', () => {
     const onAction = vi.fn<(item: TreeItemInstance<FileNode>) => void>()
 
     const { container } = render(() => (
-      <Tree.Root
-        aria-label="Files"
-        items={SAMPLE_TREE}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
-        onAction={onAction}
-      />
+      <Tree.Root aria-label="Files" items={SAMPLE_TREE} loopFocus onAction={onAction} />
     ))
 
     const src = getTreeItem(container, 'src')
     src.focus()
+
+    // loopFocus wraps ArrowUp from first item to last item
+    fireEvent.keyDown(src, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(getTreeItem(container, 'README.md'))
+    fireEvent.keyDown(getTreeItem(container, 'README.md'), { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(src)
 
     // ArrowRight expands
     fireEvent.keyDown(src, { key: 'ArrowRight' })
@@ -123,13 +125,13 @@ describe('<Tree.Root />', () => {
     fireEvent.keyDown(index, { key: 'Enter' })
     expect(index.getAttribute('aria-selected')).toBe('true')
     expect(onAction).toHaveBeenCalledTimes(1)
-    expect(onAction.mock.calls[0]?.[0]?.key).toBe('index')
+    expect(onAction.mock.calls[0]?.[0]?.value).toBe('index')
 
     // ArrowLeft from leaf moves to parent
     fireEvent.keyDown(index, { key: 'ArrowLeft' })
     expect(document.activeElement).toBe(src)
 
-    // ArrowLeft on expanded branch collapses it
+    // ArrowLeft on open branch closes it
     fireEvent.keyDown(src, { key: 'ArrowLeft' })
     expect(src.getAttribute('aria-expanded')).toBe('false')
 
@@ -146,13 +148,7 @@ describe('<Tree.Root />', () => {
     // RTL flips ArrowLeft/ArrowRight
     const { container: rtlContainer } = render(() => (
       <DirectionProvider direction="rtl">
-        <Tree.Root
-          aria-label="RTL Files"
-          items={SAMPLE_TREE}
-          getKey={(node) => node.id}
-          getChildren={(node) => node.children}
-          getItemLabel={(node) => node.name}
-        />
+        <Tree.Root aria-label="RTL Files" items={SAMPLE_TREE} />
       </DirectionProvider>
     ))
     const rtlSrc = getTreeItem(rtlContainer, 'src')
@@ -161,19 +157,17 @@ describe('<Tree.Root />', () => {
     expect(rtlSrc.getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('supports multiple selection with Ctrl+Click, Shift+Click range, and Ctrl+A', () => {
-    const onSelectedKeysChange =
-      vi.fn<(keys: Array<string>, details: TreeRootChangeEventDetails) => void>()
+  it('supports multiple selection with narrowed array value, Ctrl+Click, and Ctrl+A', () => {
+    const onValueChange =
+      vi.fn<(value: Array<string>, details: TreeRootChangeEventDetails) => void>()
 
     const { container, getByRole } = render(() => (
       <Tree.Root
         aria-label="Multi"
         items={SAMPLE_TREE}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
         selectionMode="multiple"
-        onSelectedKeysChange={onSelectedKeysChange}
+        defaultValue={['src']}
+        onValueChange={onValueChange}
       />
     ))
 
@@ -183,8 +177,10 @@ describe('<Tree.Root />', () => {
     const pkg = getTreeItem(container, 'package.json')
     const readme = getTreeItem(container, 'README.md')
 
-    fireEvent.click(src)
+    expect(src.getAttribute('aria-selected')).toBe('true')
+
     fireEvent.click(readme, { ctrlKey: true })
+    expect(onValueChange).toHaveBeenLastCalledWith(['src', 'readme'], expect.anything())
     expect(src.getAttribute('aria-selected')).toBe('true')
     expect(readme.getAttribute('aria-selected')).toBe('true')
     expect(pkg.getAttribute('aria-selected')).toBe('false')
@@ -196,19 +192,16 @@ describe('<Tree.Root />', () => {
   })
 
   it('supports cascading checkboxes with indeterminate parent state', () => {
-    const onCheckedKeysChange =
-      vi.fn<(keys: Array<string>, details: TreeRootChangeEventDetails) => void>()
+    const onCheckedValueChange =
+      vi.fn<(value: Array<string>, details: TreeRootChangeEventDetails) => void>()
 
     const { container } = render(() => (
       <Tree.Root
         aria-label="Checkable"
         items={SAMPLE_TREE}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
-        defaultExpandedKeys={['src', 'components']}
+        defaultExpandedValue={['src', 'components']}
         checkable
-        onCheckedKeysChange={onCheckedKeysChange}
+        onCheckedValueChange={onCheckedValueChange}
       />
     ))
 
@@ -239,7 +232,7 @@ describe('<Tree.Root />', () => {
     expect(getTreeItem(container, 'index.ts').getAttribute('aria-checked')).toBe('true')
   })
 
-  it('supports lazy loading via loadChildren', async () => {
+  it('supports lazy loading via loadChildren and isItemLeaf', async () => {
     const onLoadChildrenSuccess = vi.fn<() => void>()
     const loadChildren = vi.fn<(item: FileNode) => Promise<ReadonlyArray<FileNode>>>(async () => [
       { id: 'loaded-1', name: 'lazy-file.ts', isLeaf: true },
@@ -254,10 +247,7 @@ describe('<Tree.Root />', () => {
       <Tree.Root
         aria-label="Lazy"
         items={lazyItems}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
-        isLeaf={(node) => node.isLeaf === true}
+        isItemLeaf={(node) => node.isLeaf === true}
         loadChildren={loadChildren}
         onLoadChildrenSuccess={onLoadChildrenSuccess}
       />
@@ -277,7 +267,7 @@ describe('<Tree.Root />', () => {
     expect(getTreeItem(container, 'lazy-file.ts')).toBeDefined()
   })
 
-  it('supports custom renderItem, ItemAction click isolation, actionsRef, and cancelable events', () => {
+  it('supports children render function, ItemContent, explicit Group, ItemAction isolation, actionsRef, and cancelable events', () => {
     const actionClick = vi.fn<() => void>()
     let treeActions: TreeRootActions<FileNode> | undefined
     const [expanded, setExpanded] = createSignal<Array<string>>([])
@@ -286,35 +276,36 @@ describe('<Tree.Root />', () => {
       <Tree.Root
         aria-label="Custom"
         items={SAMPLE_TREE}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
-        expandedKeys={expanded()}
-        onExpandedKeysChange={(keys, details) => {
-          if (keys.includes('components')) {
+        expandedValue={expanded()}
+        onExpandedValueChange={(value, details) => {
+          if (value.includes('components')) {
             details.cancel()
             return
           }
-          setExpanded(keys)
+          setExpanded(value)
         }}
         actionsRef={(actions) => {
           treeActions = actions
         }}
-        renderItem={(item) => (
+      >
+        {(item) => (
           <Tree.Item
             item={item}
             class={(state) => (state.selected ? 'item-selected' : 'item-idle')}
           >
-            <Tree.ItemTrigger>{item.expanded ? '-' : '+'}</Tree.ItemTrigger>
-            <Tree.ItemLabel />
-            <Tree.ItemAction>
-              <button type="button" onClick={actionClick}>
-                Action {item.label}
-              </button>
-            </Tree.ItemAction>
+            <Tree.ItemContent class="row-content">
+              <Tree.ItemTrigger>{item.open ? '-' : '+'}</Tree.ItemTrigger>
+              <Tree.ItemLabel />
+              <Tree.ItemAction>
+                <button type="button" onClick={actionClick}>
+                  Action {item.label}
+                </button>
+              </Tree.ItemAction>
+            </Tree.ItemContent>
+            <Tree.Group class="custom-group" />
           </Tree.Item>
         )}
-      />
+      </Tree.Root>
     ))
 
     const src = getTreeItem(container, 'src')
@@ -324,10 +315,13 @@ describe('<Tree.Root />', () => {
     expect(src.getAttribute('aria-expanded')).toBe('false')
     expect(src.getAttribute('aria-selected')).toBe('false')
 
-    // Imperative expand via actionsRef
+    // Imperative expand via actionsRef renders only the explicit Tree.Group (no duplicate group)
     treeActions?.expand('src')
     flush()
     expect(src.getAttribute('aria-expanded')).toBe('true')
+    const groups = src.querySelectorAll(':scope > [role="group"]')
+    expect(groups.length).toBe(1)
+    expect(groups[0]?.classList.contains('custom-group')).toBe(true)
 
     // Canceled expansion for 'components'
     treeActions?.expand('components')
@@ -335,7 +329,7 @@ describe('<Tree.Root />', () => {
     expect(getTreeItem(container, 'components').getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('skips disabled items during navigation and click', () => {
+  it('skips disabled items and supports root disabled prop', () => {
     const itemsWithDisabled: Array<FileNode> = [
       { id: 'a', name: 'Alpha' },
       { id: 'b', name: 'Beta', disabled: true },
@@ -343,13 +337,7 @@ describe('<Tree.Root />', () => {
     ]
 
     const { container } = render(() => (
-      <Tree.Root
-        aria-label="Disabled"
-        items={itemsWithDisabled}
-        getKey={(node) => node.id}
-        getItemLabel={(node) => node.name}
-        isItemDisabled={(node) => node.disabled === true}
-      />
+      <Tree.Root aria-label="Disabled" items={itemsWithDisabled} />
     ))
 
     const alpha = getTreeItem(container, 'Alpha')
@@ -365,17 +353,48 @@ describe('<Tree.Root />', () => {
     alpha.focus()
     fireEvent.keyDown(alpha, { key: 'ArrowDown' })
     expect(document.activeElement).toBe(gamma)
+
+    const { container: rootDisabledContainer, getByRole } = render(() => (
+      <Tree.Root aria-label="RootDisabled" items={SAMPLE_TREE} disabled />
+    ))
+    const disabledTree = getByRole('tree', { name: 'RootDisabled' })
+    expect(disabledTree.hasAttribute('data-disabled')).toBe(true)
+    expect(disabledTree.getAttribute('aria-disabled')).toBe('true')
+    const disabledSrc = getTreeItem(rootDisabledContainer, 'src')
+    fireEvent.click(disabledSrc)
+    expect(disabledSrc.getAttribute('aria-expanded')).toBe('false')
+    expect(disabledSrc.getAttribute('aria-selected')).toBe('false')
   })
 
-  it('prevents text selection on rapid/shift mousedown and isolates parent selection/focus from expanded children', () => {
+  it('supports hiddenUntilFound on closed groups and opens on beforematch', () => {
     const { container } = render(() => (
-      <Tree.Root
-        aria-label="Files"
-        items={SAMPLE_TREE}
-        getKey={(node) => node.id}
-        getChildren={(node) => node.children}
-        getItemLabel={(node) => node.name}
-      />
+      <Tree.Root aria-label="Searchable" items={SAMPLE_TREE} hiddenUntilFound />
+    ))
+
+    const src = getTreeItem(container, 'src')
+    const group = src.querySelector<HTMLElement>(':scope > [role="group"]')!
+    expect(group).toBeDefined()
+    expect(group.getAttribute('hidden')).toBe('until-found')
+
+    group.dispatchEvent(new Event('beforematch', { bubbles: true }))
+    flush()
+    expect(src.getAttribute('aria-expanded')).toBe('true')
+    expect(group.getAttribute('hidden')).toBeNull()
+  })
+
+  it('prevents text selection on rapid/shift mousedown and isolates ItemContent state from expanded children', () => {
+    const { container } = render(() => (
+      <Tree.Root aria-label="Files" items={SAMPLE_TREE}>
+        {(item) => (
+          <Tree.Item item={item}>
+            <Tree.ItemContent class="tree-row">
+              <Tree.ItemTrigger />
+              <Tree.ItemLabel />
+            </Tree.ItemContent>
+            <Tree.Group />
+          </Tree.Item>
+        )}
+      </Tree.Root>
     ))
 
     const src = getTreeItem(container, 'src')
@@ -397,17 +416,22 @@ describe('<Tree.Root />', () => {
     src.dispatchEvent(shiftDown)
     expect(shiftDown.defaultPrevented).toBe(true)
 
-    // Clicking expands src while selecting and focusing only src, not its children
+    // Clicking opens src while setting data-selected/data-focused only on src's ItemContent
     fireEvent.click(src)
-    expect(src.hasAttribute('data-expanded')).toBe(true)
-    expect(src.hasAttribute('data-selected')).toBe(true)
-    expect(src.hasAttribute('data-focused')).toBe(true)
+    const srcRow = src.querySelector<HTMLElement>(':scope > .tree-row')!
+    expect(srcRow.hasAttribute('data-open')).toBe(true)
+    expect(srcRow.hasAttribute('data-selected')).toBe(true)
+    expect(srcRow.hasAttribute('data-focused')).toBe(true)
 
-    const components = getTreeItem(container, 'components')
-    const index = getTreeItem(container, 'index.ts')
-    expect(components.hasAttribute('data-selected')).toBe(false)
-    expect(components.hasAttribute('data-focused')).toBe(false)
-    expect(index.hasAttribute('data-selected')).toBe(false)
-    expect(index.hasAttribute('data-focused')).toBe(false)
+    const componentsRow = getTreeItem(container, 'components').querySelector<HTMLElement>(
+      ':scope > .tree-row',
+    )!
+    const indexRow = getTreeItem(container, 'index.ts').querySelector<HTMLElement>(
+      ':scope > .tree-row',
+    )!
+    expect(componentsRow.hasAttribute('data-selected')).toBe(false)
+    expect(componentsRow.hasAttribute('data-focused')).toBe(false)
+    expect(indexRow.hasAttribute('data-selected')).toBe(false)
+    expect(indexRow.hasAttribute('data-focused')).toBe(false)
   })
 })

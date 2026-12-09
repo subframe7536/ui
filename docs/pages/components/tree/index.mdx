@@ -12,26 +12,25 @@ import { TreeCheckboxesDemo } from './demos/checkboxes'
 
 ## Anatomy
 
-Import the component parts and compose custom item rows inside `Tree.Root`'s `renderItem` prop:
+Import the component parts and compose custom item rows inside `Tree.Root`'s `children` render function:
 
 ```tsx title="Anatomy"
 import { Tree } from '@subf/ui/tree'
 
 export default () => (
-  <Tree.Root
-    aria-label="Files"
-    items={items}
-    getKey={(item) => item.id}
-    getChildren={(item) => item.children}
-    renderItem={(item) => (
+  <Tree.Root aria-label="Files" items={items}>
+    {(item) => (
       <Tree.Item item={item}>
-        <Tree.ItemTrigger />
-        <Tree.ItemCheckbox />
-        <Tree.ItemLabel />
-        <Tree.ItemAction />
+        <Tree.ItemContent>
+          <Tree.ItemTrigger />
+          <Tree.ItemCheckbox />
+          <Tree.ItemLabel />
+          <Tree.ItemAction />
+        </Tree.ItemContent>
+        <Tree.Group />
       </Tree.Item>
     )}
-  />
+  </Tree.Root>
 )
 ```
 
@@ -54,6 +53,14 @@ import { TypesTree } from './types'
 ### Item
 
 <TypesTree.Item />
+
+### ItemContent
+
+<TypesTree.ItemContent />
+
+### Group
+
+<TypesTree.Group />
 
 ### ItemTrigger
 
