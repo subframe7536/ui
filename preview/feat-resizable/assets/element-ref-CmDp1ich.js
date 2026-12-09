@@ -1,1 +1,0 @@
-import{X as e,et as t,kt as n}from"./base-PrvXYE15.js";function r(n){let[r,i]=t(void 0);return e(r,e=>{if(e)return n(e)}),e=>{i(()=>e)}}function i(e,t){return r(r=>(e(r),()=>{t&&n(t)!==r||e(void 0)}))}export{i as n,r as t};
