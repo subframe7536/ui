@@ -174,7 +174,9 @@ export function createCollapsiblePanel(
       if (!el) {
         return
       }
-      setIsKeyframeAnim(isCssKeyframeAnimation(el))
+      if (untrack(hiddenUntilFound)) {
+        setIsKeyframeAnim(isCssKeyframeAnimation(el))
+      }
       if (open && status === 'starting') {
         const restoreLayoutStyles = resetLayoutStyles(el)
         setDimensions(getDimensions(el))
@@ -255,73 +257,77 @@ export function createCollapsiblePanel(
   })
 
   createEffect(
-    () => ({
-      el: activePanelEl(),
-      hidden: isHidden(),
-      untilFound: hiddenUntilFound(),
-    }),
-    ({ el, hidden, untilFound }) => {
-      if (!el) {
+    () => {
+      const untilFound = hiddenUntilFound()
+      if (!untilFound) {
+        return null
+      }
+      return {
+        el: activePanelEl(),
+        hidden: isHidden(),
+      }
+    },
+    (state) => {
+      if (!state?.el) {
         return
       }
-      if (hidden) {
-        if (untilFound) {
-          el.setAttribute('hidden', 'until-found')
-        } else {
-          el.setAttribute('hidden', '')
-        }
+      if (state.hidden) {
+        state.el.setAttribute('hidden', 'until-found')
       } else {
-        el.removeAttribute('hidden')
+        state.el.removeAttribute('hidden')
       }
     },
   )
 
-  createEffect(activePanelEl, (el) => {
-    if (!el) {
-      return
-    }
-
-    let revertTimeoutId: ReturnType<typeof setTimeout> | undefined
-
-    const handleBeforeMatch = (event: Event): void => {
-      if (untrack(context.disabled)) {
-        if (untrack(hiddenUntilFound)) {
-          el.setAttribute('hidden', 'until-found')
-        }
+  createEffect(
+    () => (hiddenUntilFound() ? activePanelEl() : null),
+    (el) => {
+      if (!el) {
         return
       }
-      const hadStartingStyle = el.hasAttribute('data-starting-style')
-      const eventDetails = createChangeEventDetails(REASONS.none, event)
-      context.setOpen(true, eventDetails)
 
-      if (!eventDetails.isCanceled && hadStartingStyle) {
-        el.removeAttribute('data-starting-style')
+      let revertTimeoutId: ReturnType<typeof setTimeout> | undefined
+
+      const handleBeforeMatch = (event: Event): void => {
+        if (untrack(context.disabled)) {
+          if (untrack(hiddenUntilFound)) {
+            el.setAttribute('hidden', 'until-found')
+          }
+          return
+        }
+        const hadStartingStyle = el.hasAttribute('data-starting-style')
+        const eventDetails = createChangeEventDetails(REASONS.none, event)
+        context.setOpen(true, eventDetails)
+
+        if (!eventDetails.isCanceled && hadStartingStyle) {
+          el.removeAttribute('data-starting-style')
+        }
+
+        if (eventDetails.isCanceled || !untrack(context.open)) {
+          if (revertTimeoutId !== undefined) {
+            clearTimeout(revertTimeoutId)
+          }
+          revertTimeoutId = setTimeout(() => {
+            revertTimeoutId = undefined
+            if (!untrack(context.open) && untrack(hiddenUntilFound)) {
+              if (hadStartingStyle) {
+                el.setAttribute('data-starting-style', '')
+              }
+              el.setAttribute('hidden', 'until-found')
+            }
+          }, 0)
+        }
       }
 
-      if (eventDetails.isCanceled || !untrack(context.open)) {
+      el.addEventListener('beforematch', handleBeforeMatch)
+      return () => {
         if (revertTimeoutId !== undefined) {
           clearTimeout(revertTimeoutId)
         }
-        revertTimeoutId = setTimeout(() => {
-          revertTimeoutId = undefined
-          if (!untrack(context.open) && untrack(hiddenUntilFound)) {
-            if (hadStartingStyle) {
-              el.setAttribute('data-starting-style', '')
-            }
-            el.setAttribute('hidden', 'until-found')
-          }
-        }, 0)
+        el.removeEventListener('beforematch', handleBeforeMatch)
       }
-    }
-
-    el.addEventListener('beforematch', handleBeforeMatch)
-    return () => {
-      if (revertTimeoutId !== undefined) {
-        clearTimeout(revertTimeoutId)
-      }
-      el.removeEventListener('beforematch', handleBeforeMatch)
-    }
-  })
+    },
+  )
 
   return {
     panelId,

@@ -251,6 +251,13 @@ export function useLabelableId(params: UseLabelableIdParameters = {}): UseLabela
   const context = useLabelableContext()
   const defaultId = createId(undefined, 'labelable-control')
 
+  if (!context.hasProvider) {
+    return () => {
+      const id = resolveAccessor(params.id)
+      return typeof id === 'string' && id ? id : defaultId()
+    }
+  }
+
   const controlSource = Symbol('labelable-control')
   let hasRegistered = false
   let hadExplicitId = false
