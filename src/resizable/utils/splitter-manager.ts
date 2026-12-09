@@ -46,6 +46,8 @@ interface DragHandleSnapshot {
 interface DragSession {
   ownerDocument: Document
   handles: Array<DragHandleSnapshot>
+  pointerId: number | undefined
+  hasPointerCapture: boolean
   startX: number
   startY: number
   lastX: number
@@ -68,6 +70,14 @@ const crossHoverRefCount = new Map<symbol, number>()
 
 function equalsWithTolerance(a: number, b: number): boolean {
   return Math.abs(a - b) <= INTERSECTION_TOLERANCE
+}
+
+function isMatchingPointer(session: DragSession, event: PointerEvent): boolean {
+  if (typeof session.pointerId !== 'number' || typeof event.pointerId !== 'number') {
+    return true
+  }
+
+  return event.pointerId === session.pointerId
 }
 
 function setHandleCrossHovered(handle: SplitterHandleRegistration, hovered: boolean): void {
@@ -120,6 +130,28 @@ function unlockDocumentTextSelection(session: DragSession): void {
   session.selectionSnapshot = undefined
 }
 
+function releaseDragPointerCapture(session: DragSession): void {
+  if (
+    !session.hasPointerCapture ||
+    !session.captureElement ||
+    typeof session.pointerId !== 'number' ||
+    typeof session.captureElement.releasePointerCapture !== 'function'
+  ) {
+    return
+  }
+
+  try {
+    if (
+      typeof session.captureElement.hasPointerCapture !== 'function' ||
+      session.captureElement.hasPointerCapture(session.pointerId)
+    ) {
+      session.captureElement.releasePointerCapture(session.pointerId)
+    }
+  } catch {
+    // Ignore if pointer capture was already released or the element detached.
+  }
+}
+
 function runScheduledIntersectionsRefresh(): void {
   intersectionsRefreshScheduled = false
   refreshSplitterIntersections()
@@ -144,19 +176,19 @@ function clearDragSession(
   }
 
   dragSessions.delete(ownerDocument)
+  current.cleanup()
+  releaseDragPointerCapture(current)
   unlockDocumentTextSelection(current)
 
   for (const dragHandle of current.handles) {
     dragHandle.handle.setDragging(false)
     dragHandle.handle.onDragEnd(event)
   }
-
-  current.cleanup()
 }
 
 function onPointerMove(ownerDocument: Document, event: PointerEvent): void {
   const current = dragSessions.get(ownerDocument)
-  if (!current) {
+  if (!current || !isMatchingPointer(current, event)) {
     return
   }
 
@@ -172,6 +204,21 @@ function onPointerMove(ownerDocument: Document, event: PointerEvent): void {
   for (const dragHandle of current.handles) {
     const deltaPx = dragHandle.orientation === 'horizontal' ? deltaX : deltaY
     dragHandle.handle.onDrag(deltaPx, event.altKey, event)
+  }
+}
+
+function onPointerEnd(ownerDocument: Document, event: PointerEvent): void {
+  const current = dragSessions.get(ownerDocument)
+  if (!current || !isMatchingPointer(current, event)) {
+    return
+  }
+
+  clearDragSession(ownerDocument, event)
+}
+
+function onTouchMoveDuringDrag(event: TouchEvent): void {
+  if (event.cancelable) {
+    event.preventDefault()
   }
 }
 
@@ -456,6 +503,14 @@ export function startSplitterDrag(
   target: SplitterIntersectionTarget,
   captureElement?: HTMLElement | null,
 ): void {
+  if (event.pointerType === 'mouse' && event.button !== 0) {
+    return
+  }
+
+  if (event.pointerType === 'touch' && event.isPrimary === false) {
+    return
+  }
+
   if (event.cancelable) {
     event.preventDefault()
   }
@@ -479,47 +534,58 @@ export function startSplitterDrag(
     clearDragSession(ownerDocument, event)
   }
 
+  const pointerId = typeof event.pointerId === 'number' ? event.pointerId : undefined
+  let hasPointerCapture = false
+  if (
+    captureElement &&
+    typeof pointerId === 'number' &&
+    typeof captureElement.setPointerCapture === 'function'
+  ) {
+    try {
+      captureElement.setPointerCapture(pointerId)
+      hasPointerCapture = true
+    } catch {
+      hasPointerCapture = false
+    }
+  }
+
   const dragHandles: Array<DragHandleSnapshot> = handles.map((dragHandle) => ({
     handle: dragHandle,
     orientation: dragHandle.getOrientation(),
   }))
 
   const cleanups: Array<VoidFunction> = []
-  if (captureElement && typeof captureElement.addEventListener === 'function') {
+  if (hasPointerCapture && captureElement) {
     cleanups.push(
-      attachEventListener(captureElement, 'pointermove', (nextEvent) =>
-        onPointerMove(ownerDocument, nextEvent),
-      ),
-      attachEventListener(captureElement, 'pointerup', (nextEvent) =>
-        clearDragSession(ownerDocument, nextEvent),
-      ),
-      attachEventListener(captureElement, 'pointercancel', (nextEvent) =>
-        clearDragSession(ownerDocument, nextEvent),
+      attachEventListener(captureElement, 'lostpointercapture', (nextEvent) =>
+        onPointerEnd(ownerDocument, nextEvent),
       ),
     )
   }
 
   const ownerWindow = ownerDocument.defaultView
-  if (ownerWindow) {
-    cleanups.push(
-      attachEventListener(ownerWindow, 'pointermove', (nextEvent) =>
-        onPointerMove(ownerDocument, nextEvent),
-      ),
-      attachEventListener(ownerWindow, 'pointerup', (nextEvent) =>
-        clearDragSession(ownerDocument, nextEvent),
-      ),
-      attachEventListener(ownerWindow, 'pointercancel', (nextEvent) =>
-        clearDragSession(ownerDocument, nextEvent),
-      ),
-      attachEventListener(ownerWindow, 'contextmenu', (nextEvent) =>
-        clearDragSession(ownerDocument, nextEvent),
-      ),
-    )
-  }
+  const pointerTarget = ownerWindow ?? ownerDocument
+  cleanups.push(
+    attachEventListener(pointerTarget, 'pointermove', (nextEvent) =>
+      onPointerMove(ownerDocument, nextEvent),
+    ),
+    attachEventListener(pointerTarget, 'pointerup', (nextEvent) =>
+      onPointerEnd(ownerDocument, nextEvent),
+    ),
+    attachEventListener(pointerTarget, 'pointercancel', (nextEvent) =>
+      onPointerEnd(ownerDocument, nextEvent),
+    ),
+    attachEventListener(pointerTarget, 'contextmenu', (nextEvent) =>
+      clearDragSession(ownerDocument, nextEvent),
+    ),
+    attachEventListener(ownerDocument, 'touchmove', onTouchMoveDuringDrag, { passive: false }),
+  )
 
   const session: DragSession = {
     ownerDocument,
     handles: dragHandles,
+    pointerId,
+    hasPointerCapture,
     startX: event.clientX,
     startY: event.clientY,
     lastX: event.clientX,

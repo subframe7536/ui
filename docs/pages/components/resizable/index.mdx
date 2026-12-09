@@ -7,6 +7,11 @@ package: '@subf/ui/resizable'
 
 import { ResizableBasicDemo } from './demos/basic'
 import { ResizableCollapsibleDemo } from './demos/collapsible'
+import { ResizableControlledDemo } from './demos/controlled'
+import { ResizableMinMaxDemo } from './demos/min-max'
+import { ResizableNestedDemo } from './demos/nested'
+import { ResizableThreePanelsDemo } from './demos/three-panels'
+import { ResizableVerticalDemo } from './demos/vertical'
 
 <Demo preview={<ResizableBasicDemo />} title="Resizable.tsx" />
 
@@ -32,11 +37,41 @@ export default () => (
 
 ## Examples
 
+### Vertical orientation
+
+Set `orientation="vertical"` on `Resizable.Root` to stack panels vertically.
+
+<Demo preview={<ResizableVerticalDemo />} title="ResizableVertical.tsx" />
+
+### Three panels
+
+Add multiple `Resizable.Panel` and `Resizable.Handle` pairs inside `Resizable.Root`.
+
+<Demo preview={<ResizableThreePanelsDemo />} title="ResizableThreePanels.tsx" />
+
+### Min and max constraints
+
+Use `min` and `max` percentages on `Resizable.Panel` to bound how far a panel can shrink or grow.
+
+<Demo preview={<ResizableMinMaxDemo />} title="ResizableMinMax.tsx" />
+
+### Controlled layout
+
+Control panel sizes externally with `value` and `onValueChange`.
+
+<Demo preview={<ResizableControlledDemo />} title="ResizableControlled.tsx" />
+
 ### Collapsible panel
 
 Set `collapsible` on a `Resizable.Panel` to allow collapsing it by dragging past the midpoint between `min` and `collapsedSize`, pressing `Enter` on a neighboring handle, or calling `Resizable.usePanel()`.
 
 <Demo preview={<ResizableCollapsibleDemo />} title="ResizableCollapsible.tsx" />
+
+### Nested layout
+
+Nest a `Resizable.Root` inside any `Resizable.Panel` to compose multi-axis layouts. Pass `intersection` to `Resizable.Handle` so dragging the junction resizes both axes at once.
+
+<Demo preview={<ResizableNestedDemo />} title="ResizableNested.tsx" />
 
 ## API reference
 

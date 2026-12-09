@@ -32,6 +32,49 @@ import type {
 const START_TARGET_ATTR = `data-${SPLITTER_START_TARGET_ATTRIBUTE}`
 const END_TARGET_ATTR = `data-${SPLITTER_END_TARGET_ATTRIBUTE}`
 
+const HANDLE_BASE_STYLE: JSX.CSSProperties = {
+  position: 'relative',
+  'flex-shrink': 0,
+  'touch-action': 'none',
+  'user-select': 'none',
+  '-webkit-user-select': 'none',
+}
+
+function getIntersectionTargetStyle(
+  orientation: Orientation,
+  edge: SplitterIntersectionEdge,
+): JSX.CSSProperties {
+  if (orientation === 'horizontal') {
+    return {
+      position: 'absolute',
+      'aspect-ratio': '1 / 1',
+      top: edge === 'start' ? 0 : undefined,
+      bottom: edge === 'end' ? 0 : undefined,
+      left: '50%',
+      width: '100%',
+      'min-width': '16px',
+      'min-height': '16px',
+      transform: edge === 'start' ? 'translate3d(-50%, -50%, 0)' : 'translate3d(-50%, 50%, 0)',
+      'touch-action': 'none',
+      'z-index': 1,
+    }
+  }
+
+  return {
+    position: 'absolute',
+    'aspect-ratio': '1 / 1',
+    top: '50%',
+    left: edge === 'start' ? 0 : undefined,
+    right: edge === 'end' ? 0 : undefined,
+    height: '100%',
+    'min-width': '16px',
+    'min-height': '16px',
+    transform: edge === 'start' ? 'translate3d(-50%, -50%, 0)' : 'translate3d(50%, -50%, 0)',
+    'touch-action': 'none',
+    'z-index': 1,
+  }
+}
+
 function isElementRtl(
   element: Element | null | undefined,
   contextDirection: 'ltr' | 'rtl',
@@ -301,15 +344,7 @@ export function ResizableHandle(props: ResizableHandleProps): JSX.Element {
       return
     }
 
-    if (event.cancelable) {
-      event.preventDefault()
-    }
-
     const currentTarget = event.currentTarget as HTMLElement | null
-    if (typeof currentTarget?.setPointerCapture === 'function') {
-      currentTarget.setPointerCapture(event.pointerId)
-    }
-
     const target = event.target as HTMLElement | null
     const targetElement = target?.closest<HTMLElement>(SPLITTER_TARGET_SELECTOR)
     let targetType: SplitterIntersectionTarget = 'handle'
@@ -406,6 +441,7 @@ export function ResizableHandle(props: ResizableHandleProps): JSX.Element {
       defaultTag="div"
       state={state}
       {...elementProps}
+      baseStyle={HANDLE_BASE_STYLE}
       role="separator"
       aria-orientation={ctx.orientation() === 'horizontal' ? 'vertical' : 'horizontal'}
       aria-controls={aria().controls}
@@ -431,6 +467,7 @@ export function ResizableHandle(props: ResizableHandleProps): JSX.Element {
       <Show when={startIntersectionVisible()}>
         <div
           data-resizable-start-target=""
+          style={getIntersectionTargetStyle(ctx.orientation(), 'start')}
           onMouseEnter={() => onIntersectionMouseEnter('start')}
           onMouseLeave={onIntersectionMouseLeave}
         />
@@ -439,6 +476,7 @@ export function ResizableHandle(props: ResizableHandleProps): JSX.Element {
       <Show when={endIntersectionVisible()}>
         <div
           data-resizable-end-target=""
+          style={getIntersectionTargetStyle(ctx.orientation(), 'end')}
           onMouseEnter={() => onIntersectionMouseEnter('end')}
           onMouseLeave={onIntersectionMouseLeave}
         />

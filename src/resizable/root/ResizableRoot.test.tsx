@@ -415,4 +415,154 @@ describe('<Resizable.Root />', () => {
     flush()
     expect(container.querySelector('#c')).not.toBeNull()
   })
+
+  it('applies mobile touch-action and flex min-size base styles on handle and panels', () => {
+    const { container, getByRole } = render(() => (
+      <Resizable.Root defaultValue={{ a: 50, b: 50 }}>
+        <Resizable.Panel id="a">A</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const panelA = container.querySelector<HTMLElement>('#a')!
+    const handle = getByRole('separator')
+
+    expect(handle.style.touchAction).toBe('none')
+    expect(handle.style.position).toBe('relative')
+    expect(handle.style.flexShrink).toBe('0')
+    expect(panelA.style.minWidth).toBe('0px')
+    expect(panelA.style.minHeight).toBe('0px')
+  })
+
+  it('tracks active pointerId, ignores secondary pointers, and cleans up on lostpointercapture', () => {
+    const onValueCommitted =
+      vi.fn<(layout: ResizableLayout, details: ResizableRootChangeEventDetails) => void>()
+
+    const { container, getByRole } = render(() => (
+      <Resizable.Root defaultValue={{ a: 50, b: 50 }} onValueCommitted={onValueCommitted}>
+        <Resizable.Panel id="a">A</Resizable.Panel>
+        <Resizable.Handle />
+        <Resizable.Panel id="b">B</Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const panelA = container.querySelector<HTMLElement>('#a')!
+    const panelB = container.querySelector<HTMLElement>('#b')!
+    setPanelSizes([panelA, panelB], 500)
+
+    const handle = getByRole('separator')
+    const setPointerCapture = vi.fn<(pointerId: number) => void>()
+    const releasePointerCapture = vi.fn<(pointerId: number) => void>()
+    Object.defineProperty(handle, 'setPointerCapture', {
+      configurable: true,
+      value: setPointerCapture,
+    })
+    Object.defineProperty(handle, 'releasePointerCapture', {
+      configurable: true,
+      value: releasePointerCapture,
+    })
+
+    // Right-click should be ignored
+    fireEvent.pointerDown(handle, {
+      clientX: 500,
+      clientY: 10,
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 2,
+    })
+    fireEvent.pointerMove(window, { clientX: 600, clientY: 10, pointerId: 1 })
+    expect(panelBasis(panelA)).toBeCloseTo(50, 3)
+
+    // Secondary touch finger should be ignored
+    fireEvent.pointerDown(handle, {
+      clientX: 500,
+      clientY: 10,
+      pointerId: 2,
+      pointerType: 'touch',
+      isPrimary: false,
+    })
+    fireEvent.pointerMove(window, { clientX: 600, clientY: 10, pointerId: 2 })
+    expect(panelBasis(panelA)).toBeCloseTo(50, 3)
+
+    // Primary touch drag starts
+    fireEvent.pointerDown(handle, {
+      clientX: 500,
+      clientY: 10,
+      pointerId: 10,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    expect(setPointerCapture).toHaveBeenCalledWith(10)
+    expect(handle.hasAttribute('data-dragging')).toBe(true)
+
+    // Non-matching pointerId move/up must not affect or end active drag
+    fireEvent.pointerMove(window, { clientX: 900, clientY: 10, pointerId: 99 })
+    fireEvent.pointerUp(window, { clientX: 900, clientY: 10, pointerId: 99 })
+    expect(panelBasis(panelA)).toBeCloseTo(50, 3)
+    expect(handle.hasAttribute('data-dragging')).toBe(true)
+
+    // Matching pointer moves handle
+    fireEvent.pointerMove(window, { clientX: 600, clientY: 10, pointerId: 10 })
+    expect(panelBasis(panelA)).toBeCloseTo(60, 3)
+
+    // lostpointercapture ends drag and commits
+    fireEvent(handle, new PointerEvent('lostpointercapture', { pointerId: 10, bubbles: true }))
+    expect(handle.hasAttribute('data-dragging')).toBe(false)
+    expect(releasePointerCapture).toHaveBeenCalledWith(10)
+    expect(onValueCommitted).toHaveBeenCalledTimes(1)
+    expect(onValueCommitted.mock.calls[0]?.[0]).toEqual({ a: 60, b: 40 })
+  })
+
+  it('supports nested horizontal and vertical layouts with simultaneous intersection dragging', () => {
+    const { container, getAllByRole } = render(() => (
+      <Resizable.Root defaultValue={{ left: 40, right: 60 }} orientation="horizontal">
+        <Resizable.Panel id="left" min={10}>
+          Left
+        </Resizable.Panel>
+        <Resizable.Handle intersection />
+        <Resizable.Panel id="right" min={10}>
+          <Resizable.Root defaultValue={{ top: 50, bottom: 50 }} orientation="vertical">
+            <Resizable.Panel id="top" min={10}>
+              Top
+            </Resizable.Panel>
+            <Resizable.Handle intersection />
+            <Resizable.Panel id="bottom" min={10}>
+              Bottom
+            </Resizable.Panel>
+          </Resizable.Root>
+        </Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const left = container.querySelector<HTMLElement>('#left')!
+    const right = container.querySelector<HTMLElement>('#right')!
+    const top = container.querySelector<HTMLElement>('#top')!
+    const bottom = container.querySelector<HTMLElement>('#bottom')!
+    const [outerHandle, innerHandle] = getAllByRole('separator')
+
+    // Outer group: 1000px wide (left 400px, handle 400..406, right 406..1006 -> 600px)
+    setRect(left, createRect({ top: 0, bottom: 500, left: 0, right: 400 }))
+    setRect(outerHandle!, createRect({ top: 0, bottom: 500, left: 400, right: 406 }))
+    setRect(right, createRect({ top: 0, bottom: 500, left: 406, right: 1006 }))
+
+    // Inner group: 500px tall (top 250px, handle 250..256 touching outerHandle.right=406, bottom 250px)
+    setRect(top, createRect({ top: 0, bottom: 250, left: 406, right: 1006 }))
+    setRect(innerHandle!, createRect({ top: 250, bottom: 256, left: 406, right: 1006 }))
+    setRect(bottom, createRect({ top: 256, bottom: 506, left: 406, right: 1006 }))
+
+    // Drag from the inner handle's start edge (x=408, within 10px of innerHandle.left=406)
+    // Moves +100px horizontally (outer +10%) and +50px vertically (inner +10%)
+    dragHandle(innerHandle!, { x: 408, y: 253 }, { x: 508, y: 303 })
+
+    expect(panelBasis(left)).toBeCloseTo(50, 3)
+    expect(panelBasis(right)).toBeCloseTo(50, 3)
+    expect(panelBasis(top)).toBeCloseTo(60, 3)
+    expect(panelBasis(bottom)).toBeCloseTo(40, 3)
+
+    const startTarget = innerHandle!.querySelector<HTMLElement>('[data-resizable-start-target]')
+    expect(startTarget).not.toBeNull()
+    expect(startTarget?.style.position).toBe('absolute')
+    expect(startTarget?.style.touchAction).toBe('none')
+  })
 })

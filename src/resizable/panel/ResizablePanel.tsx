@@ -147,14 +147,22 @@ export function ResizablePanel(props: ResizablePanelProps): JSX.Element {
     if (!ctx.settled()) {
       const basis = ctx.panelPreSettleBasis(registration)
       return basis === undefined
-        ? { 'flex-grow': 1, 'flex-shrink': 1, 'flex-basis': '0%' }
-        : { 'flex-grow': 0, 'flex-shrink': 1, 'flex-basis': `${basis}%` }
+        ? { 'flex-grow': 1, 'flex-shrink': 1, 'flex-basis': '0%', 'min-width': 0, 'min-height': 0 }
+        : {
+            'flex-grow': 0,
+            'flex-shrink': 1,
+            'flex-basis': `${basis}%`,
+            'min-width': 0,
+            'min-height': 0,
+          }
     }
 
     return {
       'flex-grow': 0,
       'flex-shrink': 1,
       'flex-basis': `${fixToPrecision(size() ?? 0)}%`,
+      'min-width': 0,
+      'min-height': 0,
     }
   }
 
