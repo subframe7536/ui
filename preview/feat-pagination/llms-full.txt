@@ -15621,16 +15621,18 @@ export function PaginationBasicDemo() {
         <Pagination.Items>
           {(item) => (
             <Show
-              when={item.type === 'page'}
+              when={item.type === 'page' ? item : undefined}
               fallback={
                 <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
                   …
                 </Pagination.Ellipsis>
               }
             >
-              <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                {item.page}
-              </Pagination.Item>
+              {(entry) => (
+                <Pagination.Item page={entry().page} class={BUTTON_CLASS}>
+                  {entry().page}
+                </Pagination.Item>
+              )}
             </Show>
           )}
         </Pagination.Items>
@@ -15687,7 +15689,7 @@ function ChevronRightIcon() {
 - **Landmark label**: `Pagination.Root` renders a `<nav>` with `aria-label="Pagination"` by default. When placing multiple pagination controls on the same page, provide a distinct `aria-label` on each `Pagination.Root` so assistive technologies can differentiate them.
 - **Use `getHref` for URL-backed navigation**: Provide `getHref` on `Pagination.Root` when pages map to shareable URLs or routes. `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` automatically render as `<a>` elements, omit `href` with `aria-disabled="true"` when disabled, and let modified clicks (Ctrl/Cmd/Shift/Alt) open in a new tab.
 - **Reset or clamp `page` when filters or `pageSize` change**: `Pagination.Root` automatically clamps `page` to `[1, totalPages]` when `total` or `pageSize` shrinks, but in controlled mode you should also reset `page` to `1` (or clamp it) when filters or `pageSize` change so the displayed records stay in sync.
-- **Optional list semantics**: `Pagination.List` renders a `<div>` by default so pagination controls can be placed directly inside it without extra `<li>` wrappers. If you prefer `<ul>` list semantics, pass `render={<ul />}` and wrap each entry in an `<li>`.
+- **Optional list semantics**: `Pagination.List` renders a `<div>` by default so pagination controls can be placed directly inside it without extra `<li>` wrappers. If you prefer `<ul>` list semantics, pass `render={(props) => <ul {...props} />}` and wrap each entry in an `<li>`.
 
 #### Anatomy
 
@@ -15695,19 +15697,21 @@ Import the component parts and compose them inside `Pagination.Root`:
 
 ```tsx title="Anatomy"
 import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
 
 export default () => (
   <Pagination.Root total={100} defaultPage={1}>
     <Pagination.List>
       <Pagination.Previous>Previous</Pagination.Previous>
       <Pagination.Items>
-        {(item) =>
-          item.type === 'page' ? (
-            <Pagination.Item page={item.page}>{item.page}</Pagination.Item>
-          ) : (
-            <Pagination.Ellipsis>…</Pagination.Ellipsis>
-          )
-        }
+        {(item) => (
+          <Show
+            when={item.type === 'page' ? item : undefined}
+            fallback={<Pagination.Ellipsis>…</Pagination.Ellipsis>}
+          >
+            {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
+          </Show>
+        )}
       </Pagination.Items>
       <Pagination.Next>Next</Pagination.Next>
     </Pagination.List>
@@ -15719,11 +15723,11 @@ export default () => (
 
 ##### Controlled page and page size
 
-Control the active page and items per page externally with `page`, `onPageChange`, `pageSize`, and `onPageSizeChange`.
+Control the active page and items per page externally with `createSignal`, passing reactive values via `page={page()}`, `onPageChange`, `pageSize={pageSize()}`, and `onPageSizeChange`.
 
 ```tsx title="PaginationControlled.tsx"
 import { Pagination } from '@subf/ui/pagination'
-import { createSignal, For, Show } from 'solid-js'
+import { createMemo, createSignal, For, Show } from 'solid-js'
 
 const BUTTON_CLASS =
   'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-none border border-neutral-950 bg-white px-1.5 text-xs leading-none font-normal text-neutral-950 select-none hover:not-data-[disabled]:not-data-[current]:bg-neutral-100 active:not-data-[disabled]:not-data-[current]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[current]:bg-neutral-950 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-500 data-[disabled]:text-neutral-500 sm:h-8 sm:min-w-8 sm:px-2 sm:text-sm dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:not-data-[current]:bg-neutral-800 dark:active:not-data-[disabled]:not-data-[current]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950 dark:data-[disabled]:border-neutral-400 dark:data-[disabled]:text-neutral-400'
@@ -15734,7 +15738,7 @@ export function PaginationControlledDemo() {
   const total = 120
   const [page, setPage] = createSignal(3)
   const [pageSize, setPageSize] = createSignal(10)
-  const totalPages = () => Math.max(1, Math.ceil(total / pageSize()))
+  const totalPages = createMemo(() => Math.max(1, Math.ceil(total / pageSize())))
 
   return (
     <div class="flex flex-col items-center gap-3">
@@ -15776,16 +15780,18 @@ export function PaginationControlledDemo() {
           <Pagination.Items>
             {(item) => (
               <Show
-                when={item.type === 'page'}
+                when={item.type === 'page' ? item : undefined}
                 fallback={
                   <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
                     …
                   </Pagination.Ellipsis>
                 }
               >
-                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                  {item.page}
-                </Pagination.Item>
+                {(entry) => (
+                  <Pagination.Item page={entry().page} class={BUTTON_CLASS}>
+                    {entry().page}
+                  </Pagination.Item>
+                )}
               </Show>
             )}
           </Pagination.Items>
@@ -15860,20 +15866,22 @@ export function PaginationLinksDemo() {
         <Pagination.Items>
           {(item) => (
             <Show
-              when={item.type === 'page'}
+              when={item.type === 'page' ? item : undefined}
               fallback={
                 <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
                   …
                 </Pagination.Ellipsis>
               }
             >
-              <Pagination.Item
-                page={item.page}
-                class={LINK_CLASS}
-                onClick={(event) => event.preventDefault()}
-              >
-                {item.page}
-              </Pagination.Item>
+              {(entry) => (
+                <Pagination.Item
+                  page={entry().page}
+                  class={LINK_CLASS}
+                  onClick={(event) => event.preventDefault()}
+                >
+                  {entry().page}
+                </Pagination.Item>
+              )}
             </Show>
           )}
         </Pagination.Items>
@@ -15947,16 +15955,18 @@ export function PaginationDisabledDemo() {
         <Pagination.Items>
           {(item) => (
             <Show
-              when={item.type === 'page'}
+              when={item.type === 'page' ? item : undefined}
               fallback={
                 <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
                   …
                 </Pagination.Ellipsis>
               }
             >
-              <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                {item.page}
-              </Pagination.Item>
+              {(entry) => (
+                <Pagination.Item page={entry().page} class={BUTTON_CLASS}>
+                  {entry().page}
+                </Pagination.Item>
+              )}
             </Show>
           )}
         </Pagination.Items>
