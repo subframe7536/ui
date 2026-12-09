@@ -1,0 +1,104 @@
+---
+title: Pagination
+description: A headless pagination primitive for navigating paged data sets with customizable range truncation.
+section: Components
+package: '@subf/ui/pagination'
+---
+
+import { PaginationBasicDemo } from './demos/basic'
+import { PaginationControlledDemo } from './demos/controlled'
+import { PaginationDisabledDemo } from './demos/disabled'
+import { PaginationFixedItemsDemo } from './demos/fixed-items'
+import { PaginationLinksDemo } from './demos/links'
+
+<Demo preview={<PaginationBasicDemo />} title="Pagination.tsx" />
+
+## Anatomy
+
+Import the component parts and compose them inside `Pagination.Root`:
+
+```tsx title="Anatomy"
+import { Pagination } from '@subf/ui/pagination'
+
+export default () => (
+  <Pagination.Root count={10} defaultValue={1}>
+    <Pagination.List>
+      <li>
+        <Pagination.Previous>Previous</Pagination.Previous>
+      </li>
+      <Pagination.Items>
+        {(item) => (
+          <li>
+            {item.type === 'page' ? (
+              <Pagination.Item value={item.value}>{item.value}</Pagination.Item>
+            ) : (
+              <Pagination.Ellipsis>…</Pagination.Ellipsis>
+            )}
+          </li>
+        )}
+      </Pagination.Items>
+      <li>
+        <Pagination.Next>Next</Pagination.Next>
+      </li>
+    </Pagination.List>
+  </Pagination.Root>
+)
+```
+
+## Examples
+
+### Controlled value
+
+Control the active page externally with `value` and `onValueChange`.
+
+<Demo preview={<PaginationControlledDemo />} title="PaginationControlled.tsx" />
+
+### Fixed items
+
+Set `fixedItems` on `Pagination.Root` to keep the total number of rendered entries constant across pages and avoid layout shift. Use `siblingCount` and `boundaryCount` to tune visible ranges.
+
+<Demo preview={<PaginationFixedItemsDemo />} title="PaginationFixedItems.tsx" />
+
+### Rendering as links
+
+Use the `render` prop with `nativeButton={false}` on `Pagination.Item` to render anchor elements or router links.
+
+<Demo preview={<PaginationLinksDemo />} title="PaginationLinks.tsx" />
+
+### Disabled
+
+Set `disabled` on `Pagination.Root` to disable all page items and navigation controls.
+
+<Demo preview={<PaginationDisabledDemo />} title="PaginationDisabled.tsx" />
+
+## API reference
+
+import { TypesPagination } from './types'
+
+### Root
+
+<TypesPagination.Root />
+
+### List
+
+<TypesPagination.List />
+
+### Items
+
+<TypesPagination.Items />
+
+### Item
+
+<TypesPagination.Item />
+
+### Ellipsis
+
+<TypesPagination.Ellipsis />
+
+### Previous
+
+<TypesPagination.Previous />
+
+### Next
+
+<TypesPagination.Next />

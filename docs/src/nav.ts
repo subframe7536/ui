@@ -64,6 +64,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Navigation Menu', href: '/components/navigation-menu' },
       { title: 'Number Field', href: '/components/number-field' },
       { title: 'OTP Field', href: '/components/otp-field' },
+      { title: 'Pagination', href: '/components/pagination' },
       { title: 'Password Field', href: '/components/password-field', badge: 'Preview' },
       { title: 'Popover', href: '/components/popover' },
       { title: 'Preview Card', href: '/components/preview-card' },
