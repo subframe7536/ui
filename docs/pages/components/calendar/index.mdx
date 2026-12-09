@@ -39,11 +39,15 @@ export default () => (
     {(calendar) => (
       <>
         <Calendar.Header>
-          <Calendar.PrevTrigger>‹</Calendar.PrevTrigger>
+          <Calendar.PrevTrigger>
+            <ChevronLeftIcon />
+          </Calendar.PrevTrigger>
           <Calendar.ViewTrigger>
             <Calendar.Heading />
           </Calendar.ViewTrigger>
-          <Calendar.NextTrigger>›</Calendar.NextTrigger>
+          <Calendar.NextTrigger>
+            <ChevronRightIcon />
+          </Calendar.NextTrigger>
         </Calendar.Header>
 
         <Calendar.Grid>

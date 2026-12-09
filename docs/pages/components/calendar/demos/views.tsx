@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web'
 import { Calendar } from '@subf/ui/calendar'
 import type { CalendarDate } from '@subf/ui/calendar'
 import { For } from 'solid-js'
@@ -24,9 +25,13 @@ export function CalendarViewsDemo() {
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
-            <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
+            <Calendar.PrevTrigger class={NAV_BTN}>
+              <ChevronLeftIcon />
+            </Calendar.PrevTrigger>
             <Calendar.ViewTrigger class="px-2.5 py-1 text-sm font-bold text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 disabled:pointer-events-none disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:disabled:text-neutral-500 dark:focus-visible:outline-white" />
-            <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
+            <Calendar.NextTrigger class={NAV_BTN}>
+              <ChevronRightIcon />
+            </Calendar.NextTrigger>
           </Calendar.Header>
 
           <Calendar.Grid view="day" class="border-collapse">
@@ -101,5 +106,41 @@ export function CalendarViewsDemo() {
         </>
       )}
     </Calendar.Root>
+  )
+}
+
+function ChevronLeftIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      class="block"
+      {...props}
+    >
+      <path stroke-linecap="square" stroke-linejoin="miter" d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
   )
 }
