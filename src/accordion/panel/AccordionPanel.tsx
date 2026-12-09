@@ -47,6 +47,7 @@ export function AccordionPanel(props: AccordionPanelProps): JSX.Element {
     id: () => props.id,
     hiddenUntilFound,
     keepMounted,
+    heightVar: AccordionPanelCssVars.accordionPanelHeight,
   })
 
   const state: AccordionPanelState = mergeGetterState(itemContext.state, {

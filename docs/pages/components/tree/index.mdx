@@ -1,0 +1,138 @@
+---
+title: Tree
+description: An accessible hierarchical tree view with keyboard navigation, selection, cascading checkboxes, and lazy loading.
+section: Components
+package: '@subf/ui/tree'
+---
+
+import { TreeBasicDemo } from './demos/basic'
+import { TreeCheckboxesDemo } from './demos/checkboxes'
+import { TreeControlledDemo } from './demos/controlled'
+import { TreeDisabledDemo } from './demos/disabled'
+import { TreeExpandOnClickDemo } from './demos/expand-on-click'
+import { TreeLazyLoadDemo } from './demos/lazy-load'
+import { TreeMultipleDemo } from './demos/multiple'
+
+<Demo preview={<TreeBasicDemo />} title="Tree.tsx" />
+
+## Usage guidelines
+
+- **Provide an accessible name**: Always label `<Tree.Root>` with `aria-label` or `aria-labelledby` so assistive technologies announce the purpose of the tree view.
+- **Avoid for site navigation**: A `role="tree"` widget is designed for hierarchical data browsers (such as file explorers, outlines, or permission pickers) with arrow-key roving focus. For primary website navigation, use [Navigation Menu](/components/navigation-menu) or nested links instead.
+- **Style rows on `<Tree.ItemRow>`**: Apply hover, selection, and focus styles to `<Tree.ItemRow>` rather than `<Tree.Item>`. Because `<Tree.Item>` wraps both the row and its nested `<Tree.Group>`, styling `<Tree.ItemRow>` keeps state attributes (`data-selected`, `data-disabled`, `data-open`) scoped to that row without leaking to descendants.
+- **Choose between `<Tree.ItemIndicator>` and `<Tree.ItemTrigger>`**: Render `<Tree.ItemIndicator>` directly when clicking anywhere on a branch row should toggle expansion (`expandOnClick={true}`, the default). When setting `expandOnClick={false}` so clicking a row only selects it, wrap `<Tree.ItemIndicator>` in `<Tree.ItemTrigger>` to provide a dedicated expand/collapse control.
+- **Isolate inline row actions**: Wrap secondary buttons or menus inside `<Tree.ItemRow>` with `<Tree.ItemAction>` so pointer interactions do not trigger row selection or branch expansion.
+- **Animating `<Tree.Group>`**: Animate branch height using `var(--tree-group-height)` with `overflow: hidden`, setting `height: 0` on `[data-starting-style]` and `[data-ending-style]`. `<Tree.Group>` remains mounted until its closing animation completes.
+
+## Anatomy
+
+Import the component parts and compose custom full-width item rows inside `Tree.Root`'s `children` render function, passing explicit children to `Tree.Group`:
+
+```tsx title="Anatomy"
+import { Tree } from '@subf/ui/tree'
+
+export default () => {
+  const renderItem = (item: Tree.Root.ItemInstance<Node>) => (
+    <Tree.Item item={item}>
+      <Tree.ItemRow>
+        <Tree.IndentGuide />
+        <Tree.ItemTrigger>
+          <Tree.ItemIndicator />
+        </Tree.ItemTrigger>
+        <Tree.ItemCheckbox />
+        <Tree.ItemLabel />
+        <Tree.ItemAction />
+      </Tree.ItemRow>
+      <Tree.Group>{renderItem}</Tree.Group>
+    </Tree.Item>
+  )
+
+  return (
+    <Tree.Root aria-label="Files" items={items}>
+      {renderItem}
+    </Tree.Root>
+  )
+}
+```
+
+## Examples
+
+### Expand on click
+
+Set `expandOnClick={false}` and wrap `Tree.ItemIndicator` inside `Tree.ItemTrigger` so clicking an item row only selects it while clicking the trigger toggles branch expansion.
+
+<Demo preview={<TreeExpandOnClickDemo />} title="TreeExpandOnClick.tsx" />
+
+### Controlled
+
+Control expansion and selection externally with `expandedValue` / `onExpandedValueChange` and `value` / `onValueChange`, or invoke imperative helpers via `actionsRef`.
+
+<Demo preview={<TreeControlledDemo />} title="TreeControlled.tsx" />
+
+### Multiple selection
+
+Set `selectionMode="multiple"` to narrow `value` and `onValueChange` to `string[]`, enabling `Cmd/Ctrl+Click`, `Shift+Click`, and `Cmd/Ctrl+A`. Combine with `expandOnClick={false}` and `Tree.ItemTrigger` so clicking a row selects it while only clicking the trigger toggles expansion.
+
+<Demo preview={<TreeMultipleDemo />} title="TreeMultiple.tsx" />
+
+### Cascading checkboxes
+
+Enable `checkable` to expose `aria-checked` and render `Tree.ItemCheckbox`. By default `checkCascade` is `true`, so checking a branch checks its enabled descendants and derives `indeterminate` state on partially checked parents.
+
+<Demo preview={<TreeCheckboxesDemo />} title="TreeCheckboxes.tsx" />
+
+### Lazy loading
+
+Provide `loadChildren` and `isItemLeaf` to load branch children asynchronously when a branch is opened.
+
+<Demo preview={<TreeLazyLoadDemo />} title="TreeLazyLoad.tsx" />
+
+### Disabled
+
+Disable individual items via `item.disabled` (or `isItemDisabled`) or disable the entire tree with `disabled` on `Tree.Root`. Disabled items are skipped during keyboard navigation.
+
+<Demo preview={<TreeDisabledDemo />} title="TreeDisabled.tsx" />
+
+## API reference
+
+import { TypesTree } from './types'
+
+### Root
+
+<TypesTree.Root />
+
+### Item
+
+<TypesTree.Item />
+
+### ItemRow
+
+<TypesTree.ItemRow />
+
+### IndentGuide
+
+<TypesTree.IndentGuide />
+
+### Group
+
+<TypesTree.Group />
+
+### ItemTrigger
+
+<TypesTree.ItemTrigger />
+
+### ItemIndicator
+
+<TypesTree.ItemIndicator />
+
+### ItemCheckbox
+
+<TypesTree.ItemCheckbox />
+
+### ItemLabel
+
+<TypesTree.ItemLabel />
+
+### ItemAction
+
+<TypesTree.ItemAction />
