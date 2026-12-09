@@ -23,6 +23,7 @@ export interface TreeNavigationDeps<T, ItemHandle> {
   setFocusedKey: (key: string | undefined) => void
   isExpanded: (key: string) => boolean
   expand: (key: string, event?: Event) => void
+  expandMany: (keys: ReadonlyArray<string>, event?: Event) => void
   collapse: (key: string, event?: Event) => void
   toggle: (key: string, event?: Event) => void
   select: (key: string, event?: Event) => void
@@ -214,11 +215,10 @@ export function createTreeNavigation<T, ItemHandle>(
     if (isDisabled(key)) {
       return
     }
-    for (const siblingKey of getSiblingKeys(deps.registry(), key)) {
-      if (!isDisabled(siblingKey)) {
-        deps.expand(siblingKey, event)
-      }
-    }
+    deps.expandMany(
+      getSiblingKeys(deps.registry(), key).filter((siblingKey) => !isDisabled(siblingKey)),
+      event,
+    )
   }
 
   function activate(key: string, event: KeyboardEvent): void {

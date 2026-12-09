@@ -364,6 +364,7 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
   >({
     value: options.expandedValue,
     defaultValue: () => options.defaultExpandedValue() ?? [],
+    equals: sameKeys,
     onChange: (keys, details) => {
       if (details) {
         options.onExpandedValueChange?.([...keys], details)
@@ -375,13 +376,8 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     updater: (previous: ReadonlyArray<string>) => ReadonlyArray<string>,
     event?: Event,
   ): void {
-    const previous = expandedKeys()
-    const next = updater(previous)
-    if (sameKeys(previous, next)) {
-      return
-    }
     const details = createChangeEventDetails(reasonFromEvent(event), event)
-    setExpandedKeysRaw(next, details)
+    setExpandedKeysRaw(updater, details)
   }
 
   const expandedSet = createMemo(() => new Set(expandedKeys()))
@@ -424,6 +420,29 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
       return
     }
     addExpanded([key], event)
+  }
+
+  function expandMany(keys: ReadonlyArray<string>, event?: Event): void {
+    const currentNodes = registry().nodes
+    const ready: Array<string> = []
+    for (const key of keys) {
+      const node = currentNodes.get(key)
+      if (!node?.hasChildren || node.disabled || isExpanded(key)) {
+        continue
+      }
+      if (node.needsLoad) {
+        void load(node).then((ok) => {
+          if (ok && state.registry().nodes.get(key)?.hasChildren) {
+            addExpanded([key], event)
+          }
+        })
+      } else {
+        ready.push(key)
+      }
+    }
+    if (ready.length > 0) {
+      addExpanded(ready, event)
+    }
   }
 
   function collapse(key: string, event?: Event): void {
@@ -477,6 +496,7 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
   >({
     value: () => normalizeSelection(options.value()),
     defaultValue: () => normalizeSelection(options.defaultValue()) ?? [],
+    equals: sameKeys,
     onChange: (keys, details) => {
       if (details) {
         const output = selectionMode() === 'multiple' ? [...keys] : (keys[0] ?? null)
@@ -489,13 +509,8 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     updater: (previous: ReadonlyArray<string>) => ReadonlyArray<string>,
     event?: Event,
   ): void {
-    const previous = selectedKeys()
-    const next = updater(previous)
-    if (sameKeys(previous, next)) {
-      return
-    }
     const details = createChangeEventDetails(reasonFromEvent(event), event)
-    setSelectedKeysRaw(next, details)
+    setSelectedKeysRaw(updater, details)
   }
 
   const selectedSet = createMemo(() => new Set(selectedKeys()))
@@ -630,6 +645,7 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
   >({
     value: options.checkedValue,
     defaultValue: () => options.defaultCheckedValue() ?? [],
+    equals: sameKeys,
     onChange: (keys, details) => {
       if (details) {
         options.onCheckedValueChange?.([...keys], details)
@@ -641,13 +657,8 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     updater: (previous: ReadonlyArray<string>) => ReadonlyArray<string>,
     event?: Event,
   ): void {
-    const previous = storedCheckedKeys()
-    const next = updater(previous)
-    if (sameKeys(previous, next)) {
-      return
-    }
     const details = createChangeEventDetails(reasonFromEvent(event), event)
-    setStoredCheckedKeysRaw(next, details)
+    setStoredCheckedKeysRaw(updater, details)
   }
 
   const checkedStates = createMemo(() =>
@@ -730,6 +741,7 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     setFocusedKey,
     isExpanded,
     expand,
+    expandMany,
     collapse,
     toggle,
     select,
