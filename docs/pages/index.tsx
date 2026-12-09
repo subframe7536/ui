@@ -6,7 +6,6 @@ import { version } from '../../package.json'
 import { withBase } from '../src/base'
 import { ShowcaseGrid } from '../src/components/landing/ShowcaseGrid'
 import { useTheme } from '../src/hooks/use-theme'
-import { DOCS_NAV } from '../src/nav'
 
 const LANDING_TITLE = '@subf/ui — Unstyled UI Components for SolidJS 2.0'
 const LANDING_DESCRIPTION =
@@ -28,9 +27,6 @@ export const route = defineRoute({
     links: [{ rel: 'canonical', href: 'https://ui.subf.dev/' }],
   },
 })
-
-const COMPONENT_COUNT =
-  DOCS_NAV.find((section) => section.title === 'Components')?.items.length ?? 42
 
 const INSTALL_MANAGERS = [
   { id: 'pnpm', label: 'pnpm', cmd: 'pnpm add @subf/ui solid-js @solidjs/web' },
@@ -271,14 +267,12 @@ export default function LandingPage(): JSX.Element {
 
           <div class="grid min-w-0 grid-cols-3 text-center md:col-span-5">
             <div class="flex flex-col items-center justify-center border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
-              <div class="font-mono text-base font-semibold text-(--color-foreground)">
-                {COMPONENT_COUNT}
-              </div>
-              <div class="mt-0.5 text-xs text-(--gray-t1)">Components</div>
+              <div class="font-mono text-base font-semibold text-(--color-foreground)">ARIA</div>
+              <div class="mt-0.5 text-xs text-(--gray-t1)">Accessible</div>
             </div>
             <div class="flex flex-col items-center justify-center border-r border-neutral-300 px-3 py-4 dark:border-neutral-700">
-              <div class="font-mono text-base font-semibold text-(--color-foreground)">0 CSS</div>
-              <div class="mt-0.5 text-xs text-(--gray-t1)">Unstyled</div>
+              <div class="font-mono text-base font-semibold text-(--color-foreground)">ESM</div>
+              <div class="mt-0.5 text-xs text-(--gray-t1)">Modern</div>
             </div>
             <div class="flex flex-col items-center justify-center px-3 py-4">
               <div class="font-mono text-base font-semibold text-(--color-foreground)">MIT</div>
