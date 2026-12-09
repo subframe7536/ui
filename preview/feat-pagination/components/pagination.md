@@ -291,10 +291,14 @@ Renders a `<nav>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| count* | `number` | - | The total number of pages. Non-integer or values less than `1` are normalized to at least `1`. |
-| value | `number` | - | The controlled 1-indexed page number. |
-| defaultValue | `number` | `1` | The uncontrolled initial 1-indexed page number. |
-| onValueChange | `((value: number, eventDetails: PaginationRootChangeEventDetails) => void)` | - | Event handler called when the page number changes. |
+| total* | `number` | - | The total number of items. Used together with `pageSize` to compute the total number of pages. |
+| page | `number` | - | The controlled 1-indexed page number. |
+| defaultPage | `number` | `1` | The uncontrolled initial 1-indexed page number. |
+| onPageChange | `((page: number, eventDetails: PaginationRootChangeEventDetails) => void)` | - | Event handler called when the page number changes. |
+| pageSize | `number` | - | The controlled number of items per page. |
+| defaultPageSize | `number` | `10` | The uncontrolled initial number of items per page. |
+| onPageSizeChange | `((pageSize: number, eventDetails: PaginationRootChangeEventDetails) => void)` | - | Event handler called when the page size changes. |
+| getHref | `((page: number) => string)` | - | Returns a URL for a given 1-indexed page number. When provided, `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` render as `<a>` elements with the resolved `href`. |
 | siblingCount | `number` | `1` | Number of always-visible sibling pages on each side of the current page. |
 | boundaryCount | `number` | `1` | Number of always-visible pages at the beginning and end of the pagination range. |
 | fixedItems | `PaginationFixedItems` | `false` | Whether to keep the total number of rendered items constant to prevent layout shift. Passing `'no-ellipsis'` keeps a fixed item count without rendering ellipsis entries. |
@@ -336,15 +340,15 @@ Does not render a DOM element of its own.
 
 ### Item
 
-A button that navigates to a specific page number.
-Renders a `<button>` element.
+A button or link that navigates to a specific page number.
+Renders a `<button>` element, or an `<a>` element when `getHref` is provided on `Pagination.Root`.
 
 **Item Props:**
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
 | nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
-| value* | `number` | - | The 1-indexed page number represented by this item. |
+| page* | `number` | - | The 1-indexed page number represented by this item. |
 | disabled | `boolean` | `false` | Whether this item should ignore user interaction. |
 | focusableWhenDisabled | `boolean` | `false` | Whether the item remains focusable when disabled. |
 | class | `ClassValue \| ((state: PaginationItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
@@ -373,8 +377,8 @@ Renders a `<span>` element.
 
 ### Previous
 
-A button that navigates to the previous page.
-Renders a `<button>` element.
+A button or link that navigates to the previous page.
+Renders a `<button>` element, or an `<a>` element when `getHref` is provided on `Pagination.Root`.
 
 **Previous Props:**
 
@@ -395,8 +399,8 @@ Renders a `<button>` element.
 
 ### Next
 
-A button that navigates to the next page.
-Renders a `<button>` element.
+A button or link that navigates to the next page.
+Renders a `<button>` element, or an `<a>` element when `getHref` is provided on `Pagination.Root`.
 
 **Next Props:**
 
