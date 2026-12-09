@@ -49,10 +49,10 @@ export function TreeBasicDemo() {
       aria-label="Project files"
       items={FILES}
       defaultExpandedValue={['src', 'components']}
-      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
+      class="w-full max-w-xs text-sm text-neutral-900 select-none dark:text-neutral-100"
     >
       {(item) => (
-        <Tree.Item item={item} class="list-none outline-none">
+        <Tree.Item item={item} class="outline-none">
           <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
             <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
@@ -68,7 +68,7 @@ export function TreeBasicDemo() {
             </Switch>
             <Tree.ItemLabel class="ml-1.5 truncate" />
           </Tree.ItemContent>
-          <Tree.Group class="m-0 list-none p-0" />
+          <Tree.Group />
         </Tree.Item>
       )}
     </Tree.Root>
@@ -260,10 +260,10 @@ export function TreeControlledDemo() {
         actionsRef={(instance) => {
           actions = instance
         }}
-        class="w-full list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
+        class="w-full text-sm text-neutral-900 select-none dark:text-neutral-100"
       >
         {(item) => (
-          <Tree.Item item={item} class="list-none outline-none">
+          <Tree.Item item={item} class="outline-none">
             <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
               <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
               <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
@@ -271,7 +271,7 @@ export function TreeControlledDemo() {
               </Tree.ItemTrigger>
               <Tree.ItemLabel class="ml-1.5 truncate" />
             </Tree.ItemContent>
-            <Tree.Group class="m-0 list-none p-0" />
+            <Tree.Group />
           </Tree.Item>
         )}
       </Tree.Root>
@@ -352,10 +352,10 @@ export function TreeMultipleDemo() {
         defaultExpandedValue={['engineering', 'design']}
         value={selected()}
         onValueChange={setSelected}
-        class="w-full list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
+        class="w-full text-sm text-neutral-900 select-none dark:text-neutral-100"
       >
         {(item) => (
-          <Tree.Item item={item} class="list-none outline-none">
+          <Tree.Item item={item} class="outline-none">
             <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
               <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
               <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
@@ -363,7 +363,7 @@ export function TreeMultipleDemo() {
               </Tree.ItemTrigger>
               <Tree.ItemLabel class="ml-1.5 truncate" />
             </Tree.ItemContent>
-            <Tree.Group class="m-0 list-none p-0" />
+            <Tree.Group />
           </Tree.Item>
         )}
       </Tree.Root>
@@ -442,10 +442,10 @@ export function TreeCheckboxesDemo() {
       defaultExpandedValue={['repo', 'issues']}
       defaultCheckedValue={['repo:read', 'issues']}
       checkable
-      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
+      class="w-full max-w-xs text-sm text-neutral-900 select-none dark:text-neutral-100"
     >
       {(item) => (
-        <Tree.Item item={item} class="list-none outline-none">
+        <Tree.Item item={item} class="outline-none">
           <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:[:focus-visible>&]:outline-white">
             <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
@@ -463,7 +463,7 @@ export function TreeCheckboxesDemo() {
             </Tree.ItemCheckbox>
             <Tree.ItemLabel class="ml-2 truncate" />
           </Tree.ItemContent>
-          <Tree.Group class="m-0 list-none p-0" />
+          <Tree.Group />
         </Tree.Item>
       )}
     </Tree.Root>
@@ -581,10 +581,10 @@ export function TreeLazyLoadDemo() {
       items={ROOT_NODES}
       isItemLeaf={(node) => node.isLeaf === true}
       loadChildren={fetchChildren}
-      class="w-full max-w-xs list-none p-0 text-sm text-neutral-900 select-none dark:text-neutral-100"
+      class="w-full max-w-xs text-sm text-neutral-900 select-none dark:text-neutral-100"
     >
       {(item) => (
-        <Tree.Item item={item} class="list-none outline-none">
+        <Tree.Item item={item} class="outline-none">
           <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
             <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
             <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
@@ -600,7 +600,7 @@ export function TreeLazyLoadDemo() {
             </Tree.ItemTrigger>
             <Tree.ItemLabel class="ml-1.5 truncate" />
           </Tree.ItemContent>
-          <Tree.Group class="m-0 list-none p-0" />
+          <Tree.Group />
         </Tree.Item>
       )}
     </Tree.Root>
@@ -702,18 +702,18 @@ export function TreeDisabledDemo() {
         items={SETTINGS}
         defaultExpandedValue={['workspace']}
         disabled={disabled()}
-        class="w-full list-none p-0 text-sm text-neutral-900 select-none data-[disabled]:opacity-60 dark:text-neutral-100"
+        class="w-full text-sm text-neutral-900 select-none dark:text-neutral-100"
       >
         {(item) => (
-          <Tree.Item item={item} class="list-none outline-none">
-            <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:hover:bg-transparent data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[disabled]:hover:bg-transparent dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
+          <Tree.Item item={item} class="outline-none">
+            <Tree.ItemContent class="group/row flex h-7 w-full cursor-pointer items-center rounded px-2 hover:bg-neutral-100 data-[disabled]:cursor-not-allowed data-[disabled]:hover:bg-transparent data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[disabled]:hover:bg-transparent dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
               <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
-              <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+              <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[disabled]:opacity-40 data-[leaf]:invisible">
                 <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
               </Tree.ItemTrigger>
-              <Tree.ItemLabel class="ml-1.5 truncate" />
+              <Tree.ItemLabel class="ml-1.5 truncate group-data-[disabled]/row:opacity-40" />
             </Tree.ItemContent>
-            <Tree.Group class="m-0 list-none p-0" />
+            <Tree.Group />
           </Tree.Item>
         )}
       </Tree.Root>
@@ -748,7 +748,7 @@ function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 
 Groups all parts of an accessible hierarchical tree view with keyboard navigation,
 expansion, single/multi selection, cascading checkboxes, and lazy loading.
-Renders a `<ul>` element with `role="tree"`.
+Renders a `<div>` element with `role="tree"`.
 
 **Root Props:**
 
@@ -800,7 +800,7 @@ Renders a `<ul>` element with `role="tree"`.
 
 Renders a single `role="treeitem"` node and, for open branches, its nested
 `role="group"` child list (automatically unless a `Tree.Group` child is provided).
-Renders an `<li>` element.
+Renders a `<div>` element.
 
 **Item Props:**
 
@@ -888,7 +888,7 @@ Renders zero or more `<span>` elements.
 
 Renders the nested `role="group"` child list of a `Tree.Item`.
 Optional: when omitted inside `Tree.Item`, a default `role="group"` list is rendered automatically.
-Renders a `<ul>` element.
+Renders a `<div>` element.
 
 **Group Props:**
 
