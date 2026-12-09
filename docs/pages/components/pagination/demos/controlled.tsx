@@ -2,7 +2,7 @@ import { Pagination } from '@subf/ui/pagination'
 import { createSignal, For, Show } from 'solid-js'
 
 const BUTTON_CLASS =
-  'inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded border border-neutral-300 bg-white px-1.5 text-xs font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 sm:h-8 sm:min-w-8 sm:px-2 sm:text-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
 
 const PAGE_SIZES = [10, 20, 40] as const
 
@@ -14,7 +14,7 @@ export function PaginationControlledDemo() {
 
   return (
     <div class="flex flex-col items-center gap-3">
-      <div class="flex flex-wrap items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600 sm:gap-3 sm:text-sm dark:text-neutral-400">
         <span>
           Page <strong class="text-neutral-900 dark:text-neutral-100">{page()}</strong> of{' '}
           {totalPages()} ({total} items)
@@ -45,11 +45,11 @@ export function PaginationControlledDemo() {
         onPageSizeChange={setPageSize}
         fixedItems
       >
-        <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
+        <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
           <li>
             <Pagination.Previous class={BUTTON_CLASS}>
               <ChevronLeftIcon />
-              Prev
+              <span class="sr-only sm:not-sr-only">Prev</span>
             </Pagination.Previous>
           </li>
           <Pagination.Items>
@@ -58,7 +58,7 @@ export function PaginationControlledDemo() {
                 <Show
                   when={item.type === 'page'}
                   fallback={
-                    <Pagination.Ellipsis class="inline-flex h-8 w-8 items-center justify-center text-sm text-neutral-500">
+                    <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 sm:h-8 sm:w-8 sm:text-sm">
                       …
                     </Pagination.Ellipsis>
                   }
@@ -72,7 +72,7 @@ export function PaginationControlledDemo() {
           </Pagination.Items>
           <li>
             <Pagination.Next class={BUTTON_CLASS}>
-              Next
+              <span class="sr-only sm:not-sr-only">Next</span>
               <ChevronRightIcon />
             </Pagination.Next>
           </li>
@@ -94,7 +94,7 @@ function ChevronLeftIcon() {
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="block"
+      class="block shrink-0"
     >
       <path d="M10 3.5 5.5 8l4.5 4.5" />
     </svg>
@@ -113,7 +113,7 @@ function ChevronRightIcon() {
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="block"
+      class="block shrink-0"
     >
       <path d="M6 3.5 10.5 8 6 12.5" />
     </svg>
