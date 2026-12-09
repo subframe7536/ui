@@ -1,1 +1,0 @@
-import{t as e}from"./create-context-provider-BXXyFt_N.js";var[t,n]=e(`FieldItem`,{defaultValue:{disabled:()=>!1}});export{n as t};
