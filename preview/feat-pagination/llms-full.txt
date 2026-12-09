@@ -15599,6 +15599,413 @@ Renders a `<div>` element.
 | :-------- | :--- | :---------- |
 | data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the separator. |
 
+### Pagination
+
+A headless pagination primitive for navigating paged data sets with customizable range truncation.
+
+```tsx title="Pagination.tsx"
+import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
+
+const BUTTON_CLASS =
+  'inline-flex h-8 min-w-8 items-center justify-center rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+
+export function PaginationBasicDemo() {
+  return (
+    <Pagination.Root count={10} defaultValue={1}>
+      <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
+        <li>
+          <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
+        </li>
+        <Pagination.Items>
+          {(item) => (
+            <li>
+              <Show
+                when={item.type === 'page'}
+                fallback={
+                  <Pagination.Ellipsis class="inline-flex h-8 w-8 items-center justify-center text-sm text-neutral-500">
+                    …
+                  </Pagination.Ellipsis>
+                }
+              >
+                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
+                  {item.value}
+                </Pagination.Item>
+              </Show>
+            </li>
+          )}
+        </Pagination.Items>
+        <li>
+          <Pagination.Next class={BUTTON_CLASS}>Next</Pagination.Next>
+        </li>
+      </Pagination.List>
+    </Pagination.Root>
+  )
+}
+```
+
+#### Anatomy
+
+Import the component parts and compose them inside `Pagination.Root`:
+
+```tsx title="Anatomy"
+import { Pagination } from '@subf/ui/pagination'
+
+export default () => (
+  <Pagination.Root count={10} defaultValue={1}>
+    <Pagination.List>
+      <li>
+        <Pagination.Previous>Previous</Pagination.Previous>
+      </li>
+      <Pagination.Items>
+        {(item) => (
+          <li>
+            {item.type === 'page' ? (
+              <Pagination.Item value={item.value}>{item.value}</Pagination.Item>
+            ) : (
+              <Pagination.Ellipsis>…</Pagination.Ellipsis>
+            )}
+          </li>
+        )}
+      </Pagination.Items>
+      <li>
+        <Pagination.Next>Next</Pagination.Next>
+      </li>
+    </Pagination.List>
+  </Pagination.Root>
+)
+```
+
+#### Examples
+
+##### Controlled value
+
+Control the active page externally with `value` and `onValueChange`.
+
+```tsx title="PaginationControlled.tsx"
+import { Pagination } from '@subf/ui/pagination'
+import { createSignal, Show } from 'solid-js'
+
+const BUTTON_CLASS =
+  'inline-flex h-8 min-w-8 items-center justify-center rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+
+export function PaginationControlledDemo() {
+  const [page, setPage] = createSignal(3)
+
+  return (
+    <div class="flex flex-col items-center gap-3">
+      <p class="m-0 text-sm text-neutral-600 dark:text-neutral-400">
+        Current page: <strong class="text-neutral-900 dark:text-neutral-100">{page()}</strong> of 12
+      </p>
+      <Pagination.Root count={12} value={page()} onValueChange={setPage}>
+        <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
+          <li>
+            <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
+          </li>
+          <Pagination.Items>
+            {(item) => (
+              <li>
+                <Show
+                  when={item.type === 'page'}
+                  fallback={
+                    <Pagination.Ellipsis class="inline-flex h-8 w-8 items-center justify-center text-sm text-neutral-500">
+                      …
+                    </Pagination.Ellipsis>
+                  }
+                >
+                  <Pagination.Item value={item.value} class={BUTTON_CLASS}>
+                    {item.value}
+                  </Pagination.Item>
+                </Show>
+              </li>
+            )}
+          </Pagination.Items>
+          <li>
+            <Pagination.Next class={BUTTON_CLASS}>Next</Pagination.Next>
+          </li>
+        </Pagination.List>
+      </Pagination.Root>
+    </div>
+  )
+}
+```
+
+##### Fixed items
+
+Set `fixedItems` on `Pagination.Root` to keep the total number of rendered entries constant across pages and avoid layout shift. Use `siblingCount` and `boundaryCount` to tune visible ranges.
+
+```tsx title="PaginationFixedItems.tsx"
+import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
+
+const BUTTON_CLASS =
+  'inline-flex h-8 min-w-8 items-center justify-center rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+
+export function PaginationFixedItemsDemo() {
+  return (
+    <Pagination.Root count={15} defaultValue={1} siblingCount={1} boundaryCount={1} fixedItems>
+      <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
+        <li>
+          <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
+        </li>
+        <Pagination.Items>
+          {(item) => (
+            <li>
+              <Show
+                when={item.type === 'page'}
+                fallback={
+                  <Pagination.Ellipsis class="inline-flex h-8 w-8 items-center justify-center text-sm text-neutral-500">
+                    …
+                  </Pagination.Ellipsis>
+                }
+              >
+                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
+                  {item.value}
+                </Pagination.Item>
+              </Show>
+            </li>
+          )}
+        </Pagination.Items>
+        <li>
+          <Pagination.Next class={BUTTON_CLASS}>Next</Pagination.Next>
+        </li>
+      </Pagination.List>
+    </Pagination.Root>
+  )
+}
+```
+
+##### Rendering as links
+
+Use the `render` prop with `nativeButton={false}` on `Pagination.Item` to render anchor elements or router links.
+
+```tsx title="PaginationLinks.tsx"
+import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
+
+const LINK_CLASS =
+  'inline-flex h-8 min-w-8 items-center justify-center rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 no-underline transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+
+export function PaginationLinksDemo() {
+  return (
+    <Pagination.Root count={8} defaultValue={2}>
+      <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
+        <li>
+          <Pagination.Previous class={LINK_CLASS}>Prev</Pagination.Previous>
+        </li>
+        <Pagination.Items>
+          {(item) => (
+            <li>
+              <Show
+                when={item.type === 'page'}
+                fallback={
+                  <Pagination.Ellipsis class="inline-flex h-8 w-8 items-center justify-center text-sm text-neutral-500">
+                    …
+                  </Pagination.Ellipsis>
+                }
+              >
+                <Pagination.Item
+                  value={item.value}
+                  nativeButton={false}
+                  class={LINK_CLASS}
+                  onClick={(event) => event.preventDefault()}
+                  render={(props) => <a {...props} href={`#page-${item.value}`} />}
+                >
+                  {item.value}
+                </Pagination.Item>
+              </Show>
+            </li>
+          )}
+        </Pagination.Items>
+        <li>
+          <Pagination.Next class={LINK_CLASS}>Next</Pagination.Next>
+        </li>
+      </Pagination.List>
+    </Pagination.Root>
+  )
+}
+```
+
+##### Disabled
+
+Set `disabled` on `Pagination.Root` to disable all page items and navigation controls.
+
+```tsx title="PaginationDisabled.tsx"
+import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
+
+const BUTTON_CLASS =
+  'inline-flex h-8 min-w-8 items-center justify-center rounded border border-neutral-300 bg-white px-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[current]:border-neutral-900 data-[current]:bg-neutral-900 data-[current]:text-white data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[current]:border-white dark:data-[current]:bg-white dark:data-[current]:text-neutral-950'
+
+export function PaginationDisabledDemo() {
+  return (
+    <Pagination.Root count={8} defaultValue={3} disabled>
+      <Pagination.List class="flex items-center gap-1 list-none p-0 m-0">
+        <li>
+          <Pagination.Previous class={BUTTON_CLASS}>Prev</Pagination.Previous>
+        </li>
+        <Pagination.Items>
+          {(item) => (
+            <li>
+              <Show
+                when={item.type === 'page'}
+                fallback={
+                  <Pagination.Ellipsis class="inline-flex h-8 w-8 items-center justify-center text-sm text-neutral-500">
+                    …
+                  </Pagination.Ellipsis>
+                }
+              >
+                <Pagination.Item value={item.value} class={BUTTON_CLASS}>
+                  {item.value}
+                </Pagination.Item>
+              </Show>
+            </li>
+          )}
+        </Pagination.Items>
+        <li>
+          <Pagination.Next class={BUTTON_CLASS}>Next</Pagination.Next>
+        </li>
+      </Pagination.List>
+    </Pagination.Root>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups all parts of the pagination component and manages page navigation state.
+Renders a `<nav>` element.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| count* | `number` | - | The total number of pages. Non-integer or values less than `1` are normalized to at least `1`. |
+| value | `number` | - | The controlled 1-indexed page number. |
+| defaultValue | `number` | `1` | The uncontrolled initial 1-indexed page number. |
+| onValueChange | `((value: number, eventDetails: PaginationRootChangeEventDetails) => void)` | - | Event handler called when the page number changes. |
+| siblingCount | `number` | `1` | Number of always-visible sibling pages on each side of the current page. |
+| boundaryCount | `number` | `1` | Number of always-visible pages at the beginning and end of the pagination range. |
+| fixedItems | `PaginationFixedItems` | `false` | Whether to keep the total number of rendered items constant to prevent layout shift. Passing `'no-ellipsis'` keeps a fixed item count without rendering ellipsis entries. |
+| disabled | `boolean` | `false` | Whether the component should ignore user interaction. |
+| actionsRef | `((actions: PaginationRootActions) => void)` | - | A ref to imperative actions for navigating pages programmatically. |
+| class | `ClassValue \| ((state: PaginationRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: PaginationRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, PaginationRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the pagination component is disabled. |
+
+##### List
+
+Contains the list of pagination controls and page items.
+Renders a `<ul>` element.
+
+**List Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: PaginationListState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: PaginationListState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, PaginationListState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Items
+
+Renders the computed sequence of page items and ellipses for the pagination component.
+Does not render a DOM element of its own.
+
+**Items Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| children* | `(item: PaginationEntry, index: number) => JSX.Element` | - | A render function invoked for each computed pagination entry (page or ellipsis). |
+
+##### Item
+
+A button that navigates to a specific page number.
+Renders a `<button>` element.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| value* | `number` | - | The 1-indexed page number represented by this item. |
+| disabled | `boolean` | `false` | Whether this item should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the item remains focusable when disabled. |
+| class | `ClassValue \| ((state: PaginationItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: PaginationItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, PaginationItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Item Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-current | - | Present when the pagination item represents the current active page. |
+| data-disabled | - | Present when the pagination item is disabled. |
+
+##### Ellipsis
+
+Indicates truncated page numbers between visible page ranges.
+Renders a `<span>` element.
+
+**Ellipsis Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: PaginationEllipsisState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: PaginationEllipsisState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, PaginationEllipsisState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Previous
+
+A button that navigates to the previous page.
+Renders a `<button>` element.
+
+**Previous Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
+| class | `ClassValue \| ((state: PaginationPreviousState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: PaginationPreviousState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, PaginationPreviousState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Previous Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the previous page trigger is disabled or already on the first page. |
+
+##### Next
+
+A button that navigates to the next page.
+Renders a `<button>` element.
+
+**Next Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
+| class | `ClassValue \| ((state: PaginationNextState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: PaginationNextState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, PaginationNextState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Next Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the next page trigger is disabled or already on the last page. |
+
 ### Password Field
 
 An accessible password input with a built-in visibility toggle, form lifecycle handling, and Field integration.
