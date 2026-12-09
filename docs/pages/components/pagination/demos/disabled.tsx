@@ -15,16 +15,18 @@ export function PaginationDisabledDemo() {
         <Pagination.Items>
           {(item) => (
             <Show
-              when={item.type === 'page'}
+              when={item.type === 'page' ? item : undefined}
               fallback={
                 <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
                   …
                 </Pagination.Ellipsis>
               }
             >
-              <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                {item.page}
-              </Pagination.Item>
+              {(entry) => (
+                <Pagination.Item page={entry().page} class={BUTTON_CLASS}>
+                  {entry().page}
+                </Pagination.Item>
+              )}
             </Show>
           )}
         </Pagination.Items>

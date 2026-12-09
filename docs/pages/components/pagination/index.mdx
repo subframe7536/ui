@@ -17,7 +17,7 @@ import { PaginationLinksDemo } from './demos/links'
 - **Landmark label**: `Pagination.Root` renders a `<nav>` with `aria-label="Pagination"` by default. When placing multiple pagination controls on the same page, provide a distinct `aria-label` on each `Pagination.Root` so assistive technologies can differentiate them.
 - **Use `getHref` for URL-backed navigation**: Provide `getHref` on `Pagination.Root` when pages map to shareable URLs or routes. `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` automatically render as `<a>` elements, omit `href` with `aria-disabled="true"` when disabled, and let modified clicks (Ctrl/Cmd/Shift/Alt) open in a new tab.
 - **Reset or clamp `page` when filters or `pageSize` change**: `Pagination.Root` automatically clamps `page` to `[1, totalPages]` when `total` or `pageSize` shrinks, but in controlled mode you should also reset `page` to `1` (or clamp it) when filters or `pageSize` change so the displayed records stay in sync.
-- **Optional list semantics**: `Pagination.List` renders a `<div>` by default so pagination controls can be placed directly inside it without extra `<li>` wrappers. If you prefer `<ul>` list semantics, pass `render={<ul />}` and wrap each entry in an `<li>`.
+- **Optional list semantics**: `Pagination.List` renders a `<div>` by default so pagination controls can be placed directly inside it without extra `<li>` wrappers. If you prefer `<ul>` list semantics, pass `render={(props) => <ul {...props} />}` and wrap each entry in an `<li>`.
 
 ## Anatomy
 
@@ -25,19 +25,21 @@ Import the component parts and compose them inside `Pagination.Root`:
 
 ```tsx title="Anatomy"
 import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
 
 export default () => (
   <Pagination.Root total={100} defaultPage={1}>
     <Pagination.List>
       <Pagination.Previous>Previous</Pagination.Previous>
       <Pagination.Items>
-        {(item) =>
-          item.type === 'page' ? (
-            <Pagination.Item page={item.page}>{item.page}</Pagination.Item>
-          ) : (
-            <Pagination.Ellipsis>…</Pagination.Ellipsis>
-          )
-        }
+        {(item) => (
+          <Show
+            when={item.type === 'page' ? item : undefined}
+            fallback={<Pagination.Ellipsis>…</Pagination.Ellipsis>}
+          >
+            {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
+          </Show>
+        )}
       </Pagination.Items>
       <Pagination.Next>Next</Pagination.Next>
     </Pagination.List>
@@ -49,7 +51,7 @@ export default () => (
 
 ### Controlled page and page size
 
-Control the active page and items per page externally with `page`, `onPageChange`, `pageSize`, and `onPageSizeChange`.
+Control the active page and items per page externally with `createSignal`, passing reactive values via `page={page()}`, `onPageChange`, `pageSize={pageSize()}`, and `onPageSizeChange`.
 
 <Demo preview={<PaginationControlledDemo />} title="PaginationControlled.tsx" />
 
