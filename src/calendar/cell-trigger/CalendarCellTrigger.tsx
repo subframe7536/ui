@@ -123,9 +123,9 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
   // can navigate across the grid and hear disabled/unavailable status cleanly.
   const button = createButtonBehavior({
     disabled: isBlocked,
-    focusableWhenDisabled: () => true,
+    focusableWhenDisabled: () => !root.disabled(),
     nativeButton: () => props.nativeButton ?? true,
-    tabIndex: () => props.tabindex ?? (cell.focused() ? 0 : -1),
+    tabIndex: () => props.tabindex ?? (!root.disabled() && cell.focused() ? 0 : -1),
     type: () => props.type,
   })
 
@@ -229,6 +229,7 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
       type={button.type()}
       role={props.role ?? button.role()}
       tabindex={button.tabIndex()}
+      disabled={button.disabled()}
       aria-label={props['aria-label'] ?? ariaLabel()}
       aria-current={cell.today() ? 'date' : undefined}
       aria-disabled={isBlocked() ? 'true' : undefined}

@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { Show, omit } from 'solid-js'
 
+import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useCalendarRootContext } from '../root/CalendarRootContext'
@@ -43,7 +44,7 @@ export interface CalendarGridProps extends BaseUIComponentProps<'table', Calenda
  * Renders a `<table>` element when its `view` matches `<Calendar.Root>`'s active view.
  */
 export function CalendarGrid(props: CalendarGridProps): JSX.Element {
-  const rest = omit(props, 'view', 'monthIndex', 'render', 'class', 'style')
+  const rest = omit(props, 'view', 'monthIndex', 'onPointerLeave', 'render', 'class', 'style')
   const root = useCalendarRootContext()
 
   const gridView = (): CalendarView => props.view ?? 'day'
@@ -89,6 +90,11 @@ export function CalendarGrid(props: CalendarGridProps): JSX.Element {
           data-view={gridView()}
           data-disabled={root.disabled() || undefined}
           data-readonly={root.readOnly() || undefined}
+          onPointerLeave={composeHandlers(props.onPointerLeave, () => {
+            if (gridView() === 'day' && root.mode() === 'range') {
+              root.setHoveredDate(null)
+            }
+          })}
         />
       </CalendarGridContextProvider>
     </Show>
