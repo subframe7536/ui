@@ -565,4 +565,109 @@ describe('<Resizable.Root />', () => {
     expect(startTarget?.style.position).toBe('absolute')
     expect(startTarget?.style.touchAction).toBe('none')
   })
+
+  it('supports mid-span T-junction intersection dragging from a vertical handle', () => {
+    const { container, getAllByRole } = render(() => (
+      <Resizable.Root defaultValue={{ left: 40, right: 60 }} orientation="horizontal">
+        <Resizable.Panel id="left" min={10}>
+          Left
+        </Resizable.Panel>
+        <Resizable.Handle intersection />
+        <Resizable.Panel id="right" min={10}>
+          <Resizable.Root defaultValue={{ top: 50, bottom: 50 }} orientation="vertical">
+            <Resizable.Panel id="top" min={10}>
+              Top
+            </Resizable.Panel>
+            <Resizable.Handle intersection />
+            <Resizable.Panel id="bottom" min={10}>
+              Bottom
+            </Resizable.Panel>
+          </Resizable.Root>
+        </Resizable.Panel>
+      </Resizable.Root>
+    ))
+
+    const left = container.querySelector<HTMLElement>('#left')!
+    const right = container.querySelector<HTMLElement>('#right')!
+    const top = container.querySelector<HTMLElement>('#top')!
+    const bottom = container.querySelector<HTMLElement>('#bottom')!
+    const [outerHandle, innerHandle] = getAllByRole('separator')
+
+    setRect(left, createRect({ top: 0, bottom: 500, left: 0, right: 400 }))
+    setRect(outerHandle!, createRect({ top: 0, bottom: 500, left: 400, right: 406 }))
+    setRect(right, createRect({ top: 0, bottom: 500, left: 406, right: 1006 }))
+
+    setRect(top, createRect({ top: 0, bottom: 250, left: 406, right: 1006 }))
+    setRect(innerHandle!, createRect({ top: 250, bottom: 256, left: 406, right: 1006 }))
+    setRect(bottom, createRect({ top: 256, bottom: 506, left: 406, right: 1006 }))
+
+    // Drag directly from the outer vertical handle at the mid-span T-junction (y=253)
+    dragHandle(outerHandle!, { x: 403, y: 253 }, { x: 503, y: 303 })
+
+    expect(panelBasis(left)).toBeCloseTo(50, 3)
+    expect(panelBasis(right)).toBeCloseTo(50, 3)
+    expect(panelBasis(top)).toBeCloseTo(60, 3)
+    expect(panelBasis(bottom)).toBeCloseTo(40, 3)
+  })
+
+  it('coalesces rapid pointermove events within a frame and flushes pending delta on pointerup', () => {
+    const queuedFrames: Array<FrameRequestCallback> = []
+    const originalRaf = window.requestAnimationFrame
+    const originalCancelRaf = window.cancelAnimationFrame
+    let nextRafId = 1
+
+    window.requestAnimationFrame = vi.fn<(cb: FrameRequestCallback) => number>((cb) => {
+      queuedFrames.push(cb)
+      return nextRafId++
+    })
+    window.cancelAnimationFrame = vi.fn<(handle: number) => void>()
+
+    try {
+      const onValueChange =
+        vi.fn<(layout: ResizableLayout, details: ResizableRootChangeEventDetails) => void>()
+
+      const { container, getByRole } = render(() => (
+        <Resizable.Root defaultValue={{ a: 50, b: 50 }} onValueChange={onValueChange}>
+          <Resizable.Panel id="a">A</Resizable.Panel>
+          <Resizable.Handle />
+          <Resizable.Panel id="b">B</Resizable.Panel>
+        </Resizable.Root>
+      ))
+
+      const panelA = container.querySelector<HTMLElement>('#a')!
+      const panelB = container.querySelector<HTMLElement>('#b')!
+      setPanelSizes([panelA, panelB], 500)
+
+      const handle = getByRole('separator')
+      fireEvent.pointerDown(handle, { clientX: 500, clientY: 10, pointerId: 1 })
+
+      // Leading move applies immediately and schedules a frame
+      fireEvent.pointerMove(window, { clientX: 520, clientY: 10, pointerId: 1 })
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(panelBasis(panelA)).toBeCloseTo(52, 3)
+
+      // Subsequent moves before the next frame are coalesced
+      fireEvent.pointerMove(window, { clientX: 550, clientY: 10, pointerId: 1 })
+      fireEvent.pointerMove(window, { clientX: 580, clientY: 10, pointerId: 1 })
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      expect(panelBasis(panelA)).toBeCloseTo(52, 3)
+
+      // Flushing the animation frame applies the combined +60px delta in a single update
+      const frame = queuedFrames.shift()
+      frame?.(16)
+      flush()
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+      expect(panelBasis(panelA)).toBeCloseTo(58, 3)
+
+      // Move after frame schedules a new frame, then pointerup flushes it losslessly
+      fireEvent.pointerMove(window, { clientX: 600, clientY: 10, pointerId: 1 })
+      fireEvent.pointerMove(window, { clientX: 620, clientY: 10, pointerId: 1 })
+      fireEvent.pointerUp(window, { clientX: 620, clientY: 10, pointerId: 1 })
+      expect(panelBasis(panelA)).toBeCloseTo(62, 3)
+      expect(panelBasis(panelB)).toBeCloseTo(38, 3)
+    } finally {
+      window.requestAnimationFrame = originalRaf
+      window.cancelAnimationFrame = originalCancelRaf
+    }
+  })
 })

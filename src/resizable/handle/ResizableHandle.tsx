@@ -56,7 +56,7 @@ function getIntersectionTargetStyle(
       'min-height': '16px',
       transform: edge === 'start' ? 'translate3d(-50%, -50%, 0)' : 'translate3d(-50%, 50%, 0)',
       'touch-action': 'none',
-      'z-index': 1,
+      'z-index': 2,
     }
   }
 
@@ -71,7 +71,7 @@ function getIntersectionTargetStyle(
     'min-height': '16px',
     transform: edge === 'start' ? 'translate3d(-50%, -50%, 0)' : 'translate3d(50%, -50%, 0)',
     'touch-action': 'none',
-    'z-index': 1,
+    'z-index': 2,
   }
 }
 
@@ -223,6 +223,7 @@ export function ResizableHandle(props: ResizableHandleProps): JSX.Element {
 
   const registrationId = Symbol('resizable-handle')
   let splitterRegistration: SplitterHandleRegistration | null = null
+  let dragRtl = false
 
   createEffect(
     () => [element(), handleDisabled()] as const,
@@ -243,12 +244,16 @@ export function ResizableHandle(props: ResizableHandleProps): JSX.Element {
         getEndIntersection: endIntersection,
         setStartIntersection,
         setEndIntersection,
-        setDragging,
+        setDragging: (nextDragging) => {
+          if (nextDragging) {
+            dragRtl =
+              ctx.orientation() === 'horizontal' && isElementRtl(currentElement, direction())
+          }
+          setDragging(nextDragging)
+        },
         setCrossHovered,
         onDrag: (deltaPx, altKey, event) => {
-          const rtl =
-            ctx.orientation() === 'horizontal' && isElementRtl(currentElement, direction())
-          ctx.dragHandle(precedingIndex(), rtl ? -deltaPx : deltaPx, altKey, event)
+          ctx.dragHandle(precedingIndex(), dragRtl ? -deltaPx : deltaPx, altKey, event)
         },
         onDragEnd: (event) => {
           ctx.endHandleDrag(event)

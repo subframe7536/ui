@@ -12,7 +12,7 @@ export type SplitterIntersectionTarget = 'handle' | 'start' | 'end'
 export type SplitterIntersectionEdge = 'start' | 'end'
 
 const INTERSECTION_TOLERANCE = 4
-const INTERSECTION_EDGE_THRESHOLD = 10
+const INTERSECTION_EDGE_THRESHOLD = 12
 
 export interface SplitterHandleRegistration {
   id: symbol
@@ -52,6 +52,11 @@ interface DragSession {
   startY: number
   lastX: number
   lastY: number
+  rafId: number | null
+  pendingDeltaX: number
+  pendingDeltaY: number
+  pendingAltKey: boolean
+  pendingEvent: PointerEvent | null
   captureElement?: HTMLElement | null
   selectionSnapshot?: { userSelect: string; webkitUserSelect: string }
   cleanup: () => void
@@ -152,6 +157,44 @@ function releaseDragPointerCapture(session: DragSession): void {
   }
 }
 
+function applyDragDelta(
+  session: DragSession,
+  deltaX: number,
+  deltaY: number,
+  altKey: boolean,
+  event: PointerEvent,
+): void {
+  if (deltaX === 0 && deltaY === 0) {
+    return
+  }
+
+  for (const dragHandle of session.handles) {
+    const deltaPx = dragHandle.orientation === 'horizontal' ? deltaX : deltaY
+    if (deltaPx !== 0) {
+      dragHandle.handle.onDrag(deltaPx, altKey, event)
+    }
+  }
+}
+
+function flushPendingDragMove(session: DragSession): void {
+  if (session.rafId !== null) {
+    const cancelFrame = session.ownerDocument.defaultView?.cancelAnimationFrame
+    cancelFrame?.(session.rafId)
+    session.rafId = null
+  }
+
+  const deltaX = session.pendingDeltaX
+  const deltaY = session.pendingDeltaY
+  const pendingEvent = session.pendingEvent
+  session.pendingDeltaX = 0
+  session.pendingDeltaY = 0
+  session.pendingEvent = null
+
+  if (pendingEvent && (deltaX !== 0 || deltaY !== 0)) {
+    applyDragDelta(session, deltaX, deltaY, session.pendingAltKey, pendingEvent)
+  }
+}
+
 function runScheduledIntersectionsRefresh(): void {
   intersectionsRefreshScheduled = false
   refreshSplitterIntersections()
@@ -175,6 +218,7 @@ function clearDragSession(
     return
   }
 
+  flushPendingDragMove(current)
   dragSessions.delete(ownerDocument)
   current.cleanup()
   releaseDragPointerCapture(current)
@@ -198,12 +242,39 @@ function onPointerMove(ownerDocument: Document, event: PointerEvent): void {
 
   const deltaX = event.clientX - current.lastX
   const deltaY = event.clientY - current.lastY
+  if (deltaX === 0 && deltaY === 0) {
+    return
+  }
+
   current.lastX = event.clientX
   current.lastY = event.clientY
 
-  for (const dragHandle of current.handles) {
-    const deltaPx = dragHandle.orientation === 'horizontal' ? deltaX : deltaY
-    dragHandle.handle.onDrag(deltaPx, event.altKey, event)
+  const requestFrame = ownerDocument.defaultView?.requestAnimationFrame
+  if (typeof requestFrame !== 'function') {
+    applyDragDelta(current, deltaX, deltaY, event.altKey, event)
+    return
+  }
+
+  if (current.rafId === null) {
+    applyDragDelta(current, deltaX, deltaY, event.altKey, event)
+    current.rafId = requestFrame(() => {
+      current.rafId = null
+      const pendingX = current.pendingDeltaX
+      const pendingY = current.pendingDeltaY
+      const pendingEvent = current.pendingEvent
+      current.pendingDeltaX = 0
+      current.pendingDeltaY = 0
+      current.pendingEvent = null
+
+      if (pendingEvent && (pendingX !== 0 || pendingY !== 0)) {
+        applyDragDelta(current, pendingX, pendingY, current.pendingAltKey, pendingEvent)
+      }
+    })
+  } else {
+    current.pendingDeltaX += deltaX
+    current.pendingDeltaY += deltaY
+    current.pendingAltKey = event.altKey
+    current.pendingEvent = event
   }
 }
 
@@ -293,6 +364,48 @@ function resolveIntersectionTargetByPointerEdge(
   return null
 }
 
+function resolveMidSpanIntersectionHandle(
+  baseHandle: SplitterHandleRegistration,
+  event: PointerEvent,
+): SplitterHandleRegistration | null {
+  if (!baseHandle.getStartIntersectionEnabled() && !baseHandle.getEndIntersectionEnabled()) {
+    return null
+  }
+
+  const baseOrientation = baseHandle.getOrientation()
+
+  for (const entry of registeredHandles.values()) {
+    if (
+      entry.startIntersection?.id !== baseHandle.id &&
+      entry.endIntersection?.id !== baseHandle.id
+    ) {
+      continue
+    }
+
+    const otherElement = entry.handle.getElement()
+    if (!otherElement) {
+      continue
+    }
+
+    const otherRect = otherElement.getBoundingClientRect()
+    if (baseOrientation === 'horizontal') {
+      if (
+        event.clientY >= otherRect.top - INTERSECTION_EDGE_THRESHOLD &&
+        event.clientY <= otherRect.bottom + INTERSECTION_EDGE_THRESHOLD
+      ) {
+        return entry.handle
+      }
+    } else if (
+      event.clientX >= otherRect.left - INTERSECTION_EDGE_THRESHOLD &&
+      event.clientX <= otherRect.right + INTERSECTION_EDGE_THRESHOLD
+    ) {
+      return entry.handle
+    }
+  }
+
+  return null
+}
+
 function getHandleIntersection(
   handle: SplitterHandleRegistration,
   edge: SplitterIntersectionEdge,
@@ -311,7 +424,16 @@ function resolveSecondaryDragHandle(
 ): SplitterHandleRegistration | null {
   const edge =
     target === 'handle' ? resolveIntersectionTargetByPointerEdge(baseHandle, event) : target
-  return edge === null ? null : getHandleIntersection(baseHandle, edge)
+  const endpointIntersection = edge === null ? null : getHandleIntersection(baseHandle, edge)
+  if (endpointIntersection) {
+    return endpointIntersection
+  }
+
+  if (target === 'handle') {
+    return resolveMidSpanIntersectionHandle(baseHandle, event)
+  }
+
+  return null
 }
 
 function resolveDragHandles(
@@ -590,6 +712,11 @@ export function startSplitterDrag(
     startY: event.clientY,
     lastX: event.clientX,
     lastY: event.clientY,
+    rafId: null,
+    pendingDeltaX: 0,
+    pendingDeltaY: 0,
+    pendingAltKey: false,
+    pendingEvent: null,
     captureElement,
     cleanup: () => {
       for (const fn of cleanups) {

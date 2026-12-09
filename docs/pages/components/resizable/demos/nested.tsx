@@ -18,7 +18,7 @@ export function ResizableNestedDemo() {
           Explorer
         </Resizable.Panel>
         <Resizable.Handle intersection class={HORIZONTAL_HANDLE_CLASS} />
-        <Resizable.Panel id="workspace" min={35} class="overflow-hidden">
+        <Resizable.Panel id="workspace" min={35}>
           <Resizable.Root
             orientation="vertical"
             defaultValue={{ editor: 60, terminal: 40 }}

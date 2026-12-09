@@ -60,6 +60,9 @@ interface DragState {
   panelSpacePx: number
   initialSizes: Array<number>
   lastSizes: Array<number>
+  specs: Array<ResizableResolvedPanel>
+  floorSpecs: Array<ResizableResolvedPanel>
+  hasCollapsible: boolean
 }
 
 function hasSizeChange(previous: Array<number>, next: Array<number>): boolean {
@@ -297,6 +300,8 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
 
   let seq = 0
   let drag: DragState | null = null
+  let cachedUncontrolledRecord: ResizableLayout | undefined
+  let cachedUncontrolledFractions: Array<number> | undefined
   const lastExpandedSizes = new Map<string, number>()
   const previousCollapsed = new Map<string, boolean>()
 
@@ -330,7 +335,19 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
 
   const sourceLayout = (): ResizableLayout | undefined => props.value ?? uncontrolledLayout()
 
-  const rawResolved = (): Array<number> => resolveLayoutFractions(orderedPanels(), sourceLayout())
+  const rawResolved = (): Array<number> => {
+    const panels = orderedPanels()
+    const layout = sourceLayout()
+    if (
+      layout !== undefined &&
+      layout === cachedUncontrolledRecord &&
+      cachedUncontrolledFractions &&
+      cachedUncontrolledFractions.length === panels.length
+    ) {
+      return cachedUncontrolledFractions
+    }
+    return resolveLayoutFractions(panels, layout)
+  }
   const resolved = createResizableMemo(rawResolved)
 
   function panelSpecs(collapsedFloor = false): Array<ResizableResolvedPanel> {
@@ -373,6 +390,8 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
     }
 
     if (props.value === undefined) {
+      cachedUncontrolledRecord = record
+      cachedUncontrolledFractions = next
       setUncontrolledLayout(record)
     }
     return true
@@ -425,6 +444,8 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
 
     if (!drag || drag.panelIndex !== precedingIndex || drag.altKey !== altKey) {
       const sizes = resolved().slice()
+      const specs = panelSpecs()
+      const floorSpecs = panelSpecs(true)
       drag = {
         panelIndex: precedingIndex,
         altKey,
@@ -434,6 +455,9 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
         panelSpacePx: Math.max(measurePanelSpacePx(), 1),
         initialSizes: sizes,
         lastSizes: sizes,
+        specs,
+        floorSpecs,
+        hasCollapsible: specs.some((spec) => spec.collapsible),
       }
     }
 
@@ -443,17 +467,21 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
       deltaPercentage: drag.deltaPx / drag.panelSpacePx,
       altKey,
       initialSizes: drag.initialSizes,
-      panels: panelSpecs(true),
+      panels: drag.floorSpecs,
     })
-    const next = resolveThresholdedSizes(candidate, drag.lastSizes, panelSpecs())
+    const next = drag.hasCollapsible
+      ? resolveThresholdedSizes(candidate, drag.lastSizes, drag.specs)
+      : candidate
     if (!hasSizeChange(drag.lastSizes, next)) {
       return
     }
     drag.lastSizes = next
 
     if (applyLayout(next, REASONS.pointer, event)) {
-      drag.started = true
-      setResizing(true)
+      if (!drag.started) {
+        drag.started = true
+        setResizing(true)
+      }
     }
   }
 
@@ -641,8 +669,12 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
 
   createEffect(
     () => {
+      const panels = orderedPanels()
+      if (!panels.some((panel) => panel.collapsible())) {
+        return []
+      }
       const sizes = resolved()
-      return orderedPanels().map((panel, index) => ({
+      return panels.map((panel, index) => ({
         panel,
         id: panel.id(),
         size: sizes[index] ?? 0,
