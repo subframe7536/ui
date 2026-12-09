@@ -1056,6 +1056,103 @@ describe('<Tree.Root />', () => {
       expect(disabledSrc.getAttribute('aria-selected')).toBe('false')
     })
 
+    it('exposes transition status data attributes and --tree-group-height on open/close', async () => {
+      const rafCallbacks: Array<FrameRequestCallback> = []
+      const rafSpy = vi
+        .spyOn(globalThis, 'requestAnimationFrame')
+        .mockImplementation((cb: FrameRequestCallback) => {
+          rafCallbacks.push(cb)
+          return rafCallbacks.length
+        })
+      const cancelRafSpy = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {})
+
+      try {
+        const { container } = render(() => <Tree.Root aria-label="Animated" items={SAMPLE_TREE} />)
+
+        const src = getTreeItem(container, 'src')
+        fireEvent.click(src)
+        flush()
+
+        const group = src.querySelector<HTMLElement>(':scope > [role="group"]')!
+        expect(group).toBeDefined()
+        expect(group.hasAttribute('data-starting-style')).toBe(true)
+        expect(group.style.getPropertyValue('--tree-group-height')).toBe('0px')
+
+        // Flush opening animation frame -> transitions to idle, then settles to auto
+        while (rafCallbacks.length > 0) {
+          const cb = rafCallbacks.shift()!
+          cb(performance.now())
+          flush()
+        }
+        expect(group.hasAttribute('data-starting-style')).toBe(false)
+        expect(group.style.getPropertyValue('--tree-group-height')).toBe('auto')
+
+        // Mock Web Animations API to verify data-ending-style keeps group mounted until finished
+        let resolveFinish!: () => void
+        const finished = new Promise<void>((resolve) => {
+          resolveFinish = resolve
+        })
+        Object.defineProperty(group, 'scrollHeight', { value: 56, configurable: true })
+        group.getAnimations = () =>
+          [
+            {
+              finished,
+              effect: { getComputedTiming: () => ({ duration: 150 }) },
+            },
+          ] as unknown as Array<Animation>
+
+        // Re-register element via new mount to exercise exit animation path
+        const { container: exitContainer } = render(() => (
+          <Tree.Root aria-label="ExitAnim" items={SAMPLE_TREE} defaultExpandedValue={['src']}>
+            {(item) => (
+              <Tree.Item item={item}>
+                <Tree.ItemContent>
+                  <Tree.ItemLabel />
+                </Tree.ItemContent>
+                <Tree.Group
+                  ref={(el) => {
+                    Object.defineProperty(el, 'scrollHeight', { value: 84, configurable: true })
+                    el.getAnimations = () =>
+                      [
+                        {
+                          finished,
+                          effect: { getComputedTiming: () => ({ duration: 150 }) },
+                        },
+                      ] as unknown as Array<Animation>
+                  }}
+                />
+              </Tree.Item>
+            )}
+          </Tree.Root>
+        ))
+
+        const exitSrc = getTreeItem(exitContainer, 'src')
+        const exitGroup = exitSrc.querySelector<HTMLElement>(':scope > [role="group"]')!
+        expect(exitGroup.style.getPropertyValue('--tree-group-height')).toBe('auto')
+
+        fireEvent.click(exitSrc)
+        flush()
+        expect(exitGroup.hasAttribute('data-ending-style')).toBe(true)
+        expect(exitGroup.style.getPropertyValue('--tree-group-height')).toBe('84px')
+        expect(exitSrc.querySelector(':scope > [role="group"]')).toBe(exitGroup)
+
+        while (rafCallbacks.length > 0) {
+          const cb = rafCallbacks.shift()!
+          cb(performance.now())
+          flush()
+        }
+        // Still mounted while animation promise is pending
+        expect(exitSrc.querySelector(':scope > [role="group"]')).toBe(exitGroup)
+
+        resolveFinish()
+        await flushMicrotasks()
+        expect(exitSrc.querySelector(':scope > [role="group"]')).toBeNull()
+      } finally {
+        rafSpy.mockRestore()
+        cancelRafSpy.mockRestore()
+      }
+    })
+
     it('supports keepMounted on closed groups', () => {
       const { container } = render(() => (
         <Tree.Root aria-label="KeepMounted" items={SAMPLE_TREE} keepMounted />

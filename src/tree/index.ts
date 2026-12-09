@@ -16,5 +16,6 @@ export * as TreeItemContentDataAttributes from './item-content/TreeItemContentDa
 export * as TreeGroupDataAttributes from './group/TreeGroupDataAttributes'
 export * as TreeIndentGuideDataAttributes from './indent-guide/TreeIndentGuideDataAttributes'
 export * as TreeItemCssVariables from './item/TreeItemCssVars'
+export * as TreeGroupCssVariables from './group/TreeGroupCssVars'
 export * as TreeItemTriggerDataAttributes from './item-trigger/TreeItemTriggerDataAttributes'
 export * as TreeItemCheckboxDataAttributes from './item-checkbox/TreeItemCheckboxDataAttributes'

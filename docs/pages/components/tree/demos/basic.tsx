@@ -53,7 +53,7 @@ export function TreeBasicDemo() {
             </Switch>
             <Tree.ItemLabel class="ml-1.5 truncate" />
           </Tree.ItemContent>
-          <Tree.Group />
+          <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
         </Tree.Item>
       )}
     </Tree.Root>
