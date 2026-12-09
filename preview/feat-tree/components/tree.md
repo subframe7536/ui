@@ -335,31 +335,34 @@ Renders a `<ul>` element with `role="tree"`.
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
 | items* | `ReadonlyArray<T>` | - | The root items to render in the tree. |
-| getKey* | `(item: T) => string` | - | Returns the unique, stable key of an item. |
-| getChildren | `((item: T) => ReadonlyArray<T>)` | - | Returns the children of an item. Return `undefined` or an empty array when the item has no children; with `loadChildren`, `undefined` makes it a lazy branch. |
-| getItemLabel | `((item: T) => string)` | - | Returns the text used for the item's accessible name, default label, and typeahead. Defaults to the item itself when it is a string, otherwise its key. |
-| isItemDisabled | `((item: T) => boolean)` | - | Returns whether an item is disabled. |
-| isLeaf | `((item: T) => boolean)` | - | Marks an item as a leaf so it is never treated as a lazy branch when `loadChildren` is set. |
+| itemToStringValue | `((item: T) => string)` | - | Converts an item to its unique string identifier. Defaults to the item itself when it is a string, otherwise `item.id`, `item.value`, or its index path. |
+| itemToStringLabel | `((item: T) => string)` | - | Converts an item to its accessible label and typeahead string. Defaults to the item itself when it is a string, otherwise `item.label`, `item.name`, or its value. |
+| getItemChildren | `((item: T) => ReadonlyArray<T>)` | - | Returns the children of an item. Defaults to `item.children` when present. Return `undefined` with `loadChildren` set to mark an item as a lazy branch. |
+| isItemDisabled | `((item: T) => boolean)` | - | Returns whether an item is disabled. Defaults to `Boolean(item.disabled)`. |
+| isItemLeaf | `((item: T) => boolean)` | - | Marks an item as a leaf so it is never treated as a lazy branch when `loadChildren` is set. |
 | loadChildren | `((item: T) => Promise<ReadonlyArray<T>>)` | - | Loads the children of a lazy branch on demand. |
 | onLoadChildrenSuccess | `((details: { item: T; children: ReadonlyArray<T> }) => void)` | - | Callback fired after `loadChildren` resolves for an item. |
 | onLoadChildrenError | `((details: { item: T; error: unknown }) => void)` | - | Callback fired when `loadChildren` rejects or throws for an item. |
-| expandedKeys | `ReadonlyArray<string>` | - | Controlled keys of expanded branches. |
-| defaultExpandedKeys | `ReadonlyArray<string>` | `[]` | Initial keys of expanded branches for uncontrolled usage. |
-| onExpandedKeysChange | `((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)` | - | Event handler called when the expanded keys change. |
-| expandOnClick | `boolean` | `true` | Whether clicking a branch row toggles its expansion state. |
-| selectionMode | `TreeSelectionMode` | `'single'` | How many items can be selected (`'none'`, `'single'`, or `'multiple'`). |
-| selectedKeys | `ReadonlyArray<string>` | - | Controlled keys of selected items. |
-| defaultSelectedKeys | `ReadonlyArray<string>` | `[]` | Initial keys of selected items for uncontrolled usage. |
-| onSelectedKeysChange | `((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)` | - | Event handler called when the selected keys change. |
+| disabled | `boolean` | `false` | Whether the entire tree should ignore user interaction. |
+| loopFocus | `boolean` | `false` | Whether arrow-key navigation loops from the last visible item back to the first and vice versa. |
+| expandedValue | `ReadonlyArray<string>` | - | Controlled values of open branches. |
+| defaultExpandedValue | `ReadonlyArray<string>` | `[]` | Initial values of open branches for uncontrolled usage. |
+| onExpandedValueChange | `((value: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)` | - | Event handler called when the open branches change. |
+| expandOnClick | `boolean` | `true` | Whether clicking a branch row toggles its open state. |
+| selectionMode | `Mode` | `'single'` | How many items can be selected (`'none'`, `'single'`, or `'multiple'`). |
+| value | `TreeRootValue<Mode>` | - | Controlled selected value (`string \| null` in `'single'` mode, `ReadonlyArray<string>` in `'multiple'` mode). |
+| defaultValue | `TreeRootValue<Mode>` | - | Initial selected value for uncontrolled usage (`string \| null` in `'single'` mode, `ReadonlyArray<string>` in `'multiple'` mode). |
+| onValueChange | `((value: TreeRootOutputValue<Mode>, eventDetails: TreeRootChangeEventDetails) => void)` | - | Event handler called when the selected value changes. |
 | checkable | `boolean` | `false` | Whether items expose a check state (`aria-checked` and `Tree.ItemCheckbox`). |
 | checkCascade | `boolean` | `true` | Whether checking a branch cascades to enabled descendants and derives indeterminate state. |
-| checkedKeys | `ReadonlyArray<string>` | - | Controlled keys of checked items. |
-| defaultCheckedKeys | `ReadonlyArray<string>` | `[]` | Initial keys of checked items for uncontrolled usage. |
-| onCheckedKeysChange | `((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)` | - | Event handler called when the checked keys change. |
+| checkedValue | `ReadonlyArray<string>` | - | Controlled values of checked items. |
+| defaultCheckedValue | `ReadonlyArray<string>` | `[]` | Initial values of checked items for uncontrolled usage. |
+| onCheckedValueChange | `((value: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)` | - | Event handler called when the checked values change. |
 | typeahead | `boolean` | `true` | Whether typing characters moves focus to the next matching visible item. |
 | onAction | `((item: TreeItemInstance<T>) => void)` | - | Callback fired when an item is activated with `Enter`. |
-| keepMounted | `boolean` | `false` | Whether collapsed branches keep their child `role="group"` mounted in the DOM. |
-| renderItem | `((item: TreeItemInstance<T>) => JSX.Element)` | - | Renders each visible item. Defaults to a `Tree.Item` with `Tree.ItemTrigger`, `Tree.ItemCheckbox`, and `Tree.ItemLabel`. |
+| keepMounted | `boolean` | `false` | Whether closed branches keep their child `role="group"` mounted in the DOM. |
+| hiddenUntilFound | `boolean` | `false` | Allows the browser's built-in page search to find and expand closed branch contents using `hidden="until-found"`. |
+| children | `((item: TreeItemInstance<T>) => JSX.Element)` | - | Render function for each visible item. Defaults to a `Tree.Item` with `Tree.ItemContent`, `Tree.ItemTrigger`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`. |
 | actionsRef | `((actions: TreeRootActions<T>) => void)` | - | A ref callback receiving imperative tree actions. |
 | class | `ClassValue \| ((state: TreeRoot.State) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: TreeRoot.State) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
@@ -369,6 +372,7 @@ Renders a `<ul>` element with `role="tree"`.
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
+| data-disabled | - | Present when the tree is disabled. |
 | data-selection-mode | - | Indicates the active selection mode (`'none'`, `'single'`, or `'multiple'`). |
 | data-checkable | - | Present when checkboxes are enabled on tree items. |
 
