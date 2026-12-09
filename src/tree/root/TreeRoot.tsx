@@ -6,8 +6,9 @@ import type { BaseUIComponentProps } from '../../internals/types'
 import { TreeGroup } from '../group/TreeGroup'
 import { TreeIndentGuide } from '../indent-guide/TreeIndentGuide'
 import { TreeItemCheckbox } from '../item-checkbox/TreeItemCheckbox'
-import { TreeItemContent } from '../item-content/TreeItemContent'
+import { TreeItemIndicator } from '../item-indicator/TreeItemIndicator'
 import { TreeItemLabel } from '../item-label/TreeItemLabel'
+import { TreeItemRow } from '../item-row/TreeItemRow'
 import { TreeItemTrigger } from '../item-trigger/TreeItemTrigger'
 import { TreeItem } from '../item/TreeItem'
 import type { TreeCheckedState, TreeSelectionMode } from '../utils/registry'
@@ -242,7 +243,7 @@ export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'si
   hiddenUntilFound?: boolean | undefined
   /**
    * Render function for each visible item. Defaults to a `Tree.Item` with
-   * `Tree.ItemContent`, `Tree.IndentGuide`, `Tree.ItemTrigger`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`.
+   * `Tree.ItemRow`, `Tree.IndentGuide`, `Tree.ItemTrigger`, `Tree.ItemIndicator`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`.
    */
   children?: ((item: TreeItemInstance<T>) => JSX.Element) | undefined
   /**
@@ -254,13 +255,15 @@ export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'si
 function DefaultTreeItem<T>(props: { item: TreeItemInstance<T> }): JSX.Element {
   return (
     <TreeItem item={props.item}>
-      <TreeItemContent>
+      <TreeItemRow>
         <TreeIndentGuide />
-        <TreeItemTrigger />
+        <TreeItemTrigger>
+          <TreeItemIndicator />
+        </TreeItemTrigger>
         <TreeItemCheckbox />
         <TreeItemLabel />
-      </TreeItemContent>
-      <TreeGroup />
+      </TreeItemRow>
+      <TreeGroup>{(child) => <DefaultTreeItem item={child} />}</TreeGroup>
     </TreeItem>
   )
 }
@@ -416,7 +419,6 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
         state: treeState,
         keepMounted: () => Boolean(props.keepMounted),
         hiddenUntilFound: () => Boolean(props.hiddenUntilFound),
-        renderItem,
       }}
     >
       <Render

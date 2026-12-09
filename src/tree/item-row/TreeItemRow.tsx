@@ -6,7 +6,7 @@ import type { BaseUIComponentProps } from '../../internals/types'
 import { useTreeItemContext } from '../item/TreeItemContext'
 import type { TreeCheckedState } from '../utils/registry'
 
-export interface TreeItemContentState extends Record<string, unknown> {
+export interface TreeItemRowState extends Record<string, unknown> {
   /**
    * One-based depth of the item in the tree.
    */
@@ -41,17 +41,17 @@ export interface TreeItemContentState extends Record<string, unknown> {
   focused: boolean
 }
 
-export interface TreeItemContentProps extends BaseUIComponentProps<'div', TreeItemContent.State> {}
+export interface TreeItemRowProps extends BaseUIComponentProps<'div', TreeItemRow.State> {}
 
 /**
  * Row container for a `Tree.Item` that carries the item's own state attributes
  * (`data-selected`, `data-focused`, `data-open`, etc.) without leaking to nested children.
  * Renders a `<div>` element.
  */
-export function TreeItemContent(props: TreeItemContentProps): JSX.Element {
+export function TreeItemRow(props: TreeItemRowProps): JSX.Element {
   const itemContext = useTreeItemContext()
 
-  const state: TreeItemContentState = {
+  const state: TreeItemRowState = {
     get level() {
       return itemContext.item.level
     },
@@ -100,7 +100,7 @@ export function TreeItemContent(props: TreeItemContentProps): JSX.Element {
   )
 }
 
-export namespace TreeItemContent {
-  export type Props = TreeItemContentProps
-  export type State = TreeItemContentState
+export namespace TreeItemRow {
+  export type Props = TreeItemRowProps
+  export type State = TreeItemRowState
 }

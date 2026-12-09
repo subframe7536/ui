@@ -1,10 +1,9 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, Show } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { TreeGroup } from '../group/TreeGroup'
 import { useTreeRootContext } from '../root/TreeRootContext'
 import type { TreeCheckedState } from '../utils/registry'
 import type { TreeItemInstance } from '../utils/state'
@@ -76,14 +75,13 @@ export interface TreeItemProps<T = unknown> extends BaseUIComponentProps<'div', 
 }
 
 /**
- * Renders a single `role="treeitem"` node and, for open branches, its nested
- * `role="group"` child list (automatically unless a `Tree.Group` child is provided).
+ * Renders a single `role="treeitem"` node containing its `Tree.ItemRow` and, for branches,
+ * an explicit `Tree.Group`.
  * Renders a `<div>` element.
  */
 export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
   const rootContext = useTreeRootContext()
   const [itemElement, setItemElement] = createSignal<HTMLElement>()
-  let hasExplicitGroup = false
 
   createEffect(
     () => [itemElement(), props.item.value] as const,
@@ -173,9 +171,6 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
         get item() {
           return props.item
         },
-        markGroupRendered() {
-          hasExplicitGroup = true
-        },
       }}
     >
       <Render
@@ -230,9 +225,6 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
         onMouseDown={composeHandlers(props.onMouseDown, onInternalMouseDown)}
       >
         {props.children}
-        <Show when={!hasExplicitGroup && props.item.hasChildren}>
-          <TreeGroup />
-        </Show>
       </Render>
     </TreeItemProvider>
   )

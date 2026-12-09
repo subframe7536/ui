@@ -16,25 +16,29 @@ import { TreeMultipleDemo } from './demos/multiple'
 
 ## Anatomy
 
-Import the component parts and compose custom full-width item rows inside `Tree.Root`'s `children` render function:
+Import the component parts and compose custom full-width item rows inside `Tree.Root`'s `children` render function, passing explicit children to `Tree.Group`:
 
 ```tsx title="Anatomy"
 import { Tree } from '@subf/ui/tree'
 
+const renderItem = (item: Tree.Root.ItemInstance<Node>) => (
+  <Tree.Item item={item}>
+    <Tree.ItemRow>
+      <Tree.IndentGuide />
+      <Tree.ItemTrigger>
+        <Tree.ItemIndicator />
+      </Tree.ItemTrigger>
+      <Tree.ItemCheckbox />
+      <Tree.ItemLabel />
+      <Tree.ItemAction />
+    </Tree.ItemRow>
+    <Tree.Group>{renderItem}</Tree.Group>
+  </Tree.Item>
+)
+
 export default () => (
   <Tree.Root aria-label="Files" items={items}>
-    {(item) => (
-      <Tree.Item item={item}>
-        <Tree.ItemContent>
-          <Tree.IndentGuide />
-          <Tree.ItemTrigger />
-          <Tree.ItemCheckbox />
-          <Tree.ItemLabel />
-          <Tree.ItemAction />
-        </Tree.ItemContent>
-        <Tree.Group />
-      </Tree.Item>
-    )}
+    {renderItem}
   </Tree.Root>
 )
 ```
@@ -49,7 +53,7 @@ Control expansion and selection externally with `expandedValue` / `onExpandedVal
 
 ### Multiple selection
 
-Set `selectionMode="multiple"` to narrow `value` and `onValueChange` to `string[]`, enabling `Cmd/Ctrl+Click`, `Shift+Click`, and `Cmd/Ctrl+A`.
+Set `selectionMode="multiple"` to narrow `value` and `onValueChange` to `string[]`, enabling `Cmd/Ctrl+Click`, `Shift+Click`, and `Cmd/Ctrl+A`. Combine with `expandOnClick={false}` and `Tree.ItemTrigger` so clicking a row selects it while only clicking the trigger toggles expansion.
 
 <Demo preview={<TreeMultipleDemo />} title="TreeMultiple.tsx" />
 
@@ -83,9 +87,9 @@ import { TypesTree } from './types'
 
 <TypesTree.Item />
 
-### ItemContent
+### ItemRow
 
-<TypesTree.ItemContent />
+<TypesTree.ItemRow />
 
 ### IndentGuide
 
@@ -98,6 +102,10 @@ import { TypesTree } from './types'
 ### ItemTrigger
 
 <TypesTree.ItemTrigger />
+
+### ItemIndicator
+
+<TypesTree.ItemIndicator />
 
 ### ItemCheckbox
 

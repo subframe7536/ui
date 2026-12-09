@@ -149,18 +149,20 @@ describe('<Tree.Root />', () => {
           defaultExpandedValue={['src', 'components']}
           defaultValue="button"
         >
-          {(item) => (
-            <Tree.Item item={item}>
-              <Tree.ItemContent class="tree-row">
-                <Tree.IndentGuide
-                  class={(state) => `indent-guide depth-${state.depth} level-${state.level}`}
-                />
-                <Tree.ItemTrigger />
-                <Tree.ItemLabel />
-              </Tree.ItemContent>
-              <Tree.Group />
-            </Tree.Item>
-          )}
+          {function renderItem(item) {
+            return (
+              <Tree.Item item={item}>
+                <Tree.ItemRow class="tree-row">
+                  <Tree.IndentGuide
+                    class={(state) => `indent-guide depth-${state.depth} level-${state.level}`}
+                  />
+                  <Tree.ItemTrigger />
+                  <Tree.ItemLabel />
+                </Tree.ItemRow>
+                <Tree.Group>{renderItem}</Tree.Group>
+              </Tree.Item>
+            )
+          }}
         </Tree.Root>
       ))
 
@@ -194,16 +196,18 @@ describe('<Tree.Root />', () => {
     it('supports nativeButton={false} with custom render element on ItemCheckbox', () => {
       const { container } = render(() => (
         <Tree.Root aria-label="NonNative" items={SAMPLE_TREE} checkable>
-          {(item) => (
-            <Tree.Item item={item}>
-              <Tree.ItemContent>
-                <Tree.ItemTrigger />
-                <Tree.ItemCheckbox nativeButton={false} render={(props) => <span {...props} />} />
-                <Tree.ItemLabel />
-              </Tree.ItemContent>
-              <Tree.Group />
-            </Tree.Item>
-          )}
+          {function renderItem(item) {
+            return (
+              <Tree.Item item={item}>
+                <Tree.ItemRow>
+                  <Tree.ItemTrigger />
+                  <Tree.ItemCheckbox nativeButton={false} render={(props) => <span {...props} />} />
+                  <Tree.ItemLabel />
+                </Tree.ItemRow>
+                <Tree.Group>{renderItem}</Tree.Group>
+              </Tree.Item>
+            )
+          }}
         </Tree.Root>
       ))
 
@@ -238,10 +242,10 @@ describe('<Tree.Root />', () => {
         <Tree.Root aria-label="Hook" items={SAMPLE_TREE}>
           {(item) => (
             <Tree.Item item={item}>
-              <Tree.ItemContent>
+              <Tree.ItemRow>
                 <Tree.ItemLabel />
                 <CustomBadge />
-              </Tree.ItemContent>
+              </Tree.ItemRow>
             </Tree.Item>
           )}
         </Tree.Root>
@@ -455,12 +459,12 @@ describe('<Tree.Root />', () => {
         <Tree.Root aria-label="Actions" items={SAMPLE_TREE}>
           {(item) => (
             <Tree.Item item={item}>
-              <Tree.ItemContent>
+              <Tree.ItemRow>
                 <Tree.ItemLabel />
                 <Tree.ItemAction>
                   <button type="button">Edit {item.label}</button>
                 </Tree.ItemAction>
-              </Tree.ItemContent>
+              </Tree.ItemRow>
             </Tree.Item>
           )}
         </Tree.Root>
@@ -885,7 +889,7 @@ describe('<Tree.Root />', () => {
   })
 
   describe('controlled state, cancelable events, and imperative actions', () => {
-    it('supports children render function, ItemContent, explicit Group, ItemAction isolation, actionsRef, and cancelable events', () => {
+    it('supports children render function, ItemRow, explicit Group, ItemAction isolation, actionsRef, and cancelable events', () => {
       const actionClick = vi.fn<() => void>()
       let treeActions: TreeRootActions<FileNode> | undefined
       const [expanded, setExpanded] = createSignal<Array<string>>([])
@@ -915,23 +919,25 @@ describe('<Tree.Root />', () => {
             treeActions = actions
           }}
         >
-          {(item) => (
-            <Tree.Item
-              item={item}
-              class={(state) => (state.selected ? 'item-selected' : 'item-idle')}
-            >
-              <Tree.ItemContent class="row-content">
-                <Tree.ItemTrigger>{item.open ? '-' : '+'}</Tree.ItemTrigger>
-                <Tree.ItemLabel />
-                <Tree.ItemAction>
-                  <button type="button" onClick={actionClick}>
-                    Action {item.label}
-                  </button>
-                </Tree.ItemAction>
-              </Tree.ItemContent>
-              <Tree.Group class="custom-group" />
-            </Tree.Item>
-          )}
+          {function renderItem(item) {
+            return (
+              <Tree.Item
+                item={item}
+                class={(state) => (state.selected ? 'item-selected' : 'item-idle')}
+              >
+                <Tree.ItemRow class="row-content">
+                  <Tree.ItemTrigger>{item.open ? '-' : '+'}</Tree.ItemTrigger>
+                  <Tree.ItemLabel />
+                  <Tree.ItemAction>
+                    <button type="button" onClick={actionClick}>
+                      Action {item.label}
+                    </button>
+                  </Tree.ItemAction>
+                </Tree.ItemRow>
+                <Tree.Group class="custom-group">{renderItem}</Tree.Group>
+              </Tree.Item>
+            )
+          }}
         </Tree.Root>
       ))
 
@@ -1102,27 +1108,30 @@ describe('<Tree.Root />', () => {
           ] as unknown as Array<Animation>
 
         // Re-register element via new mount to exercise exit animation path
+        const renderExitItem = (item: Tree.Root.ItemInstance<FileNode>) => (
+          <Tree.Item item={item}>
+            <Tree.ItemRow>
+              <Tree.ItemLabel />
+            </Tree.ItemRow>
+            <Tree.Group
+              ref={(el) => {
+                Object.defineProperty(el, 'scrollHeight', { value: 84, configurable: true })
+                el.getAnimations = () =>
+                  [
+                    {
+                      finished,
+                      effect: { getComputedTiming: () => ({ duration: 150 }) },
+                    },
+                  ] as unknown as Array<Animation>
+              }}
+            >
+              {renderExitItem}
+            </Tree.Group>
+          </Tree.Item>
+        )
         const { container: exitContainer } = render(() => (
           <Tree.Root aria-label="ExitAnim" items={SAMPLE_TREE} defaultExpandedValue={['src']}>
-            {(item) => (
-              <Tree.Item item={item}>
-                <Tree.ItemContent>
-                  <Tree.ItemLabel />
-                </Tree.ItemContent>
-                <Tree.Group
-                  ref={(el) => {
-                    Object.defineProperty(el, 'scrollHeight', { value: 84, configurable: true })
-                    el.getAnimations = () =>
-                      [
-                        {
-                          finished,
-                          effect: { getComputedTiming: () => ({ duration: 150 }) },
-                        },
-                      ] as unknown as Array<Animation>
-                  }}
-                />
-              </Tree.Item>
-            )}
+            {renderExitItem}
           </Tree.Root>
         ))
 
@@ -1151,6 +1160,51 @@ describe('<Tree.Root />', () => {
         rafSpy.mockRestore()
         cancelRafSpy.mockRestore()
       }
+    })
+
+    it('separates pure visual ItemIndicator from interactive ItemTrigger when expandOnClick={false}', () => {
+      const renderItem = (item: Tree.Root.ItemInstance<FileNode>) => (
+        <Tree.Item item={item}>
+          <Tree.ItemRow class="tree-row">
+            <Tree.ItemTrigger class="trigger-btn">
+              <Tree.ItemIndicator class="trigger-icon" />
+            </Tree.ItemTrigger>
+            <Tree.ItemIndicator class="standalone-icon" />
+            <Tree.ItemLabel />
+          </Tree.ItemRow>
+          <Tree.Group>{renderItem}</Tree.Group>
+        </Tree.Item>
+      )
+
+      const { container } = render(() => (
+        <Tree.Root aria-label="Files" items={SAMPLE_TREE} expandOnClick={false}>
+          {renderItem}
+        </Tree.Root>
+      ))
+
+      const src = getTreeItem(container, 'src')
+      const standaloneIcon = src.querySelector<HTMLElement>('.standalone-icon')!
+      const triggerBtn = src.querySelector<HTMLElement>('.trigger-btn')!
+      const triggerIcon = src.querySelector<HTMLElement>('.trigger-icon')!
+
+      expect(standaloneIcon.hasAttribute('data-closed')).toBe(true)
+      expect(standaloneIcon.hasAttribute('data-open')).toBe(false)
+      expect(triggerIcon.hasAttribute('data-closed')).toBe(true)
+
+      // Clicking standalone ItemIndicator bubbles to row (selects, does NOT expand when expandOnClick=false)
+      fireEvent.click(standaloneIcon)
+      flush()
+      expect(src.getAttribute('aria-selected')).toBe('true')
+      expect(src.getAttribute('aria-expanded')).toBe('false')
+      expect(standaloneIcon.hasAttribute('data-open')).toBe(false)
+
+      // Clicking ItemTrigger toggles open state and updates both indicators
+      fireEvent.click(triggerBtn)
+      flush()
+      expect(src.getAttribute('aria-expanded')).toBe('true')
+      expect(standaloneIcon.hasAttribute('data-open')).toBe(true)
+      expect(triggerIcon.hasAttribute('data-open')).toBe(true)
+      expect(getTreeItem(container, 'components')).toBeDefined()
     })
 
     it('supports keepMounted on closed groups', () => {
@@ -1184,18 +1238,20 @@ describe('<Tree.Root />', () => {
       expect(group.getAttribute('hidden')).toBeNull()
     })
 
-    it('prevents text selection on rapid/shift mousedown and isolates ItemContent state from expanded children', () => {
+    it('prevents text selection on rapid/shift mousedown and isolates ItemRow state from expanded children', () => {
       const { container } = render(() => (
         <Tree.Root aria-label="Files" items={SAMPLE_TREE}>
-          {(item) => (
-            <Tree.Item item={item}>
-              <Tree.ItemContent class="tree-row">
-                <Tree.ItemTrigger />
-                <Tree.ItemLabel />
-              </Tree.ItemContent>
-              <Tree.Group />
-            </Tree.Item>
-          )}
+          {function renderItem(item) {
+            return (
+              <Tree.Item item={item}>
+                <Tree.ItemRow class="tree-row">
+                  <Tree.ItemTrigger />
+                  <Tree.ItemLabel />
+                </Tree.ItemRow>
+                <Tree.Group>{renderItem}</Tree.Group>
+              </Tree.Item>
+            )
+          }}
         </Tree.Root>
       ))
 
@@ -1218,7 +1274,7 @@ describe('<Tree.Root />', () => {
       src.dispatchEvent(shiftDown)
       expect(shiftDown.defaultPrevented).toBe(true)
 
-      // Clicking opens src while setting data-selected/data-focused only on src's ItemContent
+      // Clicking opens src while setting data-selected/data-focused only on src's ItemRow
       fireEvent.click(src)
       const srcRow = src.querySelector<HTMLElement>(':scope > .tree-row')!
       expect(srcRow.hasAttribute('data-open')).toBe(true)

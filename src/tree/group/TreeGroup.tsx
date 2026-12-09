@@ -11,6 +11,7 @@ import type { TransitionStatus } from '../../internals/transition-status'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useTreeItemContext } from '../item/TreeItemContext'
 import { useTreeRootContext } from '../root/TreeRootContext'
+import type { TreeItemInstance } from '../utils/state'
 
 import * as TreeGroupCssVars from './TreeGroupCssVars'
 
@@ -29,7 +30,15 @@ export interface TreeGroupState extends Record<string, unknown> {
   transitionStatus: TransitionStatus
 }
 
-export interface TreeGroupProps extends BaseUIComponentProps<'div', TreeGroup.State> {
+export interface TreeGroupProps<T = unknown> extends Omit<
+  BaseUIComponentProps<'div', TreeGroup.State>,
+  'children'
+> {
+  /**
+   * Explicit nested children to render inside the group.
+   * Accepts either JSX children or a render function receiving each child `TreeItemInstance`.
+   */
+  children: JSX.Element | ((item: TreeItemInstance<T>) => JSX.Element)
   /**
    * Whether to keep the nested child group mounted in the DOM while closed.
    * Overrides `keepMounted` on `Tree.Root`.
@@ -43,15 +52,13 @@ export interface TreeGroupProps extends BaseUIComponentProps<'div', TreeGroup.St
 }
 
 /**
- * Renders the nested `role="group"` child list of a `Tree.Item`.
- * Optional: when omitted inside `Tree.Item`, a default `role="group"` list is rendered automatically.
+ * Renders the nested `role="group"` child container of a `Tree.Item` with height transition support.
+ * Requires explicit `children` (either JSX elements or a child render function).
  * Renders a `<div>` element.
  */
-export function TreeGroup(props: TreeGroupProps): JSX.Element {
+export function TreeGroup<T = unknown>(props: TreeGroupProps<T>): JSX.Element {
   const rootContext = useTreeRootContext()
   const itemContext = useTreeItemContext()
-
-  itemContext.markGroupRendered()
 
   const hiddenUntilFound = (): boolean => props.hiddenUntilFound ?? rootContext.hiddenUntilFound()
   const keepMounted = (): boolean => props.keepMounted ?? rootContext.keepMounted()
@@ -94,6 +101,18 @@ export function TreeGroup(props: TreeGroupProps): JSX.Element {
 
   const elementProps = omit(props, 'keepMounted', 'hiddenUntilFound', 'ref', 'children')
 
+  const renderChildren = (): JSX.Element => {
+    const children = props.children
+    if (typeof children === 'function') {
+      return (
+        <For each={itemContext.item.children as Array<TreeItemInstance<T>>}>
+          {(child) => children(child)}
+        </For>
+      )
+    }
+    return children
+  }
+
   return (
     <Show when={shouldRender()}>
       <Render
@@ -118,14 +137,13 @@ export function TreeGroup(props: TreeGroupProps): JSX.Element {
         data-ending-style={collapsible.transitionStatus() === 'ending' ? '' : undefined}
         ref={[props.ref, (el) => panel.setPanelEl(el as HTMLElement)]}
       >
-        <For each={itemContext.item.children}>{(child) => rootContext.renderItem(child)}</For>
-        {props.children}
+        {renderChildren()}
       </Render>
     </Show>
   )
 }
 
 export namespace TreeGroup {
-  export type Props = TreeGroupProps
+  export type Props<T = unknown> = TreeGroupProps<T>
   export type State = TreeGroupState
 }

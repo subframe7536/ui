@@ -5,10 +5,11 @@ import typesMd from './types.md?raw'
 export const TypesTree = createMultipleTypes(typesMd, [
   'Root',
   'Item',
-  'ItemContent',
+  'ItemRow',
   'Group',
   'IndentGuide',
   'ItemTrigger',
+  'ItemIndicator',
   'ItemCheckbox',
   'ItemLabel',
   'ItemAction',

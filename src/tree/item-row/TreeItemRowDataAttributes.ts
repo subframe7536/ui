@@ -1,4 +1,4 @@
-export enum TreeItemContentDataAttributes {
+export enum TreeItemRowDataAttributes {
   /**
    * Present when the branch item is open.
    */

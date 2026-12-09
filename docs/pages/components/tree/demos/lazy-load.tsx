@@ -38,6 +38,29 @@ async function fetchChildren(node: RemoteNode): Promise<ReadonlyArray<RemoteNode
 }
 
 export function TreeLazyLoadDemo() {
+  const renderItem = (item: Tree.Root.ItemInstance<RemoteNode>) => (
+    <Tree.Item item={item} class="outline-none">
+      <Tree.ItemRow class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
+        <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
+        <Tree.ItemIndicator class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+          <Switch
+            fallback={
+              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
+            }
+          >
+            <Match when={item.loading}>
+              <SpinnerIcon class="size-3.5 animate-spin" />
+            </Match>
+          </Switch>
+        </Tree.ItemIndicator>
+        <Tree.ItemLabel class="ml-1.5 truncate" />
+      </Tree.ItemRow>
+      <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0">
+        {renderItem}
+      </Tree.Group>
+    </Tree.Item>
+  )
+
   return (
     <Tree.Root
       aria-label="Remote repository"
@@ -46,26 +69,7 @@ export function TreeLazyLoadDemo() {
       loadChildren={fetchChildren}
       class="w-full max-w-xs text-sm text-neutral-900 select-none dark:text-neutral-100"
     >
-      {(item) => (
-        <Tree.Item item={item} class="outline-none">
-          <Tree.ItemContent class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
-            <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
-            <Tree.ItemTrigger class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
-              <Switch
-                fallback={
-                  <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
-                }
-              >
-                <Match when={item.loading}>
-                  <SpinnerIcon class="size-3.5 animate-spin" />
-                </Match>
-              </Switch>
-            </Tree.ItemTrigger>
-            <Tree.ItemLabel class="ml-1.5 truncate" />
-          </Tree.ItemContent>
-          <Tree.Group class="h-[var(--tree-group-height)] overflow-hidden transition-[height] duration-150 ease-[ease-out] data-[ending-style]:h-0 data-[starting-style]:h-0" />
-        </Tree.Item>
-      )}
+      {renderItem}
     </Tree.Root>
   )
 }
