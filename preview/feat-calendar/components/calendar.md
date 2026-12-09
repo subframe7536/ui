@@ -20,10 +20,10 @@ import { For } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-semibold data-[today]:underline data-[selected]:bg-neutral-900 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 export function CalendarBasicDemo() {
   return (
@@ -31,13 +31,13 @@ export function CalendarBasicDemo() {
       today={TODAY}
       defaultValue={TODAY}
       locale="en-US"
-      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
     >
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
             <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
             <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
           </Calendar.Header>
 
@@ -77,6 +77,14 @@ export function CalendarBasicDemo() {
   )
 }
 ```
+
+## Usage guidelines
+
+- **Pass an explicit `today` prop for SSR**: Because the server and client may run in different timezones, pass a deterministic `today` (`CalendarDate`) when server-rendering to prevent hydration mismatches.
+- **Form controls must have an accessible name**: Wrap `<Calendar.Root>` in [Field](https://ui.subf.dev/preview/feat-calendar/components/field.md) with a `<Field.Label>`, or provide an `aria-label` / `aria-labelledby` on `<Calendar.Root>`. See the [forms guide](https://ui.subf.dev/preview/feat-calendar/handbook/forms.md).
+- **Distinguish disabled vs. unavailable dates**: Use `minDate`, `maxDate`, or `isDateDisabled` for out-of-bounds dates, and `isDateUnavailable` for booked or blackout dates that stay keyboard-focusable so screen readers can announce their status while blocking selection.
+- **Use `Calendar.ViewTrigger` for distant dates**: When users pick dates far from the current month (such as birthdates or schedules across years), compose `Calendar.ViewTrigger` with `Calendar.Grid` (`view="month"` and `view="year"`) so they can jump directly instead of stepping month by month.
+- **Compose with Popover for date pickers**: Keep `<Calendar.Root>` focused on calendar selection and wrap it inside [Popover](https://ui.subf.dev/preview/feat-calendar/components/popover.md) when you need a dropdown date picker.
 
 ## Anatomy
 
@@ -141,10 +149,10 @@ import { For, createSignal } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[in-range]:rounded-none data-[in-range]:bg-neutral-100 data-[highlighted]:bg-neutral-100 data-[range-start]:rounded-l-md data-[range-start]:bg-neutral-900 data-[range-start]:text-white data-[range-end]:rounded-r-md data-[range-end]:bg-neutral-900 data-[range-end]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[in-range]:bg-neutral-800 dark:data-[highlighted]:bg-neutral-800 dark:data-[range-start]:bg-white dark:data-[range-start]:text-neutral-950 dark:data-[range-end]:bg-white dark:data-[range-end]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[range-start]:not-data-[range-end]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[in-range]:bg-neutral-200 data-[in-range]:text-neutral-950 data-[highlighted]:bg-neutral-100 data-[range-start]:bg-neutral-950 data-[range-start]:text-white data-[range-start]:hover:bg-neutral-800 data-[range-end]:bg-neutral-950 data-[range-end]:text-white data-[range-end]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[range-start]:not-data-[range-end]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[in-range]:bg-neutral-800 dark:data-[in-range]:text-white dark:data-[highlighted]:bg-neutral-800 dark:data-[range-start]:bg-white dark:data-[range-start]:text-neutral-950 dark:data-[range-start]:hover:bg-neutral-200 dark:data-[range-end]:bg-white dark:data-[range-end]:text-neutral-950 dark:data-[range-end]:hover:bg-neutral-200'
 
 export function CalendarRangeDemo() {
   const [range, setRange] = createSignal<CalendarDateRange | null>({
@@ -160,13 +168,13 @@ export function CalendarRangeDemo() {
         locale="en-US"
         value={range()}
         onValueChange={setRange}
-        class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+        class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
       >
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
               <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-              <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+              <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
               <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
             </Calendar.Header>
 
@@ -226,10 +234,10 @@ import { For, createSignal } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 export function CalendarMultipleDemo() {
   const [dates, setDates] = createSignal<Array<CalendarDate>>([
@@ -247,13 +255,13 @@ export function CalendarMultipleDemo() {
         value={dates()}
         onValueChange={setDates}
         maxSelection={5}
-        class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+        class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
       >
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
               <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-              <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+              <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
               <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
             </Calendar.Header>
 
@@ -310,10 +318,10 @@ import { For, createSignal } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:invisible data-[in-range]:rounded-none data-[in-range]:bg-neutral-100 data-[highlighted]:bg-neutral-100 data-[range-start]:rounded-l-md data-[range-start]:bg-neutral-900 data-[range-start]:text-white data-[range-end]:rounded-r-md data-[range-end]:bg-neutral-900 data-[range-end]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[in-range]:bg-neutral-800 dark:data-[highlighted]:bg-neutral-800 dark:data-[range-start]:bg-white dark:data-[range-start]:text-neutral-950 dark:data-[range-end]:bg-white dark:data-[range-end]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[range-start]:not-data-[range-end]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:invisible data-[in-range]:bg-neutral-200 data-[in-range]:text-neutral-950 data-[highlighted]:bg-neutral-100 data-[range-start]:bg-neutral-950 data-[range-start]:text-white data-[range-start]:hover:bg-neutral-800 data-[range-end]:bg-neutral-950 data-[range-end]:text-white data-[range-end]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[range-start]:not-data-[range-end]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[in-range]:bg-neutral-800 dark:data-[in-range]:text-white dark:data-[highlighted]:bg-neutral-800 dark:data-[range-start]:bg-white dark:data-[range-start]:text-neutral-950 dark:data-[range-start]:hover:bg-neutral-200 dark:data-[range-end]:bg-white dark:data-[range-end]:text-neutral-950 dark:data-[range-end]:hover:bg-neutral-200'
 
 export function CalendarMultiMonthDemo() {
   const [range, setRange] = createSignal<CalendarDateRange | null>({
@@ -331,13 +339,13 @@ export function CalendarMultiMonthDemo() {
       locale="en-US"
       value={range()}
       onValueChange={setRange}
-      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
     >
       {(calendar) => (
         <>
           <Calendar.Header class="mb-4 flex items-center justify-between gap-2">
             <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
             <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
           </Calendar.Header>
 
@@ -401,13 +409,13 @@ import { For } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const DAY_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 const PERIOD_BTN =
-  'inline-flex h-10 w-20 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[selected]:bg-neutral-900 data-[selected]:text-white data-[today]:font-semibold dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex h-10 w-20 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 export function CalendarViewsDemo() {
   return (
@@ -415,13 +423,13 @@ export function CalendarViewsDemo() {
       today={TODAY}
       defaultValue={TODAY}
       locale="en-US"
-      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
     >
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
             <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-            <Calendar.ViewTrigger class="rounded-md px-2.5 py-1 text-sm font-semibold text-neutral-900 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-60 dark:text-neutral-100 dark:hover:bg-neutral-800" />
+            <Calendar.ViewTrigger class="px-2.5 py-1 text-sm font-bold text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 disabled:pointer-events-none disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:disabled:text-neutral-500 dark:focus-visible:outline-white" />
             <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
           </Calendar.Header>
 
@@ -513,10 +521,10 @@ import { For } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 export function CalendarWeekNumbersDemo() {
   return (
@@ -525,20 +533,20 @@ export function CalendarWeekNumbersDemo() {
       defaultValue={TODAY}
       weekStartsOn={1}
       locale="en-US"
-      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
     >
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
             <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
             <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
           </Calendar.Header>
 
           <Calendar.Grid class="border-collapse">
             <Calendar.GridHead>
               <Calendar.GridHeadRow>
-                <Calendar.HeadCell class="h-8 w-8 border-r border-neutral-200 pr-1.5 text-center text-xs font-medium text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
+                <Calendar.HeadCell class="h-8 w-8 border-r border-neutral-300 pr-1.5 text-center text-xs font-medium text-neutral-400 dark:border-neutral-700 dark:text-neutral-500">
                   Wk
                 </Calendar.HeadCell>
                 <For each={calendar.weekdays()}>
@@ -557,7 +565,7 @@ export function CalendarWeekNumbersDemo() {
                   <Calendar.GridRow>
                     <Calendar.WeekNumber
                       weekNumber={week.weekNumber}
-                      class="w-8 border-r border-neutral-200 pr-1.5 text-center text-xs font-normal text-neutral-400 dark:border-neutral-800 dark:text-neutral-500"
+                      class="w-8 border-r border-neutral-300 pr-1.5 text-center text-xs font-normal text-neutral-400 dark:border-neutral-700 dark:text-neutral-500"
                     />
                     <For each={week.days}>
                       {(date) => (
@@ -591,10 +599,10 @@ const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 const UNAVAILABLE_DAYS = new Set([12, 13, 24, 25])
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-35 data-[unavailable]:cursor-not-allowed data-[unavailable]:line-through data-[unavailable]:opacity-50 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-35 data-[unavailable]:cursor-not-allowed data-[unavailable]:line-through data-[unavailable]:opacity-50 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 export function CalendarDisabledDatesDemo() {
   return (
@@ -605,13 +613,13 @@ export function CalendarDisabledDatesDemo() {
       maxDate={{ year: 2026, month: 12, day: 31 }}
       isDateDisabled={(d) => d.day < 5}
       isDateUnavailable={(d) => d.month === 12 && UNAVAILABLE_DAYS.has(d.day)}
-      class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+      class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
     >
       {(calendar) => (
         <>
           <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
             <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-            <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+            <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
             <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
           </Calendar.Header>
 
@@ -663,10 +671,13 @@ import { For, createSignal } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
+
+const ACTION_BTN =
+  'inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-2.5 text-xs font-medium text-neutral-950 select-none hover:bg-neutral-100 active:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:active:bg-neutral-700 dark:focus-visible:outline-white'
 
 export function CalendarControlledDemo() {
   const [value, setValue] = createSignal<CalendarDate | null>(TODAY)
@@ -677,7 +688,7 @@ export function CalendarControlledDemo() {
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          class={ACTION_BTN}
           onClick={() => {
             setValue(TODAY)
             actions?.navigateToToday()
@@ -685,11 +696,7 @@ export function CalendarControlledDemo() {
         >
           Jump to today
         </button>
-        <button
-          type="button"
-          class="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-          onClick={() => actions?.clear()}
-        >
+        <button type="button" class={ACTION_BTN} onClick={() => actions?.clear()}>
           Clear
         </button>
         <span class="text-xs text-neutral-600 dark:text-neutral-400">
@@ -706,13 +713,13 @@ export function CalendarControlledDemo() {
         actionsRef={(a) => {
           actions = a
         }}
-        class="inline-block rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+        class="inline-block border border-neutral-950 bg-white p-4 text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white"
       >
         {(calendar) => (
           <>
             <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
               <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-              <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+              <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
               <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
             </Calendar.Header>
 
@@ -766,10 +773,10 @@ import { For, createSignal } from 'solid-js'
 const TODAY: CalendarDate = { year: 2026, month: 12, day: 9 }
 
 const NAV_BTN =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-8 items-center justify-center border border-neutral-950 bg-white text-sm text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 disabled:pointer-events-none disabled:border-neutral-400 disabled:text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:disabled:border-neutral-600 dark:disabled:text-neutral-600 dark:focus-visible:outline-white'
 
 const CELL_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm text-neutral-900 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[selected]:bg-neutral-900 data-[selected]:text-white dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950'
+  'inline-flex size-9 items-center justify-center text-sm text-neutral-950 select-none transition-colors hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[outside-month]:text-neutral-400 data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-2 data-[selected]:bg-neutral-950 data-[selected]:text-white data-[selected]:hover:bg-neutral-800 dark:text-white dark:hover:not-data-[disabled]:not-data-[unavailable]:not-data-[selected]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[outside-month]:text-neutral-600 dark:data-[selected]:bg-white dark:data-[selected]:text-neutral-950 dark:data-[selected]:hover:bg-neutral-200'
 
 export function CalendarDatePickerDemo() {
   const [open, setOpen] = createSignal(false)
@@ -777,13 +784,13 @@ export function CalendarDatePickerDemo() {
 
   return (
     <Popover.Root open={open()} onOpenChange={setOpen}>
-      <Popover.Trigger class="inline-flex h-9 items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 shadow-sm hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus-visible:outline-white">
+      <Popover.Trigger class="inline-flex h-8 items-center gap-2 border border-neutral-950 bg-white px-3 text-sm text-neutral-950 select-none hover:bg-neutral-100 active:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:active:bg-neutral-700 dark:focus-visible:outline-white">
         <span>{date() ? formatCalendarDate(date()!) : 'Pick a date'}</span>
       </Popover.Trigger>
 
       <Popover.Portal>
         <Popover.Positioner sideOffset={8} align="start">
-          <Popover.Popup class="rounded-lg border border-neutral-200 bg-white p-4 shadow-lg dark:border-neutral-800 dark:bg-neutral-950">
+          <Popover.Popup class="border border-neutral-950 bg-white p-4 text-neutral-950 outline-none dark:border-white dark:bg-neutral-950 dark:text-white">
             <Calendar.Root
               today={TODAY}
               locale="en-US"
@@ -797,7 +804,7 @@ export function CalendarDatePickerDemo() {
                 <>
                   <Calendar.Header class="mb-3 flex items-center justify-between gap-2">
                     <Calendar.PrevTrigger class={NAV_BTN}>‹</Calendar.PrevTrigger>
-                    <Calendar.Heading class="text-sm font-semibold text-neutral-900 dark:text-neutral-100" />
+                    <Calendar.Heading class="text-sm font-bold text-neutral-950 dark:text-white" />
                     <Calendar.NextTrigger class={NAV_BTN}>›</Calendar.NextTrigger>
                   </Calendar.Header>
 
