@@ -6,7 +6,7 @@ const LINK_CLASS =
 
 export function PaginationLinksDemo() {
   return (
-    <Pagination.Root total={80} defaultPage={2} fixedItems getHref={(page) => `#page-${page}`}>
+    <Pagination.Root total={80} defaultPage={2} getHref={(page) => `#page-${page}`}>
       <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
         <li>
           <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>

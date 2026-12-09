@@ -260,7 +260,6 @@ describe('<Pagination.Root />', () => {
     renderPagination({
       total: 50,
       defaultPage: 1,
-      fixedItems: true,
       getHref: (page) => `#page-${page}`,
       onPageChange,
     })
@@ -290,13 +289,12 @@ describe('<Pagination.Root />', () => {
     expect(screen.getByRole('link', { name: 'Next' }).getAttribute('href')).toBe('#page-4')
   })
 
-  it('renders ellipses with aria-hidden="true" and respects boundaryCount / fixedItems', () => {
+  it('renders ellipses with aria-hidden="true" and respects boundaryCount', () => {
     const { container } = renderPagination({
       total: 100,
       defaultPage: 5,
       siblingCount: 1,
       boundaryCount: 1,
-      fixedItems: true,
     })
 
     const ellipses = container.querySelectorAll('span[aria-hidden="true"]')

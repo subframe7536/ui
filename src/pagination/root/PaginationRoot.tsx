@@ -16,7 +16,6 @@ import {
   MAX_SIBLING_COUNT,
   normalizeInteger,
 } from '../utils/range'
-import type { PaginationFixedItems } from '../utils/range'
 
 import { PaginationRootProvider } from './PaginationRootContext'
 import type {
@@ -121,12 +120,6 @@ export interface PaginationRootProps extends BaseUIComponentProps<'nav', Paginat
    */
   boundaryCount?: number | undefined
   /**
-   * Whether to keep the total number of rendered items constant to prevent layout shift.
-   * Passing `'no-ellipsis'` keeps a fixed item count without rendering ellipsis entries.
-   * @default false
-   */
-  fixedItems?: PaginationFixedItems | undefined
-  /**
    * Whether the component should ignore user interaction.
    * @default false
    */
@@ -151,7 +144,6 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
   const boundaryCount = createMemo(() =>
     normalizeInteger(props.boundaryCount, 1, 0, MAX_BOUNDARY_COUNT),
   )
-  const fixedItems = (): PaginationFixedItems => props.fixedItems ?? false
 
   const [pageSize, setRawPageSize] = createControllableValue<
     number,
@@ -190,7 +182,6 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
         totalPages: totalPages(),
         siblingCount: siblingCount(),
         boundaryCount: boundaryCount(),
-        fixedItems: fixedItems(),
       }),
     { equals: arePaginationEntriesEqual },
   )
@@ -308,7 +299,6 @@ export function PaginationRoot(props: PaginationRootProps): JSX.Element {
     'getHref',
     'siblingCount',
     'boundaryCount',
-    'fixedItems',
     'disabled',
     'actionsRef',
     'aria-label',

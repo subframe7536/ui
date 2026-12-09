@@ -6,7 +6,7 @@ const BUTTON_CLASS =
 
 export function PaginationDisabledDemo() {
   return (
-    <Pagination.Root total={80} defaultPage={3} fixedItems disabled>
+    <Pagination.Root total={80} defaultPage={3} disabled>
       <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
         <li>
           <Pagination.Previous class={BUTTON_CLASS}>

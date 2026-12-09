@@ -43,7 +43,6 @@ export function PaginationControlledDemo() {
         onPageChange={setPage}
         pageSize={pageSize()}
         onPageSizeChange={setPageSize}
-        fixedItems
       >
         <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
           <li>

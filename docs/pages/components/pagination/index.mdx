@@ -8,7 +8,6 @@ package: '@subf/ui/pagination'
 import { PaginationBasicDemo } from './demos/basic'
 import { PaginationControlledDemo } from './demos/controlled'
 import { PaginationDisabledDemo } from './demos/disabled'
-import { PaginationFixedItemsDemo } from './demos/fixed-items'
 import { PaginationLinksDemo } from './demos/links'
 
 <Demo preview={<PaginationBasicDemo />} title="Pagination.tsx" />
@@ -16,7 +15,6 @@ import { PaginationLinksDemo } from './demos/links'
 ## Usage guidelines
 
 - **Landmark label**: `Pagination.Root` renders a `<nav>` with `aria-label="Pagination"` by default. When placing multiple pagination controls on the same page, provide a distinct `aria-label` on each `Pagination.Root` so assistive technologies can differentiate them.
-- **Prevent layout shift with `fixedItems`**: Enable `fixedItems` (or `fixedItems="no-ellipsis"`) for large data sets so the number of rendered page items stays constant as the active page changes.
 - **Use `getHref` for URL-backed navigation**: Provide `getHref` on `Pagination.Root` when pages map to shareable URLs or routes. `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` automatically render as `<a>` elements, omit `href` with `aria-disabled="true"` when disabled, and let modified clicks (Ctrl/Cmd/Shift/Alt) open in a new tab.
 - **Reset or clamp `page` when filters or `pageSize` change**: `Pagination.Root` automatically clamps `page` to `[1, totalPages]` when `total` or `pageSize` shrinks, but in controlled mode you should also reset `page` to `1` (or clamp it) when filters or `pageSize` change so the displayed records stay in sync.
 - **Preserve list semantics**: Wrap `Pagination.Previous`, `Pagination.Item`, `Pagination.Ellipsis`, and `Pagination.Next` inside `<li>` elements within `Pagination.List` (`<ul>`) so screen readers announce the pagination structure accurately.
@@ -29,7 +27,7 @@ Import the component parts and compose them inside `Pagination.Root`:
 import { Pagination } from '@subf/ui/pagination'
 
 export default () => (
-  <Pagination.Root total={100} defaultPage={1} fixedItems>
+  <Pagination.Root total={100} defaultPage={1}>
     <Pagination.List>
       <li>
         <Pagination.Previous>Previous</Pagination.Previous>
@@ -60,12 +58,6 @@ export default () => (
 Control the active page and items per page externally with `page`, `onPageChange`, `pageSize`, and `onPageSizeChange`.
 
 <Demo preview={<PaginationControlledDemo />} title="PaginationControlled.tsx" />
-
-### Fixed items
-
-Switch `fixedItems` between `false` (compact), `true` (fixed slot count with ellipses), and `"no-ellipsis"` (fixed page window without ellipses). Use `siblingCount` and `boundaryCount` to tune visible ranges.
-
-<Demo preview={<PaginationFixedItemsDemo />} title="PaginationFixedItems.tsx" />
 
 ### Rendering as links
 

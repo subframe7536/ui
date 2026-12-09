@@ -7,12 +7,7 @@ export type * from './item/PaginationItem'
 export type * from './ellipsis/PaginationEllipsis'
 export type * from './previous/PaginationPrevious'
 export type * from './next/PaginationNext'
-export type {
-  PaginationEllipsisEntry,
-  PaginationEntry,
-  PaginationFixedItems,
-  PaginationPageEntry,
-} from './utils/range'
+export type { PaginationEllipsisEntry, PaginationEntry, PaginationPageEntry } from './utils/range'
 
 export * as PaginationRootDataAttributes from './root/PaginationRootDataAttributes'
 export * as PaginationItemDataAttributes from './item/PaginationItemDataAttributes'
