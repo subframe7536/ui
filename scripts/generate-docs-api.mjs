@@ -779,20 +779,22 @@ function extractPartDoc(partName, sourceFile, localSymbolName, indexNamespaces) 
 
   const { filePath, code, node, outerStart } = declInfo
 
-  // Handle hooks, factories, and Handle classes
-  if (partName === 'Handle' || partName.startsWith('create') || partName.startsWith('use')) {
-    if (node.type === 'ClassDeclaration') {
-      const jsdoc = extractJsDoc(code, outerStart)
-      return {
-        name: partName,
-        kind: 'class',
-        description: jsdoc.description,
-        props: [],
-        params: [],
-        dataAttributes: [],
-        cssVariables: [],
-      }
+  // Handle classes (e.g. Dialog.Handle, Popover.Handle)
+  if (node.type === 'ClassDeclaration') {
+    const jsdoc = extractJsDoc(code, outerStart)
+    return {
+      name: partName,
+      kind: 'class',
+      description: jsdoc.description,
+      props: [],
+      params: [],
+      dataAttributes: [],
+      cssVariables: [],
     }
+  }
+
+  // Handle hooks and factories (e.g. usePanel, createHandle)
+  if (partName.startsWith('create') || partName.startsWith('use')) {
     return extractFunctionDoc(declInfo, partName)
   }
 

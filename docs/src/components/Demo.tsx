@@ -117,12 +117,10 @@ export function Demo(props: DemoProps): JSX.Element {
       </div>
 
       <Show when={props.children}>
-        <div class="relative flex h-9 items-center justify-between gap-2 border-y border-[var(--color-border)] bg-[var(--color-content)] pr-1 text-sm leading-5 text-[var(--gray-t2)] select-none">
-          <div class="flex h-full min-w-0 items-end overflow-x-auto">
-            <div class="relative inline-flex h-full items-center border-r border-[var(--color-border)] bg-[var(--gray-s1)] px-3 font-mono text-sm leading-none text-[var(--color-foreground)] after:(content-[''] pointer-events-none absolute -bottom-px inset-x-0 h-px bg-[var(--gray-s1)])">
-              {props.title ?? 'index.tsx'}
-            </div>
-          </div>
+        <div class="flex h-9 items-center justify-between gap-2 border-y border-[var(--color-border)] bg-[var(--gray-s2)] pl-3 pr-1 text-sm leading-none text-[var(--gray-t2)] select-none">
+          <span class="min-w-0 truncate font-mono text-sm text-[var(--gray-t2)]">
+            {props.title ?? 'index.tsx'}
+          </span>
           <Show when={props.code}>
             <button
               type="button"

@@ -120,6 +120,9 @@
       "radio-group": [
         "./dist/radio-group.d.mts"
       ],
+      "resizable": [
+        "./dist/resizable.d.mts"
+      ],
       "scroll-area": [
         "./dist/scroll-area.d.mts"
       ],
@@ -316,6 +319,11 @@
       "types": "./dist/radio-group.d.mts",
       "solid": "./dist/radio-group.jsx",
       "default": "./dist/radio-group.mjs"
+    },
+    "./resizable": {
+      "types": "./dist/resizable.d.mts",
+      "solid": "./dist/resizable.jsx",
+      "default": "./dist/resizable.mjs"
     },
     "./scroll-area": {
       "types": "./dist/scroll-area.d.mts",
