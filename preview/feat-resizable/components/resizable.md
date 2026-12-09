@@ -15,9 +15,12 @@ A split layout of draggable, keyboard-accessible panels for multi-pane interface
 ```tsx title="Resizable.tsx"
 import { Resizable } from '@subf/ui/resizable'
 
+const HANDLE_CLASS =
+  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white"
+
 export function ResizableBasicDemo() {
   return (
-    <div class="h-48 w-full max-w-lg border border-neutral-300 dark:border-neutral-700">
+    <div class="h-48 w-full max-w-lg overflow-hidden border border-neutral-300 dark:border-neutral-700">
       <Resizable.Root defaultValue={{ sidebar: 35, content: 65 }} class="h-full w-full">
         <Resizable.Panel
           id="sidebar"
@@ -26,7 +29,7 @@ export function ResizableBasicDemo() {
         >
           Sidebar
         </Resizable.Panel>
-        <Resizable.Handle class="w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white" />
+        <Resizable.Handle class={HANDLE_CLASS} />
         <Resizable.Panel
           id="content"
           min={30}
@@ -62,12 +65,215 @@ export default () => (
 
 ## Examples
 
+### Vertical orientation
+
+Set `orientation="vertical"` on `Resizable.Root` to stack panels vertically.
+
+```tsx title="ResizableVertical.tsx"
+import { Resizable } from '@subf/ui/resizable'
+
+const VERTICAL_HANDLE_CLASS =
+  "h-1.5 shrink-0 cursor-row-resize bg-neutral-200 transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white"
+
+export function ResizableVerticalDemo() {
+  return (
+    <div class="h-64 w-full max-w-lg overflow-hidden border border-neutral-300 dark:border-neutral-700">
+      <Resizable.Root
+        orientation="vertical"
+        defaultValue={{ top: 40, bottom: 60 }}
+        class="h-full w-full"
+      >
+        <Resizable.Panel
+          id="top"
+          min={20}
+          class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+        >
+          Top
+        </Resizable.Panel>
+        <Resizable.Handle class={VERTICAL_HANDLE_CLASS} />
+        <Resizable.Panel
+          id="bottom"
+          min={20}
+          class="flex items-center justify-center bg-white text-sm font-medium text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+        >
+          Bottom
+        </Resizable.Panel>
+      </Resizable.Root>
+    </div>
+  )
+}
+```
+
+### Three panels
+
+Add multiple `Resizable.Panel` and `Resizable.Handle` pairs inside `Resizable.Root`.
+
+```tsx title="ResizableThreePanels.tsx"
+import { Resizable } from '@subf/ui/resizable'
+
+const HANDLE_CLASS =
+  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white"
+
+export function ResizableThreePanelsDemo() {
+  return (
+    <div class="h-48 w-full max-w-lg overflow-hidden border border-neutral-300 dark:border-neutral-700">
+      <Resizable.Root defaultValue={{ left: 25, center: 50, right: 25 }} class="h-full w-full">
+        <Resizable.Panel
+          id="left"
+          min={15}
+          class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+        >
+          Left
+        </Resizable.Panel>
+        <Resizable.Handle class={HANDLE_CLASS} />
+        <Resizable.Panel
+          id="center"
+          min={20}
+          class="flex items-center justify-center bg-white text-sm font-medium text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+        >
+          Center
+        </Resizable.Panel>
+        <Resizable.Handle class={HANDLE_CLASS} />
+        <Resizable.Panel
+          id="right"
+          min={15}
+          class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+        >
+          Right
+        </Resizable.Panel>
+      </Resizable.Root>
+    </div>
+  )
+}
+```
+
+### Min and max constraints
+
+Use `min` and `max` percentages on `Resizable.Panel` to bound how far a panel can shrink or grow.
+
+```tsx title="ResizableMinMax.tsx"
+import { Resizable } from '@subf/ui/resizable'
+import { Show } from 'solid-js'
+
+const HANDLE_CLASS =
+  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white"
+
+function PanelSizeLabel(props: { label: string; hint?: string }) {
+  const panel = Resizable.usePanel()
+
+  return (
+    <div class="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center">
+      <span class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+        {props.label} ({Math.round(panel.size())}%)
+      </span>
+      <Show when={props.hint}>
+        <span class="text-xs text-neutral-500 dark:text-neutral-400">{props.hint}</span>
+      </Show>
+    </div>
+  )
+}
+
+export function ResizableMinMaxDemo() {
+  return (
+    <div class="h-48 w-full max-w-lg overflow-hidden border border-neutral-300 dark:border-neutral-700">
+      <Resizable.Root defaultValue={{ constrained: 35, flexible: 65 }} class="h-full w-full">
+        <Resizable.Panel
+          id="constrained"
+          min={20}
+          max={50}
+          class="bg-neutral-50 dark:bg-neutral-900"
+        >
+          <PanelSizeLabel label="Panel A" hint="min 20% / max 50%" />
+        </Resizable.Panel>
+        <Resizable.Handle class={HANDLE_CLASS} />
+        <Resizable.Panel id="flexible" min={30} class="bg-white dark:bg-neutral-950">
+          <PanelSizeLabel label="Panel B" hint="min 30%" />
+        </Resizable.Panel>
+      </Resizable.Root>
+    </div>
+  )
+}
+```
+
+### Controlled layout
+
+Control panel sizes externally with `value` and `onValueChange`.
+
+```tsx title="ResizableControlled.tsx"
+import { Resizable } from '@subf/ui/resizable'
+import type { ResizableLayout } from '@subf/ui/resizable'
+import { createSignal } from 'solid-js'
+
+const HANDLE_CLASS =
+  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white"
+
+const BUTTON_CLASS =
+  'border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800'
+
+export function ResizableControlledDemo() {
+  const [layout, setLayout] = createSignal<ResizableLayout>({ editor: 40, preview: 60 })
+
+  return (
+    <div class="flex w-full max-w-lg flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class={BUTTON_CLASS}
+          onClick={() => setLayout({ editor: 30, preview: 70 })}
+        >
+          30 / 70
+        </button>
+        <button
+          type="button"
+          class={BUTTON_CLASS}
+          onClick={() => setLayout({ editor: 50, preview: 50 })}
+        >
+          50 / 50
+        </button>
+        <button
+          type="button"
+          class={BUTTON_CLASS}
+          onClick={() => setLayout({ editor: 70, preview: 30 })}
+        >
+          70 / 30
+        </button>
+        <span class="ml-auto text-xs text-neutral-500 dark:text-neutral-400">
+          {Math.round(layout().editor ?? 0)}% / {Math.round(layout().preview ?? 0)}%
+        </span>
+      </div>
+      <div class="h-48 w-full overflow-hidden border border-neutral-300 dark:border-neutral-700">
+        <Resizable.Root value={layout()} onValueChange={setLayout} class="h-full w-full">
+          <Resizable.Panel
+            id="editor"
+            min={20}
+            class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+          >
+            Editor
+          </Resizable.Panel>
+          <Resizable.Handle class={HANDLE_CLASS} />
+          <Resizable.Panel
+            id="preview"
+            min={20}
+            class="flex items-center justify-center bg-white text-sm font-medium text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+          >
+            Preview
+          </Resizable.Panel>
+        </Resizable.Root>
+      </div>
+    </div>
+  )
+}
+```
+
 ### Collapsible panel
 
 Set `collapsible` on a `Resizable.Panel` to allow collapsing it by dragging past the midpoint between `min` and `collapsedSize`, pressing `Enter` on a neighboring handle, or calling `Resizable.usePanel()`.
 
 ```tsx title="ResizableCollapsible.tsx"
 import { Resizable } from '@subf/ui/resizable'
+
+const HANDLE_CLASS =
+  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white"
 
 function CollapsibleSidebar() {
   const panel = Resizable.usePanel()
@@ -90,7 +296,7 @@ function CollapsibleSidebar() {
 
 export function ResizableCollapsibleDemo() {
   return (
-    <div class="h-48 w-full max-w-lg border border-neutral-300 dark:border-neutral-700">
+    <div class="h-48 w-full max-w-lg overflow-hidden border border-neutral-300 dark:border-neutral-700">
       <Resizable.Root defaultValue={{ nav: 30, main: 70 }} class="h-full w-full">
         <Resizable.Panel
           id="nav"
@@ -101,13 +307,67 @@ export function ResizableCollapsibleDemo() {
         >
           <CollapsibleSidebar />
         </Resizable.Panel>
-        <Resizable.Handle class="w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors hover:bg-neutral-400 data-[active]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:focus-visible:outline-white" />
+        <Resizable.Handle class={HANDLE_CLASS} />
         <Resizable.Panel
           id="main"
           min={30}
           class="flex items-center justify-center bg-white text-sm font-medium text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
         >
           Main
+        </Resizable.Panel>
+      </Resizable.Root>
+    </div>
+  )
+}
+```
+
+### Nested layout
+
+Nest a `Resizable.Root` inside any `Resizable.Panel` to compose multi-axis layouts. Pass `intersection` to `Resizable.Handle` so dragging the junction resizes both axes at once.
+
+```tsx title="ResizableNested.tsx"
+import { Resizable } from '@subf/ui/resizable'
+
+const HORIZONTAL_HANDLE_CLASS =
+  "w-1.5 shrink-0 cursor-col-resize bg-neutral-200 transition-colors after:absolute after:-inset-x-2 after:inset-y-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 data-[cross]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:data-[cross]:bg-neutral-400 dark:focus-visible:outline-white"
+
+const VERTICAL_HANDLE_CLASS =
+  "h-1.5 shrink-0 cursor-row-resize bg-neutral-200 transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] hover:bg-neutral-400 data-[active]:bg-neutral-500 data-[cross]:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:bg-neutral-800 dark:hover:bg-neutral-600 dark:data-[active]:bg-neutral-400 dark:data-[cross]:bg-neutral-400 dark:focus-visible:outline-white"
+
+export function ResizableNestedDemo() {
+  return (
+    <div class="h-64 w-full max-w-lg overflow-hidden border border-neutral-300 dark:border-neutral-700">
+      <Resizable.Root defaultValue={{ explorer: 32, workspace: 68 }} class="h-full w-full">
+        <Resizable.Panel
+          id="explorer"
+          min={20}
+          class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+        >
+          Explorer
+        </Resizable.Panel>
+        <Resizable.Handle intersection class={HORIZONTAL_HANDLE_CLASS} />
+        <Resizable.Panel id="workspace" min={35} class="overflow-hidden">
+          <Resizable.Root
+            orientation="vertical"
+            defaultValue={{ editor: 60, terminal: 40 }}
+            class="h-full w-full"
+          >
+            <Resizable.Panel
+              id="editor"
+              min={25}
+              class="flex items-center justify-center bg-white text-sm font-medium text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+            >
+              Editor
+            </Resizable.Panel>
+            <Resizable.Handle intersection class={VERTICAL_HANDLE_CLASS} />
+            <Resizable.Panel
+              id="terminal"
+              min={20}
+              class="flex items-center justify-center bg-neutral-50 text-sm font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+            >
+              Terminal
+            </Resizable.Panel>
+          </Resizable.Root>
         </Resizable.Panel>
       </Resizable.Root>
     </div>
