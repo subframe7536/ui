@@ -20,7 +20,7 @@ export default defineConfig({
         replacement: path.resolve('node_modules/@solidjs/testing-library/dist/index.js'),
       },
     ],
-    dedupe: ['solid-js', '@solidjs/web'],
+    dedupe: ['solid-js', '@solidjs/web', '@solidjs/router'],
   },
   plugins: [solid({ solid: { hydratable: true } })],
   test: {
@@ -28,5 +28,10 @@ export default defineConfig({
     include: ['scripts/docs-console.test.tsx'],
     setupFiles: ['./src/test-util/jsdom-exit-animation.ts'],
     globals: true,
+    server: {
+      deps: {
+        inline: ['@solidjs/router'],
+      },
+    },
   },
 })

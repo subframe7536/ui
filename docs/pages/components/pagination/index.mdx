@@ -1,0 +1,100 @@
+---
+title: Pagination
+description: A headless pagination primitive for navigating paged data sets with customizable range truncation.
+section: Components
+package: '@subf/ui/pagination'
+---
+
+import { PaginationBasicDemo } from './demos/basic'
+import { PaginationControlledDemo } from './demos/controlled'
+import { PaginationDisabledDemo } from './demos/disabled'
+import { PaginationLinksDemo } from './demos/links'
+
+<Demo preview={<PaginationBasicDemo />} title="Pagination.tsx" />
+
+## Usage guidelines
+
+- **Landmark label**: `Pagination.Root` renders a `<nav>` with `aria-label="Pagination"` by default. When placing multiple pagination controls on the same page, provide a distinct `aria-label` on each `Pagination.Root` so assistive technologies can differentiate them.
+- **Use `getHref` for URL-backed navigation**: Provide `getHref` on `Pagination.Root` when pages map to shareable URLs or routes. `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` automatically render as `<a>` elements, omit `href` with `aria-disabled="true"` when disabled, and let modified clicks (Ctrl/Cmd/Shift/Alt) open in a new tab.
+- **Reset or clamp `page` when filters or `pageSize` change**: `Pagination.Root` automatically clamps `page` to `[1, totalPages]` when `total` or `pageSize` shrinks, but in controlled mode you should also reset `page` to `1` (or clamp it) when filters or `pageSize` change so the displayed records stay in sync.
+- **Optional list semantics**: `Pagination.List` renders a `<div>` by default so pagination controls can be placed directly inside it without extra `<li>` wrappers. If you prefer `<ul>` list semantics, pass `render={(props) => <ul {...props} />}` and wrap each entry in an `<li>`.
+
+## Anatomy
+
+Import the component parts and compose them inside `Pagination.Root`:
+
+```tsx title="Anatomy"
+import { Pagination } from '@subf/ui/pagination'
+import { Show } from 'solid-js'
+
+export default () => (
+  <Pagination.Root total={100} defaultPage={1}>
+    <Pagination.List>
+      <Pagination.Previous>Previous</Pagination.Previous>
+      <Pagination.Items>
+        {(item) => (
+          <Show
+            when={item.type === 'page' ? item : undefined}
+            fallback={<Pagination.Ellipsis>…</Pagination.Ellipsis>}
+          >
+            {(entry) => <Pagination.Item page={entry().page}>{entry().page}</Pagination.Item>}
+          </Show>
+        )}
+      </Pagination.Items>
+      <Pagination.Next>Next</Pagination.Next>
+    </Pagination.List>
+  </Pagination.Root>
+)
+```
+
+## Examples
+
+### Controlled page and page size
+
+Control the active page and items per page externally with `createSignal`, passing reactive values via `page={page()}`, `onPageChange`, `pageSize={pageSize()}`, and `onPageSizeChange`.
+
+<Demo preview={<PaginationControlledDemo />} title="PaginationControlled.tsx" />
+
+### Rendering as links
+
+Provide `getHref` on `Pagination.Root` to render `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` as plain `<a>` elements, which `@solidjs/router` 2 intercepts automatically via click delegation. Sync the active `page` with `useSearchParams()` and add the `noscroll` attribute via `render={(props) => <a {...props} noscroll />}` to preserve scroll position across page changes.
+
+<Demo preview={<PaginationLinksDemo />} title="PaginationLinks.tsx" />
+
+### Disabled
+
+Set `disabled` on `Pagination.Root` to disable all page items and navigation controls.
+
+<Demo preview={<PaginationDisabledDemo />} title="PaginationDisabled.tsx" />
+
+## API reference
+
+import { TypesPagination } from './types'
+
+### Root
+
+<TypesPagination.Root />
+
+### List
+
+<TypesPagination.List />
+
+### Items
+
+<TypesPagination.Items />
+
+### Item
+
+<TypesPagination.Item />
+
+### Ellipsis
+
+<TypesPagination.Ellipsis />
+
+### Previous
+
+<TypesPagination.Previous />
+
+### Next
+
+<TypesPagination.Next />

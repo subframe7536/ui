@@ -1,0 +1,141 @@
+import type { JSX } from '@solidjs/web'
+import { omit } from 'solid-js'
+
+import { createButtonBehavior } from '../../internals/button-behavior'
+import { composeHandlers } from '../../internals/events'
+import { REASONS } from '../../internals/reasons'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
+import { usePaginationRootContext } from '../root/PaginationRootContext'
+
+export interface PaginationNextState extends Record<string, unknown> {
+  /**
+   * Whether the next page trigger is disabled.
+   */
+  disabled: boolean
+}
+
+export interface PaginationNextProps
+  extends NativeButtonProps, BaseUIComponentProps<'button', PaginationNextState> {
+  /**
+   * Whether the button should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Whether the button remains focusable when disabled.
+   * @default false
+   */
+  focusableWhenDisabled?: boolean | undefined
+}
+
+function isModifiedClick(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
+}
+
+/**
+ * A button or link that navigates to the next page.
+ * Renders a `<button>` element, or an `<a>` element when `getHref` is provided on `Pagination.Root`.
+ */
+export function PaginationNext(props: PaginationNextProps): JSX.Element {
+  const root = usePaginationRootContext()
+
+  const isDisabled = () =>
+    Boolean(props.disabled) || root.disabled() || root.page() >= root.totalPages()
+  const isLink = () => Boolean(root.getHref())
+  const href = () => {
+    if (isDisabled()) {
+      return undefined
+    }
+    return root.getHref()?.(root.page() + 1)
+  }
+  const focusableWhenDisabled = () => Boolean(props.focusableWhenDisabled)
+  const isNativeButton = () => props.nativeButton ?? true
+
+  const behavior = createButtonBehavior({
+    disabled: isDisabled,
+    focusableWhenDisabled,
+    nativeButton: () => isLink() || isNativeButton(),
+    tabIndex: () => props.tabindex,
+    type: () => props.type,
+  })
+
+  const handleClick = (event: MouseEvent): void => {
+    behavior.handleClick(event, (ev) => {
+      if (isLink() && isModifiedClick(ev)) {
+        return
+      }
+      root.selectPage(
+        root.page() + 1,
+        REASONS.triggerPress,
+        ev,
+        ev.currentTarget instanceof Element ? ev.currentTarget : undefined,
+      )
+    })
+  }
+
+  const state: PaginationNextState = {
+    get disabled() {
+      return isDisabled()
+    },
+  }
+
+  const rest = omit(
+    props,
+    'nativeButton',
+    'disabled',
+    'focusableWhenDisabled',
+    'type',
+    'tabindex',
+    'onClick',
+    'onKeyDown',
+    'onKeyUp',
+  )
+
+  const linkTabIndex = () => {
+    if (!isDisabled()) {
+      return props.tabindex
+    }
+    return focusableWhenDisabled() ? (props.tabindex ?? 0) : undefined
+  }
+
+  return (
+    <Render
+      defaultTag={(isLink() ? 'a' : 'button') as 'button'}
+      state={state}
+      type={isLink() ? undefined : behavior.type()}
+      role={isLink() ? (isDisabled() ? 'link' : undefined) : behavior.role()}
+      disabled={isLink() ? undefined : behavior.disabled()}
+      aria-disabled={isLink() ? (isDisabled() ? 'true' : undefined) : behavior.ariaDisabled()}
+      data-disabled={behavior.dataDisabled()}
+      tabindex={isLink() ? linkTabIndex() : behavior.tabIndex()}
+      {...(href() !== undefined ? { href: href() } : {})}
+      {...rest}
+      onClick={(event) => {
+        if (isDisabled()) {
+          event.preventDefault()
+          return
+        }
+        composeHandlers(props.onClick, handleClick)(event)
+      }}
+      onKeyDown={(event) => {
+        if (isDisabled()) {
+          behavior.handleKeyDown(event)
+          return
+        }
+        composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
+      }}
+      onKeyUp={(event) => {
+        if (isDisabled()) {
+          return
+        }
+        composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)
+      }}
+    />
+  )
+}
+
+export namespace PaginationNext {
+  export type State = PaginationNextState
+  export type Props = PaginationNextProps
+}
