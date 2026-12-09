@@ -366,4 +366,48 @@ describe('<Tree.Root />', () => {
     fireEvent.keyDown(alpha, { key: 'ArrowDown' })
     expect(document.activeElement).toBe(gamma)
   })
+
+  it('prevents text selection on rapid/shift mousedown and isolates parent selection/focus from expanded children', () => {
+    const { container } = render(() => (
+      <Tree.Root
+        aria-label="Files"
+        items={SAMPLE_TREE}
+        getKey={(node) => node.id}
+        getChildren={(node) => node.children}
+        getItemLabel={(node) => node.name}
+      />
+    ))
+
+    const src = getTreeItem(container, 'src')
+    const doubleClickDown = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+      detail: 2,
+    })
+    src.dispatchEvent(doubleClickDown)
+    expect(doubleClickDown.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(src)
+
+    const shiftDown = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+      shiftKey: true,
+      detail: 1,
+    })
+    src.dispatchEvent(shiftDown)
+    expect(shiftDown.defaultPrevented).toBe(true)
+
+    // Clicking expands src while selecting and focusing only src, not its children
+    fireEvent.click(src)
+    expect(src.hasAttribute('data-expanded')).toBe(true)
+    expect(src.hasAttribute('data-selected')).toBe(true)
+    expect(src.hasAttribute('data-focused')).toBe(true)
+
+    const components = getTreeItem(container, 'components')
+    const index = getTreeItem(container, 'index.ts')
+    expect(components.hasAttribute('data-selected')).toBe(false)
+    expect(components.hasAttribute('data-focused')).toBe(false)
+    expect(index.hasAttribute('data-selected')).toBe(false)
+    expect(index.hasAttribute('data-focused')).toBe(false)
+  })
 })

@@ -140,11 +140,12 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
   }
 
   const onInternalMouseDown = (event: MouseEvent) => {
+    if (!belongsToItem(event) || props.item.disabled || isFromDescendant(event, ACTION_SELECTOR)) {
+      return
+    }
     if (
-      belongsToItem(event) &&
-      !props.item.disabled &&
-      isFromDescendant(event, POINTER_FOCUS_SELECTOR) &&
-      !isFromDescendant(event, ACTION_SELECTOR)
+      isFromDescendant(event, POINTER_FOCUS_SELECTOR) ||
+      (!isFromDescendant(event, INTERACTIVE_SELECTOR) && (event.detail > 1 || event.shiftKey))
     ) {
       event.preventDefault()
       if (event.currentTarget instanceof HTMLElement) {
