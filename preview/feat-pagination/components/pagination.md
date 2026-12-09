@@ -22,37 +22,31 @@ const BUTTON_CLASS =
 export function PaginationBasicDemo() {
   return (
     <Pagination.Root total={100} defaultPage={1}>
-      <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
-        <li>
-          <Pagination.Previous class={BUTTON_CLASS}>
-            <ChevronLeftIcon />
-            <span class="sr-only sm:not-sr-only">Prev</span>
-          </Pagination.Previous>
-        </li>
+      <Pagination.List class="flex flex-wrap items-center justify-center gap-1">
+        <Pagination.Previous class={BUTTON_CLASS}>
+          <ChevronLeftIcon />
+          <span class="sr-only sm:not-sr-only">Prev</span>
+        </Pagination.Previous>
         <Pagination.Items>
           {(item) => (
-            <li>
-              <Show
-                when={item.type === 'page'}
-                fallback={
-                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
-                    …
-                  </Pagination.Ellipsis>
-                }
-              >
-                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                  {item.page}
-                </Pagination.Item>
-              </Show>
-            </li>
+            <Show
+              when={item.type === 'page'}
+              fallback={
+                <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
+                  …
+                </Pagination.Ellipsis>
+              }
+            >
+              <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                {item.page}
+              </Pagination.Item>
+            </Show>
           )}
         </Pagination.Items>
-        <li>
-          <Pagination.Next class={BUTTON_CLASS}>
-            <span class="sr-only sm:not-sr-only">Next</span>
-            <ChevronRightIcon />
-          </Pagination.Next>
-        </li>
+        <Pagination.Next class={BUTTON_CLASS}>
+          <span class="sr-only sm:not-sr-only">Next</span>
+          <ChevronRightIcon />
+        </Pagination.Next>
       </Pagination.List>
     </Pagination.Root>
   )
@@ -102,7 +96,7 @@ function ChevronRightIcon() {
 - **Landmark label**: `Pagination.Root` renders a `<nav>` with `aria-label="Pagination"` by default. When placing multiple pagination controls on the same page, provide a distinct `aria-label` on each `Pagination.Root` so assistive technologies can differentiate them.
 - **Use `getHref` for URL-backed navigation**: Provide `getHref` on `Pagination.Root` when pages map to shareable URLs or routes. `Pagination.Item`, `Pagination.Previous`, and `Pagination.Next` automatically render as `<a>` elements, omit `href` with `aria-disabled="true"` when disabled, and let modified clicks (Ctrl/Cmd/Shift/Alt) open in a new tab.
 - **Reset or clamp `page` when filters or `pageSize` change**: `Pagination.Root` automatically clamps `page` to `[1, totalPages]` when `total` or `pageSize` shrinks, but in controlled mode you should also reset `page` to `1` (or clamp it) when filters or `pageSize` change so the displayed records stay in sync.
-- **Preserve list semantics**: Wrap `Pagination.Previous`, `Pagination.Item`, `Pagination.Ellipsis`, and `Pagination.Next` inside `<li>` elements within `Pagination.List` (`<ul>`) so screen readers announce the pagination structure accurately.
+- **Optional list semantics**: `Pagination.List` renders a `<div>` by default so pagination controls can be placed directly inside it without extra `<li>` wrappers. If you prefer `<ul>` list semantics, pass `render={<ul />}` and wrap each entry in an `<li>`.
 
 ## Anatomy
 
@@ -114,23 +108,17 @@ import { Pagination } from '@subf/ui/pagination'
 export default () => (
   <Pagination.Root total={100} defaultPage={1}>
     <Pagination.List>
-      <li>
-        <Pagination.Previous>Previous</Pagination.Previous>
-      </li>
+      <Pagination.Previous>Previous</Pagination.Previous>
       <Pagination.Items>
-        {(item) => (
-          <li>
-            {item.type === 'page' ? (
-              <Pagination.Item page={item.page}>{item.page}</Pagination.Item>
-            ) : (
-              <Pagination.Ellipsis>…</Pagination.Ellipsis>
-            )}
-          </li>
-        )}
+        {(item) =>
+          item.type === 'page' ? (
+            <Pagination.Item page={item.page}>{item.page}</Pagination.Item>
+          ) : (
+            <Pagination.Ellipsis>…</Pagination.Ellipsis>
+          )
+        }
       </Pagination.Items>
-      <li>
-        <Pagination.Next>Next</Pagination.Next>
-      </li>
+      <Pagination.Next>Next</Pagination.Next>
     </Pagination.List>
   </Pagination.Root>
 )
@@ -189,37 +177,31 @@ export function PaginationControlledDemo() {
         pageSize={pageSize()}
         onPageSizeChange={setPageSize}
       >
-        <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
-          <li>
-            <Pagination.Previous class={BUTTON_CLASS}>
-              <ChevronLeftIcon />
-              <span class="sr-only sm:not-sr-only">Prev</span>
-            </Pagination.Previous>
-          </li>
+        <Pagination.List class="flex flex-wrap items-center justify-center gap-1">
+          <Pagination.Previous class={BUTTON_CLASS}>
+            <ChevronLeftIcon />
+            <span class="sr-only sm:not-sr-only">Prev</span>
+          </Pagination.Previous>
           <Pagination.Items>
             {(item) => (
-              <li>
-                <Show
-                  when={item.type === 'page'}
-                  fallback={
-                    <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
-                      …
-                    </Pagination.Ellipsis>
-                  }
-                >
-                  <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                    {item.page}
-                  </Pagination.Item>
-                </Show>
-              </li>
+              <Show
+                when={item.type === 'page'}
+                fallback={
+                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
+                    …
+                  </Pagination.Ellipsis>
+                }
+              >
+                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                  {item.page}
+                </Pagination.Item>
+              </Show>
             )}
           </Pagination.Items>
-          <li>
-            <Pagination.Next class={BUTTON_CLASS}>
-              <span class="sr-only sm:not-sr-only">Next</span>
-              <ChevronRightIcon />
-            </Pagination.Next>
-          </li>
+          <Pagination.Next class={BUTTON_CLASS}>
+            <span class="sr-only sm:not-sr-only">Next</span>
+            <ChevronRightIcon />
+          </Pagination.Next>
         </Pagination.List>
       </Pagination.Root>
     </div>
@@ -279,41 +261,35 @@ const LINK_CLASS =
 export function PaginationLinksDemo() {
   return (
     <Pagination.Root total={80} defaultPage={2} getHref={(page) => `#page-${page}`}>
-      <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
-        <li>
-          <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
-            <ChevronLeftIcon />
-            <span class="sr-only sm:not-sr-only">Prev</span>
-          </Pagination.Previous>
-        </li>
+      <Pagination.List class="flex flex-wrap items-center justify-center gap-1">
+        <Pagination.Previous class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+          <ChevronLeftIcon />
+          <span class="sr-only sm:not-sr-only">Prev</span>
+        </Pagination.Previous>
         <Pagination.Items>
           {(item) => (
-            <li>
-              <Show
-                when={item.type === 'page'}
-                fallback={
-                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
-                    …
-                  </Pagination.Ellipsis>
-                }
+            <Show
+              when={item.type === 'page'}
+              fallback={
+                <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
+                  …
+                </Pagination.Ellipsis>
+              }
+            >
+              <Pagination.Item
+                page={item.page}
+                class={LINK_CLASS}
+                onClick={(event) => event.preventDefault()}
               >
-                <Pagination.Item
-                  page={item.page}
-                  class={LINK_CLASS}
-                  onClick={(event) => event.preventDefault()}
-                >
-                  {item.page}
-                </Pagination.Item>
-              </Show>
-            </li>
+                {item.page}
+              </Pagination.Item>
+            </Show>
           )}
         </Pagination.Items>
-        <li>
-          <Pagination.Next class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
-            <span class="sr-only sm:not-sr-only">Next</span>
-            <ChevronRightIcon />
-          </Pagination.Next>
-        </li>
+        <Pagination.Next class={LINK_CLASS} onClick={(event) => event.preventDefault()}>
+          <span class="sr-only sm:not-sr-only">Next</span>
+          <ChevronRightIcon />
+        </Pagination.Next>
       </Pagination.List>
     </Pagination.Root>
   )
@@ -372,37 +348,31 @@ const BUTTON_CLASS =
 export function PaginationDisabledDemo() {
   return (
     <Pagination.Root total={80} defaultPage={3} disabled>
-      <Pagination.List class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
-        <li>
-          <Pagination.Previous class={BUTTON_CLASS}>
-            <ChevronLeftIcon />
-            <span class="sr-only sm:not-sr-only">Prev</span>
-          </Pagination.Previous>
-        </li>
+      <Pagination.List class="flex flex-wrap items-center justify-center gap-1">
+        <Pagination.Previous class={BUTTON_CLASS}>
+          <ChevronLeftIcon />
+          <span class="sr-only sm:not-sr-only">Prev</span>
+        </Pagination.Previous>
         <Pagination.Items>
           {(item) => (
-            <li>
-              <Show
-                when={item.type === 'page'}
-                fallback={
-                  <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
-                    …
-                  </Pagination.Ellipsis>
-                }
-              >
-                <Pagination.Item page={item.page} class={BUTTON_CLASS}>
-                  {item.page}
-                </Pagination.Item>
-              </Show>
-            </li>
+            <Show
+              when={item.type === 'page'}
+              fallback={
+                <Pagination.Ellipsis class="inline-flex h-7 w-6 shrink-0 items-center justify-center text-xs text-neutral-500 select-none sm:h-8 sm:w-8 sm:text-sm dark:text-neutral-400">
+                  …
+                </Pagination.Ellipsis>
+              }
+            >
+              <Pagination.Item page={item.page} class={BUTTON_CLASS}>
+                {item.page}
+              </Pagination.Item>
+            </Show>
           )}
         </Pagination.Items>
-        <li>
-          <Pagination.Next class={BUTTON_CLASS}>
-            <span class="sr-only sm:not-sr-only">Next</span>
-            <ChevronRightIcon />
-          </Pagination.Next>
-        </li>
+        <Pagination.Next class={BUTTON_CLASS}>
+          <span class="sr-only sm:not-sr-only">Next</span>
+          <ChevronRightIcon />
+        </Pagination.Next>
       </Pagination.List>
     </Pagination.Root>
   )
@@ -483,7 +453,7 @@ Renders a `<nav>` element.
 ### List
 
 Contains the list of pagination controls and page items.
-Renders a `<ul>` element.
+Renders a `<div>` element.
 
 **List Props:**
 
