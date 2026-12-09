@@ -1,0 +1,1 @@
+import{t as e}from"./create-context-provider-CgnPIOZx.js";var[t,n]=e(`FieldsetRoot`);export{n,t};
