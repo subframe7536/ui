@@ -30,7 +30,14 @@ export interface TreeItemCheckboxState extends Record<string, unknown> {
 export interface TreeItemCheckboxProps extends BaseUIComponentProps<
   'button',
   TreeItemCheckbox.State
-> {}
+> {
+  /**
+   * Whether the component renders a native `<button>` element.
+   * Set to `false` when rendering a non-button element via `render`.
+   * @default true
+   */
+  nativeButton?: boolean | undefined
+}
 
 /**
  * Checkbox control bound to the check state of the surrounding `Tree.Item`.
@@ -41,6 +48,7 @@ export function TreeItemCheckbox(props: TreeItemCheckboxProps): JSX.Element {
   const rootContext = useTreeRootContext()
   const itemContext = useTreeItemContext()
 
+  const isNativeButton = (): boolean => props.nativeButton !== false
   const checked = (): boolean => itemContext.item.checkedState === 'checked'
   const indeterminate = (): boolean => itemContext.item.checkedState === 'indeterminate'
   const unchecked = (): boolean => itemContext.item.checkedState === 'unchecked'
@@ -62,21 +70,21 @@ export function TreeItemCheckbox(props: TreeItemCheckboxProps): JSX.Element {
 
   const onInternalClick = (event: MouseEvent) => {
     event.preventDefault()
-    rootContext.state.setChecked(itemContext.item.key, !checked(), event)
+    rootContext.state.setChecked(itemContext.item.value, !checked(), event)
   }
 
-  const elementProps = omit(props, 'onClick', 'children')
+  const elementProps = omit(props, 'nativeButton', 'onClick', 'children')
 
   return (
     <Show when={rootContext.state.options.checkable()}>
       <Render
         defaultTag="button"
         state={state}
-        type="button"
+        type={isNativeButton() ? 'button' : undefined}
         {...elementProps}
         aria-hidden="true"
         tabindex={-1}
-        disabled={itemContext.item.disabled || undefined}
+        disabled={isNativeButton() ? itemContext.item.disabled || undefined : undefined}
         data-tree-checkbox=""
         data-checked={checked() ? '' : undefined}
         data-unchecked={unchecked() ? '' : undefined}

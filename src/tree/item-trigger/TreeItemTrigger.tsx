@@ -8,9 +8,9 @@ import { useTreeItemContext } from '../item/TreeItemContext'
 
 export interface TreeItemTriggerState extends Record<string, unknown> {
   /**
-   * Whether the owning branch item is expanded.
+   * Whether the owning branch item is open.
    */
-  expanded: boolean
+  open: boolean
   /**
    * Whether the owning item is a leaf with no children.
    */
@@ -36,8 +36,8 @@ export function TreeItemTrigger(props: TreeItemTriggerProps): JSX.Element {
   const itemContext = useTreeItemContext()
 
   const state: TreeItemTriggerState = {
-    get expanded() {
-      return itemContext.item.expanded
+    get open() {
+      return itemContext.item.open
     },
     get leaf() {
       return itemContext.item.leaf
@@ -64,7 +64,8 @@ export function TreeItemTrigger(props: TreeItemTriggerProps): JSX.Element {
       {...elementProps}
       aria-hidden="true"
       data-tree-trigger=""
-      data-expanded={itemContext.item.expanded ? '' : undefined}
+      data-open={itemContext.item.open ? '' : undefined}
+      data-closed={itemContext.item.hasChildren && !itemContext.item.open ? '' : undefined}
       data-leaf={itemContext.item.leaf ? '' : undefined}
       data-loading={itemContext.item.loading ? '' : undefined}
       data-disabled={itemContext.item.disabled ? '' : undefined}

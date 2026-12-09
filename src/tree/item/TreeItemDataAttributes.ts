@@ -1,8 +1,12 @@
 export enum TreeItemDataAttributes {
   /**
-   * Present when the branch item is expanded.
+   * Present when the branch item is open.
    */
-  expanded = 'data-expanded',
+  open = 'data-open',
+  /**
+   * Present when the branch item is closed.
+   */
+  closed = 'data-closed',
   /**
    * Present when the item is selected.
    */

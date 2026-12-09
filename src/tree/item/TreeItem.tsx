@@ -1,9 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, For, omit, Show } from 'solid-js'
+import { createEffect, createSignal, omit, Show } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { TreeGroup } from '../group/TreeGroup'
 import { useTreeRootContext } from '../root/TreeRootContext'
 import type { TreeCheckedState } from '../utils/registry'
 import type { TreeItemInstance } from '../utils/state'
@@ -38,9 +39,9 @@ export interface TreeItemState extends Record<string, unknown> {
    */
   level: number
   /**
-   * Whether the branch item is expanded.
+   * Whether the branch item is open.
    */
-  expanded: boolean
+  open: boolean
   /**
    * Whether the item is selected.
    */
@@ -69,25 +70,26 @@ export interface TreeItemState extends Record<string, unknown> {
 
 export interface TreeItemProps<T = unknown> extends BaseUIComponentProps<'li', TreeItem.State> {
   /**
-   * The tree item instance received from `renderItem`.
+   * The tree item instance received from `Tree.Root`'s `children` render function.
    */
   item: TreeItemInstance<T>
 }
 
 /**
- * Renders a single `role="treeitem"` node and, for expanded branches, its nested
- * `role="group"` child list.
+ * Renders a single `role="treeitem"` node and, for open branches, its nested
+ * `role="group"` child list (automatically unless a `Tree.Group` child is provided).
  * Renders an `<li>` element.
  */
 export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
   const rootContext = useTreeRootContext()
   const [itemElement, setItemElement] = createSignal<HTMLElement>()
+  let hasExplicitGroup = false
 
   createEffect(
-    () => [itemElement(), props.item.key] as const,
-    ([element, key]) => {
+    () => [itemElement(), props.item.value] as const,
+    ([element, value]) => {
       if (element) {
-        return rootContext.state.navigation.registerElement(key, element)
+        return rootContext.state.navigation.registerElement(value, element)
       }
     },
   )
@@ -96,8 +98,8 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
     get level() {
       return props.item.level
     },
-    get expanded() {
-      return props.item.expanded
+    get open() {
+      return props.item.open
     },
     get selected() {
       return props.item.selected
@@ -125,17 +127,17 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
       !isFromDescendant(event, INTERACTIVE_SELECTOR) &&
       !props.item.disabled
     ) {
-      rootContext.state.handleClick(event, props.item.key)
+      rootContext.state.handleClick(event, props.item.value)
     }
   }
 
   const onInternalKeyDown = (event: KeyboardEvent) => {
-    rootContext.state.navigation.onKeyDown(event, props.item.key)
+    rootContext.state.navigation.onKeyDown(event, props.item.value)
   }
 
   const onInternalFocusIn = (event: FocusEvent) => {
     if (belongsToItem(event) && !props.item.disabled) {
-      rootContext.state.setFocusedKey(props.item.key)
+      rootContext.state.setFocusedKey(props.item.value)
     }
   }
 
@@ -165,14 +167,14 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
     'children',
   )
 
-  const shouldRenderGroup = (): boolean =>
-    props.item.hasChildren && (props.item.expanded || rootContext.keepMounted())
-
   return (
     <TreeItemProvider
       value={{
         get item() {
           return props.item
+        },
+        markGroupRendered() {
+          hasExplicitGroup = true
         },
       }}
     >
@@ -186,16 +188,14 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
         tabindex={
           props.item.disabled
             ? undefined
-            : rootContext.state.navigation.isTabStop(props.item.key)
+            : rootContext.state.navigation.isTabStop(props.item.value)
               ? 0
               : -1
         }
         aria-level={props.item.level}
         aria-posinset={props.item.posInSet}
         aria-setsize={props.item.setSize}
-        aria-expanded={
-          props.item.hasChildren ? (props.item.expanded ? 'true' : 'false') : undefined
-        }
+        aria-expanded={props.item.hasChildren ? (props.item.open ? 'true' : 'false') : undefined}
         aria-selected={
           rootContext.state.selectionMode() === 'none'
             ? undefined
@@ -214,7 +214,8 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
         }
         aria-disabled={props.item.disabled ? 'true' : undefined}
         aria-busy={props.item.loading ? 'true' : undefined}
-        data-expanded={props.item.expanded ? '' : undefined}
+        data-open={props.item.open ? '' : undefined}
+        data-closed={props.item.hasChildren && !props.item.open ? '' : undefined}
         data-selected={props.item.selected ? '' : undefined}
         data-checked={props.item.checkedState === 'checked' ? '' : undefined}
         data-indeterminate={props.item.checkedState === 'indeterminate' ? '' : undefined}
@@ -229,10 +230,8 @@ export function TreeItem<T = unknown>(props: TreeItemProps<T>): JSX.Element {
         onMouseDown={composeHandlers(props.onMouseDown, onInternalMouseDown)}
       >
         {props.children}
-        <Show when={shouldRenderGroup()}>
-          <ul role="group" hidden={!props.item.expanded || undefined}>
-            <For each={props.item.children}>{(child) => rootContext.renderItem(child)}</For>
-          </ul>
+        <Show when={!hasExplicitGroup && props.item.hasChildren}>
+          <TreeGroup />
         </Show>
       </Render>
     </TreeItemProvider>

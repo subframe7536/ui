@@ -44,7 +44,7 @@ export type TreeRootChangeEventDetails = BaseUIChangeEventDetails<TreeRootChange
  * Stable per-key handle that carries item data, reactive state, and actions.
  */
 export interface TreeItemInstance<T = unknown> {
-  readonly key: string
+  readonly value: string
   readonly raw: T
   readonly level: number
   readonly posInSet: number
@@ -52,10 +52,10 @@ export interface TreeItemInstance<T = unknown> {
   readonly hasChildren: boolean
   readonly leaf: boolean
   readonly lastChild: boolean
-  readonly parentKey: string | undefined
+  readonly parentValue: string | undefined
   readonly children: ReadonlyArray<TreeItemInstance<T>>
   readonly label: string
-  readonly expanded: boolean
+  readonly open: boolean
   readonly selected: boolean
   readonly loading: boolean
   readonly focused: boolean
@@ -70,47 +70,51 @@ export interface TreeItemInstance<T = unknown> {
   focus: () => void
 }
 
+export type TreeSelectionValueInput = string | null | ReadonlyArray<string> | undefined
+
 export interface TreeStateOptions<T> {
   items: () => ReadonlyArray<T>
-  getKey: (item: T) => string
-  getChildren?: ((item: T) => ReadonlyArray<T> | undefined) | undefined
-  getItemLabel?: ((item: T) => string | undefined) | undefined
+  itemToStringValue?: ((item: T) => string) | undefined
+  getItemChildren?: ((item: T) => ReadonlyArray<T> | undefined) | undefined
+  itemToStringLabel?: ((item: T) => string | undefined) | undefined
   isItemDisabled?: ((item: T) => boolean) | undefined
-  isLeaf?: ((item: T) => boolean) | undefined
+  isItemLeaf?: ((item: T) => boolean) | undefined
   loadChildren?: ((item: T) => Promise<ReadonlyArray<T>>) | undefined
   onLoadChildrenSuccess?: ((details: { item: T; children: ReadonlyArray<T> }) => void) | undefined
   onLoadChildrenError?: ((details: { item: T; error: unknown }) => void) | undefined
-  expandedKeys: () => ReadonlyArray<string> | undefined
-  defaultExpandedKeys: () => ReadonlyArray<string> | undefined
-  onExpandedKeysChange?:
-    | ((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
+  disabled: () => boolean
+  loopFocus: () => boolean
+  expandedValue: () => ReadonlyArray<string> | undefined
+  defaultExpandedValue: () => ReadonlyArray<string> | undefined
+  onExpandedValueChange?:
+    | ((value: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
     | undefined
   expandOnClick: () => boolean
   selectionMode: () => TreeSelectionMode
-  selectedKeys: () => ReadonlyArray<string> | undefined
-  defaultSelectedKeys: () => ReadonlyArray<string> | undefined
-  onSelectedKeysChange?:
-    | ((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
+  value: () => TreeSelectionValueInput
+  defaultValue: () => TreeSelectionValueInput
+  onValueChange?:
+    | ((value: Array<string> | string | null, eventDetails: TreeRootChangeEventDetails) => void)
     | undefined
   checkable: () => boolean
   checkCascade: () => boolean
-  checkedKeys: () => ReadonlyArray<string> | undefined
-  defaultCheckedKeys: () => ReadonlyArray<string> | undefined
-  onCheckedKeysChange?:
-    | ((keys: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
+  checkedValue: () => ReadonlyArray<string> | undefined
+  defaultCheckedValue: () => ReadonlyArray<string> | undefined
+  onCheckedValueChange?:
+    | ((value: Array<string>, eventDetails: TreeRootChangeEventDetails) => void)
     | undefined
   typeahead: () => boolean
   onAction?: ((item: TreeItemInstance<T>) => void) | undefined
 }
 
 class TreeItemHandle<T> implements TreeItemInstance<T> {
-  readonly key: string
+  readonly value: string
   private readonly getState: () => TreeState<T>
   private lastNode: TreeNode<T>
 
   constructor(getState: () => TreeState<T>, node: TreeNode<T>) {
     this.getState = getState
-    this.key = node.key
+    this.value = node.key
     this.lastNode = node
   }
 
@@ -119,7 +123,7 @@ class TreeItemHandle<T> implements TreeItemInstance<T> {
   }
 
   private get node(): TreeNode<T> {
-    const node = this.state.registry().nodes.get(this.key)
+    const node = this.state.registry().nodes.get(this.value)
     if (node) {
       this.lastNode = node
     }
@@ -148,7 +152,7 @@ class TreeItemHandle<T> implements TreeItemInstance<T> {
     const node = this.node
     return node.posInSet === node.setSize
   }
-  get parentKey(): string | undefined {
+  get parentValue(): string | undefined {
     return this.node.parentKey
   }
   get children(): ReadonlyArray<TreeItemInstance<T>> {
@@ -160,42 +164,42 @@ class TreeItemHandle<T> implements TreeItemInstance<T> {
   get disabled(): boolean {
     return this.node.disabled
   }
-  get expanded(): boolean {
-    return this.state.isExpanded(this.key)
+  get open(): boolean {
+    return this.state.isExpanded(this.value)
   }
   get selected(): boolean {
-    return this.state.isSelected(this.key)
+    return this.state.isSelected(this.value)
   }
   get loading(): boolean {
-    return this.state.isLoading(this.key)
+    return this.state.isLoading(this.value)
   }
   get focused(): boolean {
-    return this.state.navigation.isFocused(this.key)
+    return this.state.navigation.isFocused(this.value)
   }
   get checkedState(): TreeCheckedState {
-    return this.state.getCheckedState(this.key)
+    return this.state.getCheckedState(this.value)
   }
 
   expand(): void {
-    this.state.expand(this.key)
+    this.state.expand(this.value)
   }
   collapse(): void {
-    this.state.collapse(this.key)
+    this.state.collapse(this.value)
   }
   toggle(): void {
-    this.state.toggle(this.key)
+    this.state.toggle(this.value)
   }
   select(): void {
-    this.state.select(this.key)
+    this.state.select(this.value)
   }
   toggleSelect(): void {
-    this.state.toggleSelect(this.key)
+    this.state.toggleSelect(this.value)
   }
   toggleCheck(): void {
-    this.state.toggleCheck(this.key)
+    this.state.toggleCheck(this.value)
   }
   focus(): void {
-    this.state.focus(this.key)
+    this.state.focus(this.value)
   }
 }
 
@@ -246,6 +250,16 @@ function reasonFromEvent(event?: Event): TreeRootChangeEventReason {
   return REASONS.pointer
 }
 
+function normalizeSelection(input: TreeSelectionValueInput): ReadonlyArray<string> | undefined {
+  if (input === undefined) {
+    return undefined
+  }
+  if (input === null) {
+    return []
+  }
+  return typeof input === 'string' ? [input] : input
+}
+
 export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
   const [focusedKey, setFocusedKey] = createSignal<string | undefined>()
   const [loadingKeys, setLoadingKeys] = createSignal<ReadonlyArray<string>>([])
@@ -255,7 +269,19 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
 
   const items = createMemo(() => options.items())
   const registry = createMemo(() => {
-    const next = buildRegistry(items(), options, loaded())
+    const next = buildRegistry(
+      items(),
+      {
+        itemToStringValue: options.itemToStringValue,
+        getItemChildren: options.getItemChildren,
+        itemToStringLabel: options.itemToStringLabel,
+        isItemDisabled: options.isItemDisabled,
+        isItemLeaf: options.isItemLeaf,
+        loadChildren: options.loadChildren,
+        disabled: options.disabled(),
+      },
+      loaded(),
+    )
     for (const key of handles.keys()) {
       if (!next.nodes.has(key)) {
         handles.delete(key)
@@ -336,11 +362,11 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     ReadonlyArray<string>,
     TreeRootChangeEventDetails
   >({
-    value: options.expandedKeys,
-    defaultValue: () => options.defaultExpandedKeys() ?? [],
+    value: options.expandedValue,
+    defaultValue: () => options.defaultExpandedValue() ?? [],
     onChange: (keys, details) => {
       if (details) {
-        options.onExpandedKeysChange?.([...keys], details)
+        options.onExpandedValueChange?.([...keys], details)
       }
     },
   })
@@ -449,11 +475,12 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     ReadonlyArray<string>,
     TreeRootChangeEventDetails
   >({
-    value: options.selectedKeys,
-    defaultValue: () => options.defaultSelectedKeys() ?? [],
+    value: () => normalizeSelection(options.value()),
+    defaultValue: () => normalizeSelection(options.defaultValue()) ?? [],
     onChange: (keys, details) => {
       if (details) {
-        options.onSelectedKeysChange?.([...keys], details)
+        const output = selectionMode() === 'multiple' ? [...keys] : (keys[0] ?? null)
+        options.onValueChange?.(output, details)
       }
     },
   })
@@ -601,11 +628,11 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     ReadonlyArray<string>,
     TreeRootChangeEventDetails
   >({
-    value: options.checkedKeys,
-    defaultValue: () => options.defaultCheckedKeys() ?? [],
+    value: options.checkedValue,
+    defaultValue: () => options.defaultCheckedValue() ?? [],
     onChange: (keys, details) => {
       if (details) {
-        options.onCheckedKeysChange?.([...keys], details)
+        options.onCheckedValueChange?.([...keys], details)
       }
     },
   })
@@ -694,6 +721,7 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     getSelectionMode: selectionMode,
     isCheckable: options.checkable,
     isTypeaheadEnabled: options.typeahead,
+    loopFocus: options.loopFocus,
     onAction: (item) => options.onAction?.(item),
     registry,
     flattenedKeys,

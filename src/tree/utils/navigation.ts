@@ -14,6 +14,7 @@ export interface TreeNavigationDeps<T, ItemHandle> {
   getSelectionMode: () => TreeSelectionMode
   isCheckable: () => boolean
   isTypeaheadEnabled: () => boolean
+  loopFocus: () => boolean
   onAction: (item: ItemHandle) => void
   registry: Accessor<TreeRegistry<T>>
   flattenedKeys: Accessor<ReadonlyArray<string>>
@@ -167,7 +168,11 @@ export function createTreeNavigation<T, ItemHandle>(
 
   function moveRelative(from: string, offset: 1 | -1, extend: boolean, event: KeyboardEvent): void {
     const keys = deps.flattenedKeys()
-    let index = keys.indexOf(from) + offset
+    if (keys.length === 0) {
+      return
+    }
+    const startIndex = keys.indexOf(from)
+    let index = startIndex + offset
     while (index >= 0 && index < keys.length) {
       const candidate = keys[index]
       if (candidate === undefined || !isDisabled(candidate)) {
@@ -175,7 +180,18 @@ export function createTreeNavigation<T, ItemHandle>(
       }
       index += offset
     }
-    const target = keys[index]
+    let target = keys[index]
+    if (target === undefined && deps.loopFocus()) {
+      let wrapped = offset === 1 ? 0 : keys.length - 1
+      while (wrapped >= 0 && wrapped < keys.length && wrapped !== startIndex) {
+        const candidate = keys[wrapped]
+        if (candidate !== undefined && !isDisabled(candidate)) {
+          target = candidate
+          break
+        }
+        wrapped += offset
+      }
+    }
     if (target !== undefined) {
       moveTo(target, extend, from, event)
     }

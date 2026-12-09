@@ -15,9 +15,9 @@ export interface TreeItemLabelState extends Record<string, unknown> {
    */
   disabled: boolean
   /**
-   * Whether the owning branch item is expanded.
+   * Whether the owning branch item is open.
    */
-  expanded: boolean
+  open: boolean
 }
 
 export interface TreeItemLabelProps extends BaseUIComponentProps<'span', TreeItemLabel.State> {}
@@ -37,8 +37,8 @@ export function TreeItemLabel(props: TreeItemLabelProps): JSX.Element {
     get disabled() {
       return itemContext.item.disabled
     },
-    get expanded() {
-      return itemContext.item.expanded
+    get open() {
+      return itemContext.item.open
     },
   }
 

@@ -4,12 +4,13 @@ export type TreeSelectionMode = 'none' | 'single' | 'multiple'
 export type TreeCheckedState = 'checked' | 'unchecked' | 'indeterminate'
 
 export interface TreeRegistryOptions<T> {
-  getKey: (item: T) => string
-  getChildren?: ((item: T) => ReadonlyArray<T> | undefined) | undefined
-  getItemLabel?: ((item: T) => string | undefined) | undefined
+  itemToStringValue?: ((item: T) => string) | undefined
+  getItemChildren?: ((item: T) => ReadonlyArray<T> | undefined) | undefined
+  itemToStringLabel?: ((item: T) => string | undefined) | undefined
   isItemDisabled?: ((item: T) => boolean) | undefined
-  isLeaf?: ((item: T) => boolean) | undefined
+  isItemLeaf?: ((item: T) => boolean) | undefined
   loadChildren?: ((item: T) => Promise<ReadonlyArray<T>>) | undefined
+  disabled?: boolean | undefined
 }
 
 export interface TreeNode<T> {
@@ -38,12 +39,57 @@ export interface LoadedChildren<T> {
 }
 
 export interface TreeRegistry<T> {
-  /** Nodes indexed by key in pre-order. */
+  /** Nodes indexed by value in pre-order. */
   nodes: ReadonlyMap<string, TreeNode<T>>
   rootKeys: ReadonlyArray<string>
 }
 
-/** Indexes nested data by key in pre-order. A key seen more than once keeps its first occurrence. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function defaultItemToStringValue<T>(raw: T, fallbackPath: string): string {
+  if (typeof raw === 'string') {
+    return raw
+  }
+  if (isRecord(raw)) {
+    if (typeof raw.id === 'string' || typeof raw.id === 'number') {
+      return String(raw.id)
+    }
+    if (typeof raw.value === 'string' || typeof raw.value === 'number') {
+      return String(raw.value)
+    }
+  }
+  return fallbackPath
+}
+
+function defaultItemToStringLabel<T>(raw: T, value: string): string {
+  if (typeof raw === 'string') {
+    return raw
+  }
+  if (isRecord(raw)) {
+    if (typeof raw.label === 'string') {
+      return raw.label
+    }
+    if (typeof raw.name === 'string') {
+      return raw.name
+    }
+  }
+  return value
+}
+
+function defaultGetItemChildren<T>(raw: T): ReadonlyArray<T> | undefined {
+  if (isRecord(raw) && Array.isArray(raw.children)) {
+    return raw.children as ReadonlyArray<T>
+  }
+  return undefined
+}
+
+function defaultIsItemDisabled<T>(raw: T): boolean {
+  return isRecord(raw) && raw.disabled === true
+}
+
+/** Indexes nested data by value in pre-order. A value seen more than once keeps its first occurrence. */
 export function buildRegistry<T>(
   items: ReadonlyArray<T>,
   options: TreeRegistryOptions<T>,
@@ -51,23 +97,36 @@ export function buildRegistry<T>(
 ): TreeRegistry<T> {
   const nodes = new Map<string, TreeNode<T>>()
   const canLoad = Boolean(options.loadChildren)
+  const rootDisabled = Boolean(options.disabled)
 
   function visit(
     list: ReadonlyArray<T>,
     parentKey: string | undefined,
     level: number,
+    pathPrefix: string,
   ): Array<string> {
     const keys: Array<string> = []
     const setSize = list.length
     list.forEach((raw, index) => {
-      const key = options.getKey(raw)
+      const path = pathPrefix ? `${pathPrefix}.${index}` : String(index)
+      const key = options.itemToStringValue
+        ? options.itemToStringValue(raw)
+        : defaultItemToStringValue(raw, path)
       if (nodes.has(key)) {
         return
       }
       const cached = loaded[key]
-      const children =
-        options.getChildren?.(raw) ?? (cached?.raw === raw ? cached.children : undefined)
-      const needsLoad = children === undefined && canLoad && !options.isLeaf?.(raw)
+      const rawChildren = options.getItemChildren
+        ? options.getItemChildren(raw)
+        : defaultGetItemChildren(raw)
+      const children = rawChildren ?? (cached?.raw === raw ? cached.children : undefined)
+      const needsLoad = children === undefined && canLoad && !options.isItemLeaf?.(raw)
+      const disabled =
+        rootDisabled ||
+        (options.isItemDisabled ? Boolean(options.isItemDisabled(raw)) : defaultIsItemDisabled(raw))
+      const label = options.itemToStringLabel
+        ? (options.itemToStringLabel(raw) ?? key)
+        : defaultItemToStringLabel(raw, key)
       const node: TreeNode<T> = {
         key,
         raw,
@@ -78,19 +137,19 @@ export function buildRegistry<T>(
         level,
         hasChildren: children ? children.length > 0 : needsLoad,
         needsLoad,
-        disabled: Boolean(options.isItemDisabled?.(raw)),
-        label: options.getItemLabel?.(raw) ?? (typeof raw === 'string' ? raw : key),
+        disabled,
+        label,
       }
       nodes.set(key, node)
       keys.push(key)
       if (children?.length) {
-        node.childrenKeys = visit(children, key, level + 1)
+        node.childrenKeys = visit(children, key, level + 1, path)
       }
     })
     return keys
   }
 
-  return { nodes, rootKeys: visit(items, undefined, 1) }
+  return { nodes, rootKeys: visit(items, undefined, 1, '') }
 }
 
 /** Pre-order list of keys that are visible under the given expansion state. */

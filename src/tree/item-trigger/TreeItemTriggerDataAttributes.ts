@@ -1,8 +1,12 @@
 export enum TreeItemTriggerDataAttributes {
   /**
-   * Present when the owning branch item is expanded.
+   * Present when the owning branch item is open.
    */
-  expanded = 'data-expanded',
+  open = 'data-open',
+  /**
+   * Present when the owning branch item is closed.
+   */
+  closed = 'data-closed',
   /**
    * Present when the owning item is a leaf with no children.
    */
