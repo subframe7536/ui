@@ -1,0 +1,1 @@
+import{Kn as e}from"./DocsLayout-DIXseR9s.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
