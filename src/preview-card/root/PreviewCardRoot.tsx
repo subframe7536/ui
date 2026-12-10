@@ -109,7 +109,6 @@ export function PreviewCardRoot<Payload = unknown>(
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [closeDelay, setCloseDelay] = createSignal(CLOSE_DELAY)
-  const [inlineRectCoords, setInlineRectCoords] = createSignal<Coords | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
 
@@ -174,6 +173,10 @@ export function PreviewCardRoot<Payload = unknown>(
       }
     },
   })
+
+  const [inlineRectCoords, setInlineRectCoords] = createSignal<Coords | undefined>((prev) =>
+    root.open() ? prev : undefined,
+  )
 
   const {
     open,
@@ -288,11 +291,10 @@ export function PreviewCardRoot<Payload = unknown>(
     }
   }
 
-  // Clear inline hover coords, timers, and safe-polygon tracking when closed externally.
+  // Clear timers and safe-polygon tracking when closed externally.
   createEffect(open, (isOpen) => {
     if (!isOpen) {
       hover.clearAll()
-      setInlineRectCoords(undefined)
       openedByHover = false
     }
   })

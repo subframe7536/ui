@@ -165,17 +165,19 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   const alignItemWithTriggerProp = createMemo(
     () => !filterCtx && (props.alignItemWithTrigger ?? true),
   )
-  const [controlledAlign, setControlledAlign] = createSignal(untrack(alignItemWithTriggerProp))
+  const [controlledAlign, setControlledAlign] = createSignal<boolean>((prev) => {
+    const desired = alignItemWithTriggerProp()
+    if (!ctx.mounted() || prev === undefined) {
+      return desired
+    }
+    return prev
+  })
 
-  createEffect(
-    () => ({ mounted: ctx.mounted(), desired: alignItemWithTriggerProp() }),
-    ({ mounted, desired }) => {
-      if (!mounted) {
-        setControlledAlign(desired)
-        clearAlignStyles(untrack(el), untrack(ctx.popupElement))
-      }
-    },
-  )
+  createEffect(ctx.mounted, (mounted) => {
+    if (!mounted) {
+      clearAlignStyles(untrack(el), untrack(ctx.popupElement))
+    }
+  })
 
   const alignItemWithTriggerActive = createMemo(() => ctx.mounted() && controlledAlign())
 

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit } from 'solid-js'
+import { omit, onSettled } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
@@ -27,10 +27,7 @@ export function PopoverClose(props: PopoverCloseProps): JSX.Element {
   const disabled = () => Boolean(props.disabled)
   const isNativeButton = () => props.nativeButton ?? true
 
-  createEffect(
-    () => true,
-    () => ctx.registerClosePart(),
-  )
+  onSettled(() => ctx.registerClosePart())
 
   const rest = omit(props, 'nativeButton', 'disabled', 'onClick', 'onKeyDown')
 

@@ -343,7 +343,6 @@ export function NavigationMenuRoot<Value = any>(
     }
 
     props.onOpenChangeComplete?.(false)
-    setActivationDirection(null)
     closeReason = undefined
     lastPopupEl = undefined
   }

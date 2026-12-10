@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
@@ -130,7 +130,15 @@ export function PopoverTrigger<Payload = unknown>(
         ctx.setPayload(payload)
       }
     },
+    { defer: true },
   )
+
+  onSettled(() => {
+    const ctx = untrack(resolvedCtx)
+    if (ctx && el && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
+      ctx.setTriggerElement(el)
+    }
+  })
 
   const isTriggerOpen = createMemo(() => {
     const ctx = resolvedCtx()
@@ -233,10 +241,6 @@ export function PopoverTrigger<Payload = unknown>(
         props.ref,
         (node) => {
           el = node
-          const ctx = untrack(resolvedCtx)
-          if (ctx && node && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-            ctx.setTriggerElement(node)
-          }
         },
       ]}
       onClick={composeHandlers(props.onClick, (event) => {

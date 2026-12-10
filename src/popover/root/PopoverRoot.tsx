@@ -98,7 +98,6 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
   const [popupId, setPopupId] = createSignal(defaultPopupId())
   const [titleId, setTitleId] = createSignal<string | undefined>(undefined)
   const [descriptionId, setDescriptionId] = createSignal<string | undefined>(undefined)
-  const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
@@ -109,7 +108,6 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     openOnHover: false,
     closeDelay: 0,
   })
-  const [stickIfOpen, setStickIfOpen] = createSignal(false)
 
   const root = createDetachedOverlayRoot<
     Payload,
@@ -164,6 +162,13 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     createEventDetails,
   } = root
 
+  const [activationDirection, setActivationDirection] = createSignal<string | undefined>((prev) =>
+    open() ? prev : undefined,
+  )
+  const [stickIfOpen, setStickIfOpen] = createSignal<boolean>((prev) =>
+    !open() || prev === undefined ? false : prev,
+  )
+
   const hasClosePart = createMemo(() => closePartCount() > 0)
 
   function registerClosePart(): () => void {
@@ -191,8 +196,6 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
   createEffect(open, (isOpen) => {
     if (!isOpen) {
       cancelHoverTimers()
-      setStickIfOpen(false)
-      setActivationDirection(undefined)
     }
   })
 
