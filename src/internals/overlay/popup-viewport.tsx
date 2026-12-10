@@ -1,5 +1,14 @@
 import type { JSX } from '@solidjs/web'
-import { For, Show, createEffect, createMemo, createSignal, flush, onCleanup, untrack } from 'solid-js'
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  flush,
+  onCleanup,
+  untrack,
+} from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import type { Side } from '../types'

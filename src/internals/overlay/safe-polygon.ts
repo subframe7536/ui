@@ -39,9 +39,7 @@ function isPointInQuadrilateral(
 }
 
 function isInsideRect(pointX: number, pointY: number, rect: DOMRectReadOnly): boolean {
-  return (
-    pointX >= rect.left && pointX <= rect.right && pointY >= rect.top && pointY <= rect.bottom
-  )
+  return pointX >= rect.left && pointX <= rect.right && pointY >= rect.top && pointY <= rect.bottom
 }
 
 function isInsideAxisAlignedRect(
