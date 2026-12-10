@@ -1,11 +1,12 @@
 import type { JSX } from '@solidjs/web'
 import type { MdxHeading } from 'solid-file-router/mdx'
-import { For, Show, createEffect, createSignal } from 'solid-js'
+import { Show, createEffect, createMemo } from 'solid-js'
 
 import { withBase } from '../base'
 import { getPrevNextNav } from '../nav'
 
 import { GridNode } from './DocsLayout'
+import { CompactOnThisPage, OnThisPage, toTocEntries, useDocsToc, useTableOfContents } from './Toc'
 
 export interface DocPageProps {
   routePath: string
@@ -30,8 +31,11 @@ function MarkdownIcon(props: JSX.SVGAttributes<SVGSVGElement>): JSX.Element {
 }
 
 export function DocPage(props: DocPageProps): JSX.Element {
-  const [activeSlug, setActiveSlug] = createSignal('')
+  const docsToc = useDocsToc()
   const pager = () => getPrevNextNav(props.routePath)
+  const tocEntries = createMemo(() => toTocEntries(props.headings))
+  const { activeIds, primaryActiveId, progress } = useTableOfContents(tocEntries)
+
   const markdownHref = () => {
     const normalized = props.routePath.replace(/\/+$/, '')
     return normalized && normalized !== '/' ? withBase(`${normalized}.md`) : ''
@@ -48,37 +52,32 @@ export function DocPage(props: DocPageProps): JSX.Element {
   }
 
   createEffect(
-    () => props.headings ?? [],
-    (headings) => {
-      if (typeof window === 'undefined' || headings.length === 0) {
+    () => Boolean(docsToc),
+    (hasContext) => {
+      if (!hasContext || !docsToc) {
         return
       }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              setActiveSlug(entry.target.id)
-            }
-          }
-        },
-        { rootMargin: '-72px 0px -70% 0px', threshold: 0 },
-      )
-
-      for (const h of headings) {
-        const el = document.getElementById(h.slug)
-        if (el) {
-          observer.observe(el)
-        }
-      }
-
-      return () => observer.disconnect()
+      return docsToc.registerToc({
+        pageTitle: () => props.title,
+        entries: tocEntries,
+        activeIds,
+        primaryActiveId,
+        progress,
+      })
     },
   )
 
   return (
     <div class="flex min-h-[calc(100dvh-var(--header-height))] w-full items-stretch">
       <article class="flex min-w-0 flex-1 flex-col">
+        <CompactOnThisPage
+          pageTitle={props.title}
+          entries={tocEntries()}
+          activeIds={activeIds}
+          primaryActiveId={primaryActiveId}
+          progress={progress}
+        />
+
         <header class="relative border-b border-(--color-border) px-6 py-8 sm:px-10 md:px-12">
           <GridNode class="-bottom-1 -left-1" />
           <GridNode class="-bottom-1 -right-1" />
@@ -188,65 +187,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
         </Show>
       </article>
 
-      <Show when={(props.headings?.length ?? 0) > 0}>
-        <div class="hidden w-(--sidebar-width) shrink-0 border-l border-(--color-border) xl:block">
-          <nav
-            aria-label="On this page"
-            class="docs-scroll sticky top-(--header-height) max-h-[calc(100dvh-var(--header-height))] overflow-y-auto px-6 py-6 text-sm leading-snug"
-          >
-            <div class="mb-2 font-mono text-xs uppercase tracking-wider text-(--gray-t1)">
-              On this page
-            </div>
-            <ul class="flex flex-col items-start text-(--gray-t1)">
-              <li>
-                <a
-                  href="#"
-                  onClick={(event) => {
-                    if (
-                      event.metaKey ||
-                      event.ctrlKey ||
-                      event.shiftKey ||
-                      event.altKey ||
-                      event.button !== 0
-                    ) {
-                      return
-                    }
-                    event.preventDefault()
-                    window.scrollTo({ top: 0, behavior: 'instant' })
-                    window.history.replaceState(
-                      null,
-                      '',
-                      window.location.pathname + window.location.search,
-                    )
-                  }}
-                  class="inline-flex px-2 py-1 text-(--gray-t1) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
-                >
-                  (Top)
-                </a>
-              </li>
-              <For each={props.headings}>
-                {(heading) => {
-                  const isActive = () => activeSlug() === heading.slug
-                  return (
-                    <li class={heading.depth === 3 ? 'pl-3' : ''}>
-                      <a
-                        href={`#${heading.slug}`}
-                        class={
-                          isActive()
-                            ? 'inline-flex px-2 py-1 font-medium text-(--color-foreground) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)'
-                            : 'inline-flex px-2 py-1 text-(--gray-t1) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)'
-                        }
-                      >
-                        {heading.text}
-                      </a>
-                    </li>
-                  )
-                }}
-              </For>
-            </ul>
-          </nav>
-        </div>
-      </Show>
+      <OnThisPage entries={tocEntries()} activeIds={activeIds} primaryActiveId={primaryActiveId} />
     </div>
   )
 }

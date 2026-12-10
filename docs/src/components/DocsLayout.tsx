@@ -17,6 +17,7 @@ import { useTheme } from '../hooks/use-theme'
 import { DOCS_NAV } from '../nav'
 
 import { SearchDialog } from './SearchDialog'
+import { DocsTocProvider, OnThisPagePopover } from './Toc'
 
 export function GridNode(props: { class: string }): JSX.Element {
   return (
@@ -117,113 +118,117 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
   )
 
   return (
-    <div class="relative z-0 flex min-h-dvh flex-col overflow-x-clip bg-(--color-content) text-(--color-foreground)">
-      <header class="fixed inset-x-0 top-0 z-30 h-(--header-height) border-b border-(--color-border) bg-(--color-content)/95 backdrop-blur-sm">
-        <div class="relative mx-auto flex h-full max-w-(--breakpoint-max-layout-width) items-center justify-between border-x border-(--color-border) px-6 sm:px-10 md:px-12">
-          <GridNode class="-bottom-1 -left-1" />
-          <GridNode class="-bottom-1 -right-1" />
-
-          <a
-            href={withBase('/')}
-            class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-offset-4) focus-visible:outline-(--gray-t2)"
-          >
-            <BrandLogo />
-          </a>
-
-          <div class="flex items-center gap-1.5 sm:gap-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search documentation"
-              class="docs-ghost-btn"
-            >
-              <span class="i-lucide:search size-4" />
-              <span class="hidden sm:inline">Search</span>
-              <span class="hidden text-xs text-(--gray-p1) sm:inline">
-                (<span class="docs-shortcut-mac">⌘k</span>
-                <span class="docs-shortcut-other">Ctrl+k</span>)
-              </span>
-            </button>
+    <DocsTocProvider>
+      <div class="relative z-0 flex min-h-dvh flex-col overflow-x-clip bg-(--color-content) text-(--color-foreground)">
+        <header class="fixed inset-x-0 top-0 z-30 h-(--header-height) border-b border-(--color-border) bg-(--color-content)/95 backdrop-blur-sm">
+          <div class="relative mx-auto flex h-full max-w-(--breakpoint-max-layout-width) items-center justify-between border-x border-(--color-border) px-6 sm:px-10 md:px-12">
+            <GridNode class="-bottom-1 -left-1" />
+            <GridNode class="-bottom-1 -right-1" />
 
             <a
-              href="https://github.com/subframe7536/ui"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub repository"
-              class="docs-ghost-icon-btn"
+              href={withBase('/')}
+              class="inline-flex items-center hover:underline underline-offset-4 decoration-1 focus-visible:(outline-2 outline-offset-4) focus-visible:outline-(--gray-t2)"
             >
-              <span class="i-lucide:github size-4" />
+              <BrandLogo />
             </a>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              class="docs-ghost-icon-btn"
-            >
-              <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
-            </button>
+            <div class="flex items-center gap-1.5 sm:gap-1">
+              <OnThisPagePopover />
 
-            <Drawer.Root
-              swipeDirection="left"
-              open={mobileOpen()}
-              onOpenChange={(next) => setMobileOpen(next)}
-            >
-              <Drawer.Trigger
-                aria-label="Open navigation menu"
-                class="docs-ghost-icon-btn lg:hidden"
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search documentation"
+                class="docs-ghost-btn"
               >
-                <span class="i-lucide:menu size-4" />
-              </Drawer.Trigger>
-              <Drawer.Portal>
-                <Drawer.Backdrop class="[--backdrop-opacity:0.25] fixed inset-0 z-40 bg-black backdrop-blur-xs opacity-[calc(var(--backdrop-opacity)*(1-var(--drawer-swipe-progress)))] transition-opacity duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:duration-0 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)] supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
-                <Drawer.Viewport class="fixed inset-0 z-50 flex items-stretch justify-start">
-                  <Drawer.Popup class="[--bleed:3rem] -ml-(--bleed) flex h-full w-[calc(18rem+var(--bleed))] max-w-[calc(100vw-3rem+var(--bleed))] flex-col border-r border-(--color-border) bg-(--color-content) py-4 pl-[calc(1.5rem+var(--bleed))] pr-6 shadow-(--shadow-4) outline-none overscroll-contain touch-auto [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:select-none data-[swiping]:duration-0 data-[starting-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)]">
-                    <Drawer.Content class="flex min-h-0 flex-1 flex-col">
-                      <div class="mb-4 flex items-center justify-between border-b border-(--color-border) pb-3">
-                        <Drawer.Title class="font-mono text-xs font-bold uppercase tracking-wider text-(--color-foreground)">
-                          Navigation
-                        </Drawer.Title>
-                        <Drawer.Close
-                          aria-label="Close navigation menu"
-                          class="docs-ghost-icon-btn"
-                        >
-                          <span class="i-lucide:x size-4" />
-                        </Drawer.Close>
-                      </div>
-                      <div class="docs-scroll -mx-2 flex-1 overflow-y-auto px-2 pb-8">
-                        <SidebarNav onNavigate={() => setMobileOpen(false)} />
-                      </div>
-                    </Drawer.Content>
-                  </Drawer.Popup>
-                </Drawer.Viewport>
-              </Drawer.Portal>
-            </Drawer.Root>
-          </div>
-        </div>
-      </header>
+                <span class="i-lucide:search size-4" />
+                <span class="hidden sm:inline">Search</span>
+                <span class="hidden text-xs text-(--gray-p1) sm:inline">
+                  (<span class="docs-shortcut-mac">⌘k</span>
+                  <span class="docs-shortcut-other">Ctrl+k</span>)
+                </span>
+              </button>
 
-      <SearchDialog open={searchOpen()} onOpenChange={setSearchOpen} />
+              <a
+                href="https://github.com/subframe7536/ui"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub repository"
+                class="docs-ghost-icon-btn"
+              >
+                <span class="i-lucide:github size-4" />
+              </a>
 
-      <div class="mx-auto flex w-full max-w-(--breakpoint-max-layout-width) flex-1 border-x border-(--color-border) pt-(--header-height)">
-        <Show when={!isLanding()}>
-          <aside class="hidden w-(--sidebar-width) shrink-0 border-r border-(--color-border) lg:block">
-            <div class="docs-scroll sticky top-(--header-height) h-[calc(100dvh-var(--header-height))] overflow-y-auto px-6 py-6">
-              <SidebarNav />
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
+                class="docs-ghost-icon-btn"
+              >
+                <span class={theme() === 'dark' ? 'i-lucide:sun size-4' : 'i-lucide:moon size-4'} />
+              </button>
+
+              <Drawer.Root
+                swipeDirection="left"
+                open={mobileOpen()}
+                onOpenChange={(next) => setMobileOpen(next)}
+              >
+                <Drawer.Trigger
+                  aria-label="Open navigation menu"
+                  class="docs-ghost-icon-btn lg:hidden"
+                >
+                  <span class="i-lucide:menu size-4" />
+                </Drawer.Trigger>
+                <Drawer.Portal>
+                  <Drawer.Backdrop class="[--backdrop-opacity:0.25] fixed inset-0 z-40 bg-black backdrop-blur-xs opacity-[calc(var(--backdrop-opacity)*(1-var(--drawer-swipe-progress)))] transition-opacity duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:duration-0 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)] supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+                  <Drawer.Viewport class="fixed inset-0 z-50 flex items-stretch justify-start">
+                    <Drawer.Popup class="[--bleed:3rem] -ml-(--bleed) flex h-full w-[calc(18rem+var(--bleed))] max-w-[calc(100vw-3rem+var(--bleed))] flex-col border-r border-(--color-border) bg-(--color-content) py-4 pl-[calc(1.5rem+var(--bleed))] pr-6 shadow-(--shadow-4) outline-none overscroll-contain touch-auto [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[swiping]:select-none data-[swiping]:duration-0 data-[starting-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:[transform:translateX(calc(-100%+var(--bleed)-2px))] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*350ms)]">
+                      <Drawer.Content class="flex min-h-0 flex-1 flex-col">
+                        <div class="mb-4 flex items-center justify-between border-b border-(--color-border) pb-3">
+                          <Drawer.Title class="font-mono text-xs font-bold uppercase tracking-wider text-(--color-foreground)">
+                            Navigation
+                          </Drawer.Title>
+                          <Drawer.Close
+                            aria-label="Close navigation menu"
+                            class="docs-ghost-icon-btn"
+                          >
+                            <span class="i-lucide:x size-4" />
+                          </Drawer.Close>
+                        </div>
+                        <div class="docs-scroll -mx-2 flex-1 overflow-y-auto px-2 pb-8">
+                          <SidebarNav onNavigate={() => setMobileOpen(false)} />
+                        </div>
+                      </Drawer.Content>
+                    </Drawer.Popup>
+                  </Drawer.Viewport>
+                </Drawer.Portal>
+              </Drawer.Root>
             </div>
-          </aside>
-        </Show>
+          </div>
+        </header>
 
-        <main
-          aria-busy={isNavigating() ? 'true' : undefined}
-          class={[
-            'flex min-w-0 flex-1 flex-col transition-opacity duration-150',
-            { 'opacity-60': isNavigating() },
-          ]}
-        >
-          {resolvedChildren()}
-        </main>
+        <SearchDialog open={searchOpen()} onOpenChange={setSearchOpen} />
+
+        <div class="mx-auto flex w-full max-w-(--breakpoint-max-layout-width) flex-1 border-x border-(--color-border) pt-(--header-height)">
+          <Show when={!isLanding()}>
+            <aside class="hidden w-(--sidebar-width) shrink-0 border-r border-(--color-border) lg:block">
+              <div class="docs-scroll sticky top-(--header-height) h-[calc(100dvh-var(--header-height))] overflow-y-auto px-6 py-6">
+                <SidebarNav />
+              </div>
+            </aside>
+          </Show>
+
+          <main
+            aria-busy={isNavigating() ? 'true' : undefined}
+            class={[
+              'flex min-w-0 flex-1 flex-col transition-opacity duration-150',
+              { 'opacity-60': isNavigating() },
+            ]}
+          >
+            {resolvedChildren()}
+          </main>
+        </div>
       </div>
-    </div>
+    </DocsTocProvider>
   )
 }
