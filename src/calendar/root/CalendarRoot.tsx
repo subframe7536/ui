@@ -502,6 +502,8 @@ export type CalendarRootProps =
  * keyboard navigation, localization, and form/field integration.
  * Renders a `<div>` element.
  */
+const toDayKey = (date: CalendarDate): string => `${date.year}-${date.month}-${date.day}`
+
 export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   const rest = omit(
     props as CalendarRootBaseProps & Record<string, unknown>,
@@ -798,8 +800,6 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     }
     return false
   }
-
-  const toDayKey = (date: CalendarDate): string => `${date.year}-${date.month}-${date.day}`
 
   let prevFocusedDayKey: string | undefined
   const focusedDayMap = createProjection<Record<string, boolean>>((draft) => {

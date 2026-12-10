@@ -2,10 +2,10 @@ import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
-import type { BaseUIComponentProps } from '../../internals/types'
+import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
 import { createId } from '../../internals/utils'
 import {
   SelectItemProvider,
@@ -106,72 +106,80 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'onClick',
   )
 
-  const handleMouseDown = composeHandlers(props.onMouseDown, (event) => {
-    if (filterCtx) {
-      // In a filterable select, the input holds real focus; prevent stealing it on click.
-      event.preventDefault()
-    }
-  })
+  const handleMouseDown: ElementPropsOf<'div'>['onMouseDown'] = (event) => {
+    invokeHandlers(event, props.onMouseDown, (e) => {
+      if (filterCtx) {
+        // In a filterable select, the input holds real focus; prevent stealing it on click.
+        e.preventDefault()
+      }
+    })
+  }
 
-  const handleFocus = composeHandlers(props.onFocus, (event) => {
-    highlightSelf(REASONS.none, event)
-  })
+  const handleFocus: ElementPropsOf<'div'>['onFocus'] = (event) => {
+    invokeHandlers(event, props.onFocus, (e) => {
+      highlightSelf(REASONS.none, e)
+    })
+  }
 
-  const handlePointerDown = composeHandlers(props.onPointerDown, (event) => {
-    if (filterCtx) {
-      filterCtx.setKeyboardModality(false)
-    }
-    highlightSelf(REASONS.pointer, event)
-  })
+  const handlePointerDown: ElementPropsOf<'div'>['onPointerDown'] = (event) => {
+    invokeHandlers(event, props.onPointerDown, (e) => {
+      if (filterCtx) {
+        filterCtx.setKeyboardModality(false)
+      }
+      highlightSelf(REASONS.pointer, e)
+    })
+  }
 
-  const handlePointerMove = composeHandlers(props.onPointerMove, (event) => {
-    if (event.pointerType === 'touch' || !ctx.highlightItemOnHover()) {
-      return
-    }
-    if (filterCtx) {
-      filterCtx.setKeyboardModality(false)
-    }
-    highlightSelf(REASONS.pointer, event)
-  })
+  const handlePointerMove: ElementPropsOf<'div'>['onPointerMove'] = (event) => {
+    invokeHandlers(event, props.onPointerMove, (e) => {
+      if (e.pointerType === 'touch' || !ctx.highlightItemOnHover()) {
+        return
+      }
+      if (filterCtx) {
+        filterCtx.setKeyboardModality(false)
+      }
+      highlightSelf(REASONS.pointer, e)
+    })
+  }
 
-  const handlePointerLeave = composeHandlers(props.onPointerLeave, (event) => {
-    if (
-      !ctx.open() ||
-      !ctx.highlightItemOnHover() ||
-      event.pointerType === 'touch' ||
-      !untrack(highlighted) ||
-      filterCtx?.autoHighlight() === 'always'
-    ) {
-      return
-    }
-    const relatedTarget = event.relatedTarget
-    if (
-      relatedTarget instanceof Node &&
-      untrack(ctx.items).some((item) => item.element()?.contains(relatedTarget))
-    ) {
-      return
-    }
-    ctx.setHighlightedId(undefined, REASONS.pointer, event)
-  })
+  const handlePointerLeave: ElementPropsOf<'div'>['onPointerLeave'] = (event) => {
+    invokeHandlers(event, props.onPointerLeave, (e) => {
+      if (
+        !ctx.open() ||
+        !ctx.highlightItemOnHover() ||
+        e.pointerType === 'touch' ||
+        !untrack(highlighted) ||
+        filterCtx?.autoHighlight() === 'always'
+      ) {
+        return
+      }
+      const relatedTarget = e.relatedTarget
+      if (
+        relatedTarget instanceof Node &&
+        untrack(ctx.items).some((item) => item.element()?.contains(relatedTarget))
+      ) {
+        return
+      }
+      ctx.setHighlightedId(undefined, REASONS.pointer, e)
+    })
+  }
 
-  const handleClick = composeHandlers(props.onClick, (event) => {
-    if (disabled() || ctx.readOnly()) {
-      return
-    }
-    highlightSelf(REASONS.pointer, event)
-    const details = createChangeEventDetails(
-      REASONS.itemPress,
-      event,
-      event.currentTarget as Element,
-    )
-    ctx.selectValue(props.value, details)
-    if (!details.isCanceled && !ctx.multiple()) {
-      ctx.setOpen(
-        false,
-        createChangeEventDetails(REASONS.itemPress, event, event.currentTarget as Element),
-      )
-    }
-  })
+  const handleClick: ElementPropsOf<'div'>['onClick'] = (event) => {
+    invokeHandlers(event, props.onClick, (e) => {
+      if (disabled() || ctx.readOnly()) {
+        return
+      }
+      highlightSelf(REASONS.pointer, e)
+      const details = createChangeEventDetails(REASONS.itemPress, e, e.currentTarget as Element)
+      ctx.selectValue(props.value, details)
+      if (!details.isCanceled && !ctx.multiple()) {
+        ctx.setOpen(
+          false,
+          createChangeEventDetails(REASONS.itemPress, e, e.currentTarget as Element),
+        )
+      }
+    })
+  }
 
   // Fast path for standard (non-filterable) Select: avoid per-item signals, mount-time
   // textContent measurements, registration effects, and redundant <Show> scopes.

@@ -88,6 +88,10 @@ const handleKeyDown = (event: KeyboardEvent & { preventBaseUIHandler?: () => voi
   }
 }
 
+const onHiddenInvalid = (event: Event): void => {
+  event.preventDefault()
+}
+
 /**
  * Represents the radio button itself.
  * Renders a `<span>` element and a hidden `<input>` beside.
@@ -365,10 +369,6 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
 
   const onHiddenFocus = (): void => {
     radioEl?.focus()
-  }
-
-  const onHiddenInvalid = (event: Event): void => {
-    event.preventDefault()
   }
 
   const rest = omit(
