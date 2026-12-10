@@ -33,6 +33,7 @@ The library is designed to be composable and styling agnostic.
 - [Avatar](https://ui.subf.dev/preview/feat-carousel/components/avatar.md): Displays a user's profile picture, initials, or fallback icon.
 - [Button](https://ui.subf.dev/preview/feat-carousel/components/button.md): A button component that can be used to trigger actions with native and custom-element keyboard parity.
 - [Calendar](https://ui.subf.dev/preview/feat-carousel/components/calendar.md): An accessible, headless calendar primitive supporting single, multiple, and range selection, multi-month layouts, day/month/year views, and week numbers.
+- [Carousel](https://ui.subf.dev/preview/feat-carousel/components/carousel.md): A headless carousel primitive built on native CSS Scroll Snap with keyboard navigation, pointer drag, and autoplay.
 - [Checkbox](https://ui.subf.dev/preview/feat-carousel/components/checkbox.md): An easily stylable checkbox component with indeterminate state and form integration.
 - [Checkbox Group](https://ui.subf.dev/preview/feat-carousel/components/checkbox-group.md): Provides shared selection state and parent-child coordination for a series of checkboxes.
 - [Collapsible](https://ui.subf.dev/preview/feat-carousel/components/collapsible.md): A collapsible panel controlled by a button with transition and hidden-until-found support.
