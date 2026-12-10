@@ -61,7 +61,7 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
                       rel={item.external ? 'external' : undefined}
                       onClick={() => props.onNavigate?.()}
                       data-active={!item.external && isCurrent(item.href) ? '' : undefined}
-                      class="-ml-2 block grow border-l-2 border-transparent px-2.5 py-1.5 font-normal text-(--gray-t1) select-none transition-colors hover:text-(--color-foreground) data-[active]:(border-(--color-foreground) font-medium text-(--color-foreground)) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                      class="-ml-2 block grow border-l-2 border-transparent px-2.5 py-1.5 font-normal text-(--gray-t1) select-none transition-colors hover:text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) data-[active]:border-(--color-foreground) data-[active]:font-medium data-[active]:text-(--color-foreground) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                     >
                       <span>{item.title}</span>
                       <Show when={item.badge}>
@@ -121,7 +121,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
     <DocsTocProvider>
       <div class="relative z-0 flex min-h-dvh flex-col overflow-x-clip bg-(--color-content) text-(--color-foreground)">
         <header class="fixed inset-x-0 top-0 z-30 h-(--header-height) border-b border-(--color-border) bg-(--color-content)/95 backdrop-blur-sm">
-          <div class="relative mx-auto flex h-full max-w-(--breakpoint-max-layout-width) items-center justify-between border-x border-(--color-border) px-6 sm:px-10 md:px-12">
+          <div class="relative mx-auto flex h-full max-w-(--breakpoint-max-layout-width) items-center justify-between border-x border-(--color-border) px-6">
             <GridNode class="-bottom-1 -left-1" />
             <GridNode class="-bottom-1 -right-1" />
 

@@ -481,7 +481,7 @@ function TocList(props: TocListProps): JSX.Element {
             aria-current={props.primaryActiveId() === entry.id ? 'location' : undefined}
             data-active={props.activeIds().includes(entry.id) ? '' : undefined}
             class={[
-              'relative text-(--gray-t1) transition-colors hover:text-(--color-foreground) data-[active]:(font-medium text-(--color-foreground)) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)',
+              'relative text-(--gray-t1) transition-colors hover:text-(--color-foreground) data-[active]:font-medium data-[active]:text-(--color-foreground) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)',
               props.itemClass,
             ]}
             onClick={(event) => props.onItemClick?.(event)}
@@ -512,7 +512,7 @@ export function OnThisPage(props: {
       <div class="hidden w-(--sidebar-width) shrink-0 border-l border-(--color-border) xl:block">
         <nav
           aria-label="On this page"
-          class="docs-scroll sticky top-(--header-height) max-h-[calc(100dvh-var(--header-height))] overflow-y-auto px-5 py-6 text-sm leading-snug"
+          class="docs-scroll sticky top-(--header-height) max-h-[calc(100dvh-var(--header-height))] overflow-y-auto px-6 py-6 text-sm leading-snug"
         >
           <div class="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-(--gray-t1)">
             <span class="i-lucide:text-align-start size-3.5 shrink-0" />
