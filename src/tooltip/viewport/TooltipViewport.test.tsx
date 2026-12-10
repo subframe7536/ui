@@ -58,14 +58,60 @@ describe('<Tooltip.Viewport />', () => {
 
     fireEvent.mouseEnter(leftBtn)
     const viewport = screen.getByTestId('viewport')
-    expect(viewport?.textContent).toBe('Left')
+    expect(viewport.querySelector('[data-current]')?.textContent).toBe('Left')
+    expect(viewport.querySelector('[data-previous]')).toBeNull()
 
     fireEvent.mouseEnter(rightBtn)
-    expect(viewport?.textContent).toBe('Right')
+    expect(viewport.querySelector('[data-current]')?.textContent).toBe('Right')
+    expect(viewport.querySelector('[data-previous]')?.textContent).toBe('Left')
+    expect(viewport.hasAttribute('data-transitioning')).toBe(true)
     expect(viewport.getAttribute('data-activation-direction')).toBe('right')
 
     fireEvent.mouseEnter(leftBtn)
+    expect(viewport.querySelector('[data-current]')?.textContent).toBe('Left')
+    expect(viewport.querySelector('[data-previous]')?.textContent).toBe('Right')
     expect(viewport.getAttribute('data-activation-direction')).toBe('left')
+  })
+
+  it('does not mark data-instant="delay" when switching triggers on the same open tooltip inside Tooltip.Provider', () => {
+    const handle = Tooltip.createHandle<string>()
+
+    render(() => (
+      <Tooltip.Provider>
+        <Tooltip.Trigger handle={handle} id="t1" delay={0} payload="First">
+          First
+        </Tooltip.Trigger>
+        <Tooltip.Trigger handle={handle} id="t2" delay={0} payload="Second">
+          Second
+        </Tooltip.Trigger>
+        <Tooltip.Root handle={handle}>
+          {(ctx) => (
+            <Tooltip.Portal>
+              <Tooltip.Positioner data-testid="positioner">
+                <Tooltip.Popup data-testid="popup">
+                  <Tooltip.Viewport data-testid="viewport">{ctx.payload}</Tooltip.Viewport>
+                </Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          )}
+        </Tooltip.Root>
+      </Tooltip.Provider>
+    ))
+
+    const t1 = screen.getByRole('button', { name: 'First' })
+    const t2 = screen.getByRole('button', { name: 'Second' })
+    t1.getBoundingClientRect = () => new DOMRect(10, 100, 32, 32)
+    t2.getBoundingClientRect = () => new DOMRect(42, 100, 32, 32)
+
+    fireEvent.mouseEnter(t1)
+    expect(screen.getByTestId('positioner').getAttribute('data-instant')).toBeNull()
+    expect(screen.getByTestId('popup').getAttribute('data-instant')).toBeNull()
+
+    fireEvent.mouseEnter(t2)
+    expect(screen.getByTestId('positioner').getAttribute('data-instant')).toBeNull()
+    expect(screen.getByTestId('popup').getAttribute('data-instant')).toBeNull()
+    expect(screen.getByTestId('viewport').getAttribute('data-instant')).toBeNull()
+    expect(screen.getByTestId('viewport').getAttribute('data-activation-direction')).toBe('right')
   })
 
   it('throws when rendered outside Tooltip.Positioner', () => {

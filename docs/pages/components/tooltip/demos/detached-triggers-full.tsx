@@ -79,16 +79,16 @@ export function TooltipDetachedTriggersFullDemo() {
                     [&_[data-current]]:transition-[translate,opacity]
                     [&_[data-current]]:duration-[350ms,175ms]
                     [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)]
-                    data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-1/2
-                    data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0
-                    data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-1/2
-                    data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0
-                    [[data-instant]_&_[data-previous]]:transition-none
-                    [[data-instant]_&_[data-current]]:transition-none
-                    data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-1/2
-                    data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0
-                    data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-1/2
-                    data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:opacity-0"
+                    [&[data-activation-direction~='left']_[data-current][data-starting-style]]:-translate-x-1/2
+                    [&[data-activation-direction~='left']_[data-current][data-starting-style]]:opacity-0
+                    [&[data-activation-direction~='right']_[data-current][data-starting-style]]:translate-x-1/2
+                    [&[data-activation-direction~='right']_[data-current][data-starting-style]]:opacity-0
+                    [&[data-instant]_[data-previous]]:transition-none
+                    [&[data-instant]_[data-current]]:transition-none
+                    [&[data-activation-direction~='left']_[data-previous][data-ending-style]]:translate-x-1/2
+                    [&[data-activation-direction~='left']_[data-previous][data-ending-style]]:opacity-0
+                    [&[data-activation-direction~='right']_[data-previous][data-ending-style]]:-translate-x-1/2
+                    [&[data-activation-direction~='right']_[data-previous][data-ending-style]]:opacity-0"
                 >
                   {ctx.payload}
                 </Tooltip.Viewport>

@@ -140,6 +140,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const positioner = useOverlayPositioner({
     mounted: ctx.mounted,
     floatingElement: el,
+    contentElement: ctx.popupElement,
     getReferenceElement,
     side: () => props.side,
     defaultSide: 'top',
@@ -154,7 +155,6 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     disableAnchorTracking: () => props.disableAnchorTracking,
     sticky: () => props.sticky,
     hideWhenDetached: () => props.hideWhenDetached,
-    syncPositionerSizeVars: true,
     onPlacementChange(s, a) {
       ctx.setSide(s)
       ctx.setAlign(a)
