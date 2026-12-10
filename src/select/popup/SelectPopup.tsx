@@ -10,6 +10,7 @@ import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
+import { compareDomPosition } from '../../internals/overlay/dom'
 import { focusTrigger, focusWithoutScrolling } from '../../internals/overlay/focus'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -65,8 +66,9 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
     index: number,
     reason: 'keyboard' | 'pointer' | 'none' = REASONS.none,
     event?: Event,
+    itemsList = untrack(ctx.items),
   ) {
-    highlightListItemByIndex(untrack(ctx.items), index, {
+    highlightListItemByIndex(itemsList, index, {
       onHighlight(item) {
         ctx.setHighlightedId(item.id, reason, event)
       },
@@ -245,7 +247,16 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
       baseStyle={baseStyle()}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        const list = untrack(ctx.items)
+        const rawList = untrack(ctx.items)
+        let list = rawList
+        if (rawList.length > 1) {
+          for (let i = 1; i < rawList.length; i += 1) {
+            if (compareDomPosition(rawList[i - 1]!.element(), rawList[i]!.element()) > 0) {
+              list = [...rawList].sort((a, b) => compareDomPosition(a.element(), b.element()))
+              break
+            }
+          }
+        }
         const currentId = untrack(ctx.highlightedId)
         const currentIndex = list.findIndex((item) => item.id === currentId)
 
@@ -253,7 +264,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const next = findNextEnabledIndex(list, currentIndex, 1, true)
           if (next >= 0) {
-            highlightByIndex(next, REASONS.keyboard, event)
+            highlightByIndex(next, REASONS.keyboard, event, list)
           }
           return
         }
@@ -262,7 +273,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const next = findNextEnabledIndex(list, currentIndex, -1, true)
           if (next >= 0) {
-            highlightByIndex(next, REASONS.keyboard, event)
+            highlightByIndex(next, REASONS.keyboard, event, list)
           }
           return
         }
@@ -271,7 +282,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const first = findBoundaryEnabledIndex(list, false)
           if (first >= 0) {
-            highlightByIndex(first, REASONS.keyboard, event)
+            highlightByIndex(first, REASONS.keyboard, event, list)
           }
           return
         }
@@ -280,7 +291,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
           event.preventDefault()
           const last = findBoundaryEnabledIndex(list, true)
           if (last >= 0) {
-            highlightByIndex(last, REASONS.keyboard, event)
+            highlightByIndex(last, REASONS.keyboard, event, list)
           }
           return
         }

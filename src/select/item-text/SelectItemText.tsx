@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup } from 'solid-js'
 
-import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useOptionalSelectContext, useSelectItemContext } from '../root/SelectRootContext'
@@ -21,7 +20,17 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
   let bindRef: (node: HTMLElement) => void
 
   if (!selectCtx?.filter) {
-    bindRef = createElementSetterRef(itemCtx.setTextElement)
+    let attachedNode: HTMLElement | undefined
+    bindRef = (node: HTMLElement) => {
+      attachedNode = node
+      itemCtx.setTextElement(node)
+    }
+    onCleanup(() => {
+      if (attachedNode) {
+        itemCtx.setTextElement(undefined)
+        attachedNode = undefined
+      }
+    })
   } else {
     const [el, setEl] = createSignal<HTMLElement>()
 

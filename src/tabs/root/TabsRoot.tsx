@@ -151,6 +151,9 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     createSignal<TabsTabActivationDirection>('none')
 
   let previousValue: TabsTabValue = untrack(value)
+  let pendingDirection:
+    | { from: TabsTabValue; to: TabsTabValue; direction: TabsTabActivationDirection }
+    | undefined
   let shouldNotifyInitialValueChange = !hasExplicitDefaultValueProp
   let shouldHonorDisabledDefaultValue = hasExplicitDefaultValueProp
   let didRegisterTabs = false
@@ -178,12 +181,23 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         return
       }
 
-      const direction = computeActivationDirection(
-        previousValue,
-        currentValue,
-        currentOrientation,
-        tabsByValue,
-      )
+      let direction: TabsTabActivationDirection
+      if (
+        pendingDirection &&
+        Object.is(pendingDirection.from, previousValue) &&
+        Object.is(pendingDirection.to, currentValue)
+      ) {
+        direction = pendingDirection.direction
+        pendingDirection = undefined
+      } else {
+        pendingDirection = undefined
+        direction = computeActivationDirection(
+          previousValue,
+          currentValue,
+          currentOrientation,
+          tabsByValue,
+        )
+      }
       setTabActivationDirection(direction)
 
       const incomplete =
@@ -219,6 +233,11 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       return
     }
 
+    pendingDirection = {
+      from: currentValue,
+      to: newValue,
+      direction: activationDirection,
+    }
     setValue(() => newValue)
   }
 
@@ -239,33 +258,74 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
   // Uncontrolled roots own automatic fallback when the selected tab is disabled or missing.
   createEffect(
     () => {
-      const controlled = isControlled()
+      if (isControlled()) {
+        return null
+      }
       const currentTabs = tabsCollection.items()
       const currentValue = value()
-      const tabStates = currentTabs.map((tab) => ({
-        value: tab.value(),
-        disabled: tab.disabled(),
-        element: tab.element(),
-      }))
-      return { controlled, currentValue, tabStates }
+      const count = currentTabs.length
+      let firstElement: HTMLElement | undefined
+      let hasSelected = false
+      let selectedDisabled = false
+      let hasFirstEnabled = false
+      let firstEnabledTabValue: TabsTabValue | undefined
+
+      for (let i = 0; i < count; i += 1) {
+        const tab = currentTabs[i]!
+        const tabVal = tab.value()
+        const tabDisabled = tab.disabled()
+        const tabEl = tab.element()
+        if (i === 0) {
+          firstElement = tabEl
+        }
+        if (!hasSelected && tabVal === currentValue) {
+          hasSelected = true
+          selectedDisabled = tabDisabled
+        }
+        if (!hasFirstEnabled && !tabDisabled) {
+          hasFirstEnabled = true
+          firstEnabledTabValue = tabVal
+        }
+      }
+
+      return {
+        count,
+        currentValue,
+        firstElement,
+        hasSelected,
+        selectedDisabled,
+        hasFirstEnabled,
+        firstEnabledTabValue,
+      }
     },
-    ({ controlled, currentValue, tabStates }) => {
-      if (controlled) {
+    (snapshot) => {
+      if (!snapshot) {
         return
       }
+
+      const {
+        count,
+        currentValue,
+        firstElement,
+        hasSelected,
+        selectedDisabled,
+        hasFirstEnabled,
+        firstEnabledTabValue,
+      } = snapshot
 
       const commitAutomaticValueChange = (
         fallbackValue: TabsTabValue,
         fallbackReason: TabsRootChangeEventReason,
       ): void => {
         previousValue = fallbackValue
+        pendingDirection = undefined
         setTabActivationDirection('none')
         setValue(() => fallbackValue)
         notifyAutomaticValueChange(fallbackValue, fallbackReason)
         shouldNotifyInitialValueChange = false
       }
 
-      if (tabStates.length === 0) {
+      if (count === 0) {
         if (didRegisterTabs && currentValue !== null && !lastKnownTabElement?.isConnected) {
           commitAutomaticValueChange(null, 'missing')
         }
@@ -273,15 +333,10 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       }
 
       didRegisterTabs = true
-      lastKnownTabElement = tabStates[0]?.element
+      lastKnownTabElement = firstElement
 
-      const selectedTab = tabStates.find((tab) => tab.value === currentValue)
-      const firstEnabledTab = tabStates.find((tab) => !tab.disabled)
-      const firstEnabledTabValue: TabsTabValue | undefined = firstEnabledTab?.value
-
-      const selectionIsDisabled = Boolean(selectedTab?.disabled)
-      const selectionIsMissing =
-        (selectedTab === undefined || selectedTab === null) && currentValue !== null
+      const selectionIsDisabled = selectedDisabled
+      const selectionIsMissing = !hasSelected && currentValue !== null
 
       if (!selectionIsDisabled && Object.is(currentValue, initialDefaultValue)) {
         shouldHonorDisabledDefaultValue = false
@@ -298,8 +353,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       const notifyInitial = shouldNotifyInitialValueChange
 
       if (selectionIsDisabled || selectionIsMissing) {
-        const fallbackValue: TabsTabValue =
-          firstEnabledTabValue !== undefined ? firstEnabledTabValue : null
+        const fallbackValue: TabsTabValue = hasFirstEnabled ? firstEnabledTabValue! : null
 
         if (Object.is(currentValue, fallbackValue)) {
           shouldNotifyInitialValueChange = false
@@ -317,7 +371,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         return
       }
 
-      if (notifyInitial && selectedTab !== undefined && selectedTab !== null) {
+      if (notifyInitial && hasSelected) {
         notifyAutomaticValueChange(currentValue, 'initial')
         shouldNotifyInitialValueChange = false
       }

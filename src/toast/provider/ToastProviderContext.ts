@@ -105,6 +105,10 @@ export interface ToastProviderContextValue {
   ) => void
   closeToast: (toastId?: string) => void
   removeToast: (toastId: string, skipOnRemove?: boolean) => void
+  registerPendingMeasurement: (id: string, element: HTMLElement) => void
+  flushMeasurements: () => void
+  scheduleMeasureHeight: (id: string, element: HTMLElement) => void
+  scheduleExitCheck: (id: string, element: HTMLElement) => () => void
   promiseToast: <Value, Data extends object>(
     promiseValue: Promise<Value>,
     options: ToastManagerPromiseOptions<Value, Data>,
@@ -162,6 +166,12 @@ export function createToastProviderState(
   }
 
   const toastElements = new Map<string, HTMLElement | null>()
+  const pendingMeasurements = new Map<string, HTMLElement>()
+  let measureScheduled = false
+  const pendingExitChecks = new Map<string, HTMLElement>()
+  let exitCheckRafId: number | undefined
+  let exitCheckMicrotaskScheduled = false
+  const activeExitAnimationCancels = new Map<string, () => void>()
 
   const toastMetadata = createMemo(() => createToastMetadata(store.toasts))
   const isEmpty = createMemo(() => store.toasts.length === 0)
@@ -221,6 +231,50 @@ export function createToastProviderState(
     }
   }
 
+  function removeToastsBatch(toastIds: ReadonlySet<string>, skipOnRemove: boolean = false) {
+    if (toastIds.size === 0) {
+      return
+    }
+    untrack(() => {
+      const onRemoves: Array<() => void> = []
+      for (const toast of store.toasts) {
+        if (toastIds.has(toast.id)) {
+          if (!skipOnRemove && toast.onRemove) {
+            onRemoves.push(toast.onRemove)
+          }
+          toastElements.delete(toast.id)
+          endingIds.delete(toast.id)
+          pendingMeasurements.delete(toast.id)
+          pendingExitChecks.delete(toast.id)
+          const cancelAnim = activeExitAnimationCancels.get(toast.id)
+          if (cancelAnim) {
+            cancelAnim()
+            activeExitAnimationCancels.delete(toast.id)
+          }
+        }
+      }
+
+      for (const fn of onRemoves) {
+        fn()
+      }
+
+      let remainingCount = 0
+      setStore((draft) => {
+        for (let i = draft.toasts.length - 1; i >= 0; i -= 1) {
+          if (toastIds.has(draft.toasts[i]!.id)) {
+            draft.toasts.splice(i, 1)
+          }
+        }
+        remainingCount = draft.toasts.length
+      })
+
+      if (remainingCount === 0) {
+        setHovering(false)
+        setFocused(false)
+      }
+    })
+  }
+
   function removeToast(toastId: string, skipOnRemove: boolean = false) {
     untrack(() => {
       const index = store.toasts.findIndex((t) => t.id === toastId)
@@ -235,6 +289,13 @@ export function createToastProviderState(
 
       toastElements.delete(toastId)
       endingIds.delete(toastId)
+      pendingMeasurements.delete(toastId)
+      pendingExitChecks.delete(toastId)
+      const cancelAnim = activeExitAnimationCancels.get(toastId)
+      if (cancelAnim) {
+        cancelAnim()
+        activeExitAnimationCancels.delete(toastId)
+      }
 
       let remainingCount = 0
       setStore((draft) => {
@@ -250,6 +311,144 @@ export function createToastProviderState(
         setFocused(false)
       }
     })
+  }
+
+  function flushMeasurements() {
+    measureScheduled = false
+    if (pendingMeasurements.size === 0) {
+      return
+    }
+    const entries = Array.from(pendingMeasurements.entries())
+    pendingMeasurements.clear()
+
+    // Phase 1: write height='auto' only for elements that currently have an explicit inline height.
+    const restoredHeights: Array<[HTMLElement, string]> = []
+    for (const [, element] of entries) {
+      const prevHeight = element.style.height
+      if (prevHeight !== '' && prevHeight !== 'auto') {
+        restoredHeights.push([element, prevHeight])
+        element.style.height = 'auto'
+      }
+    }
+
+    // Phase 2: batch all layout reads in a single pass.
+    const measured = new Map<string, number>()
+    for (const [id, element] of entries) {
+      measured.set(id, element.offsetHeight)
+    }
+
+    // Phase 3: restore any modified inline heights.
+    for (const [element, prevHeight] of restoredHeights) {
+      element.style.height = prevHeight
+    }
+
+    // Phase 4: single batched store update for all measured toasts.
+    untrack(() => {
+      let hasChanges = false
+      for (const toast of store.toasts) {
+        const nextHeight = measured.get(toast.id)
+        if (nextHeight === undefined || toast.transitionStatus === 'ending') {
+          continue
+        }
+        if (toast.height !== nextHeight || toast.transitionStatus === 'starting') {
+          hasChanges = true
+          break
+        }
+      }
+      if (!hasChanges) {
+        return
+      }
+      setStore((draft) => {
+        for (const target of draft.toasts) {
+          const nextHeight = measured.get(target.id)
+          if (nextHeight === undefined || target.transitionStatus === 'ending') {
+            continue
+          }
+          target.height = nextHeight
+          target.transitionStatus = undefined
+        }
+      })
+    })
+  }
+
+  function registerPendingMeasurement(id: string, element: HTMLElement) {
+    pendingMeasurements.set(id, element)
+  }
+
+  function scheduleMeasureHeight(id: string, element: HTMLElement) {
+    pendingMeasurements.set(id, element)
+    if (!measureScheduled) {
+      measureScheduled = true
+      queueMicrotask(flushMeasurements)
+    }
+  }
+
+  function flushExitChecks() {
+    exitCheckRafId = undefined
+    exitCheckMicrotaskScheduled = false
+    if (pendingExitChecks.size === 0) {
+      return
+    }
+    const entries = Array.from(pendingExitChecks.entries())
+    pendingExitChecks.clear()
+
+    const immediateRemoveIds = new Set<string>()
+    for (const [id, node] of entries) {
+      const animations =
+        typeof node.getAnimations === 'function'
+          ? node.getAnimations().filter((animation) => {
+              const timing = animation.effect?.getComputedTiming()
+              return timing ? Number.isFinite(timing.duration) : true
+            })
+          : []
+      if (animations.length === 0) {
+        immediateRemoveIds.add(id)
+      } else {
+        let canceled = false
+        activeExitAnimationCancels.set(id, () => {
+          canceled = true
+        })
+        void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+          activeExitAnimationCancels.delete(id)
+          if (!canceled) {
+            removeToast(id)
+          }
+        })
+      }
+    }
+
+    if (immediateRemoveIds.size > 0) {
+      removeToastsBatch(immediateRemoveIds)
+    }
+  }
+
+  function scheduleExitCheck(id: string, element: HTMLElement): () => void {
+    pendingExitChecks.set(id, element)
+    if (typeof requestAnimationFrame === 'function') {
+      if (exitCheckRafId === undefined) {
+        exitCheckRafId = requestAnimationFrame(flushExitChecks)
+      }
+    } else if (!exitCheckMicrotaskScheduled) {
+      exitCheckMicrotaskScheduled = true
+      queueMicrotask(flushExitChecks)
+    }
+
+    return () => {
+      pendingExitChecks.delete(id)
+      const cancelAnim = activeExitAnimationCancels.get(id)
+      if (cancelAnim) {
+        cancelAnim()
+        activeExitAnimationCancels.delete(id)
+      }
+      if (
+        pendingExitChecks.size === 0 &&
+        exitCheckRafId !== undefined &&
+        typeof cancelAnimationFrame === 'function'
+      ) {
+        cancelAnimationFrame(exitCheckRafId)
+        exitCheckRafId = undefined
+      }
+    }
   }
 
   function updateToastInternal<Data extends object>(
@@ -572,6 +771,10 @@ export function createToastProviderState(
     updateToastInternal,
     closeToast,
     removeToast,
+    registerPendingMeasurement,
+    flushMeasurements,
+    scheduleMeasureHeight,
+    scheduleExitCheck,
     promiseToast,
     pauseTimers,
     resumeTimers,
