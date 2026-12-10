@@ -3,7 +3,7 @@ import { createEffect, createSignal, omit } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { createElementSetterRef } from '../../internals/element-ref'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { useCalendarCellContext } from '../cell/CalendarCellContext'
@@ -130,12 +130,20 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
   })
 
   createEffect(
-    () => [element(), cell.view(), cell.date(), cell.outsideMonth()] as const,
-    ([el, v, d, isOutside]) => {
+    () => {
+      const el = element()
+      const v = cell.view()
+      const isOutside = cell.outsideMonth()
       if (!el || (v === 'day' && isOutside)) {
+        return null
+      }
+      return [el, v, getRegistrationKey(v, cell.date())] as const
+    },
+    (entry) => {
+      if (!entry) {
         return
       }
-      const key = getRegistrationKey(v, d)
+      const [el, v, key] = entry
       root.registerCellElement(v, key, el)
       return () => {
         root.registerCellElement(v, key, null)
@@ -217,6 +225,85 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
 
   const setTriggerRef = createElementSetterRef(setElement)
 
+  const assignTriggerRef = (el: HTMLButtonElement): void => {
+    const userRef = props.ref
+    if (Array.isArray(userRef)) {
+      for (const item of userRef) {
+        if (typeof item === 'function') {
+          ;(item as (node: HTMLButtonElement) => void)(el)
+        }
+      }
+    } else if (typeof userRef === 'function') {
+      ;(userRef as (node: HTMLButtonElement) => void)(el)
+    }
+    setTriggerRef(el)
+  }
+
+  const handleClick = (
+    event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onClick as any, (ev) => {
+      button.handleClick(ev, (e) => {
+        const v = cell.view()
+        const d = cell.date()
+        if (v === 'day') {
+          root.selectDate(d, e, e.currentTarget instanceof Element ? e.currentTarget : undefined)
+        } else if (v === 'month') {
+          root.selectMonth(
+            d.year,
+            d.month,
+            e,
+            e.currentTarget instanceof Element ? e.currentTarget : undefined,
+          )
+        } else {
+          root.selectYear(
+            d.year,
+            e,
+            e.currentTarget instanceof Element ? e.currentTarget : undefined,
+          )
+        }
+      })
+    })
+  }
+
+  const handleKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onKeyDown as any, (ev) => {
+      root.handleGridKeyDown(cell.view(), cell.date(), ev)
+      if (!ev.defaultPrevented) {
+        button.handleKeyDown(ev)
+      }
+    })
+  }
+
+  const handleKeyUp = (
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onKeyUp as any, (ev) => {
+      button.handleKeyUp(ev)
+    })
+  }
+
+  const handleRangeHover = (): void => {
+    if (cell.view() === 'day' && root.mode() === 'range' && !isBlocked()) {
+      const d = cell.date()
+      root.setHoveredDate({ year: d.year, month: d.month, day: d.day })
+    }
+  }
+
+  const handlePointerEnter = (
+    event: PointerEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onPointerEnter as any, handleRangeHover)
+  }
+
+  const handleFocus = (
+    event: FocusEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocus as any, handleRangeHover)
+  }
+
   return (
     <Render
       {...rest}
@@ -225,7 +312,7 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
       state={state}
       class={props.class}
       style={props.style}
-      ref={[props.ref, setTriggerRef]}
+      ref={assignTriggerRef}
       type={button.type()}
       role={props.role ?? button.role()}
       tabindex={button.tabIndex()}
@@ -246,47 +333,11 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
       data-highlighted-range-start={cell.highlightedRangeStart() || undefined}
       data-highlighted-range-end={cell.highlightedRangeEnd() || undefined}
       data-weekend={cell.weekend() || undefined}
-      onClick={composeHandlers(props.onClick, (event) => {
-        button.handleClick(event, (e) => {
-          const v = cell.view()
-          const d = cell.date()
-          if (v === 'day') {
-            root.selectDate(d, e, e.currentTarget instanceof Element ? e.currentTarget : undefined)
-          } else if (v === 'month') {
-            root.selectMonth(
-              d.year,
-              d.month,
-              e,
-              e.currentTarget instanceof Element ? e.currentTarget : undefined,
-            )
-          } else {
-            root.selectYear(
-              d.year,
-              e,
-              e.currentTarget instanceof Element ? e.currentTarget : undefined,
-            )
-          }
-        })
-      })}
-      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        root.handleGridKeyDown(cell.view(), cell.date(), event)
-        if (!event.defaultPrevented) {
-          button.handleKeyDown(event)
-        }
-      })}
-      onKeyUp={composeHandlers(props.onKeyUp, (event) => {
-        button.handleKeyUp(event)
-      })}
-      onPointerEnter={composeHandlers(props.onPointerEnter, () => {
-        if (cell.view() === 'day' && root.mode() === 'range' && !isBlocked()) {
-          root.setHoveredDate(cell.date())
-        }
-      })}
-      onFocus={composeHandlers(props.onFocus, () => {
-        if (cell.view() === 'day' && root.mode() === 'range' && !isBlocked()) {
-          root.setHoveredDate(cell.date())
-        }
-      })}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+      onPointerEnter={handlePointerEnter}
+      onFocus={handleFocus}
     >
       {props.children ?? defaultLabel()}
     </Render>

@@ -134,10 +134,10 @@ export function CalendarCell(props: CalendarCellProps): JSX.Element {
   const focused = (): boolean => {
     const v = view()
     const d = date()
-    const f = root.focusedDate()
     if (v === 'day') {
-      return !outsideMonth() && isSameDay(d, f)
+      return !outsideMonth() && root.isDateFocused(d)
     }
+    const f = root.focusedDate()
     if (v === 'month') {
       return isSameMonth(d, f)
     }

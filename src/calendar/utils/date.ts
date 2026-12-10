@@ -198,11 +198,18 @@ function toUtcDayMs(date: CalendarDate): number {
 /**
  * Adds (or subtracts) `amount` days to `date` without DST drift.
  */
+const SAKAMOTO_MONTH_OFFSETS = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4] as const
+
 export function addDays(date: CalendarDate, amount: number): CalendarDate {
-  if (amount === 0) {
+  const delta = Math.trunc(amount)
+  if (delta === 0) {
     return date
   }
-  const d = new Date(toUtcDayMs(date) + Math.trunc(amount) * MS_PER_DAY)
+  const nextDay = date.day + delta
+  if (nextDay >= 1 && nextDay <= getDaysInMonth(date.year, date.month)) {
+    return { year: date.year, month: date.month, day: nextDay }
+  }
+  const d = new Date(toUtcDayMs(date) + delta * MS_PER_DAY)
   return {
     year: d.getUTCFullYear(),
     month: d.getUTCMonth() + 1,
@@ -254,8 +261,11 @@ export function addYears(date: CalendarDate, amount: number): CalendarDate {
  * Returns the day of the week (`0` = Sunday .. `6` = Saturday) for `date`.
  */
 export function getWeekday(date: CalendarDate): CalendarWeekday {
-  const d = new Date(toUtcDayMs(date))
-  return d.getUTCDay() as CalendarWeekday
+  const y = date.month < 3 ? date.year - 1 : date.year
+  const offset = SAKAMOTO_MONTH_OFFSETS[date.month - 1]!
+  const dow =
+    (y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + offset + date.day) % 7
+  return (((dow % 7) + 7) % 7) as CalendarWeekday
 }
 
 /**

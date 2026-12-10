@@ -4,7 +4,7 @@ import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
 import { useFieldItemContext } from '../../field/item/FieldItemContext'
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { createChangeEventDetails } from '../../internals/event-details'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import {
   resolveFieldAriaProps,
   useFieldRootContext,
@@ -109,7 +109,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
   const isNativeButton = (): boolean => props.nativeButton ?? false
 
   const checked = (): boolean =>
-    groupContext ? Object.is(groupContext.checkedValue(), props.value) : props.value === ''
+    groupContext ? groupContext.isChecked(props.value) : props.value === ''
 
   const [radioElement, setRadioElement] = createSignal<HTMLElement | null>(null)
   const [inputElement, setInputElement] = createSignal<HTMLInputElement | null>(null)
@@ -131,6 +131,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     element: () => radioElement() ?? undefined,
     disabled: () => disabled() && !checked(),
     checked,
+    value: () => props.value,
   }
 
   createEffect(radioElement, (el) => {
@@ -233,15 +234,29 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     },
   })
 
+  const invokeUserRef = <T,>(ref: JSX.Ref<T> | undefined, el: T): void => {
+    if (Array.isArray(ref)) {
+      for (const item of ref) {
+        invokeUserRef(item, el)
+      }
+      return
+    }
+    if (typeof ref === 'function') {
+      ;(ref as (node: T) => void)(el)
+    }
+  }
+
   const assignRootRef = (el: HTMLElement): void => {
     radioEl = el
     setRadioElement(el)
+    invokeUserRef(props.ref as JSX.Ref<HTMLElement> | undefined, el)
   }
 
   const assignInputRef = (el: HTMLInputElement): void => {
     inputEl = el
     el.checked = untrack(checked)
     setInputElement(el)
+    invokeUserRef(props.inputRef, el)
   }
 
   const handleClick = (event: MouseEvent): void => {
@@ -323,6 +338,39 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     getAriaDescribedBy: labelable.getAriaDescribedBy,
   })
 
+  const onRootClick: ElementPropsOf<'span'>['onClick'] = (event) => {
+    invokeHandlers(event, props.onClick as any, handleClick)
+  }
+
+  const onRootFocus: ElementPropsOf<'span'>['onFocus'] = (event) => {
+    invokeHandlers(event, props.onFocus as any, handleFocus)
+  }
+
+  const onRootBlur: ElementPropsOf<'span'>['onBlur'] = (event) => {
+    invokeHandlers(event, props.onBlur as any, handleBlur)
+  }
+
+  const onRootKeyDown: ElementPropsOf<'span'>['onKeyDown'] = (event) => {
+    invokeHandlers(event, props.onKeyDown as any, (baseEvent) => {
+      handleKeyDown(baseEvent)
+      if (!baseEvent.baseUIHandlerPrevented) {
+        button.handleKeyDown(baseEvent)
+      }
+    })
+  }
+
+  const onRootKeyUp: ElementPropsOf<'span'>['onKeyUp'] = (event) => {
+    invokeHandlers(event, props.onKeyUp as any, button.handleKeyUp)
+  }
+
+  const onHiddenFocus = (): void => {
+    radioEl?.focus()
+  }
+
+  const onHiddenInvalid = (event: Event): void => {
+    event.preventDefault()
+  }
+
   const rest = omit(
     props,
     'ref',
@@ -374,15 +422,12 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
         data-filled={state.filled}
         data-focused={state.focused}
         {...rest}
-        ref={[props.ref, assignRootRef]}
-        onClick={composeHandlers(props.onClick, handleClick) as ElementPropsOf<'span'>['onClick']}
-        onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'span'>['onFocus']}
-        onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'span'>['onBlur']}
-        onKeyDown={composeHandlers(
-          props.onKeyDown,
-          composeHandlers(handleKeyDown, button.handleKeyDown),
-        )}
-        onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
+        ref={assignRootRef}
+        onClick={onRootClick}
+        onFocus={onRootFocus}
+        onBlur={onRootBlur}
+        onKeyDown={onRootKeyDown}
+        onKeyUp={onRootKeyUp}
       />
       <HiddenInput
         type="radio"
@@ -397,12 +442,12 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
         aria-hidden="true"
         aria-invalid={ariaInvalid()}
         aria-describedby={ariaDescribedBy()}
-        {...(props.value !== undefined ? { value: serializeValue(props.value) } : {})}
-        ref={[props.inputRef, assignInputRef]}
+        value={props.value !== undefined ? serializeValue(props.value) : undefined}
+        ref={assignInputRef}
         onChange={handleInputChange}
         onClick={handleInputClick}
-        onFocus={() => radioEl?.focus()}
-        onInvalid={(event) => event.preventDefault()}
+        onFocus={onHiddenFocus}
+        onInvalid={onHiddenInvalid}
       />
     </RadioRootContextProvider>
   )

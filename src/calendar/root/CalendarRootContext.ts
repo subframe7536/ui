@@ -126,6 +126,7 @@ export interface CalendarRootContextValue {
   isDateUnavailable: (date: CalendarDate) => boolean
   isMonthDisabled: (year: number, month: number) => boolean
   isYearDisabled: (year: number) => boolean
+  isDateFocused: (date: CalendarDate) => boolean
   isDateSelected: (date: CalendarDate) => boolean
   isDateInRange: (date: CalendarDate) => boolean
   isRangeStart: (date: CalendarDate) => boolean

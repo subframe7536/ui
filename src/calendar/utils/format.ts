@@ -1,29 +1,54 @@
 import type { CalendarDate, CalendarWeekday, CalendarWeekdayInfo, CalendarYearMonth } from './types'
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>()
+const dateLabelCache = new Map<string, string>()
+const MAX_DATE_LABEL_CACHE_SIZE = 1024
+const scratchUtcNoon = new Date(0)
 
-function getFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = `${locale}|${JSON.stringify(options)}`
+const MONTH_YEAR_OPTIONS: Intl.DateTimeFormatOptions = {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}
+const DATE_LABEL_OPTIONS: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+}
+const MONTH_LONG_OPTIONS: Intl.DateTimeFormatOptions = { month: 'long', timeZone: 'UTC' }
+const MONTH_SHORT_OPTIONS: Intl.DateTimeFormatOptions = { month: 'short', timeZone: 'UTC' }
+const YEAR_OPTIONS: Intl.DateTimeFormatOptions = { year: 'numeric', timeZone: 'UTC' }
+const WEEKDAY_SHORT_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'short', timeZone: 'UTC' }
+const WEEKDAY_NARROW_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'narrow', timeZone: 'UTC' }
+const WEEKDAY_LONG_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'long', timeZone: 'UTC' }
+
+function getCachedFormatter(
+  locale: string,
+  kind: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const key = `${locale}|${kind}`
   let formatter = formatterCache.get(key)
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    formatter = new Intl.DateTimeFormat(locale, options)
     formatterCache.set(key, formatter)
   }
   return formatter
 }
 
 function toUtcNoon(year: number, month: number, day: number): Date {
-  const d = new Date(0)
-  d.setUTCFullYear(year, month - 1, day)
-  d.setUTCHours(12, 0, 0, 0)
-  return d
+  scratchUtcNoon.setUTCFullYear(year, month - 1, day)
+  scratchUtcNoon.setUTCHours(12, 0, 0, 0)
+  return scratchUtcNoon
 }
 
 /**
  * Formats a month and year heading (e.g. `"December 2026"`).
  */
 export function formatMonthYear(ym: CalendarYearMonth, locale: string): string {
-  return getFormatter(locale, { month: 'long', year: 'numeric' }).format(
+  return getCachedFormatter(locale, 'my', MONTH_YEAR_OPTIONS).format(
     toUtcNoon(ym.year, ym.month, 1),
   )
 }
@@ -32,12 +57,19 @@ export function formatMonthYear(ym: CalendarYearMonth, locale: string): string {
  * Formats a full accessible date label (e.g. `"Wednesday, December 9, 2026"`).
  */
 export function formatDateLabel(date: CalendarDate, locale: string): string {
-  return getFormatter(locale, {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(toUtcNoon(date.year, date.month, date.day))
+  const cacheKey = `${locale}|${date.year}-${date.month}-${date.day}`
+  const cached = dateLabelCache.get(cacheKey)
+  if (cached !== undefined) {
+    return cached
+  }
+  const formatted = getCachedFormatter(locale, 'dl', DATE_LABEL_OPTIONS).format(
+    toUtcNoon(date.year, date.month, date.day),
+  )
+  if (dateLabelCache.size >= MAX_DATE_LABEL_CACHE_SIZE) {
+    dateLabelCache.clear()
+  }
+  dateLabelCache.set(cacheKey, formatted)
+  return formatted
 }
 
 /**
@@ -49,14 +81,18 @@ export function formatMonthName(
   locale: string,
   style: 'long' | 'short' = 'long',
 ): string {
-  return getFormatter(locale, { month: style }).format(toUtcNoon(year, month, 1))
+  return getCachedFormatter(
+    locale,
+    style === 'short' ? 'ms' : 'ml',
+    style === 'short' ? MONTH_SHORT_OPTIONS : MONTH_LONG_OPTIONS,
+  ).format(toUtcNoon(year, month, 1))
 }
 
 /**
  * Formats a localized year label.
  */
 export function formatYearLabel(year: number, locale: string): string {
-  return getFormatter(locale, { year: 'numeric' }).format(toUtcNoon(year, 1, 1))
+  return getCachedFormatter(locale, 'y', YEAR_OPTIONS).format(toUtcNoon(year, 1, 1))
 }
 
 interface LocaleWeekInfo {
@@ -69,19 +105,25 @@ type IntlLocaleWithWeekInfo = Intl.Locale & {
   weekInfo?: LocaleWeekInfo
 }
 
+const localeWeekInfoCache = new Map<string, LocaleWeekInfo | null>()
+
 function readLocaleWeekInfo(locale: string): LocaleWeekInfo | null {
+  if (localeWeekInfoCache.has(locale)) {
+    return localeWeekInfoCache.get(locale) ?? null
+  }
+  let info: LocaleWeekInfo | null = null
   try {
     const loc = new Intl.Locale(locale) as IntlLocaleWithWeekInfo
     if (typeof loc.getWeekInfo === 'function') {
-      return loc.getWeekInfo()
-    }
-    if (loc.weekInfo) {
-      return loc.weekInfo
+      info = loc.getWeekInfo()
+    } else if (loc.weekInfo) {
+      info = loc.weekInfo
     }
   } catch {
     // Invalid locale tag or unsupported runtime; fall back to defaults.
   }
-  return null
+  localeWeekInfoCache.set(locale, info)
+  return info
 }
 
 /**
@@ -114,9 +156,9 @@ export function getWeekdays(
   locale: string,
   weekStartsOn: CalendarWeekday,
 ): Array<CalendarWeekdayInfo> {
-  const shortFmt = getFormatter(locale, { weekday: 'short' })
-  const narrowFmt = getFormatter(locale, { weekday: 'narrow' })
-  const longFmt = getFormatter(locale, { weekday: 'long' })
+  const shortFmt = getCachedFormatter(locale, 'ws', WEEKDAY_SHORT_OPTIONS)
+  const narrowFmt = getCachedFormatter(locale, 'wn', WEEKDAY_NARROW_OPTIONS)
+  const longFmt = getCachedFormatter(locale, 'wl', WEEKDAY_LONG_OPTIONS)
   const weekendDays = getWeekendDays(locale)
 
   // 2024-01-07 is a Sunday (weekday 0).

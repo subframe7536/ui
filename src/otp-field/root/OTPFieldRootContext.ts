@@ -12,6 +12,7 @@ export interface OTPFieldSlotItem extends CompositeItem {
 
 export interface OTPFieldRootContextValue {
   activeIndex: Accessor<number>
+  isActiveSlot: (index: number) => boolean
   autoComplete: Accessor<string | undefined>
   form: Accessor<string | undefined>
   focusInput: (index: number) => void
