@@ -114,9 +114,9 @@ export function DocPage(props: DocPageProps): JSX.Element {
                           rel="alternate external"
                           type="text/markdown"
                           aria-label="View markdown source"
-                          class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                          class="-mx-2 inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                         >
-                          <MarkdownIcon class="size-4 translate-y-[3px] text-(--gray-t1)" />
+                          <MarkdownIcon class="size-4 shrink-0 text-(--gray-t1)" />
                           <span>View as Markdown</span>
                         </a>
                       )}
@@ -127,9 +127,9 @@ export function DocPage(props: DocPageProps): JSX.Element {
                           href={href()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                          class="-mx-2 inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                         >
-                          <span class="i-lucide:github size-3.5 translate-y-0.5 text-(--gray-t1)" />
+                          <span class="i-lucide:github size-3.5 shrink-0 text-(--gray-t1)" />
                           <span>View source</span>
                         </a>
                       )}
@@ -139,11 +139,11 @@ export function DocPage(props: DocPageProps): JSX.Element {
                         href={props.baseUiHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                        class="-mx-2 inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                       >
-                        <BaseUiIcon class="h-3.5 w-auto translate-y-0.5 text-(--gray-t1)" />
+                        <BaseUiIcon class="h-3.5 w-4 shrink-0 text-(--gray-t1)" />
                         <span>Base UI reference</span>
-                        <span class="i-lucide:arrow-up-right size-3.5 translate-y-0.5 text-(--gray-t1)" />
+                        <span class="i-lucide:arrow-up-right size-3.5 shrink-0 text-(--gray-t1)" />
                       </a>
                     </Show>
                   </div>

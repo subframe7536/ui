@@ -610,8 +610,11 @@ export function CompactOnThisPage(props: {
             />
           </Collapsible.Trigger>
 
-          <Collapsible.Panel class="docs-scroll max-h-[33dvh] overflow-y-auto overscroll-contain border-t border-(--color-border) px-6 py-2 sm:px-10 md:px-12">
-            <nav aria-label="On this page">
+          <Collapsible.Panel class="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out [&[hidden]:not([hidden='until-found'])]:hidden data-[starting-style]:h-0 data-[ending-style]:h-0 motion-reduce:transition-none">
+            <nav
+              aria-label="On this page"
+              class="docs-scroll max-h-[33dvh] overflow-y-auto overscroll-contain border-t border-(--color-border) px-6 py-2 sm:px-10 md:px-12"
+            >
               <TocList
                 entries={props.entries}
                 activeIds={props.activeIds}
