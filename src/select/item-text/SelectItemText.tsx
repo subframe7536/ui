@@ -17,6 +17,7 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
   const selectCtx = useOptionalSelectContext()
   const itemCtx = useSelectItemContext()
   const rest = omit(props, 'ref')
+  let bindRef: (node: HTMLElement) => void
 
   if (!selectCtx?.filter) {
     let currentNode: HTMLElement | undefined
@@ -26,40 +27,34 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
         itemCtx.setTextElement(undefined)
       }
     })
-    return (
-      <Render
-        defaultTag="div"
-        {...rest}
-        ref={[
-          props.ref,
-          (node: HTMLElement) => {
-            currentNode = node
-            itemCtx.setTextElement(node)
-          },
-        ]}
-      />
-    )
+    bindRef = (node: HTMLElement) => {
+      currentNode = node
+      itemCtx.setTextElement(node)
+    }
+  } else {
+    const [el, setEl] = createSignal<HTMLElement>()
+
+    createEffect(el, (node) => {
+      if (!node) {
+        itemCtx.setTextElement(undefined)
+        itemCtx.setTextLabel('')
+        return
+      }
+      itemCtx.setTextElement(node)
+      itemCtx.setTextLabel(node.textContent?.trim() ?? '')
+      return () => {
+        itemCtx.setTextElement(undefined)
+        itemCtx.setTextLabel('')
+      }
+    })
+
+    bindRef = (node: HTMLElement) => setEl(node)
   }
 
-  const [el, setEl] = createSignal<HTMLElement>()
-
-  createEffect(el, (node) => {
-    itemCtx.setTextElement(node)
-    if (node) {
-      const text = node.textContent?.trim() ?? ''
-      if (text) {
-        itemCtx.setTextLabel(text)
-      }
-    }
-    return () => {
-      itemCtx.setTextElement(undefined)
-    }
-  })
-
-  return <Render defaultTag="div" {...rest} ref={[props.ref, (node) => setEl(node)]} />
+  return <Render defaultTag="div" {...rest} ref={[props.ref, bindRef]} />
 }
 
 export namespace SelectItemText {
-  export type Props = SelectItemTextProps
   export type State = SelectItemTextState
+  export type Props = SelectItemTextProps
 }
