@@ -1,0 +1,612 @@
+import type { JSX } from '@solidjs/web'
+import { Show, createSignal, omit, untrack } from 'solid-js'
+
+import { useFieldsetRootContext } from '../../fieldset/root/FieldsetRootContext'
+import { createControllableValue } from '../../internals/controllable-value'
+import { createChangeEventDetails } from '../../internals/event-details'
+import type { BaseUIChangeEventDetails } from '../../internals/event-details'
+import {
+  createFieldValueSync,
+  useFieldRootContext,
+  useRegisterFieldControl,
+} from '../../internals/field-root-context'
+import type { FieldRootState } from '../../internals/field-root-context'
+import { useFormContext } from '../../internals/form-context'
+import { createFormResetListener } from '../../internals/form-reset'
+import {
+  LabelableProvider,
+  useLabelableContext,
+  useLabelableId,
+} from '../../internals/labelable-provider'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps } from '../../internals/types'
+import { VISUALLY_HIDDEN_STYLE, mergeGetterState } from '../../internals/utils'
+import {
+  areFileArraysEqual,
+  normalizeAccept,
+  parseAcceptTokens,
+  validateFiles,
+} from '../utils/validate'
+import type { FileFieldRejection, FileFieldRejectionReason } from '../utils/validate'
+
+import { FileFieldRootContextProvider } from './FileFieldRootContext'
+import type { FileFieldRootContextValue } from './FileFieldRootContext'
+
+export type FileFieldRootChangeEventReason =
+  | 'input-change'
+  | 'drop'
+  | 'paste'
+  | 'item-delete'
+  | 'clear-press'
+  | 'form-reset'
+  | 'none'
+
+export type FileFieldRootChangeEventDetails =
+  BaseUIChangeEventDetails<FileFieldRoot.ChangeEventReason>
+
+export type FileFieldRootRejectionReason = FileFieldRejectionReason
+
+export type FileFieldRootFileRejection = FileFieldRejection
+
+export type FileFieldRootAnnouncementEvent =
+  | {
+      type: 'add'
+      accepted: Array<File>
+      rejected: Array<FileFieldRejection>
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'reject'
+      accepted: Array<File>
+      rejected: Array<FileFieldRejection>
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'remove'
+      file: File
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'clear'
+      clearedCount: number
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'reset'
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+
+function defaultGetAnnouncement(event: FileFieldRootAnnouncementEvent): string {
+  switch (event.type) {
+    case 'add': {
+      const firstAccepted = event.accepted[0]
+      const addedPart =
+        event.accepted.length === 1 && firstAccepted
+          ? `Added ${firstAccepted.name}.`
+          : `Added ${event.accepted.length} files.`
+      if (event.rejected.length > 0) {
+        const rejectedPart =
+          event.rejected.length === 1
+            ? '1 file rejected.'
+            : `${event.rejected.length} files rejected.`
+        return `${addedPart} ${rejectedPart}`
+      }
+      return addedPart
+    }
+    case 'reject': {
+      const firstRejected = event.rejected[0]
+      if (event.rejected.length === 1 && firstRejected) {
+        return firstRejected.message
+          ? `Rejected ${firstRejected.file.name}: ${firstRejected.message}.`
+          : `Rejected ${firstRejected.file.name}.`
+      }
+      return `${event.rejected.length} files rejected.`
+    }
+    case 'remove':
+      return `Removed ${event.file.name}.`
+    case 'clear':
+      return event.clearedCount === 1 ? 'Cleared 1 file.' : `Cleared ${event.clearedCount} files.`
+    case 'reset':
+      return 'Reset file selection.'
+  }
+}
+
+export interface FileFieldRootState extends FieldRootState, Record<string, unknown> {
+  /**
+   * The currently selected files.
+   */
+  files: Array<File>
+  /**
+   * Whether the file field should ignore user interaction.
+   */
+  disabled: boolean
+  /**
+   * Whether the user should be unable to modify the selected files.
+   */
+  readOnly: boolean
+  /**
+   * Whether the user must select at least one file before submitting a form.
+   */
+  required: boolean
+  /**
+   * Whether no files are currently selected.
+   */
+  empty: boolean
+  /**
+   * Whether files are currently being dragged over the dropzone.
+   */
+  dragging: boolean
+  /**
+   * Whether the dragged files appear valid according to the field's constraints.
+   */
+  dragValid: boolean
+  /**
+   * Whether the dragged files appear invalid according to the field's constraints.
+   */
+  dragInvalid: boolean
+}
+
+export interface FileFieldRootProps extends Omit<
+  BaseUIComponentProps<'div', FileFieldRootState>,
+  'onChange'
+> {
+  /**
+   * The controlled list of selected files.
+   *
+   * To render an uncontrolled file field, use the `defaultValue` prop instead.
+   */
+  value?: ReadonlyArray<File> | undefined
+  /**
+   * The uncontrolled initial list of selected files.
+   *
+   * To render a controlled file field, use the `value` prop instead.
+   * @default []
+   */
+  defaultValue?: ReadonlyArray<File> | undefined
+  /**
+   * Callback fired when the selected files change.
+   * Call `eventDetails.cancel()` to prevent the change.
+   */
+  onValueChange?:
+    | ((files: Array<File>, eventDetails: FileFieldRoot.ChangeEventDetails) => void)
+    | undefined
+  /**
+   * Callback fired when one or more incoming files fail validation.
+   */
+  onReject?:
+    | ((
+        rejections: Array<FileFieldRoot.FileRejection>,
+        eventDetails: FileFieldRoot.ChangeEventDetails,
+      ) => void)
+    | undefined
+  /**
+   * Accepted file types as a comma-separated string or array of MIME types / extensions
+   * (for example, `'image/*'` or `['.png', '.jpg', 'application/pdf']`).
+   */
+  accept?: string | ReadonlyArray<string> | undefined
+  /**
+   * Whether multiple files can be selected.
+   * When `false`, selecting a new file replaces the current file.
+   * @default false
+   */
+  multiple?: boolean | undefined
+  /**
+   * Whether the user can select a directory instead of individual files.
+   * Applies `webkitdirectory` to the hidden file input and recursively traverses
+   * dropped directory entries when supported by the browser.
+   * @default false
+   */
+  directory?: boolean | undefined
+  /**
+   * Maximum number of files allowed.
+   */
+  maxFiles?: number | undefined
+  /**
+   * Maximum allowed file size in bytes.
+   */
+  maxSize?: number | undefined
+  /**
+   * Minimum allowed file size in bytes.
+   */
+  minSize?: number | undefined
+  /**
+   * Custom per-file validator. Return a non-empty error message string to reject the file
+   * with reason `'custom'`, or `null`/`undefined` to accept it.
+   */
+  validate?: ((file: File) => string | null | undefined) | undefined
+  /**
+   * Whether duplicate files (matching name, size, type, and lastModified) are allowed.
+   * @default false
+   */
+  allowDuplicates?: boolean | undefined
+  /**
+   * Customizes the live-region announcement text produced for `FileField.Announcement`
+   * when files are added, rejected, removed, cleared, or reset.
+   * Return `null` or `''` to suppress an announcement.
+   */
+  announcement?: ((event: FileFieldRoot.AnnouncementEvent) => string | null | undefined) | undefined
+  /**
+   * Whether the component should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Whether the user should be unable to add, remove, or clear files.
+   * @default false
+   */
+  readOnly?: boolean | undefined
+  /**
+   * Whether the user must select a file before submitting a form.
+   * @default false
+   */
+  required?: boolean | undefined
+  /**
+   * Identifies the field when a form is submitted.
+   */
+  name?: string | undefined
+  /**
+   * Identifies the form that owns the hidden file input.
+   * Useful when the file field is rendered outside the `<form>` element.
+   */
+  form?: string | undefined
+  /**
+   * The `id` applied to the hidden `<input type="file">` element.
+   */
+  id?: string | undefined
+}
+
+const EMPTY_FILES: Array<File> = []
+
+function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
+  const fieldset = useFieldsetRootContext(true)
+  const field = useFieldRootContext(true)
+  const formContext = useFormContext()
+
+  const disabled = (): boolean =>
+    Boolean(fieldset?.disabled() || field.disabled() || props.disabled)
+  const readOnly = (): boolean => Boolean(props.readOnly)
+  const required = (): boolean => Boolean(props.required)
+  const name = (): string | undefined => field.name() ?? props.name
+  const form = (): string | undefined => props.form
+  const multiple = (): boolean => Boolean(props.multiple)
+  const directory = (): boolean => Boolean(props.directory)
+  const maxFiles = (): number | undefined => props.maxFiles
+  const acceptString = (): string | undefined => normalizeAccept(props.accept)
+  const acceptTokens = (): Array<string> => parseAcceptTokens(props.accept)
+
+  const inputId = useLabelableId({ id: () => props.id })
+
+  const initialFiles = untrack(() => (props.defaultValue ? [...props.defaultValue] : EMPTY_FILES))
+
+  const [files, setFiles] = createControllableValue<Array<File>, FileFieldRoot.ChangeEventDetails>({
+    value: () => (props.value !== undefined ? [...props.value] : undefined),
+    defaultValue: () => initialFiles,
+    onChange: (nextFiles, eventDetails) => {
+      props.onValueChange?.(nextFiles, eventDetails)
+    },
+    equals: areFileArraysEqual,
+  })
+
+  const [dragging, setDragging] = createSignal(false)
+  const [dragValid, setDragValid] = createSignal(false)
+  const [dragInvalid, setDragInvalid] = createSignal(false)
+  const [announcement, setAnnouncement] = createSignal('')
+
+  const [rootElement, setRootElement] = createSignal<HTMLDivElement | null>(null)
+  const [inputElement, setInputElementSignal] = createSignal<HTMLInputElement | null>(null)
+  let inputEl: HTMLInputElement | null = null
+  let controlEl: HTMLElement | null = null
+
+  const empty = (): boolean => files().length === 0
+
+  const announce = (event: FileFieldRootAnnouncementEvent): void => {
+    const message = props.announcement ? props.announcement(event) : defaultGetAnnouncement(event)
+    if (message === null || message === undefined) {
+      return
+    }
+    setAnnouncement(message)
+  }
+
+  const setDragState = (
+    nextDragging: boolean,
+    nextDragValid: boolean,
+    nextDragInvalid: boolean,
+  ): void => {
+    setDragging(nextDragging)
+    setDragValid(nextDragValid)
+    setDragInvalid(nextDragInvalid)
+  }
+
+  const openFilePicker = (): void => {
+    if (untrack(disabled) || untrack(readOnly)) {
+      return
+    }
+    inputEl?.click()
+  }
+
+  const addFiles = (
+    incomingFiles: ReadonlyArray<File>,
+    reason: FileFieldRoot.ChangeEventReason,
+    event: Event,
+    trigger?: Element,
+  ): void => {
+    if (untrack(disabled) || untrack(readOnly) || incomingFiles.length === 0) {
+      return
+    }
+
+    const currentFiles = untrack(files)
+    const { accepted, rejected, nextFiles } = validateFiles(incomingFiles, currentFiles, {
+      accept: props.accept,
+      multiple: props.multiple,
+      directory: props.directory,
+      maxFiles: props.maxFiles,
+      maxSize: props.maxSize,
+      minSize: props.minSize,
+      validate: props.validate,
+      allowDuplicates: props.allowDuplicates,
+    })
+
+    const eventDetails = createChangeEventDetails(reason, event, trigger)
+
+    if (rejected.length > 0) {
+      props.onReject?.(rejected, eventDetails)
+    }
+
+    if (accepted.length > 0 && !eventDetails.isCanceled) {
+      setFiles(nextFiles, eventDetails)
+      if (!eventDetails.isCanceled) {
+        announce({
+          type: 'add',
+          accepted,
+          rejected,
+          files: nextFiles,
+          reason,
+        })
+      }
+    } else if (rejected.length > 0 && !eventDetails.isCanceled) {
+      announce({
+        type: 'reject',
+        accepted: [],
+        rejected,
+        files: currentFiles,
+        reason,
+      })
+    }
+  }
+
+  const removeFile = (
+    fileToRemove: File,
+    reason: FileFieldRoot.ChangeEventReason,
+    event: Event,
+    trigger?: Element,
+  ): void => {
+    if (untrack(disabled) || untrack(readOnly)) {
+      return
+    }
+
+    const currentFiles = untrack(files)
+    const index = currentFiles.indexOf(fileToRemove)
+    if (index === -1) {
+      return
+    }
+
+    const nextFiles = currentFiles.filter((_, i) => i !== index)
+    const eventDetails = createChangeEventDetails(reason, event, trigger)
+    setFiles(nextFiles, eventDetails)
+    if (!eventDetails.isCanceled) {
+      announce({
+        type: 'remove',
+        file: fileToRemove,
+        files: nextFiles,
+        reason,
+      })
+    }
+  }
+
+  const clearFiles = (
+    reason: FileFieldRoot.ChangeEventReason,
+    event: Event,
+    trigger?: Element,
+  ): void => {
+    if (untrack(disabled) || untrack(readOnly)) {
+      return
+    }
+
+    const currentFiles = untrack(files)
+    if (currentFiles.length === 0) {
+      return
+    }
+
+    const eventDetails = createChangeEventDetails(reason, event, trigger)
+    setFiles([], eventDetails)
+    if (!eventDetails.isCanceled) {
+      announce({
+        type: 'clear',
+        clearedCount: currentFiles.length,
+        files: [],
+        reason,
+      })
+    }
+  }
+
+  useRegisterFieldControl({
+    enabled: () => true,
+    id: inputId,
+    name,
+    value: files,
+    getControlElement: () => controlEl ?? inputEl ?? untrack(rootElement),
+    getValue: () => untrack(files),
+  })
+
+  createFieldValueSync<Array<File>>({
+    value: files,
+    name,
+    equals: areFileArraysEqual,
+    isFilled: (current) => current.length > 0,
+    isDirty: (current, initial) => {
+      const baseline = Array.isArray(initial) ? (initial as Array<File>) : EMPTY_FILES
+      return !areFileArraysEqual(current, baseline)
+    },
+  })
+
+  createFormResetListener(
+    () => inputElement() ?? rootElement(),
+    (event) => {
+      const eventDetails = createChangeEventDetails('form-reset', event)
+      const resetFiles = [...initialFiles]
+      setFiles(resetFiles, eventDetails)
+      if (!eventDetails.isCanceled) {
+        formContext.clearErrors(untrack(name))
+        field.setDirty(false)
+        field.setTouched(false)
+        announce({
+          type: 'reset',
+          files: resetFiles,
+          reason: 'form-reset',
+        })
+      }
+    },
+    form,
+  )
+
+  const state: FileFieldRootState = mergeGetterState(field.state, {
+    get files() {
+      return files()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get readOnly() {
+      return readOnly()
+    },
+    get required() {
+      return required()
+    },
+    get empty() {
+      return empty()
+    },
+    get dragging() {
+      return dragging()
+    },
+    get dragValid() {
+      return dragValid()
+    },
+    get dragInvalid() {
+      return dragInvalid()
+    },
+  })
+
+  const contextValue: FileFieldRootContextValue = {
+    state,
+    files,
+    inputId,
+    name,
+    form,
+    acceptString,
+    acceptTokens,
+    multiple,
+    directory,
+    maxFiles,
+    openFilePicker,
+    addFiles,
+    removeFile,
+    clearFiles,
+    setDragState,
+    getInputElement: () => inputEl,
+    setInputElement: (element) => {
+      inputEl = element
+      setInputElementSignal(element)
+    },
+    getControlElement: () => controlEl,
+    setControlElement: (element) => {
+      controlEl = element
+    },
+  }
+
+  const rest = omit(
+    props,
+    'value',
+    'defaultValue',
+    'onValueChange',
+    'onReject',
+    'accept',
+    'multiple',
+    'directory',
+    'maxFiles',
+    'maxSize',
+    'minSize',
+    'validate',
+    'allowDuplicates',
+    'announcement',
+    'disabled',
+    'readOnly',
+    'required',
+    'name',
+    'form',
+    'id',
+    'ref',
+    'children',
+  )
+
+  return (
+    <FileFieldRootContextProvider value={contextValue}>
+      <Render
+        defaultTag="div"
+        state={state}
+        data-disabled={disabled()}
+        data-readonly={readOnly()}
+        data-required={required()}
+        data-empty={empty()}
+        data-dragging={dragging()}
+        data-valid={state.valid === true}
+        data-invalid={state.valid === false}
+        data-touched={state.touched}
+        data-dirty={state.dirty}
+        data-filled={state.filled}
+        data-focused={state.focused}
+        {...rest}
+        ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
+      >
+        {props.children}
+        <div role="status" aria-live="polite" aria-atomic="true" style={VISUALLY_HIDDEN_STYLE}>
+          {announcement()}
+        </div>
+      </Render>
+    </FileFieldRootContextProvider>
+  )
+}
+
+/**
+ * Groups all parts of the file field and manages file selection, validation, and form integration.
+ * Renders a `<div>` element.
+ */
+export function FileFieldRoot(props: FileFieldRootProps): JSX.Element {
+  const parentLabelable = useLabelableContext()
+  return (
+    <Show
+      when={parentLabelable.hasProvider}
+      fallback={
+        <LabelableProvider>
+          <FileFieldRootInner {...props} />
+        </LabelableProvider>
+      }
+    >
+      <FileFieldRootInner {...props} />
+    </Show>
+  )
+}
+
+export namespace FileFieldRoot {
+  export type State = FileFieldRootState
+  export type Props = FileFieldRootProps
+  export type ChangeEventReason = FileFieldRootChangeEventReason
+  export type ChangeEventDetails = FileFieldRootChangeEventDetails
+  export type RejectionReason = FileFieldRootRejectionReason
+  export type FileRejection = FileFieldRootFileRejection
+  export type AnnouncementEvent = FileFieldRootAnnouncementEvent
+}

@@ -1,0 +1,112 @@
+---
+title: File Field
+description: A headless file upload primitive with drag-and-drop, file validation, lazy image previews, and native form integration.
+section: Components
+package: '@subf/ui/file-field'
+---
+
+import { FileFieldDirectoryDemo } from './demos/directory'
+import { FileFieldDropzoneDemo } from './demos/dropzone'
+import { FileFieldSingleFieldDemo } from './demos/single-field'
+
+> **Note:** File Field is currently in preview. Its API may change before it becomes stable.
+
+<Demo preview={<FileFieldDropzoneDemo />} title="FileFieldDropzone.tsx" />
+
+## Usage guidelines
+
+- **Native form participation**: Include `FileField.HiddenInput` inside `FileField.Root` so selected files stay synchronized with a visually hidden `<input type="file">` for native `<form>` submission and `form.reset()`.
+- **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
+- **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
+- **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
+- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `announcement`.
+
+## Anatomy
+
+Import the component parts and assemble them inside `FileField.Root`:
+
+```tsx title="Anatomy"
+import { FileField } from '@subf/ui/file-field'
+
+export default () => (
+  <FileField.Root multiple>
+    <FileField.HiddenInput />
+    <FileField.Dropzone>
+      <FileField.Trigger>Choose files</FileField.Trigger>
+    </FileField.Dropzone>
+    <FileField.ItemList>
+      {(file) => (
+        <FileField.Item file={file}>
+          <FileField.ItemPreview />
+          <FileField.ItemName />
+          <FileField.ItemSize />
+          <FileField.ItemDelete>Remove</FileField.ItemDelete>
+        </FileField.Item>
+      )}
+    </FileField.ItemList>
+    <FileField.Clear>Clear</FileField.Clear>
+  </FileField.Root>
+)
+```
+
+## Examples
+
+### Single-file trigger with Field validation
+
+Use `FileField.Trigger` without a dropzone for compact single-file uploads inside `Field.Root`, validating file type and size via `accept`, `maxSize`, and `onReject`.
+
+<Demo preview={<FileFieldSingleFieldDemo />} title="FileFieldSingleField.tsx" />
+
+### Directory upload
+
+Set `directory` on `FileField.Root` to allow selecting an entire folder from the file picker or dragging and dropping a folder into `FileField.Dropzone` with recursive traversal.
+
+<Demo preview={<FileFieldDirectoryDemo />} title="FileFieldDirectory.tsx" />
+
+## API reference
+
+import { TypesFileField } from './types'
+
+### Root
+
+<TypesFileField.Root />
+
+### Dropzone
+
+<TypesFileField.Dropzone />
+
+### Trigger
+
+<TypesFileField.Trigger />
+
+### HiddenInput
+
+<TypesFileField.HiddenInput />
+
+### Clear
+
+<TypesFileField.Clear />
+
+### ItemList
+
+<TypesFileField.ItemList />
+
+### Item
+
+<TypesFileField.Item />
+
+### ItemPreview
+
+<TypesFileField.ItemPreview />
+
+### ItemName
+
+<TypesFileField.ItemName />
+
+### ItemSize
+
+<TypesFileField.ItemSize />
+
+### ItemDelete
+
+<TypesFileField.ItemDelete />

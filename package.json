@@ -84,6 +84,9 @@
       "fieldset": [
         "./dist/fieldset.d.mts"
       ],
+      "file-field": [
+        "./dist/file-field.d.mts"
+      ],
       "form": [
         "./dist/form.d.mts"
       ],
@@ -274,6 +277,11 @@
       "types": "./dist/fieldset.d.mts",
       "solid": "./dist/fieldset.jsx",
       "default": "./dist/fieldset.mjs"
+    },
+    "./file-field": {
+      "types": "./dist/file-field.d.mts",
+      "solid": "./dist/file-field.jsx",
+      "default": "./dist/file-field.mjs"
     },
     "./form": {
       "types": "./dist/form.d.mts",
