@@ -30,6 +30,22 @@ function MarkdownIcon(props: JSX.SVGAttributes<SVGSVGElement>): JSX.Element {
   )
 }
 
+function BaseUiIcon(props: JSX.SVGAttributes<SVGSVGElement>): JSX.Element {
+  return (
+    <svg
+      width="17"
+      height="24"
+      viewBox="0 0 17 24"
+      fill="currentColor"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M9.5001 7.01537C9.2245 6.99837 9 7.22385 9 7.49999V23C13.4183 23 17 19.4183 17 15C17 10.7497 13.6854 7.27351 9.5001 7.01537Z" />
+      <path d="M8 9.8V12V23C3.58172 23 0 19.0601 0 14.2V12V1C4.41828 1 8 4.93989 8 9.8Z" />
+    </svg>
+  )
+}
+
 export function DocPage(props: DocPageProps): JSX.Element {
   const docsToc = useDocsToc()
   const pager = () => getPrevNextNav(props.routePath)
@@ -125,6 +141,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
                         rel="noopener noreferrer"
                         class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                       >
+                        <BaseUiIcon class="h-3.5 w-auto translate-y-0.5 text-(--gray-t1)" />
                         <span>Base UI reference</span>
                         <span class="i-lucide:arrow-up-right size-3.5 translate-y-0.5 text-(--gray-t1)" />
                       </a>
