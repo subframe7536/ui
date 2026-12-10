@@ -147,6 +147,9 @@
       "slider": [
         "./dist/slider.d.mts"
       ],
+      "stepper": [
+        "./dist/stepper.d.mts"
+      ],
       "switch": [
         "./dist/switch.d.mts"
       ],
@@ -376,6 +379,11 @@
       "types": "./dist/slider.d.mts",
       "solid": "./dist/slider.jsx",
       "default": "./dist/slider.mjs"
+    },
+    "./stepper": {
+      "types": "./dist/stepper.d.mts",
+      "solid": "./dist/stepper.jsx",
+      "default": "./dist/stepper.mjs"
     },
     "./switch": {
       "types": "./dist/switch.d.mts",
