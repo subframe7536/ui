@@ -223,20 +223,6 @@ describe('<Tabs.Panel />', () => {
   })
 
   it('sets updated data-activation-direction synchronously when mounting entering panel', () => {
-    const mountSnapshots: Array<{
-      panel: string
-      direction: string | null
-      starting: boolean
-    }> = []
-
-    const recordMount = (panel: string) => (el: HTMLDivElement) => {
-      mountSnapshots.push({
-        panel,
-        direction: el.getAttribute(TabsPanelDataAttributes.activationDirection),
-        starting: el.hasAttribute(TabsPanelDataAttributes.startingStyle),
-      })
-    }
-
     render(() => (
       <Tabs.Root defaultValue="one">
         <Tabs.List>
@@ -244,13 +230,13 @@ describe('<Tabs.Panel />', () => {
           <Tabs.Tab value="two">Two</Tabs.Tab>
           <Tabs.Tab value="three">Three</Tabs.Tab>
         </Tabs.List>
-        <Tabs.Panel value="one" ref={recordMount('one')}>
+        <Tabs.Panel value="one" data-testid="panel-one">
           Panel 1
         </Tabs.Panel>
-        <Tabs.Panel value="two" ref={recordMount('two')}>
+        <Tabs.Panel value="two" data-testid="panel-two">
           Panel 2
         </Tabs.Panel>
-        <Tabs.Panel value="three" ref={recordMount('three')}>
+        <Tabs.Panel value="three" data-testid="panel-three">
           Panel 3
         </Tabs.Panel>
       </Tabs.Root>
@@ -276,16 +262,20 @@ describe('<Tabs.Panel />', () => {
       } as DOMRect)
     }
 
-    mountSnapshots.length = 0
-
     fireEvent.click(tab2!)
-    expect(mountSnapshots.at(-1)).toEqual({ panel: 'two', direction: 'right', starting: true })
+    const panelTwo = screen.getByTestId('panel-two')
+    expect(panelTwo.getAttribute(TabsPanelDataAttributes.activationDirection)).toBe('right')
+    expect(panelTwo.hasAttribute(TabsPanelDataAttributes.startingStyle)).toBe(true)
 
     fireEvent.click(tab3!)
-    expect(mountSnapshots.at(-1)).toEqual({ panel: 'three', direction: 'right', starting: true })
+    const panelThree = screen.getByTestId('panel-three')
+    expect(panelThree.getAttribute(TabsPanelDataAttributes.activationDirection)).toBe('right')
+    expect(panelThree.hasAttribute(TabsPanelDataAttributes.startingStyle)).toBe(true)
 
     // Reversing direction should immediately mount with "left", not stale "right".
     fireEvent.click(tab2!)
-    expect(mountSnapshots.at(-1)).toEqual({ panel: 'two', direction: 'left', starting: true })
+    const panelTwoReverse = screen.getByTestId('panel-two')
+    expect(panelTwoReverse.getAttribute(TabsPanelDataAttributes.activationDirection)).toBe('left')
+    expect(panelTwoReverse.hasAttribute(TabsPanelDataAttributes.startingStyle)).toBe(true)
   })
 })

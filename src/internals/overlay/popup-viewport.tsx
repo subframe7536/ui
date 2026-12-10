@@ -2,7 +2,6 @@ import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, flush, onCleanup, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
-import { useOptionalDirectionContext } from '../direction-context'
 import type { Side } from '../types'
 
 import { computeActivationDirection } from './positioner'
@@ -76,10 +75,9 @@ function setPositionerCssSize(
   positionerElement.style.setProperty('--positioner-height', `${size.height}px`)
 }
 
-function getPopupAnchoringStyles(side: Side, direction: 'ltr' | 'rtl'): Record<string, string> {
+function getPopupAnchoringStyles(side: Side): Record<string, string> {
   const isPhysicalTop = side === 'top'
-  const isPhysicalLeft =
-    side === 'left' || side === (direction === 'rtl' ? 'inline-end' : 'inline-start')
+  const isPhysicalLeft = side === 'left'
 
   if (!isPhysicalTop && !isPhysicalLeft) {
     return {}
@@ -142,9 +140,6 @@ export interface PopupViewportController {
 export function createPopupViewport(
   options: CreatePopupViewportOptions,
 ): PopupViewportController {
-  const directionCtx = useOptionalDirectionContext()
-  const direction = createMemo<'ltr' | 'rtl'>(() => directionCtx?.direction() ?? 'ltr')
-
   const [previousContentNode, setPreviousContentNode] = createSignal<HTMLDivElement | null>(null)
   const [previousContentDimensions, setPreviousContentDimensions] =
     createSignal<Dimensions | null>(null)
@@ -222,10 +217,9 @@ export function createPopupViewport(
         options.popupElement(),
         options.positionerElement(),
         options.side(),
-        direction(),
         currentContainerEl(),
       ] as const,
-    ([isMounted, isOpen, triggerId, _payload, popupEl, positionerEl, side, dir, currentEl]) => {
+    ([isMounted, isOpen, triggerId, _payload, popupEl, positionerEl, side, currentEl]) => {
       cancelPendingTransition()
 
       if (!isMounted || !isOpen) {
@@ -294,10 +288,7 @@ export function createPopupViewport(
         return
       }
 
-      const restoreAnchoringStyles = applyElementStyles(
-        popupEl,
-        getPopupAnchoringStyles(side, dir),
-      )
+      const restoreAnchoringStyles = applyElementStyles(popupEl, getPopupAnchoringStyles(side))
 
       // Measure natural dimensions of the new content without scale/transform interference.
       setPopupCssSize(popupEl, 'auto')
@@ -316,10 +307,10 @@ export function createPopupViewport(
       currentEl?.style.setProperty('transition', 'none')
       prevEl?.style.setProperty('display', 'none')
 
-      if (startedContentTransition) {
-        // Flush `data-starting-style` while transitions are disabled so `[data-current]`
+      if (startedContentTransition && currentEl) {
+        // Apply `data-starting-style` immediately while transitions are disabled so `[data-current]`
         // snaps to its starting offset before transitions are re-enabled.
-        flush()
+        currentEl.setAttribute('data-starting-style', '')
       }
 
       setPositionerCssSize(positionerEl, 'max-content')
