@@ -32,6 +32,7 @@ The library is designed to be composable and styling agnostic.
 - [Autocomplete](https://ui.subf.dev/components/autocomplete.md): An input that suggests options as you type with list filtering, inline completion, and full keyboard navigation.
 - [Avatar](https://ui.subf.dev/components/avatar.md): Displays a user's profile picture, initials, or fallback icon.
 - [Button](https://ui.subf.dev/components/button.md): A button component that can be used to trigger actions with native and custom-element keyboard parity.
+- [Calendar](https://ui.subf.dev/components/calendar.md): An accessible, headless calendar primitive supporting single, multiple, and range selection, multi-month layouts, day/month/year views, and week numbers.
 - [Checkbox](https://ui.subf.dev/components/checkbox.md): An easily stylable checkbox component with indeterminate state and form integration.
 - [Checkbox Group](https://ui.subf.dev/components/checkbox-group.md): Provides shared selection state and parent-child coordination for a series of checkboxes.
 - [Collapsible](https://ui.subf.dev/components/collapsible.md): A collapsible panel controlled by a button with transition and hidden-until-found support.
@@ -49,11 +50,13 @@ The library is designed to be composable and styling agnostic.
 - [Navigation Menu](https://ui.subf.dev/components/navigation-menu.md): A collection of links and menus for website navigation with hover intent, composite keyboard navigation, animated viewport transitions, and nested submenus.
 - [Number Field](https://ui.subf.dev/components/number-field.md): A numeric input with increment and decrement buttons, scrub area, wheel support, and locale-aware formatting.
 - [OTP Field](https://ui.subf.dev/components/otp-field.md): A multi-slot input for entering one-time passcodes and verification codes.
+- [Pagination](https://ui.subf.dev/components/pagination.md): A headless pagination primitive for navigating paged data sets with customizable range truncation.
 - [Password Field](https://ui.subf.dev/components/password-field.md): An accessible password input with a built-in visibility toggle, form lifecycle handling, and Field integration.
 - [Popover](https://ui.subf.dev/components/popover.md): An accessible popup anchored to a button, supporting click and hover triggers, safe-polygon corridors, Floating UI positioning, detached triggers, and optional modal focus trapping.
 - [Preview Card](https://ui.subf.dev/components/preview-card.md): A popup that appears when a link is hovered or focused, showing a preview for sighted users with safe-polygon corridors, inline positioning, detached triggers, and viewport transitions.
 - [Progress](https://ui.subf.dev/components/progress.md): Displays the status of a task that takes a long time.
 - [Radio Group](https://ui.subf.dev/components/radio-group.md): Provides shared single-selection state, roving focus, and form integration for a series of radio buttons.
+- [Resizable](https://ui.subf.dev/components/resizable.md): A split layout of draggable, keyboard-accessible panels for multi-pane interfaces.
 - [Scroll Area](https://ui.subf.dev/components/scroll-area.md): A native scroll container with custom scrollbars, overflow hooks, and CSP-aware style injection.
 - [Select](https://ui.subf.dev/components/select.md): A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
 - [Separator](https://ui.subf.dev/components/separator.md): A separator element accessible to screen readers.
@@ -65,3 +68,4 @@ The library is designed to be composable and styling agnostic.
 - [Toggle Group](https://ui.subf.dev/components/toggle-group.md): Provides shared selection state and roving keyboard focus for a series of toggle buttons.
 - [Toolbar](https://ui.subf.dev/components/toolbar.md): A container for grouping a set of buttons, links, separators, and inputs with roving keyboard focus.
 - [Tooltip](https://ui.subf.dev/components/tooltip.md): A popup that appears when an element is hovered or focused, showing a hint for sighted users.
+- [Tree](https://ui.subf.dev/components/tree.md): An accessible hierarchical tree view with keyboard navigation, selection, cascading checkboxes, and lazy loading.

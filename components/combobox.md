@@ -47,7 +47,7 @@ export function BasicComboboxDemo(): JSX.Element {
 
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
-          <Combobox.Popup class="w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+          <Combobox.Popup class="w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Combobox.Empty>
               <div class="py-4 pr-4 pl-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
                 No fruits found.
@@ -275,7 +275,7 @@ export function CreateItemsComboboxDemo(): JSX.Element {
 
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
-          <Combobox.Popup class="w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+          <Combobox.Popup class="w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Combobox.Empty>
               <div class="py-4 pr-4 pl-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
                 No fruits found.
@@ -493,7 +493,7 @@ export function MultipleComboboxDemo(): JSX.Element {
 
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
-          <Combobox.Popup class="w-[var(--anchor-width)] max-h-[min(var(--available-height),24.5rem)] max-w-[var(--available-width)] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+          <Combobox.Popup class="w-(--anchor-width) max-h-[min(var(--available-height),24.5rem)] max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overscroll-contain border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Combobox.Empty>
               <div class="py-2 pr-4 pl-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
                 No languages found.
@@ -687,7 +687,7 @@ export function GroupedComboboxDemo(): JSX.Element {
 
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
-          <Combobox.Popup class="w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+          <Combobox.Popup class="w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Combobox.Empty>
               <div class="py-4 pr-4 pl-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
                 No produce found.
@@ -953,7 +953,7 @@ export function AsyncSingleComboboxDemo(): JSX.Element {
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
           <Combobox.Popup
-            class="w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none"
+            class="w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none"
             aria-busy={isPending() ? 'true' : undefined}
           >
             <div class="max-h-[min(var(--available-height),22.5rem)] overflow-y-auto overscroll-contain py-1 scroll-pt-1 scroll-pb-1">
@@ -1362,7 +1362,7 @@ export function AsyncMultipleComboboxDemo(): JSX.Element {
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
           <Combobox.Popup
-            class="w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none"
+            class="w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] transition-[scale,opacity] duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none"
             aria-busy={isPending() ? 'true' : undefined}
           >
             <div class="max-h-[min(var(--available-height),24.5rem)] overflow-y-auto overscroll-contain py-1 scroll-pt-1 scroll-pb-1">
@@ -1574,140 +1574,35 @@ const allUsers: Array<DirectoryUser> = [
 
 ### Virtualized
 
-Efficiently handle large datasets using a virtualization library like `@tanstack/solid-virtual`.
+Efficiently handle large datasets using a virtualization library like `@tanstack/virtual-core`.
 
 ```tsx title="VirtualizedCombobox.tsx"
 import type { JSX } from '@solidjs/web'
 import { Combobox } from '@subf/ui/combobox'
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
+import {
+  Virtualizer,
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
+} from '@tanstack/virtual-core'
+import type { VirtualItem } from '@tanstack/virtual-core'
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  flush,
+  onSettled,
+  reconcile,
+} from 'solid-js'
 
-interface VirtualItem {
-  key: number
-  index: number
-  start: number
-  size: number
-}
-
-interface Virtualizer {
-  options: { readonly count: number }
-  getTotalSize: () => number
-  getVirtualItems: () => Array<VirtualItem>
-  scrollToIndex: (index: number, options?: { align?: 'start' | 'end' | 'auto' }) => void
-  measure: () => void
-  measureElement: (el: Element | null) => void
-  handleScroll: () => void
-}
-
-function createVirtualList(config: {
-  enabled: () => boolean
-  count: () => number
-  getScrollElement: () => HTMLDivElement | null
-  estimateSize: () => number
-  overscan: number
-  paddingStart: number
-  paddingEnd: number
-  scrollPaddingStart: number
-  scrollPaddingEnd: number
-}): Virtualizer {
-  const [scrollTop, setScrollTop] = createSignal(0)
-  const [viewportHeight, setViewportHeight] = createSignal(360)
-
-  const itemSize = config.estimateSize()
-
-  function getTotalSize() {
-    const count = config.count()
-    return count === 0 ? 0 : config.paddingStart + count * itemSize + config.paddingEnd
-  }
-
-  function measure() {
-    const el = config.getScrollElement()
-    if (!el) {
-      return
-    }
-    if (el.clientHeight > 0) {
-      setViewportHeight(el.clientHeight)
-    }
-    setScrollTop(el.scrollTop)
-  }
-
-  function handleScroll() {
-    const el = config.getScrollElement()
-    if (el) {
-      setScrollTop(el.scrollTop)
-    }
-  }
-
-  function scrollToIndex(index: number, opts?: { align?: 'start' | 'end' | 'auto' }) {
-    const el = config.getScrollElement()
-    const count = config.count()
-    if (!el || count === 0) {
-      return
-    }
-
-    const clamped = Math.max(0, Math.min(index, count - 1))
-    const itemTop = config.paddingStart + clamped * itemSize
-    const itemBottom = itemTop + itemSize
-    const viewHeight = el.clientHeight || viewportHeight()
-    const align = opts?.align ?? 'auto'
-
-    let nextScrollTop = el.scrollTop
-    if (align === 'start') {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (align === 'end') {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    } else if (itemTop < el.scrollTop + config.scrollPaddingStart) {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (itemBottom > el.scrollTop + viewHeight - config.scrollPaddingEnd) {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    }
-
-    el.scrollTop = nextScrollTop
-    setScrollTop(el.scrollTop)
-  }
-
-  const virtualItems = createMemo<Array<VirtualItem>>(() => {
-    const count = config.count()
-    if (!config.enabled() || count === 0) {
-      return []
-    }
-
-    const top = Math.max(0, scrollTop() - config.paddingStart)
-    const startIndex = Math.max(0, Math.floor(top / itemSize) - config.overscan)
-    const endIndex = Math.min(
-      count - 1,
-      Math.ceil((top + viewportHeight()) / itemSize) + config.overscan,
-    )
-
-    const items: Array<VirtualItem> = []
-    for (let i = startIndex; i <= endIndex; i += 1) {
-      items.push({
-        key: i,
-        index: i,
-        start: config.paddingStart + i * itemSize,
-        size: itemSize,
-      })
-    }
-    return items
-  })
-
-  return {
-    options: {
-      get count() {
-        return config.count()
-      },
-    },
-    getTotalSize,
-    getVirtualItems: virtualItems,
-    scrollToIndex,
-    measure,
-    measureElement: () => {},
-    handleScroll,
-  }
-}
+type DemoVirtualizer = ReturnType<typeof createVirtualizer>
 
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  let virtualizer: Virtualizer | null = null
+  let virtualizer: DemoVirtualizer | null = null
 
   return (
     <Combobox.Root
@@ -1722,12 +1617,12 @@ export function VirtualizedComboboxDemo(): JSX.Element {
         }
 
         const isStart = index === 0
-        const isEnd = index === virtualizer.options.count - 1
+        const isEnd = index === virtualizer.count() - 1
         const shouldScroll = reason === 'none' || (reason === 'keyboard' && (isStart || isEnd))
 
         if (shouldScroll) {
           queueMicrotask(() => {
-            virtualizer.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
+            virtualizer?.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
           })
         }
       }}
@@ -1739,7 +1634,7 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
       <Combobox.Portal>
         <Combobox.Positioner class="z-50 outline-none" sideOffset={4}>
-          <Combobox.Popup class="w-[var(--anchor-width)] max-w-[var(--available-width)] border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+          <Combobox.Popup class="w-(--anchor-width) max-w-(--available-width) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0_rgb(0_0_0_/_12%)] dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
             <Combobox.Empty>
               <div class="py-3 px-2 text-sm leading-4 text-neutral-500 dark:text-neutral-400">
                 No items found.
@@ -1762,16 +1657,14 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
 function VirtualizedList(props: {
   open: boolean
-  onVirtualizer: (virtualizer: Virtualizer | null) => void
+  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
 }) {
   const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
+  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
 
-  let scrollElement: HTMLDivElement | null = null
-
-  const virtualizer = createVirtualList({
-    enabled: () => props.open,
-    count: () => filteredItems().length,
-    getScrollElement: () => scrollElement,
+  const virtualizer = createVirtualizer({
+    count: () => (props.open ? filteredItems().length : 0),
+    getScrollElement: scrollElement,
     estimateSize: () => 32,
     overscan: 20,
     paddingStart: 4,
@@ -1790,28 +1683,20 @@ function VirtualizedList(props: {
     },
   )
 
-  const handleScrollElementRef = (element: HTMLDivElement | null) => {
-    scrollElement = element
-    if (element) {
-      virtualizer.measure()
-    }
-  }
-
   return (
     <Show when={filteredItems().length > 0}>
       <div
         role="presentation"
-        ref={handleScrollElementRef}
-        onScroll={virtualizer.handleScroll}
-        class="h-[min(22.5rem,var(--total-size))] max-h-[var(--available-height)] overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.getTotalSize()}px` }}
+        ref={(el) => setScrollElement(el)}
+        class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
+        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
       >
         <div
           role="presentation"
           class="relative w-full"
-          style={{ height: `${virtualizer.getTotalSize()}px` }}
+          style={{ height: `${virtualizer.totalSize()}px` }}
         >
-          <For each={virtualizer.getVirtualItems()}>
+          <For each={virtualizer.virtualItems}>
             {(virtualItem) => {
               const item = () => filteredItems()[virtualItem.index]
               return (
@@ -1850,6 +1735,86 @@ function VirtualizedList(props: {
   )
 }
 
+function createVirtualizer(options: {
+  count: () => number
+  getScrollElement: () => HTMLDivElement | null
+  estimateSize: () => number
+  overscan?: number
+  paddingStart?: number
+  paddingEnd?: number
+  scrollPaddingStart?: number
+  scrollPaddingEnd?: number
+}) {
+  const [mounted, setMounted] = createSignal(false)
+  const [virtualItems, setVirtualItems] = createStore<Array<VirtualItem>>([])
+  const [totalSize, setTotalSize] = createSignal(0)
+  let updating = false
+
+  const sync = (v: Virtualizer<HTMLDivElement, HTMLElement>) => {
+    setVirtualItems(reconcile(v.getVirtualItems(), 'index'))
+    setTotalSize(v.getTotalSize())
+  }
+
+  const instance = new Virtualizer<HTMLDivElement, HTMLElement>({
+    count: 0,
+    getScrollElement: () => null,
+    estimateSize: options.estimateSize,
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+  })
+
+  createEffect(
+    () => ({
+      count: options.count(),
+      scrollElement: mounted() ? options.getScrollElement() : null,
+    }),
+    ({ count, scrollElement }) => {
+      updating = true
+      instance.setOptions({
+        ...options,
+        count,
+        getScrollElement: () => scrollElement,
+        observeElementRect,
+        observeElementOffset,
+        scrollToFn: elementScroll,
+        onChange: (v) => {
+          if (!updating) {
+            sync(v)
+          }
+        },
+      })
+      if (scrollElement) {
+        instance._willUpdate()
+      }
+      updating = false
+      sync(instance)
+    },
+  )
+
+  onSettled(() => {
+    const cleanup = instance._didMount()
+    let active = true
+    queueMicrotask(() => {
+      if (active) {
+        flush(() => setMounted(true))
+      }
+    })
+    return () => {
+      active = false
+      cleanup()
+    }
+  })
+
+  return {
+    virtualItems,
+    totalSize,
+    count: options.count,
+    measureElement: (el: HTMLElement) => instance.measureElement(el),
+    scrollToIndex: instance.scrollToIndex.bind(instance),
+  }
+}
+
 function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
   return (
     <svg
@@ -1882,27 +1847,9 @@ const virtualizedItems: Array<VirtualizedItem> = Array.from({ length: 10_000 }, 
 })
 ```
 
-#### Memoizing items
+#### When to virtualize
 
-In SolidJS, fine-grained reactivity ensures unchanged item components skip re-rendering as you type, making a dedicated item component a simpler alternative to virtualization for datasets up to roughly 1,000 items. However, with a large enough number of items, the mount cost dominates, and virtualization becomes necessary to keep the open interaction fast on low-end devices.
-
-```tsx title="Memoizing list items"
-interface Fruit {
-  id: string
-  label: string
-}
-
-function FruitItem(props: { item: Fruit }) {
-  return (
-    <Combobox.Item value={props.item}>
-      <Combobox.ItemIndicator />
-      <span>{props.item.label}</span>
-    </Combobox.Item>
-  )
-}
-
-export default () => <Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>
-```
+Because SolidJS uses fine-grained reactivity and `<Combobox.List>` keys rows by item reference, unchanged rows do not re-render as you type—you do not need `React.memo`-style item wrappers. For datasets up to roughly 1,000 items, keeping item object references stable (for example, with `createMemo` when deriving arrays or calling `Combobox.createItems`) is usually enough. Once initial mount cost becomes noticeable, enable `virtualized` so only visible rows are mounted.
 
 ## API reference
 

@@ -51,7 +51,7 @@ export default function AnimatedPopover() {
       <Popover.Trigger>Open</Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={8}>
-          <Popover.Popup class="origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+          <Popover.Popup class="origin-(--transform-origin) transition-[transform,opacity] duration-150 data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
             Popup content
           </Popover.Popup>
         </Popover.Positioner>
