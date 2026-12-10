@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, onCleanup, untrack } from 'solid-js'
+import { createEffect, onCleanup } from 'solid-js'
 
 import type { ToastManager } from '../createToastManager'
 
@@ -35,20 +35,13 @@ export interface ToastProviderProps {
  */
 export function ToastProvider(props: ToastProviderProps): JSX.Element {
   const state = createToastProviderState(
-    untrack(() => props.timeout ?? 5000),
-    untrack(() => props.limit ?? 3),
+    () => props.timeout ?? 5000,
+    () => props.limit ?? 3,
   )
 
   onCleanup(() => {
     state.disposeTimers()
   })
-
-  createEffect(
-    () => [props.timeout ?? 5000, props.limit ?? 3] as const,
-    ([timeout, limit]) => {
-      state.syncProviderProps(timeout, limit)
-    },
-  )
 
   createEffect(
     () => props.toastManager,

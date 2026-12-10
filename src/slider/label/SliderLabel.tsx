@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit } from 'solid-js'
+import { omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
@@ -32,15 +32,12 @@ const handleMouseDown = (
 export function SliderLabel(props: SliderLabelProps): JSX.Element {
   const { state, setLabelId, getControlElement, rootLabelId } = useSliderRootContext()
 
-  createEffect(
-    () => rootLabelId(),
-    (id) => {
-      setLabelId(id)
-      return () => {
-        setLabelId(undefined)
-      }
-    },
-  )
+  onSettled(() => {
+    setLabelId(untrack(rootLabelId))
+    return () => {
+      setLabelId(undefined)
+    }
+  })
 
   const handleClick = (): void => {
     const inputs = getControlElement()?.querySelectorAll('input[type="range"]')

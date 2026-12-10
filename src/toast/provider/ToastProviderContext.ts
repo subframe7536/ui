@@ -1,9 +1,9 @@
-import { createMemo, createSignal, createStore, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, createStore, onSettled, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'
-import { generateToastId } from '../createToastManager'
+import { createToastIdGenerator } from '../createToastManager'
 import type {
   ToastManagerAddOptions,
   ToastManagerPromiseOptions,
@@ -89,7 +89,6 @@ export interface ToastProviderContextValue {
   getToastIndex: (id: string) => number
   getToastVisibleIndex: (id: string) => number
   getToastOffsetY: (id: string) => number
-  syncProviderProps: (timeout: number, limit: number) => void
   addToast: <Data extends object>(toast: ToastManagerAddOptions<Data>) => string
   updateToast: <Data extends object>(
     id: string,
@@ -121,14 +120,12 @@ export interface ToastProviderContextValue {
 }
 
 export function createToastProviderState(
-  initialTimeout: number,
-  initialLimit: number,
+  timeout: Accessor<number>,
+  limit: Accessor<number>,
 ): ToastProviderContextValue {
+  const generateToastId = createToastIdGenerator()
   const [store, setStore] = createStore<{ toasts: Array<StoredToast> }>({ toasts: [] })
   const toasts: Accessor<Array<StoredToast>> = () => store.toasts
-
-  const initialVisible =
-    typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true
 
   const [hovering, setHoveringSignal] = createSignal(false)
   const [focused, setFocusedSignal] = createSignal(false)
@@ -139,9 +136,13 @@ export function createToastProviderState(
   let hoveringNow = false
   let focusedNow = false
   let windowFocusedNow = true
-  let documentVisibleNow = initialVisible
-  let timeoutNow = initialTimeout
-  let limitNow = initialLimit
+  let documentVisibleNow = true
+
+  onSettled(() => {
+    if (typeof document !== 'undefined') {
+      documentVisibleNow = document.visibilityState !== 'hidden'
+    }
+  })
 
   function setHovering(value: boolean) {
     hoveringNow = value
@@ -212,24 +213,19 @@ export function createToastProviderState(
     return toastMetadata().get(id)?.offsetY ?? 0
   }
 
-  function syncProviderProps(nextTimeout: number, nextLimit: number) {
-    const limitChanged = limitNow !== nextLimit
-
-    if (timeoutNow === nextTimeout && !limitChanged) {
-      return
-    }
-
-    timeoutNow = nextTimeout
-    limitNow = nextLimit
-
-    if (limitChanged) {
+  createEffect(
+    limit,
+    (nextLimit) => {
       untrack(() => {
-        setStore((draft) => {
-          applyLimitedInPlace(draft.toasts, nextLimit)
-        })
+        if (store.toasts.length > 0) {
+          setStore((draft) => {
+            applyLimitedInPlace(draft.toasts, nextLimit)
+          })
+        }
       })
-    }
-  }
+    },
+    { defer: true },
+  )
 
   function removeToastsBatch(toastIds: ReadonlySet<string>, skipOnRemove: boolean = false) {
     if (toastIds.size === 0) {
@@ -473,7 +469,7 @@ export function createToastProviderState(
         return
       }
 
-      const prevTimeoutVal = prevToast.timeout ?? timeoutNow
+      const prevTimeoutVal = prevToast.timeout ?? untrack(timeout)
       const wasLoading = prevToast.type === 'loading'
 
       let nextTimeoutVal = prevTimeoutVal
@@ -489,7 +485,7 @@ export function createToastProviderState(
         if (markUpdated) {
           target.updateKey += 1
         }
-        nextTimeoutVal = target.timeout ?? timeoutNow
+        nextTimeoutVal = target.timeout ?? untrack(timeout)
         nextType = target.type
         nextStatus = target.transitionStatus
       })
@@ -548,10 +544,10 @@ export function createToastProviderState(
 
       setStore((draft) => {
         draft.toasts.unshift(toastToAdd)
-        applyLimitedInPlace(draft.toasts, limitNow)
+        applyLimitedInPlace(draft.toasts, untrack(limit))
       })
 
-      const duration = toastToAdd.timeout ?? timeoutNow
+      const duration = toastToAdd.timeout ?? untrack(timeout)
       if (toastToAdd.type !== 'loading' && duration > 0) {
         scheduleTimer(id, duration, () => closeToast(id))
       }
@@ -673,7 +669,7 @@ export function createToastProviderState(
             item.height = 0
           }
         }
-        applyLimitedInPlace(draft.toasts, limitNow)
+        applyLimitedInPlace(draft.toasts, untrack(limit))
         hasActiveToasts = draft.toasts.some((t) => t.transitionStatus !== 'ending')
       })
 
@@ -770,7 +766,6 @@ export function createToastProviderState(
     getToastIndex,
     getToastVisibleIndex,
     getToastOffsetY,
-    syncProviderProps,
     addToast,
     updateToast,
     updateToastInternal,

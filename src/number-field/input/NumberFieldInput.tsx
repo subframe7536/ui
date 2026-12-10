@@ -112,24 +112,22 @@ export function NumberFieldInput(props: NumberFieldInputProps): JSX.Element {
   )
 
   // Revalidate and clear form errors when the numeric value changes.
-  let previousValue = untrack(() => root.state.value)
-  createEffect(
-    () => root.state.value,
-    (nextValue) => {
-      if (Object.is(nextValue, previousValue)) {
-        return
-      }
-      previousValue = nextValue
-      formContext.clearErrors(untrack(root.name))
+  if (field.hasProvider || formContext.hasProvider) {
+    createEffect(
+      () => root.state.value,
+      (nextValue) => {
+        formContext.clearErrors(untrack(root.name))
 
-      if (blockRevalidation && !field.shouldValidateOnChange()) {
-        blockRevalidation = false
-        return
-      }
+        if (blockRevalidation && !field.shouldValidateOnChange()) {
+          blockRevalidation = false
+          return
+        }
 
-      field.validation.change(nextValue)
-    },
-  )
+        field.validation.change(nextValue)
+      },
+      { defer: true },
+    )
+  }
 
   const assignRef = (el: HTMLInputElement): void => {
     root.setInputElement(el)

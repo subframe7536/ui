@@ -1,5 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  onCleanup,
+  onSettled,
+  untrack,
+} from 'solid-js'
 
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import type {
@@ -295,19 +303,34 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
   const getLatestValue = (): number | null =>
     untrack(isControlled) ? untrack(value) : latestUncontrolledValue
 
-  createEffect(
-    () => value(),
-    (currentValue) => {
-      field.setFilled(currentValue !== null)
-    },
-  )
+  if (field.hasProvider) {
+    createEffect(
+      () => value(),
+      (currentValue) => {
+        field.setFilled(currentValue !== null)
+      },
+    )
+  }
 
-  const [inputValue, setInputValue] = createSignal<string>(
-    untrack(() => formatNumber(value(), locale(), format())),
-  )
+  const [inputValue, setInputValue] = createSignal<string>((prev) => {
+    const currentValue = value()
+    const currentLocale = locale()
+    const currentFormat = format()
+    if (!allowInputSync && prev !== undefined) {
+      return prev
+    }
+    return formatNumber(currentValue, currentLocale, currentFormat)
+  })
+
+  const [isIOS, setIsIOS] = createSignal(false)
+  onSettled(() => {
+    if (isIOSPlatform()) {
+      setIsIOS(true)
+    }
+  })
 
   const inputMode = (): InputMode => {
-    if (!isIOSPlatform()) {
+    if (!isIOS()) {
       return 'numeric'
     }
     // iOS numeric software keyboard doesn't have a minus key, so use 'text' when negatives are allowed,
@@ -465,20 +488,6 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       }),
     )
   }
-
-  // Sync visible formatted input value when external value/locale/format changes.
-  createEffect(
-    () => [value(), locale(), format()] as const,
-    ([currentValue, currentLocale, currentFormat]) => {
-      if (!allowInputSync) {
-        return
-      }
-      const nextInputValue = formatNumber(currentValue, currentLocale, currentFormat)
-      if (nextInputValue !== untrack(inputValue)) {
-        setInputValue(nextInputValue)
-      }
-    },
-  )
 
   // Native <form> reset handling for uncontrolled number fields.
   createFormResetListener(hiddenInputElement, (event) => {

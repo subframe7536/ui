@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, Show, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onSettled, Show, untrack } from 'solid-js'
 
 import { Input } from '../../input/Input'
 import type {
@@ -121,7 +121,6 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
       }
 
       lastInput = input
-      setMaskedForMount(false)
 
       // Capture listeners run before a form handler can stop propagation. `submit` and `reset`
       // don't leave a shadow root, so the input's shadow root is listened to as well as its
@@ -147,21 +146,31 @@ export function PasswordFieldInput(props: PasswordFieldInputProps): JSX.Element 
     },
   )
 
+  onSettled(() => {
+    setMaskedForMount(false)
+  })
+
   const resolvedId = (): string | undefined => props.id ?? root.fallbackInputId()
 
   // Publish rendered id and keep renderedInputId synced when `props.id`, `Root` id, or Field `controlId` changes.
+  let lastPublishedId: string | undefined
   createEffect(
     () => [inputElement(), resolvedId(), labelable.controlId()] as const,
     ([input]) => {
-      if (!input) {
-        return
-      }
-      root.setRenderedInputId(input.id || undefined)
-      return () => {
-        root.setRenderedInputId(undefined)
+      const nextId = input?.id || undefined
+      if (nextId !== lastPublishedId) {
+        lastPublishedId = nextId
+        root.setRenderedInputId(nextId)
       }
     },
   )
+
+  onSettled(() => () => {
+    if (lastPublishedId !== undefined) {
+      lastPublishedId = undefined
+      root.setRenderedInputId(undefined)
+    }
+  })
 
   const rest = omit(
     props,

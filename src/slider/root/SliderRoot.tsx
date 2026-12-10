@@ -284,9 +284,15 @@ export function SliderRoot<
   let pressedThumbIndex = -1
   let lastChangeReason: SliderRoot.ChangeEventReason = SLIDER_REASONS.none
 
-  const [active, setActiveState] = createSignal(-1, { ownedWrite: true })
+  const [active, setActiveState] = createSignal<number>(
+    (prev) => (disabled() || prev === undefined ? -1 : prev),
+    { ownedWrite: true },
+  )
   const [lastUsedThumbIndex, setLastUsedThumbIndex] = createSignal(-1)
-  const [dragging, setDragging] = createSignal(false, { ownedWrite: true })
+  const [dragging, setDragging] = createSignal<boolean>(
+    (prev) => (disabled() || prev === undefined ? false : prev),
+    { ownedWrite: true },
+  )
   const [indicatorPosition, setIndicatorPosition] = createSignal<Array<number | undefined>>([
     undefined,
     undefined,
@@ -480,9 +486,6 @@ export function SliderRoot<
         if (activeEl && el.contains(activeEl) && activeEl instanceof HTMLElement) {
           activeEl.blur()
         }
-      }
-      if (untrack(active) !== -1) {
-        setActive(-1)
       }
     },
   )

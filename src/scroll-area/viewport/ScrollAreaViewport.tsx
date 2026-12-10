@@ -288,11 +288,12 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps): JSX.Element 
         return
       }
 
-      if (el.matches?.(':hover')) {
-        root.setHovering(true)
-      }
-
       let active = true
+      queueMicrotask(() => {
+        if (active && el.matches?.(':hover')) {
+          root.setHovering(true)
+        }
+      })
       let resizeObserver: ResizeObserver | undefined
 
       if (typeof ResizeObserver !== 'undefined') {

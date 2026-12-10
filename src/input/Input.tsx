@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack, onCleanup } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, onSettled, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
@@ -119,15 +119,15 @@ export function Input(props: InputProps): JSX.Element {
     },
   )
 
-  createEffect(
-    () => [serializedValue(), props.defaultValue, inputElement()] as const,
-    ([controlledVal, , el]) => {
-      const currentValue = controlledVal ?? el?.value
-      if (currentValue !== undefined) {
-        field.setFilled(currentValue !== '')
-      }
-    },
-  )
+  onSettled(() => {
+    if (!field.hasProvider) {
+      return
+    }
+    const currentValue = untrack(serializedValue) ?? inputEl?.value
+    if (currentValue !== undefined) {
+      field.setFilled(currentValue !== '')
+    }
+  })
 
   let previousSerializedValue = untrack(serializedValue)
   createEffect(
@@ -145,10 +145,14 @@ export function Input(props: InputProps): JSX.Element {
       }
 
       previousSerializedValue = nextValue
+      if (field.hasProvider) {
+        field.setFilled(nextValue !== '')
+        field.setDirty(nextValue !== (untrack(field.validityData).initialValue ?? ''))
+      }
       form.clearErrors(untrack(name))
-      field.setDirty(nextValue !== (untrack(field.validityData).initialValue ?? ''))
       field.validation.change(nextValue)
     },
+    { defer: true },
   )
 
   createFormResetListener(inputElement, (event) => {
