@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { For, Show, createSignal, flush } from 'solid-js'
+import { Show, createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { FileField } from '../index'
@@ -31,18 +31,14 @@ describe('<FileField.Item /> and item subparts', () => {
       const { unmount } = render(() => (
         <FileField.Root defaultValue={[image]}>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(file) => (
-                  <FileField.Item file={file}>
-                    <Show when={showPreview()}>
-                      <FileField.ItemPreview data-testid="preview" />
-                    </Show>
-                    <FileField.ItemName data-testid="name" />
-                    <FileField.ItemSize data-testid="size" />
-                  </FileField.Item>
-                )}
-              </For>
+            {(file) => (
+              <FileField.Item file={file}>
+                <Show when={showPreview()}>
+                  <FileField.ItemPreview data-testid="preview" />
+                </Show>
+                <FileField.ItemName data-testid="name" />
+                <FileField.ItemSize data-testid="size" />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -88,17 +84,11 @@ describe('<FileField.Item /> and item subparts', () => {
         <FileField.Root multiple defaultValue={[img1, img2]}>
           <FileField.Clear>Clear</FileField.Clear>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(file) => (
-                  <FileField.Item file={file}>
-                    <FileField.ItemPreview />
-                    <FileField.ItemDelete aria-label={`Delete ${file.name}`}>
-                      x
-                    </FileField.ItemDelete>
-                  </FileField.Item>
-                )}
-              </For>
+            {(file) => (
+              <FileField.Item file={file}>
+                <FileField.ItemPreview />
+                <FileField.ItemDelete aria-label={`Delete ${file.name}`}>x</FileField.ItemDelete>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -169,20 +159,16 @@ describe('<FileField.Item /> and item subparts', () => {
       render(() => (
         <FileField.Root defaultValue={[doc]}>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(file) => (
-                  <FileField.Item file={file}>
-                    <FileField.ItemPreview
-                      data-testid="preview-fallback"
-                      fallback={<span data-testid="fallback">PDF</span>}
-                    />
-                    <FileField.ItemPreview data-testid="preview-children">
-                      <span data-testid="child-fallback">Icon</span>
-                    </FileField.ItemPreview>
-                  </FileField.Item>
-                )}
-              </For>
+            {(file) => (
+              <FileField.Item file={file}>
+                <FileField.ItemPreview
+                  data-testid="preview-fallback"
+                  fallback={<span data-testid="fallback">PDF</span>}
+                />
+                <FileField.ItemPreview data-testid="preview-children">
+                  <span data-testid="child-fallback">Icon</span>
+                </FileField.ItemPreview>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -219,22 +205,18 @@ describe('<FileField.Item /> and item subparts', () => {
       render(() => (
         <FileField.Root defaultValue={[file]}>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemSize data-testid="default" />
-                    <FileField.ItemSize data-testid="p0" precision={0} />
-                    <FileField.ItemSize data-testid="p3" precision={3} />
-                    <FileField.ItemSize
-                      data-testid="custom-format"
-                      precision={0}
-                      format={(bytes) => `${bytes} bytes`}
-                    />
-                    <FileField.ItemSize data-testid="custom-children">Custom</FileField.ItemSize>
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemSize data-testid="default" />
+                <FileField.ItemSize data-testid="p0" precision={0} />
+                <FileField.ItemSize data-testid="p3" precision={3} />
+                <FileField.ItemSize
+                  data-testid="custom-format"
+                  precision={0}
+                  format={(bytes) => `${bytes} bytes`}
+                />
+                <FileField.ItemSize data-testid="custom-children">Custom</FileField.ItemSize>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -260,18 +242,15 @@ describe('<FileField.Item /> and item subparts', () => {
             data-testid="list"
             class={(state) => `count-${state.count} empty-${state.empty}`}
           >
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item
-                    file={f}
-                    data-testid={`item-${f.name}`}
-                    class={(state) => `idx-${state.index} img-${state.isImage}`}
-                  >
-                    <FileField.ItemName data-testid={`name-${f.name}`} />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f, index) => (
+              <FileField.Item
+                file={f}
+                data-testid={`item-${f.name}`}
+                data-cb-index={index()}
+                class={(state) => `idx-${state.index} img-${state.isImage}`}
+              >
+                <FileField.ItemName data-testid={`name-${f.name}`} />
+              </FileField.Item>
             )}
           </FileField.ItemList>
           <FileField.ItemList data-testid="static-list">
@@ -287,6 +266,8 @@ describe('<FileField.Item /> and item subparts', () => {
       expect(screen.getByTestId('list').hasAttribute('data-empty')).toBe(false)
       expect(screen.getByTestId('item-pic.png').className).toContain('idx-0 img-true')
       expect(screen.getByTestId('item-doc.txt').className).toContain('idx-1 img-false')
+      expect(screen.getByTestId('item-pic.png').getAttribute('data-cb-index')).toBe('0')
+      expect(screen.getByTestId('item-doc.txt').getAttribute('data-cb-index')).toBe('1')
       expect(screen.getByTestId('custom-name').textContent).toBe('Custom label')
     })
 

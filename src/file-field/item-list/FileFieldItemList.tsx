@@ -61,9 +61,7 @@ export function FileFieldItemList(props: FileFieldItemListProps): JSX.Element {
     <Render defaultTag="ul" state={state} data-empty={empty()} data-disabled={disabled()} {...rest}>
       {typeof props.children === 'function' ? (
         <For each={root.files()}>
-          {(file, index) =>
-            (props.children as (file: File, index: Accessor<number>) => JSX.Element)(file, index)
-          }
+          {props.children as (file: File, index: Accessor<number>) => JSX.Element}
         </For>
       ) : (
         props.children

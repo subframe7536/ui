@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { For, createSignal, flush } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Field } from '../../field'
@@ -40,15 +40,11 @@ describe('<FileField.Root />', () => {
           <FileField.Trigger>Choose file</FileField.Trigger>
           <FileField.HiddenInput data-testid="input" />
           <FileField.ItemList data-testid="list">
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                    <FileField.ItemSize />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+                <FileField.ItemSize />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -95,14 +91,10 @@ describe('<FileField.Root />', () => {
         <FileField.Root>
           <FileField.HiddenInput data-testid="single-input" />
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -122,14 +114,10 @@ describe('<FileField.Root />', () => {
         <FileField.Root multiple>
           <FileField.HiddenInput data-testid="multi-input" />
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -169,14 +157,10 @@ describe('<FileField.Root />', () => {
           <FileField.HiddenInput data-testid="input" />
           <FileField.Clear>Clear</FileField.Clear>
           <FileField.ItemList>
-            {(list) => (
-              <For each={list}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -350,15 +334,11 @@ describe('<FileField.Root />', () => {
         >
           <FileField.HiddenInput data-testid="multi-input" />
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                    <FileField.ItemDelete aria-label={`Delete ${f.name}`}>x</FileField.ItemDelete>
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+                <FileField.ItemDelete aria-label={`Delete ${f.name}`}>x</FileField.ItemDelete>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -416,14 +396,10 @@ describe('<FileField.Root />', () => {
         >
           <FileField.HiddenInput data-testid="input-1" />
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -561,16 +537,12 @@ describe('<FileField.Root />', () => {
           <FileField.Clear data-testid="clear">Clear</FileField.Clear>
           <FileField.HiddenInput data-testid="input" />
           <FileField.ItemList data-testid="list">
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f} data-testid="item">
-                    <FileField.ItemName data-testid="name" />
-                    <FileField.ItemSize data-testid="size" />
-                    <FileField.ItemDelete data-testid="delete">Remove</FileField.ItemDelete>
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f} data-testid="item">
+                <FileField.ItemName data-testid="name" />
+                <FileField.ItemSize data-testid="size" />
+                <FileField.ItemDelete data-testid="delete">Remove</FileField.ItemDelete>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -623,15 +595,11 @@ describe('<FileField.Root />', () => {
           <FileField.Clear data-testid="clear">Clear</FileField.Clear>
           <FileField.HiddenInput data-testid="input" />
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                    <FileField.ItemDelete data-testid="delete">Remove</FileField.ItemDelete>
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+                <FileField.ItemDelete data-testid="delete">Remove</FileField.ItemDelete>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -671,15 +639,11 @@ describe('<FileField.Root />', () => {
         <FileField.Root multiple defaultValue={[f1, f2]} onValueChange={onValueChange}>
           <FileField.Clear>Clear all</FileField.Clear>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                    <FileField.ItemDelete aria-label={`Remove ${f.name}`}>x</FileField.ItemDelete>
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+                <FileField.ItemDelete aria-label={`Remove ${f.name}`}>x</FileField.ItemDelete>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -725,19 +689,15 @@ describe('<FileField.Root />', () => {
           </FileField.Clear>
           <FileField.HiddenInput data-testid="input" />
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemDelete
-                      nativeButton={false}
-                      render={(props) => <span {...props} data-testid="delete" />}
-                    >
-                      Del
-                    </FileField.ItemDelete>
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemDelete
+                  nativeButton={false}
+                  render={(props) => <span {...props} data-testid="delete" />}
+                >
+                  Del
+                </FileField.ItemDelete>
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -775,14 +735,10 @@ describe('<FileField.Root />', () => {
         >
           <FileField.Clear>Clear</FileField.Clear>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
@@ -966,14 +922,10 @@ describe('<FileField.Root />', () => {
             >
               <FileField.HiddenInput data-testid="input" />
               <FileField.ItemList>
-                {(files) => (
-                  <For each={files}>
-                    {(f) => (
-                      <FileField.Item file={f}>
-                        <FileField.ItemName />
-                      </FileField.Item>
-                    )}
-                  </For>
+                {(f) => (
+                  <FileField.Item file={f}>
+                    <FileField.ItemName />
+                  </FileField.Item>
                 )}
               </FileField.ItemList>
             </FileField.Root>
@@ -1022,6 +974,95 @@ describe('<FileField.Root />', () => {
         [],
         expect.objectContaining({ reason: 'form-reset' }),
       )
+    })
+  })
+
+  describe('directory selection', () => {
+    it('syncs webkitdirectory and directory attributes reactively on HiddenInput', () => {
+      const [dir, setDir] = createSignal(true)
+
+      render(() => (
+        <FileField.Root directory={dir()}>
+          <FileField.HiddenInput data-testid="input" />
+        </FileField.Root>
+      ))
+      flush()
+
+      const input = screen.getByTestId('input') as HTMLInputElement
+      expect(input.webkitdirectory).toBe(true)
+      expect(input.hasAttribute('webkitdirectory')).toBe(true)
+      expect(input.hasAttribute('directory')).toBe(true)
+
+      setDir(false)
+      flush()
+
+      expect(input.webkitdirectory).toBe(false)
+      expect(input.hasAttribute('webkitdirectory')).toBe(false)
+      expect(input.hasAttribute('directory')).toBe(false)
+    })
+
+    it('accepts multiple files from a selected directory and replaces on next selection unless multiple is true', () => {
+      const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
+      const f1 = createTestFile('a.ts', 10, 'text/typescript')
+      const f2 = createTestFile('b.ts', 20, 'text/typescript')
+      const f3 = createTestFile('c.ts', 30, 'text/typescript')
+
+      const singleDir = render(() => (
+        <FileField.Root directory onValueChange={onValueChange}>
+          <FileField.HiddenInput data-testid="input-1" />
+        </FileField.Root>
+      ))
+      flush()
+
+      const input1 = screen.getByTestId('input-1') as HTMLInputElement
+      selectFilesOnInput(input1, [f1, f2])
+      expect(onValueChange).toHaveBeenLastCalledWith([f1, f2], expect.any(Object))
+
+      // Next directory selection replaces previous files when multiple is false
+      selectFilesOnInput(input1, [f3])
+      expect(onValueChange).toHaveBeenLastCalledWith([f3], expect.any(Object))
+      singleDir.unmount()
+
+      // With directory + multiple, selections append
+      onValueChange.mockClear()
+      render(() => (
+        <FileField.Root directory multiple onValueChange={onValueChange}>
+          <FileField.HiddenInput data-testid="input-2" />
+        </FileField.Root>
+      ))
+      flush()
+
+      const input2 = screen.getByTestId('input-2') as HTMLInputElement
+      selectFilesOnInput(input2, [f1, f2])
+      selectFilesOnInput(input2, [f3])
+      expect(onValueChange).toHaveBeenLastCalledWith([f1, f2, f3], expect.any(Object))
+    })
+
+    it('distinguishes files with the same name in different subdirectories via webkitRelativePath', () => {
+      const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
+      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const fileInA = createTestFile('index.ts', 10, 'text/typescript', 1000)
+      const fileInB = createTestFile('index.ts', 10, 'text/typescript', 1000)
+      const fileInADup = createTestFile('index.ts', 10, 'text/typescript', 1000)
+
+      Object.defineProperty(fileInA, 'webkitRelativePath', { value: 'dir/a/index.ts' })
+      Object.defineProperty(fileInB, 'webkitRelativePath', { value: 'dir/b/index.ts' })
+      Object.defineProperty(fileInADup, 'webkitRelativePath', { value: 'dir/a/index.ts' })
+
+      render(() => (
+        <FileField.Root directory onValueChange={onValueChange} onFileReject={onFileReject}>
+          <FileField.HiddenInput data-testid="input" />
+        </FileField.Root>
+      ))
+      flush()
+
+      selectFilesOnInput(screen.getByTestId('input') as HTMLInputElement, [
+        fileInA,
+        fileInB,
+        fileInADup,
+      ])
+      expect(onValueChange.mock.calls[0]?.[0]).toEqual([fileInA, fileInB])
+      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: fileInADup, reason: 'duplicate' }])
     })
   })
 

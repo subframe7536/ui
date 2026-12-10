@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { For, flush } from 'solid-js'
+import { flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Field } from '../../field'
@@ -14,7 +14,12 @@ function createDragEvent(
   files: Array<File>,
   options?: {
     types?: Array<string>
-    items?: Array<{ kind: string; type: string; getAsFile?: () => File | null }>
+    items?: Array<{
+      kind: string
+      type: string
+      getAsFile?: () => File | null
+      webkitGetAsEntry?: () => unknown
+    }>
   },
 ): Event & { dataTransfer: { dropEffect: string } } {
   const event = new Event(type, { bubbles: true, cancelable: true })
@@ -210,6 +215,68 @@ describe('<FileField.Dropzone />', () => {
       fireEvent(dropzone, createDragEvent('drop', [file]))
       expect(onValueChange).not.toHaveBeenCalled()
     })
+
+    it('recursively collects files when dropping a directory with directory={true}', async () => {
+      const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
+      const topFile = createTestFile('readme.md', 50, 'text/markdown')
+      const nestedFile = createTestFile('index.ts', 120, 'text/typescript')
+
+      const makeFileEntry = (file: File) => ({
+        isFile: true,
+        isDirectory: false,
+        file: (cb: (f: File) => void) => cb(file),
+      })
+
+      const makeDirEntry = (entries: Array<unknown>) => ({
+        isFile: false,
+        isDirectory: true,
+        createReader: () => {
+          let read = false
+          return {
+            readEntries: (cb: (batch: Array<unknown>) => void) => {
+              if (!read) {
+                read = true
+                cb(entries)
+              } else {
+                cb([])
+              }
+            },
+          }
+        },
+      })
+
+      const rootDirEntry = makeDirEntry([
+        makeFileEntry(topFile),
+        makeDirEntry([makeFileEntry(nestedFile)]),
+      ])
+
+      render(() => (
+        <FileField.Root directory onValueChange={onValueChange}>
+          <FileField.Dropzone data-testid="dropzone">Drop folder</FileField.Dropzone>
+        </FileField.Root>
+      ))
+      flush()
+
+      const dropzone = screen.getByTestId('dropzone')
+      const dirDrop = createDragEvent('drop', [], {
+        items: [
+          {
+            kind: 'file',
+            type: '',
+            webkitGetAsEntry: () => rootDirEntry,
+          },
+        ],
+      })
+
+      fireEvent(dropzone, dirDrop)
+
+      await vi.waitFor(() => {
+        expect(onValueChange).toHaveBeenCalledWith(
+          [topFile, nestedFile],
+          expect.objectContaining({ reason: 'drop' }),
+        )
+      })
+    })
   })
 
   describe('click, keyboard, and nested interactive elements', () => {
@@ -345,14 +412,10 @@ describe('<FileField.Dropzone />', () => {
             Paste here
           </FileField.Dropzone>
           <FileField.ItemList>
-            {(files) => (
-              <For each={files}>
-                {(f) => (
-                  <FileField.Item file={f}>
-                    <FileField.ItemName />
-                  </FileField.Item>
-                )}
-              </For>
+            {(f) => (
+              <FileField.Item file={f}>
+                <FileField.ItemName />
+              </FileField.Item>
             )}
           </FileField.ItemList>
         </FileField.Root>
