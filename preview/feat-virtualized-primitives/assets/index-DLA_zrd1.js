@@ -3493,7 +3493,7 @@ const allUsers: Array<DirectoryUser> = [
 <span class="line"><span class="__shiki_1zt9fc">  },</span></span>
 <span class="line"><span class="__shiki_1zt9fc">]</span></span></code></pre>`,lang:`tsx`,embedded:!0})}),`
 `,t(a.h3,{id:`virtualized`,children:`Virtualized`}),`
-`,n(a.p,{children:[`Efficiently handle large datasets using a virtualization library like `,t(a.code,{children:`@tanstack/solid-virtual`}),`.`]}),`
+`,n(a.p,{children:[`Efficiently handle large datasets using a virtualization library like `,t(a.code,{children:`@tanstack/virtual-core`}),`.`]}),`
 `,t(s,{preview:t(an,{}),title:`VirtualizedCombobox.tsx`,code:`import type { JSX } from '@solidjs/web'
 import { Combobox } from '@subf/ui/combobox'
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
@@ -3841,37 +3841,8 @@ const virtualizedItems: Array<VirtualizedItem> = Array.from({ length: 10_000 }, 
 <span class="line"><span class="__shiki_1k5ro0">  const</span><span class="__shiki_1xjoh3"> indexLabel</span><span class="__shiki_1k5ro0"> =</span><span class="__shiki_1zt9fc"> id.</span><span class="__shiki_27bdsv">padStart</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_1xjoh3">4</span><span class="__shiki_1zt9fc">, </span><span class="__shiki_141hbl">'0'</span><span class="__shiki_1zt9fc">)</span></span>
 <span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> { id, name: </span><span class="__shiki_141hbl">\`Item \${</span><span class="__shiki_1zt9fc">indexLabel</span><span class="__shiki_141hbl">}\`</span><span class="__shiki_1zt9fc"> }</span></span>
 <span class="line"><span class="__shiki_1zt9fc">})</span></span></code></pre>`,lang:`tsx`,embedded:!0})}),`
-`,t(a.h4,{id:`memoizing-items`,children:`Memoizing items`}),`
-`,t(a.p,{children:`In SolidJS, fine-grained reactivity ensures unchanged item components skip re-rendering as you type, making a dedicated item component a simpler alternative to virtualization for datasets up to roughly 1,000 items. However, with a large enough number of items, the mount cost dominates, and virtualization becomes necessary to keep the open interaction fast on low-end devices.`}),`
-`,t(o,{html:`<pre class="shiki shiki-themes github-light github-dark-default __shiki_8t2z6i" tabindex="-1"><code><span class="line"><span class="__shiki_1k5ro0">interface</span><span class="__shiki_11u7pd"> Fruit</span><span class="__shiki_1zt9fc"> {</span></span>
-<span class="line"><span class="__shiki_2c9pt5">  id</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span></span>
-<span class="line"><span class="__shiki_2c9pt5">  label</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1xjoh3"> string</span></span>
-<span class="line"><span class="__shiki_1zt9fc">}</span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1k5ro0">function</span><span class="__shiki_27bdsv"> FruitItem</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">props</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_1zt9fc"> { </span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> Fruit</span><span class="__shiki_1zt9fc"> }) {</span></span>
-<span class="line"><span class="__shiki_1k5ro0">  return</span><span class="__shiki_1zt9fc"> (</span></span>
-<span class="line"><span class="__shiki_1zt9fc">    &#x3C;</span><span class="__shiki_xbrvme">Combobox.Item</span><span class="__shiki_29s5v0"> value</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">props.item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_xbrvme">Combobox.ItemIndicator</span><span class="__shiki_1zt9fc"> /></span></span>
-<span class="line"><span class="__shiki_1zt9fc">      &#x3C;</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">props.item.label</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc">&#x3C;/</span><span class="__shiki_2c0kud">span</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">    &#x3C;/</span><span class="__shiki_xbrvme">Combobox.Item</span><span class="__shiki_1zt9fc">></span></span>
-<span class="line"><span class="__shiki_1zt9fc">  )</span></span>
-<span class="line"><span class="__shiki_1zt9fc">}</span></span>
-<span class="line"></span>
-<span class="line"><span class="__shiki_1k5ro0">export</span><span class="__shiki_1k5ro0"> default</span><span class="__shiki_1mh1ba"> () </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1mh1ba"> &#x3C;</span><span class="__shiki_xbrvme">Combobox.List</span><span class="__shiki_1mh1ba">></span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">(</span><span class="__shiki_2c9pt5">item</span><span class="__shiki_1k5ro0">:</span><span class="__shiki_11u7pd"> Fruit</span><span class="__shiki_1zt9fc">) </span><span class="__shiki_1k5ro0">=></span><span class="__shiki_1zt9fc"> &#x3C;</span><span class="__shiki_xbrvme">FruitItem</span><span class="__shiki_29s5v0"> item</span><span class="__shiki_1k5ro0">=</span><span class="__shiki_1lq1vq">{</span><span class="__shiki_1zt9fc">item</span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1zt9fc"> /></span><span class="__shiki_1lq1vq">}</span><span class="__shiki_1mh1ba">&#x3C;/</span><span class="__shiki_xbrvme">Combobox.List</span><span class="__shiki_1mh1ba">></span></span></code></pre>`,lang:`tsx`,code:`interface Fruit {
-  id: string
-  label: string
-}
-
-function FruitItem(props: { item: Fruit }) {
-  return (
-    <Combobox.Item value={props.item}>
-      <Combobox.ItemIndicator />
-      <span>{props.item.label}</span>
-    </Combobox.Item>
-  )
-}
-
-export default () => <Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>`,title:`Memoizing list items`}),`
+`,t(a.h4,{id:`when-to-virtualize`,children:`When to virtualize`}),`
+`,n(a.p,{children:[`Because SolidJS uses fine-grained reactivity and `,t(a.code,{children:`<Combobox.List>`}),` keys rows by item reference, unchanged rows do not re-render as you type—you do not need `,t(a.code,{children:`React.memo`}),`-style item wrappers. For datasets up to roughly 1,000 items, keeping item object references stable (for example, with `,t(a.code,{children:`createMemo`}),` when deriving arrays or calling `,t(a.code,{children:`Combobox.createItems`}),`) is usually enough. Once initial mount cost becomes noticeable, enable `,t(a.code,{children:`virtualized`}),` so only visible rows are mounted.`]}),`
 `,t(a.h2,{id:`api-reference`,children:`API reference`}),`
 `,`
 `,t(a.h3,{id:`root`,children:`Root`}),`

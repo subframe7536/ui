@@ -1574,7 +1574,7 @@ const allUsers: Array<DirectoryUser> = [
 
 ### Virtualized
 
-Efficiently handle large datasets using a virtualization library like `@tanstack/solid-virtual`.
+Efficiently handle large datasets using a virtualization library like `@tanstack/virtual-core`.
 
 ```tsx title="VirtualizedCombobox.tsx"
 import type { JSX } from '@solidjs/web'
@@ -1753,27 +1753,9 @@ const virtualizedItems: Array<VirtualizedItem> = Array.from({ length: 10_000 }, 
 })
 ```
 
-#### Memoizing items
+#### When to virtualize
 
-In SolidJS, fine-grained reactivity ensures unchanged item components skip re-rendering as you type, making a dedicated item component a simpler alternative to virtualization for datasets up to roughly 1,000 items. However, with a large enough number of items, the mount cost dominates, and virtualization becomes necessary to keep the open interaction fast on low-end devices.
-
-```tsx title="Memoizing list items"
-interface Fruit {
-  id: string
-  label: string
-}
-
-function FruitItem(props: { item: Fruit }) {
-  return (
-    <Combobox.Item value={props.item}>
-      <Combobox.ItemIndicator />
-      <span>{props.item.label}</span>
-    </Combobox.Item>
-  )
-}
-
-export default () => <Combobox.List>{(item: Fruit) => <FruitItem item={item} />}</Combobox.List>
-```
+Because SolidJS uses fine-grained reactivity and `<Combobox.List>` keys rows by item reference, unchanged rows do not re-render as you type—you do not need `React.memo`-style item wrappers. For datasets up to roughly 1,000 items, keeping item object references stable (for example, with `createMemo` when deriving arrays or calling `Combobox.createItems`) is usually enough. Once initial mount cost becomes noticeable, enable `virtualized` so only visible rows are mounted.
 
 ## API reference
 
