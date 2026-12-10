@@ -1,0 +1,1 @@
+import{sn as e}from"./DocsLayout-CS6tXRQ4.js";var t=class extends e{};function n(){return new t}export{n,t};

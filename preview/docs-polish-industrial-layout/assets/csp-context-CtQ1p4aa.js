@@ -1,0 +1,1 @@
+import{Cr as e}from"./DocsLayout-CS6tXRQ4.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
