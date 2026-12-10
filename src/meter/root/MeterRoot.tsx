@@ -1,6 +1,5 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit } from 'solid-js'
+import { createMemo, createSignal, omit, onSettled } from 'solid-js'
 
 import { formatRangeValue } from '../../internals/number-format'
 import { Render } from '../../internals/render'
@@ -60,7 +59,11 @@ export function MeterRoot(props: MeterRootProps): JSX.Element {
   const max = () => props.max ?? 100
   const value = () => props.value
   const format = () => props.format
-  const formatLocale = () => props.locale ?? (isServer ? 'en-US' : undefined)
+  const [hydrated, setHydrated] = createSignal(false)
+  onSettled(() => {
+    setHydrated(true)
+  })
+  const formatLocale = () => props.locale ?? (hydrated() ? undefined : 'en-US')
 
   const percentageValue = createMemo(() => {
     const rawPercentage = valueToPercent(value(), min(), max())

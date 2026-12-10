@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, omit, onSettled, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -24,21 +24,36 @@ export interface FieldsetLegendProps extends BaseUIComponentProps<'div', Fieldse
 export function FieldsetLegend(props: FieldsetLegendProps): JSX.Element {
   const { setLegendId, legendId, disabled } = useFieldsetRootContext(false)
   const id = createId(() => props.id, 'fieldset-legend')
-  const [el, setEl] = createSignal<HTMLElement>()
+  let el: HTMLElement | undefined
+  let registeredId: string | undefined
+
+  const syncLegendId = () => {
+    const domId = el?.getAttribute('id') || undefined
+    if (registeredId && registeredId !== domId && untrack(legendId) === registeredId) {
+      setLegendId(undefined)
+    }
+    registeredId = domId
+    if (domId) {
+      setLegendId(domId)
+    }
+  }
+
+  onSettled(() => {
+    syncLegendId()
+    return () => {
+      if (registeredId && untrack(legendId) === registeredId) {
+        setLegendId(undefined)
+      }
+      registeredId = undefined
+    }
+  })
 
   createEffect(
-    () => ({ node: el(), id: id(), render: props.render }),
-    ({ node }) => {
-      const domId = node?.getAttribute('id') || undefined
-      if (domId) {
-        setLegendId(domId)
-      }
-      return () => {
-        if (domId && untrack(legendId) === domId) {
-          setLegendId(undefined)
-        }
-      }
+    () => [id(), props.render] as const,
+    () => {
+      syncLegendId()
     },
+    { defer: true },
   )
 
   const state: FieldsetLegendState = {
@@ -56,7 +71,12 @@ export function FieldsetLegend(props: FieldsetLegendProps): JSX.Element {
       data-disabled={disabled()}
       {...rest}
       id={id()}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[
+        props.ref,
+        (node) => {
+          el = node
+        },
+      ]}
     />
   )
 }

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useDialogContext } from '../../dialog/root/DialogRootContext'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -106,16 +106,13 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
   let releaseGuardCleanup: (() => void) | undefined
 
   // Register swipe area as a trigger
-  createEffect(
-    () => ({ id: swipeAreaId(), node: el() }),
-    ({ id }) => {
-      return ctx.registerTrigger({
-        id,
-        element: () => el(),
-        payload: () => undefined,
-      })
-    },
-  )
+  createEffect(swipeAreaId, (id) => {
+    return ctx.registerTrigger({
+      id,
+      element: () => el(),
+      payload: () => undefined,
+    })
+  })
 
   function resetDragDelta() {
     dragDelta.x = 0
@@ -377,28 +374,26 @@ export function DrawerSwipeArea(props: DrawerSwipeAreaProps): JSX.Element {
   )
 
   // Reset if disabled mid-gesture
-  createEffect(enabled, (isEnabled) => {
-    if (!isEnabled) {
-      if (untrack(swipeActive)) {
-        enableDismissAfterRelease()
-      }
-      swipe.reset()
-      resetDragDelta()
-      clearSwipeStyles()
-      resetSwipeInteractionState()
-    }
-  })
-
-  // Cleanup on unmount
   createEffect(
-    () => el(),
-    () => {
-      return () => {
-        releaseGuardCleanup?.()
-        drawerCtx.setOutsidePressEnabled(true)
+    () => ({ isDisabled: disabled(), isOpen: ctx.open() }),
+    ({ isDisabled, isOpen }) => {
+      if (isDisabled || (isOpen && !untrack(swipeActive))) {
+        if (untrack(swipeActive)) {
+          enableDismissAfterRelease()
+        }
+        swipe.reset()
+        resetDragDelta()
+        clearSwipeStyles()
+        resetSwipeInteractionState()
       }
     },
   )
+
+  // Cleanup on unmount
+  onCleanup(() => {
+    releaseGuardCleanup?.()
+    drawerCtx.setOutsidePressEnabled(true)
+  })
 
   const state: DrawerSwipeAreaState = {
     get open() {

@@ -5,6 +5,7 @@ import {
   createProjection,
   createSignal,
   omit,
+  onSettled,
   untrack,
   Show,
 } from 'solid-js'
@@ -80,6 +81,7 @@ import type { CalendarInstance, CalendarRootContextValue } from './CalendarRootC
 
 const VIEW_ORDER: ReadonlyArray<CalendarView> = ['day', 'month', 'year']
 const EMPTY_DATES: ReadonlyArray<CalendarDate> = []
+const SSR_FALLBACK_TODAY: CalendarDate = { year: 1970, month: 1, day: 1 }
 
 function viewIndex(view: CalendarView): number {
   return VIEW_ORDER.indexOf(view)
@@ -588,8 +590,8 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   const maxDate = (): CalendarDate | undefined => props.maxDate
   const fieldName = (): string | undefined => props.name ?? field.name()
 
-  const fallbackToday = today()
-  const todayDate = (): CalendarDate => props.today ?? fallbackToday
+  const [fallbackToday, setFallbackToday] = createSignal<CalendarDate>(SSR_FALLBACK_TODAY)
+  const todayDate = (): CalendarDate => props.today ?? fallbackToday()
 
   const weekStartsOn = (): CalendarWeekday => props.weekStartsOn ?? getDefaultWeekStartsOn(locale())
 
@@ -642,6 +644,8 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     return clampCalendarDate(base, minDate(), maxDate())
   })
 
+  let syncingInitialToday = false
+
   const [visibleMonth, setVisibleMonth] = createControllableValue<
     CalendarYearMonth,
     CalendarRootChangeEventDetails
@@ -650,7 +654,9 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     defaultValue: () =>
       props.defaultVisibleMonth ?? { year: initialAnchor.year, month: initialAnchor.month },
     onChange: (nextMonth, details) => {
-      props.onVisibleMonthChange?.(nextMonth, details)
+      if (!syncingInitialToday) {
+        props.onVisibleMonthChange?.(nextMonth, details)
+      }
     },
     equals: (prev, next) => prev.year === next.year && prev.month === next.month,
   })
@@ -662,9 +668,39 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     value: () => props.focusedDate,
     defaultValue: () => initialAnchor,
     onChange: (nextDate, details) => {
-      props.onFocusedDateChange?.(nextDate, details)
+      if (!syncingInitialToday) {
+        props.onFocusedDateChange?.(nextDate, details)
+      }
     },
     equals: isSameDay,
+  })
+
+  onSettled(() => {
+    if (props.today !== undefined) {
+      return
+    }
+    const clientToday = today()
+    setFallbackToday(clientToday)
+    const hasExplicitInitialAnchor =
+      props.defaultFocusedDate !== undefined ||
+      props.focusedDate !== undefined ||
+      props.defaultVisibleMonth !== undefined ||
+      props.visibleMonth !== undefined ||
+      getInitialAnchorDate(untrack(mode), untrack(value), SSR_FALLBACK_TODAY) !== SSR_FALLBACK_TODAY
+    if (!hasExplicitInitialAnchor) {
+      const clampedToday = clampCalendarDate(clientToday, untrack(minDate), untrack(maxDate))
+      syncingInitialToday = true
+      try {
+        if (props.visibleMonth === undefined && props.defaultVisibleMonth === undefined) {
+          setVisibleMonth({ year: clampedToday.year, month: clampedToday.month })
+        }
+        if (props.focusedDate === undefined && props.defaultFocusedDate === undefined) {
+          setFocusedDate(clampedToday)
+        }
+      } finally {
+        syncingInitialToday = false
+      }
+    }
   })
 
   const monthsStore = createProjection<Array<MutableCalendarMonthGrid>>((draft) => {
@@ -825,16 +861,35 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     prevSelectedSingleKey = next
   }, {})
 
+  let prevSelectedMultipleKeys: Array<string> = []
+  const selectedMultipleDayMap = createProjection<Record<string, boolean>>((draft) => {
+    const nextKeys =
+      mode() === 'multiple'
+        ? (value() as ReadonlyArray<CalendarDate>).map((item) => toDayKey(item))
+        : []
+    const nextSet = new Set(nextKeys)
+    for (const prevKey of prevSelectedMultipleKeys) {
+      if (!nextSet.has(prevKey)) {
+        delete draft[prevKey]
+      }
+    }
+    for (const nextKey of nextKeys) {
+      if (!draft[nextKey]) {
+        draft[nextKey] = true
+      }
+    }
+    prevSelectedMultipleKeys = nextKeys
+  }, {})
+
   const isDateSelected = (date: CalendarDate): boolean => {
     const currentMode = mode()
     if (currentMode === 'single') {
       return selectedSingleDayMap[toDayKey(date)] === true
     }
-    const current = value()
     if (currentMode === 'multiple') {
-      const arr = current as ReadonlyArray<CalendarDate>
-      return arr.some((item) => isSameDay(item, date))
+      return selectedMultipleDayMap[toDayKey(date)] === true
     }
+    const current = value()
     const range = current as CalendarDateRange | null
     if (!range) {
       return false

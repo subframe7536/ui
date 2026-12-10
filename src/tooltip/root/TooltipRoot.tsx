@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
 
 import {
   createOverlayChangeEventDetails,
@@ -109,7 +109,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   const disableHoverablePopup = () => props.disableHoverablePopup ?? false
   const trackCursorAxis = () => props.trackCursorAxis ?? 'none'
 
-  const [instantType, setInstantType] = createSignal<TooltipInstantType>(undefined)
+  const [baseInstantType, setInstantType] = createSignal<TooltipInstantType>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [cursorCoords, setCursorCoords] = createSignal<{ x: number; y: number } | undefined>(
@@ -229,14 +229,11 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   }
 
   // Close when disabled becomes true while open.
-  createEffect(
-    () => (open() ? disabled() : false),
-    (shouldClose) => {
-      if (shouldClose) {
-        setOpen(false, createOverlayChangeEventDetails(REASONS.disabled))
-      }
-    },
-  )
+  createEffect(disabled, (isDisabled) => {
+    if (isDisabled && untrack(open)) {
+      setOpen(false, createOverlayChangeEventDetails(REASONS.disabled))
+    }
+  })
 
   // Coordinate with Tooltip.Provider delay group.
   if (providerCtx) {
@@ -274,30 +271,19 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     }
   })
 
-  // Sync instantType with delay group instant phase.
-  let previousInstantType: TooltipInstantType | null = null
-  createEffect(
-    () => ({
-      status: transitionStatus(),
-      inInstantPhase: providerCtx?.isInstantPhase() ?? false,
-      reason: lastOpenChangeReason(),
-    }),
-    ({ status, inInstantPhase, reason }) => {
-      if (
-        (status === 'ending' && reason === REASONS.none) ||
-        (status !== 'ending' && inInstantPhase)
-      ) {
-        const current = untrack(instantType)
-        if (current !== 'delay') {
-          previousInstantType = current
-        }
-        setInstantType('delay')
-      } else if (previousInstantType !== null) {
-        setInstantType(previousInstantType)
-        previousInstantType = null
-      }
-    },
-  )
+  // Derive instantType with delay group instant phase.
+  const instantType = createMemo<TooltipInstantType>(() => {
+    const status = transitionStatus()
+    const inInstantPhase = providerCtx?.isInstantPhase() ?? false
+    const reason = lastOpenChangeReason()
+    if (
+      (status === 'ending' && reason === REASONS.none) ||
+      (status !== 'ending' && inInstantPhase)
+    ) {
+      return 'delay'
+    }
+    return baseInstantType()
+  })
 
   // Register overlay layer & Escape key dismissal.
   const layerEntry: OverlayStackEntry = {

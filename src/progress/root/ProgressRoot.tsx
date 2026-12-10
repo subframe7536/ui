@@ -1,6 +1,5 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit } from 'solid-js'
+import { createMemo, createSignal, omit, onSettled } from 'solid-js'
 
 import { formatRangeValue } from '../../internals/number-format'
 import { Render } from '../../internals/render'
@@ -63,6 +62,11 @@ export interface ProgressRootProps extends BaseUIComponentProps<'div', ProgressR
 export function ProgressRoot(props: ProgressRootProps): JSX.Element {
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
 
+  const [hydrated, setHydrated] = createSignal(false)
+  onSettled(() => {
+    setHydrated(true)
+  })
+
   const min = () => props.min ?? 0
   const max = () => props.max ?? 100
 
@@ -70,7 +74,7 @@ export function ProgressRoot(props: ProgressRootProps): JSX.Element {
     const value = props.value
     const minVal = min()
     const maxVal = max()
-    const formatLocale = props.locale ?? (isServer ? 'en-US' : undefined)
+    const formatLocale = props.locale ?? (hydrated() ? undefined : 'en-US')
 
     if (value !== undefined && value !== null && Number.isFinite(value)) {
       const rawPercentage = valueToPercent(value, minVal, maxVal)

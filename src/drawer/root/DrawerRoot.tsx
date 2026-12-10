@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, onSettled, untrack } from 'solid-js'
 
 import { DialogRoot } from '../../dialog/root/DialogRoot'
 import type { DialogRootProps } from '../../dialog/root/DialogRoot'
@@ -169,17 +169,11 @@ function DrawerProviderReporter(props: {
     providerContext?.setDrawerOpen(dialogCtx, isOpen)
   })
 
-  createEffect(
-    () => providerContext,
-    (provider) => {
-      if (!provider) {
-        return
-      }
-      return () => {
-        provider.removeDrawer(dialogCtx)
-      }
-    },
-  )
+  if (providerContext) {
+    onSettled(() => () => {
+      providerContext.removeDrawer(dialogCtx)
+    })
+  }
 
   // Register nested open drawer count with parent Drawer.Root (distinct from plain Dialogs)
   createEffect(dialogCtx.open, (isOpen) => {

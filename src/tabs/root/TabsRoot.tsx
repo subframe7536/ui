@@ -293,7 +293,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         return null
       }
       const currentTabs = tabsCollection.items()
-      const currentValue = value()
+      const currentValue = untrack(value)
       const count = currentTabs.length
       let firstElement: HTMLElement | undefined
       let hasSelected = false
