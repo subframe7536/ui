@@ -1,0 +1,172 @@
+import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { flush } from 'solid-js'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { Carousel } from '..'
+import type { CarouselRootChangeEventDetails } from '..'
+
+type OnIndexChange = (index: number, eventDetails: CarouselRootChangeEventDetails) => void
+
+function mockHorizontalLayout(
+  viewport: HTMLElement,
+  slides: ReadonlyArray<HTMLElement>,
+  slideWidth = 300,
+) {
+  Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: slideWidth })
+  Object.defineProperty(viewport, 'scrollWidth', {
+    configurable: true,
+    value: slideWidth * slides.length,
+  })
+  Object.defineProperty(viewport, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => ({
+      left: 0,
+      right: slideWidth,
+      top: 0,
+      bottom: 200,
+      width: slideWidth,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    }),
+  })
+
+  slides.forEach((slide, i) => {
+    Object.defineProperty(slide, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => {
+        const left = i * slideWidth - viewport.scrollLeft
+        return {
+          left,
+          right: left + slideWidth,
+          top: 0,
+          bottom: 200,
+          width: slideWidth,
+          height: 200,
+          x: left,
+          y: 0,
+          toJSON: () => {},
+        }
+      },
+    })
+  })
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('<Carousel.Viewport />', () => {
+  it('applies functional scroll-snap styles and updates active index on scrollend', () => {
+    const onIndexChange = vi.fn<OnIndexChange>()
+    render(() => (
+      <Carousel.Root aria-label="Scrollable" onIndexChange={onIndexChange}>
+        <Carousel.Viewport data-testid="viewport">
+          <Carousel.Track>
+            <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
+            <Carousel.Item data-testid="slide-1">Slide 2</Carousel.Item>
+            <Carousel.Item data-testid="slide-2">Slide 3</Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const slides = [
+      screen.getByTestId('slide-0'),
+      screen.getByTestId('slide-1'),
+      screen.getByTestId('slide-2'),
+    ]
+
+    expect(viewport.style.overflowX).toBe('auto')
+    expect(viewport.style.overflowY).toBe('hidden')
+    expect(viewport.style.scrollSnapType).toBe('x mandatory')
+
+    mockHorizontalLayout(viewport, slides, 300)
+
+    viewport.scrollLeft = 300
+    viewport.dispatchEvent(new Event('scrollend'))
+    flush()
+
+    expect(slides[1]!.getAttribute('data-active')).toBe('')
+    expect(slides[1]!.getAttribute('data-in-view')).toBe('')
+    expect(slides[0]!.getAttribute('data-in-view')).toBeNull()
+    expect(onIndexChange).toHaveBeenLastCalledWith(1, expect.objectContaining({ reason: 'scroll' }))
+  })
+
+  it('falls back to timeout-manager when scrollend is not dispatched', () => {
+    vi.useFakeTimers()
+    const onIndexChange = vi.fn<OnIndexChange>()
+    render(() => (
+      <Carousel.Root aria-label="Fallback scroll" onIndexChange={onIndexChange}>
+        <Carousel.Viewport data-testid="viewport">
+          <Carousel.Track>
+            <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
+            <Carousel.Item data-testid="slide-1">Slide 2</Carousel.Item>
+            <Carousel.Item data-testid="slide-2">Slide 3</Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const slides = [
+      screen.getByTestId('slide-0'),
+      screen.getByTestId('slide-1'),
+      screen.getByTestId('slide-2'),
+    ]
+    mockHorizontalLayout(viewport, slides, 300)
+
+    viewport.scrollLeft = 600
+    fireEvent.scroll(viewport)
+    vi.advanceTimersByTime(200)
+    flush()
+
+    expect(slides[2]!.getAttribute('data-active')).toBe('')
+    expect(onIndexChange).toHaveBeenLastCalledWith(2, expect.objectContaining({ reason: 'scroll' }))
+  })
+
+  it('supports pointer-drag scrolling when drag is enabled', () => {
+    const onIndexChange = vi.fn<OnIndexChange>()
+    render(() => (
+      <Carousel.Root aria-label="Draggable" drag onIndexChange={onIndexChange}>
+        <Carousel.Viewport data-testid="viewport">
+          <Carousel.Track data-testid="track">
+            <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
+            <Carousel.Item data-testid="slide-1">Slide 2</Carousel.Item>
+            <Carousel.Item data-testid="slide-2">Slide 3</Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const track = screen.getByTestId('track')
+    const slides = [
+      screen.getByTestId('slide-0'),
+      screen.getByTestId('slide-1'),
+      screen.getByTestId('slide-2'),
+    ]
+    mockHorizontalLayout(viewport, slides, 300)
+
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 250 })
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
+    flush()
+
+    expect(viewport.getAttribute('data-dragging')).toBe('')
+    expect(track.getAttribute('data-dragging')).toBe('')
+    expect(viewport.scrollLeft).toBe(250)
+
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
+    flush()
+
+    expect(viewport.getAttribute('data-dragging')).toBeNull()
+    expect(slides[1]!.getAttribute('data-active')).toBe('')
+    expect(onIndexChange).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({ reason: 'pointer' }),
+    )
+  })
+})
