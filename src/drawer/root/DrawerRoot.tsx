@@ -10,8 +10,8 @@ import { attachEventListener } from '../../internals/event-listener'
 import { REASONS } from '../../internals/reasons'
 import type { DrawerHandle } from '../handle'
 import { useDrawerProviderContext } from '../provider/DrawerProviderContext'
-import type { DRAWER_SWIPE_REASON } from '../utils/swipe-dismiss'
 import { isAndroid, ownerWindow } from '../utils/swipe-dismiss'
+import type { DRAWER_SWIPE_REASON } from '../utils/swipe-dismiss'
 
 import { DrawerRootProvider, useDrawerRootContext } from './DrawerRootContext'
 import type {

@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createMemo, createProjection, createSignal, onSettled, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { createGenericEventDetails } from '../../internals/event-details'

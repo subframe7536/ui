@@ -1,6 +1,6 @@
 import { transformerStyleToClass } from '@shikijs/transformers'
-import type { Highlighter, ShikiTransformer } from 'shiki'
 import { createHighlighter } from 'shiki'
+import type { Highlighter, ShikiTransformer } from 'shiki'
 
 import {
   createCodeEmphasisTransformer,

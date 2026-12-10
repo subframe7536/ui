@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { DEFAULT_VALIDITY_STATE } from '../../internals/field-root-context'
 import type {

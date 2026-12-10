@@ -3,7 +3,6 @@ import type { JSX } from '@solidjs/web'
 import { Collapsible } from '@subf/ui/collapsible'
 import { Popover } from '@subf/ui/popover'
 import type { MdxHeading } from 'solid-file-router/mdx'
-import type { Accessor } from 'solid-js'
 import {
   For,
   Show,
@@ -14,6 +13,7 @@ import {
   onCleanup,
   useContext,
 } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 export interface TocEntry {
   id: string

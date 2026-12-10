@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createMemo, createSignal, createStore, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from '../../internals/create-context-provider'
 import { containsComposed, getActiveElement } from '../../internals/overlay/dom'

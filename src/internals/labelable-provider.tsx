@@ -1,7 +1,7 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import type { Accessor, Setter } from 'solid-js'
 import { createEffect, createSignal, untrack } from 'solid-js'
+import type { Accessor, Setter } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { getEventTarget } from './overlay/dom'

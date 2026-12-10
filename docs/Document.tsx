@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web'
 import { HydrationScript } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
 
 import { withBase } from './src/base'
 

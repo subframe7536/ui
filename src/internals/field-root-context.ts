@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import type { Accessor } from 'solid-js'
 import { createEffect, onCleanup, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { useFormContext } from './form-context'

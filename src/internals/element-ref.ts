@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createEffect, createSignal, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 /**
  * Creates a `ref` callback that registers an element via `register` and automatically

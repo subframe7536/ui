@@ -1,4 +1,3 @@
-import type { Accessor } from 'solid-js'
 import {
   createEffect,
   createMemo,
@@ -7,6 +6,7 @@ import {
   onSettled,
   untrack,
 } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'

@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import type { Accessor } from 'solid-js'
 import { createEffect, createSignal, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { createContextProvider } from '../../internals/create-context-provider'

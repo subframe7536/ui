@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createEffect, createMemo, createSignal, getOwner, onCleanup, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { createElementRegistrationRef } from './element-ref'
 

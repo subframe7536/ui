@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
+import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -10,6 +11,16 @@ import { createServer } from 'vite'
 const __dirname = import.meta.dirname
 const projectRoot = path.resolve(__dirname, '..')
 const docsRoot = path.join(projectRoot, 'docs')
+
+// Run the local Vitest CLI through the current Node binary: spawning the bare
+// `pnpm` command fails on Windows (the shim is `pnpm.cmd`, hidden from
+// `spawnSync` without a shell) and would add an unnecessary process layer.
+const require = createRequire(import.meta.url)
+const vitestManifestPath = require.resolve('vitest/package.json')
+const vitestCli = path.resolve(
+  path.dirname(vitestManifestPath),
+  JSON.parse(fs.readFileSync(vitestManifestPath, 'utf8')).bin.vitest,
+)
 
 function collectRoutes(dir, rel = '', out = ['/']) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -184,15 +195,24 @@ if (ssrRouteIssues.length > 0 || ssrDemoIssues.length > 0) {
 fs.writeFileSync(snapshotPath, JSON.stringify(demoSnapshot))
 try {
   const vitestResult = spawnSync(
-    'pnpm',
-    ['exec', 'vitest', 'run', '--config', 'scripts/docs-console.vitest.config.ts'],
+    process.execPath,
+    [vitestCli, 'run', '--config', path.join(__dirname, 'docs-console.vitest.config.ts')],
     {
       cwd: projectRoot,
       env: { ...process.env, SUBF_DOCS_SSR_SNAPSHOT: snapshotPath },
+      // Inherit stdio so hydration failures are visible in CI logs instead of
+      // being swallowed into the spawn result object.
       stdio: 'inherit',
     },
   )
   if (vitestResult.status !== 0) {
+    if (vitestResult.error) {
+      console.error(vitestResult.error)
+    }
+    const reason = vitestResult.signal
+      ? `signal ${vitestResult.signal}`
+      : `exit ${vitestResult.status ?? 'null'}`
+    console.error(`\nDocs DEV hydration check failed (${reason}).`)
     process.exit(vitestResult.status ?? 1)
   }
 } finally {

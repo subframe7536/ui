@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createMemo, createSignal, latest, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 export interface CancelableDetails {
   readonly isCanceled?: boolean

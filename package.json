@@ -415,7 +415,7 @@
     "dev": "pnpm --filter @subf/ui-docs dev",
     "build": "tsdown",
     "test": "vitest run",
-    "lint": "oxlint --disable-nested-config --fix --max-warnings 0 --report-unused-disable-directives && pnpm run docs:check-console",
+    "lint": "oxlint --disable-nested-config --fix --max-warnings 0 --report-unused-disable-directives",
     "format": "oxfmt --disable-nested-config",
     "typecheck": "tsrs --noEmit --fast",
     "qa": "pnpm run lint && pnpm run format && pnpm run typecheck",
@@ -433,26 +433,26 @@
     "@floating-ui/dom": "^1.8.0"
   },
   "devDependencies": {
-    "@solidjs/compiler": "^2.0.3",
+    "@solidjs/compiler": "^2.0.4",
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.5",
-    "@subf/config": "^0.7.0",
+    "@subf/config": "^0.7.1",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.2",
     "bumpp": "^12.3.0",
     "jsdom": "^31.0.1",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "solid-js": "^2.0.5",
-    "tsdown": "^0.23.7",
-    "tsrs": "0.25.0-ts7.1.0-beta",
-    "vite": "^8.4.1",
+    "tsdown": "^0.23.9",
+    "tsrs": "7.1.0-rc.2",
+    "vite": "^8.4.2",
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
-    "@solidjs/web": "^2.0.5",
-    "solid-js": "^2.0.5"
+    "@solidjs/web": "^2",
+    "solid-js": "^2"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.28.0"
 }

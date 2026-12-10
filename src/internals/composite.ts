@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createMemo, createProjection, createSignal, latest, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import type { TextDirection } from './direction-context'
 import { focusWithoutScrolling } from './overlay/focus'

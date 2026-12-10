@@ -11,7 +11,6 @@ import {
   size,
 } from '@floating-ui/dom'
 import type { Coords, Middleware, Padding, Placement, ReferenceElement } from '@floating-ui/dom'
-import type { Accessor } from 'solid-js'
 import {
   createEffect,
   createRoot,
@@ -21,6 +20,7 @@ import {
   runWithOwner,
   untrack,
 } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { useOptionalDirectionContext } from '../direction-context'
 import type { TextDirection } from '../direction-context'

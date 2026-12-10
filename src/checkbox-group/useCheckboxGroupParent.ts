@@ -1,5 +1,5 @@
-import type { Accessor } from 'solid-js'
 import { createSignal, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
 import type { REASONS } from '../internals/reasons'

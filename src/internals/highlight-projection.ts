@@ -1,5 +1,5 @@
-import type { Accessor, Setter } from 'solid-js'
 import { createEffect, createSignal } from 'solid-js'
+import type { Accessor, Setter } from 'solid-js'
 
 export interface HighlightProjection<Key = string> {
   /**

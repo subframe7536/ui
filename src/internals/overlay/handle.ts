@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
-import type { Accessor } from 'solid-js'
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 export interface OverlayHandleTriggerEntry<Payload = unknown> {
   id: string

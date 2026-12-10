@@ -1,5 +1,5 @@
-import type { FlowComponent } from 'solid-js'
 import { createContext, useContext } from 'solid-js'
+import type { FlowComponent } from 'solid-js'
 
 const MISSING = Symbol('context-missing')
 
