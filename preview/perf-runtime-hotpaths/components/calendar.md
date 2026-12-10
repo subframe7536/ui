@@ -1367,10 +1367,6 @@ function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 
 ### Root
 
-Groups all parts of the calendar and coordinates selection, view switching,
-keyboard navigation, localization, and form/field integration.
-Renders a `<div>` element.
-
 **Root Data Attributes:**
 
 | Attribute | Type | Description |
