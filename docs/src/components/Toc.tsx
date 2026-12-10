@@ -574,7 +574,7 @@ export function CompactOnThisPage(props: {
         ref={(el) => {
           containerRef = el
         }}
-        class="sticky top-(--header-height) z-20 border-b border-(--color-border) bg-(--color-content)/95 backdrop-blur-sm lg:hidden [overflow-anchor:none]"
+        class="sticky top-(--header-height) z-20 border-b border-(--color-border) bg-(--color-content)/95 backdrop-blur-sm min-[769px]:hidden [overflow-anchor:none]"
       >
         <Collapsible.Root open={open()} onOpenChange={setOpen}>
           <Collapsible.Trigger class="flex h-10 w-full cursor-default items-center gap-2 px-6 text-sm text-(--gray-t1) select-none transition-colors hover:text-(--color-foreground) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)">
@@ -652,7 +652,7 @@ export function OnThisPagePopover(): JSX.Element {
   return (
     <Show when={entries().length > 0}>
       <Popover.Root open={open()} onOpenChange={setOpen}>
-        <Popover.Trigger class="docs-ghost-btn hidden max-w-56 lg:inline-flex xl:hidden">
+        <Popover.Trigger class="docs-ghost-btn max-w-56 max-[768px]:hidden xl:hidden">
           <TocProgressCircle progress={progress()} />
           <Show
             when={current()}

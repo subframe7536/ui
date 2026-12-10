@@ -180,7 +180,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
                 >
                   <Drawer.Trigger
                     aria-label="Open navigation menu"
-                    class="docs-ghost-icon-btn lg:hidden"
+                    class="docs-ghost-icon-btn -mr-2 min-[769px]:hidden"
                   >
                     <span class="i-lucide:menu size-4" />
                   </Drawer.Trigger>
@@ -217,7 +217,7 @@ export function DocsLayout(props: { children?: JSX.Element }): JSX.Element {
 
         <div class="mx-auto flex w-full max-w-(--breakpoint-max-layout-width) flex-1 border-x border-(--color-border) pt-(--header-height)">
           <Show when={!isLanding()}>
-            <aside class="hidden w-(--sidebar-width) shrink-0 border-r border-(--color-border) lg:block">
+            <aside class="hidden w-(--sidebar-width) shrink-0 border-r border-(--color-border) min-[769px]:block">
               <div class="docs-scroll sticky top-(--header-height) h-[calc(100dvh-var(--header-height))] overflow-y-auto px-6 py-6">
                 <SidebarNav />
               </div>

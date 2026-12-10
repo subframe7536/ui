@@ -163,11 +163,17 @@ export default function LandingPage(): JSX.Element {
             >
               <Select.Value />
               <Select.Icon class="text-(--gray-t1)">
-                <span class="i-lucide:chevrons-up-down size-3" />
+                <span class="i-lucide:chevron-down size-3.5" />
               </Select.Icon>
             </Select.Trigger>
             <Select.Portal>
-              <Select.Positioner sideOffset={4} class="z-40 outline-none">
+              <Select.Positioner
+                alignItemWithTrigger={false}
+                side="bottom"
+                align="start"
+                sideOffset={4}
+                class="z-40 outline-none"
+              >
                 <Select.Popup class="min-w-(--anchor-width) origin-(--transform-origin) border border-(--gray-p1) bg-(--color-popup) p-1 text-(--color-foreground) shadow-(--shadow-4) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
                   <Select.List class="outline-none">
                     <For each={INSTALL_MANAGERS}>

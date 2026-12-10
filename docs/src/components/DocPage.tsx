@@ -98,7 +98,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
           <GridNode class="-bottom-1 -left-1" />
           <GridNode class="-bottom-1 -right-1" />
 
-          <div class="mx-auto w-full max-w-3xl lg:mx-0">
+          <div class="mx-auto w-full max-w-3xl min-[769px]:mx-0">
             <h1 class="docs-h1">{props.title}</h1>
             <Show when={props.description || markdownHref() || sourceHref() || props.baseUiHref}>
               <div class="-mt-2 flex flex-col items-start gap-4 text-lg leading-7 text-(--gray-t1) [text-wrap:pretty]">
@@ -154,7 +154,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
         </header>
 
         <div class="flex-1 px-6 py-8 sm:px-10 md:px-12">
-          <div class="mx-auto min-w-0 w-full max-w-3xl lg:mx-0">{props.children}</div>
+          <div class="mx-auto min-w-0 w-full max-w-3xl min-[769px]:mx-0">{props.children}</div>
         </div>
 
         <Show when={pager().prev || pager().next}>
