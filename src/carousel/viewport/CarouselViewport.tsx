@@ -389,6 +389,32 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
     return resolveOffsetTarget((movingForward ? 1 : -1) * moveStep)
   }
 
+  function cancelActiveDrag(): void {
+    cleanupDragListeners?.()
+    cleanupDragListeners = undefined
+
+    const viewport = currentViewport
+    if (viewport && activePointerId !== null) {
+      try {
+        if (viewport.hasPointerCapture?.(activePointerId)) {
+          viewport.releasePointerCapture(activePointerId)
+        }
+      } catch {
+        // Ignore release errors when pointer was already released
+      }
+    }
+
+    activePointerId = null
+    hasMovedBeyondThreshold = false
+    lastDragDelta = 0
+
+    if (viewport) {
+      viewport.style.scrollBehavior = ''
+      viewport.style.userSelect = ''
+      viewport.style.scrollSnapType = ''
+    }
+  }
+
   function stopDrag(event?: PointerEvent): void {
     cleanupDragListeners?.()
     cleanupDragListeners = undefined
@@ -543,7 +569,7 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
     () => root.disabled() || !root.draggable(),
     (cannotDrag) => {
       if (cannotDrag && activePointerId !== null) {
-        stopDrag()
+        cancelActiveDrag()
       }
     },
   )
@@ -578,9 +604,15 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
         observer.observe(el)
       }
 
-      updateMetrics(el)
+      let canceled = false
+      queueMicrotask(() => {
+        if (!canceled) {
+          updateMetrics(el)
+        }
+      })
 
       return () => {
+        canceled = true
         el.removeEventListener('scrollend', handleNativeScrollEnd)
         observer?.disconnect()
       }
@@ -596,7 +628,15 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
       dir: direction(),
     }),
     ({ el }) => {
-      updateMetrics(el)
+      let canceled = false
+      queueMicrotask(() => {
+        if (!canceled) {
+          updateMetrics(el)
+        }
+      })
+      return () => {
+        canceled = true
+      }
     },
   )
 

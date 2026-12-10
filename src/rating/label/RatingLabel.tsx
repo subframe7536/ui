@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, omit } from 'solid-js'
+import { createMemo, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useLabelableContext } from '../../internals/labelable-provider'
@@ -35,17 +35,15 @@ export function RatingLabel(props: RatingLabelProps): JSX.Element {
       : (labelable.defaultLabelId ?? `${rootId()}-label`),
   )
 
-  createEffect(
-    () => resolvedId(),
-    (id) => {
-      setLabelId(id)
-      labelable.setLabelId(id)
-      return () => {
-        setLabelId(undefined)
-        labelable.setLabelId(undefined)
-      }
-    },
-  )
+  onSettled(() => {
+    const id = untrack(resolvedId)
+    setLabelId(id)
+    labelable.setLabelId(id)
+    return () => {
+      setLabelId(undefined)
+      labelable.setLabelId(undefined)
+    }
+  })
 
   const handleClick = (): void => {
     focusActiveItem()

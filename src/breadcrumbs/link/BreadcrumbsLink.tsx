@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 
@@ -75,7 +75,7 @@ export function BreadcrumbsLink(props: BreadcrumbsLinkProps): JSX.Element {
           event.preventDefault()
           return
         }
-        composeHandlers(props.onClick, () => {})(event)
+        invokeHandlers(event, props.onClick, () => {})
       }}
     />
   )
