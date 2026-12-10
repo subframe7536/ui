@@ -46,7 +46,7 @@ function StepperContentMountTracker(props: {
   children: JSX.Element
 }): JSX.Element {
   onSettled(() => props.register())
-  return props.children
+  return <>{props.children}</>
 }
 
 /**

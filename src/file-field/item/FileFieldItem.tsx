@@ -1,7 +1,7 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, getOwner, omit, onCleanup, runWithOwner, untrack } from 'solid-js'
-import type { Accessor } from 'solid-js'
+import { createMemo, createRoot, getOwner, omit, onCleanup, runWithOwner, untrack } from 'solid-js'
+import type { Accessor, Owner } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -53,8 +53,16 @@ export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
   const isImage = (): boolean => props.file.type.startsWith('image/')
   const disabled = (): boolean => root.state.disabled
 
-  const owner = getOwner()
+  let previewScope: Owner | null = null
+  let disposePreviewScope: (() => void) | undefined
+  createRoot((dispose) => {
+    previewScope = getOwner()
+    disposePreviewScope = dispose
+  })
   let previewMemo: Accessor<string | undefined> | undefined
+  onCleanup(() => {
+    disposePreviewScope?.()
+  })
 
   const getPreviewUrl = (): string | undefined => {
     if (isServer) {
@@ -78,7 +86,7 @@ export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
           }
           return undefined
         })
-      previewMemo = owner ? runWithOwner(owner, createPreviewMemo) : createPreviewMemo()
+      previewMemo = previewScope ? runWithOwner(previewScope, createPreviewMemo) : createPreviewMemo()
     }
     return previewMemo?.()
   }
