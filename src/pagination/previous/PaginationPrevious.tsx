@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -115,20 +115,20 @@ export function PaginationPrevious(props: PaginationPreviousProps): JSX.Element 
           event.preventDefault()
           return
         }
-        composeHandlers(props.onClick, handleClick)(event)
+        invokeHandlers(event, props.onClick, handleClick)
       }}
       onKeyDown={(event) => {
         if (isDisabled()) {
           behavior.handleKeyDown(event)
           return
         }
-        composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
+        invokeHandlers(event, props.onKeyDown, behavior.handleKeyDown)
       }}
       onKeyUp={(event) => {
         if (isDisabled()) {
           return
         }
-        composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)
+        invokeHandlers(event, props.onKeyUp, behavior.handleKeyUp)
       }}
     />
   )

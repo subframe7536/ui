@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack, Show } from 'solid-js'
 
 import { useCheckboxGroupContext } from '../../checkbox-group/CheckboxGroupContext'
 import { useFieldItemContext } from '../../field/item/FieldItemContext'
@@ -200,7 +200,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     return props.id || id()
   }
 
-  const groupProps = () => {
+  const groupProps = createMemo(() => {
     const pCtx = parentContext()
     if (!pCtx) {
       return undefined
@@ -213,7 +213,7 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
       return pCtx.getChildProps(v)
     }
     return undefined
-  }
+  })
 
   const controlledChecked = (): boolean | undefined => {
     const gp = groupProps()
@@ -235,12 +235,12 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
     defaultValue: () => Boolean(props.defaultChecked),
   })
 
-  const computedIndeterminate = (): boolean => {
+  const computedIndeterminate = createMemo((): boolean => {
     const gp = groupProps()
     const groupIndeterminate =
       gp !== undefined && 'indeterminate' in gp ? Boolean(gp.indeterminate) : false
     return Boolean(groupIndeterminate || props.indeterminate)
-  }
+  })
 
   const validation = groupContext?.validation ?? field.validation
 

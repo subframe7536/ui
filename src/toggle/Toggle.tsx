@@ -5,7 +5,7 @@ import { createButtonBehavior } from '../internals/button-behavior'
 import { createControllableValue } from '../internals/controllable-value'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
-import { composeHandlers, ensureBaseUIEvent } from '../internals/events'
+import { ensureBaseUIEvent, invokeHandlers } from '../internals/events'
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import { useOptionalToggleGroupContext } from '../internals/toggle-group-context'
@@ -154,11 +154,11 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
       onClick={(event) => {
         // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
         behavior.handleClick(event, () => {
-          composeHandlers(props.onClick, (ev) => {
+          invokeHandlers(event, props.onClick, (ev) => {
             const nextPressed = !pressed()
             const details = createChangeEventDetails(REASONS.none, ev)
             setPressed(nextPressed, details)
-          })(event)
+          })
         })
       }}
       onMouseDown={(event) => {
@@ -183,13 +183,13 @@ export function Toggle<Value extends string = string>(props: ToggleProps<Value>)
           behavior.handleKeyDown(event)
           return
         }
-        composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
+        invokeHandlers(event, props.onKeyDown, behavior.handleKeyDown)
       }}
       onKeyUp={(event) => {
         if (disabled()) {
           return
         }
-        composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)
+        invokeHandlers(event, props.onKeyUp, behavior.handleKeyUp)
       }}
     />
   )

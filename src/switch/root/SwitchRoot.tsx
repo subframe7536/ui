@@ -5,7 +5,7 @@ import { createButtonBehavior } from '../../internals/button-behavior'
 import { createControllableValue } from '../../internals/controllable-value'
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
-import { composeHandlers } from '../../internals/events'
+import { composeHandlers, invokeHandlers } from '../../internals/events'
 import {
   createFieldValueSync,
   resolveFieldAriaProps,
@@ -389,7 +389,7 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
               event.preventDefault()
               return
             }
-            composeHandlers(props.onClick, handleClick)(event as never)
+            invokeHandlers(event as never, props.onClick, handleClick)
           }) as ElementPropsOf<'span'>['onClick']
         }
         onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'span'>['onFocus']}

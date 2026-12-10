@@ -3,7 +3,7 @@ import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { createGenericEventDetails } from '../internals/event-details'
 import type { BaseUIGenericEventDetails } from '../internals/event-details'
-import { composeHandlers } from '../internals/events'
+import { invokeHandlers } from '../internals/events'
 import { bindActionsRef, getFormError } from '../internals/field-root-context'
 import { FormContextProvider } from '../internals/form-context'
 import type {
@@ -223,7 +223,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
           submitted = true
 
           // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
-          composeHandlers(props.onSubmit, (baseEvent) => {
+          invokeHandlers(event, props.onSubmit, (baseEvent) => {
             if (props.onFormSubmit) {
               baseEvent.preventDefault()
 
@@ -236,7 +236,7 @@ export function Form<FormValues extends Record<string, any> = Record<string, any
 
               props.onFormSubmit(formValues, createGenericEventDetails(REASONS.none, baseEvent))
             }
-          })(event)
+          })
         }}
       />
     </FormContextProvider>

@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
 import { createButtonBehavior } from '../internals/button-behavior'
-import { composeHandlers, ensureBaseUIEvent } from '../internals/events'
+import { ensureBaseUIEvent, invokeHandlers } from '../internals/events'
 import { Render } from '../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../internals/types'
 import { callHandler } from '../internals/utils'
@@ -103,13 +103,13 @@ export function Button(props: ButtonProps): JSX.Element {
           behavior.handleKeyDown(event)
           return
         }
-        composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
+        invokeHandlers(event, props.onKeyDown, behavior.handleKeyDown)
       }}
       onKeyUp={(event) => {
         if (disabled()) {
           return
         }
-        composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)
+        invokeHandlers(event, props.onKeyUp, behavior.handleKeyUp)
       }}
     />
   )

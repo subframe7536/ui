@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, DEV, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, DEV, omit, untrack } from 'solid-js'
 
 import { createCompositeNavigation, createDomCollection } from '../../internals/composite'
 import type { CompositeItem } from '../../internals/composite'
@@ -135,7 +135,16 @@ export function AccordionRoot<Value = any>(props: AccordionRootProps<Value>): JS
     loop: loopFocus,
   })
 
-  const getItemIndex = (item: CompositeItem): number => itemCollection.items().indexOf(item)
+  const itemIndexMap = createMemo(() => {
+    const map = new Map<CompositeItem, number>()
+    const items = itemCollection.items()
+    for (let i = 0; i < items.length; i += 1) {
+      map.set(items[i]!, i)
+    }
+    return map
+  })
+
+  const getItemIndex = (item: CompositeItem): number => itemIndexMap().get(item) ?? -1
 
   const focusTriggerItem = (item: CompositeItem): void => {
     const index = untrack(triggerComposite.items).indexOf(item)
