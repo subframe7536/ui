@@ -85,7 +85,8 @@ export function TreeGroup<T = unknown>(props: TreeGroupProps<T>): JSX.Element {
     resetDimensionsOnIdle: true,
   })
 
-  const shouldRender = (): boolean => itemContext.item.hasChildren && panel.shouldRender()
+  const shouldRender = (): boolean =>
+    !rootContext.virtualized() && itemContext.item.hasChildren && panel.shouldRender()
 
   const state: TreeGroupState = {
     get open() {

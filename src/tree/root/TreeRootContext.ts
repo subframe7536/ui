@@ -5,6 +5,7 @@ export interface TreeRootContextValue<T = unknown> {
   state: TreeState<T>
   keepMounted: () => boolean
   hiddenUntilFound: () => boolean
+  virtualized: () => boolean
 }
 
 export const [TreeRootProvider, useTreeRootContext] =

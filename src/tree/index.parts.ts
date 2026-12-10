@@ -9,3 +9,4 @@ export { TreeItemCheckbox as ItemCheckbox } from './item-checkbox/TreeItemCheckb
 export { TreeItemLabel as ItemLabel } from './item-label/TreeItemLabel'
 export { TreeItemAction as ItemAction } from './item-action/TreeItemAction'
 export { useItem } from './useItem'
+export { useFlattenedItems } from './useFlattenedItems'

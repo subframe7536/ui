@@ -14,7 +14,7 @@ import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import { REASONS } from '../../internals/reasons'
 
 import { createTreeNavigation } from './navigation'
-import type { TreeNavigation } from './navigation'
+import type { TreeNavigation, TreeRootFocusEventDetails } from './navigation'
 import {
   buildRegistry,
   collectCheckedKeys,
@@ -39,6 +39,7 @@ export type TreeRootChangeEventReason =
   | typeof REASONS.none
 
 export type TreeRootChangeEventDetails = BaseUIChangeEventDetails<TreeRootChangeEventReason>
+export type { TreeRootFocusEventDetails }
 
 /**
  * Stable per-key handle that carries item data, reactive state, and actions.
@@ -105,6 +106,9 @@ export interface TreeStateOptions<T> {
     | undefined
   typeahead: () => boolean
   onAction?: ((item: TreeItemInstance<T>) => void) | undefined
+  onItemFocused?:
+    | ((item: TreeItemInstance<T> | undefined, eventDetails: TreeRootFocusEventDetails) => void)
+    | undefined
 }
 
 class TreeItemHandle<T> implements TreeItemInstance<T> {
@@ -734,6 +738,7 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
     isTypeaheadEnabled: options.typeahead,
     loopFocus: options.loopFocus,
     onAction: (item) => options.onAction?.(item),
+    onItemFocused: (item, details) => options.onItemFocused?.(item, details),
     registry,
     flattenedKeys,
     selectedKeys,
