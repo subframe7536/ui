@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useFieldItemContext } from '../../field/item/FieldItemContext'
 import { createButtonBehavior } from '../../internals/button-behavior'
@@ -169,9 +169,6 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       if (el.checked !== isChecked) {
         el.checked = isChecked
       }
-      if (isChecked) {
-        field.setFilled(true)
-      }
       if (!groupContext) {
         return
       }
@@ -191,7 +188,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
     inputEl = null
   })
 
-  const computedTabIndex = (): number | string | undefined => {
+  const computedTabIndex = createMemo((): number | string | undefined => {
     if (typeof props.tabindex === 'number' || typeof props.tabindex === 'string') {
       return props.tabindex
     }
@@ -205,7 +202,7 @@ export function RadioRoot<Value = any>(props: RadioRootProps<Value>): JSX.Elemen
       return groupContext.getItemTabIndex(compositeItem)
     }
     return disabled() ? -1 : 0
-  }
+  })
 
   const button = createButtonBehavior({
     disabled,

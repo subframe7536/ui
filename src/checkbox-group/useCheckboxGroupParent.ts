@@ -1,4 +1,4 @@
-import { createSignal, untrack } from 'solid-js'
+import { createMemo, createSignal, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
@@ -47,16 +47,33 @@ export function useCheckboxGroupParent(
 
   let uncontrolledState = untrack(params.value)
   let status: 'on' | 'off' | 'mixed' = 'mixed'
+  let syncChildIdsVersion = 0
   const [childIdsVersion, setChildIdsVersion] = createSignal(0)
 
-  const checked = (): boolean =>
-    allValues().length > 0 && params.value().length === allValues().length
-  const indeterminate = (): boolean =>
-    params.value().length !== allValues().length && params.value().length > 0
+  const checked = createMemo(
+    (): boolean => allValues().length > 0 && params.value().length === allValues().length,
+  )
+  const indeterminate = createMemo(
+    (): boolean => params.value().length !== allValues().length && params.value().length > 0,
+  )
+  const valueSet = createMemo(() => new Set<string>(params.value()))
+  const computeAriaControls = (): string | undefined =>
+    allValues()
+      .flatMap((v) => childIds.get(v) ?? EMPTY_ARRAY)
+      .join(' ') || undefined
+  const ariaControlsMemo = createMemo((): string | undefined => {
+    childIdsVersion()
+    return computeAriaControls()
+  })
+  const ariaControls = (): string | undefined => {
+    const memoValue = ariaControlsMemo()
+    return childIdsVersion() === syncChildIdsVersion ? memoValue : computeAriaControls()
+  }
 
   const registerChildId = (childValue: string, childId: string): (() => void) => {
     childIds.set(childValue, (childIds.get(childValue) ?? EMPTY_ARRAY).concat(childId))
-    setChildIdsVersion((v) => v + 1)
+    syncChildIdsVersion += 1
+    setChildIdsVersion(syncChildIdsVersion)
 
     return () => {
       const nextIds = (childIds.get(childValue) ?? EMPTY_ARRAY).filter((id) => id !== childId)
@@ -65,56 +82,50 @@ export function useCheckboxGroupParent(
       } else {
         childIds.set(childValue, nextIds)
       }
-      setChildIdsVersion((v) => v + 1)
+      syncChildIdsVersion += 1
+      setChildIdsVersion(syncChildIdsVersion)
     }
   }
 
-  const getParentProps: UseCheckboxGroupParentReturnValue['getParentProps'] = () => {
-    childIdsVersion()
-    const currentAll = allValues()
-    const ariaControls =
-      currentAll.flatMap((v) => childIds.get(v) ?? EMPTY_ARRAY).join(' ') || undefined
+  const getParentProps: UseCheckboxGroupParentReturnValue['getParentProps'] = () => ({
+    indeterminate: indeterminate(),
+    checked: checked(),
+    'aria-controls': ariaControls(),
+    onCheckedChange(_, eventDetails) {
+      const allVals = untrack(allValues)
+      const currentValue = untrack(params.value)
+      const none = allVals.filter((v) => disabledStates.get(v) && uncontrolledState.includes(v))
+      const all = allVals.filter((v) => !disabledStates.get(v) || uncontrolledState.includes(v))
+      const allOnOrOff = uncontrolledState.length === all.length || uncontrolledState.length === 0
 
-    return {
-      indeterminate: indeterminate(),
-      checked: checked(),
-      'aria-controls': ariaControls,
-      onCheckedChange(_, eventDetails) {
-        const allVals = untrack(allValues)
-        const currentValue = untrack(params.value)
-        const none = allVals.filter((v) => disabledStates.get(v) && uncontrolledState.includes(v))
-        const all = allVals.filter((v) => !disabledStates.get(v) || uncontrolledState.includes(v))
-        const allOnOrOff = uncontrolledState.length === all.length || uncontrolledState.length === 0
+      if (allOnOrOff) {
+        params.onValueChange?.(currentValue.length === all.length ? none : all, eventDetails)
+        return
+      }
 
-        if (allOnOrOff) {
-          params.onValueChange?.(currentValue.length === all.length ? none : all, eventDetails)
-          return
-        }
+      let nextStatus: 'on' | 'off' | 'mixed' = 'mixed'
+      let nextValue = uncontrolledState
 
-        let nextStatus: 'on' | 'off' | 'mixed' = 'mixed'
-        let nextValue = uncontrolledState
+      if (status === 'mixed') {
+        nextStatus = 'on'
+        nextValue = all
+      } else if (status === 'on') {
+        nextStatus = 'off'
+        nextValue = none
+      }
 
-        if (status === 'mixed') {
-          nextStatus = 'on'
-          nextValue = all
-        } else if (status === 'on') {
-          nextStatus = 'off'
-          nextValue = none
-        }
+      params.onValueChange?.(nextValue, eventDetails)
 
-        params.onValueChange?.(nextValue, eventDetails)
-
-        if (!eventDetails.isCanceled) {
-          status = nextStatus
-        }
-      },
-    }
-  }
+      if (!eventDetails.isCanceled) {
+        status = nextStatus
+      }
+    },
+  })
 
   const getChildProps: UseCheckboxGroupParentReturnValue['getChildProps'] = (
     childValue: string,
   ) => ({
-    checked: params.value().includes(childValue),
+    checked: valueSet().has(childValue),
     onCheckedChange(nextChecked, eventDetails) {
       const currentValue = untrack(params.value)
       const newValue = currentValue.slice()

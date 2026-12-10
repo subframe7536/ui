@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
-import { composeHandlers, ensureBaseUIEvent } from '../../internals/events'
+import { ensureBaseUIEvent, invokeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
 import { callHandler } from '../../internals/utils'
@@ -155,14 +155,14 @@ export function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
           }
           return
         }
-        composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
+        invokeHandlers(event, props.onKeyDown, behavior.handleKeyDown)
       }}
       onKeyUp={(event) => {
         if (untrack(disabled)) {
           ensureBaseUIEvent(event).preventBaseUIHandler()
           return
         }
-        composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)
+        invokeHandlers(event, props.onKeyUp, behavior.handleKeyUp)
       }}
     />
   )

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit } from 'solid-js'
 
 import {
   createCollapsibleRoot,
@@ -71,7 +71,7 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
   const fallbackValue = createId(undefined, 'accordion-item')
   const value = (): unknown => (props.value !== undefined ? props.value : fallbackValue())
   const disabled = (): boolean => Boolean(props.disabled || rootContext.disabled())
-  const isOpen = (): boolean => rootContext.value().includes(value())
+  const isOpen = createMemo((): boolean => rootContext.value().includes(value()))
 
   const [itemEl, setItemEl] = createSignal<HTMLElement | null>(null)
   const compositeItem: CompositeItem = {
@@ -86,7 +86,7 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
     return rootContext.registerItem(compositeItem)
   })
 
-  const index = (): number => rootContext.getItemIndex(compositeItem)
+  const index = createMemo((): number => rootContext.getItemIndex(compositeItem))
 
   const handleOpenChange = (
     nextOpen: boolean,
