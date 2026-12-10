@@ -86,7 +86,9 @@ export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
           }
           return undefined
         })
-      previewMemo = previewScope ? runWithOwner(previewScope, createPreviewMemo) : createPreviewMemo()
+      previewMemo = previewScope
+        ? runWithOwner(previewScope, createPreviewMemo)
+        : createPreviewMemo()
     }
     return previewMemo?.()
   }

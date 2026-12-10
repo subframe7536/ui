@@ -1,5 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, onSettled, untrack } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  onCleanup,
+  onSettled,
+  untrack,
+} from 'solid-js'
 
 import { createDomCollection } from '../../internals/composite'
 import { createControllableValue } from '../../internals/controllable-value'

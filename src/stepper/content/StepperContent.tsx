@@ -86,7 +86,12 @@ export function StepperContent(props: StepperContentProps): JSX.Element {
   return (
     <Show when={shouldRender()}>
       <StepperContentMountTracker
-        register={() => root.registerMountedContent(untrack(() => props.value), untrack(id))}
+        register={() =>
+          root.registerMountedContent(
+            untrack(() => props.value),
+            untrack(id),
+          )
+        }
       >
         <Render
           defaultTag="div"
