@@ -6,6 +6,7 @@ package: '@subf/ui/rating'
 ---
 
 import { RatingBasicDemo } from './demos/basic'
+import { RatingClearDemo } from './demos/clear'
 import { RatingFormDemo } from './demos/form'
 import { RatingHalfDemo } from './demos/half'
 
@@ -49,6 +50,12 @@ export default () => (
 Enable `allowHalf` for `0.5` increments with controlled `value` and `hoverValue` preview.
 
 <Demo preview={<RatingHalfDemo />} title="RatingHalf.tsx" />
+
+### Clearable rating
+
+Enable `allowClear` to let users reset the rating to `0` by clicking the currently selected star again or pressing `Backspace`, `Delete`, or `0`.
+
+<Demo preview={<RatingClearDemo />} title="RatingClear.tsx" />
 
 ### Read-only and form integration
 

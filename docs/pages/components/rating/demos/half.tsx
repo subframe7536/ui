@@ -39,7 +39,7 @@ export function RatingHalfDemo() {
             >
               <Rating.ItemIndicator class="relative inline-flex h-6 w-6 items-center justify-center">
                 <StarIcon class="text-neutral-300 dark:text-neutral-700" />
-                <span class="pointer-events-none absolute inset-0 inline-flex items-center justify-center overflow-hidden text-amber-500 opacity-0 group-data-[filled]:w-full group-data-[filled]:opacity-100 group-data-[half]:w-1/2 group-data-[half]:opacity-100 dark:text-amber-400">
+                <span class="pointer-events-none absolute inset-y-0 start-0 inline-flex w-0 items-center justify-start overflow-hidden text-amber-500 opacity-0 group-data-[filled]:w-full group-data-[filled]:opacity-100 group-data-[half]:w-1/2 group-data-[half]:opacity-100 dark:text-amber-400">
                   <StarIcon class="shrink-0" />
                 </span>
               </Rating.ItemIndicator>

@@ -5,7 +5,7 @@ const ITEMS = [1, 2, 3, 4, 5] as const
 
 export function RatingBasicDemo() {
   return (
-    <Rating.Root defaultValue={3} allowClear class="flex flex-col items-start gap-2">
+    <Rating.Root defaultValue={3} class="flex flex-col items-start gap-2">
       <div class="flex items-center gap-3">
         <Rating.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
           Rate this component
