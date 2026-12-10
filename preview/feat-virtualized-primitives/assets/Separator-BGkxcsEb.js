@@ -1,0 +1,1 @@
+import{X as e,lt as t,ut as n}from"./base-B64p495L.js";import{t as r}from"./render-BXvV9AM4.js";function i(i){let a=()=>i.orientation??`horizontal`,o={get orientation(){return a()}},s=n(i,`orientation`);return e(r,t({defaultTag:`div`,state:o,role:`separator`,get"aria-orientation"(){return a()},get"data-orientation"(){return a()}},s))}export{i as t};

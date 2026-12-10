@@ -1,0 +1,1 @@
+import{Mt as e,Q as t,rt as n}from"./base-B64p495L.js";function r(e){let[r,i]=n(void 0);return t(r,t=>{if(t)return e(t)}),e=>{i(()=>e)}}function i(t,n){return r(r=>(t(r),()=>{n&&e(n)!==r||t(void 0)}))}export{i as n,r as t};
