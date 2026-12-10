@@ -418,7 +418,12 @@ export function createTreeNavigation<T, ItemHandle>(
     registerRoot: (element) => {
       removeRootListeners?.()
       root = element
-      setHasFocusWithin(element.contains(element.ownerDocument.activeElement))
+      let active = true
+      queueMicrotask(() => {
+        if (active && root === element) {
+          setHasFocusWithin(element.contains(element.ownerDocument.activeElement))
+        }
+      })
       const offIn = attachEventListener(element, 'focusin', () => setHasFocusWithin(true))
       const offOut = attachEventListener(element, 'focusout', (event) => {
         if (!element.contains(event.relatedTarget as Node | null)) {
@@ -426,6 +431,7 @@ export function createTreeNavigation<T, ItemHandle>(
         }
       })
       const removeListeners = () => {
+        active = false
         offIn()
         offOut()
       }
