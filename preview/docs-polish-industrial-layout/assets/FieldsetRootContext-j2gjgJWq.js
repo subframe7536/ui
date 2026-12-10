@@ -1,0 +1,1 @@
+import{Kn as e}from"./DocsLayout-jRUD_QMo.js";var[t,n]=e(`FieldsetRoot`);export{n,t};
