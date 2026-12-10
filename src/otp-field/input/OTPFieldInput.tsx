@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
+import { invokeRef } from '../../internals/element-ref'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
 import { invokeHandlers } from '../../internals/events'
 import { useSetFieldFocused } from '../../internals/field-root-context'
@@ -153,17 +154,15 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       return
     }
 
-    const committedValue = root.setValue(
+    root.setValue(
       nextValue,
       createChangeEventDetails(reason, event),
       Math.min(currentIndex + nextDigits.length, currentLength - 1),
     )
 
-    if (committedValue === undefined || committedValue === null) {
-      const restored = untrack(slotValue)
-      if (event.currentTarget.value !== restored) {
-        event.currentTarget.value = restored
-      }
+    const resolved = untrack(slotValue)
+    if (event.currentTarget.value !== resolved) {
+      event.currentTarget.value = resolved
     }
   }
 
@@ -378,16 +377,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   }
 
   const assignInputRef = (el: HTMLInputElement): void => {
-    const userRef = props.ref
-    if (Array.isArray(userRef)) {
-      for (const item of userRef) {
-        if (typeof item === 'function') {
-          ;(item as (node: HTMLInputElement) => void)(el)
-        }
-      }
-    } else if (typeof userRef === 'function') {
-      ;(userRef as (node: HTMLInputElement) => void)(el)
-    }
+    invokeRef(props.ref, el)
     setInputElement(el)
   }
 

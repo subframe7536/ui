@@ -46,3 +46,21 @@ export function createElementSetterRef<T extends Element = HTMLElement>(
     }
   })
 }
+
+/**
+ * Invokes a SolidJS `ref` prop, recursively flattening nested arrays of ref callbacks.
+ */
+export function invokeRef<T>(ref: unknown, element: T): void {
+  if (!ref) {
+    return
+  }
+  if (typeof ref === 'function') {
+    ;(ref as (node: T) => void)(element)
+    return
+  }
+  if (Array.isArray(ref)) {
+    for (let i = 0; i < ref.length; i += 1) {
+      invokeRef(ref[i], element)
+    }
+  }
+}

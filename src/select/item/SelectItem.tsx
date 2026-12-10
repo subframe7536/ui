@@ -210,14 +210,15 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
 
   if (!filterCtx) {
     let elNode: HTMLElement | undefined
-    let textElNode: HTMLElement | undefined
+    let registeredId: string | undefined
     let unregisterItem: (() => void) | undefined
+    const [textElement, setTextElement] = createSignal<HTMLElement | undefined>(undefined)
 
     const resolvedLabel = (): string => {
       if (props.label !== undefined) {
         return props.label
       }
-      const text = textElNode?.textContent?.trim()
+      const text = textElement()?.textContent?.trim()
       if (text) {
         return text
       }
@@ -225,29 +226,42 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
       return measured || String(props.value)
     }
 
-    bindRef = (node: HTMLElement): void => {
-      if (elNode === node && unregisterItem) {
-        return
-      }
+    const registerCurrent = (node: HTMLElement, itemId: string): void => {
       unregisterItem?.()
-      elNode = node
+      registeredId = itemId
       unregisterItem = ctx.registerItem({
-        id: untrack(id),
+        id: itemId,
         get value() {
           return props.value
         },
         label: resolvedLabel,
         disabled,
         element: () => elNode,
-        textElement: () => textElNode,
+        textElement,
       })
     }
+
+    bindRef = (node: HTMLElement): void => {
+      const currentId = untrack(id)
+      if (elNode === node && registeredId === currentId && unregisterItem) {
+        return
+      }
+      elNode = node
+      registerCurrent(node, currentId)
+    }
+
+    createEffect(id, (nextId) => {
+      if (!elNode || nextId === registeredId) {
+        return
+      }
+      registerCurrent(elNode, nextId)
+    })
 
     onCleanup(() => {
       unregisterItem?.()
       unregisterItem = undefined
+      registeredId = undefined
       elNode = undefined
-      textElNode = undefined
     })
 
     providerValue = {
@@ -255,9 +269,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
       highlighted,
       disabled,
       setTextLabel() {},
-      setTextElement(node) {
-        textElNode = node
-      },
+      setTextElement,
     }
   } else {
     const [el, setEl] = createSignal<HTMLElement>()

@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
-import { createElementSetterRef } from '../../internals/element-ref'
+import { createElementSetterRef, invokeRef } from '../../internals/element-ref'
 import { invokeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -226,16 +226,7 @@ export function CalendarCellTrigger(props: CalendarCellTriggerProps): JSX.Elemen
   const setTriggerRef = createElementSetterRef(setElement)
 
   const assignTriggerRef = (el: HTMLButtonElement): void => {
-    const userRef = props.ref
-    if (Array.isArray(userRef)) {
-      for (const item of userRef) {
-        if (typeof item === 'function') {
-          ;(item as (node: HTMLButtonElement) => void)(el)
-        }
-      }
-    } else if (typeof userRef === 'function') {
-      ;(userRef as (node: HTMLButtonElement) => void)(el)
-    }
+    invokeRef(props.ref, el)
     setTriggerRef(el)
   }
 

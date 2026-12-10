@@ -1255,13 +1255,14 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   }
 
   const navigateToMonth = (ym: CalendarYearMonth, event?: Event, trigger?: Element): void => {
+    const target: CalendarYearMonth = { year: ym.year, month: ym.month }
     const reason = event ? REASONS.triggerPress : REASONS.imperativeAction
     const details = createChangeEventDetails(reason, event as never, trigger)
-    setVisibleMonth(ym, details)
+    setVisibleMonth(target, details)
     if (!details.isCanceled) {
-      const targetDay = Math.min(focusedDate().day, getDaysInMonth(ym.year, ym.month))
+      const targetDay = Math.min(focusedDate().day, getDaysInMonth(target.year, target.month))
       const clamped = clampCalendarDate(
-        { year: ym.year, month: ym.month, day: targetDay },
+        { year: target.year, month: target.month, day: targetDay },
         minDate(),
         maxDate(),
       )

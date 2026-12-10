@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useOptionalSelectContext, useSelectItemContext } from '../root/SelectRootContext'
@@ -20,31 +21,20 @@ export function SelectItemText(props: SelectItemTextProps): JSX.Element {
   let bindRef: (node: HTMLElement) => void
 
   if (!selectCtx?.filter) {
-    let currentNode: HTMLElement | undefined
-    onCleanup(() => {
-      if (currentNode) {
-        currentNode = undefined
-        itemCtx.setTextElement(undefined)
-      }
-    })
-    bindRef = (node: HTMLElement) => {
-      currentNode = node
-      itemCtx.setTextElement(node)
-    }
+    bindRef = createElementSetterRef(itemCtx.setTextElement)
   } else {
     const [el, setEl] = createSignal<HTMLElement>()
 
     createEffect(el, (node) => {
-      if (!node) {
-        itemCtx.setTextElement(undefined)
-        itemCtx.setTextLabel('')
-        return
-      }
       itemCtx.setTextElement(node)
-      itemCtx.setTextLabel(node.textContent?.trim() ?? '')
+      if (node) {
+        const text = node.textContent?.trim() ?? ''
+        if (text) {
+          itemCtx.setTextLabel(text)
+        }
+      }
       return () => {
         itemCtx.setTextElement(undefined)
-        itemCtx.setTextLabel('')
       }
     })
 

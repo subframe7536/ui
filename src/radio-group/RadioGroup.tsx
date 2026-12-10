@@ -131,22 +131,40 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     onChange: (next, details) => props.onValueChange?.(next as Value, details),
   })
 
-  const NEG_ZERO_KEY = Symbol('neg-zero')
-  const valueKeys = new Map<unknown, number>()
-  let nextValueKey = 1
-  const getValueKey = (val: unknown): number => {
-    const mapKey = Object.is(val, -0) ? NEG_ZERO_KEY : val
-    let key = valueKeys.get(mapKey)
+  const objectValueKeys = new WeakMap<object, string>()
+  let nextObjectValueKey = 1
+  const getValueKey = (val: unknown): PropertyKey => {
+    if (val === null) {
+      return 'null'
+    }
+    const type = typeof val
+    if (type === 'string') {
+      return `s:${val as string}`
+    }
+    if (type === 'number') {
+      return Object.is(val, -0) ? 'n:-0' : `n:${val as number}`
+    }
+    if (type === 'boolean') {
+      return (val as boolean) ? 'b:1' : 'b:0'
+    }
+    if (type === 'bigint') {
+      return `bi:${val as bigint}`
+    }
+    if (type === 'symbol') {
+      return val as symbol
+    }
+    const obj = val as object
+    let key = objectValueKeys.get(obj)
     if (key === undefined) {
-      key = nextValueKey
-      nextValueKey += 1
-      valueKeys.set(mapKey, key)
+      key = `o:${nextObjectValueKey}`
+      nextObjectValueKey += 1
+      objectValueKeys.set(obj, key)
     }
     return key
   }
 
-  let previousCheckedKey: number | undefined
-  const checkedMap = createProjection<Record<number, boolean>>((draft) => {
+  let previousCheckedKey: PropertyKey | undefined
+  const checkedMap = createProjection<Record<PropertyKey, boolean>>((draft) => {
     const next = checkedValue()
     const nextKey = next === undefined ? undefined : getValueKey(next)
     if (previousCheckedKey !== undefined && previousCheckedKey !== nextKey) {
