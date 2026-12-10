@@ -29,11 +29,11 @@ export interface CarouselRootActions {
    */
   scrollTo: (index: number, options?: CarouselScrollOptions) => void
   /**
-   * Advances the carousel forward by `slidesPerMove`.
+   * Advances the carousel forward by `step`.
    */
   scrollNext: (options?: CarouselScrollOptions) => void
   /**
-   * Moves the carousel backward by `slidesPerMove`.
+   * Moves the carousel backward by `step`.
    */
   scrollPrev: (options?: CarouselScrollOptions) => void
   /**
@@ -55,6 +55,10 @@ export interface CarouselRootState extends Record<string, unknown> {
    * The total number of registered slides.
    */
   count: number
+  /**
+   * The number of slides moved per navigation step.
+   */
+  step: number
   /**
    * The layout and scrolling orientation of the carousel.
    */
@@ -85,7 +89,10 @@ export interface CarouselRootState extends Record<string, unknown> {
   progress: number
 }
 
-export interface CarouselRootProps extends BaseUIComponentProps<'div', CarouselRootState> {
+export interface CarouselRootProps extends Omit<
+  BaseUIComponentProps<'div', CarouselRootState>,
+  'draggable'
+> {
   /**
    * The controlled zero-based index of the active slide.
    */
@@ -120,12 +127,12 @@ export interface CarouselRootProps extends BaseUIComponentProps<'div', CarouselR
    * The number of slides to advance or retreat per navigation step.
    * @default 1
    */
-  slidesPerMove?: number | undefined
+  step?: number | undefined
   /**
    * Whether pointer dragging on the viewport scrolls the carousel.
    * @default true
    */
-  drag?: boolean | undefined
+  draggable?: boolean | undefined
   /**
    * Whether the carousel should ignore user interaction.
    * @default false
@@ -198,8 +205,8 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   const orientation = (): Orientation => props.orientation ?? 'horizontal'
   const loop = (): boolean => Boolean(props.loop)
   const align = (): CarouselAlign => props.align ?? 'start'
-  const slidesPerMove = createMemo(() => normalizePositiveInt(props.slidesPerMove, 1))
-  const drag = (): boolean => props.drag ?? true
+  const step = createMemo(() => normalizePositiveInt(props.step, 1))
+  const draggable = (): boolean => props.draggable ?? true
   const disabled = (): boolean => Boolean(props.disabled)
   const autoplayInterval = createMemo(() => normalizePositiveInt(props.autoplayInterval, 4000))
   const pauseOnHover = (): boolean => props.pauseOnHover ?? true
@@ -408,12 +415,19 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     if (total <= 1) {
       return false
     }
-    const step = slidesPerMove()
+    const moveStep = step()
     const current = index()
     if (!loop() && current >= total - 1) {
       return false
     }
-    return commitIndex(current + step, reason ?? 'imperative-action', event, trigger, options, true)
+    return commitIndex(
+      current + moveStep,
+      reason ?? 'imperative-action',
+      event,
+      trigger,
+      options,
+      true,
+    )
   }
 
   const scrollPrev: CarouselRootContextValue['scrollPrev'] = (reason, event, trigger, options) => {
@@ -421,12 +435,19 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     if (total <= 1) {
       return false
     }
-    const step = slidesPerMove()
+    const moveStep = step()
     const current = index()
     if (!loop() && current <= 0) {
       return false
     }
-    return commitIndex(current - step, reason ?? 'imperative-action', event, trigger, options, true)
+    return commitIndex(
+      current - moveStep,
+      reason ?? 'imperative-action',
+      event,
+      trigger,
+      options,
+      true,
+    )
   }
 
   const syncIndexFromScroll: CarouselRootContextValue['syncIndexFromScroll'] = (
@@ -672,8 +693,8 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     orientation,
     loop,
     align,
-    slidesPerMove,
-    drag,
+    step,
+    draggable,
     disabled,
     playing,
     dragging,
@@ -718,6 +739,9 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     get count() {
       return count()
     },
+    get step() {
+      return step()
+    },
     get orientation() {
       return orientation()
     },
@@ -745,6 +769,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     ({
       [CarouselRootCssVars.carouselIndex]: String(index()),
       [CarouselRootCssVars.carouselCount]: String(count()),
+      [CarouselRootCssVars.carouselStep]: String(step()),
       [CarouselRootCssVars.carouselProgress]: String(progress()),
     }) as JSX.CSSProperties
 
@@ -756,8 +781,8 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     'orientation',
     'loop',
     'align',
-    'slidesPerMove',
-    'drag',
+    'step',
+    'draggable',
     'disabled',
     'autoplay',
     'autoplayInterval',

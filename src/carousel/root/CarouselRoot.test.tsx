@@ -155,8 +155,8 @@ describe('<Carousel.Root />', () => {
     expect(screen.getByTestId('slide-2').getAttribute('data-active')).toBe('')
   })
 
-  it('wraps around at ends when loop is enabled and respects slidesPerMove', () => {
-    renderCarousel({ slideCount: 4, loop: true, slidesPerMove: 2 })
+  it('wraps around at ends when loop is enabled and respects step', () => {
+    renderCarousel({ slideCount: 4, loop: true, step: 2 })
 
     const prev = screen.getByRole('button', { name: 'Prev' }) as HTMLButtonElement
     const next = screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement
@@ -167,6 +167,28 @@ describe('<Carousel.Root />', () => {
     expect(screen.getByTestId('slide-2').getAttribute('data-active')).toBe('')
 
     fireEvent.click(next)
+    expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
+  })
+
+  it('advances and retreats multiple slides with step and exposes --carousel-step', () => {
+    renderCarousel({ slideCount: 7, step: 3 })
+
+    const root = screen.getByRole('region', { name: 'Featured' })
+    const prev = screen.getByRole('button', { name: 'Prev' })
+    const next = screen.getByRole('button', { name: 'Next' })
+
+    expect(root.style.getPropertyValue('--carousel-step')).toBe('3')
+
+    fireEvent.click(next)
+    expect(screen.getByTestId('slide-3').getAttribute('data-active')).toBe('')
+
+    fireEvent.click(next)
+    expect(screen.getByTestId('slide-6').getAttribute('data-active')).toBe('')
+
+    fireEvent.click(prev)
+    expect(screen.getByTestId('slide-3').getAttribute('data-active')).toBe('')
+
+    fireEvent.click(prev)
     expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
   })
 

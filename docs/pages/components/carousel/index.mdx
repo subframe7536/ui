@@ -7,6 +7,7 @@ package: '@subf/ui/carousel'
 
 import { CarouselAutoplayDemo } from './demos/autoplay'
 import { CarouselBasicDemo } from './demos/basic'
+import { CarouselStepDemo } from './demos/step'
 import { CarouselVerticalDemo } from './demos/vertical'
 
 > **Note:** Carousel is currently in preview. Its API may change before it becomes stable.
@@ -47,6 +48,12 @@ export default () => (
 ```
 
 ## Examples
+
+### Multi-step and draggable
+
+Set `step` to advance multiple slides per navigation or drag gesture, and toggle `draggable` to enable or disable pointer dragging. Use `--carousel-progress` to drive continuous indicator animations.
+
+<Demo preview={<CarouselStepDemo />} title="CarouselStep.tsx" />
 
 ### Autoplay and progress
 

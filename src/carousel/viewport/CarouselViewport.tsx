@@ -118,6 +118,10 @@ export interface CarouselViewportState extends Record<string, unknown> {
    */
   disabled: boolean
   /**
+   * Whether pointer dragging is enabled on the viewport.
+   */
+  draggable: boolean
+  /**
    * Whether the user is currently dragging the carousel viewport.
    */
   dragging: boolean
@@ -340,11 +344,33 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
       return currentIndex
     }
 
+    const isHorizontal = untrack(root.orientation) === 'horizontal'
+    const isRtl = isHorizontal && untrack(direction) === 'rtl'
+    const movingForward = isRtl ? delta > 0 : delta < 0
+    const moveStep = untrack(root.step)
+    const loop = untrack(root.loop)
+
+    const resolveOffsetTarget = (offsetSlides: number): number => {
+      const raw = dragStartIndex + offsetSlides
+      if (loop) {
+        return ((raw % total) + total) % total
+      }
+      return clamp(raw, 0, total - 1)
+    }
+
     if (closestIndex !== null && closestIndex !== dragStartIndex) {
+      if (moveStep <= 1) {
+        return closestIndex
+      }
+      const slideDiff = closestIndex - dragStartIndex
+      const sameDirection = movingForward ? slideDiff > 0 : slideDiff < 0
+      if (sameDirection) {
+        const stepsMoved = Math.max(1, Math.round(Math.abs(slideDiff) / moveStep))
+        return resolveOffsetTarget((movingForward ? 1 : -1) * stepsMoved * moveStep)
+      }
       return closestIndex
     }
 
-    const isHorizontal = untrack(root.orientation) === 'horizontal'
     const viewportSize = isHorizontal ? viewport.clientWidth : viewport.clientHeight
     const swipeThreshold = Math.min(
       SWIPE_MAX_THRESHOLD_PX,
@@ -360,22 +386,7 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
       return closestIndex ?? currentIndex
     }
 
-    const isRtl = isHorizontal && untrack(direction) === 'rtl'
-    const movingForward = isRtl ? delta > 0 : delta < 0
-    const step = untrack(root.slidesPerMove)
-    const loop = untrack(root.loop)
-
-    if (movingForward) {
-      if (loop) {
-        return (dragStartIndex + step) % total
-      }
-      return Math.min(total - 1, dragStartIndex + step)
-    }
-
-    if (loop) {
-      return (((dragStartIndex - step) % total) + total) % total
-    }
-    return Math.max(0, dragStartIndex - step)
+    return resolveOffsetTarget((movingForward ? 1 : -1) * moveStep)
   }
 
   function stopDrag(event?: PointerEvent): void {
@@ -430,7 +441,7 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
 
   function handlePointerDown(event: PointerEvent): void {
     if (
-      !root.drag() ||
+      !root.draggable() ||
       root.disabled() ||
       event.button !== 0 ||
       event.pointerType === 'touch' ||
@@ -513,7 +524,7 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
   }
 
   function handleDragStart(event: DragEvent): void {
-    if (root.drag() && !root.disabled()) {
+    if (root.draggable() && !root.disabled()) {
       event.preventDefault()
     }
   }
@@ -527,11 +538,11 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
     }
   }
 
-  // Cancel any active drag if the carousel becomes disabled
+  // Cancel any active drag if the carousel becomes disabled or non-draggable
   createEffect(
-    () => root.disabled(),
-    (isDisabled) => {
-      if (isDisabled && activePointerId !== null) {
+    () => root.disabled() || !root.draggable(),
+    (cannotDrag) => {
+      if (cannotDrag && activePointerId !== null) {
         stopDrag()
       }
     },
@@ -596,6 +607,9 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
     get disabled() {
       return root.disabled()
     },
+    get draggable() {
+      return root.draggable() && !root.disabled()
+    },
     get dragging() {
       return root.dragging()
     },
@@ -631,6 +645,7 @@ export function CarouselViewport(props: CarouselViewportProps): JSX.Element {
       baseStyle={baseStyle()}
       data-orientation={root.orientation()}
       data-disabled={root.disabled() ? '' : undefined}
+      data-draggable={root.draggable() && !root.disabled() ? '' : undefined}
       data-dragging={root.dragging() ? '' : undefined}
       data-can-scroll-prev={root.canScrollPrev() ? '' : undefined}
       data-can-scroll-next={root.canScrollNext() ? '' : undefined}

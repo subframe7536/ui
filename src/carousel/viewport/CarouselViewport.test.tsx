@@ -172,10 +172,10 @@ describe('<Carousel.Viewport />', () => {
     )
   })
 
-  it('disables pointer dragging when drag={false} or disabled={true}', () => {
+  it('disables pointer dragging when draggable={false} or disabled={true}', () => {
     const onIndexChange = vi.fn<OnIndexChange>()
     const { unmount } = render(() => (
-      <Carousel.Root aria-label="No drag" drag={false} onIndexChange={onIndexChange}>
+      <Carousel.Root aria-label="No drag" draggable={false} onIndexChange={onIndexChange}>
         <Carousel.Viewport data-testid="viewport">
           <Carousel.Track>
             <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
@@ -194,6 +194,7 @@ describe('<Carousel.Viewport />', () => {
     fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
     flush()
 
+    expect(viewport.getAttribute('data-draggable')).toBeNull()
     expect(viewport.getAttribute('data-dragging')).toBeNull()
     expect(viewport.scrollLeft).toBe(0)
     expect(onIndexChange).not.toHaveBeenCalled()
@@ -226,5 +227,45 @@ describe('<Carousel.Viewport />', () => {
 
     expect(disabledViewport.getAttribute('data-dragging')).toBeNull()
     expect(onIndexChange).not.toHaveBeenCalled()
+  })
+
+  it('moves by multiples of step when dragging', () => {
+    const onIndexChange = vi.fn<OnIndexChange>()
+    render(() => (
+      <Carousel.Root aria-label="Multi-step drag" step={2} onIndexChange={onIndexChange}>
+        <Carousel.Viewport data-testid="viewport">
+          <Carousel.Track>
+            <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
+            <Carousel.Item data-testid="slide-1">Slide 2</Carousel.Item>
+            <Carousel.Item data-testid="slide-2">Slide 3</Carousel.Item>
+            <Carousel.Item data-testid="slide-3">Slide 4</Carousel.Item>
+            <Carousel.Item data-testid="slide-4">Slide 5</Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const slides = [
+      screen.getByTestId('slide-0'),
+      screen.getByTestId('slide-1'),
+      screen.getByTestId('slide-2'),
+      screen.getByTestId('slide-3'),
+      screen.getByTestId('slide-4'),
+    ]
+    mockHorizontalLayout(viewport, slides, 300)
+
+    expect(viewport.getAttribute('data-draggable')).toBe('')
+
+    // Drag 200px (> 50% of 1 slide width, closestIndex = 1) — should snap to step=2 (index 2)
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 250 })
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'mouse', clientX: 50 })
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', clientX: 50 })
+    flush()
+
+    expect(onIndexChange).toHaveBeenLastCalledWith(
+      2,
+      expect.objectContaining({ reason: 'pointer' }),
+    )
   })
 })

@@ -7,6 +7,10 @@ export const orientation = 'data-orientation'
  */
 export const disabled = 'data-disabled'
 /**
+ * Present when pointer dragging is enabled on the viewport.
+ */
+export const draggable = 'data-draggable'
+/**
  * Present while the user is dragging the carousel viewport with a pointer.
  */
 export const dragging = 'data-dragging'
