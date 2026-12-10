@@ -234,7 +234,7 @@ export function PropsTable(props: {
     props.partName ? `${props.partName.replaceAll('.', '')}-${propName}` : propName
 
   return (
-    <div class="my-5 flex flex-col overflow-hidden rounded-xl border border-(--color-border) text-sm leading-5 text-(--gray-t1)">
+    <div class="my-5 flex flex-col overflow-hidden border border-(--color-border) text-sm leading-5 text-(--gray-t1)">
       <div class="grid grid-cols-[1fr_2.5rem] border-b border-(--color-border) bg-(--gray-s2) text-(--color-foreground) sm:grid-cols-[14rem_1fr_2.5rem] md:grid-cols-[5fr_7fr_4.5fr_2.5rem]">
         <div class="flex min-h-10 items-center px-3 py-2 font-normal">{nameLabel()}</div>
         <div class="hidden min-h-10 items-center px-3 py-2 font-normal sm:flex">Type</div>
@@ -327,7 +327,7 @@ export function PropsTable(props: {
                       Type
                     </dt>
                     <dd class="m-0 min-w-0 sm:(min-h-10 px-3 py-2.5) md:col-span-2">
-                      <div class="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-(--color-border) bg-(--color-content) px-3 py-2">
+                      <div class="max-w-full overflow-x-auto overscroll-x-contain border border-(--color-border) bg-(--color-content) px-3 py-2">
                         <HighlightedType code={detailedType()} multiline />
                       </div>
                     </dd>
@@ -358,31 +358,70 @@ function KeyValueReferenceTable(props: {
   rows: ReadonlyArray<AttributeRow>
 }): JSX.Element {
   return (
-    <div class="my-5 overflow-x-auto rounded-xl border border-(--color-border)">
-      <table class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-(--gray-t1)">
-        <thead>
-          <tr class="bg-(--gray-s2) text-(--color-foreground)">
-            <th class="w-56 border-b border-(--color-border) px-3 py-2.5 font-normal md:w-1/3">
-              {props.label}
-            </th>
-            <th class="border-b border-(--color-border) px-3 py-2.5 font-normal">Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <For each={props.rows}>
-            {(row) => (
-              <tr class="align-top">
-                <td class="border-b border-(--color-border) px-3 py-2.5 whitespace-nowrap [tr:last-child>&]:border-b-0">
+    <div class="my-5 border border-(--color-border) text-sm leading-5 text-(--gray-t1)">
+      <div class="flex flex-col sm:hidden">
+        <div class="grid grid-cols-[1fr_2.5rem] border-b border-(--color-border) bg-(--gray-s2) text-(--color-foreground)">
+          <div class="flex min-h-10 items-center px-3 py-2 font-normal">{props.label}</div>
+          <div class="flex items-center" aria-hidden="true" />
+        </div>
+
+        <For each={props.rows}>
+          {(row) => (
+            <details class="ref-accordion-item border-b border-(--color-border) last:border-b-0">
+              <summary class="grid min-h-10 w-full cursor-default grid-cols-[1fr_2.5rem] items-center bg-(--color-content) text-left hover:bg-(--color-trigger-hover) focus-visible:(relative z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)">
+                <div class="min-w-0 break-all px-3 py-2">
                   <code class="font-mono text-sm leading-5 text-(--color-navy)">{row.name}</code>
-                </td>
-                <td class="border-b border-(--color-border) px-3 py-2.5 text-(--gray-t1) [text-wrap:pretty] [tr:last-child>&]:border-b-0">
+                </div>
+                <div class="flex items-center justify-center text-(--gray-t1)">
+                  <svg
+                    class="ref-accordion-chevron size-3 shrink-0 translate-y-px transition-transform duration-150"
+                    width="10"
+                    height="10"
+                    viewBox="0 0 10 10"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M1 3.5L5 7.5L9 3.5" stroke="currentColor" stroke-width="1.25" />
+                  </svg>
+                </div>
+              </summary>
+
+              <div class="ref-accordion-panel overflow-hidden">
+                <div class="p-3 text-sm leading-5 text-(--color-foreground) [text-wrap:pretty]">
                   <InlineCodeText text={row.description} />
-                </td>
-              </tr>
-            )}
-          </For>
-        </tbody>
-      </table>
+                </div>
+              </div>
+            </details>
+          )}
+        </For>
+      </div>
+
+      <div class="hidden overflow-x-auto sm:block">
+        <table class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-(--gray-t1)">
+          <thead>
+            <tr class="bg-(--gray-s2) text-(--color-foreground)">
+              <th class="w-56 border-b border-(--color-border) px-3 py-2.5 font-normal md:w-1/3">
+                {props.label}
+              </th>
+              <th class="border-b border-(--color-border) px-3 py-2.5 font-normal">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.rows}>
+              {(row) => (
+                <tr class="align-top">
+                  <td class="border-b border-(--color-border) px-3 py-2.5 whitespace-nowrap [tr:last-child>&]:border-b-0">
+                    <code class="font-mono text-sm leading-5 text-(--color-navy)">{row.name}</code>
+                  </td>
+                  <td class="border-b border-(--color-border) px-3 py-2.5 text-(--gray-t1) [text-wrap:pretty] [tr:last-child>&]:border-b-0">
+                    <InlineCodeText text={row.description} />
+                  </td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

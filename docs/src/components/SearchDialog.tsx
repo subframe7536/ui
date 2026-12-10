@@ -225,7 +225,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
     if (currentPath === targetPath && targetHash) {
       const targetEl = document.getElementById(targetHash)
       if (targetEl) {
-        targetEl.scrollIntoView()
+        targetEl.scrollIntoView({ behavior: 'instant' })
         window.history.replaceState(null, '', withBase(entry.url))
       }
       return
@@ -245,7 +245,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
         <Dialog.Viewport class="fixed inset-0 z-50 flex items-start justify-center overflow-hidden px-4 pt-20">
           <Dialog.Popup
             initialFocus={() => inputRef}
-            class="relative flex max-h-96 w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-(--gray-s1) text-(--gray-t2) shadow-(--shadow-4) outline outline-1 outline-(--color-border) transition duration-150 dark:bg-[oklch(20%_0.005_264deg)] dark:outline-[hsl(0deg_0%_100%/25%)] data-[starting-style]:(-translate-y-4 scale-95 opacity-0) data-[ending-style]:(-translate-y-4 scale-95 opacity-0)"
+            class="relative flex max-h-96 w-full max-w-xl flex-col overflow-hidden border border-(--color-border) bg-(--gray-s1) text-(--gray-t2) shadow-(--shadow-4) transition duration-150 dark:bg-[oklch(20%_0.005_264deg)] data-[starting-style]:(-translate-y-4 scale-95 opacity-0) data-[ending-style]:(-translate-y-4 scale-95 opacity-0)"
           >
             <Dialog.Title class="sr-only">Search documentation</Dialog.Title>
 
@@ -259,7 +259,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
               autoHighlight="always"
               keepHighlight
             >
-              <div class="relative flex h-12 shrink-0 items-center border-b border-(--gray-c1)">
+              <div class="relative flex h-12 shrink-0 items-center border-b border-(--color-border)">
                 <span
                   aria-hidden="true"
                   class="i-lucide:search pointer-events-none absolute left-4 size-4 text-(--gray-p1)"
@@ -280,7 +280,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                       setQuery('')
                       inputRef?.focus()
                     }}
-                    class="absolute right-3 inline-flex size-6 items-center justify-center rounded-sm text-(--gray-p1) transition-colors hover:bg-(--gray-c1) hover:text-(--color-foreground)"
+                    class="absolute right-3 inline-flex size-6 items-center justify-center text-(--gray-p1) transition-colors hover:bg-(--gray-c1) hover:text-(--color-foreground)"
                   >
                     <span aria-hidden="true" class="i-lucide:x size-3.5" />
                   </button>
@@ -306,7 +306,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                     <Autocomplete.List class="p-2 outline-none data-[empty]:hidden">
                       {(group: SearchGroup) => (
                         <Autocomplete.Group items={group.items} class="block">
-                          <Autocomplete.GroupLabel class="flex h-8 items-center pl-2 text-base leading-none font-normal text-(--gray-t1) select-none">
+                          <Autocomplete.GroupLabel class="flex h-8 items-center pl-2 font-mono text-xs uppercase tracking-wider text-(--gray-t1) select-none">
                             {group.value}
                           </Autocomplete.GroupLabel>
                           <Autocomplete.Collection>
@@ -321,7 +321,7 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                                     rel={entry.external ? 'external' : undefined}
                                   />
                                 )}
-                                class="flex h-8 cursor-default items-center gap-1 rounded-md pr-2 pl-6 text-base leading-none font-normal text-(--gray-t2) no-underline outline-none select-none data-[highlighted]:bg-(--gray-c1)"
+                                class="flex h-8 cursor-default items-center gap-1 pr-2 pl-6 text-base leading-none font-normal text-(--gray-t2) no-underline outline-none select-none data-[highlighted]:bg-(--gray-c1)"
                               >
                                 <For each={entry.breadcrumbs}>
                                   {(part, idx) => (
@@ -351,11 +351,11 @@ export function SearchDialog(props: SearchDialogProps): JSX.Element {
                 </div>
               </div>
 
-              <div class="flex shrink-0 items-center border-t border-(--gray-c1) py-2 pr-2 pl-4 text-sm leading-none text-(--gray-p1)">
+              <div class="flex shrink-0 items-center border-t border-(--color-border) py-2 pr-2 pl-4 text-sm leading-none text-(--gray-p1)">
                 <div class="flex items-center gap-3">
                   <kbd
                     aria-label="Enter"
-                    class="flex size-5 items-center justify-center rounded-sm border border-(--gray-c3) bg-(--gray-s2) text-xs text-(--gray-t1)"
+                    class="flex size-5 items-center justify-center border border-(--color-border) bg-(--gray-s2) text-xs text-(--gray-t1)"
                   >
                     <span aria-hidden="true" class="i-lucide:corner-down-left size-3" />
                   </kbd>

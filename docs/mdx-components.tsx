@@ -23,7 +23,7 @@ function HeadingLink(props: { id?: string; children?: JSX.Element }): JSX.Elemen
       {(id) => (
         <a
           href={`#${id()}`}
-          class="rounded-md text-inherit no-underline hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
+          class="text-inherit no-underline hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
         >
           {props.children}
         </a>
@@ -118,13 +118,13 @@ export const DOCS_MDX_COMPONENTS: MDXComponents = {
   kbd: (props: JSX.HTMLAttributes<HTMLElement>) => (
     <kbd
       {...props}
-      class="inline-flex items-center rounded-sm border border-(--color-border) bg-(--gray-s2) px-1.5 py-0.5 font-mono text-xs leading-none text-(--color-foreground)"
+      class="inline-flex items-center border border-(--color-border) bg-(--gray-s2) px-1.5 py-0.5 font-mono text-xs leading-none text-(--color-foreground)"
     />
   ),
   hr: (props: JSX.HTMLAttributes<HTMLHRElement>) => <hr {...props} class="docs-hr" />,
   code: (props: JSX.HTMLAttributes<HTMLElement>) => <code {...props} class="docs-inline-code" />,
   table: (props: JSX.HTMLAttributes<HTMLTableElement>) => (
-    <div class="my-5 overflow-x-auto rounded-xl border border-(--color-border)">
+    <div class="my-5 overflow-x-auto border border-(--color-border)">
       <table
         {...props}
         class="w-full border-separate border-spacing-0 text-left text-sm leading-5 text-(--gray-t1)"

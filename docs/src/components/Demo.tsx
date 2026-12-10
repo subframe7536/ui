@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createSignal, flush, onCleanup } from 'solid-js'
+import { Show, createSignal } from 'solid-js'
 
 export interface DemoProps {
   preview: JSX.Element
@@ -9,85 +9,12 @@ export interface DemoProps {
   children?: JSX.Element
 }
 
-const TRANSITION_MS = 260
-
-function getCollapsedHeightPx(): number {
-  if (typeof window === 'undefined') {
-    return 122
-  }
-  const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-  return (5.7 * 1.25 + 0.5) * rootFontSize
-}
-
 export function Demo(props: DemoProps): JSX.Element {
   const [open, setOpen] = createSignal(Boolean(props.defaultOpen))
-  const [animating, setAnimating] = createSignal(false)
   const [copied, setCopied] = createSignal(false)
 
-  let viewportRef: HTMLDivElement | undefined
-  let cleanupTransition: (() => void) | undefined
-
-  const finishTransition = () => {
-    cleanupTransition?.()
-    cleanupTransition = undefined
-    if (viewportRef) {
-      viewportRef.style.height = ''
-    }
-    setAnimating(false)
-  }
-
-  onCleanup(() => {
-    cleanupTransition?.()
-    cleanupTransition = undefined
-  })
-
   const handleToggle = () => {
-    const nextOpen = !open()
-    const el = viewportRef
-
-    if (
-      !el ||
-      typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      finishTransition()
-      setOpen(nextOpen)
-      return
-    }
-
-    cleanupTransition?.()
-    cleanupTransition = undefined
-
-    const startHeight = el.getBoundingClientRect().height
-    el.style.height = `${startHeight}px`
-    setAnimating(true)
-    setOpen(nextOpen)
-    flush()
-
-    const targetHeight = nextOpen
-      ? el.scrollHeight
-      : Math.min(el.scrollHeight, getCollapsedHeightPx())
-
-    if (Math.abs(targetHeight - startHeight) < 1) {
-      finishTransition()
-      return
-    }
-
-    // Commit start height before applying target height so the CSS transition triggers.
-    void el.getBoundingClientRect()
-    el.style.height = `${targetHeight}px`
-
-    const onEnd = (event: TransitionEvent) => {
-      if (event.target === el && event.propertyName === 'height') {
-        finishTransition()
-      }
-    }
-    const timer = window.setTimeout(finishTransition, TRANSITION_MS + 60)
-    el.addEventListener('transitionend', onEnd)
-    cleanupTransition = () => {
-      window.clearTimeout(timer)
-      el.removeEventListener('transitionend', onEnd)
-    }
+    setOpen((prev) => !prev)
   }
 
   const handleCopy = async () => {
@@ -104,13 +31,8 @@ export function Demo(props: DemoProps): JSX.Element {
   }
 
   return (
-    <div class="my-6 rounded-xl border border-(--color-border) bg-(--color-content)">
-      <div
-        class={[
-          'overflow-x-auto overscroll-x-contain rounded-t-xl bg-(--color-content) focus-visible:(outline-2 -outline-offset-1) focus-visible:outline-(--gray-t2)',
-          { 'rounded-b-xl': !props.children },
-        ]}
-      >
+    <div class="my-6 border border-(--color-border) bg-(--color-content)">
+      <div class="overflow-x-auto overscroll-x-contain bg-(--color-content) focus-visible:(outline-2 -outline-offset-1) focus-visible:outline-(--gray-t2)">
         <div class="flex min-h-36 min-w-fit items-center justify-center px-6 py-8 sm:px-8">
           {props.preview}
         </div>
@@ -138,14 +60,10 @@ export function Demo(props: DemoProps): JSX.Element {
           </Show>
         </div>
 
-        <div class="demo-code-container relative flex flex-col rounded-b-xl bg-(--gray-s1)">
+        <div class="demo-code-container relative flex flex-col bg-(--gray-s1)">
           <div
-            ref={(el) => {
-              viewportRef = el
-            }}
             data-open={open() ? '' : undefined}
-            data-animating={animating() ? '' : undefined}
-            class={['demo-code-viewport rounded-b-xl', open() ? 'pb-12' : 'demo-code-collapsed']}
+            class={['demo-code-viewport', open() ? 'pb-12' : 'demo-code-collapsed']}
           >
             {props.children}
           </div>

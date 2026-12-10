@@ -1,9 +1,12 @@
 import type { JSX } from '@solidjs/web'
 import type { MdxHeading } from 'solid-file-router/mdx'
-import { For, Show, createEffect, createSignal } from 'solid-js'
+import { Show, createEffect, createMemo } from 'solid-js'
 
 import { withBase } from '../base'
 import { getPrevNextNav } from '../nav'
+
+import { GridNode } from './DocsLayout'
+import { CompactOnThisPage, OnThisPage, toTocEntries, useDocsToc, useTableOfContents } from './Toc'
 
 export interface DocPageProps {
   routePath: string
@@ -27,9 +30,28 @@ function MarkdownIcon(props: JSX.SVGAttributes<SVGSVGElement>): JSX.Element {
   )
 }
 
+function BaseUiIcon(props: JSX.SVGAttributes<SVGSVGElement>): JSX.Element {
+  return (
+    <svg
+      width="17"
+      height="24"
+      viewBox="0 0 17 24"
+      fill="currentColor"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M9.5001 7.01537C9.2245 6.99837 9 7.22385 9 7.49999V23C13.4183 23 17 19.4183 17 15C17 10.7497 13.6854 7.27351 9.5001 7.01537Z" />
+      <path d="M8 9.8V12V23C3.58172 23 0 19.0601 0 14.2V12V1C4.41828 1 8 4.93989 8 9.8Z" />
+    </svg>
+  )
+}
+
 export function DocPage(props: DocPageProps): JSX.Element {
-  const [activeSlug, setActiveSlug] = createSignal('')
+  const docsToc = useDocsToc()
   const pager = () => getPrevNextNav(props.routePath)
+  const tocEntries = createMemo(() => toTocEntries(props.headings))
+  const { activeIds, primaryActiveId, progress } = useTableOfContents(tocEntries)
+
   const markdownHref = () => {
     const normalized = props.routePath.replace(/\/+$/, '')
     return normalized && normalized !== '/' ? withBase(`${normalized}.md`) : ''
@@ -46,103 +68,108 @@ export function DocPage(props: DocPageProps): JSX.Element {
   }
 
   createEffect(
-    () => props.headings ?? [],
-    (headings) => {
-      if (typeof window === 'undefined' || headings.length === 0) {
+    () => Boolean(docsToc),
+    (hasContext) => {
+      if (!hasContext || !docsToc) {
         return
       }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              setActiveSlug(entry.target.id)
-            }
-          }
-        },
-        { rootMargin: '-72px 0px -70% 0px', threshold: 0 },
-      )
-
-      for (const h of headings) {
-        const el = document.getElementById(h.slug)
-        if (el) {
-          observer.observe(el)
-        }
-      }
-
-      return () => observer.disconnect()
+      return docsToc.registerToc({
+        pageTitle: () => props.title,
+        entries: tocEntries,
+        activeIds,
+        primaryActiveId,
+        progress,
+      })
     },
   )
 
   return (
-    <div class="flex w-full items-start px-6 pt-6 pb-16 sm:px-10 md:px-12 lg:px-0 lg:pt-0">
-      <article class="mx-auto min-w-0 w-full max-w-3xl flex-1 lg:mx-0">
-        <header class="mb-6">
-          <h1 class="docs-h1">{props.title}</h1>
-          <Show when={props.description || markdownHref() || sourceHref() || props.baseUiHref}>
-            <div class="-mt-3 flex flex-col items-start gap-4 text-lg leading-7 text-(--gray-t1) [text-wrap:pretty]">
-              <Show when={props.description}>
-                <p class="m-0">{props.description}</p>
-              </Show>
-              <Show when={markdownHref() || sourceHref() || props.baseUiHref}>
-                <div class="flex max-w-full flex-wrap items-center gap-x-6 gap-y-0">
-                  <Show when={markdownHref()}>
-                    {(href) => (
+    <div class="flex min-h-[calc(100dvh-var(--header-height))] w-full items-stretch">
+      <article class="flex min-w-0 flex-1 flex-col">
+        <CompactOnThisPage
+          pageTitle={props.title}
+          entries={tocEntries()}
+          activeIds={activeIds}
+          primaryActiveId={primaryActiveId}
+          progress={progress}
+        />
+
+        <header class="relative border-b border-(--color-border) px-6 py-8 sm:px-10 md:px-12">
+          <GridNode class="-bottom-1 -left-1" />
+          <GridNode class="-bottom-1 -right-1" />
+
+          <div class="mx-auto w-full max-w-3xl min-[769px]:mx-0">
+            <h1 class="docs-h1">{props.title}</h1>
+            <Show when={props.description || markdownHref() || sourceHref() || props.baseUiHref}>
+              <div class="-mt-2 flex flex-col items-start gap-4 text-lg leading-7 text-(--gray-t1) [text-wrap:pretty]">
+                <Show when={props.description}>
+                  <p class="m-0">{props.description}</p>
+                </Show>
+                <Show when={markdownHref() || sourceHref() || props.baseUiHref}>
+                  <div class="flex max-w-full flex-wrap items-center gap-x-6 gap-y-0">
+                    <Show when={markdownHref()}>
+                      {(href) => (
+                        <a
+                          href={href()}
+                          rel="alternate external"
+                          type="text/markdown"
+                          aria-label="View markdown source"
+                          class="-mx-2 inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                        >
+                          <MarkdownIcon class="size-4 shrink-0 text-(--gray-t1)" />
+                          <span>View as Markdown</span>
+                        </a>
+                      )}
+                    </Show>
+                    <Show when={sourceHref()}>
+                      {(href) => (
+                        <a
+                          href={href()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="-mx-2 inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                        >
+                          <span class="i-lucide:github size-3.5 shrink-0 text-(--gray-t1)" />
+                          <span>View source</span>
+                        </a>
+                      )}
+                    </Show>
+                    <Show when={props.baseUiHref}>
                       <a
-                        href={href()}
-                        rel="alternate external"
-                        type="text/markdown"
-                        aria-label="View markdown source"
-                        class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
-                      >
-                        <MarkdownIcon class="size-4 translate-y-[3px] text-(--gray-t1)" />
-                        <span>View as Markdown</span>
-                      </a>
-                    )}
-                  </Show>
-                  <Show when={sourceHref()}>
-                    {(href) => (
-                      <a
-                        href={href()}
+                        href={props.baseUiHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                        class="-mx-2 inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                       >
-                        <span class="i-lucide:github size-3.5 translate-y-0.5 text-(--gray-t1)" />
-                        <span>View source</span>
+                        <BaseUiIcon class="h-3.5 w-4 shrink-0 text-(--gray-t1)" />
+                        <span>Base UI reference</span>
+                        <span class="i-lucide:arrow-up-right size-3.5 shrink-0 text-(--gray-t1)" />
                       </a>
-                    )}
-                  </Show>
-                  <Show when={props.baseUiHref}>
-                    <a
-                      href={props.baseUiHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="-mx-2 inline-flex shrink-0 items-baseline gap-1.5 rounded-sm px-2 py-1 text-sm leading-5 text-(--color-foreground) hover:(underline decoration-1 underline-offset-4) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
-                    >
-                      <span>Base UI reference</span>
-                      <span class="i-lucide:arrow-up-right size-3.5 translate-y-0.5 text-(--gray-t1)" />
-                    </a>
-                  </Show>
-                </div>
-              </Show>
-            </div>
-          </Show>
+                    </Show>
+                  </div>
+                </Show>
+              </div>
+            </Show>
+          </div>
         </header>
 
-        <div class="min-w-0">{props.children}</div>
+        <div class="flex-1 px-6 py-8 sm:px-10 md:px-12">
+          <div class="mx-auto min-w-0 w-full max-w-3xl min-[769px]:mx-0">{props.children}</div>
+        </div>
 
         <Show when={pager().prev || pager().next}>
           <nav
             aria-label="Pagination"
-            class="mt-14 grid grid-cols-1 gap-3 border-t border-(--color-border) pt-6 sm:grid-cols-2"
+            class="relative grid grid-cols-1 border-t border-(--color-border) sm:grid-cols-2"
           >
-            <div>
+            <GridNode class="-top-1 -left-1" />
+            <GridNode class="-top-1 -right-1" />
+            <div class="border-b border-(--color-border) sm:border-r sm:border-b-0">
               <Show when={pager().prev}>
                 {(prev) => (
                   <a
                     href={withBase(prev().href)}
-                    class="group flex flex-col rounded-xl border border-(--color-border) p-4 transition-colors hover:bg-(--gray-s2) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
+                    class="group flex h-full flex-col px-6 py-5 transition-colors hover:bg-(--gray-s2) sm:px-10 md:px-12 focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                   >
                     <span class="flex items-center gap-1 text-sm text-(--gray-t1)">
                       <span class="i-lucide:arrow-left size-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -160,7 +187,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
                 {(next) => (
                   <a
                     href={withBase(next().href)}
-                    class="group flex flex-col items-end rounded-xl border border-(--color-border) p-4 text-right transition-colors hover:bg-(--gray-s2) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
+                    class="group flex h-full flex-col items-end px-6 py-5 text-right transition-colors hover:bg-(--gray-s2) sm:px-10 md:px-12 focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                   >
                     <span class="flex items-center gap-1 text-sm text-(--gray-t1)">
                       <span>Next</span>
@@ -177,62 +204,7 @@ export function DocPage(props: DocPageProps): JSX.Element {
         </Show>
       </article>
 
-      <Show when={(props.headings?.length ?? 0) > 0}>
-        <div class="hidden w-(--sidebar-width) shrink-0 pl-8 xl:block">
-          <nav
-            aria-label="On this page"
-            class="docs-scroll fixed top-(--header-height) max-h-[calc(100dvh-var(--header-height))] w-[calc(var(--sidebar-width)-2rem)] overflow-y-auto pt-1 pb-6 text-sm leading-snug"
-          >
-            <ul class="flex flex-col items-start text-(--gray-t1)">
-              <li>
-                <a
-                  href="#"
-                  onClick={(event) => {
-                    if (
-                      event.metaKey ||
-                      event.ctrlKey ||
-                      event.shiftKey ||
-                      event.altKey ||
-                      event.button !== 0
-                    ) {
-                      return
-                    }
-                    event.preventDefault()
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                    window.history.replaceState(
-                      null,
-                      '',
-                      window.location.pathname + window.location.search,
-                    )
-                  }}
-                  class="inline-flex rounded-md px-2 py-1 text-(--gray-t1) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
-                >
-                  (Top)
-                </a>
-              </li>
-              <For each={props.headings}>
-                {(heading) => {
-                  const isActive = () => activeSlug() === heading.slug
-                  return (
-                    <li class={heading.depth === 3 ? 'pl-3' : ''}>
-                      <a
-                        href={`#${heading.slug}`}
-                        class={
-                          isActive()
-                            ? 'inline-flex rounded-md px-2 py-1 font-medium text-(--color-foreground) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)'
-                            : 'inline-flex rounded-md px-2 py-1 text-(--gray-t1) hover:(underline decoration-1 underline-offset-2) hover:decoration-(--gray-p1) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)'
-                        }
-                      >
-                        {heading.text}
-                      </a>
-                    </li>
-                  )
-                }}
-              </For>
-            </ul>
-          </nav>
-        </div>
-      </Show>
+      <OnThisPage entries={tocEntries()} activeIds={activeIds} primaryActiveId={primaryActiveId} />
     </div>
   )
 }
