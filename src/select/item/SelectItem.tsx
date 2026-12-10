@@ -339,37 +339,14 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
 
   return (
     <SelectItemProvider value={providerValue}>
-      {visible ? (
-        <Show when={visible?.()}>
-          <Render
-            defaultTag="div"
-            state={state}
-            role="option"
-            aria-selected={selected() ? 'true' : 'false'}
-            aria-disabled={disabled() ? 'true' : undefined}
-            tabindex={-1}
-            data-selected={selected()}
-            data-highlighted={highlighted()}
-            data-disabled={disabled()}
-            {...rest}
-            id={id()}
-            ref={[props.ref, bindRef]}
-            onMouseDown={handleMouseDown}
-            onFocus={handleFocus}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-            onClick={handleClick}
-          />
-        </Show>
-      ) : (
+      <Show when={visible?.() ?? true}>
         <Render
           defaultTag="div"
           state={state}
           role="option"
           aria-selected={selected() ? 'true' : 'false'}
           aria-disabled={disabled() ? 'true' : undefined}
-          tabindex={highlighted() ? 0 : -1}
+          tabindex={filterCtx ? -1 : highlighted() ? 0 : -1}
           data-selected={selected()}
           data-highlighted={highlighted()}
           data-disabled={disabled()}
@@ -383,7 +360,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           onPointerLeave={handlePointerLeave}
           onClick={handleClick}
         />
-      )}
+      </Show>
     </SelectItemProvider>
   )
 }
