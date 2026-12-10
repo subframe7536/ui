@@ -1,0 +1,1 @@
+import{Yn as e}from"./DocsLayout-BQiaZr1a.js";function t(t){return e({defaultTag:`p`,idPrefix:`dialog-description`,getContextId:e=>e.descriptionId,setContextId:(e,t)=>e.setDescriptionId(t),props:t})}export{t};
