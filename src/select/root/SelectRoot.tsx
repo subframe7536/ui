@@ -245,7 +245,6 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     },
   })
 
-  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
   const preventUnmountFlag = new WeakSet<SelectRootOpenChangeEventDetails>()
 
   const [open, setOpenState] = createControllableValue<boolean, SelectRootOpenChangeEventDetails>({
@@ -256,11 +255,9 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     },
   })
 
-  createEffect(open, (isOpen) => {
-    if (isOpen) {
-      setUnmountPrevented(false)
-    }
-  })
+  const [unmountPrevented, setUnmountPrevented] = createSignal<boolean>((prev) =>
+    open() || prev === undefined ? false : prev,
+  )
 
   const transition = createTransitionStatus({
     open,

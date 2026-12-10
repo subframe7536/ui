@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit } from 'solid-js'
+import { createEffect, omit, onSettled } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { Render } from '../../internals/render'
@@ -23,15 +23,12 @@ const LIST_FUNCTIONAL_STYLES: JSX.CSSProperties = {
  */
 export function SelectList(props: SelectListProps): JSX.Element {
   const ctx = useSelectContext()
-  createEffect(
-    () => true,
-    () => {
-      ctx.setHasExplicitList(true)
-      return () => {
-        ctx.setHasExplicitList(false)
-      }
-    },
-  )
+  onSettled(() => {
+    ctx.setHasExplicitList(true)
+    return () => {
+      ctx.setHasExplicitList(false)
+    }
+  })
 
   const listRef = createElementSetterRef(ctx.setListElement)
 
