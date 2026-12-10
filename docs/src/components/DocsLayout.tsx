@@ -60,7 +60,7 @@ function SidebarNav(props: { onNavigate?: () => void }): JSX.Element {
                       rel={item.external ? 'external' : undefined}
                       onClick={() => props.onNavigate?.()}
                       data-active={!item.external && isCurrent(item.href) ? '' : undefined}
-                      class="-ml-2 block grow border-l-2 border-transparent px-2.5 py-1.5 font-normal text-(--color-foreground) select-none transition-colors hover:bg-(--gray-s2) data-[active]:(border-(--color-foreground) bg-(--gray-c1) font-medium) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
+                      class="-ml-2 block grow border-l-2 border-transparent px-2.5 py-1.5 font-normal text-(--gray-t1) select-none transition-colors hover:text-(--color-foreground) data-[active]:(border-(--color-foreground) font-medium text-(--color-foreground)) focus-visible:(z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)"
                     >
                       <span>{item.title}</span>
                       <Show when={item.badge}>

@@ -369,7 +369,7 @@ function KeyValueReferenceTable(props: {
           {(row) => (
             <details class="ref-accordion-item border-b border-(--color-border) last:border-b-0">
               <summary class="grid min-h-10 w-full cursor-default grid-cols-[1fr_2.5rem] items-center bg-(--color-content) text-left hover:bg-(--color-trigger-hover) focus-visible:(relative z-1 outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)">
-                <div class="min-w-0 overflow-hidden truncate px-3 py-2">
+                <div class="min-w-0 break-all px-3 py-2">
                   <code class="font-mono text-sm leading-5 text-(--color-navy)">{row.name}</code>
                 </div>
                 <div class="flex items-center justify-center text-(--gray-t1)">
@@ -387,29 +387,9 @@ function KeyValueReferenceTable(props: {
               </summary>
 
               <div class="ref-accordion-panel overflow-hidden">
-                <dl class="m-0 flex flex-col gap-3 p-3 text-sm leading-5 text-(--gray-t1)">
-                  <div>
-                    <dt class="mb-1 flex items-start font-bold text-(--color-foreground)">
-                      {props.label}
-                    </dt>
-                    <dd class="m-0 break-all text-(--color-foreground)">
-                      <code class="font-mono text-sm leading-5 text-(--color-navy)">
-                        {row.name}
-                      </code>
-                    </dd>
-                  </div>
-
-                  <Show when={row.description}>
-                    <div class="border-t border-(--color-border) pt-3">
-                      <dt class="mb-1 flex items-start font-bold text-(--color-foreground)">
-                        Description
-                      </dt>
-                      <dd class="m-0 text-(--color-foreground) [text-wrap:pretty]">
-                        <InlineCodeText text={row.description} />
-                      </dd>
-                    </div>
-                  </Show>
-                </dl>
+                <div class="p-3 text-sm leading-5 text-(--color-foreground) [text-wrap:pretty]">
+                  <InlineCodeText text={row.description} />
+                </div>
               </div>
             </details>
           )}

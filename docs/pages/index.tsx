@@ -2,7 +2,6 @@ import type { JSX } from '@solidjs/web'
 import { defineRoute } from 'solid-file-router'
 import { For, createSignal } from 'solid-js'
 
-import { version } from '../../package.json'
 import { withBase } from '../src/base'
 import { BrandLogo, GridNode } from '../src/components/DocsLayout'
 import { ShowcaseGrid } from '../src/components/landing/ShowcaseGrid'
@@ -61,18 +60,12 @@ export default function LandingPage(): JSX.Element {
         <GridNode class="-bottom-1 -right-1" />
 
         <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <a
-            href="https://github.com/subframe7536/ui/releases"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mb-4 inline-flex items-center gap-1.5 border border-(--color-border) px-2.5 py-0.5 text-xs text-(--gray-t1) transition-colors hover:(border-(--gray-p1) underline underline-offset-4 decoration-1) hover:text-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
-          >
-            <span class="size-1.5 bg-(--green-t1)" />
-            <span class="font-mono">v{version}</span>
+          <div class="mb-4 inline-flex items-center gap-1.5 border border-(--color-border) px-2.5 py-0.5 text-xs text-(--gray-t1) select-none">
+            <span class="size-1.5 bg-(--poppy-t1)" />
+            <span class="font-mono text-(--color-foreground)">Beta</span>
             <span class="text-(--gray-p1)">/</span>
-            <span>SolidJS 2.0</span>
-            <span class="i-lucide:arrow-up-right size-3" />
-          </a>
+            <span>Work in progress for SolidJS 2.0</span>
+          </div>
 
           <h1 class="text-4xl font-bold tracking-tight text-(--color-foreground) sm:text-5xl sm:leading-tight [text-wrap:balance]">
             Unstyled UI components for SolidJS 2.0
