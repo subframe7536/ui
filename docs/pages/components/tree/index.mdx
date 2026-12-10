@@ -12,6 +12,7 @@ import { TreeDisabledDemo } from './demos/disabled'
 import { TreeExpandOnClickDemo } from './demos/expand-on-click'
 import { TreeLazyLoadDemo } from './demos/lazy-load'
 import { TreeMultipleDemo } from './demos/multiple'
+import { TreeVirtualizedDemo } from './demos/virtualized'
 
 <Demo preview={<TreeBasicDemo />} title="Tree.tsx" />
 
@@ -92,6 +93,12 @@ Provide `loadChildren` and `isItemLeaf` to load branch children asynchronously w
 Disable individual items via `item.disabled` (or `isItemDisabled`) or disable the entire tree with `disabled` on `Tree.Root`. Disabled items are skipped during keyboard navigation.
 
 <Demo preview={<TreeDisabledDemo />} title="TreeDisabled.tsx" />
+
+### Virtualized
+
+Set `virtualized` on `Tree.Root` and read `Tree.useFlattenedItems()` inside custom JSX children to render large trees with any external virtualizer (such as `@tanstack/virtual-core`). Use `onItemFocused` to scroll keyboard-focused items into view.
+
+<Demo preview={<TreeVirtualizedDemo />} title="TreeVirtualized.tsx" />
 
 ## API reference
 
