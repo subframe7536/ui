@@ -324,4 +324,51 @@ describe('<NavigationMenu.Trigger />', () => {
     flush()
     expect(screen.queryByTestId('content')).toBeNull()
   })
+
+  it('restores pointer-events and switches smoothly on horizontal hover between triggers', () => {
+    render(() => (
+      <NavigationMenu.Root delay={0} closeDelay={50}>
+        <NavigationMenu.List data-testid="list">
+          <NavigationMenu.Item value="overview">
+            <NavigationMenu.Trigger data-testid="t1">Overview</NavigationMenu.Trigger>
+            <NavigationMenu.Content data-testid="c1">Overview Panel</NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item value="handbook">
+            <NavigationMenu.Trigger data-testid="t2">Handbook</NavigationMenu.Trigger>
+            <NavigationMenu.Content data-testid="c2">Handbook Panel</NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+        <NavigationMenu.Portal>
+          <NavigationMenu.Positioner data-testid="positioner">
+            <NavigationMenu.Popup>
+              <NavigationMenu.Viewport />
+            </NavigationMenu.Popup>
+          </NavigationMenu.Positioner>
+        </NavigationMenu.Portal>
+      </NavigationMenu.Root>
+    ))
+
+    const list = screen.getByTestId('list')
+    const t1 = screen.getByTestId('t1')
+    const t2 = screen.getByTestId('t2')
+    t1.getBoundingClientRect = () => new DOMRect(0, 0, 100, 32)
+    t2.getBoundingClientRect = () => new DOMRect(100, 0, 100, 32)
+
+    fireEvent.mouseEnter(t1, { clientX: 50, clientY: 16 })
+    flush()
+    expect(screen.getByTestId('c1')).toBeTruthy()
+    const pos = screen.getByTestId('positioner')
+    pos.getBoundingClientRect = () => new DOMRect(0, 42, 400, 200)
+
+    // Leave horizontally across t1 toward t2: safe polygon should release pointer-events on list
+    fireEvent.mouseLeave(t1, { clientX: 101, clientY: 16 })
+    fireEvent.mouseMove(document, { clientX: 120, clientY: 16 })
+    expect(list.style.pointerEvents).toBe('')
+
+    // Hovering t2 via mousemove switches active item without closing
+    fireEvent.mouseMove(t2, { clientX: 125, clientY: 16 })
+    flush()
+    expect(screen.getByTestId('c2')).toBeTruthy()
+    expect(t2.getAttribute('aria-expanded')).toBe('true')
+  })
 })

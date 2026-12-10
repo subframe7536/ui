@@ -64,6 +64,7 @@ export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
       owner="Tooltip"
       open={ctx.open}
       instant={ctx.instantType}
+      disableStartingTransition={ctx.transitionStatus() === 'starting'}
       state={state}
       arrowProps={props}
     />

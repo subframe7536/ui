@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
 import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
-import { computeActivationDirection } from '../../internals/overlay/positioner'
+import { createPopupViewport } from '../../internals/overlay/popup-viewport'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
@@ -33,39 +33,29 @@ export interface TooltipViewportProps extends BaseUIComponentProps<'div', Toolti
 export function TooltipViewport(props: TooltipViewportProps): JSX.Element {
   const ctx = useTooltipRootContext()
   // Ensure Viewport is rendered inside Positioner (matching Base UI context requirement).
-  useOverlayPositionerContext('Tooltip')
+  const positioner = useOverlayPositionerContext('Tooltip')
 
-  const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
-
-  let lastTriggerId: string | null = untrack(ctx.activeTriggerId)
-
-  createEffect(
-    () => ({ id: ctx.activeTriggerId(), el: ctx.triggerElement(), isOpen: ctx.open() }),
-    ({ id, el, isOpen }) => {
-      if (!isOpen) {
-        setActivationDirection(undefined)
-        lastTriggerId = null
-        return
-      }
-      if (lastTriggerId !== null && id !== null && id !== lastTriggerId && el) {
-        const dir = computeActivationDirection(
-          untrack(ctx.previousTriggerRect),
-          el.getBoundingClientRect(),
-        )
-        setActivationDirection(dir)
-      }
-      lastTriggerId = id
-    },
-  )
+  const viewport = createPopupViewport({
+    open: ctx.open,
+    mounted: ctx.mounted,
+    activeTriggerId: ctx.activeTriggerId,
+    triggerElement: ctx.triggerElement,
+    previousTriggerRect: ctx.previousTriggerRect,
+    payload: ctx.payload,
+    popupElement: ctx.popupElement,
+    positionerElement: ctx.positionerElement,
+    side: positioner.side,
+    children: () => props.children,
+  })
 
   const rest = omit(props, 'ref', 'children')
 
   const state: TooltipViewportState = {
     get activationDirection() {
-      return activationDirection()
+      return viewport.activationDirection()
     },
     get transitioning() {
-      return false
+      return viewport.transitioning()
     },
     get instant() {
       return ctx.instantType()
@@ -76,12 +66,13 @@ export function TooltipViewport(props: TooltipViewportProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
-      data-activation-direction={activationDirection()}
+      data-activation-direction={viewport.activationDirection()}
+      data-transitioning={viewport.transitioning()}
       data-instant={ctx.instantType()}
       {...rest}
       ref={props.ref}
     >
-      <div data-current="">{props.children}</div>
+      {viewport.renderChildren()}
     </Render>
   )
 }

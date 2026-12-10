@@ -5,7 +5,7 @@ import { For } from 'solid-js'
 export function NavigationMenuNestedDemo() {
   return (
     <NavigationMenu.Root class="min-w-max text-neutral-950 dark:text-white">
-      <NavigationMenu.List class="relative flex gap-px">
+      <NavigationMenu.List class="relative flex">
         <NavigationMenu.Item>
           <NavigationMenu.Trigger class={triggerClassName}>
             Overview

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getSafeAreaPolygon, isPointInPolygon } from './safe-polygon'
+import { createSafePolygonMatcher, getSafeAreaPolygon, isPointInPolygon } from './safe-polygon'
 
 function rect(left: number, top: number, width: number, height: number): DOMRectReadOnly {
   return {
@@ -40,5 +40,55 @@ describe('safe-polygon', () => {
     expect(isPointInPolygon([185, 135], polygon)).toBe(true)
     expect(isPointInPolygon([240, 200], polygon)).toBe(true)
     expect(isPointInPolygon([50, 115], polygon)).toBe(false)
+  })
+
+  it('exits immediately on opposite-side leave or horizontal move outside tight cone', () => {
+    const anchor = rect(0, 0, 100, 32)
+    const floating = rect(0, 42, 400, 200)
+
+    // Leaving from the top (opposite side of bottom floating popup) exits immediately
+    const topLeave = createSafePolygonMatcher([50, 0])
+    expect(
+      topLeave.check({
+        clientX: 50,
+        clientY: -5,
+        isLeave: true,
+        isOverAnchor: false,
+        isOverFloating: false,
+        side: 'bottom',
+        anchorRect: anchor,
+        floatingRect: floating,
+      }).inside,
+    ).toBe(false)
+
+    // Leaving horizontally to the right onto a sibling trigger exits the tight cone
+    const rightLeave = createSafePolygonMatcher([101, 16])
+    expect(
+      rightLeave.check({
+        clientX: 120,
+        clientY: 16,
+        isLeave: false,
+        isOverAnchor: false,
+        isOverFloating: false,
+        side: 'bottom',
+        anchorRect: anchor,
+        floatingRect: floating,
+      }).inside,
+    ).toBe(false)
+
+    // Moving downward into the trough between anchor and floating stays inside
+    const downLeave = createSafePolygonMatcher([50, 32])
+    expect(
+      downLeave.check({
+        clientX: 50,
+        clientY: 37,
+        isLeave: false,
+        isOverAnchor: false,
+        isOverFloating: false,
+        side: 'bottom',
+        anchorRect: anchor,
+        floatingRect: floating,
+      }).inside,
+    ).toBe(true)
   })
 })

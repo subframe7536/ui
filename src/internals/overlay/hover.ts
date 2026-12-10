@@ -5,11 +5,13 @@ import { createTimeout } from '../timeout-manager'
 import type { Side } from '../types'
 
 import { containsComposed } from './dom'
-import { isPointerInSafeArea } from './safe-polygon'
+import { createSafePolygonMatcher, isPointerInSafeArea } from './safe-polygon'
 import type { Point } from './safe-polygon'
 
 export interface SafePolygonOptions {
   origin?: Point | undefined
+  initialEvent?: MouseEvent | undefined
+  restCloseMs?: number | undefined
   eventType?: 'mousemove' | 'pointermove'
   isActive: () => boolean
   getAnchor: () => HTMLElement | undefined
@@ -65,6 +67,7 @@ const INACTIVE_OUTSIDE_MASK: OutsideMaskState = { status: 'inactive' }
  */
 export function createHoverController(): HoverController {
   const timer = createTimeout()
+  const safePolygonRestTimer = createTimeout()
 
   let timerState: HoverTimerState = 'idle'
   let safePolygonState: SafePolygonState = IDLE_SAFE_POLYGON
@@ -76,6 +79,7 @@ export function createHoverController(): HoverController {
   }
 
   function stopSafePolygon(): void {
+    safePolygonRestTimer.clear()
     if (safePolygonState.status === 'tracking') {
       const { release } = safePolygonState
       safePolygonState = IDLE_SAFE_POLYGON
@@ -142,9 +146,12 @@ export function createHoverController(): HoverController {
       return
     }
 
-    const doc = anchor.ownerDocument
-    const eventType = options.eventType ?? 'mousemove'
-    const release = attachEventListener(doc, eventType, (event) => {
+    const matcher = options.origin ? createSafePolygonMatcher(options.origin) : undefined
+    const restCloseMs = options.restCloseMs
+
+    const handlePointerEvent = (event: MouseEvent): void => {
+      safePolygonRestTimer.clear()
+
       if (!options.isActive()) {
         stopSafePolygon()
         return
@@ -157,20 +164,44 @@ export function createHoverController(): HoverController {
       }
 
       const target = event.target as Node | null
-      const inside = options.isInsideTarget
-        ? options.isInsideTarget(target, currentAnchor, currentFloating)
-        : Boolean(
-            target &&
-            (containsComposed(currentAnchor, target) || containsComposed(currentFloating, target)),
-          )
+      const isLeave = event.type === 'mouseleave'
+      const isOverAnchor = Boolean(target && containsComposed(currentAnchor, target))
+      const isOverFloating = Boolean(target && containsComposed(currentFloating, target))
 
-      if (inside) {
-        stopSafePolygon()
-        options.onEnterInside?.()
-        return
+      if (!isLeave) {
+        const inside = options.isInsideTarget
+          ? options.isInsideTarget(target, currentAnchor, currentFloating)
+          : isOverAnchor || isOverFloating
+
+        if (inside) {
+          stopSafePolygon()
+          options.onEnterInside?.()
+          return
+        }
       }
 
-      if (
+      if (matcher) {
+        const result = matcher.check({
+          clientX: event.clientX,
+          clientY: event.clientY,
+          isLeave,
+          isOverAnchor,
+          isOverFloating,
+          side: options.getSide(),
+          anchorRect: currentAnchor.getBoundingClientRect(),
+          floatingRect: currentFloating.getBoundingClientRect(),
+        })
+
+        if (result.inside) {
+          if (!result.landed && restCloseMs !== undefined && restCloseMs > 0) {
+            safePolygonRestTimer.start(restCloseMs, () => {
+              stopSafePolygon()
+              options.onExitSafeArea(event)
+            })
+          }
+          return
+        }
+      } else if (
         isPointerInSafeArea(
           event,
           options.getSide(),
@@ -184,9 +215,17 @@ export function createHoverController(): HoverController {
 
       stopSafePolygon()
       options.onExitSafeArea(event)
-    })
+    }
+
+    const doc = anchor.ownerDocument
+    const eventType = options.eventType ?? 'mousemove'
+    const release = attachEventListener(doc, eventType, handlePointerEvent)
 
     safePolygonState = { status: 'tracking', release }
+
+    if (options.initialEvent) {
+      handlePointerEvent(options.initialEvent)
+    }
   }
 
   function blockOutsidePointerEvents(options: OutsidePointerMaskOptions): void {
@@ -210,6 +249,11 @@ export function createHoverController(): HoverController {
         const target = event.target as Node | null
         if (target && containsComposed(floatingElement, target)) {
           restoreOutsidePointerEvents()
+          return
+        }
+        // When `startSafePolygon` is actively tracking a `mouseleave` corridor, let it govern
+        // pointer-events restoration instead of a stale `mouseenter`-anchored fallback polygon.
+        if (safePolygonState.status === 'tracking') {
           return
         }
         const triggerRect = triggerElement.getBoundingClientRect()

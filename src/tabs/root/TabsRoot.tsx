@@ -147,10 +147,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
   const panelsCollection = createDomCollection<TabsPanelRegistration>()
 
   const [mountedTabPanels, setMountedTabPanels] = createSignal<Map<TabsTabValue, string>>(new Map())
-  const [tabActivationDirection, setTabActivationDirection] =
-    createSignal<TabsTabActivationDirection>('none')
 
-  let previousValue: TabsTabValue = untrack(value)
   let pendingDirection:
     | {
         from: TabsTabValue
@@ -159,6 +156,7 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         direction: TabsTabActivationDirection
       }
     | undefined
+  let suppressDirectionForValue: { value: TabsTabValue } | undefined
   let shouldNotifyInitialValueChange = !hasExplicitDefaultValueProp
   let shouldHonorDisabledDefaultValue = hasExplicitDefaultValueProp
   let didRegisterTabs = false
@@ -175,49 +173,70 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     return map
   })
 
-  createEffect(
-    () => ({
-      currentValue: value(),
-      currentOrientation: orientation(),
-      tabsByValue: tabByValueMap(),
-    }),
-    ({ currentValue, currentOrientation, tabsByValue }) => {
-      if (Object.is(previousValue, currentValue)) {
-        return
-      }
+  // Derive activation direction synchronously so Tabs.Panel sees the updated
+  // direction on its initial render alongside data-starting-style / data-ending-style.
+  const activationDirectionState = createMemo<{
+    previousValue: TabsTabValue
+    direction: TabsTabActivationDirection
+  }>((prev) => {
+    const currentValue = value()
+    const currentOrientation = orientation()
+    const tabsByValue = tabByValueMap()
 
-      let direction: TabsTabActivationDirection
-      if (
-        pendingDirection &&
-        Object.is(pendingDirection.from, previousValue) &&
-        Object.is(pendingDirection.to, currentValue) &&
-        pendingDirection.orientation === currentOrientation
-      ) {
-        direction = pendingDirection.direction
-        pendingDirection = undefined
-      } else {
-        pendingDirection = undefined
-        direction = computeActivationDirection(
-          previousValue,
-          currentValue,
-          currentOrientation,
-          tabsByValue,
-        )
+    if (!prev) {
+      return {
+        previousValue: currentValue,
+        direction: 'none',
       }
-      setTabActivationDirection(direction)
+    }
 
-      const incomplete =
-        previousValue !== undefined &&
-        previousValue !== null &&
-        currentValue !== undefined &&
-        currentValue !== null &&
-        untrack(() => tabsByValue.get(currentValue)?.element() ?? null) === null
-
-      if (!incomplete) {
-        previousValue = currentValue
+    if (suppressDirectionForValue && Object.is(suppressDirectionForValue.value, currentValue)) {
+      suppressDirectionForValue = undefined
+      pendingDirection = undefined
+      return {
+        previousValue: currentValue,
+        direction: 'none',
       }
-    },
-  )
+    }
+
+    if (Object.is(prev.previousValue, currentValue)) {
+      return prev
+    }
+
+    let direction: TabsTabActivationDirection
+    if (
+      pendingDirection &&
+      Object.is(pendingDirection.from, prev.previousValue) &&
+      Object.is(pendingDirection.to, currentValue) &&
+      pendingDirection.orientation === currentOrientation
+    ) {
+      direction = pendingDirection.direction
+      pendingDirection = undefined
+    } else {
+      pendingDirection = undefined
+      direction = computeActivationDirection(
+        prev.previousValue,
+        currentValue,
+        currentOrientation,
+        tabsByValue,
+      )
+    }
+
+    const incomplete =
+      prev.previousValue !== undefined &&
+      prev.previousValue !== null &&
+      currentValue !== undefined &&
+      currentValue !== null &&
+      untrack(() => tabsByValue.get(currentValue)?.element() ?? null) === null
+
+    return {
+      previousValue: incomplete ? prev.previousValue : currentValue,
+      direction,
+    }
+  })
+
+  const tabActivationDirection = (): TabsTabActivationDirection =>
+    activationDirectionState().direction
 
   const onValueChange = (
     newValue: TabsTabValue,
@@ -329,9 +348,8 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
         fallbackValue: TabsTabValue,
         fallbackReason: TabsRootChangeEventReason,
       ): void => {
-        previousValue = fallbackValue
+        suppressDirectionForValue = { value: fallbackValue }
         pendingDirection = undefined
-        setTabActivationDirection('none')
         setValue(() => fallbackValue)
         notifyAutomaticValueChange(fallbackValue, fallbackReason)
         shouldNotifyInitialValueChange = false

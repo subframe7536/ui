@@ -208,9 +208,10 @@ export function TooltipTrigger<Payload = unknown>(
     ctx.setPayload(untrack(() => props.payload))
     ctx.setCloseDelay(untrack(resolvedCloseDelay))
     ctx.setCloseOnClick(untrack(closeOnClick))
+    const isAlreadyOpen = untrack(ctx.open)
     if (reason === REASONS.triggerFocus) {
       ctx.setInstantType('focus')
-    } else if (providerCtx && untrack(providerCtx.activeId) !== null) {
+    } else if (!isAlreadyOpen && providerCtx && untrack(providerCtx.activeId) !== null) {
       ctx.setInstantType('delay')
     } else {
       ctx.setInstantType(undefined)

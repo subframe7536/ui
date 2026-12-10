@@ -548,6 +548,44 @@ export function NavigationMenuRoot<Value = any>(
     })
   }
 
+  const startHoverSafePolygon = (
+    triggerEl: HTMLElement,
+    floatingEl: HTMLElement,
+    side: Side,
+    leaveEvent: MouseEvent,
+    closeDelayMs: number,
+  ): void => {
+    hover.startSafePolygon({
+      origin: [leaveEvent.clientX, leaveEvent.clientY],
+      initialEvent: leaveEvent,
+      restCloseMs: 40,
+      isActive: () => untrack(open) && untrack(activeTriggerElement) === triggerEl,
+      getAnchor: () => triggerEl,
+      getFloating: () => untrack(positionerElement) ?? untrack(viewportElement) ?? floatingEl,
+      getSide: () => side,
+      isInsideTarget(target, anchor, floating) {
+        if (!target) {
+          return false
+        }
+        return (
+          containsComposed(anchor, target) ||
+          containsComposed(floating, target) ||
+          descendantContains(target)
+        )
+      },
+      onEnterInside() {
+        hover.cancelClose()
+        hover.restoreOutsidePointerEvents()
+      },
+      onExitSafeArea(exitEvent) {
+        hover.restoreOutsidePointerEvents()
+        if (untrack(open) && untrack(activeTriggerElement) === triggerEl) {
+          scheduleHoverClose(closeDelayMs, exitEvent, triggerEl)
+        }
+      },
+    })
+  }
+
   const onChildHoverEnter = (): void => {
     hover.cancelClose()
     parentRootContext?.onChildHoverEnter()
@@ -653,6 +691,7 @@ export function NavigationMenuRoot<Value = any>(
     cancelHoverOpen,
     scheduleHoverClose,
     cancelHoverClose,
+    startHoverSafePolygon,
     blockOutsidePointerEvents,
     restoreOutsidePointerEvents,
     registerChildRoot,

@@ -1,6 +1,6 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, omit } from 'solid-js'
+import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import {
@@ -115,6 +115,8 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const ctx = useTooltipRootContext()
   const portalCtx = useOverlayPortalContext('Tooltip')
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
+  const [positionedWhileMounted, setPositionedWhileMounted] = createSignal(false)
+  const hasPositioned = (): boolean => ctx.mounted() && positionedWhileMounted()
 
   const positionerRef = createElementSetterRef(ctx.setPositionerElement)
 
@@ -140,6 +142,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const positioner = useOverlayPositioner({
     mounted: ctx.mounted,
     floatingElement: el,
+    contentElement: ctx.popupElement,
     getReferenceElement,
     side: () => props.side,
     defaultSide: 'top',
@@ -154,10 +157,16 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
     disableAnchorTracking: () => props.disableAnchorTracking,
     sticky: () => props.sticky,
     hideWhenDetached: () => props.hideWhenDetached,
-    syncPositionerSizeVars: true,
     onPlacementChange(s, a) {
       ctx.setSide(s)
       ctx.setAlign(a)
+    },
+    onPositionedChange(isPositioned) {
+      if (isPositioned) {
+        setPositionedWhileMounted(true)
+      } else if (!untrack(ctx.mounted)) {
+        setPositionedWhileMounted(false)
+      }
     },
   })
 
@@ -172,11 +181,15 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const baseStyle = (): JSX.CSSProperties => {
     const pos = props.positionMethod ?? 'absolute'
     const pointerEvents = isInert() ? 'none' : undefined
+    const positioned = hasPositioned()
+    const disableTransition = !positioned || ctx.transitionStatus() === 'starting'
     return {
       position: pos,
       top: '0',
       left: '0',
-      ...(pointerEvents ? { 'pointer-events': pointerEvents } : {}),
+      ...(pointerEvents ? { 'pointer-events': pointerEvents } : undefined),
+      ...(!positioned ? { opacity: '0' } : undefined),
+      ...(disableTransition ? { transition: 'none' } : undefined),
     }
   }
 

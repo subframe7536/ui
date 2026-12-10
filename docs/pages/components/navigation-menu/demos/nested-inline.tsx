@@ -27,7 +27,7 @@ export function NavigationMenuNestedInlineDemo() {
 
   return (
     <NavigationMenu.Root class="min-w-max text-neutral-950 dark:text-white">
-      <NavigationMenu.List class="relative flex gap-px">
+      <NavigationMenu.List class="relative flex">
         <NavigationMenu.Item>
           <NavigationMenu.Trigger class={triggerClassName}>
             Product
@@ -43,7 +43,7 @@ export function NavigationMenuNestedInlineDemo() {
               defaultValue="developers"
             >
               <div class="grid grid-cols-1 overflow-hidden overflow-clip min-[700px]:grid-cols-[13rem_minmax(0,1fr)]">
-                <NavigationMenu.List class="m-0 flex list-none flex-row gap-1 overflow-x-auto p-2 min-[700px]:h-(--popup-height) min-[700px]:flex-col min-[700px]:gap-px min-[700px]:overflow-x-visible min-[700px]:overflow-y-clip min-[700px]:border-r min-[700px]:border-r-neutral-950 min-[700px]:transition-[height] min-[700px]:duration-(--duration) min-[700px]:ease-(--easing) dark:min-[700px]:border-r-white">
+                <NavigationMenu.List class="m-0 flex list-none flex-row gap-1 overflow-x-auto p-2 min-[700px]:h-(--popup-height) min-[700px]:flex-col min-[700px]:overflow-x-visible min-[700px]:overflow-y-clip min-[700px]:border-r min-[700px]:border-r-neutral-950 min-[700px]:transition-[height] min-[700px]:duration-(--duration) min-[700px]:ease-(--easing) dark:min-[700px]:border-r-white">
                   <For each={audienceMenus}>
                     {(menu) => (
                       <NavigationMenu.Item value={menu.value}>
