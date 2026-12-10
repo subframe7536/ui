@@ -1,1 +1,0 @@
-import{Mt as e,Q as t,rt as n}from"./base-C_4yHkp8.js";function r(e){let[r,i]=n(void 0);return t(r,t=>{if(t)return e(t)}),e=>{i(()=>e)}}function i(t,n){return r(r=>(t(r),()=>{n&&e(n)!==r||t(void 0)}))}function a(e,t){if(e){if(typeof e==`function`)e(t);else if(Array.isArray(e))for(let n=0;n<e.length;n+=1)a(e[n],t)}}export{i as n,a as r,r as t};
