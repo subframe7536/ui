@@ -1,9 +1,27 @@
 import type { JSX } from '@solidjs/web'
 import { Tree } from '@subf/ui/tree'
-import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from 'solid-js'
+import {
+  Virtualizer,
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
+} from '@tanstack/virtual-core'
+import type { VirtualItem } from '@tanstack/virtual-core'
+import {
+  For,
+  Match,
+  Show,
+  Switch,
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  flush,
+  onSettled,
+  reconcile,
+} from 'solid-js'
 
-import { createVirtualizer } from '../../../../src/utils/create-virtualizer'
-import type { VirtualizerHandle } from '../../../../src/utils/create-virtualizer'
+type DemoVirtualizer = ReturnType<typeof createVirtualizer>
 
 interface VirtualNode {
   id: string
@@ -22,7 +40,7 @@ const GROUPS: Array<VirtualNode> = Array.from({ length: 200 }, (_, group) => ({
 
 export function TreeVirtualizedDemo(): JSX.Element {
   const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-  let virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null = null
+  let virtualizer: DemoVirtualizer | null = null
 
   return (
     <div class="w-full max-w-xs space-y-2">
@@ -55,15 +73,14 @@ export function TreeVirtualizedDemo(): JSX.Element {
 
 function VirtualizedTreeBody(props: {
   scrollElement: () => HTMLDivElement | null
-  onVirtualizer: (virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null) => void
+  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
 }) {
   const flattened = createMemo(() => Tree.useFlattenedItems<VirtualNode>())
 
-  const virtualizer = createVirtualizer<HTMLDivElement, HTMLElement>({
+  const virtualizer = createVirtualizer({
     count: () => flattened().length,
     getScrollElement: () => props.scrollElement(),
     estimateSize: () => 28,
-    getItemKey: (index) => flattened()[index]?.value ?? index,
     overscan: 8,
   })
 
@@ -126,6 +143,86 @@ function VirtualizedTreeBody(props: {
       </For>
     </div>
   )
+}
+
+function createVirtualizer(options: {
+  count: () => number
+  getScrollElement: () => HTMLDivElement | null
+  estimateSize: () => number
+  overscan?: number
+  paddingStart?: number
+  paddingEnd?: number
+  scrollPaddingStart?: number
+  scrollPaddingEnd?: number
+}) {
+  const [mounted, setMounted] = createSignal(false)
+  const [virtualItems, setVirtualItems] = createStore<Array<VirtualItem>>([])
+  const [totalSize, setTotalSize] = createSignal(0)
+  let updating = false
+
+  const sync = (v: Virtualizer<HTMLDivElement, HTMLElement>) => {
+    setVirtualItems(reconcile(v.getVirtualItems(), 'index'))
+    setTotalSize(v.getTotalSize())
+  }
+
+  const instance = new Virtualizer<HTMLDivElement, HTMLElement>({
+    count: 0,
+    getScrollElement: () => null,
+    estimateSize: options.estimateSize,
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+  })
+
+  createEffect(
+    () => ({
+      count: options.count(),
+      scrollElement: mounted() ? options.getScrollElement() : null,
+    }),
+    ({ count, scrollElement }) => {
+      updating = true
+      instance.setOptions({
+        ...options,
+        count,
+        getScrollElement: () => scrollElement,
+        observeElementRect,
+        observeElementOffset,
+        scrollToFn: elementScroll,
+        onChange: (v) => {
+          if (!updating) {
+            sync(v)
+          }
+        },
+      })
+      if (scrollElement) {
+        instance._willUpdate()
+      }
+      updating = false
+      sync(instance)
+    },
+  )
+
+  onSettled(() => {
+    const cleanup = instance._didMount()
+    let active = true
+    queueMicrotask(() => {
+      if (active) {
+        flush(() => setMounted(true))
+      }
+    })
+    return () => {
+      active = false
+      cleanup()
+    }
+  })
+
+  return {
+    virtualItems,
+    totalSize,
+    count: options.count,
+    measureElement: (el: HTMLElement) => instance.measureElement(el),
+    scrollToIndex: instance.scrollToIndex.bind(instance),
+  }
 }
 
 function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
