@@ -214,7 +214,9 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
       root.setValue(
         itemVal,
         createChangeEventDetails(
-          event.type === 'mouseenter' ? REASONS.triggerHover : REASONS.triggerPress,
+          event.type === 'mouseenter' || event.type === 'mousemove'
+            ? REASONS.triggerHover
+            : REASONS.triggerPress,
           event,
           currentTarget,
         ),
@@ -223,7 +225,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
 
     const hoverPopup = untrack(hoverPopupElement)
     if (
-      event.type === 'mouseenter' &&
+      (event.type === 'mouseenter' || event.type === 'mousemove') &&
       pointerType !== 'touch' &&
       (!untrack(root.nested) || !untrack(root.positionerElement)) &&
       hoverPopup
@@ -334,7 +336,33 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
       return
     }
     if (untrack(root.openReason) === REASONS.triggerHover) {
-      root.scheduleHoverClose(untrack(root.closeDelay), event, event.currentTarget as HTMLElement)
+      const currentTarget = event.currentTarget as HTMLElement
+      const hoverPopup = untrack(hoverPopupElement)
+      if (hoverPopup && pointerType !== 'touch') {
+        root.startHoverSafePolygon(
+          currentTarget,
+          hoverPopup,
+          resolveSafePolygonSide(currentTarget, hoverPopup),
+          event,
+          untrack(root.closeDelay),
+        )
+      } else {
+        root.restoreOutsidePointerEvents()
+        root.scheduleHoverClose(untrack(root.closeDelay), event, currentTarget)
+      }
+    }
+  }
+
+  const handleMouseMove = (event: MouseEvent): void => {
+    if (untrack(disabled) || !untrack(hoverInteractionsEnabled) || pointerType === 'touch') {
+      return
+    }
+    if (untrack(root.open) && !untrack(isActiveItem)) {
+      lastEnterPoint =
+        event.clientX !== 0 || event.clientY !== 0 ? [event.clientX, event.clientY] : undefined
+      root.cancelHoverClose()
+      startStickIfOpenTimer()
+      handleOpenEvent(event)
     }
   }
 
@@ -430,6 +458,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
     'onClick',
     'onMouseEnter',
     'onMouseLeave',
+    'onMouseMove',
     'onPointerEnter',
     'onPointerDown',
     'onFocus',
@@ -468,6 +497,12 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps): JSX.El
             props.onMouseLeave,
             handleMouseLeave,
           ) as ElementPropsOf<'button'>['onMouseLeave']
+        }
+        onMouseMove={
+          composeHandlers(
+            props.onMouseMove,
+            handleMouseMove,
+          ) as ElementPropsOf<'button'>['onMouseMove']
         }
         onPointerEnter={
           composeHandlers(

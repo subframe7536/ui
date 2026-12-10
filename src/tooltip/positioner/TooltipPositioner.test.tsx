@@ -159,4 +159,21 @@ describe('<Tooltip.Positioner />', () => {
     expect(pos.hasAttribute('disableAnchorTracking')).toBe(false)
     expect(pos.hasAttribute('collisionAvoidance')).toBe(false)
   })
+
+  it('disables transition and hides opacity before initial positioning completes', () => {
+    render(() => (
+      <Tooltip.Root defaultOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner data-testid="positioner">
+            <Tooltip.Popup>Content</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+
+    const pos = screen.getByTestId('positioner')
+    expect(pos.style.transition).toBe('none')
+    expect(pos.style.opacity).toBe('0')
+  })
 })

@@ -163,6 +163,28 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
 
   onCleanup(cancelPendingTransition)
 
+  // Remount `[data-current]` on trigger switches while open so entering content always
+  // starts cleanly from `data-starting-style` (mirroring Base UI's `usePopupContentKey`).
+  const contentVersionState = createMemo<{
+    lastTriggerId: string | null
+    version: number
+  }>((prev) => {
+    const isOpen = options.open()
+    const id = options.activeTriggerId()
+
+    if (!isOpen) {
+      return { lastTriggerId: null, version: prev?.version ?? 1 }
+    }
+
+    if (prev && prev.lastTriggerId !== null && id !== null && id !== prev.lastTriggerId) {
+      return { lastTriggerId: id, version: prev.version + 1 }
+    }
+
+    return { lastTriggerId: id, version: prev?.version ?? 1 }
+  })
+
+  const contentVersion = (): number => contentVersionState().version
+
   const activationDirectionState = createMemo<{
     lastTriggerId: string | null
     direction: string | undefined
@@ -201,6 +223,42 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
       container.replaceChildren(...Array.from(node.childNodes))
     },
   )
+
+  const armContentCleanup = (token: number): void => {
+    const finishContent = (): void => {
+      if (token !== transitionToken) {
+        return
+      }
+      setPreviousContentNode(null)
+      setPreviousContentDimensions(null)
+    }
+
+    const animations = getFiniteAnimations([
+      untrack(currentContainerEl),
+      untrack(previousContainerEl),
+    ])
+    if (animations.length === 0) {
+      finishContent()
+      return
+    }
+    void Promise.allSettled(animations.map((a) => a.finished)).then(finishContent)
+  }
+
+  const armPopupResizeCleanup = (popupEl: HTMLElement, token: number): void => {
+    const finishResize = (): void => {
+      if (token !== transitionToken) {
+        return
+      }
+      setPopupCssSize(popupEl, 'auto')
+    }
+
+    const animations = getFiniteAnimations([popupEl])
+    if (animations.length === 0) {
+      finishResize()
+      return
+    }
+    void Promise.allSettled(animations.map((a) => a.finished)).then(finishResize)
+  }
 
   // Handle trigger transitions, snapshot capture, and popup/positioner auto-resize.
   createEffect(
@@ -258,22 +316,7 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
               }
               setShowStartingStyle(false)
               flush()
-              const animations = getFiniteAnimations([
-                untrack(currentContainerEl),
-                untrack(previousContainerEl),
-              ])
-              if (animations.length === 0) {
-                setPreviousContentNode(null)
-                setPreviousContentDimensions(null)
-                return
-              }
-              void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-                if (token !== transitionToken) {
-                  return
-                }
-                setPreviousContentNode(null)
-                setPreviousContentDimensions(null)
-              })
+              armContentCleanup(token)
             })
           } else {
             setShowStartingStyle(false)
@@ -336,14 +379,6 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
       setPositionerCssSize(positionerEl, newDimensions)
 
       const token = ++transitionToken
-      const finishTransition = (): void => {
-        if (token !== transitionToken) {
-          return
-        }
-        setPopupCssSize(popupEl, 'auto')
-        setPreviousContentNode(null)
-        setPreviousContentDimensions(null)
-      }
 
       if (typeof requestAnimationFrame === 'function') {
         activeRafId = requestAnimationFrame(() => {
@@ -355,20 +390,19 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
           setShowStartingStyle(false)
           flush()
 
-          const animations = getFiniteAnimations([
-            popupEl,
-            untrack(currentContainerEl),
-            untrack(previousContainerEl),
-          ])
-          if (animations.length === 0) {
-            finishTransition()
-            return
+          // Watch popup resize and content transition independently (mirroring Base UI's
+          // `usePopupAutoResize` and `usePopupViewport`) so `[data-previous]` unmounts as soon as
+          // content animations complete instead of waiting on unrelated popup size transitions.
+          armPopupResizeCleanup(popupEl, token)
+          if (startedContentTransition || untrack(previousContentNode) !== null) {
+            armContentCleanup(token)
           }
-          void Promise.allSettled(animations.map((a) => a.finished)).then(finishTransition)
         })
       } else {
         setShowStartingStyle(false)
-        finishTransition()
+        setPopupCssSize(popupEl, 'auto')
+        setPreviousContentNode(null)
+        setPreviousContentDimensions(null)
       }
 
       return () => {
@@ -405,13 +439,17 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
             data-ending-style={showStartingStyle() ? undefined : ''}
           />
         </Show>
-        <div
-          data-current=""
-          ref={setCurrentContainerEl}
-          data-starting-style={showStartingStyle() ? '' : undefined}
-        >
-          {options.children()}
-        </div>
+        <Show when={contentVersion()} keyed>
+          {() => (
+            <div
+              data-current=""
+              ref={setCurrentContainerEl}
+              data-starting-style={showStartingStyle() ? '' : undefined}
+            >
+              {options.children()}
+            </div>
+          )}
+        </Show>
       </>
     ),
   }

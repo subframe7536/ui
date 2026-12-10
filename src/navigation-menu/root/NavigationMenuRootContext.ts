@@ -79,6 +79,13 @@ export interface NavigationMenuRootContextValue<Value = any> {
   cancelHoverOpen: () => void
   scheduleHoverClose: (delayMs: number, event: MouseEvent, triggerEl?: Element) => void
   cancelHoverClose: () => void
+  startHoverSafePolygon: (
+    triggerEl: HTMLElement,
+    floatingEl: HTMLElement,
+    side: Side,
+    leaveEvent: MouseEvent,
+    closeDelayMs: number,
+  ) => void
   blockOutsidePointerEvents: (
     scopeElement: HTMLElement,
     triggerEl: HTMLElement,
