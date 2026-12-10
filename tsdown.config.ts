@@ -41,6 +41,7 @@ const componentEntries = {
   select: './src/select/index.ts',
   separator: './src/separator/index.ts',
   slider: './src/slider/index.ts',
+  stepper: './src/stepper/index.ts',
   switch: './src/switch/index.ts',
   tabs: './src/tabs/index.ts',
   toast: './src/toast/index.ts',
