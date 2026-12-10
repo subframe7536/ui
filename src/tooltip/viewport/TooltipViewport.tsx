@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
 import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { computeActivationDirection } from '../../internals/overlay/positioner'
@@ -35,28 +35,32 @@ export function TooltipViewport(props: TooltipViewportProps): JSX.Element {
   // Ensure Viewport is rendered inside Positioner (matching Base UI context requirement).
   useOverlayPositionerContext('Tooltip')
 
-  const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
+  const activationDirectionState = createMemo<{
+    lastTriggerId: string | null
+    direction: string | undefined
+  }>((prev) => {
+    const id = ctx.activeTriggerId()
+    const el = ctx.triggerElement()
+    const isOpen = ctx.open()
 
-  let lastTriggerId: string | null = untrack(ctx.activeTriggerId)
+    if (!isOpen) {
+      return { lastTriggerId: null, direction: undefined }
+    }
 
-  createEffect(
-    () => ({ id: ctx.activeTriggerId(), el: ctx.triggerElement(), isOpen: ctx.open() }),
-    ({ id, el, isOpen }) => {
-      if (!isOpen) {
-        setActivationDirection(undefined)
-        lastTriggerId = null
-        return
-      }
-      if (lastTriggerId !== null && id !== null && id !== lastTriggerId && el) {
-        const dir = computeActivationDirection(
-          untrack(ctx.previousTriggerRect),
-          el.getBoundingClientRect(),
-        )
-        setActivationDirection(dir)
-      }
-      lastTriggerId = id
-    },
-  )
+    const lastTriggerId = prev ? prev.lastTriggerId : id
+    let direction = prev?.direction
+
+    if (lastTriggerId !== null && id !== null && id !== lastTriggerId && el) {
+      direction = computeActivationDirection(
+        untrack(ctx.previousTriggerRect),
+        el.getBoundingClientRect(),
+      )
+    }
+
+    return { lastTriggerId: id, direction }
+  })
+
+  const activationDirection = (): string | undefined => activationDirectionState().direction
 
   const rest = omit(props, 'ref', 'children')
 

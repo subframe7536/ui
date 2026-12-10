@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { Show, createSignal, flush } from 'solid-js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Tabs, TabsPanelDataAttributes } from '../index'
 
@@ -220,5 +220,72 @@ describe('<Tabs.Panel />', () => {
     flush()
     expect(screen.queryByTestId('panel-1')).toBeNull()
     expect(screen.getByTestId('panel-2').hidden).toBe(true)
+  })
+
+  it('sets updated data-activation-direction synchronously when mounting entering panel', () => {
+    const mountSnapshots: Array<{
+      panel: string
+      direction: string | null
+      starting: boolean
+    }> = []
+
+    const recordMount = (panel: string) => (el: HTMLDivElement) => {
+      mountSnapshots.push({
+        panel,
+        direction: el.getAttribute(TabsPanelDataAttributes.activationDirection),
+        starting: el.hasAttribute(TabsPanelDataAttributes.startingStyle),
+      })
+    }
+
+    render(() => (
+      <Tabs.Root defaultValue="one">
+        <Tabs.List>
+          <Tabs.Tab value="one">One</Tabs.Tab>
+          <Tabs.Tab value="two">Two</Tabs.Tab>
+          <Tabs.Tab value="three">Three</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="one" ref={recordMount('one')}>
+          Panel 1
+        </Tabs.Panel>
+        <Tabs.Panel value="two" ref={recordMount('two')}>
+          Panel 2
+        </Tabs.Panel>
+        <Tabs.Panel value="three" ref={recordMount('three')}>
+          Panel 3
+        </Tabs.Panel>
+      </Tabs.Root>
+    ))
+
+    flush()
+    const [tab1, tab2, tab3] = screen.getAllByRole('tab')
+    for (const [el, left] of [
+      [tab1!, 0],
+      [tab2!, 100],
+      [tab3!, 200],
+    ] as const) {
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+        x: left,
+        y: 0,
+        left,
+        top: 0,
+        right: left + 100,
+        bottom: 40,
+        width: 100,
+        height: 40,
+        toJSON: () => ({}),
+      } as DOMRect)
+    }
+
+    mountSnapshots.length = 0
+
+    fireEvent.click(tab2!)
+    expect(mountSnapshots.at(-1)).toEqual({ panel: 'two', direction: 'right', starting: true })
+
+    fireEvent.click(tab3!)
+    expect(mountSnapshots.at(-1)).toEqual({ panel: 'three', direction: 'right', starting: true })
+
+    // Reversing direction should immediately mount with "left", not stale "right".
+    fireEvent.click(tab2!)
+    expect(mountSnapshots.at(-1)).toEqual({ panel: 'two', direction: 'left', starting: true })
   })
 })
