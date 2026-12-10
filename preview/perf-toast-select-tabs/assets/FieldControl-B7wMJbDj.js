@@ -1,1 +1,0 @@
-import{X as e}from"./base-Bh_RCagm.js";import{t}from"./Input-DswC34lx.js";function n(n){return e(t,n)}export{n as t};
