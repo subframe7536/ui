@@ -48,6 +48,76 @@ export type FileFieldRootRejectionReason = FileFieldRejectionReason
 
 export type FileFieldRootFileRejection = FileFieldRejection
 
+export type FileFieldRootAnnouncementEvent =
+  | {
+      type: 'add'
+      accepted: Array<File>
+      rejected: Array<FileFieldRejection>
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'reject'
+      accepted: Array<File>
+      rejected: Array<FileFieldRejection>
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'remove'
+      file: File
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'clear'
+      clearedCount: number
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+  | {
+      type: 'reset'
+      files: Array<File>
+      reason: FileFieldRootChangeEventReason
+    }
+
+function defaultGetAnnouncement(event: FileFieldRootAnnouncementEvent): string {
+  switch (event.type) {
+    case 'add': {
+      const firstAccepted = event.accepted[0]
+      const addedPart =
+        event.accepted.length === 1 && firstAccepted
+          ? `Added ${firstAccepted.name}.`
+          : `Added ${event.accepted.length} files.`
+      if (event.rejected.length > 0) {
+        const rejectedPart =
+          event.rejected.length === 1
+            ? '1 file rejected.'
+            : `${event.rejected.length} files rejected.`
+        return `${addedPart} ${rejectedPart}`
+      }
+      return addedPart
+    }
+    case 'reject': {
+      const firstRejected = event.rejected[0]
+      if (event.rejected.length === 1 && firstRejected) {
+        return firstRejected.message
+          ? `Rejected ${firstRejected.file.name}: ${firstRejected.message}.`
+          : `Rejected ${firstRejected.file.name}.`
+      }
+      return `${event.rejected.length} files rejected.`
+    }
+    case 'remove':
+      return `Removed ${event.file.name}.`
+    case 'clear':
+      return event.clearedCount === 1
+        ? 'Cleared 1 file.'
+        : `Cleared ${event.clearedCount} files.`
+    case 'reset':
+      return 'Reset file selection.'
+  }
+}
+
 export interface FileFieldRootState extends FieldRootState, Record<string, unknown> {
   /**
    * The currently selected files.
@@ -128,6 +198,13 @@ export interface FileFieldRootProps extends Omit<
    */
   multiple?: boolean | undefined
   /**
+   * Whether the user can select a directory instead of individual files.
+   * Applies `webkitdirectory` to the hidden file input and recursively traverses
+   * dropped directory entries when supported by the browser.
+   * @default false
+   */
+  directory?: boolean | undefined
+  /**
    * Maximum number of files allowed.
    */
   maxFiles?: number | undefined
@@ -149,6 +226,14 @@ export interface FileFieldRootProps extends Omit<
    * @default false
    */
   allowDuplicates?: boolean | undefined
+  /**
+   * Customizes the live-region announcement text produced for `FileField.Announcement`
+   * when files are added, rejected, removed, cleared, or reset.
+   * Return `null` or `''` to suppress an announcement.
+   */
+  getAnnouncement?:
+    | ((event: FileFieldRoot.AnnouncementEvent) => string | null | undefined)
+    | undefined
   /**
    * Whether the component should ignore user interaction.
    * @default false
@@ -193,6 +278,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
   const name = (): string | undefined => field.name() ?? props.name
   const form = (): string | undefined => props.form
   const multiple = (): boolean => Boolean(props.multiple)
+  const directory = (): boolean => Boolean(props.directory)
   const maxFiles = (): number | undefined => props.maxFiles
   const acceptString = (): string | undefined => normalizeAccept(props.accept)
   const acceptTokens = (): Array<string> => parseAcceptTokens(props.accept)
@@ -213,6 +299,9 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
   const [dragging, setDragging] = createSignal(false)
   const [dragValid, setDragValid] = createSignal(false)
   const [dragInvalid, setDragInvalid] = createSignal(false)
+  const [announcement, setAnnouncement] = createSignal('')
+  const [announcementEvent, setAnnouncementEvent] =
+    createSignal<FileFieldRootAnnouncementEvent | null>(null)
 
   const [rootElement, setRootElement] = createSignal<HTMLDivElement | null>(null)
   const [inputElement, setInputElementSignal] = createSignal<HTMLInputElement | null>(null)
@@ -220,6 +309,14 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
   let controlEl: HTMLElement | null = null
 
   const empty = (): boolean => files().length === 0
+
+  const announce = (event: FileFieldRootAnnouncementEvent): void => {
+    setAnnouncementEvent(event)
+    const message = props.getAnnouncement
+      ? props.getAnnouncement(event)
+      : defaultGetAnnouncement(event)
+    setAnnouncement(message ?? '')
+  }
 
   const setDragState = (
     nextDragging: boolean,
@@ -252,6 +349,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     const { accepted, rejected, nextFiles } = validateFiles(incomingFiles, currentFiles, {
       accept: props.accept,
       multiple: props.multiple,
+      directory: props.directory,
       maxFiles: props.maxFiles,
       maxSize: props.maxSize,
       minSize: props.minSize,
@@ -267,6 +365,23 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
 
     if (accepted.length > 0 && !eventDetails.isCanceled) {
       setFiles(nextFiles, eventDetails)
+      if (!eventDetails.isCanceled) {
+        announce({
+          type: 'add',
+          accepted,
+          rejected,
+          files: untrack(files),
+          reason,
+        })
+      }
+    } else if (rejected.length > 0 && !eventDetails.isCanceled) {
+      announce({
+        type: 'reject',
+        accepted: [],
+        rejected,
+        files: untrack(files),
+        reason,
+      })
     }
   }
 
@@ -289,6 +404,14 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     const nextFiles = currentFiles.filter((_, i) => i !== index)
     const eventDetails = createChangeEventDetails(reason, event, trigger)
     setFiles(nextFiles, eventDetails)
+    if (!eventDetails.isCanceled) {
+      announce({
+        type: 'remove',
+        file: fileToRemove,
+        files: untrack(files),
+        reason,
+      })
+    }
   }
 
   const clearFiles = (
@@ -307,6 +430,14 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
 
     const eventDetails = createChangeEventDetails(reason, event, trigger)
     setFiles([], eventDetails)
+    if (!eventDetails.isCanceled) {
+      announce({
+        type: 'clear',
+        clearedCount: currentFiles.length,
+        files: untrack(files),
+        reason,
+      })
+    }
   }
 
   useRegisterFieldControl({
@@ -338,6 +469,11 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
         formContext.clearErrors(untrack(name))
         field.setDirty(false)
         field.setTouched(false)
+        announce({
+          type: 'reset',
+          files: untrack(files),
+          reason: 'form-reset',
+        })
       }
     },
     form,
@@ -379,7 +515,10 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     acceptString,
     acceptTokens,
     multiple,
+    directory,
     maxFiles,
+    announcement,
+    announcementEvent,
     openFilePicker,
     addFiles,
     removeFile,
@@ -404,11 +543,13 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     'onFileReject',
     'accept',
     'multiple',
+    'directory',
     'maxFiles',
     'maxSize',
     'minSize',
     'validate',
     'allowDuplicates',
+    'getAnnouncement',
     'disabled',
     'readOnly',
     'required',
@@ -471,4 +612,5 @@ export namespace FileFieldRoot {
   export type ChangeEventDetails = FileFieldRootChangeEventDetails
   export type RejectionReason = FileFieldRootRejectionReason
   export type FileRejection = FileFieldRootFileRejection
+  export type AnnouncementEvent = FileFieldRootAnnouncementEvent
 }

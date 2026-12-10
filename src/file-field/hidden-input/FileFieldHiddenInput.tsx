@@ -112,6 +112,23 @@ export function FileFieldHiddenInput(props: FileFieldHiddenInputProps): JSX.Elem
     },
   )
 
+  createEffect(
+    () => [inputEl(), root.directory()] as const,
+    ([input, isDirectory]) => {
+      if (!input) {
+        return
+      }
+      input.webkitdirectory = isDirectory
+      if (isDirectory) {
+        input.setAttribute('webkitdirectory', '')
+        input.setAttribute('directory', '')
+      } else {
+        input.removeAttribute('webkitdirectory')
+        input.removeAttribute('directory')
+      }
+    },
+  )
+
   const handleChange = (event: Event): void => {
     const input = event.currentTarget as HTMLInputElement
     const selectedFiles = input.files ? Array.from(input.files) : []

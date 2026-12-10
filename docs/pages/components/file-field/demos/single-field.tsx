@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { Field } from '@subf/ui/field'
 import { FileField } from '@subf/ui/file-field'
-import { For, Show, createSignal } from 'solid-js'
+import { Show, createSignal } from 'solid-js'
 
 const MAX_BYTES = 2 * 1024 * 1024
 
@@ -39,6 +39,7 @@ export function FileFieldSingleFieldDemo() {
         class="flex flex-col gap-2"
       >
         <FileField.HiddenInput />
+        <FileField.Announcement />
         <div class="flex items-center gap-2">
           <FileField.Trigger class="inline-flex h-8 cursor-pointer items-center gap-1.5 border border-neutral-950 bg-white px-3 text-sm font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white">
             <PaperclipIcon class="size-3.5" />
@@ -50,27 +51,23 @@ export function FileFieldSingleFieldDemo() {
         </div>
 
         <FileField.ItemList class="m-0 list-none p-0 empty:hidden">
-          {(files) => (
-            <For each={files}>
-              {(file) => (
-                <FileField.Item
-                  file={file}
-                  class="flex items-center gap-2.5 border border-neutral-300 bg-white px-2.5 py-2 dark:border-neutral-700 dark:bg-neutral-950"
-                >
-                  <FileField.ItemPreview class="size-8 shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 [&_img]:size-full [&_img]:object-cover" />
-                  <div class="flex min-w-0 flex-1 flex-col">
-                    <FileField.ItemName class="truncate text-sm text-neutral-950 dark:text-white" />
-                    <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
-                  </div>
-                  <FileField.ItemDelete
-                    aria-label={`Remove ${file.name}`}
-                    class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
-                  >
-                    Remove
-                  </FileField.ItemDelete>
-                </FileField.Item>
-              )}
-            </For>
+          {(file) => (
+            <FileField.Item
+              file={file}
+              class="flex items-center gap-2.5 border border-neutral-300 bg-white px-2.5 py-2 dark:border-neutral-700 dark:bg-neutral-950"
+            >
+              <FileField.ItemPreview class="size-8 shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 [&_img]:size-full [&_img]:object-cover" />
+              <div class="flex min-w-0 flex-1 flex-col">
+                <FileField.ItemName class="truncate text-sm text-neutral-950 dark:text-white" />
+                <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+              </div>
+              <FileField.ItemDelete
+                aria-label={`Remove ${file.name}`}
+                class="inline-flex h-6 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-none bg-transparent px-1.5 text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+              >
+                Remove
+              </FileField.ItemDelete>
+            </FileField.Item>
           )}
         </FileField.ItemList>
       </FileField.Root>

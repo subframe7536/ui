@@ -38,9 +38,21 @@ export interface FileFieldRootContextValue {
    */
   multiple: Accessor<boolean>
   /**
+   * Whether directory selection and recursive folder drops are enabled.
+   */
+  directory: Accessor<boolean>
+  /**
    * Maximum number of allowed files, if configured.
    */
   maxFiles: Accessor<number | undefined>
+  /**
+   * Latest screen-reader announcement text produced by file field actions.
+   */
+  announcement: Accessor<string>
+  /**
+   * Structured payload for the latest announcement event, or `null` before any action.
+   */
+  announcementEvent: Accessor<FileFieldRoot.AnnouncementEvent | null>
   /**
    * Opens the native file picker dialog by clicking the hidden `<input type="file">`.
    */

@@ -17,6 +17,8 @@ import { FileFieldSingleFieldDemo } from './demos/single-field'
 - **Native form participation**: Include `FileField.HiddenInput` inside `FileField.Root` so selected files stay synchronized with a visually hidden `<input type="file">` for native `<form>` submission and `form.reset()`.
 - **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
 - **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
+- **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
+- **Screen-reader announcements**: Include `FileField.Announcement` inside `FileField.Root` to politely announce file additions, rejections, removals, clears, and resets, or customize messages via `getAnnouncement`.
 
 ## Anatomy
 
@@ -24,26 +26,22 @@ Import the component parts and assemble them inside `FileField.Root`:
 
 ```tsx title="Anatomy"
 import { FileField } from '@subf/ui/file-field'
-import { For } from 'solid-js'
 
 export default () => (
   <FileField.Root multiple>
     <FileField.HiddenInput />
+    <FileField.Announcement />
     <FileField.Dropzone>
       <FileField.Trigger>Choose files</FileField.Trigger>
     </FileField.Dropzone>
     <FileField.ItemList>
-      {(files) => (
-        <For each={files}>
-          {(file) => (
-            <FileField.Item file={file}>
-              <FileField.ItemPreview />
-              <FileField.ItemName />
-              <FileField.ItemSize />
-              <FileField.ItemDelete>Remove</FileField.ItemDelete>
-            </FileField.Item>
-          )}
-        </For>
+      {(file) => (
+        <FileField.Item file={file}>
+          <FileField.ItemPreview />
+          <FileField.ItemName />
+          <FileField.ItemSize />
+          <FileField.ItemDelete>Remove</FileField.ItemDelete>
+        </FileField.Item>
       )}
     </FileField.ItemList>
     <FileField.Clear>Clear</FileField.Clear>
@@ -82,6 +80,10 @@ import { TypesFileField } from './types'
 ### Clear
 
 <TypesFileField.Clear />
+
+### Announcement
+
+<TypesFileField.Announcement />
 
 ### ItemList
 

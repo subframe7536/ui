@@ -24,6 +24,7 @@ export interface FileFieldRejection {
 export interface ValidateFilesOptions {
   accept?: string | ReadonlyArray<string> | undefined
   multiple?: boolean | undefined
+  directory?: boolean | undefined
   maxFiles?: number | undefined
   maxSize?: number | undefined
   minSize?: number | undefined
@@ -146,7 +147,8 @@ export function isDuplicateFile(a: File, b: File): boolean {
     (a.name === b.name &&
       a.size === b.size &&
       a.lastModified === b.lastModified &&
-      a.type === b.type)
+      a.type === b.type &&
+      (a.webkitRelativePath || '') === (b.webkitRelativePath || ''))
   )
 }
 
@@ -177,14 +179,16 @@ export function validateFiles(
   options: ValidateFilesOptions,
 ): ValidateFilesResult {
   const multiple = Boolean(options.multiple)
+  const directory = Boolean(options.directory)
   const allowDuplicates = Boolean(options.allowDuplicates)
   const acceptTokens = parseAcceptTokens(options.accept)
   const baseFiles = multiple ? existingFiles : []
-  const effectiveMaxFiles = multiple
-    ? options.maxFiles
-    : options.maxFiles !== undefined
-      ? Math.min(options.maxFiles, 1)
-      : 1
+  const effectiveMaxFiles =
+    multiple || directory
+      ? options.maxFiles
+      : options.maxFiles !== undefined
+        ? Math.min(options.maxFiles, 1)
+        : 1
 
   const accepted: Array<File> = []
   const rejected: Array<FileFieldRejection> = []

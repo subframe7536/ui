@@ -15,6 +15,107 @@ import { matchesDraggedItemType } from '../utils/validate'
 
 const INTERACTIVE_SELECTOR = 'button,input,select,textarea,a[href],label,[role="button"]'
 
+interface WebkitFileSystemEntry {
+  isFile: boolean
+  isDirectory: boolean
+  fullPath?: string
+}
+
+interface WebkitFileSystemFileEntry extends WebkitFileSystemEntry {
+  isFile: true
+  isDirectory: false
+  file: (successCallback: (file: File) => void, errorCallback?: (error: unknown) => void) => void
+}
+
+interface WebkitFileSystemDirectoryReader {
+  readEntries: (
+    successCallback: (entries: Array<WebkitFileSystemEntry>) => void,
+    errorCallback?: (error: unknown) => void,
+  ) => void
+}
+
+interface WebkitFileSystemDirectoryEntry extends WebkitFileSystemEntry {
+  isFile: false
+  isDirectory: true
+  createReader: () => WebkitFileSystemDirectoryReader
+}
+
+interface DataTransferItemWithEntry extends DataTransferItem {
+  webkitGetAsEntry?: () => WebkitFileSystemEntry | null
+}
+
+function readAllDirectoryEntries(
+  reader: WebkitFileSystemDirectoryReader,
+): Promise<Array<WebkitFileSystemEntry>> {
+  return new Promise((resolve) => {
+    const all: Array<WebkitFileSystemEntry> = []
+    const readBatch = (): void => {
+      reader.readEntries(
+        (batch) => {
+          if (batch.length === 0) {
+            resolve(all)
+            return
+          }
+          all.push(...batch)
+          readBatch()
+        },
+        () => resolve(all),
+      )
+    }
+    readBatch()
+  })
+}
+
+async function collectFilesFromEntry(entry: WebkitFileSystemEntry): Promise<Array<File>> {
+  if (entry.isFile) {
+    const fileEntry = entry as WebkitFileSystemFileEntry
+    return new Promise((resolve) => {
+      fileEntry.file(
+        (file) => {
+          if (fileEntry.fullPath && !file.webkitRelativePath) {
+            try {
+              Object.defineProperty(file, 'webkitRelativePath', {
+                value: fileEntry.fullPath.replace(/^\/+/, ''),
+                configurable: true,
+              })
+            } catch {
+              // Ignore if webkitRelativePath is non-configurable.
+            }
+          }
+          resolve([file])
+        },
+        () => resolve([]),
+      )
+    })
+  }
+
+  if (entry.isDirectory) {
+    const dirEntry = entry as WebkitFileSystemDirectoryEntry
+    const children = await readAllDirectoryEntries(dirEntry.createReader())
+    const nested = await Promise.all(children.map((child) => collectFilesFromEntry(child)))
+    return nested.flat()
+  }
+
+  return []
+}
+
+function getDroppedEntries(dataTransfer: DataTransfer | null): Array<WebkitFileSystemEntry> {
+  if (!dataTransfer?.items) {
+    return []
+  }
+  const entries: Array<WebkitFileSystemEntry> = []
+  for (const item of Array.from(dataTransfer.items) as Array<DataTransferItemWithEntry>) {
+    if (item.kind !== 'file' || typeof item.webkitGetAsEntry !== 'function') {
+      continue
+    }
+    const entry = item.webkitGetAsEntry()
+    if (entry) {
+      entries.push(entry)
+    }
+  }
+  return entries
+}
+
 function isDragEventWithFiles(event: DragEvent): boolean {
   const dt = event.dataTransfer
   if (!dt) {
@@ -151,9 +252,11 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
       }
 
       const multiple = untrack(root.multiple)
+      const directory = untrack(root.directory)
       const maxFiles = untrack(root.maxFiles)
       const existingCount = multiple ? untrack(root.files).length : 0
-      const effectiveMax = multiple ? maxFiles : maxFiles !== undefined ? Math.min(maxFiles, 1) : 1
+      const effectiveMax =
+        multiple || directory ? maxFiles : maxFiles !== undefined ? Math.min(maxFiles, 1) : 1
 
       if (effectiveMax !== undefined && existingCount + fileItems.length > effectiveMax) {
         return { valid: false, invalid: true }
@@ -222,9 +325,23 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
       return
     }
 
+    const triggerEl = event.currentTarget as Element
+    if (untrack(root.directory)) {
+      const entries = getDroppedEntries(event.dataTransfer)
+      if (entries.some((entry) => entry.isDirectory)) {
+        void Promise.all(entries.map((entry) => collectFilesFromEntry(entry))).then((groups) => {
+          const extractedFiles = groups.flat()
+          if (extractedFiles.length > 0) {
+            root.addFiles(extractedFiles, 'drop', event, triggerEl)
+          }
+        })
+        return
+      }
+    }
+
     const droppedFiles = event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : []
     if (droppedFiles.length > 0) {
-      root.addFiles(droppedFiles, 'drop', event, event.currentTarget as Element)
+      root.addFiles(droppedFiles, 'drop', event, triggerEl)
     }
   }
 

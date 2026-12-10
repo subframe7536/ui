@@ -1,5 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
+import type { Accessor } from 'solid-js'
+import { For, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -25,14 +26,14 @@ export interface FileFieldItemListProps extends Omit<
   'children'
 > {
   /**
-   * The list items, or a render function receiving the current array of selected `File` objects.
+   * The list items, or a render function called for each selected `File` with `(file, index)`.
    */
-  children?: JSX.Element | ((files: Array<File>) => JSX.Element)
+  children?: JSX.Element | ((file: File, index: Accessor<number>) => JSX.Element)
 }
 
 /**
  * A list container for displaying selected files.
- * Supports either standard children or a function child `(files) => JSX.Element`.
+ * Supports either standard children or a per-file function child `(file, index) => JSX.Element`.
  * Renders a `<ul>` element.
  */
 export function FileFieldItemList(props: FileFieldItemListProps): JSX.Element {
@@ -58,7 +59,15 @@ export function FileFieldItemList(props: FileFieldItemListProps): JSX.Element {
 
   return (
     <Render defaultTag="ul" state={state} data-empty={empty()} data-disabled={disabled()} {...rest}>
-      {typeof props.children === 'function' ? props.children(root.files()) : props.children}
+      {typeof props.children === 'function' ? (
+        <For each={root.files()}>
+          {(file, index) =>
+            (props.children as (file: File, index: Accessor<number>) => JSX.Element)(file, index)
+          }
+        </For>
+      ) : (
+        props.children
+      )}
     </Render>
   )
 }

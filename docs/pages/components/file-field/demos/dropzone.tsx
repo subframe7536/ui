@@ -16,6 +16,7 @@ export function FileFieldDropzoneDemo() {
       class="flex w-full max-w-md flex-col gap-3"
     >
       <FileField.HiddenInput />
+      <FileField.Announcement />
 
       <FileField.Dropzone class="group flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-neutral-400 bg-white px-6 py-8 text-center transition-colors hover:border-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[dragging]:border-neutral-950 data-[dragging]:bg-neutral-100 data-[drag-invalid]:border-red-600 data-[drag-invalid]:bg-red-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:border-neutral-600 dark:bg-neutral-950 dark:hover:border-white dark:focus-visible:outline-white dark:data-[dragging]:border-white dark:data-[dragging]:bg-neutral-900 dark:data-[drag-invalid]:border-red-400 dark:data-[drag-invalid]:bg-red-950/30">
         <UploadIcon class="size-6 text-neutral-600 group-data-[dragging]:text-neutral-950 dark:text-neutral-400 dark:group-data-[dragging]:text-white" />
@@ -45,30 +46,26 @@ export function FileFieldDropzoneDemo() {
       </Show>
 
       <FileField.ItemList class="m-0 flex list-none flex-col gap-2 p-0 empty:hidden">
-        {(files) => (
-          <For each={files}>
-            {(file) => (
-              <FileField.Item
-                file={file}
-                class="flex items-center gap-3 border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950"
-              >
-                <FileField.ItemPreview
-                  class="flex size-10 shrink-0 items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 [&_img]:size-full [&_img]:object-cover"
-                  fallback={<FileIcon class="size-5" />}
-                />
-                <div class="flex min-w-0 flex-1 flex-col">
-                  <FileField.ItemName class="truncate text-sm font-medium text-neutral-950 dark:text-white" />
-                  <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
-                </div>
-                <FileField.ItemDelete
-                  aria-label={`Remove ${file.name}`}
-                  class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
-                >
-                  <CloseIcon class="size-4" />
-                </FileField.ItemDelete>
-              </FileField.Item>
-            )}
-          </For>
+        {(file) => (
+          <FileField.Item
+            file={file}
+            class="flex items-center gap-3 border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950"
+          >
+            <FileField.ItemPreview
+              class="flex size-10 shrink-0 items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 [&_img]:size-full [&_img]:object-cover"
+              fallback={<FileIcon class="size-5" />}
+            />
+            <div class="flex min-w-0 flex-1 flex-col">
+              <FileField.ItemName class="truncate text-sm font-medium text-neutral-950 dark:text-white" />
+              <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+            </div>
+            <FileField.ItemDelete
+              aria-label={`Remove ${file.name}`}
+              class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+            >
+              <CloseIcon class="size-4" />
+            </FileField.ItemDelete>
+          </FileField.Item>
         )}
       </FileField.ItemList>
 
