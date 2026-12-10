@@ -302,10 +302,11 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const [align, setAlign] = createSignal<Align>('center')
   const [alignItemWithTriggerActive, setAlignItemWithTriggerActive] = createSignal(false)
 
-  const items = createMemo(() => {
+  const registeredItemsList = createMemo(() => {
     registeredItemsVersion()
-    return sortItemsByDomOrder(Array.from(registeredItemsMap.values()))
+    return Array.from(registeredItemsMap.values())
   })
+  const items = () => sortItemsByDomOrder(registeredItemsList())
 
   function setHighlightedId(
     nextId: string | undefined,

@@ -152,7 +152,12 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
 
   let previousValue: TabsTabValue = untrack(value)
   let pendingDirection:
-    | { from: TabsTabValue; to: TabsTabValue; direction: TabsTabActivationDirection }
+    | {
+        from: TabsTabValue
+        to: TabsTabValue
+        orientation: BaseOrientation
+        direction: TabsTabActivationDirection
+      }
     | undefined
   let shouldNotifyInitialValueChange = !hasExplicitDefaultValueProp
   let shouldHonorDisabledDefaultValue = hasExplicitDefaultValueProp
@@ -185,7 +190,8 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       if (
         pendingDirection &&
         Object.is(pendingDirection.from, previousValue) &&
-        Object.is(pendingDirection.to, currentValue)
+        Object.is(pendingDirection.to, currentValue) &&
+        pendingDirection.orientation === currentOrientation
       ) {
         direction = pendingDirection.direction
         pendingDirection = undefined
@@ -218,10 +224,11 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
     eventDetails: TabsRootChangeEventDetails,
   ): void => {
     const currentValue = untrack(value)
+    const currentOrientation = untrack(orientation)
     const activationDirection = computeActivationDirection(
       currentValue,
       newValue,
-      untrack(orientation),
+      currentOrientation,
       untrack(tabByValueMap),
     )
 
@@ -233,10 +240,15 @@ export function TabsRoot(props: TabsRootProps): JSX.Element {
       return
     }
 
-    pendingDirection = {
-      from: currentValue,
-      to: newValue,
-      direction: activationDirection,
+    if (!isControlled() || Object.is(untrack(value), newValue)) {
+      pendingDirection = {
+        from: currentValue,
+        to: newValue,
+        orientation: currentOrientation,
+        direction: activationDirection,
+      }
+    } else {
+      pendingDirection = undefined
     }
     setValue(() => newValue)
   }

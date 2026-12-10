@@ -321,11 +321,12 @@ export function createToastProviderState(
     const entries = Array.from(pendingMeasurements.entries())
     pendingMeasurements.clear()
 
-    // Phase 1: write height='auto' only for elements that currently have an explicit inline height.
+    // Phase 1: set inline height='auto' (even when inline height is empty) so CSS-constrained
+    // heights such as `var(--toast-height)` do not mask natural content height.
     const restoredHeights: Array<[HTMLElement, string]> = []
     for (const [, element] of entries) {
       const prevHeight = element.style.height
-      if (prevHeight !== '' && prevHeight !== 'auto') {
+      if (prevHeight !== 'auto') {
         restoredHeights.push([element, prevHeight])
         element.style.height = 'auto'
       }
@@ -405,11 +406,15 @@ export function createToastProviderState(
         immediateRemoveIds.add(id)
       } else {
         let canceled = false
-        activeExitAnimationCancels.set(id, () => {
+        const cancel = () => {
           canceled = true
-        })
+        }
+        activeExitAnimationCancels.get(id)?.()
+        activeExitAnimationCancels.set(id, cancel)
         void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-          activeExitAnimationCancels.delete(id)
+          if (activeExitAnimationCancels.get(id) === cancel) {
+            activeExitAnimationCancels.delete(id)
+          }
           if (!canceled) {
             removeToast(id)
           }

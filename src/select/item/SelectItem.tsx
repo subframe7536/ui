@@ -210,19 +210,15 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
 
   if (!filterCtx) {
     let elNode: HTMLElement | undefined
-    let textNode: HTMLElement | undefined
     let registeredId: string | undefined
     let unregisterItem: (() => void) | undefined
-
-    const setTextElement = (node: HTMLElement | undefined): void => {
-      textNode = node
-    }
+    const [textElement, setTextElement] = createSignal<HTMLElement | undefined>(undefined)
 
     const resolvedLabel = (): string => {
       if (props.label !== undefined) {
         return props.label
       }
-      const text = textNode?.textContent?.trim()
+      const text = textElement()?.textContent?.trim()
       if (text) {
         return text
       }
@@ -241,7 +237,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
         label: resolvedLabel,
         disabled,
         element: () => elNode,
-        textElement: () => textNode,
+        textElement,
       })
     }
 
@@ -254,23 +250,18 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
       registerCurrent(node, currentId)
     }
 
-    // Only track dynamic `id` updates when a consumer provides an explicit `id` prop.
-    // oxlint-disable-next-line subf/solid-reactivity -- one-time check to skip per-item effect when id is auto-generated
-    if (props.id !== undefined) {
-      createEffect(id, (nextId) => {
-        if (!elNode || nextId === registeredId) {
-          return
-        }
-        registerCurrent(elNode, nextId)
-      })
-    }
+    createEffect(id, (nextId) => {
+      if (!elNode || nextId === registeredId) {
+        return
+      }
+      registerCurrent(elNode, nextId)
+    })
 
     onCleanup(() => {
       unregisterItem?.()
       unregisterItem = undefined
       registeredId = undefined
       elNode = undefined
-      textNode = undefined
     })
 
     providerValue = {
