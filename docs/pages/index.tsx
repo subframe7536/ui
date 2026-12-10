@@ -1,7 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import { Select } from '@subf/ui/select'
 import { defineRoute } from 'solid-file-router'
-import { For, createSignal } from 'solid-js'
+import { createSignal } from 'solid-js'
 
 import { withBase } from '../src/base'
 import { BrandLogo, GridNode } from '../src/components/DocsLayout'
@@ -28,27 +27,17 @@ export const route = defineRoute({
   },
 })
 
-const INSTALL_MANAGERS = [
-  { value: 'pnpm', label: 'pnpm', cmd: 'pnpm add @subf/ui solid-js @solidjs/web' },
-  { value: 'npm', label: 'npm', cmd: 'npm install @subf/ui solid-js @solidjs/web' },
-  { value: 'bun', label: 'bun', cmd: 'bun add @subf/ui solid-js @solidjs/web' },
-] as const
-
-type InstallManager = (typeof INSTALL_MANAGERS)[number]['value']
+const INSTALL_CMD = 'pnpm add @subf/ui solid-js @solidjs/web'
 
 export default function LandingPage(): JSX.Element {
-  const [manager, setManager] = createSignal<InstallManager>('pnpm')
   const [copied, setCopied] = createSignal(false)
-
-  const currentCmd = () =>
-    INSTALL_MANAGERS.find((item) => item.value === manager())?.cmd ?? INSTALL_MANAGERS[0].cmd
 
   const handleCopy = async () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) {
       return
     }
     try {
-      await navigator.clipboard.writeText(currentCmd())
+      await navigator.clipboard.writeText(INSTALL_CMD)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
@@ -148,57 +137,10 @@ export default function LandingPage(): JSX.Element {
           <GridNode class="hidden md:block -bottom-1 -right-1" />
           <GridNode class="hidden md:block -top-1 -right-1" />
 
-          <Select.Root
-            items={INSTALL_MANAGERS}
-            value={manager()}
-            onValueChange={(next) => {
-              if (next) {
-                setManager(next as InstallManager)
-              }
-            }}
-          >
-            <Select.Trigger
-              aria-label="Package manager"
-              class="flex h-8 min-w-20 shrink-0 items-center justify-between gap-1.5 border border-(--color-border) bg-(--color-content) px-2.5 font-mono text-xs text-(--color-foreground) select-none transition-colors hover:bg-(--gray-s2) focus-visible:(outline-2 -outline-offset-1) focus-visible:outline-(--gray-t2)"
-            >
-              <Select.Value />
-              <Select.Icon class="text-(--gray-t1)">
-                <span class="i-lucide:chevron-down size-3.5" />
-              </Select.Icon>
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Positioner
-                alignItemWithTrigger={false}
-                side="bottom"
-                align="start"
-                sideOffset={4}
-                class="z-40 outline-none"
-              >
-                <Select.Popup class="min-w-(--anchor-width) origin-(--transform-origin) border border-(--gray-p1) bg-(--color-popup) p-1 text-(--color-foreground) shadow-(--shadow-4) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
-                  <Select.List class="outline-none">
-                    <For each={INSTALL_MANAGERS}>
-                      {(item) => (
-                        <Select.Item
-                          value={item.value}
-                          class="grid cursor-default grid-cols-[0.875rem_1fr] items-center gap-1.5 px-2 py-1 font-mono text-xs outline-none select-none data-[highlighted]:bg-(--color-foreground) data-[highlighted]:text-(--color-content)"
-                        >
-                          <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
-                            <span class="i-lucide:check size-3" />
-                          </Select.ItemIndicator>
-                          <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
-                        </Select.Item>
-                      )}
-                    </For>
-                  </Select.List>
-                </Select.Popup>
-              </Select.Positioner>
-            </Select.Portal>
-          </Select.Root>
-
           <div class="docs-scroll min-w-0 flex-1 overflow-x-auto font-mono text-sm leading-5 text-(--color-foreground)">
             <code class="whitespace-nowrap">
               <span class="mr-2 select-none text-(--gray-p1)">$</span>
-              {currentCmd()}
+              {INSTALL_CMD}
             </code>
           </div>
 

@@ -149,7 +149,7 @@ export default defineConfig<PresetWind4Theme>({
 
   /* Layout metrics */
   --header-height: 3.5rem;
-  --sidebar-width: 17.5rem;
+  --sidebar-width: clamp(12.5rem, 19vw, 17.5rem);
   --breakpoint-max-layout-width: 89rem;
   --root-layout-padding-x: 0rem;
 
