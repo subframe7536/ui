@@ -427,7 +427,7 @@
     "docs:validate": "node scripts/generate-docs-api.mjs --check",
     "docs:check-console": "node scripts/check-docs-console.mjs",
     "prepublishOnly": "pnpm run build",
-    "release": "pnpm qa && pnpm test && bumpp --all"
+    "release": "pnpm qa && pnpm docs:check-console && pnpm test && bumpp --all"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0"
