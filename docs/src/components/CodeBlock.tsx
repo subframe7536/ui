@@ -33,11 +33,11 @@ export function CodeBlock(props: CodeBlockProps): JSX.Element {
       class={
         props.embedded
           ? 'codeblock-root relative w-full'
-          : 'codeblock-root my-5 self-stretch rounded-xl border border-(--color-border) bg-(--color-content)'
+          : 'codeblock-root my-5 self-stretch border border-(--color-border) bg-(--color-content)'
       }
     >
       <Show when={showPanel()}>
-        <div class="codeblock-header flex h-9 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap rounded-t-xl border-b border-(--color-border) bg-(--gray-s2) pl-3 pr-1 text-sm leading-none text-(--gray-t2)">
+        <div class="codeblock-header flex h-9 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap border-b border-(--color-border) bg-(--gray-s2) pl-3 pr-1 text-sm leading-none text-(--gray-t2)">
           <span class="font-normal text-(--gray-t2)">{props.title ?? props.lang}</span>
           <Show when={props.code}>
             <button
@@ -86,18 +86,7 @@ export function CodeBlock(props: CodeBlockProps): JSX.Element {
             </pre>
           }
         >
-          {(html) => (
-            <div
-              class={
-                props.embedded
-                  ? 'overflow-x-auto overscroll-x-contain'
-                  : showPanel()
-                    ? 'overflow-x-auto overscroll-x-contain rounded-b-xl'
-                    : 'overflow-x-auto overscroll-x-contain rounded-xl'
-              }
-              innerHTML={html()}
-            />
-          )}
+          {(html) => <div class="overflow-x-auto overscroll-x-contain" innerHTML={html()} />}
         </Show>
       </div>
     </div>

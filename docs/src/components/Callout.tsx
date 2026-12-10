@@ -17,7 +17,7 @@ export function Callout(props: CalloutProps): JSX.Element {
   const variant = () => props.type ?? 'info'
 
   return (
-    <div class="my-5 flex gap-3 rounded-xl border border-(--color-border) bg-(--gray-s2) p-4 text-sm leading-5 text-(--gray-t1)">
+    <div class="my-5 flex gap-3 border border-(--color-border) bg-(--gray-s2) p-4 text-sm leading-5 text-(--gray-t1)">
       <span class={`mt-0.5 size-4 shrink-0 ${ICON_BY_TYPE[variant()]}`} />
       <div class="min-w-0 flex-1 [&>p]:(mb-0 text-sm leading-5) [&>p]:text-(--gray-t1)">
         <Show when={props.title}>

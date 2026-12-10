@@ -8,28 +8,28 @@ const shortcuts = {
   'docs-h1':
     'mb-4 text-4xl leading-tight font-bold tracking-tight text-[var(--color-foreground)] [text-wrap:balance]',
   'docs-h2':
-    'mt-10 mb-4 text-xl leading-snug font-bold tracking-tight text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+    'mt-10 mb-4 text-xl leading-snug font-bold tracking-tight text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] [text-wrap:balance]',
   'docs-h3':
-    'mt-8 mb-1.5 text-lg leading-7 font-bold tracking-tight text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+    'mt-8 mb-1.5 text-lg leading-7 font-bold tracking-tight text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] [text-wrap:balance]',
   'docs-h4':
-    'mt-8 mb-1.5 text-base leading-6 font-bold text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] xl:scroll-mt-6 [text-wrap:balance]',
+    'mt-8 mb-1.5 text-base leading-6 font-bold text-[var(--color-foreground)] scroll-mt-[calc(var(--header-height)+1rem)] [text-wrap:balance]',
   'docs-p': 'mb-4 text-base leading-6 text-[var(--color-foreground)]',
   'docs-ul': 'mb-4 ml-4 list-disc space-y-0.5 text-base leading-6 text-[var(--color-foreground)]',
   'docs-ol':
     'mb-4 ml-7 list-decimal space-y-0.5 text-base leading-6 text-[var(--color-foreground)]',
   'docs-li': 'mb-0.5 leading-6 [&>p]:mb-2',
   'docs-a':
-    'inline w-fit text-current underline decoration-1 underline-offset-4 hover:no-underline active:(bg-[var(--gray-t2)] text-[var(--gray-s1)]) focus-visible:(outline-2 outline-current outline-offset-2 rounded-sm)',
+    'inline w-fit text-current underline decoration-1 underline-offset-4 hover:no-underline active:(bg-[var(--gray-t2)] text-[var(--gray-s1)]) focus-visible:(outline-2 outline-current outline-offset-2)',
   'docs-blockquote':
-    'my-5 rounded-xl border border-[var(--color-border)] bg-[var(--gray-s2)] px-4 py-3 text-sm leading-5 text-[var(--gray-t1)] [&>p]:mb-0',
+    'my-5 border border-[var(--color-border)] bg-[var(--gray-s2)] px-4 py-3 text-sm leading-5 text-[var(--gray-t1)] [&>p]:mb-0',
   'docs-inline-code':
-    'rounded-sm bg-sky-50 border-1 border-sky-200 px-1.5 py-0.5 font-mono text-sm leading-normal text-sky-800 dark:(bg-sky-900/50 border-sky-600/50 text-sky-100)',
+    'bg-sky-50 border-1 border-sky-200 px-1.5 py-0.5 font-mono text-sm leading-normal text-sky-800 dark:(bg-sky-900/50 border-sky-600/50 text-sky-100)',
   'docs-strong': 'font-bold text-[var(--color-foreground)]',
   'docs-hr': 'my-8 border-0 border-t border-[var(--color-border)]',
   'docs-ghost-btn':
-    'relative inline-flex h-7 cursor-default items-center gap-1.5 rounded-lg px-2 text-sm leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
+    'relative inline-flex h-8 cursor-default items-center gap-1.5 border border-transparent px-2 text-sm leading-none text-[var(--gray-t1)] select-none transition-colors hover:(border-[var(--color-border)] bg-[var(--gray-s2)] text-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
   'docs-ghost-icon-btn':
-    'relative inline-flex size-7 cursor-default items-center justify-center rounded-lg text-sm leading-none text-[var(--gray-t2)] select-none transition-colors hover:bg-[var(--gray-c1)] focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
+    'relative inline-flex size-8 cursor-default items-center justify-center border border-transparent text-sm leading-none text-[var(--gray-t1)] select-none transition-colors hover:(border-[var(--color-border)] bg-[var(--gray-s2)] text-[var(--color-foreground)]) focus-visible:(outline-2 outline-[var(--gray-t2)] -outline-offset-1)',
 }
 
 export default defineConfig<PresetWind4Theme>({
@@ -130,7 +130,7 @@ export default defineConfig<PresetWind4Theme>({
   --color-content: #ffffff;
   --color-background: var(--gray-s2);
   --color-foreground: var(--gray-t2);
-  --color-border: var(--blackA-2);
+  --color-border: hsl(0deg 0% 83%);
   --color-popup: #ffffff;
   --color-selection: hsl(0deg 0% 92%);
   --color-line-highlight: hsl(205deg 100% 96%);
@@ -148,7 +148,7 @@ export default defineConfig<PresetWind4Theme>({
   --color-violet: oklch(40% 0.22 300deg);
 
   /* Layout metrics */
-  --header-height: 3rem;
+  --header-height: 3.5rem;
   --sidebar-width: 17.5rem;
   --breakpoint-max-layout-width: 89rem;
   --root-layout-padding-x: 0rem;
@@ -202,7 +202,7 @@ export default defineConfig<PresetWind4Theme>({
   --color-content: #000000;
   --color-background: #000000;
   --color-foreground: var(--gray-t2);
-  --color-border: var(--whiteA-5);
+  --color-border: hsl(0deg 0% 25%);
   --color-popup: var(--gray-s1);
   --color-selection: hsl(0deg 0% 18%);
   --color-line-highlight: hsl(205deg 45% 12%);
@@ -230,7 +230,6 @@ html {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
   word-break: break-word;
 }
 
@@ -253,20 +252,16 @@ body {
   text-decoration-color: var(--color-blue);
 }
 
-/* Base UI collapsible demo code preview */
+/* Collapsible demo code preview */
 .demo-code-viewport {
   position: relative;
   overflow: hidden;
-  transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .demo-code-viewport[data-open] {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-
-.demo-code-viewport[data-animating] {
-  overflow: hidden;
+  max-height: min(65dvh, 36rem);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .demo-code-viewport::after {
@@ -275,15 +270,12 @@ body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  border-bottom-left-radius: 11px;
-  border-bottom-right-radius: 11px;
   background: linear-gradient(
     to bottom,
     transparent 0%,
     color-mix(in srgb, var(--gray-s1), transparent 5%) 100%
   );
   opacity: 0;
-  transition: opacity 200ms ease;
 }
 
 .demo-code-collapsed {
@@ -294,18 +286,7 @@ body {
   opacity: 1;
 }
 
-.demo-code-viewport[data-animating].demo-code-collapsed {
-  max-height: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .demo-code-viewport,
-  .demo-code-viewport::after {
-    transition: none;
-  }
-}
-
-/* Base UI floating pill button on demo code block */
+/* Floating toggle button on demo code block */
 .demo-collapse-pill {
   position: relative;
   display: inline-flex;
@@ -314,41 +295,15 @@ body {
   gap: 0.5rem;
   height: 1.75rem;
   padding-inline: 0.75rem;
-  border-radius: 9999px;
-  background: linear-gradient(to bottom, hsl(0deg 0% 0% / 4%), hsl(0deg 0% 0% / 10%));
-  white-space: nowrap;
-  z-index: 0;
-}
-
-.dark .demo-collapse-pill {
-  background: linear-gradient(to bottom, hsl(0deg 0% 100% / 12%), hsl(0deg 0% 100% / 24%));
-}
-
-.demo-collapse-pill::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 1px;
-  border-radius: 9999px;
+  border: 1px solid var(--color-border);
   background: var(--color-content);
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 1px white,
-    0 1px 2px hsl(0deg 0% 0% / 5%),
-    0 2px 8px -1px hsl(0deg 0% 0% / 6%),
-    0 4px 16px -4px hsl(0deg 0% 0% / 5%);
-}
-
-.dark .demo-collapse-pill::before {
-  box-shadow: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-1);
 }
 
 button:hover > .demo-collapse-pill {
-  background: linear-gradient(to bottom, hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 20%));
-}
-
-.dark button:hover > .demo-collapse-pill {
-  background: linear-gradient(to bottom, hsl(0deg 0% 100% / 16%), hsl(0deg 0% 100% / 32%));
+  background: var(--gray-s2);
+  border-color: var(--gray-p1);
 }
 
 /* Base UI ReferenceAccordion <details> styling */
@@ -358,11 +313,6 @@ button:hover > .demo-collapse-pill {
 
 .ref-accordion-item > summary {
   list-style: none;
-}
-
-.ref-accordion-item:last-child:not([open]) > summary {
-  border-bottom-left-radius: calc(0.75rem - 1px);
-  border-bottom-right-radius: calc(0.75rem - 1px);
 }
 
 .ref-accordion-item[open] > summary {
@@ -382,7 +332,6 @@ button:hover > .demo-collapse-pill {
 .demo-code-container .codeblock-root {
   margin: 0;
   border: 0;
-  border-radius: 0;
   background-color: transparent;
 }
 
@@ -470,7 +419,7 @@ button:hover > .demo-collapse-pill {
   background-color: var(--color-line-highlight-strong-mark);
 }
 
-.demo-code-collapsed:not([data-animating]) .shiki[data-has-focus] .line:not([data-focus-visible]) {
+.demo-code-collapsed .shiki[data-has-focus] .line:not([data-focus-visible]) {
   display: none;
 }
 

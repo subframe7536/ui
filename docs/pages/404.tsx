@@ -21,7 +21,7 @@ export default function NotFoundPage(): JSX.Element {
       </p>
       <a
         href={withBase('/overview/quick-start')}
-        class="mt-6 inline-flex items-center gap-2 rounded-lg bg-(--accent) px-4 py-2 text-sm font-medium text-(--accent-fg) transition-opacity hover:opacity-90"
+        class="mt-6 inline-flex h-10 items-center gap-2 border border-(--color-foreground) bg-(--color-foreground) px-4 text-sm font-medium text-(--color-content) transition-opacity hover:opacity-90 focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
       >
         <span>Back to Quick Start</span>
         <span class="i-lucide:arrow-right size-4" />
