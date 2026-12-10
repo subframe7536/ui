@@ -6,6 +6,7 @@ package: '@subf/ui/stepper'
 ---
 
 import { StepperBasicDemo } from './demos/basic'
+import { StepperFormDemo } from './demos/form'
 import { StepperVerticalValidationDemo } from './demos/vertical-validation'
 
 > **Note:** Stepper is currently in preview. Its API may change before it becomes stable.
@@ -14,9 +15,10 @@ import { StepperVerticalValidationDemo } from './demos/vertical-validation'
 
 ## Usage guidelines
 
-- **Linear vs. non-linear flows**: Set `linear` on `Stepper.Root` to prevent users from jumping ahead to uncompleted steps via `Stepper.Trigger` while still allowing backward navigation and `Stepper.NextTrigger` progression.
-- **Validation before advancing**: Pass `onValueChange` to `Stepper.Root` and call `eventDetails.cancel()` when validation fails. Pair this with `invalid` on `Stepper.Item` to expose `data-invalid` and `aria-invalid="true"` for error styling.
-- **Preserving form state across steps**: Set `keepMounted` on `Stepper.Content` if inactive panels contain uncontrolled inputs or animations whose DOM state should be preserved while hidden.
+- **Linear vs. non-linear flows**: Set `linear` on `Stepper.Root` to prevent users from jumping ahead to uncompleted steps via `Stepper.Trigger` while still allowing backward navigation and `Stepper.Next` progression.
+- **Built-in validation and skipping**: Configure `validate` and `canSkip` on `Stepper.Root` together with `onValidationError` and `onSkip`. Failed steps automatically receive `data-invalid` and `aria-invalid="true"`, while skippable steps receive `data-skippable` and can be bypassed.
+- **Deterministic IDs**: Pass `id` to `Stepper.Root` to assign a predictable root ID and derive deterministic `id` attributes for child `Stepper.Trigger` and `Stepper.Content` elements.
+- **Preserving form state across steps**: Set `keepMounted` on `Stepper.Content` when integrating with `Form` and `Field` so hidden step controls stay mounted and participate in form submission.
 - **Progress styling**: Read `--stepper-index`, `--stepper-count`, and `--stepper-progress` on `Stepper.Root` to drive animated progress bars without duplicating state.
 
 ## Anatomy
@@ -48,8 +50,8 @@ export default () => (
     <Stepper.Content value={0}>Step 1 content</Stepper.Content>
     <Stepper.Content value={1}>Step 2 content</Stepper.Content>
 
-    <Stepper.PrevTrigger>Previous</Stepper.PrevTrigger>
-    <Stepper.NextTrigger>Next</Stepper.NextTrigger>
+    <Stepper.Previous>Previous</Stepper.Previous>
+    <Stepper.Next>Next</Stepper.Next>
   </Stepper.Root>
 )
 ```
@@ -58,9 +60,15 @@ export default () => (
 
 ### Vertical stepper with validation
 
-Use `orientation="vertical"`, `invalid` on `Stepper.Item`, and `eventDetails.cancel()` in `onValueChange` to block progression until the current step passes validation.
+Use `orientation="vertical"`, `validate`, and `onValidationError` on `Stepper.Root` to block progression and mark the current step invalid until validation succeeds.
 
 <Demo preview={<StepperVerticalValidationDemo />} title="StepperVerticalValidation.tsx" />
+
+### Form and Field integration
+
+Combine `Stepper` with `Form` and `Field` using `keepMounted` on `Stepper.Content`, `validate`, `canSkip`, `onValidationError`, and `onSkip` to build multi-step forms with optional steps.
+
+<Demo preview={<StepperFormDemo />} title="StepperForm.tsx" />
 
 ## API reference
 
@@ -102,10 +110,10 @@ import { TypesStepper } from './types'
 
 <TypesStepper.Content />
 
-### PrevTrigger
+### Previous
 
-<TypesStepper.PrevTrigger />
+<TypesStepper.Previous />
 
-### NextTrigger
+### Next
 
-<TypesStepper.NextTrigger />
+<TypesStepper.Next />

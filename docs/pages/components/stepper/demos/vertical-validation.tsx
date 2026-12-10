@@ -1,5 +1,5 @@
 import { Stepper } from '@subf/ui/stepper'
-import type { StepperRootChangeEventDetails, StepperValue } from '@subf/ui/stepper'
+import type { StepperValue } from '@subf/ui/stepper'
 import { Show, createSignal } from 'solid-js'
 
 export function StepperVerticalValidationDemo() {
@@ -7,35 +7,39 @@ export function StepperVerticalValidationDemo() {
   const [email, setEmail] = createSignal('')
   const [error, setError] = createSignal<string | null>(null)
 
-  const handleValueChange = (
-    nextValue: StepperValue,
-    eventDetails: StepperRootChangeEventDetails,
-  ) => {
-    if (step() === 0 && Number(nextValue) > 0 && !email().includes('@')) {
-      setError('Enter a valid email address before continuing.')
-      eventDetails.cancel()
-      return
-    }
-    setError(null)
-    setStep(nextValue)
-  }
-
   return (
     <Stepper.Root
       orientation="vertical"
       linear
       value={step()}
-      onValueChange={handleValueChange}
+      onValueChange={(nextValue) => {
+        setError(null)
+        setStep(nextValue)
+      }}
+      validate={(currentValue) => {
+        if (currentValue === 0) {
+          return email().includes('@')
+        }
+        return true
+      }}
+      onValidationError={() => {
+        setError('Enter a valid email address before continuing.')
+      }}
       class="w-full max-w-md space-y-4"
     >
       <Stepper.List class="flex flex-col">
-        <Stepper.Item value={0} invalid={Boolean(error())} class="flex flex-col">
+        <Stepper.Item value={0} class="flex flex-col">
           <Stepper.Trigger class="group flex items-start gap-3 text-left focus-visible:outline-none">
-            <Stepper.Indicator class="inline-flex size-7 shrink-0 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-700 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white data-[invalid]:border-red-600 data-[invalid]:bg-red-600 data-[invalid]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-300 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[completed]:border-white dark:data-[completed]:bg-white dark:data-[completed]:text-neutral-950 dark:data-[invalid]:border-red-500 dark:data-[invalid]:bg-red-500 dark:data-[invalid]:text-white">
-              <Show when={error()} fallback={step() === 0 ? '1' : <CheckIcon />}>
-                !
-              </Show>
-            </Stepper.Indicator>
+            <Stepper.Indicator
+              class="inline-flex size-7 shrink-0 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-700 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white data-[invalid]:border-red-600 data-[invalid]:bg-red-600 data-[invalid]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-300 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[completed]:border-white dark:data-[completed]:bg-white dark:data-[completed]:text-neutral-950 dark:data-[invalid]:border-red-500 dark:data-[invalid]:bg-red-500 dark:data-[invalid]:text-white"
+              render={(props, state) => (
+                <span {...props}>
+                  <Show when={state.invalid} fallback={state.completed ? <CheckIcon /> : '1'}>
+                    !
+                  </Show>
+                </span>
+              )}
+            />
             <div class="flex flex-col">
               <Stepper.Title class="text-sm font-medium text-neutral-950 dark:text-white">
                 Contact email
@@ -120,12 +124,12 @@ export function StepperVerticalValidationDemo() {
       </Stepper.List>
 
       <div class="flex items-center gap-2 pt-1">
-        <Stepper.PrevTrigger class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 hover:not-data-[disabled]:bg-neutral-100 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600">
+        <Stepper.Previous class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 hover:not-data-[disabled]:bg-neutral-100 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600">
           Back
-        </Stepper.PrevTrigger>
-        <Stepper.NextTrigger class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:not-data-[disabled]:bg-neutral-800 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:bg-neutral-400 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-200 dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:bg-neutral-600 dark:data-[disabled]:text-neutral-400">
+        </Stepper.Previous>
+        <Stepper.Next class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:not-data-[disabled]:bg-neutral-800 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:bg-neutral-400 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-200 dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:bg-neutral-600 dark:data-[disabled]:text-neutral-400">
           Continue
-        </Stepper.NextTrigger>
+        </Stepper.Next>
       </div>
     </Stepper.Root>
   )

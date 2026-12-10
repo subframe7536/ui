@@ -12,6 +12,6 @@ export const TypesStepper = createMultipleTypes(typesMd, [
   'Description',
   'Separator',
   'Content',
-  'PrevTrigger',
-  'NextTrigger',
+  'Previous',
+  'Next',
 ] as const)
