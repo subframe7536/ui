@@ -8,6 +8,7 @@ const componentEntries = {
   'alert-dialog': './src/alert-dialog/index.ts',
   autocomplete: './src/autocomplete/index.ts',
   avatar: './src/avatar/index.ts',
+  breadcrumbs: './src/breadcrumbs/index.ts',
   button: './src/button/index.ts',
   calendar: './src/calendar/index.ts',
   checkbox: './src/checkbox/index.ts',

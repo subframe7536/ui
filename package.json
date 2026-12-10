@@ -42,6 +42,9 @@
       "avatar": [
         "./dist/avatar.d.mts"
       ],
+      "breadcrumbs": [
+        "./dist/breadcrumbs.d.mts"
+      ],
       "button": [
         "./dist/button.d.mts"
       ],
@@ -195,6 +198,11 @@
       "types": "./dist/avatar.d.mts",
       "solid": "./dist/avatar.jsx",
       "default": "./dist/avatar.mjs"
+    },
+    "./breadcrumbs": {
+      "types": "./dist/breadcrumbs.d.mts",
+      "solid": "./dist/breadcrumbs.jsx",
+      "default": "./dist/breadcrumbs.mjs"
     },
     "./button": {
       "types": "./dist/button.d.mts",
