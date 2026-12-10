@@ -452,6 +452,7 @@ export function MenuRootInternal<Payload = unknown>(
     (id) => {
       highlightProjection.setActive(id)
     },
+    { defer: true },
   )
 
   let lastReportedItem: HTMLElement | undefined
@@ -832,41 +833,43 @@ export function MenuRootInternal<Payload = unknown>(
   useOverlayHandle(() => props.handle, handleAdapter)
 
   // Auto-highlight effect for filterable menus
-  createEffect(
-    () => ({
-      isOpen: open(),
-      q: query(),
-      auto: autoHighlight(),
-      items: itemCollection.items(),
-    }),
-    ({ isOpen, q, auto }) => {
-      if (!hasFilter || !isOpen) {
-        return
-      }
-      const shouldAuto = auto === 'always' || (auto === true && q.trim() !== '')
-      if (shouldAuto) {
-        const nav = getNavigableItems()
-        const firstEnabled = nav.find((item) => !untrack(item.entry.disabled))
-        setHighlightedIndex(
-          firstEnabled ? firstEnabled.index : null,
-          REASONS.none,
-          undefined,
-          false,
-        )
-      } else if (q.trim() !== '') {
-        // When query changes and current highlighted item is no longer visible, clear highlight
-        const current = untrack(highlightedIndex)
-        if (current !== null) {
-          const items = untrack(itemCollection.items)
-          const currentEntry = items[current]
-          const isStillVisible = currentEntry?.visible ? untrack(currentEntry.visible) : true
-          if (!isStillVisible) {
-            setHighlightedIndex(null, REASONS.none, undefined, false)
+  if (hasFilter) {
+    createEffect(
+      () => ({
+        isOpen: open(),
+        q: query(),
+        auto: autoHighlight(),
+        items: itemCollection.items(),
+      }),
+      ({ isOpen, q, auto }) => {
+        if (!isOpen) {
+          return
+        }
+        const shouldAuto = auto === 'always' || (auto === true && q.trim() !== '')
+        if (shouldAuto) {
+          const nav = getNavigableItems()
+          const firstEnabled = nav.find((item) => !untrack(item.entry.disabled))
+          setHighlightedIndex(
+            firstEnabled ? firstEnabled.index : null,
+            REASONS.none,
+            undefined,
+            false,
+          )
+        } else if (q.trim() !== '') {
+          // When query changes and current highlighted item is no longer visible, clear highlight
+          const current = untrack(highlightedIndex)
+          if (current !== null) {
+            const items = untrack(itemCollection.items)
+            const currentEntry = items[current]
+            const isStillVisible = currentEntry?.visible ? untrack(currentEntry.visible) : true
+            if (!isStillVisible) {
+              setHighlightedIndex(null, REASONS.none, undefined, false)
+            }
           }
         }
-      }
-    },
-  )
+      },
+    )
+  }
 
   onCleanup(() => {
     const p = untrack(parent)

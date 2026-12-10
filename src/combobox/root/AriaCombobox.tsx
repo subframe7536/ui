@@ -686,6 +686,7 @@ export function AriaCombobox<
         setInputValueInternal(stringifyAsLabel(val, untrack(itemToStringLabel)))
       }
     },
+    { defer: true },
   )
 
   // Field state synchronization
@@ -697,23 +698,25 @@ export function AriaCombobox<
     return itemHasValue(selectedValue(), multiple(), props.itemToStringValue)
   })
 
-  createEffect(
-    () => ({
-      filled: hasSelectedValue(),
-      mode: selectionMode(),
-      inVal: inputValue(),
-      selVal: selectedValue(),
-      eq: isItemEqualToValue(),
-    }),
-    ({ filled, mode, inVal, selVal, eq }) => {
-      fieldCtx.setFilled(filled)
-      if (mode === 'none') {
-        fieldCtx.setDirty(inVal !== initialInputValue)
-      } else {
-        fieldCtx.setDirty(isSelectedValueDirty(selVal, initialSelectedForDirty, eq))
-      }
-    },
-  )
+  if (fieldCtx.hasProvider) {
+    createEffect(
+      () => ({
+        filled: hasSelectedValue(),
+        mode: selectionMode(),
+        inVal: inputValue(),
+        selVal: selectedValue(),
+        eq: isItemEqualToValue(),
+      }),
+      ({ filled, mode, inVal, selVal, eq }) => {
+        fieldCtx.setFilled(filled)
+        if (mode === 'none') {
+          fieldCtx.setDirty(inVal !== initialInputValue)
+        } else {
+          fieldCtx.setDirty(isSelectedValueDirty(selVal, initialSelectedForDirty, eq))
+        }
+      },
+    )
+  }
 
   useRegisterFieldControl({
     field: fieldCtx,
@@ -971,6 +974,7 @@ export function AriaCombobox<
     (id) => {
       highlightProjection.setActive(id)
     },
+    { defer: true },
   )
 
   let lastNotifiedValue: any = undefined

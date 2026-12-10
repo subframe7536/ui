@@ -99,6 +99,7 @@ export function DialogTrigger<Payload = unknown>(props: DialogTriggerProps<Paylo
         ctx.setPayload(payload)
       }
     },
+    { defer: true },
   )
 
   const isTriggerOpen = createMemo(() => {

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { AriaCombobox } from '../../combobox/root/AriaCombobox'
 import type { AriaComboboxState } from '../../combobox/root/AriaCombobox'
@@ -25,16 +25,13 @@ export function AutocompleteRoot<ItemValue = any>(
   const isControlled = () => props.value !== undefined
 
   const [internalValue, setInternalValue] = createSignal(untrack(() => props.defaultValue ?? ''))
-  const [inlineInputValue, setInlineInputValue] = createSignal('')
-
-  createEffect(
-    () => ({ val: props.value, controlled: isControlled(), inline: enableInline() }),
-    ({ controlled, inline }) => {
-      if ((controlled || !inline) && untrack(inlineInputValue) !== '') {
-        setInlineInputValue('')
-      }
-    },
-  )
+  const [inlineInputValue, setInlineInputValue] = createSignal((prev?: string) => {
+    void props.value
+    if (isControlled() || !enableInline() || prev === undefined) {
+      return ''
+    }
+    return prev
+  })
 
   const resolvedInputValue = createMemo(() => {
     if (enableInline() && inlineInputValue() !== '') {

@@ -80,19 +80,17 @@ export function createMenuItem(options: CreateMenuItemOptions): MenuItemBehavior
     },
   )
 
-  createEffect(
-    () => ({ itemId: id() }),
-    ({ itemId }) => {
-      if (!filterCtx) {
-        return
-      }
-      return filterCtx.registerFilterItem({
-        id: itemId,
-        getText: getLabel,
-        groupId: groupCtx ? untrack(groupCtx.groupId) : undefined,
-      })
-    },
-  )
+  if (filterCtx) {
+    createEffect(
+      () => ({ itemId: id() }),
+      ({ itemId }) =>
+        filterCtx.registerFilterItem({
+          id: itemId,
+          getText: getLabel,
+          groupId: groupCtx ? untrack(groupCtx.groupId) : undefined,
+        }),
+    )
+  }
 
   function handlePointerMove(event: PointerEvent) {
     const menu = untrack(getMenu)

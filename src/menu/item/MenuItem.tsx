@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createMemo, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
-import { composeHandlers } from '../../internals/events'
+import { composeHandlers, invokeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -123,10 +123,14 @@ export function MenuItem(props: MenuItemProps): JSX.Element {
           event.stopPropagation()
           return
         }
-        // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
-        composeHandlers(props.onClick, (e: MouseEvent) => {
-          button.handleClick(e, handleActivate)
-        })(event as MouseEvent & { currentTarget: HTMLDivElement; target: Element })
+        invokeHandlers(
+          event as MouseEvent & { currentTarget: HTMLDivElement; target: Element },
+          props.onClick,
+          // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
+          (e: MouseEvent) => {
+            button.handleClick(e, handleActivate)
+          },
+        )
       }}
       onKeyDown={composeHandlers(props.onKeyDown, button.handleKeyDown)}
       onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}

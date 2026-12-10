@@ -209,12 +209,14 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     }
   }
 
-  createEffect(open, (isOpen) => {
-    if (!isOpen || !parentDialog) {
-      return
-    }
-    return parentDialog.registerNestedOpen()
-  })
+  if (parentDialog) {
+    createEffect(open, (isOpen) => {
+      if (!isOpen) {
+        return
+      }
+      return parentDialog.registerNestedOpen()
+    })
+  }
 
   createEffect(
     () => ({ isOpen: open(), popup: popupElement() }),
