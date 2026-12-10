@@ -1,0 +1,1 @@
+import{wr as e}from"./DocsLayout-DZ5TwIaK.js";var[t,n]=e(`FieldItem`,{defaultValue:{disabled:()=>!1}});export{n as t};
