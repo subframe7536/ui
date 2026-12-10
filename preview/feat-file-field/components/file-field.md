@@ -29,7 +29,7 @@ export function FileFieldDropzoneDemo() {
       maxFiles={5}
       maxSize={5 * 1024 * 1024}
       onValueChange={() => setRejections([])}
-      onFileReject={(next) => setRejections(next)}
+      onReject={(next) => setRejections(next)}
       class="flex w-full max-w-md flex-col gap-3"
     >
       <FileField.HiddenInput />
@@ -133,7 +133,7 @@ function CloseIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 - **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
 - **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
 - **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
-- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `getAnnouncement`.
+- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `announcement`.
 
 ## Anatomy
 
@@ -167,7 +167,7 @@ export default () => (
 
 ### Single-file trigger with Field validation
 
-Use `FileField.Trigger` without a dropzone for compact single-file uploads inside `Field.Root`, validating file type and size via `accept`, `maxSize`, and `onFileReject`.
+Use `FileField.Trigger` without a dropzone for compact single-file uploads inside `Field.Root`, validating file type and size via `accept`, `maxSize`, and `onReject`.
 
 ```tsx title="FileFieldSingleField.tsx"
 import type { JSX } from '@solidjs/web'
@@ -207,7 +207,7 @@ export function FileFieldSingleFieldDemo() {
         accept={['image/png', 'image/jpeg']}
         maxSize={MAX_BYTES}
         onValueChange={() => setErrorMessage('')}
-        onFileReject={handleReject}
+        onReject={handleReject}
         class="flex flex-col gap-2"
       >
         <FileField.HiddenInput />
@@ -367,7 +367,7 @@ Renders a `<div>` element.
 | value | `ReadonlyArray<File>` | - | The controlled list of selected files. To render an uncontrolled file field, use the `defaultValue` prop instead. |
 | defaultValue | `ReadonlyArray<File>` | `[]` | The uncontrolled initial list of selected files. To render a controlled file field, use the `value` prop instead. |
 | onValueChange | `((files: Array<File>, eventDetails: FileFieldRoot.ChangeEventDetails) => void)` | - | Callback fired when the selected files change. Call `eventDetails.cancel()` to prevent the change. |
-| onFileReject | `(( rejections: Array<FileFieldRoot.FileRejection>, eventDetails: FileFieldRoot.ChangeEventDetails, ) => void)` | - | Callback fired when one or more incoming files fail validation. |
+| onReject | `(( rejections: Array<FileFieldRoot.FileRejection>, eventDetails: FileFieldRoot.ChangeEventDetails, ) => void)` | - | Callback fired when one or more incoming files fail validation. |
 | accept | `string \| ReadonlyArray<string>` | - | Accepted file types as a comma-separated string or array of MIME types / extensions (for example, `'image/*'` or `['.png', '.jpg', 'application/pdf']`). |
 | multiple | `boolean` | `false` | Whether multiple files can be selected. When `false`, selecting a new file replaces the current file. |
 | directory | `boolean` | `false` | Whether the user can select a directory instead of individual files. Applies `webkitdirectory` to the hidden file input and recursively traverses dropped directory entries when supported by the browser. |
@@ -376,7 +376,7 @@ Renders a `<div>` element.
 | minSize | `number` | - | Minimum allowed file size in bytes. |
 | validate | `((file: File) => string \| null)` | - | Custom per-file validator. Return a non-empty error message string to reject the file with reason `'custom'`, or `null`/`undefined` to accept it. |
 | allowDuplicates | `boolean` | `false` | Whether duplicate files (matching name, size, type, and lastModified) are allowed. |
-| getAnnouncement | `((event: FileFieldRoot.AnnouncementEvent) => string \| null)` | - | Customizes the live-region announcement text produced for `FileField.Announcement` when files are added, rejected, removed, cleared, or reset. Return `null` or `''` to suppress an announcement. |
+| announcement | `((event: FileFieldRoot.AnnouncementEvent) => string \| null)` | - | Customizes the live-region announcement text produced for `FileField.Announcement` when files are added, rejected, removed, cleared, or reset. Return `null` or `''` to suppress an announcement. |
 | disabled | `boolean` | `false` | Whether the component should ignore user interaction. |
 | readOnly | `boolean` | `false` | Whether the user should be unable to add, remove, or clear files. |
 | required | `boolean` | `false` | Whether the user must select a file before submitting a form. |
