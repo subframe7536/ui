@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, omit, onSettled, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -20,21 +20,36 @@ export interface ProgressLabelProps extends BaseUIComponentProps<'span', Progres
 export function ProgressLabel(props: ProgressLabelProps): JSX.Element {
   const ctx = useProgressRootContext()
   const id = createId(() => props.id, 'progress-label')
-  const [el, setEl] = createSignal<HTMLElement>()
+  let el: HTMLElement | undefined
+  let registeredId: string | undefined
+
+  const syncLabelId = () => {
+    const domId = el?.getAttribute('id') || undefined
+    if (registeredId && registeredId !== domId && untrack(ctx.labelId) === registeredId) {
+      ctx.setLabelId(undefined)
+    }
+    registeredId = domId
+    if (domId) {
+      ctx.setLabelId(domId)
+    }
+  }
+
+  onSettled(() => {
+    syncLabelId()
+    return () => {
+      if (registeredId && untrack(ctx.labelId) === registeredId) {
+        ctx.setLabelId(undefined)
+      }
+      registeredId = undefined
+    }
+  })
 
   createEffect(
-    () => ({ node: el(), propId: id(), render: props.render }),
-    ({ node }) => {
-      const domId = node?.getAttribute('id') || undefined
-      if (domId) {
-        ctx.setLabelId(domId)
-      }
-      return () => {
-        if (domId && untrack(ctx.labelId) === domId) {
-          ctx.setLabelId(undefined)
-        }
-      }
+    () => [id(), props.render] as const,
+    () => {
+      syncLabelId()
     },
+    { defer: true },
   )
 
   const rest = omit(props, 'id', 'ref')
@@ -47,7 +62,12 @@ export function ProgressLabel(props: ProgressLabelProps): JSX.Element {
       {...ctx.dataAttrs}
       {...rest}
       id={id()}
-      ref={[props.ref, (node) => setEl(node)]}
+      ref={[
+        props.ref,
+        (node) => {
+          el = node
+        },
+      ]}
     />
   )
 }

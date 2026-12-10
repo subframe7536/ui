@@ -214,9 +214,7 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
     activeSource = source
     reg = next
     const propName = untrack(() => props.name)
-    if (!propName) {
-      setRegName(next.name)
-    }
+    setRegName(next.name)
     registeredFieldId = next.id
     if (prevId && prevId !== next.id) {
       deleteReg(prevId)
@@ -235,7 +233,6 @@ function FieldRootInner(props: FieldRootProps): JSX.Element {
       if (!reg?.id) {
         return
       }
-      setRegName(name ? undefined : reg.name)
       syncFormField(name, vd, inv)
     },
   )

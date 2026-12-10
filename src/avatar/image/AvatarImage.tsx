@@ -37,10 +37,44 @@ export interface AvatarImageProps extends BaseUIComponentProps<'img', AvatarImag
  */
 export function AvatarImage(props: AvatarImageProps): JSX.Element {
   const { setImageLoadingStatus: setRootImageLoadingStatus } = useAvatarRootContext()
-  const [imageLoadingStatus, setImageLoadingStatus] = createSignal<ImageLoadingStatus>('idle')
   const [imageEl, setImageEl] = createSignal<HTMLImageElement | undefined>()
 
   const keepMounted = () => Boolean(props.keepMounted)
+
+  // Single writable derivation for loading status across preload and `keepMounted` modes.
+  // Async `onload` / `onerror` callbacks override the derived status until source inputs change.
+  const [imageLoadingStatus, setImageLoadingStatus] = createSignal<ImageLoadingStatus>(() => {
+    if (keepMounted()) {
+      const image = imageEl()
+      void props.src
+      void props.srcset
+      void props.sizes
+      void props.crossorigin
+      void props.referrerpolicy
+      void props.render
+      if (!image) {
+        return 'idle'
+      }
+      if (!image.complete) {
+        return 'loading'
+      }
+      return image.naturalWidth > 0 ? 'loaded' : 'error'
+    }
+
+    const src = typeof props.src === 'string' ? props.src : undefined
+    const srcset = typeof props.srcset === 'string' ? props.srcset : undefined
+    void props.sizes
+    void props.crossorigin
+    void props.referrerpolicy
+
+    if (!src && !srcset) {
+      return 'error'
+    }
+    if (typeof window === 'undefined' || window.Image === undefined) {
+      return 'idle'
+    }
+    return 'loading'
+  })
 
   // Preload mode: probe the image off-DOM so the element only mounts once loaded.
   createEffect(
@@ -53,12 +87,7 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
       referrerpolicy: typeof props.referrerpolicy === 'string' ? props.referrerpolicy : undefined,
     }),
     ({ enabled, src, srcset, sizes, crossorigin, referrerpolicy }) => {
-      if (!enabled) {
-        return
-      }
-
-      if (!src && !srcset) {
-        setImageLoadingStatus('error')
+      if (!enabled || (!src && !srcset)) {
         return
       }
 
@@ -76,7 +105,6 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
         setImageLoadingStatus(status)
       }
 
-      setImageLoadingStatus('loading')
       image.onload = updateStatus('loaded')
       image.onerror = updateStatus('error')
       if (referrerpolicy) {
@@ -103,37 +131,6 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
         image.onload = null
         image.onerror = null
       }
-    },
-  )
-
-  // With `keepMounted`, the status comes from the rendered element itself, whose `load` event may
-  // have already fired (cached images, or loads completed before hydration).
-  createEffect(
-    () => ({
-      enabled: keepMounted(),
-      image: imageEl(),
-      src: props.src,
-      srcset: props.srcset,
-      sizes: props.sizes,
-      crossorigin: props.crossorigin,
-      referrerpolicy: props.referrerpolicy,
-      render: props.render,
-    }),
-    ({ enabled, image }) => {
-      if (!enabled) {
-        return
-      }
-
-      if (!image) {
-        return
-      }
-
-      if (!image.complete) {
-        setImageLoadingStatus('loading')
-        return
-      }
-
-      setImageLoadingStatus(image.naturalWidth > 0 ? 'loaded' : 'error')
     },
   )
 

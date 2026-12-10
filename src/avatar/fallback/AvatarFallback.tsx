@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
@@ -27,16 +27,16 @@ export interface AvatarFallbackProps extends BaseUIComponentProps<'span', Avatar
 export function AvatarFallback(props: AvatarFallbackProps): JSX.Element {
   const { imageLoadingStatus } = useAvatarRootContext()
   const delay = () => props.delay ?? 0
-  const [delayPassed, setDelayPassed] = createSignal(untrack(delay) === 0)
+  const [timerPassed, setTimerPassed] = createSignal(false)
+  // Once the fallback is shown without a delay, keep it visible. Otherwise a later
+  // change from no delay to a number would re-hide an already-visible fallback.
+  const hasBeenImmediate = createMemo<boolean>((prev) => Boolean(prev) || delay() <= 0)
+  const delayPassed = () => timerPassed() || hasBeenImmediate()
   const timeout = createTimeout()
 
   createEffect(delay, (currentDelay) => {
-    if (currentDelay > 0) {
-      timeout.start(currentDelay, () => setDelayPassed(true))
-    } else {
-      // Once the fallback is shown without a delay, keep it visible. Otherwise a later
-      // change from no delay to a number would re-hide an already-visible fallback.
-      setDelayPassed(true)
+    if (currentDelay > 0 && !untrack(delayPassed)) {
+      timeout.start(currentDelay, () => setTimerPassed(true))
     }
 
     return () => {
