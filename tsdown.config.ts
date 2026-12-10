@@ -21,6 +21,7 @@ const componentEntries = {
   drawer: './src/drawer/index.ts',
   field: './src/field/index.ts',
   fieldset: './src/fieldset/index.ts',
+  'file-field': './src/file-field/index.ts',
   form: './src/form/index.ts',
   input: './src/input/index.ts',
   menu: './src/menu/index.ts',
