@@ -16,6 +16,10 @@ export const completed = 'data-completed'
  */
 export const invalid = 'data-invalid'
 /**
+ * Present when the step can be skipped via `Stepper.Root`'s `canSkip` predicate.
+ */
+export const skippable = 'data-skippable'
+/**
  * Present when the step is disabled.
  */
 export const disabled = 'data-disabled'

@@ -7,6 +7,7 @@ import type { BaseUIChangeEventDetails } from '../../internals/event-details'
 import type { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation as BaseOrientation } from '../../internals/types'
+import { createId } from '../../internals/utils'
 
 import { StepperRootContextProvider } from './StepperRootContext'
 import type {
@@ -54,6 +55,10 @@ export interface StepperRootState extends Record<string, unknown> {
 
 export interface StepperRootProps extends BaseUIComponentProps<'div', StepperRootState> {
   /**
+   * The `id` attribute for the root element, also used as a prefix for generated child trigger and content IDs.
+   */
+  id?: string | undefined
+  /**
    * The value of the currently active step. Use when the component is controlled.
    */
   value?: StepperValue | undefined
@@ -64,11 +69,34 @@ export interface StepperRootProps extends BaseUIComponentProps<'div', StepperRoo
   defaultValue?: StepperValue | undefined
   /**
    * Callback invoked when the active step is about to change.
-   * Call `eventDetails.cancel()` to prevent the transition (for example, when form validation fails).
+   * Call `eventDetails.cancel()` to prevent the transition.
    */
   onValueChange?:
     | ((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void)
     | undefined
+  /**
+   * Validation function executed before advancing forward from the current step.
+   * Return `true` (or a Promise resolving to `true`) to allow advancing, or `false` to fail validation.
+   * When validation returns `false` on a step where `canSkip(currentValue)` returns `true`, the step is skipped instead.
+   */
+  validate?:
+    | ((currentValue: StepperValue, nextValue: StepperValue) => boolean | Promise<boolean>)
+    | undefined
+  /**
+   * Predicate returning whether a step can be skipped.
+   * Skippable steps can be bypassed in `linear` mode or when `validate` returns `false`.
+   */
+  canSkip?: ((value: StepperValue) => boolean) | undefined
+  /**
+   * Callback invoked when `validate` returns `false` on a non-skippable step, or when `validate` throws/rejects.
+   */
+  onValidationError?:
+    | ((value: StepperValue, eventDetails: StepperRootChangeEventDetails, error?: unknown) => void)
+    | undefined
+  /**
+   * Callback invoked when a skippable step is skipped during a forward transition.
+   */
+  onSkip?: ((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void) | undefined
   /**
    * Whether to prevent jumping ahead to uncompleted steps.
    * @default false
@@ -98,6 +126,14 @@ export interface StepperRootProps extends BaseUIComponentProps<'div', StepperRoo
   activateOnFocus?: boolean | undefined
 }
 
+function isPromiseLike<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
+  return (
+    value !== null &&
+    (typeof value === 'object' || typeof value === 'function') &&
+    typeof (value as PromiseLike<T>).then === 'function'
+  )
+}
+
 /**
  * Groups the step list, step content panels, and navigation triggers.
  * Renders a `<div>` element.
@@ -107,6 +143,7 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     props.defaultValue !== undefined ? props.defaultValue : 0,
   )
 
+  const id = createId(() => props.id, 'stepper')
   const orientation = (): StepperRootOrientation => props.orientation ?? 'horizontal'
   const disabled = (): boolean => Boolean(props.disabled)
   const linear = (): boolean => Boolean(props.linear)
@@ -122,6 +159,9 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
   const triggersCollection = createDomCollection<StepperTriggerRegistration>()
 
   const [mountedContents, setMountedContents] = createSignal<Map<StepperValue, string>>(new Map())
+  const [invalidSteps, setInvalidSteps] = createSignal<Set<StepperValue>>(new Set())
+
+  let transitionSeq = 0
 
   const activeIndex = createMemo(() => {
     const currentValue = value()
@@ -153,6 +193,50 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     return map
   })
 
+  const isStepInvalid = (stepValue: StepperValue): boolean => invalidSteps().has(stepValue)
+
+  const isStepSkippable = (stepValue: StepperValue): boolean => Boolean(props.canSkip?.(stepValue))
+
+  const markStepInvalid = (stepValue: StepperValue): void => {
+    setInvalidSteps((prev) => {
+      if (prev.has(stepValue)) {
+        return prev
+      }
+      const next = new Set(prev)
+      next.add(stepValue)
+      return next
+    })
+  }
+
+  const clearStepInvalid = (stepValue: StepperValue): void => {
+    setInvalidSteps((prev) => {
+      if (!prev.has(stepValue)) {
+        return prev
+      }
+      const next = new Set(prev)
+      next.delete(stepValue)
+      return next
+    })
+  }
+
+  const commitTransition = (
+    nextValue: StepperValue,
+    eventDetails: StepperRootChangeEventDetails,
+    skippedSteps: ReadonlyArray<StepperValue>,
+  ): void => {
+    untrack(() => props.onValueChange?.(nextValue, eventDetails))
+
+    if (eventDetails.isCanceled) {
+      return
+    }
+
+    for (const skippedValue of skippedSteps) {
+      untrack(() => props.onSkip?.(skippedValue, eventDetails))
+    }
+
+    setValue(() => nextValue)
+  }
+
   const requestValueChange = (
     nextValue: StepperValue,
     eventDetails: StepperRootChangeEventDetails,
@@ -161,17 +245,88 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
       return
     }
 
-    if (Object.is(untrack(value), nextValue)) {
+    const currentValue = untrack(value)
+    if (Object.is(currentValue, nextValue)) {
       return
     }
 
-    untrack(() => props.onValueChange?.(nextValue, eventDetails))
+    const items = untrack(itemsCollection.items)
+    const currentIdx = items.findIndex((item) => Object.is(untrack(item.value), currentValue))
+    const nextIdx = items.findIndex((item) => Object.is(untrack(item.value), nextValue))
+    const isForward = currentIdx >= 0 && nextIdx > currentIdx
 
-    if (eventDetails.isCanceled) {
+    const skippedIntermediate: Array<StepperValue> = []
+    if (isForward) {
+      const isLinear = untrack(linear)
+      for (let i = currentIdx + 1; i < nextIdx; i += 1) {
+        const intermediate = items[i]
+        if (
+          !intermediate ||
+          untrack(intermediate.disabled) ||
+          untrack(intermediate.completed) === true
+        ) {
+          continue
+        }
+        const intermediateValue = untrack(intermediate.value)
+        if (untrack(() => Boolean(props.canSkip?.(intermediateValue)))) {
+          skippedIntermediate.push(intermediateValue)
+        } else if (isLinear) {
+          return
+        }
+      }
+    }
+
+    const seq = ++transitionSeq
+    const validateFn = untrack(() => props.validate)
+
+    if (!isForward || !validateFn) {
+      if (isForward) {
+        clearStepInvalid(currentValue)
+      }
+      commitTransition(nextValue, eventDetails, skippedIntermediate)
       return
     }
 
-    setValue(() => nextValue)
+    const handleValidationResult = (isValid: boolean): void => {
+      if (seq !== transitionSeq || untrack(disabled) || !Object.is(untrack(value), currentValue)) {
+        return
+      }
+
+      if (isValid) {
+        clearStepInvalid(currentValue)
+        commitTransition(nextValue, eventDetails, skippedIntermediate)
+        return
+      }
+
+      if (untrack(() => Boolean(props.canSkip?.(currentValue)))) {
+        clearStepInvalid(currentValue)
+        commitTransition(nextValue, eventDetails, [currentValue, ...skippedIntermediate])
+        return
+      }
+
+      markStepInvalid(currentValue)
+      untrack(() => props.onValidationError?.(currentValue, eventDetails, undefined))
+    }
+
+    const handleValidationThrow = (error: unknown): void => {
+      if (seq !== transitionSeq || untrack(disabled) || !Object.is(untrack(value), currentValue)) {
+        return
+      }
+
+      markStepInvalid(currentValue)
+      untrack(() => props.onValidationError?.(currentValue, eventDetails, error))
+    }
+
+    try {
+      const result = untrack(() => validateFn(currentValue, nextValue))
+      if (isPromiseLike(result)) {
+        result.then(handleValidationResult, handleValidationThrow)
+      } else {
+        handleValidationResult(Boolean(result))
+      }
+    } catch (error) {
+      handleValidationThrow(error)
+    }
   }
 
   const getItemIndex = (item: StepperItemRegistration): number =>
@@ -220,6 +375,7 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     triggerByValueMap().get(stepValue)?.id()
 
   const contextValue: StepperRootContextValue = {
+    id,
     value,
     requestValueChange,
     orientation,
@@ -227,6 +383,8 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     linear,
     loopFocus,
     activateOnFocus,
+    isStepInvalid,
+    isStepSkippable,
     items: itemsCollection.items,
     registerItem: itemsCollection.registerItem,
     getItemIndex,
@@ -259,9 +417,14 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
 
   const rest = omit(
     props,
+    'id',
     'value',
     'defaultValue',
     'onValueChange',
+    'validate',
+    'canSkip',
+    'onValidationError',
+    'onSkip',
     'linear',
     'orientation',
     'disabled',
@@ -275,6 +438,7 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
       <Render
         defaultTag="div"
         state={state}
+        id={id()}
         data-orientation={orientation()}
         data-disabled={disabled()}
         data-linear={linear()}

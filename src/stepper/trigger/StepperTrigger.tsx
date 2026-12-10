@@ -66,7 +66,10 @@ export function StepperTrigger(props: StepperTriggerProps): JSX.Element {
   const disabled = (): boolean => Boolean(props.disabled || item.triggerDisabled())
   const nativeButton = (): boolean => props.nativeButton ?? true
 
-  const id = createId(() => props.id, 'stepper-trigger')
+  const id = createId(
+    () => props.id ?? `${root.id()}-trigger-${String(item.value())}`,
+    'stepper-trigger',
+  )
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | null>(null)
 
   const triggerRegistration: StepperTriggerRegistration = {

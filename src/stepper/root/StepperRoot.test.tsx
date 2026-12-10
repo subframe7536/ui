@@ -64,6 +64,7 @@ describe('<Stepper.Root />', () => {
 
     expect(root.tagName).toBe('DIV')
     expect(capturedRef).toBe(root)
+    expect(root.id).toBeTruthy()
     expect(root.getAttribute(StepperRootDataAttributes.orientation)).toBe('horizontal')
     expect(root.hasAttribute(StepperRootDataAttributes.linear)).toBe(false)
     expect(root.hasAttribute(StepperRootDataAttributes.disabled)).toBe(false)
@@ -88,6 +89,45 @@ describe('<Stepper.Root />', () => {
 
     expect(screen.getByText('Account Content')).toBeTruthy()
     expect(screen.queryByText('Profile Content')).toBeNull()
+  })
+
+  it('applies custom id to Stepper.Root and derives deterministic child trigger/content ids', () => {
+    render(() => (
+      <Stepper.Root id="checkout" defaultValue="shipping" data-testid="root">
+        <Stepper.List>
+          <Stepper.Item value="shipping">
+            <Stepper.Trigger data-testid="t-shipping">Shipping</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value="payment">
+            <Stepper.Trigger id="custom-pay-trigger" data-testid="t-payment">
+              Payment
+            </Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+        <Stepper.Content value="shipping" data-testid="c-shipping">
+          Shipping Panel
+        </Stepper.Content>
+        <Stepper.Content value="payment" keepMounted data-testid="c-payment">
+          Payment Panel
+        </Stepper.Content>
+      </Stepper.Root>
+    ))
+
+    const root = screen.getByTestId('root')
+    const tShipping = screen.getByTestId('t-shipping')
+    const cShipping = screen.getByTestId('c-shipping')
+    const tPayment = screen.getByTestId('t-payment')
+    const cPayment = screen.getByTestId('c-payment')
+
+    expect(root.id).toBe('checkout')
+    expect(tShipping.id).toBe('checkout-trigger-shipping')
+    expect(cShipping.id).toBe('checkout-content-shipping')
+    expect(tShipping.getAttribute('aria-controls')).toBe('checkout-content-shipping')
+    expect(cShipping.getAttribute('aria-labelledby')).toBe('checkout-trigger-shipping')
+
+    expect(tPayment.id).toBe('custom-pay-trigger')
+    expect(cPayment.id).toBe('checkout-content-payment')
+    expect(cPayment.getAttribute('aria-labelledby')).toBe('custom-pay-trigger')
   })
 
   it('supports uncontrolled number and string values and updates CSS vars and step statuses', () => {
@@ -208,7 +248,7 @@ describe('<Stepper.Root />', () => {
         <Stepper.Content value={0}>Panel 0</Stepper.Content>
         <Stepper.Content value={1}>Panel 1</Stepper.Content>
         <Stepper.Content value={2}>Panel 2</Stepper.Content>
-        <Stepper.NextTrigger data-testid="next">Next</Stepper.NextTrigger>
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
       </Stepper.Root>
     ))
 
@@ -238,9 +278,245 @@ describe('<Stepper.Root />', () => {
     fireEvent.click(t0)
     expect(screen.getByText('Panel 0')).toBeTruthy()
 
-    // NextTrigger advances sequentially
+    // Next advances sequentially
     fireEvent.click(screen.getByTestId('next'))
     expect(screen.getByText('Panel 1')).toBeTruthy()
+  })
+
+  it('validates forward transitions synchronously, tracks invalid state, and fires onValidationError', () => {
+    let valid = false
+    const onValueChange =
+      vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails) => void>()
+    const onValidationError =
+      vi.fn<
+        (value: StepperValue, details: StepperRootChangeEventDetails, error?: unknown) => void
+      >()
+    const validate = vi.fn<(current: StepperValue, next: StepperValue) => boolean>(() => valid)
+
+    render(() => (
+      <Stepper.Root
+        defaultValue={0}
+        validate={validate}
+        onValueChange={onValueChange}
+        onValidationError={onValidationError}
+      >
+        <Stepper.List>
+          <Stepper.Item value={0} data-testid="item-0">
+            <Stepper.Trigger data-testid="t-0">Step 1</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={1} data-testid="item-1">
+            <Stepper.Trigger data-testid="t-1">Step 2</Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+        <Stepper.Content value={0}>Panel 0</Stepper.Content>
+        <Stepper.Content value={1}>Panel 1</Stepper.Content>
+        <Stepper.Previous data-testid="prev">Back</Stepper.Previous>
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
+      </Stepper.Root>
+    ))
+
+    const item0 = screen.getByTestId('item-0')
+    const t0 = screen.getByTestId('t-0')
+
+    // Forward transition fails validation
+    fireEvent.click(screen.getByTestId('next'))
+    expect(validate).toHaveBeenCalledWith(0, 1)
+    expect(onValidationError).toHaveBeenCalledTimes(1)
+    expect(onValidationError.mock.calls[0]?.[0]).toBe(0)
+    expect(onValidationError.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
+    expect(onValidationError.mock.calls[0]?.[2]).toBeUndefined()
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(item0.hasAttribute(StepperItemDataAttributes.invalid)).toBe(true)
+    expect(t0.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText('Panel 0')).toBeTruthy()
+
+    // Forward transition succeeds once valid and clears invalid state
+    valid = true
+    fireEvent.click(screen.getByTestId('next'))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange.mock.calls[0]?.[0]).toBe(1)
+    expect(item0.hasAttribute(StepperItemDataAttributes.invalid)).toBe(false)
+    expect(t0.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.getByText('Panel 1')).toBeTruthy()
+
+    // Moving backward skips validate
+    valid = false
+    fireEvent.click(screen.getByTestId('prev'))
+    expect(validate).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('Panel 0')).toBeTruthy()
+  })
+
+  it('supports async validate, handles thrown/rejected errors, and ignores stale resolutions', async () => {
+    let resolveFirst!: (val: boolean) => void
+    let callCount = 0
+    const onValidationError =
+      vi.fn<
+        (value: StepperValue, details: StepperRootChangeEventDetails, error?: unknown) => void
+      >()
+
+    const validate = vi.fn<(current: StepperValue, next: StepperValue) => Promise<boolean>>(() => {
+      callCount += 1
+      if (callCount === 1) {
+        return new Promise<boolean>((resolve) => {
+          resolveFirst = resolve
+        })
+      }
+      if (callCount === 2) {
+        return Promise.resolve(true)
+      }
+      return Promise.reject(new Error('Network error'))
+    })
+
+    render(() => (
+      <Stepper.Root defaultValue={0} validate={validate} onValidationError={onValidationError}>
+        <Stepper.List>
+          <Stepper.Item value={0} data-testid="item-0">
+            <Stepper.Trigger data-testid="t-0">Step 1</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={1} data-testid="item-1">
+            <Stepper.Trigger data-testid="t-1">Step 2</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={2} data-testid="item-2">
+            <Stepper.Trigger data-testid="t-2">Step 3</Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+        <Stepper.Content value={0}>Panel 0</Stepper.Content>
+        <Stepper.Content value={1}>Panel 1</Stepper.Content>
+        <Stepper.Content value={2}>Panel 2</Stepper.Content>
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
+      </Stepper.Root>
+    ))
+
+    // Start first async validation (pending), then immediately start second (resolves true)
+    fireEvent.click(screen.getByTestId('next'))
+    fireEvent.click(screen.getByTestId('next'))
+    await Promise.resolve()
+    await Promise.resolve()
+    flush()
+
+    expect(screen.getByText('Panel 1')).toBeTruthy()
+
+    // Stale first resolution returning false must be ignored
+    resolveFirst(false)
+    await Promise.resolve()
+    await Promise.resolve()
+    flush()
+    expect(onValidationError).not.toHaveBeenCalled()
+    expect(screen.getByText('Panel 1')).toBeTruthy()
+
+    // Rejected promise marks step 1 invalid and forwards error to onValidationError
+    fireEvent.click(screen.getByTestId('next'))
+    await Promise.resolve()
+    await Promise.resolve()
+    flush()
+
+    expect(onValidationError).toHaveBeenCalledTimes(1)
+    expect(onValidationError.mock.calls[0]?.[0]).toBe(1)
+    expect(onValidationError.mock.calls[0]?.[2]).toBeInstanceOf(Error)
+    expect(screen.getByTestId('item-1').hasAttribute(StepperItemDataAttributes.invalid)).toBe(true)
+    expect(screen.getByText('Panel 1')).toBeTruthy()
+  })
+
+  it('supports canSkip and onSkip in linear mode and when validation fails on skippable steps', () => {
+    const onSkip = vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails) => void>()
+    const onValidationError =
+      vi.fn<
+        (value: StepperValue, details: StepperRootChangeEventDetails, error?: unknown) => void
+      >()
+
+    render(() => (
+      <Stepper.Root
+        defaultValue={0}
+        linear
+        canSkip={(step) => step === 1}
+        validate={(current) => current !== 1}
+        onSkip={onSkip}
+        onValidationError={onValidationError}
+      >
+        <Stepper.List>
+          <Stepper.Item value={0} data-testid="item-0">
+            <Stepper.Trigger data-testid="t-0">Account</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={1} data-testid="item-1">
+            <Stepper.Trigger data-testid="t-1">Optional Profile</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={2} data-testid="item-2">
+            <Stepper.Trigger data-testid="t-2">Review</Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+        <Stepper.Content value={0}>Panel 0</Stepper.Content>
+        <Stepper.Content value={1}>Panel 1</Stepper.Content>
+        <Stepper.Content value={2}>Panel 2</Stepper.Content>
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
+      </Stepper.Root>
+    ))
+
+    const item0 = screen.getByTestId('item-0')
+    const item1 = screen.getByTestId('item-1')
+    const t2 = screen.getByTestId('t-2')
+
+    expect(item0.hasAttribute(StepperItemDataAttributes.skippable)).toBe(false)
+    expect(item1.hasAttribute(StepperItemDataAttributes.skippable)).toBe(true)
+    // Step 2 is blocked while on non-skippable step 0
+    expect(t2.getAttribute('aria-disabled')).toBe('true')
+
+    // Advance to skippable step 1
+    fireEvent.click(screen.getByTestId('next'))
+    expect(screen.getByText('Panel 1')).toBeTruthy()
+    // Now step 2 is unblocked in linear mode because step 1 is skippable
+    expect(t2.getAttribute('aria-disabled')).toBeNull()
+
+    // Advancing from step 1 fails validate(), but step 1 is skippable so onSkip fires instead of onValidationError
+    fireEvent.click(screen.getByTestId('next'))
+    expect(onValidationError).not.toHaveBeenCalled()
+    expect(onSkip).toHaveBeenCalledTimes(1)
+    expect(onSkip.mock.calls[0]?.[0]).toBe(1)
+    expect(onSkip.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
+    expect(screen.getByText('Panel 2')).toBeTruthy()
+  })
+
+  it('fires onSkip for skipped intermediate steps and respects eventDetails.cancel()', () => {
+    let cancelNext = true
+    const onSkip = vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails) => void>()
+
+    render(() => (
+      <Stepper.Root
+        defaultValue={0}
+        canSkip={(step) => step === 1}
+        onValueChange={(_next, details) => {
+          if (cancelNext) {
+            details.cancel()
+          }
+        }}
+        onSkip={onSkip}
+      >
+        <Stepper.List>
+          <Stepper.Item value={0}>
+            <Stepper.Trigger data-testid="t-0">Step 1</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={1}>
+            <Stepper.Trigger data-testid="t-1">Step 2 (Optional)</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={2}>
+            <Stepper.Trigger data-testid="t-2">Step 3</Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+        <Stepper.Content value={0}>Panel 0</Stepper.Content>
+        <Stepper.Content value={2}>Panel 2</Stepper.Content>
+      </Stepper.Root>
+    ))
+
+    // Jumping over step 1 while onValueChange cancels must not fire onSkip
+    fireEvent.click(screen.getByTestId('t-2'))
+    expect(onSkip).not.toHaveBeenCalled()
+    expect(screen.getByText('Panel 0')).toBeTruthy()
+
+    // Allowing transition fires onSkip for intermediate step 1
+    cancelNext = false
+    fireEvent.click(screen.getByTestId('t-2'))
+    expect(onSkip).toHaveBeenCalledTimes(1)
+    expect(onSkip.mock.calls[0]?.[0]).toBe(1)
+    expect(screen.getByText('Panel 2')).toBeTruthy()
   })
 
   it('supports completed and invalid overrides on Stepper.Item', () => {

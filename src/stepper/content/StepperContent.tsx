@@ -48,7 +48,10 @@ export interface StepperContentProps extends Omit<
 export function StepperContent(props: StepperContentProps): JSX.Element {
   const root = useStepperRootContext()
 
-  const id = createId(() => props.id, 'stepper-content')
+  const id = createId(
+    () => props.id ?? `${root.id()}-content-${String(props.value)}`,
+    'stepper-content',
+  )
   const active = (): boolean => Object.is(props.value, root.value())
   const hidden = (): boolean => !active()
   const keepMounted = (): boolean => Boolean(props.keepMounted)

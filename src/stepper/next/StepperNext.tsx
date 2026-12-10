@@ -11,7 +11,7 @@ import type { StepperRootOrientation } from '../root/StepperRoot'
 import { useStepperRootContext } from '../root/StepperRootContext'
 import type { StepperItemRegistration } from '../root/StepperRootContext'
 
-export interface StepperNextTriggerState extends Record<string, unknown> {
+export interface StepperNextState extends Record<string, unknown> {
   /**
    * Whether the button is disabled (including when already at the last enabled step).
    */
@@ -22,8 +22,8 @@ export interface StepperNextTriggerState extends Record<string, unknown> {
   orientation: StepperRootOrientation
 }
 
-export interface StepperNextTriggerProps
-  extends NativeButtonProps, BaseUIComponentProps<'button', StepperNextTriggerState> {
+export interface StepperNextProps
+  extends NativeButtonProps, BaseUIComponentProps<'button', StepperNextState> {
   /**
    * Whether the button should ignore user interaction.
    * @default false
@@ -36,7 +36,7 @@ export interface StepperNextTriggerProps
  * Automatically disabled when already on the last enabled step or when the stepper is disabled.
  * Renders a `<button>` element.
  */
-export function StepperNextTrigger(props: StepperNextTriggerProps): JSX.Element {
+export function StepperNext(props: StepperNextProps): JSX.Element {
   const root = useStepperRootContext()
 
   const nextItem = createMemo<StepperItemRegistration | undefined>(() => {
@@ -79,7 +79,7 @@ export function StepperNextTrigger(props: StepperNextTriggerProps): JSX.Element 
     })
   }
 
-  const state: StepperNextTriggerState = {
+  const state: StepperNextState = {
     get disabled() {
       return disabled()
     },
@@ -127,7 +127,7 @@ export function StepperNextTrigger(props: StepperNextTriggerProps): JSX.Element 
   )
 }
 
-export namespace StepperNextTrigger {
-  export type State = StepperNextTriggerState
-  export type Props = StepperNextTriggerProps
+export namespace StepperNext {
+  export type State = StepperNextState
+  export type Props = StepperNextProps
 }

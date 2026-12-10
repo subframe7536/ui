@@ -1,5 +1,5 @@
 /**
- * Present when the next trigger is disabled or at the last step.
+ * Present when the next button is disabled or at the last step.
  */
 export const disabled = 'data-disabled'
 /**

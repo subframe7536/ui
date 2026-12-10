@@ -11,7 +11,7 @@ import type { StepperRootOrientation } from '../root/StepperRoot'
 import { useStepperRootContext } from '../root/StepperRootContext'
 import type { StepperItemRegistration } from '../root/StepperRootContext'
 
-export interface StepperPrevTriggerState extends Record<string, unknown> {
+export interface StepperPreviousState extends Record<string, unknown> {
   /**
    * Whether the button is disabled (including when already at the first enabled step).
    */
@@ -22,8 +22,8 @@ export interface StepperPrevTriggerState extends Record<string, unknown> {
   orientation: StepperRootOrientation
 }
 
-export interface StepperPrevTriggerProps
-  extends NativeButtonProps, BaseUIComponentProps<'button', StepperPrevTriggerState> {
+export interface StepperPreviousProps
+  extends NativeButtonProps, BaseUIComponentProps<'button', StepperPreviousState> {
   /**
    * Whether the button should ignore user interaction.
    * @default false
@@ -36,7 +36,7 @@ export interface StepperPrevTriggerProps
  * Automatically disabled when already on the first enabled step or when the stepper is disabled.
  * Renders a `<button>` element.
  */
-export function StepperPrevTrigger(props: StepperPrevTriggerProps): JSX.Element {
+export function StepperPrevious(props: StepperPreviousProps): JSX.Element {
   const root = useStepperRootContext()
 
   const prevItem = createMemo<StepperItemRegistration | undefined>(() => {
@@ -79,7 +79,7 @@ export function StepperPrevTrigger(props: StepperPrevTriggerProps): JSX.Element 
     })
   }
 
-  const state: StepperPrevTriggerState = {
+  const state: StepperPreviousState = {
     get disabled() {
       return disabled()
     },
@@ -127,7 +127,7 @@ export function StepperPrevTrigger(props: StepperPrevTriggerProps): JSX.Element 
   )
 }
 
-export namespace StepperPrevTrigger {
-  export type State = StepperPrevTriggerState
-  export type Props = StepperPrevTriggerProps
+export namespace StepperPrevious {
+  export type State = StepperPreviousState
+  export type Props = StepperPreviousProps
 }

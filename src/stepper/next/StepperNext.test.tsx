@@ -2,14 +2,10 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it, vi } from 'vitest'
 
 import { REASONS } from '../../internals/reasons'
-import {
-  Stepper,
-  StepperNextTriggerDataAttributes,
-  StepperPrevTriggerDataAttributes,
-} from '../index'
+import { Stepper, StepperNextDataAttributes, StepperPreviousDataAttributes } from '../index'
 import type { StepperRootChangeEventDetails, StepperValue } from '../index'
 
-describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
+describe('<Stepper.Previous /> & <Stepper.Next />', () => {
   it('navigates between steps, auto-disables at boundaries, and skips disabled steps', () => {
     render(() => (
       <Stepper.Root defaultValue={0}>
@@ -27,8 +23,8 @@ describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
         <Stepper.Content value={0}>Panel 0</Stepper.Content>
         <Stepper.Content value={1}>Panel 1</Stepper.Content>
         <Stepper.Content value={2}>Panel 2</Stepper.Content>
-        <Stepper.PrevTrigger data-testid="prev">Back</Stepper.PrevTrigger>
-        <Stepper.NextTrigger data-testid="next">Next</Stepper.NextTrigger>
+        <Stepper.Previous data-testid="prev">Back</Stepper.Previous>
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
       </Stepper.Root>
     ))
 
@@ -36,7 +32,7 @@ describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
     const next = screen.getByTestId('next') as HTMLButtonElement
 
     expect(prev.disabled).toBe(true)
-    expect(prev.hasAttribute(StepperPrevTriggerDataAttributes.disabled)).toBe(true)
+    expect(prev.hasAttribute(StepperPreviousDataAttributes.disabled)).toBe(true)
     expect(next.disabled).toBe(false)
 
     // Skips disabled step 1 and lands on step 2
@@ -44,7 +40,7 @@ describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
     expect(screen.getByText('Panel 2')).toBeTruthy()
     expect(prev.disabled).toBe(false)
     expect(next.disabled).toBe(true)
-    expect(next.hasAttribute(StepperNextTriggerDataAttributes.disabled)).toBe(true)
+    expect(next.hasAttribute(StepperNextDataAttributes.disabled)).toBe(true)
 
     // Going back skips disabled step 1 and returns to step 0
     fireEvent.click(prev)
@@ -53,7 +49,7 @@ describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
     expect(next.disabled).toBe(false)
   })
 
-  it('disables both triggers when Stepper.Root is disabled', () => {
+  it('disables both buttons when Stepper.Root is disabled', () => {
     render(() => (
       <Stepper.Root defaultValue={1} disabled>
         <Stepper.List>
@@ -67,8 +63,8 @@ describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
             <Stepper.Trigger>Step 3</Stepper.Trigger>
           </Stepper.Item>
         </Stepper.List>
-        <Stepper.PrevTrigger data-testid="prev">Back</Stepper.PrevTrigger>
-        <Stepper.NextTrigger data-testid="next">Next</Stepper.NextTrigger>
+        <Stepper.Previous data-testid="prev">Back</Stepper.Previous>
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
       </Stepper.Root>
     ))
 
@@ -95,15 +91,15 @@ describe('<Stepper.PrevTrigger /> & <Stepper.NextTrigger />', () => {
         </Stepper.List>
         <Stepper.Content value={0}>Panel 0</Stepper.Content>
         <Stepper.Content value={1}>Panel 1</Stepper.Content>
-        <Stepper.NextTrigger data-testid="next">Next</Stepper.NextTrigger>
-        <Stepper.NextTrigger
+        <Stepper.Next data-testid="next">Next</Stepper.Next>
+        <Stepper.Next
           data-testid="next-prevented"
           onClick={(event) => {
             event.preventBaseUIHandler()
           }}
         >
           Next Prevented
-        </Stepper.NextTrigger>
+        </Stepper.Next>
       </Stepper.Root>
     ))
 

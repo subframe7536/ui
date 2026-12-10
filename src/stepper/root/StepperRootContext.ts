@@ -25,11 +25,15 @@ export interface StepperTriggerRegistration extends CompositeItem {
 
 export interface StepperRootContextValue {
   /**
+   * The root element's resolved `id`, used to derive deterministic child IDs.
+   */
+  id: Accessor<string>
+  /**
    * The value of the currently active step.
    */
   value: Accessor<StepperValue>
   /**
-   * Requests a change to a new step value, respecting `eventDetails.cancel()`.
+   * Requests a change to a new step value, running validation/skip checks and respecting `eventDetails.cancel()`.
    */
   requestValueChange: (value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void
   /**
@@ -52,6 +56,14 @@ export interface StepperRootContextValue {
    * Whether focusing a step trigger automatically activates it.
    */
   activateOnFocus: Accessor<boolean>
+  /**
+   * Returns whether a step is currently marked invalid by `Stepper.Root`'s `validate` callback.
+   */
+  isStepInvalid: (stepValue: StepperValue) => boolean
+  /**
+   * Returns whether a step can be skipped according to `Stepper.Root`'s `canSkip` predicate.
+   */
+  isStepSkippable: (stepValue: StepperValue) => boolean
   /**
    * Registered step items in DOM order.
    */

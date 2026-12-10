@@ -32,6 +32,10 @@ export interface StepperItemState extends Record<string, unknown> {
    */
   invalid: boolean
   /**
+   * Whether the step can be skipped according to `Stepper.Root`'s `canSkip` predicate.
+   */
+  skippable: boolean
+  /**
    * Whether the step is disabled.
    */
   disabled: boolean
@@ -60,8 +64,8 @@ export interface StepperItemProps extends Omit<
    */
   completed?: boolean | undefined
   /**
-   * Whether this step is in an invalid / error state.
-   * @default false
+   * Explicitly overrides whether this step is in an invalid / error state.
+   * When omitted, reflects validation errors tracked by `Stepper.Root`'s `validate` callback.
    */
   invalid?: boolean | undefined
 }
@@ -75,7 +79,9 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
 
   const value = (): StepperValue => props.value
   const disabled = (): boolean => Boolean(props.disabled || root.disabled())
-  const invalid = (): boolean => Boolean(props.invalid)
+  const invalid = (): boolean =>
+    props.invalid !== undefined ? Boolean(props.invalid) : root.isStepInvalid(value())
+  const skippable = (): boolean => root.isStepSkippable(value())
 
   const [itemElement, setItemElement] = createSignal<HTMLElement | null>(null)
 
@@ -125,10 +131,23 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
     }
     const activeIdx = root.activeIndex()
     const currentIdx = index()
-    if (activeIdx < 0 || currentIdx < 0) {
+    if (activeIdx < 0 || currentIdx < 0 || currentIdx <= activeIdx || completed()) {
       return false
     }
-    return currentIdx > activeIdx && !completed()
+
+    const items = root.items()
+    for (let i = activeIdx; i < currentIdx; i += 1) {
+      const step = items[i]
+      if (!step) {
+        return true
+      }
+      const canPass =
+        step.disabled() || step.completed() === true || root.isStepSkippable(step.value())
+      if (!canPass) {
+        return true
+      }
+    }
+    return false
   }
 
   const triggerDisabled = (): boolean => disabled() || blocked()
@@ -149,6 +168,9 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
     get invalid() {
       return invalid()
     },
+    get skippable() {
+      return skippable()
+    },
     get disabled() {
       return disabled()
     },
@@ -164,6 +186,7 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
     active,
     completed,
     invalid,
+    skippable,
     disabled,
     blocked,
     triggerDisabled,
@@ -182,6 +205,7 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
         data-active={active()}
         data-completed={completed()}
         data-invalid={invalid()}
+        data-skippable={skippable()}
         data-disabled={disabled()}
         data-orientation={root.orientation()}
         data-index={index() >= 0 ? index() : undefined}
