@@ -1,0 +1,843 @@
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+
+import { createDomCollection } from '../../internals/composite'
+import { createControllableValue } from '../../internals/controllable-value'
+import { useDirection } from '../../internals/direction-context'
+import { createChangeEventDetails } from '../../internals/event-details'
+import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
+import { createTimeout } from '../../internals/timeout-manager'
+import type { BaseUIComponentProps, Orientation } from '../../internals/types'
+
+import { CarouselRootProvider } from './CarouselRootContext'
+import type {
+  CarouselAlign,
+  CarouselRootChangeEventDetails,
+  CarouselRootChangeEventReason,
+  CarouselRootContextValue,
+  CarouselScrollOptions,
+  CarouselSlideRegistration,
+} from './CarouselRootContext'
+import * as CarouselRootCssVars from './CarouselRootCssVars'
+
+export type { CarouselAlign, CarouselRootChangeEventDetails, CarouselRootChangeEventReason }
+
+export interface CarouselRootActions {
+  /**
+   * Scrolls the carousel to the slide at the given zero-based index.
+   */
+  scrollTo: (index: number, options?: CarouselScrollOptions) => void
+  /**
+   * Advances the carousel forward by `step`.
+   */
+  scrollNext: (options?: CarouselScrollOptions) => void
+  /**
+   * Moves the carousel backward by `step`.
+   */
+  scrollPrev: (options?: CarouselScrollOptions) => void
+  /**
+   * Starts autoplay.
+   */
+  play: () => void
+  /**
+   * Pauses autoplay.
+   */
+  pause: () => void
+}
+
+export interface CarouselRootState extends Record<string, unknown> {
+  /**
+   * The zero-based index of the currently active slide.
+   */
+  index: number
+  /**
+   * The total number of registered slides.
+   */
+  count: number
+  /**
+   * The number of slides moved per navigation step.
+   */
+  step: number
+  /**
+   * The layout and scrolling orientation of the carousel.
+   */
+  orientation: Orientation
+  /**
+   * Whether the carousel is disabled.
+   */
+  disabled: boolean
+  /**
+   * Whether the carousel can scroll to a previous slide.
+   */
+  canScrollPrev: boolean
+  /**
+   * Whether the carousel can scroll to a next slide.
+   */
+  canScrollNext: boolean
+  /**
+   * Whether the user is currently dragging the carousel viewport.
+   */
+  dragging: boolean
+  /**
+   * Whether autoplay is currently active.
+   */
+  playing: boolean
+  /**
+   * The normalized scroll progress between `0` and `1`.
+   */
+  progress: number
+}
+
+export interface CarouselRootProps extends Omit<
+  BaseUIComponentProps<'div', CarouselRootState>,
+  'draggable'
+> {
+  /**
+   * The controlled zero-based index of the active slide.
+   */
+  index?: number | undefined
+  /**
+   * The uncontrolled initial zero-based index of the active slide.
+   * @default 0
+   */
+  defaultIndex?: number | undefined
+  /**
+   * Event handler called when the active slide index changes.
+   */
+  onIndexChange?:
+    | ((index: number, eventDetails: CarouselRootChangeEventDetails) => void)
+    | undefined
+  /**
+   * The layout and scrolling orientation of the carousel.
+   * @default 'horizontal'
+   */
+  orientation?: Orientation | undefined
+  /**
+   * Whether navigation wraps around at the start and end of the carousel.
+   * @default false
+   */
+  loop?: boolean | undefined
+  /**
+   * How slides align within the viewport when snapped.
+   * @default 'start'
+   */
+  align?: CarouselAlign | undefined
+  /**
+   * The number of slides to advance or retreat per navigation step.
+   * @default 1
+   */
+  step?: number | undefined
+  /**
+   * Whether pointer dragging on the viewport scrolls the carousel.
+   * @default true
+   */
+  draggable?: boolean | undefined
+  /**
+   * Whether the carousel should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Whether the carousel automatically advances slides on an interval.
+   * Disabled by default when `prefers-reduced-motion: reduce` is active.
+   * @default false
+   */
+  autoplay?: boolean | undefined
+  /**
+   * Time in milliseconds between automatic slide advances when `autoplay` is active.
+   * @default 4000
+   */
+  autoplayInterval?: number | undefined
+  /**
+   * Whether hovering over the carousel pauses autoplay.
+   * @default true
+   */
+  pauseOnHover?: boolean | undefined
+  /**
+   * Whether focus inside the carousel pauses autoplay.
+   * @default true
+   */
+  pauseOnFocus?: boolean | undefined
+  /**
+   * A ref to imperative actions for controlling the carousel programmatically.
+   */
+  actionsRef?: ((actions: CarouselRootActions) => void) | undefined
+}
+
+function normalizeSlideIndex(value: number | undefined, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return fallback
+  }
+  return Math.max(0, Math.trunc(value))
+}
+
+function normalizePositiveInt(value: number | undefined, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 1) {
+    return fallback
+  }
+  return Math.trunc(value)
+}
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false
+  }
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+}
+
+function queryReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * Groups all parts of the carousel and manages slide navigation, scroll state,
+ * keyboard interaction, and optional autoplay.
+ * Renders a `<div>` element with `role="region"` and `aria-roledescription="carousel"`.
+ */
+export function CarouselRoot(props: CarouselRootProps): JSX.Element {
+  const direction = useDirection()
+
+  const orientation = (): Orientation => props.orientation ?? 'horizontal'
+  const loop = (): boolean => Boolean(props.loop)
+  const align = (): CarouselAlign => props.align ?? 'start'
+  const step = createMemo(() => normalizePositiveInt(props.step, 1))
+  const draggable = (): boolean => props.draggable ?? true
+  const disabled = (): boolean => Boolean(props.disabled)
+  const autoplayInterval = createMemo(() => normalizePositiveInt(props.autoplayInterval, 4000))
+  const pauseOnHover = (): boolean => props.pauseOnHover ?? true
+  const pauseOnFocus = (): boolean => props.pauseOnFocus ?? true
+
+  const slidesCollection = createDomCollection<CarouselSlideRegistration>()
+  const count = createMemo(() => slidesCollection.items().length)
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = createSignal(queryReducedMotion())
+
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const handleMotionChange = (event: MediaQueryListEvent): void => {
+      setPrefersReducedMotion(event.matches)
+    }
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleMotionChange)
+      onCleanup(() => mediaQuery.removeEventListener('change', handleMotionChange))
+    } else if (typeof mediaQuery.addListener === 'function') {
+      mediaQuery.addListener(handleMotionChange)
+      onCleanup(() => mediaQuery.removeListener(handleMotionChange))
+    }
+  }
+
+  const [rawIndex, setRawIndex] = createControllableValue<number, CarouselRootChangeEventDetails>({
+    value: () => (props.index !== undefined ? normalizeSlideIndex(props.index, 0) : undefined),
+    defaultValue: () => normalizeSlideIndex(props.defaultIndex, 0),
+    onChange: (nextIndex, eventDetails) => {
+      props.onIndexChange?.(nextIndex, eventDetails)
+    },
+  })
+
+  const index = createMemo(() => {
+    const total = count()
+    if (total <= 0) {
+      return rawIndex()
+    }
+    return Math.min(Math.max(0, rawIndex()), total - 1)
+  })
+
+  const [dragging, setDragging] = createSignal(false)
+  const [isHovered, setIsHovered] = createSignal(false)
+  const [isFocused, setIsFocused] = createSignal(false)
+  const [playing, setPlaying] = createSignal(
+    untrack(() => Boolean(props.autoplay) && !prefersReducedMotion()),
+  )
+  const [inViewIndices, setInViewIndices] = createSignal<ReadonlySet<number>>(new Set())
+  const [scrollMetrics, setScrollMetricsState] = createSignal<{
+    progress: number
+    canScrollPrev: boolean
+    canScrollNext: boolean
+    hasMeasured: boolean
+  }>({
+    progress: 0,
+    canScrollPrev: false,
+    canScrollNext: false,
+    hasMeasured: false,
+  })
+
+  let rootEl: HTMLDivElement | null = null
+  let scrollToSlideImpl:
+    | ((targetIndex: number, options?: CarouselScrollOptions) => void)
+    | undefined
+  let pointerInteracting = false
+  let cleanupPointerUp: (() => void) | undefined
+
+  const autoplayTimeout = createTimeout()
+
+  onCleanup(() => {
+    cleanupPointerUp?.()
+    cleanupPointerUp = undefined
+  })
+
+  let initializedAutoplayProp = false
+  createEffect(
+    () => Boolean(props.autoplay),
+    (nextAutoplay) => {
+      if (!initializedAutoplayProp) {
+        initializedAutoplayProp = true
+        return
+      }
+      if (nextAutoplay) {
+        if (!untrack(prefersReducedMotion)) {
+          setPlaying(true)
+        }
+      } else {
+        setPlaying(false)
+      }
+    },
+  )
+
+  createEffect(
+    () => prefersReducedMotion(),
+    (reduced) => {
+      if (reduced) {
+        setPlaying(false)
+      }
+    },
+  )
+
+  const canScrollPrev = createMemo(() => {
+    const total = count()
+    if (total <= 1) {
+      return false
+    }
+    if (loop()) {
+      return true
+    }
+    const metrics = scrollMetrics()
+    if (metrics.hasMeasured) {
+      return index() > 0 || metrics.canScrollPrev
+    }
+    return index() > 0
+  })
+
+  const canScrollNext = createMemo(() => {
+    const total = count()
+    if (total <= 1) {
+      return false
+    }
+    if (loop()) {
+      return true
+    }
+    const metrics = scrollMetrics()
+    if (metrics.hasMeasured) {
+      return index() < total - 1 && metrics.canScrollNext
+    }
+    return index() < total - 1
+  })
+
+  const progress = createMemo(() => {
+    const metrics = scrollMetrics()
+    if (metrics.hasMeasured) {
+      return metrics.progress
+    }
+    const total = count()
+    if (total <= 1) {
+      return 0
+    }
+    return Math.min(1, Math.max(0, index() / (total - 1)))
+  })
+
+  const resolveTargetIndex = (rawTarget: number): number => {
+    const total = count()
+    if (total <= 0) {
+      return 0
+    }
+    const truncated = Math.trunc(rawTarget)
+    if (loop()) {
+      return ((truncated % total) + total) % total
+    }
+    return Math.min(Math.max(0, truncated), total - 1)
+  }
+
+  // Track the last index already synced to the viewport so commitIndex and the
+  // controlled-index effect never trigger duplicate scrollToSlide calls.
+  let lastSyncedIndex = untrack(index)
+
+  const commitIndex = (
+    targetIndex: number,
+    reason: CarouselRootChangeEventReason,
+    event?: Event,
+    trigger?: Element,
+    scrollOptions?: CarouselScrollOptions,
+    shouldScroll = true,
+  ): boolean => {
+    if (disabled() && reason !== 'imperative-action') {
+      return false
+    }
+
+    const total = count()
+    if (total <= 0) {
+      return false
+    }
+
+    const next = resolveTargetIndex(targetIndex)
+    if (next === index()) {
+      return false
+    }
+
+    const details = createChangeEventDetails(
+      reason,
+      event as never,
+      trigger,
+    ) as CarouselRootChangeEventDetails
+    const accepted = setRawIndex(next, details)
+    if (accepted) {
+      lastSyncedIndex = next
+      if (shouldScroll) {
+        scrollToSlideImpl?.(next, scrollOptions)
+      }
+    }
+    return accepted
+  }
+
+  const scrollTo: CarouselRootContextValue['scrollTo'] = (
+    targetIndex,
+    reason,
+    event,
+    trigger,
+    options,
+  ) => commitIndex(targetIndex, reason ?? 'imperative-action', event, trigger, options, true)
+
+  const scrollNext: CarouselRootContextValue['scrollNext'] = (reason, event, trigger, options) => {
+    const total = count()
+    if (total <= 1) {
+      return false
+    }
+    const moveStep = step()
+    const current = index()
+    if (!loop() && current >= total - 1) {
+      return false
+    }
+    return commitIndex(
+      current + moveStep,
+      reason ?? 'imperative-action',
+      event,
+      trigger,
+      options,
+      true,
+    )
+  }
+
+  const scrollPrev: CarouselRootContextValue['scrollPrev'] = (reason, event, trigger, options) => {
+    const total = count()
+    if (total <= 1) {
+      return false
+    }
+    const moveStep = step()
+    const current = index()
+    if (!loop() && current <= 0) {
+      return false
+    }
+    return commitIndex(
+      current - moveStep,
+      reason ?? 'imperative-action',
+      event,
+      trigger,
+      options,
+      true,
+    )
+  }
+
+  const syncIndexFromScroll: CarouselRootContextValue['syncIndexFromScroll'] = (
+    targetIndex,
+    reason,
+    event,
+  ) => {
+    if (disabled()) {
+      scrollToSlideImpl?.(index(), { instant: true })
+      return false
+    }
+    const accepted = commitIndex(targetIndex, reason, event, undefined, undefined, false)
+    if (!accepted && targetIndex !== index()) {
+      // Revert scroll position if change was canceled by onIndexChange
+      scrollToSlideImpl?.(index(), { instant: false })
+    }
+    return accepted
+  }
+
+  const play = (): void => {
+    // Explicit play intent clears focus-induced pause so clicking or activating
+    // AutoplayTrigger actually starts autoplay instead of staying paused.
+    setIsFocused(false)
+    setPlaying(true)
+  }
+
+  const pause = (): void => {
+    setPlaying(false)
+    autoplayTimeout.clear()
+  }
+
+  const toggleAutoplay = (): void => {
+    if (disabled()) {
+      return
+    }
+    if (playing()) {
+      pause()
+    } else {
+      play()
+    }
+  }
+
+  // Sync external controlled index changes to the viewport scroll position
+  createEffect(
+    () => index(),
+    (currentIndex) => {
+      if (currentIndex !== lastSyncedIndex) {
+        lastSyncedIndex = currentIndex
+        scrollToSlideImpl?.(currentIndex)
+      }
+    },
+  )
+
+  function handleAutoplayTick(): void {
+    if (untrack(disabled)) {
+      return
+    }
+    const moved = scrollNext('autoplay')
+    if (!moved && !untrack(loop)) {
+      setPlaying(false)
+    }
+  }
+
+  // Autoplay scheduler
+  createEffect(
+    () => ({
+      isDisabled: disabled(),
+      isPlaying: playing(),
+      pausedByHover: pauseOnHover() && isHovered(),
+      pausedByFocus: pauseOnFocus() && isFocused(),
+      isDragging: dragging(),
+      interval: autoplayInterval(),
+      currentIndex: index(),
+      total: count(),
+      canAdvance: loop() || canScrollNext(),
+    }),
+    ({
+      isDisabled,
+      isPlaying,
+      pausedByHover,
+      pausedByFocus,
+      isDragging,
+      interval,
+      total,
+      canAdvance,
+    }) => {
+      autoplayTimeout.clear()
+      if (
+        isDisabled ||
+        !isPlaying ||
+        pausedByHover ||
+        pausedByFocus ||
+        isDragging ||
+        total <= 1 ||
+        !canAdvance
+      ) {
+        return
+      }
+      autoplayTimeout.start(interval, handleAutoplayTick)
+    },
+  )
+
+  const actions: CarouselRootActions = {
+    scrollTo(nextIndex, options) {
+      scrollTo(nextIndex, 'imperative-action', undefined, undefined, options)
+    },
+    scrollNext(options) {
+      scrollNext('imperative-action', undefined, undefined, options)
+    },
+    scrollPrev(options) {
+      scrollPrev('imperative-action', undefined, undefined, options)
+    },
+    play,
+    pause,
+  }
+
+  createEffect(
+    () => props.actionsRef,
+    (actionsRef) => {
+      if (typeof actionsRef === 'function') {
+        actionsRef(actions)
+      }
+    },
+  )
+
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    pointerInteracting = false
+    if (disabled() || event.defaultPrevented || isEditableElement(event.target)) {
+      return
+    }
+
+    const isHorizontal = orientation() === 'horizontal'
+    const isRtl = direction() === 'rtl'
+    const trigger = event.target instanceof Element ? event.target : undefined
+
+    if (isHorizontal) {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        if (isRtl) {
+          scrollPrev('keyboard', event, trigger)
+        } else {
+          scrollNext('keyboard', event, trigger)
+        }
+        return
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        if (isRtl) {
+          scrollNext('keyboard', event, trigger)
+        } else {
+          scrollPrev('keyboard', event, trigger)
+        }
+        return
+      }
+    } else {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        scrollNext('keyboard', event, trigger)
+        return
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        scrollPrev('keyboard', event, trigger)
+        return
+      }
+    }
+
+    if (event.key === 'Home') {
+      event.preventDefault()
+      scrollTo(0, 'keyboard', event, trigger)
+      return
+    }
+
+    if (event.key === 'End') {
+      event.preventDefault()
+      scrollTo(Math.max(0, count() - 1), 'keyboard', event, trigger)
+    }
+  }
+
+  const handlePointerDown = (): void => {
+    pointerInteracting = true
+    cleanupPointerUp?.()
+    const win = rootEl?.ownerDocument.defaultView
+    if (!win) {
+      return
+    }
+    const resetPointer = (): void => {
+      pointerInteracting = false
+      cleanupPointerUp?.()
+      cleanupPointerUp = undefined
+    }
+    win.addEventListener('pointerup', resetPointer, { once: true })
+    win.addEventListener('pointercancel', resetPointer, { once: true })
+    cleanupPointerUp = () => {
+      win.removeEventListener('pointerup', resetPointer)
+      win.removeEventListener('pointercancel', resetPointer)
+    }
+  }
+
+  const handleEnter = (event: MouseEvent | PointerEvent): void => {
+    if ('pointerType' in event && event.pointerType === 'touch') {
+      return
+    }
+    setIsHovered(true)
+  }
+
+  const handleLeave = (event: MouseEvent | PointerEvent): void => {
+    if ('pointerType' in event && event.pointerType === 'touch') {
+      return
+    }
+    setIsHovered(false)
+  }
+
+  const handleFocusIn = (): void => {
+    // Pointer clicks on internal triggers (Previous/Next/AutoplayTrigger) focus the
+    // button, which shouldn't latch pauseOnFocus after the pointer leaves.
+    if (pointerInteracting) {
+      return
+    }
+    setIsFocused(true)
+  }
+
+  const handleFocusOut = (event: FocusEvent): void => {
+    const nextTarget = event.relatedTarget
+    if (rootEl && nextTarget instanceof Node && rootEl.contains(nextTarget)) {
+      return
+    }
+    setIsFocused(false)
+  }
+
+  const slideIndexMap = createMemo(() => {
+    const map = new Map<CarouselSlideRegistration, number>()
+    const items = slidesCollection.items()
+    for (let i = 0; i < items.length; i += 1) {
+      map.set(items[i]!, i)
+    }
+    return map
+  })
+
+  const contextValue: CarouselRootContextValue = {
+    index,
+    count,
+    orientation,
+    loop,
+    align,
+    step,
+    draggable,
+    disabled,
+    playing,
+    dragging,
+    setDragging,
+    canScrollPrev,
+    canScrollNext,
+    progress,
+    prefersReducedMotion,
+    slides: slidesCollection.items,
+    registerSlide: slidesCollection.registerItem,
+    getSlideIndex: (slide) => slideIndexMap().get(slide) ?? -1,
+    isSlideInView: (slideIdx) => {
+      const measured = inViewIndices()
+      if (measured.size > 0) {
+        return measured.has(slideIdx)
+      }
+      return slideIdx === index()
+    },
+    setInViewIndices,
+    setScrollMetrics: (metrics) => {
+      setScrollMetricsState({
+        ...metrics,
+        hasMeasured: true,
+      })
+    },
+    registerScrollToSlide: (fn) => {
+      scrollToSlideImpl = fn
+    },
+    scrollTo,
+    scrollNext,
+    scrollPrev,
+    syncIndexFromScroll,
+    play,
+    pause,
+    toggleAutoplay,
+  }
+
+  const state: CarouselRootState = {
+    get index() {
+      return index()
+    },
+    get count() {
+      return count()
+    },
+    get step() {
+      return step()
+    },
+    get orientation() {
+      return orientation()
+    },
+    get disabled() {
+      return disabled()
+    },
+    get canScrollPrev() {
+      return canScrollPrev()
+    },
+    get canScrollNext() {
+      return canScrollNext()
+    },
+    get dragging() {
+      return dragging()
+    },
+    get playing() {
+      return playing()
+    },
+    get progress() {
+      return progress()
+    },
+  }
+
+  const cssVars = (): JSX.CSSProperties =>
+    ({
+      [CarouselRootCssVars.carouselIndex]: String(index()),
+      [CarouselRootCssVars.carouselCount]: String(count()),
+      [CarouselRootCssVars.carouselStep]: String(step()),
+      [CarouselRootCssVars.carouselProgress]: String(progress()),
+    }) as JSX.CSSProperties
+
+  const rest = omit(
+    props,
+    'index',
+    'defaultIndex',
+    'onIndexChange',
+    'orientation',
+    'loop',
+    'align',
+    'step',
+    'draggable',
+    'disabled',
+    'autoplay',
+    'autoplayInterval',
+    'pauseOnHover',
+    'pauseOnFocus',
+    'actionsRef',
+    'ref',
+    'onKeyDown',
+    'onMouseEnter',
+    'onMouseLeave',
+    'onPointerDown',
+    'onPointerEnter',
+    'onPointerLeave',
+    'onFocusIn',
+    'onFocusOut',
+  )
+
+  return (
+    <CarouselRootProvider value={contextValue}>
+      <Render
+        defaultTag="div"
+        state={state}
+        baseStyle={cssVars()}
+        role="region"
+        aria-roledescription="carousel"
+        data-orientation={orientation()}
+        data-disabled={disabled() ? '' : undefined}
+        data-dragging={dragging() ? '' : undefined}
+        data-playing={playing() ? '' : undefined}
+        data-can-scroll-prev={canScrollPrev() ? '' : undefined}
+        data-can-scroll-next={canScrollNext() ? '' : undefined}
+        ref={[
+          props.ref,
+          (el: HTMLDivElement) => {
+            rootEl = el
+          },
+        ]}
+        onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
+        onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
+        onMouseEnter={composeHandlers(props.onMouseEnter, handleEnter)}
+        onMouseLeave={composeHandlers(props.onMouseLeave, handleLeave)}
+        onPointerEnter={composeHandlers(props.onPointerEnter, handleEnter)}
+        onPointerLeave={composeHandlers(props.onPointerLeave, handleLeave)}
+        onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
+        onFocusOut={composeHandlers(props.onFocusOut, handleFocusOut)}
+        {...rest}
+      />
+    </CarouselRootProvider>
+  )
+}
+
+export namespace CarouselRoot {
+  export type State = CarouselRootState
+  export type Props = CarouselRootProps
+  export type Actions = CarouselRootActions
+  export type ChangeEventReason = CarouselRootChangeEventReason
+  export type ChangeEventDetails = CarouselRootChangeEventDetails
+}

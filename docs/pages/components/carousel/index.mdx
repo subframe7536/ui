@@ -1,0 +1,108 @@
+---
+title: Carousel
+description: A headless carousel primitive built on native CSS Scroll Snap with keyboard navigation, pointer drag, and autoplay.
+section: Components
+package: '@subf/ui/carousel'
+---
+
+import { CarouselAutoplayDemo } from './demos/autoplay'
+import { CarouselBasicDemo } from './demos/basic'
+import { CarouselStepDemo } from './demos/step'
+import { CarouselVerticalDemo } from './demos/vertical'
+
+> **Note:** Carousel is currently in preview. Its API may change before it becomes stable.
+
+<Demo preview={<CarouselBasicDemo />} title="Carousel.tsx" />
+
+## Usage guidelines
+
+- **Label the carousel region**: `Carousel.Root` renders a `<div>` with `role="region"` and `aria-roledescription="carousel"`. Always provide an `aria-label` or `aria-labelledby` so assistive technologies can identify the carousel landmark.
+- **Native CSS Scroll Snap**: `Carousel.Viewport` sets functional `overflow` and `scroll-snap-type` styles while `Carousel.Item` sets `scroll-snap-align`. Size slides with CSS (`w-full`, `w-1/2`, etc.) to show one or multiple slides per viewport.
+- **Reduced motion**: When `prefers-reduced-motion: reduce` is active, autoplay is disabled by default and programmatic navigation uses instant scrolling instead of smooth scrolling.
+- **Keyboard & RTL**: Arrow keys (`ArrowLeft`/`ArrowRight` in horizontal mode, `ArrowUp`/`ArrowDown` in vertical mode) and `Home`/`End` navigate slides, automatically flipping horizontal arrow direction inside `<DirectionProvider direction="rtl">`.
+
+## Anatomy
+
+Import the component parts and compose them inside `Carousel.Root`:
+
+```tsx title="Anatomy"
+import { Carousel } from '@subf/ui/carousel'
+
+export default () => (
+  <Carousel.Root aria-label="Featured">
+    <Carousel.Viewport>
+      <Carousel.Track>
+        <Carousel.Item>Slide 1</Carousel.Item>
+        <Carousel.Item>Slide 2</Carousel.Item>
+      </Carousel.Track>
+    </Carousel.Viewport>
+    <Carousel.Previous>Previous</Carousel.Previous>
+    <Carousel.Next>Next</Carousel.Next>
+    <Carousel.IndicatorGroup>
+      <Carousel.Indicator index={0} aria-label="Go to slide 1" />
+      <Carousel.Indicator index={1} aria-label="Go to slide 2" />
+    </Carousel.IndicatorGroup>
+    <Carousel.AutoplayTrigger>Toggle autoplay</Carousel.AutoplayTrigger>
+  </Carousel.Root>
+)
+```
+
+## Examples
+
+### Multi-step and draggable
+
+Set `step` to advance multiple slides per navigation or drag gesture, and toggle `draggable` to enable or disable pointer dragging. Combine `onIndexChange` with CSS transitions to animate the active indicator across steps.
+
+<Demo preview={<CarouselStepDemo />} title="CarouselStep.tsx" />
+
+### Autoplay and progress
+
+Enable `autoplay` and `loop` with `Carousel.AutoplayTrigger` to let users play or pause automatic slide progression. Use `--carousel-progress` (`0` to `1`) to drive a progress indicator.
+
+<Demo preview={<CarouselAutoplayDemo />} title="CarouselAutoplay.tsx" />
+
+### Vertical orientation
+
+Set `orientation="vertical"` to scroll slides vertically with `ArrowUp` and `ArrowDown` keyboard support.
+
+<Demo preview={<CarouselVerticalDemo />} title="CarouselVertical.tsx" />
+
+## API reference
+
+import { TypesCarousel } from './types'
+
+### Root
+
+<TypesCarousel.Root />
+
+### Viewport
+
+<TypesCarousel.Viewport />
+
+### Track
+
+<TypesCarousel.Track />
+
+### Item
+
+<TypesCarousel.Item />
+
+### Previous
+
+<TypesCarousel.Previous />
+
+### Next
+
+<TypesCarousel.Next />
+
+### IndicatorGroup
+
+<TypesCarousel.IndicatorGroup />
+
+### Indicator
+
+<TypesCarousel.Indicator />
+
+### AutoplayTrigger
+
+<TypesCarousel.AutoplayTrigger />

@@ -51,6 +51,9 @@
       "calendar": [
         "./dist/calendar.d.mts"
       ],
+      "carousel": [
+        "./dist/carousel.d.mts"
+      ],
       "checkbox": [
         "./dist/checkbox.d.mts"
       ],
@@ -222,6 +225,11 @@
       "types": "./dist/calendar.d.mts",
       "solid": "./dist/calendar.jsx",
       "default": "./dist/calendar.mjs"
+    },
+    "./carousel": {
+      "types": "./dist/carousel.d.mts",
+      "solid": "./dist/carousel.jsx",
+      "default": "./dist/carousel.mjs"
     },
     "./checkbox": {
       "types": "./dist/checkbox.d.mts",
