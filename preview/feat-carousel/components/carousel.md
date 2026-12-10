@@ -30,8 +30,8 @@ const TRIGGER_CLASS =
 
 export function CarouselBasicDemo() {
   return (
-    <Carousel.Root aria-label="Feature highlights" drag class="w-full max-w-md space-y-3">
-      <Carousel.Viewport class="border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
+    <Carousel.Root aria-label="Feature highlights" class="w-full max-w-md space-y-3">
+      <Carousel.Viewport class="cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
         <Carousel.Track>
           <For each={SLIDES}>
             {(slide) => (
@@ -51,12 +51,12 @@ export function CarouselBasicDemo() {
 
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-1.5">
-          <Carousel.PrevTrigger aria-label="Previous slide" class={TRIGGER_CLASS}>
+          <Carousel.Previous aria-label="Previous slide" class={TRIGGER_CLASS}>
             <ChevronLeftIcon />
-          </Carousel.PrevTrigger>
-          <Carousel.NextTrigger aria-label="Next slide" class={TRIGGER_CLASS}>
+          </Carousel.Previous>
+          <Carousel.Next aria-label="Next slide" class={TRIGGER_CLASS}>
             <ChevronRightIcon />
-          </Carousel.NextTrigger>
+          </Carousel.Next>
         </div>
 
         <Carousel.IndicatorGroup class="flex items-center gap-1.5">
@@ -136,8 +136,8 @@ export default () => (
         <Carousel.Item>Slide 2</Carousel.Item>
       </Carousel.Track>
     </Carousel.Viewport>
-    <Carousel.PrevTrigger>Previous</Carousel.PrevTrigger>
-    <Carousel.NextTrigger>Next</Carousel.NextTrigger>
+    <Carousel.Previous>Previous</Carousel.Previous>
+    <Carousel.Next>Next</Carousel.Next>
     <Carousel.IndicatorGroup>
       <Carousel.Indicator index={0} aria-label="Go to slide 1" />
       <Carousel.Indicator index={1} aria-label="Go to slide 2" />
@@ -160,7 +160,7 @@ import { For } from 'solid-js'
 const SLIDES = ['Slide 1', 'Slide 2', 'Slide 3', 'Slide 4']
 
 const BUTTON_CLASS =
-  'inline-flex h-8 items-center justify-center gap-1.5 rounded-none border border-neutral-950 bg-white px-2.5 text-xs font-normal text-neutral-950 select-none hover:bg-neutral-100 active:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:active:bg-neutral-700 dark:focus-visible:outline-white'
+  'inline-flex h-8 items-center justify-center gap-1.5 rounded-none border border-neutral-950 bg-white px-2.5 text-xs font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
 
 export function CarouselAutoplayDemo() {
   return (
@@ -171,7 +171,7 @@ export function CarouselAutoplayDemo() {
       autoplayInterval={3000}
       class="w-full max-w-md space-y-3"
     >
-      <Carousel.Viewport class="border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white dark:bg-neutral-900">
+      <Carousel.Viewport class="cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
         <Carousel.Track>
           <For each={SLIDES}>
             {(label, idx) => (
@@ -187,17 +187,17 @@ export function CarouselAutoplayDemo() {
       </Carousel.Viewport>
 
       <div class="h-1 w-full bg-neutral-200 dark:bg-neutral-800">
-        <div class="h-full origin-left scale-x-(--carousel-progress) bg-neutral-950 transition-transform duration-200 dark:bg-white" />
+        <div class="h-full origin-left scale-x-(--carousel-progress) bg-neutral-950 dark:bg-white" />
       </div>
 
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <Carousel.PrevTrigger aria-label="Previous slide" class={BUTTON_CLASS}>
+          <Carousel.Previous aria-label="Previous slide" class={BUTTON_CLASS}>
             Prev
-          </Carousel.PrevTrigger>
-          <Carousel.NextTrigger aria-label="Next slide" class={BUTTON_CLASS}>
+          </Carousel.Previous>
+          <Carousel.Next aria-label="Next slide" class={BUTTON_CLASS}>
             Next
-          </Carousel.NextTrigger>
+          </Carousel.Next>
         </div>
 
         <Carousel.AutoplayTrigger class={BUTTON_CLASS}>
@@ -230,7 +230,7 @@ export function CarouselVerticalDemo() {
       orientation="vertical"
       class="flex w-full max-w-md items-center gap-3"
     >
-      <Carousel.Viewport class="h-40 flex-1 border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white dark:bg-neutral-900">
+      <Carousel.Viewport class="h-40 flex-1 cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
         <Carousel.Track class="h-full">
           <For each={ITEMS}>
             {(title, idx) => (
@@ -246,9 +246,9 @@ export function CarouselVerticalDemo() {
       </Carousel.Viewport>
 
       <div class="flex flex-col items-center gap-2">
-        <Carousel.PrevTrigger aria-label="Previous slide" class={TRIGGER_CLASS}>
+        <Carousel.Previous aria-label="Previous slide" class={TRIGGER_CLASS}>
           <ChevronUpIcon />
-        </Carousel.PrevTrigger>
+        </Carousel.Previous>
 
         <Carousel.IndicatorGroup class="flex flex-col items-center gap-1.5">
           <For each={ITEMS}>
@@ -262,9 +262,9 @@ export function CarouselVerticalDemo() {
           </For>
         </Carousel.IndicatorGroup>
 
-        <Carousel.NextTrigger aria-label="Next slide" class={TRIGGER_CLASS}>
+        <Carousel.Next aria-label="Next slide" class={TRIGGER_CLASS}>
           <ChevronDownIcon />
-        </Carousel.NextTrigger>
+        </Carousel.Next>
       </div>
     </Carousel.Root>
   )
@@ -328,7 +328,8 @@ Renders a `<div>` element with `role="region"` and `aria-roledescription="carous
 | loop | `boolean` | `false` | Whether navigation wraps around at the start and end of the carousel. |
 | align | `CarouselAlign` | `'start'` | How slides align within the viewport when snapped. |
 | slidesPerMove | `number` | `1` | The number of slides to advance or retreat per navigation step. |
-| drag | `boolean` | `false` | Whether pointer dragging on the viewport scrolls the carousel. |
+| drag | `boolean` | `true` | Whether pointer dragging on the viewport scrolls the carousel. |
+| disabled | `boolean` | `false` | Whether the carousel should ignore user interaction. |
 | autoplay | `boolean` | `false` | Whether the carousel automatically advances slides on an interval. Disabled by default when `prefers-reduced-motion: reduce` is active. |
 | autoplayInterval | `number` | `4000` | Time in milliseconds between automatic slide advances when `autoplay` is active. |
 | pauseOnHover | `boolean` | `true` | Whether hovering over the carousel pauses autoplay. |
@@ -343,6 +344,7 @@ Renders a `<div>` element with `role="region"` and `aria-roledescription="carous
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
 | data-dragging | - | Present while the user is dragging the carousel viewport with a pointer. |
 | data-playing | - | Present when autoplay is active. |
 | data-can-scroll-prev | - | Present when the carousel can scroll to a previous slide. |
@@ -375,6 +377,7 @@ Renders a `<div>` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
 | data-dragging | - | Present while the user is dragging the carousel viewport with a pointer. |
 | data-can-scroll-prev | - | Present when the carousel can scroll to a previous slide. |
 | data-can-scroll-next | - | Present when the carousel can scroll to a next slide. |
@@ -397,6 +400,7 @@ Renders a `<div>` element.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
 | data-dragging | - | Present while the user is dragging the carousel viewport with a pointer. |
 
 ### Item
@@ -417,57 +421,60 @@ Renders a `<div>` element with `role="group"` and `aria-roledescription="slide"`
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
 | data-active | - | Present when this slide is the currently active slide. |
 | data-in-view | - | Present when this slide is currently visible inside the viewport. |
 | data-index | - | The zero-based index of this slide within the carousel. |
 
-### PrevTrigger
+### Previous
 
 A button that navigates to the previous slide.
-Automatically disabled when `loop` is `false` and the carousel cannot scroll further backward.
+Automatically disabled when the carousel is disabled, or when `loop` is `false`
+and the carousel cannot scroll further backward.
 Renders a `<button>` element.
 
-**PrevTrigger Props:**
+**Previous Props:**
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
 | nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
 | disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
 | focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
-| class | `ClassValue \| ((state: CarouselPrevTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
-| style | `JSX.CSSProperties \| string \| ((state: CarouselPrevTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
-| render | `ComponentRenderProp<HTMLProps, CarouselPrevTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+| class | `ClassValue \| ((state: CarouselPreviousState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselPreviousState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselPreviousState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
 
-**PrevTrigger Data Attributes:**
+**Previous Data Attributes:**
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
-| data-disabled | - | Present when the previous slide trigger is disabled. |
+| data-disabled | - | Present when the previous slide button is disabled. |
 
-### NextTrigger
+### Next
 
 A button that navigates to the next slide.
-Automatically disabled when `loop` is `false` and the carousel cannot scroll further forward.
+Automatically disabled when the carousel is disabled, or when `loop` is `false`
+and the carousel cannot scroll further forward.
 Renders a `<button>` element.
 
-**NextTrigger Props:**
+**Next Props:**
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
 | nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
 | disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
 | focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
-| class | `ClassValue \| ((state: CarouselNextTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
-| style | `JSX.CSSProperties \| string \| ((state: CarouselNextTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
-| render | `ComponentRenderProp<HTMLProps, CarouselNextTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+| class | `ClassValue \| ((state: CarouselNextState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselNextState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselNextState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
 
-**NextTrigger Data Attributes:**
+**Next Data Attributes:**
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
-| data-disabled | - | Present when the next slide trigger is disabled. |
+| data-disabled | - | Present when the next slide button is disabled. |
 
 ### IndicatorGroup
 
@@ -487,6 +494,7 @@ Renders a `<div>` element with `role="group"`.
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
 | data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
 
 ### Indicator
 
