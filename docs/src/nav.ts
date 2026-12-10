@@ -46,6 +46,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Alert Dialog', href: '/components/alert-dialog' },
       { title: 'Autocomplete', href: '/components/autocomplete' },
       { title: 'Avatar', href: '/components/avatar' },
+      { title: 'Breadcrumbs', href: '/components/breadcrumbs', badge: 'Preview' },
       { title: 'Button', href: '/components/button' },
       { title: 'Calendar', href: '/components/calendar', badge: 'Preview' },
       { title: 'Checkbox', href: '/components/checkbox' },

@@ -1,0 +1,96 @@
+---
+title: Breadcrumbs
+description: A headless breadcrumb navigation primitive for displaying hierarchical page trails with accessible semantics and customizable separators.
+section: Components
+package: '@subf/ui/breadcrumbs'
+---
+
+import { BreadcrumbsBasicDemo } from './demos/basic'
+import { BreadcrumbsCollapsedDemo } from './demos/collapsed'
+import { BreadcrumbsCustomSeparatorDemo } from './demos/custom-separator'
+import { BreadcrumbsRouterDemo } from './demos/router'
+
+> **Note:** Breadcrumbs is currently in preview. Its API may change before it becomes stable.
+
+<Demo preview={<BreadcrumbsBasicDemo />} title="Breadcrumbs.tsx" />
+
+## Usage guidelines
+
+- **Landmark label**: `Breadcrumbs.Root` renders a `<nav>` with `aria-label="Breadcrumb"` by default. Provide a distinct `aria-label` if multiple breadcrumb trails appear on the same page.
+- **Valid list semantics**: `Breadcrumbs.List` renders an `<ol>`, `Breadcrumbs.Item` renders an `<li>`, and `Breadcrumbs.Separator` renders `<li role="presentation" aria-hidden="true">` so every direct child of `<ol>` remains valid HTML while screen readers ignore decorative separators.
+- **Current and disabled links**: Pass `current` on the active `Breadcrumbs.Link` to set `aria-current="page"` and `data-current`. Pass `disabled` to set `aria-disabled="true"` and `data-disabled`, omit `href`, and prevent click navigation.
+- **Interactive collapsed ellipsis**: `Breadcrumbs.Ellipsis` renders a `<span aria-hidden="true">` by default. When replacing it with an interactive trigger such as `Menu.Trigger` or `Popover.Trigger` via `render`, pass `aria-hidden={undefined}` and an accessible `aria-label` on the trigger.
+
+## Anatomy
+
+Import the component parts and compose them inside `Breadcrumbs.Root`:
+
+```tsx title="Anatomy"
+import { Breadcrumbs } from '@subf/ui/breadcrumbs'
+
+export default () => (
+  <Breadcrumbs.Root>
+    <Breadcrumbs.List>
+      <Breadcrumbs.Item>
+        <Breadcrumbs.Link href="/">Home</Breadcrumbs.Link>
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator>/</Breadcrumbs.Separator>
+      <Breadcrumbs.Item>
+        <Breadcrumbs.Ellipsis>…</Breadcrumbs.Ellipsis>
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator>/</Breadcrumbs.Separator>
+      <Breadcrumbs.Item>
+        <Breadcrumbs.Link current>Breadcrumbs</Breadcrumbs.Link>
+      </Breadcrumbs.Item>
+    </Breadcrumbs.List>
+  </Breadcrumbs.Root>
+)
+```
+
+## Examples
+
+### Custom separator and disabled item
+
+`Breadcrumbs.Separator` ships with no hardcoded glyph, allowing any text or SVG icon to be placed inside it. Mark unavailable trail segments with `disabled` on `Breadcrumbs.Link`.
+
+<Demo preview={<BreadcrumbsCustomSeparatorDemo />} title="BreadcrumbsCustomSeparator.tsx" />
+
+### Collapsed ellipsis with Menu
+
+Compose `Breadcrumbs.Ellipsis` with `Menu.Trigger` via `render` (passing `aria-hidden={undefined}`) to reveal truncated intermediate breadcrumb levels in a dropdown menu.
+
+<Demo preview={<BreadcrumbsCollapsedDemo />} title="BreadcrumbsCollapsed.tsx" />
+
+### Router integration
+
+`Breadcrumbs.Link` renders an `<a>` element by default, which `@solidjs/router` 2 intercepts automatically via click delegation. Use the `render` prop to forward router-specific attributes such as `noscroll` or a custom router link component.
+
+<Demo preview={<BreadcrumbsRouterDemo />} title="BreadcrumbsRouter.tsx" />
+
+## API reference
+
+import { TypesBreadcrumbs } from './types'
+
+### Root
+
+<TypesBreadcrumbs.Root />
+
+### List
+
+<TypesBreadcrumbs.List />
+
+### Item
+
+<TypesBreadcrumbs.Item />
+
+### Link
+
+<TypesBreadcrumbs.Link />
+
+### Separator
+
+<TypesBreadcrumbs.Separator />
+
+### Ellipsis
+
+<TypesBreadcrumbs.Ellipsis />
