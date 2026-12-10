@@ -23802,9 +23802,14 @@ Renders a `<div>` element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
+| id | `string` | - | The `id` attribute for the root element, also used as a prefix for generated child trigger and content IDs. |
 | value | `StepperValue` | - | The value of the currently active step. Use when the component is controlled. |
 | defaultValue | `StepperValue` | `0` | The default active step value. Use when the component is uncontrolled. |
-| onValueChange | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void)` | - | Callback invoked when the active step is about to change. Call `eventDetails.cancel()` to prevent the transition (for example, when form validation fails). |
+| onValueChange | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void)` | - | Callback invoked when the active step is about to change. Call `eventDetails.cancel()` to prevent the transition. |
+| validate | `((currentValue: StepperValue, nextValue: StepperValue) => boolean \| Promise<boolean>)` | - | Validation function executed before advancing forward from the current step. Return `true` (or a Promise resolving to `true`) to allow advancing, or `false` to fail validation. When validation returns `false` on a step where `canSkip(currentValue)` returns `true`, the step is skipped instead. |
+| canSkip | `((value: StepperValue) => boolean)` | - | Predicate returning whether a step can be skipped. Skippable steps can be bypassed in `linear` mode or when `validate` returns `false`. |
+| onValidationError | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails, error?: unknown) => void)` | - | Callback invoked when `validate` returns `false` on a non-skippable step, or when `validate` throws/rejects. |
+| onSkip | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void)` | - | Callback invoked when a skippable step is skipped during a forward transition. |
 | linear | `boolean` | `false` | Whether to prevent jumping ahead to uncompleted steps. |
 | orientation | `StepperRootOrientation` | `'horizontal'` | The component orientation (layout flow direction). |
 | disabled | `boolean` | `false` | Whether the stepper and all its interactive controls should ignore user interaction. |
@@ -23863,7 +23868,7 @@ Renders a `<div>` element with `role="listitem"`.
 | value* | `StepperValue` | - | The unique value that identifies this step. |
 | disabled | `boolean` | `false` | Whether this step should ignore user interaction. |
 | completed | `boolean` | - | Explicitly overrides whether this step is marked as completed. When omitted, steps positioned before the active step are automatically treated as completed. |
-| invalid | `boolean` | `false` | Whether this step is in an invalid / error state. |
+| invalid | `boolean` | - | Explicitly overrides whether this step is in an invalid / error state. When omitted, reflects validation errors tracked by `Stepper.Root`'s `validate` callback. |
 | class | `ClassValue \| ((state: StepperItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: StepperItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, StepperItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -23876,6 +23881,7 @@ Renders a `<div>` element with `role="listitem"`.
 | data-active | - | Present when the step is currently active. |
 | data-completed | - | Present when the step is completed. |
 | data-invalid | - | Present when the step is in an invalid state. |
+| data-skippable | - | Present when the step can be skipped via `Stepper.Root`'s `canSkip` predicate. |
 | data-disabled | - | Present when the step is disabled. |
 | data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
 
@@ -24003,49 +24009,7 @@ Renders a `<div>` element with `role="region"`.
 
 ##### PrevTrigger
 
-A button that navigates to the previous enabled step.
-Automatically disabled when already on the first enabled step or when the stepper is disabled.
-Renders a `<button>` element.
-
-**PrevTrigger Props:**
-
-| Prop | Type | Default | Description |
-| :--- | :--- | :------ | :---------- |
-| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
-| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
-| class | `ClassValue \| ((state: StepperPrevTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
-| style | `JSX.CSSProperties \| string \| ((state: StepperPrevTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
-| render | `ComponentRenderProp<HTMLProps, StepperPrevTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
-
-**PrevTrigger Data Attributes:**
-
-| Attribute | Type | Description |
-| :-------- | :--- | :---------- |
-| data-disabled | - | Present when the previous trigger is disabled or at the first step. |
-| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
-
 ##### NextTrigger
-
-A button that navigates to the next enabled step.
-Automatically disabled when already on the last enabled step or when the stepper is disabled.
-Renders a `<button>` element.
-
-**NextTrigger Props:**
-
-| Prop | Type | Default | Description |
-| :--- | :--- | :------ | :---------- |
-| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
-| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
-| class | `ClassValue \| ((state: StepperNextTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
-| style | `JSX.CSSProperties \| string \| ((state: StepperNextTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
-| render | `ComponentRenderProp<HTMLProps, StepperNextTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
-
-**NextTrigger Data Attributes:**
-
-| Attribute | Type | Description |
-| :-------- | :--- | :---------- |
-| data-disabled | - | Present when the next trigger is disabled or at the last step. |
-| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
 
 ### Switch
 
