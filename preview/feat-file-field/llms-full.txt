@@ -12599,6 +12599,7 @@ export function FileFieldDropzoneDemo() {
       class="flex w-full max-w-md flex-col gap-3"
     >
       <FileField.HiddenInput />
+      <FileField.Announcement />
 
       <FileField.Dropzone class="group flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-neutral-400 bg-white px-6 py-8 text-center transition-colors hover:border-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[dragging]:border-neutral-950 data-[dragging]:bg-neutral-100 data-[drag-invalid]:border-red-600 data-[drag-invalid]:bg-red-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:border-neutral-600 dark:bg-neutral-950 dark:hover:border-white dark:focus-visible:outline-white dark:data-[dragging]:border-white dark:data-[dragging]:bg-neutral-900 dark:data-[drag-invalid]:border-red-400 dark:data-[drag-invalid]:bg-red-950/30">
         <UploadIcon class="size-6 text-neutral-600 group-data-[dragging]:text-neutral-950 dark:text-neutral-400 dark:group-data-[dragging]:text-white" />
@@ -12628,30 +12629,26 @@ export function FileFieldDropzoneDemo() {
       </Show>
 
       <FileField.ItemList class="m-0 flex list-none flex-col gap-2 p-0 empty:hidden">
-        {(files) => (
-          <For each={files}>
-            {(file) => (
-              <FileField.Item
-                file={file}
-                class="flex items-center gap-3 border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950"
-              >
-                <FileField.ItemPreview
-                  class="flex size-10 shrink-0 items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 [&_img]:size-full [&_img]:object-cover"
-                  fallback={<FileIcon class="size-5" />}
-                />
-                <div class="flex min-w-0 flex-1 flex-col">
-                  <FileField.ItemName class="truncate text-sm font-medium text-neutral-950 dark:text-white" />
-                  <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
-                </div>
-                <FileField.ItemDelete
-                  aria-label={`Remove ${file.name}`}
-                  class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
-                >
-                  <CloseIcon class="size-4" />
-                </FileField.ItemDelete>
-              </FileField.Item>
-            )}
-          </For>
+        {(file) => (
+          <FileField.Item
+            file={file}
+            class="flex items-center gap-3 border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950"
+          >
+            <FileField.ItemPreview
+              class="flex size-10 shrink-0 items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 [&_img]:size-full [&_img]:object-cover"
+              fallback={<FileIcon class="size-5" />}
+            />
+            <div class="flex min-w-0 flex-1 flex-col">
+              <FileField.ItemName class="truncate text-sm font-medium text-neutral-950 dark:text-white" />
+              <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+            </div>
+            <FileField.ItemDelete
+              aria-label={`Remove ${file.name}`}
+              class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+            >
+              <CloseIcon class="size-4" />
+            </FileField.ItemDelete>
+          </FileField.Item>
         )}
       </FileField.ItemList>
 
@@ -12702,6 +12699,8 @@ function CloseIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
 - **Native form participation**: Include `FileField.HiddenInput` inside `FileField.Root` so selected files stay synchronized with a visually hidden `<input type="file">` for native `<form>` submission and `form.reset()`.
 - **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
 - **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
+- **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
+- **Screen-reader announcements**: Include `FileField.Announcement` inside `FileField.Root` to politely announce file additions, rejections, removals, clears, and resets, or customize messages via `getAnnouncement`.
 
 #### Anatomy
 
@@ -12709,26 +12708,22 @@ Import the component parts and assemble them inside `FileField.Root`:
 
 ```tsx title="Anatomy"
 import { FileField } from '@subf/ui/file-field'
-import { For } from 'solid-js'
 
 export default () => (
   <FileField.Root multiple>
     <FileField.HiddenInput />
+    <FileField.Announcement />
     <FileField.Dropzone>
       <FileField.Trigger>Choose files</FileField.Trigger>
     </FileField.Dropzone>
     <FileField.ItemList>
-      {(files) => (
-        <For each={files}>
-          {(file) => (
-            <FileField.Item file={file}>
-              <FileField.ItemPreview />
-              <FileField.ItemName />
-              <FileField.ItemSize />
-              <FileField.ItemDelete>Remove</FileField.ItemDelete>
-            </FileField.Item>
-          )}
-        </For>
+      {(file) => (
+        <FileField.Item file={file}>
+          <FileField.ItemPreview />
+          <FileField.ItemName />
+          <FileField.ItemSize />
+          <FileField.ItemDelete>Remove</FileField.ItemDelete>
+        </FileField.Item>
       )}
     </FileField.ItemList>
     <FileField.Clear>Clear</FileField.Clear>
@@ -12746,7 +12741,7 @@ Use `FileField.Trigger` without a dropzone for compact single-file uploads insid
 import type { JSX } from '@solidjs/web'
 import { Field } from '@subf/ui/field'
 import { FileField } from '@subf/ui/file-field'
-import { For, Show, createSignal } from 'solid-js'
+import { Show, createSignal } from 'solid-js'
 
 const MAX_BYTES = 2 * 1024 * 1024
 
@@ -12784,6 +12779,7 @@ export function FileFieldSingleFieldDemo() {
         class="flex flex-col gap-2"
       >
         <FileField.HiddenInput />
+        <FileField.Announcement />
         <div class="flex items-center gap-2">
           <FileField.Trigger class="inline-flex h-8 cursor-pointer items-center gap-1.5 border border-neutral-950 bg-white px-3 text-sm font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white">
             <PaperclipIcon class="size-3.5" />
@@ -12795,27 +12791,23 @@ export function FileFieldSingleFieldDemo() {
         </div>
 
         <FileField.ItemList class="m-0 list-none p-0 empty:hidden">
-          {(files) => (
-            <For each={files}>
-              {(file) => (
-                <FileField.Item
-                  file={file}
-                  class="flex items-center gap-2.5 border border-neutral-300 bg-white px-2.5 py-2 dark:border-neutral-700 dark:bg-neutral-950"
-                >
-                  <FileField.ItemPreview class="size-8 shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 [&_img]:size-full [&_img]:object-cover" />
-                  <div class="flex min-w-0 flex-1 flex-col">
-                    <FileField.ItemName class="truncate text-sm text-neutral-950 dark:text-white" />
-                    <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
-                  </div>
-                  <FileField.ItemDelete
-                    aria-label={`Remove ${file.name}`}
-                    class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
-                  >
-                    Remove
-                  </FileField.ItemDelete>
-                </FileField.Item>
-              )}
-            </For>
+          {(file) => (
+            <FileField.Item
+              file={file}
+              class="flex items-center gap-2.5 border border-neutral-300 bg-white px-2.5 py-2 dark:border-neutral-700 dark:bg-neutral-950"
+            >
+              <FileField.ItemPreview class="size-8 shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 [&_img]:size-full [&_img]:object-cover" />
+              <div class="flex min-w-0 flex-1 flex-col">
+                <FileField.ItemName class="truncate text-sm text-neutral-950 dark:text-white" />
+                <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+              </div>
+              <FileField.ItemDelete
+                aria-label={`Remove ${file.name}`}
+                class="inline-flex h-6 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-none bg-transparent px-1.5 text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+              >
+                Remove
+              </FileField.ItemDelete>
+            </FileField.Item>
           )}
         </FileField.ItemList>
       </FileField.Root>
@@ -12862,11 +12854,13 @@ Renders a `<div>` element.
 | onFileReject | `(( rejections: Array<FileFieldRoot.FileRejection>, eventDetails: FileFieldRoot.ChangeEventDetails, ) => void)` | - | Callback fired when one or more incoming files fail validation. |
 | accept | `string \| ReadonlyArray<string>` | - | Accepted file types as a comma-separated string or array of MIME types / extensions (for example, `'image/*'` or `['.png', '.jpg', 'application/pdf']`). |
 | multiple | `boolean` | `false` | Whether multiple files can be selected. When `false`, selecting a new file replaces the current file. |
+| directory | `boolean` | `false` | Whether the user can select a directory instead of individual files. Applies `webkitdirectory` to the hidden file input and recursively traverses dropped directory entries when supported by the browser. |
 | maxFiles | `number` | - | Maximum number of files allowed. |
 | maxSize | `number` | - | Maximum allowed file size in bytes. |
 | minSize | `number` | - | Minimum allowed file size in bytes. |
 | validate | `((file: File) => string \| null)` | - | Custom per-file validator. Return a non-empty error message string to reject the file with reason `'custom'`, or `null`/`undefined` to accept it. |
 | allowDuplicates | `boolean` | `false` | Whether duplicate files (matching name, size, type, and lastModified) are allowed. |
+| getAnnouncement | `((event: FileFieldRoot.AnnouncementEvent) => string \| null)` | - | Customizes the live-region announcement text produced for `FileField.Announcement` when files are added, rejected, removed, cleared, or reset. Return `null` or `''` to suppress an announcement. |
 | disabled | `boolean` | `false` | Whether the component should ignore user interaction. |
 | readOnly | `boolean` | `false` | Whether the user should be unable to add, remove, or clear files. |
 | required | `boolean` | `false` | Whether the user must select a file before submitting a form. |
@@ -12980,17 +12974,39 @@ Renders a `<button>` element.
 | data-disabled | - | Present when the clear button is disabled. |
 | data-empty | - | Present when no files are currently selected. |
 
+##### Announcement
+
+A live region that politely announces file additions, rejections, removals, clears, and resets
+to screen readers.
+Renders a `<div>` element with `role="status"`, `aria-live="polite"`, and `aria-atomic="true"`.
+
+**Announcement Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| visuallyHidden | `boolean` | `true` | Whether to visually hide the live region while keeping it accessible to screen readers. |
+| children | `JSX.Element \| ((message: string, event: FileFieldRoot.AnnouncementEvent \| null) => JSX.Element)` | - | Custom content, or a render function receiving `(message, event)`. Defaults to the latest announcement text generated by `FileField.Root`. |
+| class | `ClassValue \| ((state: FileFieldAnnouncementState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldAnnouncementState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldAnnouncementState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Announcement Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-empty | - | Present when no announcement message is currently active. |
+
 ##### ItemList
 
 A list container for displaying selected files.
-Supports either standard children or a function child `(files) => JSX.Element`.
+Supports either standard children or a per-file function child `(file, index) => JSX.Element`.
 Renders a `<ul>` element.
 
 **ItemList Props:**
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| children | `JSX.Element \| ((files: Array<File>) => JSX.Element)` | - | The list items, or a render function receiving the current array of selected `File` objects. |
+| children | `JSX.Element \| ((file: File, index: Accessor<number>) => JSX.Element)` | - | The list items, or a render function called for each selected `File` with `(file, index)`. |
 | class | `ClassValue \| ((state: FileFieldItemListState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: FileFieldItemListState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, FileFieldItemListState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
