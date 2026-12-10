@@ -1,0 +1,126 @@
+import type { JSX } from '@solidjs/web'
+import { omit } from 'solid-js'
+
+import { createButtonBehavior } from '../../internals/button-behavior'
+import { composeHandlers } from '../../internals/events'
+import { Render } from '../../internals/render'
+import type { BaseUIComponentProps, NativeButtonProps, Orientation } from '../../internals/types'
+import { useCarouselRootContext } from '../root/CarouselRootContext'
+
+export interface CarouselPrevTriggerState extends Record<string, unknown> {
+  /**
+   * Whether the previous slide trigger is disabled.
+   */
+  disabled: boolean
+  /**
+   * The layout and scrolling orientation of the carousel.
+   */
+  orientation: Orientation
+}
+
+export interface CarouselPrevTriggerProps
+  extends NativeButtonProps, BaseUIComponentProps<'button', CarouselPrevTriggerState> {
+  /**
+   * Whether the button should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
+  /**
+   * Whether the button remains focusable when disabled.
+   * @default false
+   */
+  focusableWhenDisabled?: boolean | undefined
+}
+
+/**
+ * A button that navigates to the previous slide.
+ * Automatically disabled when `loop` is `false` and the carousel cannot scroll further backward.
+ * Renders a `<button>` element.
+ */
+export function CarouselPrevTrigger(props: CarouselPrevTriggerProps): JSX.Element {
+  const root = useCarouselRootContext()
+
+  const isDisabled = (): boolean =>
+    Boolean(props.disabled) || (!root.loop() && !root.canScrollPrev())
+  const focusableWhenDisabled = (): boolean => Boolean(props.focusableWhenDisabled)
+  const isNativeButton = (): boolean => props.nativeButton ?? true
+
+  const behavior = createButtonBehavior({
+    disabled: isDisabled,
+    focusableWhenDisabled,
+    nativeButton: isNativeButton,
+    tabIndex: () => props.tabindex,
+    type: () => props.type,
+  })
+
+  const handleClick = (event: MouseEvent): void => {
+    behavior.handleClick(event, (ev) => {
+      root.scrollPrev(
+        'trigger-press',
+        ev,
+        ev.currentTarget instanceof Element ? ev.currentTarget : undefined,
+      )
+    })
+  }
+
+  const state: CarouselPrevTriggerState = {
+    get disabled() {
+      return isDisabled()
+    },
+    get orientation() {
+      return root.orientation()
+    },
+  }
+
+  const rest = omit(
+    props,
+    'nativeButton',
+    'disabled',
+    'focusableWhenDisabled',
+    'type',
+    'tabindex',
+    'onClick',
+    'onKeyDown',
+    'onKeyUp',
+  )
+
+  return (
+    <Render
+      defaultTag="button"
+      state={state}
+      type={behavior.type()}
+      role={behavior.role()}
+      disabled={behavior.disabled()}
+      aria-disabled={behavior.ariaDisabled()}
+      data-orientation={root.orientation()}
+      data-disabled={behavior.dataDisabled()}
+      tabindex={behavior.tabIndex()}
+      {...rest}
+      onClick={(event) => {
+        if (isDisabled()) {
+          event.preventDefault()
+          return
+        }
+        composeHandlers(props.onClick, handleClick)(event)
+      }}
+      onKeyDown={(event) => {
+        if (isDisabled()) {
+          behavior.handleKeyDown(event)
+          return
+        }
+        composeHandlers(props.onKeyDown, behavior.handleKeyDown)(event)
+      }}
+      onKeyUp={(event) => {
+        if (isDisabled()) {
+          return
+        }
+        composeHandlers(props.onKeyUp, behavior.handleKeyUp)(event)
+      }}
+    />
+  )
+}
+
+export namespace CarouselPrevTrigger {
+  export type State = CarouselPrevTriggerState
+  export type Props = CarouselPrevTriggerProps
+}

@@ -10,6 +10,7 @@ const componentEntries = {
   avatar: './src/avatar/index.ts',
   button: './src/button/index.ts',
   calendar: './src/calendar/index.ts',
+  carousel: './src/carousel/index.ts',
   checkbox: './src/checkbox/index.ts',
   'checkbox-group': './src/checkbox-group/index.ts',
   collapsible: './src/collapsible/index.ts',

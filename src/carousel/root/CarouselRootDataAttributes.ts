@@ -1,0 +1,20 @@
+/**
+ * Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`).
+ */
+export const orientation = 'data-orientation'
+/**
+ * Present while the user is dragging the carousel viewport with a pointer.
+ */
+export const dragging = 'data-dragging'
+/**
+ * Present when autoplay is active.
+ */
+export const playing = 'data-playing'
+/**
+ * Present when the carousel can scroll to a previous slide.
+ */
+export const canScrollPrev = 'data-can-scroll-prev'
+/**
+ * Present when the carousel can scroll to a next slide.
+ */
+export const canScrollNext = 'data-can-scroll-next'
