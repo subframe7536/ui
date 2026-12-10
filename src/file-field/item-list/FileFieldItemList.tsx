@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
-import type { Accessor } from 'solid-js'
 import { For, Show, omit } from 'solid-js'
+import type { Accessor } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'

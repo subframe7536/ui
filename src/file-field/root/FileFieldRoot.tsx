@@ -110,9 +110,7 @@ function defaultGetAnnouncement(event: FileFieldRootAnnouncementEvent): string {
     case 'remove':
       return `Removed ${event.file.name}.`
     case 'clear':
-      return event.clearedCount === 1
-        ? 'Cleared 1 file.'
-        : `Cleared ${event.clearedCount} files.`
+      return event.clearedCount === 1 ? 'Cleared 1 file.' : `Cleared ${event.clearedCount} files.`
     case 'reset':
       return 'Reset file selection.'
   }
@@ -311,11 +309,14 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
   const empty = (): boolean => files().length === 0
 
   const announce = (event: FileFieldRootAnnouncementEvent): void => {
-    setAnnouncementEvent(event)
     const message = props.getAnnouncement
       ? props.getAnnouncement(event)
       : defaultGetAnnouncement(event)
-    setAnnouncement(message ?? '')
+    if (message == null) {
+      return
+    }
+    setAnnouncementEvent(event)
+    setAnnouncement(message)
   }
 
   const setDragState = (
