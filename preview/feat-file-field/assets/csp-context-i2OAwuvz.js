@@ -1,1 +1,0 @@
-import{wr as e}from"./DocsLayout-DjOD0Ndq.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
