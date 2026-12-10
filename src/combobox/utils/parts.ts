@@ -48,6 +48,22 @@ export function clickHighlightedItem(
   activeIndex: number,
   nativeEvent: KeyboardEvent,
 ): void {
+  if (ctx.virtualized && untrack(ctx.virtualized)) {
+    const mounted = ctx.getItemByIndex(activeIndex)
+    const listItem = mounted ? untrack(mounted.element) : undefined
+    if (listItem) {
+      ctx.setSelectionEvent(nativeEvent)
+      listItem.click()
+      ctx.setSelectionEvent(null)
+      return
+    }
+    const logicalItems = untrack(ctx.flatFilteredItems)
+    if (activeIndex >= 0 && activeIndex < logicalItems.length) {
+      ctx.handleSelection(logicalItems[activeIndex], nativeEvent, 'item-press')
+    }
+    return
+  }
+
   const list = untrack(ctx.items)
   const item = list[activeIndex]
   const listItem = item ? untrack(item.element) : undefined

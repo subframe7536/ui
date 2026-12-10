@@ -1,132 +1,28 @@
 import type { JSX } from '@solidjs/web'
 import { Autocomplete } from '@subf/ui/autocomplete'
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
+import {
+  Virtualizer,
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
+} from '@tanstack/virtual-core'
+import type { VirtualItem } from '@tanstack/virtual-core'
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  flush,
+  onSettled,
+  reconcile,
+} from 'solid-js'
 
-interface VirtualItem {
-  key: number
-  index: number
-  start: number
-  size: number
-}
-
-interface Virtualizer {
-  options: { readonly count: number }
-  getTotalSize: () => number
-  getVirtualItems: () => Array<VirtualItem>
-  scrollToIndex: (index: number, options?: { align?: 'start' | 'end' | 'auto' }) => void
-  measure: () => void
-  measureElement: (el: Element | null) => void
-  handleScroll: () => void
-}
-
-function createVirtualList(config: {
-  count: () => number
-  getScrollElement: () => HTMLDivElement | null
-  estimateSize: () => number
-  overscan: number
-  paddingStart: number
-  paddingEnd: number
-  scrollPaddingStart: number
-  scrollPaddingEnd: number
-}): Virtualizer {
-  const [scrollTop, setScrollTop] = createSignal(0)
-  const [viewportHeight, setViewportHeight] = createSignal(360)
-
-  const itemSize = config.estimateSize()
-
-  function getTotalSize() {
-    const count = config.count()
-    return count === 0 ? 0 : config.paddingStart + count * itemSize + config.paddingEnd
-  }
-
-  function measure() {
-    const el = config.getScrollElement()
-    if (!el) {
-      return
-    }
-    if (el.clientHeight > 0) {
-      setViewportHeight(el.clientHeight)
-    }
-    setScrollTop(el.scrollTop)
-  }
-
-  function handleScroll() {
-    const el = config.getScrollElement()
-    if (el) {
-      setScrollTop(el.scrollTop)
-    }
-  }
-
-  function scrollToIndex(index: number, opts?: { align?: 'start' | 'end' | 'auto' }) {
-    const el = config.getScrollElement()
-    const count = config.count()
-    if (!el || count === 0) {
-      return
-    }
-
-    const clamped = Math.max(0, Math.min(index, count - 1))
-    const itemTop = config.paddingStart + clamped * itemSize
-    const itemBottom = itemTop + itemSize
-    const viewHeight = el.clientHeight || viewportHeight()
-    const align = opts?.align ?? 'auto'
-
-    let nextScrollTop = el.scrollTop
-    if (align === 'start') {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (align === 'end') {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    } else if (itemTop < el.scrollTop + config.scrollPaddingStart) {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (itemBottom > el.scrollTop + viewHeight - config.scrollPaddingEnd) {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    }
-
-    el.scrollTop = nextScrollTop
-    setScrollTop(el.scrollTop)
-  }
-
-  const virtualItems = createMemo<Array<VirtualItem>>(() => {
-    const count = config.count()
-    if (count === 0) {
-      return []
-    }
-
-    const top = Math.max(0, scrollTop() - config.paddingStart)
-    const startIndex = Math.max(0, Math.floor(top / itemSize) - config.overscan)
-    const endIndex = Math.min(
-      count - 1,
-      Math.ceil((top + viewportHeight()) / itemSize) + config.overscan,
-    )
-
-    const items: Array<VirtualItem> = []
-    for (let i = startIndex; i <= endIndex; i += 1) {
-      items.push({
-        key: i,
-        index: i,
-        start: config.paddingStart + i * itemSize,
-        size: itemSize,
-      })
-    }
-    return items
-  })
-
-  return {
-    options: {
-      get count() {
-        return config.count()
-      },
-    },
-    getTotalSize,
-    getVirtualItems: virtualItems,
-    scrollToIndex,
-    measure,
-    measureElement: () => {},
-    handleScroll,
-  }
-}
+type DemoVirtualizer = ReturnType<typeof createVirtualizer>
 
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  let virtualizer: Virtualizer | null = null
+  let virtualizer: DemoVirtualizer | null = null
 
   return (
     <Autocomplete.Root
@@ -140,12 +36,12 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
         }
 
         const isStart = index === 0
-        const isEnd = index === virtualizer.options.count - 1
+        const isEnd = index === virtualizer.count() - 1
         const shouldScroll = reason === 'none' || (reason === 'keyboard' && (isStart || isEnd))
 
         if (shouldScroll) {
           queueMicrotask(() => {
-            virtualizer.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
+            virtualizer?.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
           })
         }
       }}
@@ -177,14 +73,13 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
   )
 }
 
-function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | null) => void }) {
+function VirtualizedList(props: { onVirtualizer: (virtualizer: DemoVirtualizer | null) => void }) {
   const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
+  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
 
-  let scrollElement: HTMLDivElement | null = null
-
-  const virtualizer = createVirtualList({
+  const virtualizer = createVirtualizer({
     count: () => filteredItems().length,
-    getScrollElement: () => scrollElement,
+    getScrollElement: scrollElement,
     estimateSize: () => 32,
     overscan: 20,
     paddingStart: 4,
@@ -203,28 +98,20 @@ function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | nul
     },
   )
 
-  const handleScrollElementRef = (element: HTMLDivElement | null) => {
-    scrollElement = element
-    if (element) {
-      virtualizer.measure()
-    }
-  }
-
   return (
     <Show when={filteredItems().length > 0}>
       <div
         role="presentation"
-        ref={handleScrollElementRef}
-        onScroll={virtualizer.handleScroll}
+        ref={(el) => setScrollElement(el)}
         class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.getTotalSize()}px` }}
+        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
       >
         <div
           role="presentation"
           class="relative w-full"
-          style={{ height: `${virtualizer.getTotalSize()}px` }}
+          style={{ height: `${virtualizer.totalSize()}px` }}
         >
-          <For each={virtualizer.getVirtualItems()}>
+          <For each={virtualizer.virtualItems}>
             {(virtualItem) => {
               const item = () => filteredItems()[virtualItem.index]
               return (
@@ -258,6 +145,86 @@ function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | nul
       </div>
     </Show>
   )
+}
+
+function createVirtualizer(options: {
+  count: () => number
+  getScrollElement: () => HTMLDivElement | null
+  estimateSize: () => number
+  overscan?: number
+  paddingStart?: number
+  paddingEnd?: number
+  scrollPaddingStart?: number
+  scrollPaddingEnd?: number
+}) {
+  const [mounted, setMounted] = createSignal(false)
+  const [virtualItems, setVirtualItems] = createStore<Array<VirtualItem>>([])
+  const [totalSize, setTotalSize] = createSignal(0)
+  let updating = false
+
+  const sync = (v: Virtualizer<HTMLDivElement, HTMLElement>) => {
+    setVirtualItems(reconcile(v.getVirtualItems(), 'index'))
+    setTotalSize(v.getTotalSize())
+  }
+
+  const instance = new Virtualizer<HTMLDivElement, HTMLElement>({
+    count: 0,
+    getScrollElement: () => null,
+    estimateSize: options.estimateSize,
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+  })
+
+  createEffect(
+    () => ({
+      count: options.count(),
+      scrollElement: mounted() ? options.getScrollElement() : null,
+    }),
+    ({ count, scrollElement }) => {
+      updating = true
+      instance.setOptions({
+        ...options,
+        count,
+        getScrollElement: () => scrollElement,
+        observeElementRect,
+        observeElementOffset,
+        scrollToFn: elementScroll,
+        onChange: (v) => {
+          if (!updating) {
+            sync(v)
+          }
+        },
+      })
+      if (scrollElement) {
+        instance._willUpdate()
+      }
+      updating = false
+      sync(instance)
+    },
+  )
+
+  onSettled(() => {
+    const cleanup = instance._didMount()
+    let active = true
+    queueMicrotask(() => {
+      if (active) {
+        flush(() => setMounted(true))
+      }
+    })
+    return () => {
+      active = false
+      cleanup()
+    }
+  })
+
+  return {
+    virtualItems,
+    totalSize,
+    count: options.count,
+    measureElement: (el: HTMLElement) => instance.measureElement(el),
+    scrollToIndex: instance.scrollToIndex.bind(instance),
+  }
 }
 
 interface VirtualizedItem {

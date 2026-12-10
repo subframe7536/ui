@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, For, omit } from 'solid-js'
+import { createEffect, createSignal, For, Match, omit, Switch } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -17,6 +17,7 @@ import type {
   TreeItemInstance,
   TreeRootChangeEventDetails,
   TreeRootChangeEventReason,
+  TreeRootFocusEventDetails,
   TreeSelectionValueInput,
 } from '../utils/state'
 
@@ -27,6 +28,7 @@ export type {
   TreeItemInstance,
   TreeRootChangeEventDetails,
   TreeRootChangeEventReason,
+  TreeRootFocusEventDetails,
   TreeSelectionMode,
 }
 
@@ -231,6 +233,19 @@ export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'si
    */
   onAction?: ((item: TreeItemInstance<T>) => void) | undefined
   /**
+   * Callback fired when keyboard navigation or imperative focus moves to an item,
+   * providing its flattened pre-order index for external virtualization.
+   */
+  onItemFocused?:
+    | ((item: TreeItemInstance<T> | undefined, eventDetails: TreeRootFocusEventDetails) => void)
+    | undefined
+  /**
+   * Whether the tree rows are rendered by an external virtualizer.
+   * When `true`, nested `Tree.Group` containers are skipped so flattened items can be positioned directly.
+   * @default false
+   */
+  virtualized?: boolean | undefined
+  /**
    * Whether closed branches keep their child `role="group"` mounted in the DOM.
    * @default false
    */
@@ -242,10 +257,12 @@ export interface TreeRootProps<T = unknown, Mode extends TreeSelectionMode = 'si
    */
   hiddenUntilFound?: boolean | undefined
   /**
-   * Render function for each visible item. Defaults to a `Tree.Item` with
-   * `Tree.ItemRow`, `Tree.IndentGuide`, `Tree.ItemTrigger`, `Tree.ItemIndicator`, `Tree.ItemCheckbox`, `Tree.ItemLabel`, and `Tree.Group`.
+   * Render function for each visible item, or custom JSX children (such as a virtualized list
+   * reading `Tree.useFlattenedItems()`). Defaults to a `Tree.Item` with `Tree.ItemRow`,
+   * `Tree.IndentGuide`, `Tree.ItemTrigger`, `Tree.ItemIndicator`, `Tree.ItemCheckbox`,
+   * `Tree.ItemLabel`, and `Tree.Group`.
    */
-  children?: ((item: TreeItemInstance<T>) => JSX.Element) | undefined
+  children?: JSX.Element | ((item: TreeItemInstance<T>) => JSX.Element) | undefined
   /**
    * A ref callback receiving imperative tree actions.
    */
@@ -318,6 +335,7 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
     onCheckedValueChange: (value, details) => props.onCheckedValueChange?.(value, details),
     typeahead: () => props.typeahead !== false,
     onAction: (item) => props.onAction?.(item),
+    onItemFocused: (item, details) => props.onItemFocused?.(item, details),
   })
 
   createEffect(rootElement, (element) => {
@@ -361,11 +379,6 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
     },
   )
 
-  const renderItem = (item: TreeItemInstance<T>): JSX.Element => {
-    const custom = props.children
-    return typeof custom === 'function' ? custom(item) : <DefaultTreeItem item={item} />
-  }
-
   const state: TreeRootState = {
     get disabled() {
       return Boolean(props.disabled)
@@ -406,6 +419,8 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
     'onCheckedValueChange',
     'typeahead',
     'onAction',
+    'onItemFocused',
+    'virtualized',
     'keepMounted',
     'hiddenUntilFound',
     'actionsRef',
@@ -419,6 +434,7 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
         state: treeState,
         keepMounted: () => Boolean(props.keepMounted),
         hiddenUntilFound: () => Boolean(props.hiddenUntilFound),
+        virtualized: () => Boolean(props.virtualized),
       }}
     >
       <Render
@@ -433,7 +449,27 @@ export function TreeRoot<T = unknown, Mode extends TreeSelectionMode = 'single'>
         data-selection-mode={treeState.selectionMode()}
         data-checkable={props.checkable ? '' : undefined}
       >
-        <For each={treeState.rootItems()}>{(item) => renderItem(item)}</For>
+        {(() => {
+          const child = props.children
+          return (
+            <Switch
+              fallback={
+                <For each={treeState.rootItems()}>{(item) => <DefaultTreeItem item={item} />}</For>
+              }
+            >
+              <Match
+                when={
+                  typeof child === 'function' && (child as (...args: Array<any>) => any).length > 0
+                }
+              >
+                <For each={treeState.rootItems()}>
+                  {(item) => (child as (entry: TreeItemInstance<T>) => JSX.Element)(item)}
+                </For>
+              </Match>
+              <Match when={child !== undefined}>{child as JSX.Element}</Match>
+            </Switch>
+          )
+        })()}
       </Render>
     </TreeRootProvider>
   )
@@ -450,4 +486,5 @@ export namespace TreeRoot {
   export type CheckedState = TreeCheckedState
   export type ChangeEventReason = TreeRootChangeEventReason
   export type ChangeEventDetails = TreeRootChangeEventDetails
+  export type FocusEventDetails = TreeRootFocusEventDetails
 }

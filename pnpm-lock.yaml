@@ -245,6 +245,9 @@ importers:
       '@subf/unocss':
         specifier: ^0.4.0
         version: 0.4.0(@jridgewell/remapping@2.3.5)(magic-string@1.4.5)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/virtual-core':
+        specifier: ^3.19.17
+        version: 3.19.17
       pathe:
         specifier: ^2.0.3
         version: 2.0.3
@@ -913,6 +916,9 @@ packages:
       '@jridgewell/remapping': '*'
       magic-string: '*'
       vite: ^8.3.1
+
+  '@tanstack/virtual-core@3.19.17':
+    resolution: {integrity: sha512-oPqgWxdEaEVPdksi76yQ0IuLWA/mPv/ThES3pbTVicrnHOhDAYJMWOrigfPwgTZO0LrebMM/TEW8/VqZWpNCrw==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -2357,6 +2363,8 @@ snapshots:
       tinyglobby: 0.2.17
       unocss-preset-completion: 0.4.2(@unocss/core@66.13.0)
       vite: 8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
+
+  '@tanstack/virtual-core@3.19.17': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:

@@ -2,7 +2,10 @@ import type { Accessor } from 'solid-js'
 import { createMemo, createProjection, createSignal, onSettled, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
+import { createGenericEventDetails } from '../../internals/event-details'
+import type { BaseUIHighlightEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
+import { REASONS } from '../../internals/reasons'
 import { createTypeahead } from '../../internals/typeahead'
 
 import { getSiblingKeys } from './registry'
@@ -10,12 +13,30 @@ import type { TreeRegistry, TreeSelectionMode } from './registry'
 
 const PENDING_FOCUS_TIMEOUT = 1000
 
+export type TreeFocusEventReason =
+  | typeof REASONS.pointer
+  | typeof REASONS.keyboard
+  | typeof REASONS.imperativeAction
+  | typeof REASONS.none
+
+export type TreeRootFocusEventDetails = BaseUIHighlightEventDetails<
+  TreeFocusEventReason,
+  { index: number }
+>
+
+export interface TreeFocusOptions {
+  dom?: boolean | undefined
+  reason?: TreeFocusEventReason | undefined
+  event?: Event | undefined
+}
+
 export interface TreeNavigationDeps<T, ItemHandle> {
   getSelectionMode: () => TreeSelectionMode
   isCheckable: () => boolean
   isTypeaheadEnabled: () => boolean
   loopFocus: () => boolean
   onAction: (item: ItemHandle) => void
+  onItemFocused?: (item: ItemHandle | undefined, details: TreeRootFocusEventDetails) => void
   registry: Accessor<TreeRegistry<T>>
   flattenedKeys: Accessor<ReadonlyArray<string>>
   selectedKeys: Accessor<ReadonlyArray<string>>
@@ -44,7 +65,7 @@ export interface TreeNavigation {
   isTabStop: (key: string) => boolean
   /** O(1) reactive check for whether `key` is currently focused. */
   isFocused: (key: string) => boolean
-  focus: (key: string, options?: { dom?: boolean }) => void
+  focus: (key: string, options?: TreeFocusOptions) => void
   onKeyDown: (event: KeyboardEvent, key: string) => void
   registerElement: (key: string, element: HTMLElement) => () => void
   /** Tracks focus within the tree root; returns a release function. */
@@ -121,12 +142,22 @@ export function createTreeNavigation<T, ItemHandle>(
     return !!root && root.contains(root.ownerDocument.activeElement)
   }
 
-  function focus(key: string, focusOptions?: { dom?: boolean }): void {
+  function focus(key: string, focusOptions?: TreeFocusOptions): void {
     const node = untrack(deps.registry).nodes.get(key)
     if (!node || node.disabled) {
       return
     }
     deps.setFocusedKey(key)
+    if (deps.onItemFocused) {
+      const index = untrack(deps.flattenedKeys).indexOf(key)
+      const reason = focusOptions?.reason ?? REASONS.imperativeAction
+      deps.onItemFocused(
+        deps.getItem(key),
+        createGenericEventDetails(reason, focusOptions?.event as never, {
+          index,
+        }) as TreeRootFocusEventDetails,
+      )
+    }
     if (focusOptions?.dom === false) {
       return
     }
@@ -164,7 +195,7 @@ export function createTreeNavigation<T, ItemHandle>(
     if (extend) {
       deps.selectRange(key, from, event)
     }
-    focus(key)
+    focus(key, { reason: REASONS.keyboard, event })
   }
 
   function moveRelative(from: string, offset: 1 | -1, extend: boolean, event: KeyboardEvent): void {
@@ -255,7 +286,7 @@ export function createTreeNavigation<T, ItemHandle>(
     items: navigableKeys,
     getActiveIndex: () => navigableKeys().indexOf(tabStopKey() ?? ''),
     getText: (key) => deps.registry().nodes.get(key)?.label ?? key,
-    onMatch: (key) => focus(key),
+    onMatch: (key) => focus(key, { reason: REASONS.keyboard }),
   })
 
   function onKeyDown(event: KeyboardEvent, key: string): void {
@@ -338,7 +369,7 @@ export function createTreeNavigation<T, ItemHandle>(
       }
       const child = node.childrenKeys.find((childKey) => !isDisabled(childKey))
       if (child !== undefined) {
-        focus(child)
+        focus(child, { reason: REASONS.keyboard, event })
       }
       return
     }
@@ -359,7 +390,7 @@ export function createTreeNavigation<T, ItemHandle>(
       }
       if (ancestorKey !== undefined) {
         event.preventDefault()
-        focus(ancestorKey)
+        focus(ancestorKey, { reason: REASONS.keyboard, event })
       }
       return
     }

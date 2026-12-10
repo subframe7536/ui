@@ -105,6 +105,7 @@ export interface ComboboxRootContextValue {
   activeIndex: Accessor<number | null>
   highlightedId: Accessor<string | undefined>
   useItemHighlighted?: (getId: Accessor<string | undefined>) => Accessor<boolean>
+  useItemHighlightedByIndex?: (getIndex: Accessor<number | undefined>) => Accessor<boolean>
   setActiveIndex: (
     index: number | null,
     reason?: ComboboxHighlightEventReason,
@@ -112,6 +113,7 @@ export interface ComboboxRootContextValue {
   ) => void
   // Registered DOM items (in DOM/list order)
   items: Accessor<Array<ComboboxRegisteredItem>>
+  getItemByIndex: (index: number) => ComboboxRegisteredItem | undefined
   registerItem: (item: ComboboxRegisteredItem) => () => void
   handleSelection: (
     itemValue: any,
@@ -155,6 +157,7 @@ export interface ComboboxRootContextValue {
   // Store items (for ComboboxValue label resolution when items are not projected)
   storeItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>> | undefined>
   filteredItems: Accessor<ReadonlyArray<any> | ReadonlyArray<Group<any>>>
+  flatFilteredItems: Accessor<ReadonlyArray<any>>
   // Selection event ref for keyboard Enter -> item.click() attribution
   getSelectionEvent: () => MouseEvent | PointerEvent | KeyboardEvent | null
   setSelectionEvent: (event: MouseEvent | PointerEvent | KeyboardEvent | null) => void
