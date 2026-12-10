@@ -5,11 +5,12 @@ import type {
   ToastObject,
 } from './useToastManager'
 
-let toastIdCounter = 0
-
-export function generateToastId(): string {
-  toastIdCounter += 1
-  return `toast-${toastIdCounter}-${Math.random().toString(36).slice(2, 8)}`
+export function createToastIdGenerator(): () => string {
+  let toastIdCounter = 0
+  return () => {
+    toastIdCounter += 1
+    return `toast-${toastIdCounter}-${Math.random().toString(36).slice(2, 8)}`
+  }
 }
 
 /**
@@ -17,6 +18,7 @@ export function generateToastId(): string {
  */
 export function createToastManager<Data extends object = any>(): ToastManager<Data> {
   const listeners = new Set<(data: ToastManagerEvent) => void>()
+  const generateToastId = createToastIdGenerator()
 
   function emit(data: ToastManagerEvent) {
     listeners.forEach((listener) => listener(data))

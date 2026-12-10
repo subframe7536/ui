@@ -1,4 +1,5 @@
-import { createRoot, flush } from 'solid-js'
+import { createRoot, createSignal, flush } from 'solid-js'
+import type { Accessor } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ToastManagerAddOptions, ToastObject } from '../useToastManager'
@@ -9,12 +10,16 @@ import type { ToastProviderContextValue } from './ToastProviderContext'
 function withStore(
   initialToasts: Array<ToastManagerAddOptions<any>>,
   fn: (store: ToastProviderContextValue) => void | Promise<void>,
-  options: { timeout?: number; limit?: number } = {},
+  options: { timeout?: number | Accessor<number>; limit?: number | Accessor<number> } = {},
 ) {
   let dispose: (() => void) | undefined
   const store = createRoot((d) => {
     dispose = d
-    return createToastProviderState(options.timeout ?? 0, options.limit ?? 3)
+    const { timeout: timeoutOpt, limit: limitOpt } = options
+    const timeout: Accessor<number> =
+      typeof timeoutOpt === 'function' ? timeoutOpt : () => timeoutOpt ?? 0
+    const limit: Accessor<number> = typeof limitOpt === 'function' ? limitOpt : () => limitOpt ?? 3
+    return createToastProviderState(timeout, limit)
   })
 
   try {
@@ -200,20 +205,25 @@ describe('toastProviderStore (createToastProviderState)', () => {
     })
   })
 
-  it('recomputes limited flags when syncProviderProps updates limit', () => {
-    withStore([{ id: 'c' }, { id: 'b' }, { id: 'a' }], (store) => {
-      store.syncProviderProps(0, 1)
-      flush()
-      expect(getToast(store, 'c')?.limited).toBe(false)
-      expect(getToast(store, 'b')?.limited).toBe(true)
-      expect(getToast(store, 'a')?.limited).toBe(true)
+  it('recomputes limited flags when limit accessor updates', () => {
+    const [limit, setLimit] = createSignal(3)
+    withStore(
+      [{ id: 'c' }, { id: 'b' }, { id: 'a' }],
+      (store) => {
+        setLimit(1)
+        flush()
+        expect(getToast(store, 'c')?.limited).toBe(false)
+        expect(getToast(store, 'b')?.limited).toBe(true)
+        expect(getToast(store, 'a')?.limited).toBe(true)
 
-      store.syncProviderProps(0, 3)
-      flush()
-      expect(getToast(store, 'c')?.limited).toBe(false)
-      expect(getToast(store, 'b')?.limited).toBe(false)
-      expect(getToast(store, 'a')?.limited).toBe(false)
-    })
+        setLimit(3)
+        flush()
+        expect(getToast(store, 'c')?.limited).toBe(false)
+        expect(getToast(store, 'b')?.limited).toBe(false)
+        expect(getToast(store, 'a')?.limited).toBe(false)
+      },
+      { limit },
+    )
   })
 
   describe('timer pausing', () => {

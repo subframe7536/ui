@@ -308,9 +308,14 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
   const ariaDescribedBy = (): string | undefined =>
     labelable.getAriaDescribedBy(props['aria-describedby'])
 
-  const [focusedIndex, setFocusedIndex] = createSignal<number>(
-    Math.min(untrack(value).length, Math.max(untrack(() => props.length) - 1, 0)),
-  )
+  const [focusedIndex, setFocusedIndex] = createSignal<number>((prev) => {
+    const maxIndex = Math.max(length() - 1, 0)
+    const valLen = value().length
+    if (prev === undefined) {
+      return Math.min(valLen, maxIndex)
+    }
+    return Math.min(prev, valLen, maxIndex)
+  })
   const [focused, setFocused] = createSignal<boolean>(false)
 
   const activeIndex = (): number => {
@@ -346,12 +351,14 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     },
   })
 
-  createEffect(
-    () => filled(),
-    (isFilled) => {
-      field.setFilled(isFilled)
-    },
-  )
+  if (field.hasProvider) {
+    createEffect(
+      () => filled(),
+      (isFilled) => {
+        field.setFilled(isFilled)
+      },
+    )
+  }
 
   // Sync hidden input DOM value with normalized value.
   createEffect(
@@ -417,22 +424,17 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     }
   }
 
-  let hasValueEffectInitialized = false
   let prevValueLength = untrack(value).length
   createEffect(
     () => value(),
     (nextValue) => {
-      if (!hasValueEffectInitialized) {
-        hasValueEffectInitialized = true
-        prevValueLength = nextValue.length
-        return
-      }
-
       const shrank = nextValue.length < prevValueLength
       prevValueLength = nextValue.length
 
       formContext.clearErrors(untrack(name))
-      field.setDirty(nextValue !== (untrack(field.validityData).initialValue ?? ''))
+      if (field.hasProvider) {
+        field.setDirty(nextValue !== (untrack(field.validityData).initialValue ?? ''))
+      }
       field.validation.change(nextValue)
 
       const currentPendingFocus = pendingFocus
@@ -453,7 +455,6 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
           const inputs = getInputElements()
           if (inputs.indexOf(focusedElement as HTMLInputElement) > nextValue.length) {
             focusInput(nextValue.length)
-            setFocusedIndex(nextValue.length)
           }
         }
       }
@@ -466,6 +467,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
         }
       }
     },
+    { defer: true },
   )
 
   createFormResetListener(

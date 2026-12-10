@@ -250,12 +250,6 @@ export function createCollapsiblePanel(
     },
   )
 
-  createEffect(shouldRender, (rendered) => {
-    if (!rendered) {
-      setPanelEl(null)
-    }
-  })
-
   createEffect(
     () => {
       const untilFound = hiddenUntilFound()

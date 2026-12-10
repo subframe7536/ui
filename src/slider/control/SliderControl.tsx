@@ -448,7 +448,9 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
     () => root.state.disabled,
     (isDisabled) => {
       if (isDisabled) {
-        resetDragState()
+        stopListening()
+        root.setPressedThumbIndex(-1)
+        root.setPressedThumbCenterOffset(null)
       }
     },
   )

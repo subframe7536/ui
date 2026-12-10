@@ -148,9 +148,13 @@ export function ToastViewport(props: ToastViewportProps): JSX.Element {
     markedReadyForMouseLeave = false
   }
 
-  createEffect(hasTransitioningToasts, () => {
-    flushMouseLeave()
-  })
+  createEffect(
+    hasTransitioningToasts,
+    () => {
+      flushMouseLeave()
+    },
+    { defer: true },
+  )
 
   function handleMouseEnter() {
     ctx.pauseTimers()

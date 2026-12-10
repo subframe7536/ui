@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { createMemo, createSignal, omit } from 'solid-js'
 
 import { isElement } from '../../internals/overlay/dom'
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
@@ -114,8 +114,6 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
   const [el, setEl] = createSignal<HTMLDivElement | undefined>(undefined)
   const [arrowEl, setArrowEl] = createSignal<HTMLElement | undefined>(undefined)
   const [arrowData, setArrowData] = createSignal<FloatingArrowData | undefined>(undefined)
-  const [side, setSide] = createSignal<Side>('top')
-  const [align, setAlign] = createSignal<Align>('center')
   const [anchorHidden, setAnchorHidden] = createSignal(false)
 
   const toast = () => props.toast
@@ -126,13 +124,8 @@ export function ToastPositioner(props: ToastPositionerProps): JSX.Element {
     () => props.align ?? positionerProps()?.align ?? 'center',
   )
 
-  createEffect(
-    () => [requestedSide(), requestedAlign()] as const,
-    ([s, a]) => {
-      setSide(s)
-      setAlign(a)
-    },
-  )
+  const [side, setSide] = createSignal<Side>(() => requestedSide())
+  const [align, setAlign] = createSignal<Align>(() => requestedAlign())
 
   const resolvedCollisionPadding = createMemo(() => {
     const pad = props.collisionPadding ?? positionerProps()?.collisionPadding

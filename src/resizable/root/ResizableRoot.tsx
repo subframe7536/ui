@@ -717,25 +717,21 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
     }
     let registered = false
     let disposed = false
-    createEffect(
-      () => undefined,
-      () => {
-        if (disposed) {
-          return
+    onSettled(() => {
+      if (disposed) {
+        return
+      }
+      registered = true
+      setClientItems((previous) => [...previous, stored])
+      return () => {
+        registered = false
+        setClientItems((previous) => previous.filter((entry) => entry !== stored))
+        if (stored.kind === 'panel') {
+          previousCollapsed.delete(stored.panel.id())
+          lastExpandedSizes.delete(stored.panel.id())
         }
-        registered = true
-        setClientItems((previous) => [...previous, stored])
-        return () => {
-          registered = false
-          setClientItems((previous) => previous.filter((entry) => entry !== stored))
-          if (stored.kind === 'panel') {
-            previousCollapsed.delete(stored.panel.id())
-            lastExpandedSizes.delete(stored.panel.id())
-          }
-        }
-      },
-      { transparent: true },
-    )
+      }
+    })
     return () => {
       disposed = true
       if (registered) {

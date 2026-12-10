@@ -767,7 +767,9 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
       }
       const fallback = untrack(navigation.tabStopKey)
       if (fallback !== undefined && fallback !== current) {
-        navigation.focus(fallback, { dom: untrack(navigation.isFocusWithin) })
+        untrack(() => {
+          navigation.focus(fallback, { dom: navigation.isFocusWithin() })
+        })
       }
     },
     { defer: true },
@@ -776,10 +778,27 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
   createEffect(
     () => [registry(), expandedKeys()] as const,
     ([current, keys]) => {
+      const nodesToLoad: Array<TreeNode<T>> = []
       for (const key of keys) {
         const node = current.nodes.get(key)
         if (node?.needsLoad) {
+          nodesToLoad.push(node)
+        }
+      }
+      if (nodesToLoad.length === 0) {
+        return
+      }
+      let canceled = false
+      queueMicrotask(() => {
+        if (canceled || disposed) {
+          return
+        }
+        for (const node of nodesToLoad) {
+          const key = node.key
           void load(node).then((ok) => {
+            if (disposed) {
+              return
+            }
             const loadedNode = state.registry().nodes.get(key)
             if (!ok || (loadedNode && !loadedNode.hasChildren)) {
               updateExpandedKeys((previous) =>
@@ -788,6 +807,9 @@ export function createTreeState<T>(options: TreeStateOptions<T>): TreeState<T> {
             }
           })
         }
+      })
+      return () => {
+        canceled = true
       }
     },
   )
