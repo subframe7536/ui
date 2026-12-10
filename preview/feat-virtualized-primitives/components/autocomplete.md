@@ -1109,14 +1109,13 @@ import {
   createSignal,
   createStore,
   flush,
+  onCleanup,
   onSettled,
   reconcile,
 } from 'solid-js'
 
-type DemoVirtualizer = ReturnType<typeof createVirtualizer>
-
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  let virtualizer: DemoVirtualizer | null = null
+  let virtualizer: ReturnType<typeof createVirtualizer> | null = null
 
   return (
     <Autocomplete.Root
@@ -1154,90 +1153,81 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
               </div>
             </Autocomplete.Empty>
             <Autocomplete.List class="p-0">
-              <VirtualizedList
-                onVirtualizer={(v) => {
-                  virtualizer = v
-                }}
-              />
+              {(() => {
+                const filteredItems = createMemo(() =>
+                  Autocomplete.useFilteredItems<VirtualizedItem>(),
+                )
+                const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
+                const listVirtualizer = createVirtualizer({
+                  count: () => filteredItems().length,
+                  getScrollElement: scrollElement,
+                  estimateSize: () => 32,
+                  overscan: 20,
+                  paddingStart: 4,
+                  paddingEnd: 4,
+                  scrollPaddingEnd: 4,
+                  scrollPaddingStart: 4,
+                })
+                virtualizer = listVirtualizer
+                onCleanup(() => {
+                  if (virtualizer === listVirtualizer) {
+                    virtualizer = null
+                  }
+                })
+
+                return (
+                  <Show when={filteredItems().length > 0}>
+                    <div
+                      role="presentation"
+                      ref={(el) => setScrollElement(el)}
+                      class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
+                      style={{ '--total-size': `${listVirtualizer.totalSize()}px` }}
+                    >
+                      <div
+                        role="presentation"
+                        class="relative w-full"
+                        style={{ height: `${listVirtualizer.totalSize()}px` }}
+                      >
+                        <For each={listVirtualizer.virtualItems}>
+                          {(virtualItem) => {
+                            const item = () => filteredItems()[virtualItem.index]
+                            return (
+                              <Show when={item()}>
+                                {(resolvedItem) => (
+                                  <Autocomplete.Item
+                                    index={virtualItem.index}
+                                    data-index={virtualItem.index}
+                                    ref={listVirtualizer.measureElement}
+                                    value={resolvedItem()}
+                                    class="flex cursor-default py-2 pr-2 pl-2 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-0 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
+                                    aria-setsize={filteredItems().length}
+                                    aria-posinset={virtualItem.index + 1}
+                                    style={{
+                                      position: 'absolute',
+                                      top: '0px',
+                                      left: '0px',
+                                      width: '100%',
+                                      height: `${virtualItem.size}px`,
+                                      transform: `translateY(${virtualItem.start}px)`,
+                                    }}
+                                  >
+                                    {resolvedItem().name}
+                                  </Autocomplete.Item>
+                                )}
+                              </Show>
+                            )
+                          }}
+                        </For>
+                      </div>
+                    </div>
+                  </Show>
+                )
+              })()}
             </Autocomplete.List>
           </Autocomplete.Popup>
         </Autocomplete.Positioner>
       </Autocomplete.Portal>
     </Autocomplete.Root>
-  )
-}
-
-function VirtualizedList(props: { onVirtualizer: (virtualizer: DemoVirtualizer | null) => void }) {
-  const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
-  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-
-  const virtualizer = createVirtualizer({
-    count: () => filteredItems().length,
-    getScrollElement: scrollElement,
-    estimateSize: () => 32,
-    overscan: 20,
-    paddingStart: 4,
-    paddingEnd: 4,
-    scrollPaddingEnd: 4,
-    scrollPaddingStart: 4,
-  })
-
-  createEffect(
-    () => props.onVirtualizer,
-    (onVirtualizer) => {
-      onVirtualizer(virtualizer)
-      return () => {
-        onVirtualizer(null)
-      }
-    },
-  )
-
-  return (
-    <Show when={filteredItems().length > 0}>
-      <div
-        role="presentation"
-        ref={(el) => setScrollElement(el)}
-        class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
-      >
-        <div
-          role="presentation"
-          class="relative w-full"
-          style={{ height: `${virtualizer.totalSize()}px` }}
-        >
-          <For each={virtualizer.virtualItems}>
-            {(virtualItem) => {
-              const item = () => filteredItems()[virtualItem.index]
-              return (
-                <Show when={item()}>
-                  {(resolvedItem) => (
-                    <Autocomplete.Item
-                      index={virtualItem.index}
-                      data-index={virtualItem.index}
-                      ref={virtualizer.measureElement}
-                      value={resolvedItem()}
-                      class="flex cursor-default py-2 pr-2 pl-2 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-0 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
-                      aria-setsize={filteredItems().length}
-                      aria-posinset={virtualItem.index + 1}
-                      style={{
-                        position: 'absolute',
-                        top: '0px',
-                        left: '0px',
-                        width: '100%',
-                        height: `${virtualItem.size}px`,
-                        transform: `translateY(${virtualItem.start}px)`,
-                      }}
-                    >
-                      {resolvedItem().name}
-                    </Autocomplete.Item>
-                  )}
-                </Show>
-              )
-            }}
-          </For>
-        </div>
-      </div>
-    </Show>
   )
 }
 

@@ -3491,14 +3491,13 @@ import {
   createSignal,
   createStore,
   flush,
+  onCleanup,
   onSettled,
   reconcile,
 } from 'solid-js'
 
-type DemoVirtualizer = ReturnType<typeof createVirtualizer>
-
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  let virtualizer: DemoVirtualizer | null = null
+  let virtualizer: ReturnType<typeof createVirtualizer> | null = null
 
   return (
     <Autocomplete.Root
@@ -3536,90 +3535,81 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
               </div>
             </Autocomplete.Empty>
             <Autocomplete.List class="p-0">
-              <VirtualizedList
-                onVirtualizer={(v) => {
-                  virtualizer = v
-                }}
-              />
+              {(() => {
+                const filteredItems = createMemo(() =>
+                  Autocomplete.useFilteredItems<VirtualizedItem>(),
+                )
+                const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
+                const listVirtualizer = createVirtualizer({
+                  count: () => filteredItems().length,
+                  getScrollElement: scrollElement,
+                  estimateSize: () => 32,
+                  overscan: 20,
+                  paddingStart: 4,
+                  paddingEnd: 4,
+                  scrollPaddingEnd: 4,
+                  scrollPaddingStart: 4,
+                })
+                virtualizer = listVirtualizer
+                onCleanup(() => {
+                  if (virtualizer === listVirtualizer) {
+                    virtualizer = null
+                  }
+                })
+
+                return (
+                  <Show when={filteredItems().length > 0}>
+                    <div
+                      role="presentation"
+                      ref={(el) => setScrollElement(el)}
+                      class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
+                      style={{ '--total-size': `${listVirtualizer.totalSize()}px` }}
+                    >
+                      <div
+                        role="presentation"
+                        class="relative w-full"
+                        style={{ height: `${listVirtualizer.totalSize()}px` }}
+                      >
+                        <For each={listVirtualizer.virtualItems}>
+                          {(virtualItem) => {
+                            const item = () => filteredItems()[virtualItem.index]
+                            return (
+                              <Show when={item()}>
+                                {(resolvedItem) => (
+                                  <Autocomplete.Item
+                                    index={virtualItem.index}
+                                    data-index={virtualItem.index}
+                                    ref={listVirtualizer.measureElement}
+                                    value={resolvedItem()}
+                                    class="flex cursor-default py-2 pr-2 pl-2 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-0 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
+                                    aria-setsize={filteredItems().length}
+                                    aria-posinset={virtualItem.index + 1}
+                                    style={{
+                                      position: 'absolute',
+                                      top: '0px',
+                                      left: '0px',
+                                      width: '100%',
+                                      height: `${virtualItem.size}px`,
+                                      transform: `translateY(${virtualItem.start}px)`,
+                                    }}
+                                  >
+                                    {resolvedItem().name}
+                                  </Autocomplete.Item>
+                                )}
+                              </Show>
+                            )
+                          }}
+                        </For>
+                      </div>
+                    </div>
+                  </Show>
+                )
+              })()}
             </Autocomplete.List>
           </Autocomplete.Popup>
         </Autocomplete.Positioner>
       </Autocomplete.Portal>
     </Autocomplete.Root>
-  )
-}
-
-function VirtualizedList(props: { onVirtualizer: (virtualizer: DemoVirtualizer | null) => void }) {
-  const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
-  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-
-  const virtualizer = createVirtualizer({
-    count: () => filteredItems().length,
-    getScrollElement: scrollElement,
-    estimateSize: () => 32,
-    overscan: 20,
-    paddingStart: 4,
-    paddingEnd: 4,
-    scrollPaddingEnd: 4,
-    scrollPaddingStart: 4,
-  })
-
-  createEffect(
-    () => props.onVirtualizer,
-    (onVirtualizer) => {
-      onVirtualizer(virtualizer)
-      return () => {
-        onVirtualizer(null)
-      }
-    },
-  )
-
-  return (
-    <Show when={filteredItems().length > 0}>
-      <div
-        role="presentation"
-        ref={(el) => setScrollElement(el)}
-        class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
-      >
-        <div
-          role="presentation"
-          class="relative w-full"
-          style={{ height: `${virtualizer.totalSize()}px` }}
-        >
-          <For each={virtualizer.virtualItems}>
-            {(virtualItem) => {
-              const item = () => filteredItems()[virtualItem.index]
-              return (
-                <Show when={item()}>
-                  {(resolvedItem) => (
-                    <Autocomplete.Item
-                      index={virtualItem.index}
-                      data-index={virtualItem.index}
-                      ref={virtualizer.measureElement}
-                      value={resolvedItem()}
-                      class="flex cursor-default py-2 pr-2 pl-2 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-0 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
-                      aria-setsize={filteredItems().length}
-                      aria-posinset={virtualItem.index + 1}
-                      style={{
-                        position: 'absolute',
-                        top: '0px',
-                        left: '0px',
-                        width: '100%',
-                        height: `${virtualItem.size}px`,
-                        transform: `translateY(${virtualItem.start}px)`,
-                      }}
-                    >
-                      {resolvedItem().name}
-                    </Autocomplete.Item>
-                  )}
-                </Show>
-              )
-            }}
-          </For>
-        </div>
-      </div>
-    </Show>
   )
 }
 
@@ -8459,15 +8449,14 @@ import {
   createSignal,
   createStore,
   flush,
+  onCleanup,
   onSettled,
   reconcile,
 } from 'solid-js'
 
-type DemoVirtualizer = ReturnType<typeof createVirtualizer>
-
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  let virtualizer: DemoVirtualizer | null = null
+  let virtualizer: ReturnType<typeof createVirtualizer> | null = null
 
   return (
     <Combobox.Root
@@ -8506,97 +8495,82 @@ export function VirtualizedComboboxDemo(): JSX.Element {
               </div>
             </Combobox.Empty>
             <Combobox.List class="p-0">
-              <VirtualizedList
-                open={open()}
-                onVirtualizer={(v) => {
-                  virtualizer = v
-                }}
-              />
+              {(() => {
+                const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
+                const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
+                const listVirtualizer = createVirtualizer({
+                  count: () => (open() ? filteredItems().length : 0),
+                  getScrollElement: scrollElement,
+                  estimateSize: () => 32,
+                  overscan: 20,
+                  paddingStart: 4,
+                  paddingEnd: 4,
+                  scrollPaddingEnd: 4,
+                  scrollPaddingStart: 4,
+                })
+                virtualizer = listVirtualizer
+                onCleanup(() => {
+                  if (virtualizer === listVirtualizer) {
+                    virtualizer = null
+                  }
+                })
+
+                return (
+                  <Show when={filteredItems().length > 0}>
+                    <div
+                      role="presentation"
+                      ref={(el) => setScrollElement(el)}
+                      class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
+                      style={{ '--total-size': `${listVirtualizer.totalSize()}px` }}
+                    >
+                      <div
+                        role="presentation"
+                        class="relative w-full"
+                        style={{ height: `${listVirtualizer.totalSize()}px` }}
+                      >
+                        <For each={listVirtualizer.virtualItems}>
+                          {(virtualItem) => {
+                            const item = () => filteredItems()[virtualItem.index]
+                            return (
+                              <Show when={item()}>
+                                {(resolvedItem) => (
+                                  <Combobox.Item
+                                    index={virtualItem.index}
+                                    data-index={virtualItem.index}
+                                    ref={listVirtualizer.measureElement}
+                                    value={resolvedItem()}
+                                    class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 p-2 text-sm leading-4 outline-none select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
+                                    aria-setsize={filteredItems().length}
+                                    aria-posinset={virtualItem.index + 1}
+                                    style={{
+                                      position: 'absolute',
+                                      top: '0px',
+                                      left: '0px',
+                                      width: '100%',
+                                      height: `${virtualItem.size}px`,
+                                      transform: `translateY(${virtualItem.start}px)`,
+                                    }}
+                                  >
+                                    <Combobox.ItemIndicator class="col-start-1">
+                                      <CheckIcon />
+                                    </Combobox.ItemIndicator>
+                                    <span class="col-start-2">{resolvedItem().name}</span>
+                                  </Combobox.Item>
+                                )}
+                              </Show>
+                            )
+                          }}
+                        </For>
+                      </div>
+                    </div>
+                  </Show>
+                )
+              })()}
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>
       </Combobox.Portal>
     </Combobox.Root>
-  )
-}
-
-function VirtualizedList(props: {
-  open: boolean
-  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
-}) {
-  const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
-  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-
-  const virtualizer = createVirtualizer({
-    count: () => (props.open ? filteredItems().length : 0),
-    getScrollElement: scrollElement,
-    estimateSize: () => 32,
-    overscan: 20,
-    paddingStart: 4,
-    paddingEnd: 4,
-    scrollPaddingEnd: 4,
-    scrollPaddingStart: 4,
-  })
-
-  createEffect(
-    () => props.onVirtualizer,
-    (onVirtualizer) => {
-      onVirtualizer(virtualizer)
-      return () => {
-        onVirtualizer(null)
-      }
-    },
-  )
-
-  return (
-    <Show when={filteredItems().length > 0}>
-      <div
-        role="presentation"
-        ref={(el) => setScrollElement(el)}
-        class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
-      >
-        <div
-          role="presentation"
-          class="relative w-full"
-          style={{ height: `${virtualizer.totalSize()}px` }}
-        >
-          <For each={virtualizer.virtualItems}>
-            {(virtualItem) => {
-              const item = () => filteredItems()[virtualItem.index]
-              return (
-                <Show when={item()}>
-                  {(resolvedItem) => (
-                    <Combobox.Item
-                      index={virtualItem.index}
-                      data-index={virtualItem.index}
-                      ref={virtualizer.measureElement}
-                      value={resolvedItem()}
-                      class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 p-2 text-sm leading-4 outline-none select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
-                      aria-setsize={filteredItems().length}
-                      aria-posinset={virtualItem.index + 1}
-                      style={{
-                        position: 'absolute',
-                        top: '0px',
-                        left: '0px',
-                        width: '100%',
-                        height: `${virtualItem.size}px`,
-                        transform: `translateY(${virtualItem.start}px)`,
-                      }}
-                    >
-                      <Combobox.ItemIndicator class="col-start-1">
-                        <CheckIcon />
-                      </Combobox.ItemIndicator>
-                      <span class="col-start-2">{resolvedItem().name}</span>
-                    </Combobox.Item>
-                  )}
-                </Show>
-              )
-            }}
-          </For>
-        </div>
-      </div>
-    </Show>
   )
 }
 
@@ -27482,11 +27456,10 @@ import {
   createSignal,
   createStore,
   flush,
+  onCleanup,
   onSettled,
   reconcile,
 } from 'solid-js'
-
-type DemoVirtualizer = ReturnType<typeof createVirtualizer>
 
 interface VirtualNode {
   id: string
@@ -27505,7 +27478,7 @@ const GROUPS: Array<VirtualNode> = Array.from({ length: 200 }, (_, group) => ({
 
 export function TreeVirtualizedDemo(): JSX.Element {
   const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-  let virtualizer: DemoVirtualizer | null = null
+  let virtualizer: ReturnType<typeof createVirtualizer> | null = null
 
   return (
     <div class="w-full max-w-xs space-y-2">
@@ -27522,90 +27495,79 @@ export function TreeVirtualizedDemo(): JSX.Element {
         }}
         class="h-72 overflow-auto border border-neutral-200 p-1 text-sm text-neutral-900 select-none dark:border-neutral-800 dark:text-neutral-100"
       >
-        <VirtualizedTreeBody
-          scrollElement={scrollElement}
-          onVirtualizer={(v) => {
-            virtualizer = v
-          }}
-        />
+        {(() => {
+          const flattened = createMemo(() => Tree.useFlattenedItems<VirtualNode>())
+          const treeVirtualizer = createVirtualizer({
+            count: () => flattened().length,
+            getScrollElement: scrollElement,
+            estimateSize: () => 28,
+            overscan: 8,
+          })
+          virtualizer = treeVirtualizer
+          onCleanup(() => {
+            if (virtualizer === treeVirtualizer) {
+              virtualizer = null
+            }
+          })
+
+          return (
+            <div
+              role="presentation"
+              class="relative w-full"
+              style={{ height: `${treeVirtualizer.totalSize()}px` }}
+            >
+              <For each={treeVirtualizer.virtualItems}>
+                {(virtualItem) => {
+                  const item = () => flattened()[virtualItem.index]
+                  return (
+                    <Show when={item()}>
+                      {(resolvedItem) => (
+                        <Tree.Item
+                          item={resolvedItem()}
+                          data-index={virtualItem.index}
+                          ref={treeVirtualizer.measureElement}
+                          class="outline-none"
+                          style={{
+                            position: 'absolute',
+                            top: '0px',
+                            left: '0px',
+                            width: '100%',
+                            height: `${virtualItem.size}px`,
+                            transform: `translateY(${virtualItem.start}px)`,
+                          }}
+                        >
+                          <Tree.ItemRow class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
+                            <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
+                            <Tree.ItemIndicator class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+                              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
+                            </Tree.ItemIndicator>
+                            <Switch
+                              fallback={
+                                <FileIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                              }
+                            >
+                              <Match when={!resolvedItem().leaf && resolvedItem().open}>
+                                <FolderOpenIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                              </Match>
+                              <Match when={!resolvedItem().leaf}>
+                                <FolderIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                              </Match>
+                            </Switch>
+                            <Tree.ItemLabel class="ml-1.5 truncate" />
+                          </Tree.ItemRow>
+                        </Tree.Item>
+                      )}
+                    </Show>
+                  )
+                }}
+              </For>
+            </div>
+          )
+        })()}
       </Tree.Root>
       <p class="text-xs text-neutral-500 dark:text-neutral-400">
         Expand any group to flatten its 50 children into the same virtualized list.
       </p>
-    </div>
-  )
-}
-
-function VirtualizedTreeBody(props: {
-  scrollElement: () => HTMLDivElement | null
-  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
-}) {
-  const flattened = createMemo(() => Tree.useFlattenedItems<VirtualNode>())
-
-  const virtualizer = createVirtualizer({
-    count: () => flattened().length,
-    getScrollElement: () => props.scrollElement(),
-    estimateSize: () => 28,
-    overscan: 8,
-  })
-
-  createEffect(
-    () => props.onVirtualizer,
-    (onVirtualizer) => {
-      onVirtualizer(virtualizer)
-      return () => {
-        onVirtualizer(null)
-      }
-    },
-  )
-
-  return (
-    <div
-      role="presentation"
-      class="relative w-full"
-      style={{ height: `${virtualizer.totalSize()}px` }}
-    >
-      <For each={virtualizer.virtualItems}>
-        {(virtualItem) => {
-          const item = () => flattened()[virtualItem.index]
-          return (
-            <Show when={item()}>
-              {(resolvedItem) => (
-                <Tree.Item
-                  item={resolvedItem()}
-                  data-index={virtualItem.index}
-                  ref={virtualizer.measureElement}
-                  class="outline-none"
-                  style={{
-                    position: 'absolute',
-                    top: '0px',
-                    left: '0px',
-                    width: '100%',
-                    height: `${virtualItem.size}px`,
-                    transform: `translateY(${virtualItem.start}px)`,
-                  }}
-                >
-                  <Tree.ItemRow class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
-                    <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
-                    <Tree.ItemIndicator class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
-                      <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
-                    </Tree.ItemIndicator>
-                    <Switch fallback={<FileIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />}>
-                      <Match when={!resolvedItem().leaf && resolvedItem().open}>
-                        <FolderOpenIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
-                      </Match>
-                      <Match when={!resolvedItem().leaf}>
-                        <FolderIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
-                      </Match>
-                    </Switch>
-                    <Tree.ItemLabel class="ml-1.5 truncate" />
-                  </Tree.ItemRow>
-                </Tree.Item>
-              )}
-            </Show>
-          )
-        }}
-      </For>
     </div>
   )
 }
