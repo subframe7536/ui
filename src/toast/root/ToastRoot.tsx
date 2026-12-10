@@ -54,16 +54,6 @@ export interface ToastRootProps extends BaseUIComponentProps<'div', ToastRootSta
   swipeDirection?: SwipeDirection | Array<SwipeDirection> | undefined
 }
 
-function getFiniteAnimations(element: HTMLElement): Array<Animation> {
-  if (typeof element.getAnimations !== 'function') {
-    return []
-  }
-  return element.getAnimations().filter((animation) => {
-    const timing = animation.effect?.getComputedTiming()
-    return timing ? Number.isFinite(timing.duration) : true
-  })
-}
-
 /**
  * Groups all parts of an individual toast.
  * Renders a `<div>` element.
@@ -140,40 +130,7 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         return
       }
 
-      let canceled = false
-      let rafId: number | undefined
-
-      const checkAnimations = () => {
-        if (canceled) {
-          return
-        }
-        const animations = getFiniteAnimations(node)
-        if (animations.length === 0) {
-          ctx.removeToast(id)
-          return
-        }
-        void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-          if (!canceled) {
-            ctx.removeToast(id)
-          }
-        })
-      }
-
-      if (typeof requestAnimationFrame === 'function') {
-        rafId = requestAnimationFrame(() => {
-          rafId = undefined
-          checkAnimations()
-        })
-      } else {
-        queueMicrotask(checkAnimations)
-      }
-
-      return () => {
-        canceled = true
-        if (rafId !== undefined && typeof cancelAnimationFrame === 'function') {
-          cancelAnimationFrame(rafId)
-        }
-      }
+      return ctx.scheduleExitCheck(id, node)
     },
   )
 
@@ -184,22 +141,9 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         return
       }
 
-      const previousHeight = element.style.height
-      element.style.height = 'auto'
-      const height = element.offsetHeight
-      element.style.height = previousHeight
-
       const currentToast = toast()
       ctx.setToastElement(currentToast.id, element)
-
-      if (currentToast.height === height && currentToast.transitionStatus !== 'starting') {
-        return
-      }
-
-      ctx.updateToastInternal(currentToast.id, {
-        height,
-        transitionStatus: undefined,
-      })
+      ctx.scheduleMeasureHeight(currentToast.id, element)
     })
   }
 
@@ -225,7 +169,10 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
       }
 
       lastToastId = id
-      recalculateHeight()
+      if (untrack(() => toast().transitionStatus) === 'starting') {
+        ctx.registerPendingMeasurement(id, node)
+      }
+      ctx.flushMeasurements()
       return clearToastElement
     },
   )
@@ -329,7 +276,18 @@ export function ToastRoot(props: ToastRootProps): JSX.Element {
         data-swiping={isSwiping()}
         data-swipe-direction={currentSwipeDirection()}
         {...rest}
-        ref={[props.ref, (node) => setEl(node as HTMLDivElement)]}
+        ref={[
+          props.ref,
+          (node) => {
+            const div = node as HTMLDivElement
+            if (div) {
+              const currentId = untrack(() => toast().id)
+              ctx.setToastElement(currentId, div)
+              ctx.registerPendingMeasurement(currentId, div)
+            }
+            setEl(div)
+          },
+        ]}
         baseStyle={baseStyle()}
         onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
         onPointerMove={composeHandlers(props.onPointerMove, handlePointerMove)}
