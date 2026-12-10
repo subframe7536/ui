@@ -133,10 +133,10 @@ describe('<FileField.Root />', () => {
 
     it('ignores empty file selections on input change', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       render(() => (
-        <FileField.Root onValueChange={onValueChange} onFileReject={onFileReject}>
+        <FileField.Root onValueChange={onValueChange} onReject={onReject}>
           <FileField.HiddenInput data-testid="input" />
         </FileField.Root>
       ))
@@ -144,7 +144,7 @@ describe('<FileField.Root />', () => {
 
       selectFilesOnInput(screen.getByTestId('input') as HTMLInputElement, [])
       expect(onValueChange).not.toHaveBeenCalled()
-      expect(onFileReject).not.toHaveBeenCalled()
+      expect(onReject).not.toHaveBeenCalled()
     })
 
     it('supports controlled value updates', () => {
@@ -181,14 +181,14 @@ describe('<FileField.Root />', () => {
   describe('validation and rejections', () => {
     it('validates accept MIME wildcards, exact MIME types, and file extensions', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       render(() => (
         <FileField.Root
           multiple
           accept={['image/*', '.pdf']}
           onValueChange={onValueChange}
-          onFileReject={onFileReject}
+          onReject={onReject}
         >
           <FileField.HiddenInput data-testid="input" />
         </FileField.Root>
@@ -206,20 +206,20 @@ describe('<FileField.Root />', () => {
 
       expect(onValueChange).toHaveBeenCalledTimes(1)
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([png, pdf])
-      expect(onFileReject).toHaveBeenCalledTimes(1)
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: txt, reason: 'file-invalid-type' }])
+      expect(onReject).toHaveBeenCalledTimes(1)
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: txt, reason: 'file-invalid-type' }])
     })
 
     it('handles comma-separated string accept, case-insensitive extensions, catch-all, and application/x-moz-file', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       const first = render(() => (
         <FileField.Root
           multiple
           accept=" IMAGE/* , application/json , .TAR.GZ "
           onValueChange={onValueChange}
-          onFileReject={onFileReject}
+          onReject={onReject}
         >
           <FileField.HiddenInput data-testid="input-1" />
         </FileField.Root>
@@ -241,9 +241,7 @@ describe('<FileField.Root />', () => {
       ])
 
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([upperPng, jsonFile, archive, mozFile])
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([
-        { file: badFile, reason: 'file-invalid-type' },
-      ])
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: badFile, reason: 'file-invalid-type' }])
       first.unmount()
 
       const onValueChangeAll = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
@@ -260,7 +258,7 @@ describe('<FileField.Root />', () => {
 
     it('validates minSize and maxSize constraints including exact inclusive boundaries and 0-byte files', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       render(() => (
         <FileField.Root
@@ -268,7 +266,7 @@ describe('<FileField.Root />', () => {
           minSize={100}
           maxSize={1000}
           onValueChange={onValueChange}
-          onFileReject={onFileReject}
+          onReject={onReject}
         >
           <FileField.HiddenInput data-testid="input" />
         </FileField.Root>
@@ -292,7 +290,7 @@ describe('<FileField.Root />', () => {
       ])
 
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([exactMin, ok, exactMax])
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([
+      expect(onReject.mock.calls[0]?.[0]).toEqual([
         { file: emptyFile, reason: 'file-too-small' },
         { file: belowMin, reason: 'file-too-small' },
         { file: aboveMax, reason: 'file-too-large' },
@@ -301,7 +299,7 @@ describe('<FileField.Root />', () => {
 
     it('enforces maxFiles across single-file mode, incremental batches, deletion, and maxFiles=0', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       const f1 = createTestFile('1.txt', 10, 'text/plain')
       const f2 = createTestFile('2.txt', 20, 'text/plain')
@@ -310,7 +308,7 @@ describe('<FileField.Root />', () => {
 
       // Single-file mode rejects extra files in the same batch
       const single = render(() => (
-        <FileField.Root onValueChange={onValueChange} onFileReject={onFileReject}>
+        <FileField.Root onValueChange={onValueChange} onReject={onReject}>
           <FileField.HiddenInput data-testid="single-input" />
         </FileField.Root>
       ))
@@ -318,20 +316,15 @@ describe('<FileField.Root />', () => {
 
       selectFilesOnInput(screen.getByTestId('single-input') as HTMLInputElement, [f1, f2])
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([f1])
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: f2, reason: 'too-many-files' }])
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: f2, reason: 'too-many-files' }])
       single.unmount()
 
       // Multiple mode enforces maxFiles across batches and frees slots on delete
       onValueChange.mockClear()
-      onFileReject.mockClear()
+      onReject.mockClear()
 
       const multi = render(() => (
-        <FileField.Root
-          multiple
-          maxFiles={2}
-          onValueChange={onValueChange}
-          onFileReject={onFileReject}
-        >
+        <FileField.Root multiple maxFiles={2} onValueChange={onValueChange} onReject={onReject}>
           <FileField.HiddenInput data-testid="multi-input" />
           <FileField.ItemList>
             {(f) => (
@@ -350,7 +343,7 @@ describe('<FileField.Root />', () => {
       selectFilesOnInput(multiInput, [f2, f3])
 
       expect(onValueChange).toHaveBeenLastCalledWith([f1, f2], expect.any(Object))
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: f3, reason: 'too-many-files' }])
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: f3, reason: 'too-many-files' }])
 
       // Deleting one file frees a slot
       fireEvent.click(screen.getByRole('button', { name: 'Delete 1.txt' }))
@@ -360,14 +353,9 @@ describe('<FileField.Root />', () => {
 
       // maxFiles={0} rejects all incoming files without calling onValueChange
       onValueChange.mockClear()
-      onFileReject.mockClear()
+      onReject.mockClear()
       render(() => (
-        <FileField.Root
-          multiple
-          maxFiles={0}
-          onValueChange={onValueChange}
-          onFileReject={onFileReject}
-        >
+        <FileField.Root multiple maxFiles={0} onValueChange={onValueChange} onReject={onReject}>
           <FileField.HiddenInput data-testid="zero-input" />
         </FileField.Root>
       ))
@@ -375,16 +363,16 @@ describe('<FileField.Root />', () => {
 
       selectFilesOnInput(screen.getByTestId('zero-input') as HTMLInputElement, [f1])
       expect(onValueChange).not.toHaveBeenCalled()
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: f1, reason: 'too-many-files' }])
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: f1, reason: 'too-many-files' }])
     })
 
-    it('preserves existing files when all incoming files are rejected, and allows canceling from onFileReject', () => {
+    it('preserves existing files when all incoming files are rejected, and allows canceling from onReject', () => {
       const existing = createTestFile('existing.png', 100, 'image/png')
       const valid = createTestFile('valid.png', 100, 'image/png')
       const invalid = createTestFile('bad.txt', 100, 'text/plain')
 
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       const first = render(() => (
         <FileField.Root
@@ -392,7 +380,7 @@ describe('<FileField.Root />', () => {
           accept="image/*"
           defaultValue={[existing]}
           onValueChange={onValueChange}
-          onFileReject={onFileReject}
+          onReject={onReject}
         >
           <FileField.HiddenInput data-testid="input-1" />
           <FileField.ItemList>
@@ -407,19 +395,19 @@ describe('<FileField.Root />', () => {
       flush()
 
       selectFilesOnInput(screen.getByTestId('input-1') as HTMLInputElement, [invalid])
-      expect(onFileReject).toHaveBeenCalledTimes(1)
+      expect(onReject).toHaveBeenCalledTimes(1)
       expect(onValueChange).not.toHaveBeenCalled()
       expect(screen.getByText('existing.png')).toBeTruthy()
       first.unmount()
 
-      // Canceling in onFileReject prevents accepted files in the same batch from committing
+      // Canceling in onReject prevents accepted files in the same batch from committing
       const onValueChangeCanceled = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
       render(() => (
         <FileField.Root
           multiple
           accept="image/*"
           onValueChange={onValueChangeCanceled}
-          onFileReject={(_rejections, eventDetails) => {
+          onReject={(_rejections, eventDetails) => {
             eventDetails.cancel()
           }}
         >
@@ -434,13 +422,13 @@ describe('<FileField.Root />', () => {
 
     it('rejects duplicates across batches and within the same batch, while allowing distinct metadata or allowDuplicates', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
       const f1 = createTestFile('dup.txt', 100, 'text/plain', 1000)
       const f1Copy = createTestFile('dup.txt', 100, 'text/plain', 1000)
       const f1DifferentModified = createTestFile('dup.txt', 100, 'text/plain', 2000)
 
       const first = render(() => (
-        <FileField.Root multiple onValueChange={onValueChange} onFileReject={onFileReject}>
+        <FileField.Root multiple onValueChange={onValueChange} onReject={onReject}>
           <FileField.HiddenInput data-testid="input" />
         </FileField.Root>
       ))
@@ -451,13 +439,13 @@ describe('<FileField.Root />', () => {
       selectFilesOnInput(input, [f1, f1Copy, f1DifferentModified])
       expect(onValueChange).toHaveBeenCalledTimes(1)
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([f1, f1DifferentModified])
-      expect(onFileReject).toHaveBeenCalledTimes(1)
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: f1Copy, reason: 'duplicate' }])
+      expect(onReject).toHaveBeenCalledTimes(1)
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: f1Copy, reason: 'duplicate' }])
 
       // Cross-batch duplicate
       selectFilesOnInput(input, [f1Copy])
       expect(onValueChange).toHaveBeenCalledTimes(1)
-      expect(onFileReject).toHaveBeenCalledTimes(2)
+      expect(onReject).toHaveBeenCalledTimes(2)
       first.unmount()
 
       const onValueChange2 = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
@@ -478,7 +466,7 @@ describe('<FileField.Root />', () => {
 
     it('supports custom validate callback returning a message, empty string, null, or undefined', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
 
       render(() => (
         <FileField.Root
@@ -493,7 +481,7 @@ describe('<FileField.Root />', () => {
             return file.name.includes('undef') ? undefined : null
           }}
           onValueChange={onValueChange}
-          onFileReject={onFileReject}
+          onReject={onReject}
         >
           <FileField.HiddenInput data-testid="input" />
         </FileField.Root>
@@ -513,7 +501,7 @@ describe('<FileField.Root />', () => {
       ])
 
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([emptyMsg, undefFile, good])
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([
+      expect(onReject.mock.calls[0]?.[0]).toEqual([
         { file: bad, reason: 'custom', message: 'Filename not allowed' },
       ])
     })
@@ -1040,7 +1028,7 @@ describe('<FileField.Root />', () => {
 
     it('distinguishes files with the same name in different subdirectories via webkitRelativePath', () => {
       const onValueChange = vi.fn<NonNullable<FileField.Root.Props['onValueChange']>>()
-      const onFileReject = vi.fn<NonNullable<FileField.Root.Props['onFileReject']>>()
+      const onReject = vi.fn<NonNullable<FileField.Root.Props['onReject']>>()
       const fileInA = createTestFile('index.ts', 10, 'text/typescript', 1000)
       const fileInB = createTestFile('index.ts', 10, 'text/typescript', 1000)
       const fileInADup = createTestFile('index.ts', 10, 'text/typescript', 1000)
@@ -1050,7 +1038,7 @@ describe('<FileField.Root />', () => {
       Object.defineProperty(fileInADup, 'webkitRelativePath', { value: 'dir/a/index.ts' })
 
       render(() => (
-        <FileField.Root directory onValueChange={onValueChange} onFileReject={onFileReject}>
+        <FileField.Root directory onValueChange={onValueChange} onReject={onReject}>
           <FileField.HiddenInput data-testid="input" />
         </FileField.Root>
       ))
@@ -1062,7 +1050,7 @@ describe('<FileField.Root />', () => {
         fileInADup,
       ])
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([fileInA, fileInB])
-      expect(onFileReject.mock.calls[0]?.[0]).toEqual([{ file: fileInADup, reason: 'duplicate' }])
+      expect(onReject.mock.calls[0]?.[0]).toEqual([{ file: fileInADup, reason: 'duplicate' }])
     })
   })
 
@@ -1115,7 +1103,7 @@ describe('<FileField.Root />', () => {
       expect(liveRegion.textContent).toBe('Reset file selection.')
     })
 
-    it('supports custom getAnnouncement, null suppression, and canceled updates', () => {
+    it('supports custom announcement, null suppression, and canceled updates', () => {
       const fileA = createTestFile('report.pdf', 100, 'application/pdf')
       const fileB = createTestFile('notes.txt', 100, 'text/plain')
       let shouldCancel = false
@@ -1129,7 +1117,7 @@ describe('<FileField.Root />', () => {
               details.cancel()
             }
           }}
-          getAnnouncement={(event) => {
+          announcement={(event) => {
             if (event.type === 'reject') {
               return null
             }

@@ -19,7 +19,7 @@ import { FileFieldSingleFieldDemo } from './demos/single-field'
 - **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
 - **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
 - **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
-- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `getAnnouncement`.
+- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `announcement`.
 
 ## Anatomy
 
@@ -53,7 +53,7 @@ export default () => (
 
 ### Single-file trigger with Field validation
 
-Use `FileField.Trigger` without a dropzone for compact single-file uploads inside `Field.Root`, validating file type and size via `accept`, `maxSize`, and `onFileReject`.
+Use `FileField.Trigger` without a dropzone for compact single-file uploads inside `Field.Root`, validating file type and size via `accept`, `maxSize`, and `onReject`.
 
 <Demo preview={<FileFieldSingleFieldDemo />} title="FileFieldSingleField.tsx" />
 

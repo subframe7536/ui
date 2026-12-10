@@ -12,7 +12,7 @@ export function FileFieldDropzoneDemo() {
       maxFiles={5}
       maxSize={5 * 1024 * 1024}
       onValueChange={() => setRejections([])}
-      onFileReject={(next) => setRejections(next)}
+      onReject={(next) => setRejections(next)}
       class="flex w-full max-w-md flex-col gap-3"
     >
       <FileField.HiddenInput />

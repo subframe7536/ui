@@ -178,7 +178,7 @@ export interface FileFieldRootProps extends Omit<
   /**
    * Callback fired when one or more incoming files fail validation.
    */
-  onFileReject?:
+  onReject?:
     | ((
         rejections: Array<FileFieldRoot.FileRejection>,
         eventDetails: FileFieldRoot.ChangeEventDetails,
@@ -229,9 +229,7 @@ export interface FileFieldRootProps extends Omit<
    * when files are added, rejected, removed, cleared, or reset.
    * Return `null` or `''` to suppress an announcement.
    */
-  getAnnouncement?:
-    | ((event: FileFieldRoot.AnnouncementEvent) => string | null | undefined)
-    | undefined
+  announcement?: ((event: FileFieldRoot.AnnouncementEvent) => string | null | undefined) | undefined
   /**
    * Whether the component should ignore user interaction.
    * @default false
@@ -307,9 +305,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
   const empty = (): boolean => files().length === 0
 
   const announce = (event: FileFieldRootAnnouncementEvent): void => {
-    const message = props.getAnnouncement
-      ? props.getAnnouncement(event)
-      : defaultGetAnnouncement(event)
+    const message = props.announcement ? props.announcement(event) : defaultGetAnnouncement(event)
     if (message === null || message === undefined) {
       return
     }
@@ -358,7 +354,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     const eventDetails = createChangeEventDetails(reason, event, trigger)
 
     if (rejected.length > 0) {
-      props.onFileReject?.(rejected, eventDetails)
+      props.onReject?.(rejected, eventDetails)
     }
 
     if (accepted.length > 0 && !eventDetails.isCanceled) {
@@ -537,7 +533,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     'value',
     'defaultValue',
     'onValueChange',
-    'onFileReject',
+    'onReject',
     'accept',
     'multiple',
     'directory',
@@ -546,7 +542,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     'minSize',
     'validate',
     'allowDuplicates',
-    'getAnnouncement',
+    'announcement',
     'disabled',
     'readOnly',
     'required',

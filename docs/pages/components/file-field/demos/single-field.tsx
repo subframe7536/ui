@@ -35,7 +35,7 @@ export function FileFieldSingleFieldDemo() {
         accept={['image/png', 'image/jpeg']}
         maxSize={MAX_BYTES}
         onValueChange={() => setErrorMessage('')}
-        onFileReject={handleReject}
+        onReject={handleReject}
         class="flex flex-col gap-2"
       >
         <FileField.HiddenInput />

@@ -50,7 +50,7 @@ export interface FileFieldRootContextValue {
    */
   openFilePicker: () => void
   /**
-   * Validates and adds incoming files, firing `onFileReject` and/or `onValueChange`.
+   * Validates and adds incoming files, firing `onReject` and/or `onValueChange`.
    */
   addFiles: (
     incomingFiles: ReadonlyArray<File>,
