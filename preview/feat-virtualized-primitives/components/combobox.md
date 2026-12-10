@@ -1579,14 +1579,30 @@ Efficiently handle large datasets using a virtualization library like `@tanstack
 ```tsx title="VirtualizedCombobox.tsx"
 import type { JSX } from '@solidjs/web'
 import { Combobox } from '@subf/ui/combobox'
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
+import {
+  Virtualizer,
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
+} from '@tanstack/virtual-core'
+import type { VirtualItem } from '@tanstack/virtual-core'
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  flush,
+  onSettled,
+  reconcile,
+} from 'solid-js'
 
-import { createVirtualizer } from '../../../../src/utils/create-virtualizer'
-import type { VirtualizerHandle } from '../../../../src/utils/create-virtualizer'
+type DemoVirtualizer = ReturnType<typeof createVirtualizer>
 
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  let virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null = null
+  let virtualizer: DemoVirtualizer | null = null
 
   return (
     <Combobox.Root
@@ -1641,17 +1657,15 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
 function VirtualizedList(props: {
   open: boolean
-  onVirtualizer: (virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null) => void
+  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
 }) {
   const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
   const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
 
-  const virtualizer = createVirtualizer<HTMLDivElement, HTMLElement>({
-    enabled: () => props.open,
-    count: () => filteredItems().length,
+  const virtualizer = createVirtualizer({
+    count: () => (props.open ? filteredItems().length : 0),
     getScrollElement: scrollElement,
     estimateSize: () => 32,
-    getItemKey: (index) => filteredItems()[index]?.id ?? index,
     overscan: 20,
     paddingStart: 4,
     paddingEnd: 4,
@@ -1719,6 +1733,86 @@ function VirtualizedList(props: {
       </div>
     </Show>
   )
+}
+
+function createVirtualizer(options: {
+  count: () => number
+  getScrollElement: () => HTMLDivElement | null
+  estimateSize: () => number
+  overscan?: number
+  paddingStart?: number
+  paddingEnd?: number
+  scrollPaddingStart?: number
+  scrollPaddingEnd?: number
+}) {
+  const [mounted, setMounted] = createSignal(false)
+  const [virtualItems, setVirtualItems] = createStore<Array<VirtualItem>>([])
+  const [totalSize, setTotalSize] = createSignal(0)
+  let updating = false
+
+  const sync = (v: Virtualizer<HTMLDivElement, HTMLElement>) => {
+    setVirtualItems(reconcile(v.getVirtualItems(), 'index'))
+    setTotalSize(v.getTotalSize())
+  }
+
+  const instance = new Virtualizer<HTMLDivElement, HTMLElement>({
+    count: 0,
+    getScrollElement: () => null,
+    estimateSize: options.estimateSize,
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+  })
+
+  createEffect(
+    () => ({
+      count: options.count(),
+      scrollElement: mounted() ? options.getScrollElement() : null,
+    }),
+    ({ count, scrollElement }) => {
+      updating = true
+      instance.setOptions({
+        ...options,
+        count,
+        getScrollElement: () => scrollElement,
+        observeElementRect,
+        observeElementOffset,
+        scrollToFn: elementScroll,
+        onChange: (v) => {
+          if (!updating) {
+            sync(v)
+          }
+        },
+      })
+      if (scrollElement) {
+        instance._willUpdate()
+      }
+      updating = false
+      sync(instance)
+    },
+  )
+
+  onSettled(() => {
+    const cleanup = instance._didMount()
+    let active = true
+    queueMicrotask(() => {
+      if (active) {
+        flush(() => setMounted(true))
+      }
+    })
+    return () => {
+      active = false
+      cleanup()
+    }
+  })
+
+  return {
+    virtualItems,
+    totalSize,
+    count: options.count,
+    measureElement: (el: HTMLElement) => instance.measureElement(el),
+    scrollToIndex: instance.scrollToIndex.bind(instance),
+  }
 }
 
 function CheckIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
