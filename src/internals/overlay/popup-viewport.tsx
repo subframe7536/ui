@@ -38,10 +38,7 @@ function overrideElementStyle(element: HTMLElement, property: string, value: str
   }
 }
 
-function applyElementStyles(
-  element: HTMLElement,
-  styles: Record<string, string>,
-): () => void {
+function applyElementStyles(element: HTMLElement, styles: Record<string, string>): () => void {
   const restorers = Object.entries(styles).map(([key, value]) =>
     overrideElementStyle(element, key, value),
   )
@@ -109,7 +106,7 @@ function getFiniteAnimations(elements: Array<HTMLElement | undefined>): Array<An
 function captureNodeClone(source: HTMLElement): HTMLDivElement {
   const wrapper = source.ownerDocument.createElement('div')
   for (const child of Array.from(source.childNodes)) {
-    wrapper.appendChild(child.cloneNode(true))
+    wrapper.append(child.cloneNode(true))
   }
   return wrapper
 }
@@ -137,12 +134,11 @@ export interface PopupViewportController {
  * Implements morphing viewport transitions and popup auto-resize for multi-trigger popups
  * (mirroring Base UI's `usePopupViewport` + `usePopupAutoResize`).
  */
-export function createPopupViewport(
-  options: CreatePopupViewportOptions,
-): PopupViewportController {
+export function createPopupViewport(options: CreatePopupViewportOptions): PopupViewportController {
   const [previousContentNode, setPreviousContentNode] = createSignal<HTMLDivElement | null>(null)
-  const [previousContentDimensions, setPreviousContentDimensions] =
-    createSignal<Dimensions | null>(null)
+  const [previousContentDimensions, setPreviousContentDimensions] = createSignal<Dimensions | null>(
+    null,
+  )
   const [showStartingStyle, setShowStartingStyle] = createSignal(false)
   const [currentContainerEl, setCurrentContainerEl] = createSignal<HTMLDivElement | undefined>(
     undefined,
