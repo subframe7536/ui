@@ -3478,131 +3478,11 @@ import type { JSX } from '@solidjs/web'
 import { Autocomplete } from '@subf/ui/autocomplete'
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 
-interface VirtualItem {
-  key: number
-  index: number
-  start: number
-  size: number
-}
-
-interface Virtualizer {
-  options: { readonly count: number }
-  getTotalSize: () => number
-  getVirtualItems: () => Array<VirtualItem>
-  scrollToIndex: (index: number, options?: { align?: 'start' | 'end' | 'auto' }) => void
-  measure: () => void
-  measureElement: (el: Element | null) => void
-  handleScroll: () => void
-}
-
-function createVirtualList(config: {
-  count: () => number
-  getScrollElement: () => HTMLDivElement | null
-  estimateSize: () => number
-  overscan: number
-  paddingStart: number
-  paddingEnd: number
-  scrollPaddingStart: number
-  scrollPaddingEnd: number
-}): Virtualizer {
-  const [scrollTop, setScrollTop] = createSignal(0)
-  const [viewportHeight, setViewportHeight] = createSignal(360)
-
-  const itemSize = config.estimateSize()
-
-  function getTotalSize() {
-    const count = config.count()
-    return count === 0 ? 0 : config.paddingStart + count * itemSize + config.paddingEnd
-  }
-
-  function measure() {
-    const el = config.getScrollElement()
-    if (!el) {
-      return
-    }
-    if (el.clientHeight > 0) {
-      setViewportHeight(el.clientHeight)
-    }
-    setScrollTop(el.scrollTop)
-  }
-
-  function handleScroll() {
-    const el = config.getScrollElement()
-    if (el) {
-      setScrollTop(el.scrollTop)
-    }
-  }
-
-  function scrollToIndex(index: number, opts?: { align?: 'start' | 'end' | 'auto' }) {
-    const el = config.getScrollElement()
-    const count = config.count()
-    if (!el || count === 0) {
-      return
-    }
-
-    const clamped = Math.max(0, Math.min(index, count - 1))
-    const itemTop = config.paddingStart + clamped * itemSize
-    const itemBottom = itemTop + itemSize
-    const viewHeight = el.clientHeight || viewportHeight()
-    const align = opts?.align ?? 'auto'
-
-    let nextScrollTop = el.scrollTop
-    if (align === 'start') {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (align === 'end') {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    } else if (itemTop < el.scrollTop + config.scrollPaddingStart) {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (itemBottom > el.scrollTop + viewHeight - config.scrollPaddingEnd) {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    }
-
-    el.scrollTop = nextScrollTop
-    setScrollTop(el.scrollTop)
-  }
-
-  const virtualItems = createMemo<Array<VirtualItem>>(() => {
-    const count = config.count()
-    if (count === 0) {
-      return []
-    }
-
-    const top = Math.max(0, scrollTop() - config.paddingStart)
-    const startIndex = Math.max(0, Math.floor(top / itemSize) - config.overscan)
-    const endIndex = Math.min(
-      count - 1,
-      Math.ceil((top + viewportHeight()) / itemSize) + config.overscan,
-    )
-
-    const items: Array<VirtualItem> = []
-    for (let i = startIndex; i <= endIndex; i += 1) {
-      items.push({
-        key: i,
-        index: i,
-        start: config.paddingStart + i * itemSize,
-        size: itemSize,
-      })
-    }
-    return items
-  })
-
-  return {
-    options: {
-      get count() {
-        return config.count()
-      },
-    },
-    getTotalSize,
-    getVirtualItems: virtualItems,
-    scrollToIndex,
-    measure,
-    measureElement: () => {},
-    handleScroll,
-  }
-}
+import { createVirtualizer } from '../../../../src/utils/create-virtualizer'
+import type { VirtualizerHandle } from '../../../../src/utils/create-virtualizer'
 
 export function VirtualizedAutocompleteDemo(): JSX.Element {
-  let virtualizer: Virtualizer | null = null
+  let virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null = null
 
   return (
     <Autocomplete.Root
@@ -3616,12 +3496,12 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
         }
 
         const isStart = index === 0
-        const isEnd = index === virtualizer.options.count - 1
+        const isEnd = index === virtualizer.count() - 1
         const shouldScroll = reason === 'none' || (reason === 'keyboard' && (isStart || isEnd))
 
         if (shouldScroll) {
           queueMicrotask(() => {
-            virtualizer.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
+            virtualizer?.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
           })
         }
       }}
@@ -3653,15 +3533,17 @@ export function VirtualizedAutocompleteDemo(): JSX.Element {
   )
 }
 
-function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | null) => void }) {
+function VirtualizedList(props: {
+  onVirtualizer: (virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null) => void
+}) {
   const filteredItems = createMemo(() => Autocomplete.useFilteredItems<VirtualizedItem>())
+  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
 
-  let scrollElement: HTMLDivElement | null = null
-
-  const virtualizer = createVirtualList({
+  const virtualizer = createVirtualizer<HTMLDivElement, HTMLElement>({
     count: () => filteredItems().length,
-    getScrollElement: () => scrollElement,
+    getScrollElement: scrollElement,
     estimateSize: () => 32,
+    getItemKey: (index) => filteredItems()[index]?.id ?? index,
     overscan: 20,
     paddingStart: 4,
     paddingEnd: 4,
@@ -3679,28 +3561,20 @@ function VirtualizedList(props: { onVirtualizer: (virtualizer: Virtualizer | nul
     },
   )
 
-  const handleScrollElementRef = (element: HTMLDivElement | null) => {
-    scrollElement = element
-    if (element) {
-      virtualizer.measure()
-    }
-  }
-
   return (
     <Show when={filteredItems().length > 0}>
       <div
         role="presentation"
-        ref={handleScrollElementRef}
-        onScroll={virtualizer.handleScroll}
+        ref={(el) => setScrollElement(el)}
         class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.getTotalSize()}px` }}
+        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
       >
         <div
           role="presentation"
           class="relative w-full"
-          style={{ height: `${virtualizer.getTotalSize()}px` }}
+          style={{ height: `${virtualizer.totalSize()}px` }}
         >
-          <For each={virtualizer.getVirtualItems()}>
+          <For each={virtualizer.virtualItems}>
             {(virtualItem) => {
               const item = () => filteredItems()[virtualItem.index]
               return (
@@ -8500,133 +8374,12 @@ import type { JSX } from '@solidjs/web'
 import { Combobox } from '@subf/ui/combobox'
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 
-interface VirtualItem {
-  key: number
-  index: number
-  start: number
-  size: number
-}
-
-interface Virtualizer {
-  options: { readonly count: number }
-  getTotalSize: () => number
-  getVirtualItems: () => Array<VirtualItem>
-  scrollToIndex: (index: number, options?: { align?: 'start' | 'end' | 'auto' }) => void
-  measure: () => void
-  measureElement: (el: Element | null) => void
-  handleScroll: () => void
-}
-
-function createVirtualList(config: {
-  enabled: () => boolean
-  count: () => number
-  getScrollElement: () => HTMLDivElement | null
-  estimateSize: () => number
-  overscan: number
-  paddingStart: number
-  paddingEnd: number
-  scrollPaddingStart: number
-  scrollPaddingEnd: number
-}): Virtualizer {
-  const [scrollTop, setScrollTop] = createSignal(0)
-  const [viewportHeight, setViewportHeight] = createSignal(360)
-
-  const itemSize = config.estimateSize()
-
-  function getTotalSize() {
-    const count = config.count()
-    return count === 0 ? 0 : config.paddingStart + count * itemSize + config.paddingEnd
-  }
-
-  function measure() {
-    const el = config.getScrollElement()
-    if (!el) {
-      return
-    }
-    if (el.clientHeight > 0) {
-      setViewportHeight(el.clientHeight)
-    }
-    setScrollTop(el.scrollTop)
-  }
-
-  function handleScroll() {
-    const el = config.getScrollElement()
-    if (el) {
-      setScrollTop(el.scrollTop)
-    }
-  }
-
-  function scrollToIndex(index: number, opts?: { align?: 'start' | 'end' | 'auto' }) {
-    const el = config.getScrollElement()
-    const count = config.count()
-    if (!el || count === 0) {
-      return
-    }
-
-    const clamped = Math.max(0, Math.min(index, count - 1))
-    const itemTop = config.paddingStart + clamped * itemSize
-    const itemBottom = itemTop + itemSize
-    const viewHeight = el.clientHeight || viewportHeight()
-    const align = opts?.align ?? 'auto'
-
-    let nextScrollTop = el.scrollTop
-    if (align === 'start') {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (align === 'end') {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    } else if (itemTop < el.scrollTop + config.scrollPaddingStart) {
-      nextScrollTop = Math.max(0, itemTop - config.scrollPaddingStart)
-    } else if (itemBottom > el.scrollTop + viewHeight - config.scrollPaddingEnd) {
-      nextScrollTop = Math.max(0, itemBottom - viewHeight + config.scrollPaddingEnd)
-    }
-
-    el.scrollTop = nextScrollTop
-    setScrollTop(el.scrollTop)
-  }
-
-  const virtualItems = createMemo<Array<VirtualItem>>(() => {
-    const count = config.count()
-    if (!config.enabled() || count === 0) {
-      return []
-    }
-
-    const top = Math.max(0, scrollTop() - config.paddingStart)
-    const startIndex = Math.max(0, Math.floor(top / itemSize) - config.overscan)
-    const endIndex = Math.min(
-      count - 1,
-      Math.ceil((top + viewportHeight()) / itemSize) + config.overscan,
-    )
-
-    const items: Array<VirtualItem> = []
-    for (let i = startIndex; i <= endIndex; i += 1) {
-      items.push({
-        key: i,
-        index: i,
-        start: config.paddingStart + i * itemSize,
-        size: itemSize,
-      })
-    }
-    return items
-  })
-
-  return {
-    options: {
-      get count() {
-        return config.count()
-      },
-    },
-    getTotalSize,
-    getVirtualItems: virtualItems,
-    scrollToIndex,
-    measure,
-    measureElement: () => {},
-    handleScroll,
-  }
-}
+import { createVirtualizer } from '../../../../src/utils/create-virtualizer'
+import type { VirtualizerHandle } from '../../../../src/utils/create-virtualizer'
 
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  let virtualizer: Virtualizer | null = null
+  let virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null = null
 
   return (
     <Combobox.Root
@@ -8641,12 +8394,12 @@ export function VirtualizedComboboxDemo(): JSX.Element {
         }
 
         const isStart = index === 0
-        const isEnd = index === virtualizer.options.count - 1
+        const isEnd = index === virtualizer.count() - 1
         const shouldScroll = reason === 'none' || (reason === 'keyboard' && (isStart || isEnd))
 
         if (shouldScroll) {
           queueMicrotask(() => {
-            virtualizer.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
+            virtualizer?.scrollToIndex(index, { align: isEnd ? 'start' : 'end' })
           })
         }
       }}
@@ -8681,17 +8434,17 @@ export function VirtualizedComboboxDemo(): JSX.Element {
 
 function VirtualizedList(props: {
   open: boolean
-  onVirtualizer: (virtualizer: Virtualizer | null) => void
+  onVirtualizer: (virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null) => void
 }) {
   const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
+  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
 
-  let scrollElement: HTMLDivElement | null = null
-
-  const virtualizer = createVirtualList({
+  const virtualizer = createVirtualizer<HTMLDivElement, HTMLElement>({
     enabled: () => props.open,
     count: () => filteredItems().length,
-    getScrollElement: () => scrollElement,
+    getScrollElement: scrollElement,
     estimateSize: () => 32,
+    getItemKey: (index) => filteredItems()[index]?.id ?? index,
     overscan: 20,
     paddingStart: 4,
     paddingEnd: 4,
@@ -8709,28 +8462,20 @@ function VirtualizedList(props: {
     },
   )
 
-  const handleScrollElementRef = (element: HTMLDivElement | null) => {
-    scrollElement = element
-    if (element) {
-      virtualizer.measure()
-    }
-  }
-
   return (
     <Show when={filteredItems().length > 0}>
       <div
         role="presentation"
-        ref={handleScrollElementRef}
-        onScroll={virtualizer.handleScroll}
+        ref={(el) => setScrollElement(el)}
         class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.getTotalSize()}px` }}
+        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
       >
         <div
           role="presentation"
           class="relative w-full"
-          style={{ height: `${virtualizer.getTotalSize()}px` }}
+          style={{ height: `${virtualizer.totalSize()}px` }}
         >
-          <For each={virtualizer.getVirtualItems()}>
+          <For each={virtualizer.virtualItems}>
             {(virtualItem) => {
               const item = () => filteredItems()[virtualItem.index]
               return (
@@ -27560,6 +27305,224 @@ function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
       class={['block', props.class]}
     >
       <path d="m6 4 4 4-4 4" />
+    </svg>
+  )
+}
+```
+
+##### Virtualized
+
+Set `virtualized` on `Tree.Root` and read `Tree.useFlattenedItems()` inside custom JSX children to render large trees with any external virtualizer (such as `@tanstack/virtual-core`). Use `onItemFocused` to scroll keyboard-focused items into view.
+
+```tsx title="TreeVirtualized.tsx"
+import type { JSX } from '@solidjs/web'
+import { Tree } from '@subf/ui/tree'
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from 'solid-js'
+
+import { createVirtualizer } from '../../../../src/utils/create-virtualizer'
+import type { VirtualizerHandle } from '../../../../src/utils/create-virtualizer'
+
+interface VirtualNode {
+  id: string
+  name: string
+  children?: Array<VirtualNode>
+}
+
+const GROUPS: Array<VirtualNode> = Array.from({ length: 200 }, (_, group) => ({
+  id: `group-${group}`,
+  name: `Group ${group + 1}`,
+  children: Array.from({ length: 50 }, (_, index) => ({
+    id: `group-${group}-item-${index}`,
+    name: `Item ${group + 1}.${index + 1}`,
+  })),
+}))
+
+export function TreeVirtualizedDemo(): JSX.Element {
+  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
+  let virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null = null
+
+  return (
+    <div class="w-full max-w-xs space-y-2">
+      <Tree.Root
+        virtualized
+        aria-label="Ten thousand rows"
+        items={GROUPS}
+        defaultExpandedValue={['group-0']}
+        ref={(el) => setScrollElement(el)}
+        onItemFocused={(_item, { index }) => {
+          if (index >= 0) {
+            virtualizer?.scrollToIndex(index)
+          }
+        }}
+        class="h-72 overflow-auto border border-neutral-200 p-1 text-sm text-neutral-900 select-none dark:border-neutral-800 dark:text-neutral-100"
+      >
+        <VirtualizedTreeBody
+          scrollElement={scrollElement}
+          onVirtualizer={(v) => {
+            virtualizer = v
+          }}
+        />
+      </Tree.Root>
+      <p class="text-xs text-neutral-500 dark:text-neutral-400">
+        Expand any group to flatten its 50 children into the same virtualized list.
+      </p>
+    </div>
+  )
+}
+
+function VirtualizedTreeBody(props: {
+  scrollElement: () => HTMLDivElement | null
+  onVirtualizer: (virtualizer: VirtualizerHandle<HTMLDivElement, HTMLElement> | null) => void
+}) {
+  const flattened = createMemo(() => Tree.useFlattenedItems<VirtualNode>())
+
+  const virtualizer = createVirtualizer<HTMLDivElement, HTMLElement>({
+    count: () => flattened().length,
+    getScrollElement: () => props.scrollElement(),
+    estimateSize: () => 28,
+    getItemKey: (index) => flattened()[index]?.value ?? index,
+    overscan: 8,
+  })
+
+  createEffect(
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
+    },
+  )
+
+  return (
+    <div
+      role="presentation"
+      class="relative w-full"
+      style={{ height: `${virtualizer.totalSize()}px` }}
+    >
+      <For each={virtualizer.virtualItems}>
+        {(virtualItem) => {
+          const item = () => flattened()[virtualItem.index]
+          return (
+            <Show when={item()}>
+              {(resolvedItem) => (
+                <Tree.Item
+                  item={resolvedItem()}
+                  data-index={virtualItem.index}
+                  ref={virtualizer.measureElement}
+                  class="outline-none"
+                  style={{
+                    position: 'absolute',
+                    top: '0px',
+                    left: '0px',
+                    width: '100%',
+                    height: `${virtualItem.size}px`,
+                    transform: `translateY(${virtualItem.start}px)`,
+                  }}
+                >
+                  <Tree.ItemRow class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
+                    <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
+                    <Tree.ItemIndicator class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+                      <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
+                    </Tree.ItemIndicator>
+                    <Switch fallback={<FileIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />}>
+                      <Match when={!resolvedItem().leaf && resolvedItem().open}>
+                        <FolderOpenIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                      </Match>
+                      <Match when={!resolvedItem().leaf}>
+                        <FolderIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                      </Match>
+                    </Switch>
+                    <Tree.ItemLabel class="ml-1.5 truncate" />
+                  </Tree.ItemRow>
+                </Tree.Item>
+              )}
+            </Show>
+          )
+        }}
+      </For>
+    </div>
+  )
+}
+
+function ChevronRightIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="m6 4 4 4-4 4" />
+    </svg>
+  )
+}
+
+function FolderIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.38a1.5 1.5 0 0 1 1.06.44l.87.87c.28.28.66.44 1.06.44H12.5A1.5 1.5 0 0 1 14 6.25v5.25A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7Z" />
+    </svg>
+  )
+}
+
+function FolderOpenIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="M2 11.5v-7A1.5 1.5 0 0 1 3.5 3h2.38a1.5 1.5 0 0 1 1.06.44l.87.87c.28.28.66.44 1.06.44H12.5A1.5 1.5 0 0 1 14 6.25V7" />
+      <path d="M2 11.5 3.6 7.4A1 1 0 0 1 4.53 6.75h9.2a.75.75 0 0 1 .72.97l-1.35 4.28A1.5 1.5 0 0 1 11.67 13H3.5A1.5 1.5 0 0 1 2 11.5Z" />
+    </svg>
+  )
+}
+
+function FileIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      {...props}
+      class={['block', props.class]}
+    >
+      <path d="M4.5 2h4.75L12.5 5.25V13a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z" />
+      <path d="M9 2v3.5h3.5" />
     </svg>
   )
 }

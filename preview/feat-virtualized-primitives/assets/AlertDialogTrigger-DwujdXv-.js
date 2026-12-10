@@ -1,0 +1,1 @@
+import{X as e,lt as t}from"./base-YAFo9Stf.js";import{r as n,t as r}from"./DialogTrigger-BouSoGO1.js";function i(r){return e(n,t(r,{modal:!0,disablePointerDismissal:!0,role:`alertdialog`}))}function a(t){return e(r,t)}export{i as n,a as t};

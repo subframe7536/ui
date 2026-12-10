@@ -1,0 +1,1 @@
+import{X as e,lt as t,ut as n}from"./base-YAFo9Stf.js";import{t as r}from"./render-DgKUWNp6.js";function i(i){let a=()=>i.orientation??`horizontal`,o={get orientation(){return a()}},s=n(i,`orientation`);return e(r,t({defaultTag:`div`,state:o,role:`separator`,get"aria-orientation"(){return a()},get"data-orientation"(){return a()}},s))}export{i as t};
