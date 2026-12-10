@@ -3,7 +3,7 @@ import { omit, untrack } from 'solid-js'
 
 import { useFieldsetRootContext } from '../../fieldset/root/FieldsetRootContext'
 import { useDirection } from '../../internals/direction-context'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { resolveFieldAriaProps } from '../../internals/field-root-context'
 import { useLabelableContext } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
@@ -145,6 +145,30 @@ export function RatingControl(props: RatingControlProps): JSX.Element {
     focusItemByIndex(nextValue > 0 ? Math.ceil(nextValue) : 1)
   }
 
+  const onPointerLeave = (
+    event: PointerEvent & { currentTarget: HTMLDivElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onPointerLeave as any, handlePointerLeave)
+  }
+
+  const onFocusIn = (
+    event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocusIn as any, handleFocusIn)
+  }
+
+  const onFocusOut = (
+    event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocusOut as any, handleFocusOut)
+  }
+
+  const onKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLDivElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onKeyDown as any, handleKeyDown)
+  }
+
   const rest = omit(
     props,
     'aria-labelledby',
@@ -181,10 +205,10 @@ export function RatingControl(props: RatingControlProps): JSX.Element {
       data-filled={state.filled}
       data-focused={state.focused}
       {...rest}
-      onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
-      onFocusIn={composeHandlers(props.onFocusIn, handleFocusIn)}
-      onFocusOut={composeHandlers(props.onFocusOut, handleFocusOut)}
-      onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
+      onPointerLeave={onPointerLeave}
+      onFocusIn={onFocusIn}
+      onFocusOut={onFocusOut}
+      onKeyDown={onKeyDown}
     />
   )
 }

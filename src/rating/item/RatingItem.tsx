@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Orientation } from '../../internals/types'
@@ -85,29 +85,30 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
   const direction = useDirection()
 
   const [itemEl, setItemEl] = createSignal<HTMLElement | undefined>(undefined)
+  let cachedRect: DOMRect | null = null
 
   const index = (): number => props.index
-  const disabled = (): boolean => Boolean(rootDisabled() || props.disabled)
+  const disabled = createMemo((): boolean => Boolean(rootDisabled() || props.disabled))
 
-  const filled = (): boolean => displayValue() >= index()
-  const half = (): boolean => {
+  const filled = createMemo((): boolean => displayValue() >= index())
+  const half = createMemo((): boolean => {
     if (!allowHalf()) {
       return false
     }
     const current = displayValue()
     return current >= index() - 0.5 && current < index()
-  }
-  const highlighted = (): boolean => {
+  })
+  const highlighted = createMemo((): boolean => {
     const hovered = hoverValue()
     if (hovered === null) {
       return false
     }
     return hovered >= index() || (allowHalf() && hovered >= index() - 0.5)
-  }
-  const checked = (): boolean => {
+  })
+  const checked = createMemo((): boolean => {
     const committed = value()
     return committed > index() - 1 && committed <= index()
-  }
+  })
 
   createEffect(
     () => itemEl(),
@@ -132,7 +133,7 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
       return itemIndex
     }
 
-    const rect = el.getBoundingClientRect()
+    const rect = cachedRect ?? el.getBoundingClientRect()
     if (untrack(orientation) === 'vertical') {
       if (rect.height <= 0) {
         return itemIndex
@@ -149,13 +150,29 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
     return offset < rect.width / 2 ? itemIndex - 0.5 : itemIndex
   }
 
-  const handlePointerHover = (
+  const handlePointerEnter = (
     event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element },
   ): void => {
     if (untrack(disabled) || untrack(readOnly)) {
       return
     }
+    if (untrack(allowHalf)) {
+      cachedRect = event.currentTarget.getBoundingClientRect()
+    }
     setHoverValue(resolvePointerValue(event, event.currentTarget))
+  }
+
+  const handlePointerMove = (
+    event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    if (!untrack(allowHalf) || untrack(disabled) || untrack(readOnly)) {
+      return
+    }
+    setHoverValue(resolvePointerValue(event, event.currentTarget))
+  }
+
+  const handlePointerLeave = (): void => {
+    cachedRect = null
   }
 
   const handleClick = (
@@ -190,7 +207,47 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
     }
   }
 
-  const computedTabIndex = (): number | undefined => {
+  const onPointerEnter = (
+    event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onPointerEnter as any, handlePointerEnter)
+  }
+
+  const onPointerMove = (
+    event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onPointerMove as any, handlePointerMove)
+  }
+
+  const onPointerLeave = (
+    event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onPointerLeave as any, handlePointerLeave)
+  }
+
+  const onClick = (
+    event: MouseEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onClick as any, handleClick)
+  }
+
+  const onFocus = (
+    event: FocusEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocus as any, handleFocus)
+  }
+
+  const onKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLSpanElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onKeyDown as any, handleKeyDown)
+  }
+
+  const setItemRef = (el: HTMLElement): void => {
+    setItemEl(el)
+  }
+
+  const computedTabIndex = createMemo((): number | undefined => {
     if (disabled()) {
       return undefined
     }
@@ -198,15 +255,15 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
       return props.tabindex as number
     }
     return index() === activeTabIndex() ? 0 : -1
-  }
+  })
 
-  const computedAriaLabel = (): string | undefined => {
+  const computedAriaLabel = createMemo((): string | undefined => {
     if (props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined) {
       return props['aria-label'] as string | undefined
     }
     const idx = index()
     return `${idx} ${idx === 1 ? 'star' : 'stars'}`
-  }
+  })
 
   const state: RatingItemState = {
     get index() {
@@ -247,6 +304,7 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
     'aria-label',
     'onPointerEnter',
     'onPointerMove',
+    'onPointerLeave',
     'onClick',
     'onFocus',
     'onKeyDown',
@@ -274,12 +332,13 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
         data-required={required()}
         data-orientation={orientation()}
         {...rest}
-        ref={[props.ref, (el) => setItemEl(el as HTMLElement)]}
-        onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerHover)}
-        onPointerMove={composeHandlers(props.onPointerMove, handlePointerHover)}
-        onClick={composeHandlers(props.onClick, handleClick)}
-        onFocus={composeHandlers(props.onFocus, handleFocus)}
-        onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
+        ref={[props.ref, setItemRef]}
+        onPointerEnter={onPointerEnter}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        onClick={onClick}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
       />
     </RatingItemContextProvider>
   )
