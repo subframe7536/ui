@@ -22,12 +22,9 @@ const STEPS = [
   },
 ] as const
 
-const NAV_BUTTON_CLASS =
-  'inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
-
 export function StepperBasicDemo() {
   return (
-    <Stepper.Root defaultValue="account" linear class="w-full max-w-lg space-y-5">
+    <Stepper.Root defaultValue="account" class="w-full max-w-lg space-y-5">
       <div class="h-1 w-full bg-neutral-200 dark:bg-neutral-800">
         <div class="h-full w-full origin-left scale-x-(--stepper-progress) bg-neutral-950 transition-transform duration-200 dark:bg-white" />
       </div>
@@ -72,13 +69,6 @@ export function StepperBasicDemo() {
             </Stepper.Content>
           )}
         </For>
-      </div>
-
-      <div class="flex items-center justify-between gap-2">
-        <Stepper.Previous class={NAV_BUTTON_CLASS}>Previous</Stepper.Previous>
-        <Stepper.Next class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white select-none hover:not-data-[disabled]:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:bg-neutral-400 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-200 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:bg-neutral-600 dark:data-[disabled]:text-neutral-400">
-          Next
-        </Stepper.Next>
       </div>
     </Stepper.Root>
   )
