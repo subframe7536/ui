@@ -15,15 +15,14 @@ import {
   createSignal,
   createStore,
   flush,
+  onCleanup,
   onSettled,
   reconcile,
 } from 'solid-js'
 
-type DemoVirtualizer = ReturnType<typeof createVirtualizer>
-
 export function VirtualizedComboboxDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false)
-  let virtualizer: DemoVirtualizer | null = null
+  let virtualizer: ReturnType<typeof createVirtualizer> | null = null
 
   return (
     <Combobox.Root
@@ -62,97 +61,82 @@ export function VirtualizedComboboxDemo(): JSX.Element {
               </div>
             </Combobox.Empty>
             <Combobox.List class="p-0">
-              <VirtualizedList
-                open={open()}
-                onVirtualizer={(v) => {
-                  virtualizer = v
-                }}
-              />
+              {(() => {
+                const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
+                const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
+                const listVirtualizer = createVirtualizer({
+                  count: () => (open() ? filteredItems().length : 0),
+                  getScrollElement: scrollElement,
+                  estimateSize: () => 32,
+                  overscan: 20,
+                  paddingStart: 4,
+                  paddingEnd: 4,
+                  scrollPaddingEnd: 4,
+                  scrollPaddingStart: 4,
+                })
+                virtualizer = listVirtualizer
+                onCleanup(() => {
+                  if (virtualizer === listVirtualizer) {
+                    virtualizer = null
+                  }
+                })
+
+                return (
+                  <Show when={filteredItems().length > 0}>
+                    <div
+                      role="presentation"
+                      ref={(el) => setScrollElement(el)}
+                      class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
+                      style={{ '--total-size': `${listVirtualizer.totalSize()}px` }}
+                    >
+                      <div
+                        role="presentation"
+                        class="relative w-full"
+                        style={{ height: `${listVirtualizer.totalSize()}px` }}
+                      >
+                        <For each={listVirtualizer.virtualItems}>
+                          {(virtualItem) => {
+                            const item = () => filteredItems()[virtualItem.index]
+                            return (
+                              <Show when={item()}>
+                                {(resolvedItem) => (
+                                  <Combobox.Item
+                                    index={virtualItem.index}
+                                    data-index={virtualItem.index}
+                                    ref={listVirtualizer.measureElement}
+                                    value={resolvedItem()}
+                                    class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 p-2 text-sm leading-4 outline-none select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
+                                    aria-setsize={filteredItems().length}
+                                    aria-posinset={virtualItem.index + 1}
+                                    style={{
+                                      position: 'absolute',
+                                      top: '0px',
+                                      left: '0px',
+                                      width: '100%',
+                                      height: `${virtualItem.size}px`,
+                                      transform: `translateY(${virtualItem.start}px)`,
+                                    }}
+                                  >
+                                    <Combobox.ItemIndicator class="col-start-1">
+                                      <CheckIcon />
+                                    </Combobox.ItemIndicator>
+                                    <span class="col-start-2">{resolvedItem().name}</span>
+                                  </Combobox.Item>
+                                )}
+                              </Show>
+                            )
+                          }}
+                        </For>
+                      </div>
+                    </div>
+                  </Show>
+                )
+              })()}
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>
       </Combobox.Portal>
     </Combobox.Root>
-  )
-}
-
-function VirtualizedList(props: {
-  open: boolean
-  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
-}) {
-  const filteredItems = createMemo(() => Combobox.useFilteredItems<VirtualizedItem>())
-  const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-
-  const virtualizer = createVirtualizer({
-    count: () => (props.open ? filteredItems().length : 0),
-    getScrollElement: scrollElement,
-    estimateSize: () => 32,
-    overscan: 20,
-    paddingStart: 4,
-    paddingEnd: 4,
-    scrollPaddingEnd: 4,
-    scrollPaddingStart: 4,
-  })
-
-  createEffect(
-    () => props.onVirtualizer,
-    (onVirtualizer) => {
-      onVirtualizer(virtualizer)
-      return () => {
-        onVirtualizer(null)
-      }
-    },
-  )
-
-  return (
-    <Show when={filteredItems().length > 0}>
-      <div
-        role="presentation"
-        ref={(el) => setScrollElement(el)}
-        class="h-[min(22.5rem,var(--total-size))] max-h-(--available-height) overflow-auto overscroll-contain scroll-py-1"
-        style={{ '--total-size': `${virtualizer.totalSize()}px` }}
-      >
-        <div
-          role="presentation"
-          class="relative w-full"
-          style={{ height: `${virtualizer.totalSize()}px` }}
-        >
-          <For each={virtualizer.virtualItems}>
-            {(virtualItem) => {
-              const item = () => filteredItems()[virtualItem.index]
-              return (
-                <Show when={item()}>
-                  {(resolvedItem) => (
-                    <Combobox.Item
-                      index={virtualItem.index}
-                      data-index={virtualItem.index}
-                      ref={virtualizer.measureElement}
-                      value={resolvedItem()}
-                      class="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 p-2 text-sm leading-4 outline-none select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
-                      aria-setsize={filteredItems().length}
-                      aria-posinset={virtualItem.index + 1}
-                      style={{
-                        position: 'absolute',
-                        top: '0px',
-                        left: '0px',
-                        width: '100%',
-                        height: `${virtualItem.size}px`,
-                        transform: `translateY(${virtualItem.start}px)`,
-                      }}
-                    >
-                      <Combobox.ItemIndicator class="col-start-1">
-                        <CheckIcon />
-                      </Combobox.ItemIndicator>
-                      <span class="col-start-2">{resolvedItem().name}</span>
-                    </Combobox.Item>
-                  )}
-                </Show>
-              )
-            }}
-          </For>
-        </div>
-      </div>
-    </Show>
   )
 }
 
