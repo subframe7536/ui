@@ -1,1 +1,0 @@
-import{X as e,lt as t,ut as n}from"./base-D98Y7_DQ.js";import{dr as r}from"./DocsLayout-rg8gxx5d.js";function i(i){let a=()=>i.orientation??`horizontal`,o={get orientation(){return a()}},s=n(i,`orientation`);return e(r,t({defaultTag:`div`,state:o,role:`separator`,get"aria-orientation"(){return a()},get"data-orientation"(){return a()}},s))}export{i as t};
