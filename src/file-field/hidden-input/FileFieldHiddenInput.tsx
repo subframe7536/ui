@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
@@ -82,25 +82,24 @@ export function FileFieldHiddenInput(props: FileFieldHiddenInputProps): JSX.Elem
   const field = useFieldRootContext(true)
 
   const [inputEl, setInputEl] = createSignal<HTMLInputElement | null>(null)
+  let currentInput: HTMLInputElement | null = null
 
-  createEffect(
-    () => inputEl(),
-    (input) => {
-      if (!input) {
-        return
+  onSettled(() => {
+    const input = currentInput
+    if (!input) {
+      return
+    }
+    root.setInputElement(input)
+    field.validation.setInputElement(input)
+    return () => {
+      if (root.getInputElement() === input) {
+        root.setInputElement(null)
       }
-      root.setInputElement(input)
-      field.validation.setInputElement(input)
-      return () => {
-        if (root.getInputElement() === input) {
-          root.setInputElement(null)
-        }
-        if (field.validation.getInputElement() === input) {
-          field.validation.setInputElement(null)
-        }
+      if (field.validation.getInputElement() === input) {
+        field.validation.setInputElement(null)
       }
-    },
-  )
+    }
+  })
 
   createEffect(
     () => [inputEl(), root.files()] as const,
@@ -169,7 +168,13 @@ export function FileFieldHiddenInput(props: FileFieldHiddenInputProps): JSX.Elem
       tabindex={props.tabindex ?? -1}
       aria-hidden={props['aria-hidden'] ?? 'true'}
       {...rest}
-      ref={[props.ref, (el) => setInputEl(el as HTMLInputElement)]}
+      ref={[
+        props.ref,
+        (el) => {
+          currentInput = el as HTMLInputElement
+          setInputEl(currentInput)
+        },
+      ]}
       onChange={composeHandlers(
         props.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined,
         handleChange,

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, omit } from 'solid-js'
+import { Show, omit, onSettled, untrack } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -41,6 +41,14 @@ export interface StepperContentProps extends Omit<
   keepMounted?: boolean | undefined
 }
 
+function StepperContentMountTracker(props: {
+  register: () => () => void
+  children: JSX.Element
+}): JSX.Element {
+  onSettled(() => props.register())
+  return <>{props.children}</>
+}
+
 /**
  * A content panel displayed when the corresponding step is active.
  * Renders a `<div>` element with `role="region"`.
@@ -57,20 +65,6 @@ export function StepperContent(props: StepperContentProps): JSX.Element {
   const keepMounted = (): boolean => Boolean(props.keepMounted)
   const shouldRender = (): boolean => keepMounted() || active()
   const status = (): StepperStatus => root.getStatusByValue(props.value)
-
-  createEffect(
-    () => ({
-      contentId: id(),
-      stepValue: props.value,
-      shouldRegister: shouldRender(),
-    }),
-    ({ contentId, stepValue, shouldRegister }) => {
-      if (!shouldRegister || !contentId) {
-        return
-      }
-      return root.registerMountedContent(stepValue, contentId)
-    },
-  )
 
   const state: StepperContentState = {
     get hidden() {
@@ -91,20 +85,29 @@ export function StepperContent(props: StepperContentProps): JSX.Element {
 
   return (
     <Show when={shouldRender()}>
-      <Render
-        defaultTag="div"
-        state={state}
-        role="region"
-        id={id()}
-        aria-labelledby={root.getTriggerIdByValue(props.value)}
-        hidden={hidden()}
-        data-hidden={hidden()}
-        data-status={status()}
-        data-active={active()}
-        data-orientation={root.orientation()}
-        {...rest}
-        ref={props.ref}
-      />
+      <StepperContentMountTracker
+        register={() =>
+          root.registerMountedContent(
+            untrack(() => props.value),
+            untrack(id),
+          )
+        }
+      >
+        <Render
+          defaultTag="div"
+          state={state}
+          role="region"
+          id={id()}
+          aria-labelledby={root.getTriggerIdByValue(props.value)}
+          hidden={hidden()}
+          data-hidden={hidden()}
+          data-status={status()}
+          data-active={active()}
+          data-orientation={root.orientation()}
+          {...rest}
+          ref={props.ref}
+        />
+      </StepperContentMountTracker>
     </Show>
   )
 }

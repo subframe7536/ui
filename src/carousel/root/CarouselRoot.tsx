@@ -1,5 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  onCleanup,
+  onSettled,
+  untrack,
+} from 'solid-js'
 
 import { createDomCollection } from '../../internals/composite'
 import { createControllableValue } from '../../internals/controllable-value'
@@ -187,13 +195,6 @@ function isEditableElement(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
-function queryReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 /**
  * Groups all parts of the carousel and manages slide navigation, scroll state,
  * keyboard interaction, and optional autoplay.
@@ -215,21 +216,26 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   const slidesCollection = createDomCollection<CarouselSlideRegistration>()
   const count = createMemo(() => slidesCollection.items().length)
 
-  const [prefersReducedMotion, setPrefersReducedMotion] = createSignal(queryReducedMotion())
+  const [prefersReducedMotion, setPrefersReducedMotion] = createSignal(false)
 
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  onSettled(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return
+    }
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mediaQuery.matches)
     const handleMotionChange = (event: MediaQueryListEvent): void => {
       setPrefersReducedMotion(event.matches)
     }
     if (typeof mediaQuery.addEventListener === 'function') {
       mediaQuery.addEventListener('change', handleMotionChange)
-      onCleanup(() => mediaQuery.removeEventListener('change', handleMotionChange))
-    } else if (typeof mediaQuery.addListener === 'function') {
-      mediaQuery.addListener(handleMotionChange)
-      onCleanup(() => mediaQuery.removeListener(handleMotionChange))
+      return () => mediaQuery.removeEventListener('change', handleMotionChange)
     }
-  }
+    if (typeof mediaQuery.addListener === 'function') {
+      mediaQuery.addListener(handleMotionChange)
+      return () => mediaQuery.removeListener(handleMotionChange)
+    }
+  })
 
   const [rawIndex, setRawIndex] = createControllableValue<number, CarouselRootChangeEventDetails>({
     value: () => (props.index !== undefined ? normalizeSlideIndex(props.index, 0) : undefined),
@@ -247,11 +253,15 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     return Math.min(Math.max(0, rawIndex()), total - 1)
   })
 
-  const [dragging, setDragging] = createSignal(false)
+  const [dragging, setDragging] = createSignal(() => {
+    disabled()
+    draggable()
+    return false
+  })
   const [isHovered, setIsHovered] = createSignal(false)
   const [isFocused, setIsFocused] = createSignal(false)
   const [playing, setPlaying] = createSignal(
-    untrack(() => Boolean(props.autoplay) && !prefersReducedMotion()),
+    () => Boolean(props.autoplay) && !prefersReducedMotion(),
   )
   const [inViewIndices, setInViewIndices] = createSignal<ReadonlySet<number>>(new Set())
   const [scrollMetrics, setScrollMetricsState] = createSignal<{
@@ -279,33 +289,6 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     cleanupPointerUp?.()
     cleanupPointerUp = undefined
   })
-
-  let initializedAutoplayProp = false
-  createEffect(
-    () => Boolean(props.autoplay),
-    (nextAutoplay) => {
-      if (!initializedAutoplayProp) {
-        initializedAutoplayProp = true
-        return
-      }
-      if (nextAutoplay) {
-        if (!untrack(prefersReducedMotion)) {
-          setPlaying(true)
-        }
-      } else {
-        setPlaying(false)
-      }
-    },
-  )
-
-  createEffect(
-    () => prefersReducedMotion(),
-    (reduced) => {
-      if (reduced) {
-        setPlaying(false)
-      }
-    },
-  )
 
   const canScrollPrev = createMemo(() => {
     const total = count()

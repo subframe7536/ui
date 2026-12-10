@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -103,19 +103,19 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
     },
   )
 
-  const index = (): number => root.getItemIndex(itemRegistration)
-  const active = (): boolean => Object.is(value(), root.value())
+  const index = createMemo((): number => root.getItemIndex(itemRegistration))
+  const active = createMemo((): boolean => Object.is(value(), root.value()))
 
-  const completed = (): boolean => {
+  const completed = createMemo((): boolean => {
     if (props.completed !== undefined) {
       return Boolean(props.completed)
     }
     const activeIdx = root.activeIndex()
     const currentIdx = index()
     return activeIdx >= 0 && currentIdx >= 0 && currentIdx < activeIdx
-  }
+  })
 
-  const status = (): StepperStatus => {
+  const status = createMemo((): StepperStatus => {
     if (active()) {
       return 'active'
     }
@@ -123,9 +123,9 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
       return 'completed'
     }
     return 'incomplete'
-  }
+  })
 
-  const blocked = (): boolean => {
+  const blocked = createMemo((): boolean => {
     if (!root.linear()) {
       return false
     }
@@ -148,9 +148,9 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
       }
     }
     return false
-  }
+  })
 
-  const triggerDisabled = (): boolean => disabled() || blocked()
+  const triggerDisabled = createMemo((): boolean => disabled() || blocked())
 
   const state: StepperItemState = {
     get orientation() {

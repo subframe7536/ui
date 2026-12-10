@@ -1,5 +1,7 @@
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { createMemo, createRoot, getOwner, omit, onCleanup, runWithOwner, untrack } from 'solid-js'
+import type { Accessor, Owner } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -51,50 +53,44 @@ export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
   const isImage = (): boolean => props.file.type.startsWith('image/')
   const disabled = (): boolean => root.state.disabled
 
-  let objectUrl: string | undefined
-  let objectUrlFile: File | undefined
-  const [previewVersion, setPreviewVersion] = createSignal(0)
-
-  const revokeCurrentUrl = (): void => {
-    if (objectUrl !== undefined) {
-      if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(objectUrl)
-      }
-      objectUrl = undefined
-      objectUrlFile = undefined
-    }
-  }
-
-  createEffect(
-    () => props.file,
-    (currentFile) => {
-      if (objectUrlFile && objectUrlFile !== currentFile) {
-        revokeCurrentUrl()
-        setPreviewVersion((v) => v + 1)
-      }
-    },
-  )
-
+  let previewScope: Owner | null = null
+  let disposePreviewScope: (() => void) | undefined
+  createRoot((dispose) => {
+    previewScope = getOwner()
+    disposePreviewScope = dispose
+  })
+  let previewMemo: Accessor<string | undefined> | undefined
   onCleanup(() => {
-    revokeCurrentUrl()
+    disposePreviewScope?.()
   })
 
   const getPreviewUrl = (): string | undefined => {
-    previewVersion()
-    const currentFile = props.file
-    if (!currentFile.type.startsWith('image/')) {
+    if (isServer) {
       return undefined
     }
-    if (objectUrl !== undefined && objectUrlFile === currentFile) {
-      return objectUrl
+    if (!previewMemo) {
+      const createPreviewMemo = () =>
+        createMemo<string | undefined>(() => {
+          const currentFile = props.file
+          if (!currentFile.type.startsWith('image/')) {
+            return undefined
+          }
+          if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            const url = URL.createObjectURL(currentFile)
+            onCleanup(() => {
+              if (typeof URL.revokeObjectURL === 'function') {
+                URL.revokeObjectURL(url)
+              }
+            })
+            return url
+          }
+          return undefined
+        })
+      previewMemo = previewScope
+        ? runWithOwner(previewScope, createPreviewMemo)
+        : createPreviewMemo()
     }
-    revokeCurrentUrl()
-    if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-      objectUrl = URL.createObjectURL(currentFile)
-      objectUrlFile = currentFile
-      return objectUrl
-    }
-    return undefined
+    return previewMemo?.()
   }
 
   const remove = (event: Event, trigger?: Element): void => {
