@@ -59,13 +59,17 @@ export function StepperFormDemo() {
           setStep(nextValue)
           setSubmitted(null)
         }}
-        validate={validateStep}
-        canSkip={(value) => value === 'profile'}
-        onValidationError={(failedStep) => {
+        validateStep={validateStep}
+        canSkipStep={(value) => value === 'profile'}
+        onStepInvalid={(failedStep) => {
           setStatusMessage(`Please fix the errors in the "${String(failedStep)}" step.`)
         }}
-        onSkip={(skippedStep) => {
-          setStatusMessage(`Skipped optional "${String(skippedStep)}" step.`)
+        onStepComplete={(completedStep, _details, skip) => {
+          if (skip) {
+            setStatusMessage(`Skipped optional "${String(completedStep)}" step.`)
+          } else {
+            setStatusMessage(null)
+          }
         }}
         class="space-y-5"
       >

@@ -77,26 +77,29 @@ export interface StepperRootProps extends BaseUIComponentProps<'div', StepperRoo
   /**
    * Validation function executed before advancing forward from the current step.
    * Return `true` (or a Promise resolving to `true`) to allow advancing, or `false` to fail validation.
-   * When validation returns `false` on a step where `canSkip(currentValue)` returns `true`, the step is skipped instead.
+   * When validation returns `false` on a step where `canSkipStep(currentValue)` returns `true`, the step is skipped instead.
    */
-  validate?:
+  validateStep?:
     | ((currentValue: StepperValue, nextValue: StepperValue) => boolean | Promise<boolean>)
     | undefined
   /**
    * Predicate returning whether a step can be skipped.
-   * Skippable steps can be bypassed in `linear` mode or when `validate` returns `false`.
+   * Skippable steps can be bypassed in `linear` mode or when `validateStep` returns `false`.
    */
-  canSkip?: ((value: StepperValue) => boolean) | undefined
+  canSkipStep?: ((value: StepperValue) => boolean) | undefined
   /**
-   * Callback invoked when `validate` returns `false` on a non-skippable step, or when `validate` throws/rejects.
+   * Callback invoked when `validateStep` returns `false` on a non-skippable step, or when `validateStep` throws/rejects.
    */
-  onValidationError?:
+  onStepInvalid?:
     | ((value: StepperValue, eventDetails: StepperRootChangeEventDetails, error?: unknown) => void)
     | undefined
   /**
-   * Callback invoked when a skippable step is skipped during a forward transition.
+   * Callback invoked when a step is completed or skipped during a forward transition.
+   * `skip` is `true` when the step was skipped via `canSkipStep`, or `false` when completed normally.
    */
-  onSkip?: ((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void) | undefined
+  onStepComplete?:
+    | ((value: StepperValue, eventDetails: StepperRootChangeEventDetails, skip: boolean) => void)
+    | undefined
   /**
    * Whether to prevent jumping ahead to uncompleted steps.
    * @default false
@@ -195,7 +198,8 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
 
   const isStepInvalid = (stepValue: StepperValue): boolean => invalidSteps().has(stepValue)
 
-  const isStepSkippable = (stepValue: StepperValue): boolean => Boolean(props.canSkip?.(stepValue))
+  const isStepSkippable = (stepValue: StepperValue): boolean =>
+    Boolean(props.canSkipStep?.(stepValue))
 
   const markStepInvalid = (stepValue: StepperValue): void => {
     setInvalidSteps((prev) => {
@@ -222,7 +226,7 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
   const commitTransition = (
     nextValue: StepperValue,
     eventDetails: StepperRootChangeEventDetails,
-    skippedSteps: ReadonlyArray<StepperValue>,
+    completedSteps: ReadonlyArray<{ value: StepperValue; skip: boolean }>,
   ): void => {
     untrack(() => props.onValueChange?.(nextValue, eventDetails))
 
@@ -230,8 +234,8 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
       return
     }
 
-    for (const skippedValue of skippedSteps) {
-      untrack(() => props.onSkip?.(skippedValue, eventDetails))
+    for (const step of completedSteps) {
+      untrack(() => props.onStepComplete?.(step.value, eventDetails, step.skip))
     }
 
     setValue(() => nextValue)
@@ -255,7 +259,7 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     const nextIdx = items.findIndex((item) => Object.is(untrack(item.value), nextValue))
     const isForward = currentIdx >= 0 && nextIdx > currentIdx
 
-    const skippedIntermediate: Array<StepperValue> = []
+    const skippedIntermediate: Array<{ value: StepperValue; skip: boolean }> = []
     if (isForward) {
       const isLinear = untrack(linear)
       for (let i = currentIdx + 1; i < nextIdx; i += 1) {
@@ -268,8 +272,8 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
           continue
         }
         const intermediateValue = untrack(intermediate.value)
-        if (untrack(() => Boolean(props.canSkip?.(intermediateValue)))) {
-          skippedIntermediate.push(intermediateValue)
+        if (untrack(() => Boolean(props.canSkipStep?.(intermediateValue)))) {
+          skippedIntermediate.push({ value: intermediateValue, skip: true })
         } else if (isLinear) {
           return
         }
@@ -277,13 +281,19 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     }
 
     const seq = ++transitionSeq
-    const validateFn = untrack(() => props.validate)
+    const validateFn = untrack(() => props.validateStep)
 
-    if (!isForward || !validateFn) {
-      if (isForward) {
-        clearStepInvalid(currentValue)
-      }
-      commitTransition(nextValue, eventDetails, skippedIntermediate)
+    if (!isForward) {
+      commitTransition(nextValue, eventDetails, [])
+      return
+    }
+
+    if (!validateFn) {
+      clearStepInvalid(currentValue)
+      commitTransition(nextValue, eventDetails, [
+        { value: currentValue, skip: false },
+        ...skippedIntermediate,
+      ])
       return
     }
 
@@ -294,18 +304,24 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
 
       if (isValid) {
         clearStepInvalid(currentValue)
-        commitTransition(nextValue, eventDetails, skippedIntermediate)
+        commitTransition(nextValue, eventDetails, [
+          { value: currentValue, skip: false },
+          ...skippedIntermediate,
+        ])
         return
       }
 
-      if (untrack(() => Boolean(props.canSkip?.(currentValue)))) {
+      if (untrack(() => Boolean(props.canSkipStep?.(currentValue)))) {
         clearStepInvalid(currentValue)
-        commitTransition(nextValue, eventDetails, [currentValue, ...skippedIntermediate])
+        commitTransition(nextValue, eventDetails, [
+          { value: currentValue, skip: true },
+          ...skippedIntermediate,
+        ])
         return
       }
 
       markStepInvalid(currentValue)
-      untrack(() => props.onValidationError?.(currentValue, eventDetails, undefined))
+      untrack(() => props.onStepInvalid?.(currentValue, eventDetails, undefined))
     }
 
     const handleValidationThrow = (error: unknown): void => {
@@ -314,7 +330,7 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
       }
 
       markStepInvalid(currentValue)
-      untrack(() => props.onValidationError?.(currentValue, eventDetails, error))
+      untrack(() => props.onStepInvalid?.(currentValue, eventDetails, error))
     }
 
     try {
@@ -421,10 +437,10 @@ export function StepperRoot(props: StepperRootProps): JSX.Element {
     'value',
     'defaultValue',
     'onValueChange',
-    'validate',
-    'canSkip',
-    'onValidationError',
-    'onSkip',
+    'validateStep',
+    'canSkipStep',
+    'onStepInvalid',
+    'onStepComplete',
     'linear',
     'orientation',
     'disabled',

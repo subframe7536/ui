@@ -283,22 +283,25 @@ describe('<Stepper.Root />', () => {
     expect(screen.getByText('Panel 1')).toBeTruthy()
   })
 
-  it('validates forward transitions synchronously, tracks invalid state, and fires onValidationError', () => {
+  it('validates forward transitions synchronously, tracks invalid state, and fires onStepInvalid/onStepComplete', () => {
     let valid = false
     const onValueChange =
       vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails) => void>()
-    const onValidationError =
+    const onStepInvalid =
       vi.fn<
         (value: StepperValue, details: StepperRootChangeEventDetails, error?: unknown) => void
       >()
-    const validate = vi.fn<(current: StepperValue, next: StepperValue) => boolean>(() => valid)
+    const onStepComplete =
+      vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails, skip: boolean) => void>()
+    const validateStep = vi.fn<(current: StepperValue, next: StepperValue) => boolean>(() => valid)
 
     render(() => (
       <Stepper.Root
         defaultValue={0}
-        validate={validate}
+        validateStep={validateStep}
         onValueChange={onValueChange}
-        onValidationError={onValidationError}
+        onStepInvalid={onStepInvalid}
+        onStepComplete={onStepComplete}
       >
         <Stepper.List>
           <Stepper.Item value={0} data-testid="item-0">
@@ -320,11 +323,12 @@ describe('<Stepper.Root />', () => {
 
     // Forward transition fails validation
     fireEvent.click(screen.getByTestId('next'))
-    expect(validate).toHaveBeenCalledWith(0, 1)
-    expect(onValidationError).toHaveBeenCalledTimes(1)
-    expect(onValidationError.mock.calls[0]?.[0]).toBe(0)
-    expect(onValidationError.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
-    expect(onValidationError.mock.calls[0]?.[2]).toBeUndefined()
+    expect(validateStep).toHaveBeenCalledWith(0, 1)
+    expect(onStepInvalid).toHaveBeenCalledTimes(1)
+    expect(onStepInvalid.mock.calls[0]?.[0]).toBe(0)
+    expect(onStepInvalid.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
+    expect(onStepInvalid.mock.calls[0]?.[2]).toBeUndefined()
+    expect(onStepComplete).not.toHaveBeenCalled()
     expect(onValueChange).not.toHaveBeenCalled()
     expect(item0.hasAttribute(StepperItemDataAttributes.invalid)).toBe(true)
     expect(t0.getAttribute('aria-invalid')).toBe('true')
@@ -335,40 +339,47 @@ describe('<Stepper.Root />', () => {
     fireEvent.click(screen.getByTestId('next'))
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(onValueChange.mock.calls[0]?.[0]).toBe(1)
+    expect(onStepComplete).toHaveBeenCalledTimes(1)
+    expect(onStepComplete.mock.calls[0]?.[0]).toBe(0)
+    expect(onStepComplete.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
+    expect(onStepComplete.mock.calls[0]?.[2]).toBe(false)
     expect(item0.hasAttribute(StepperItemDataAttributes.invalid)).toBe(false)
     expect(t0.getAttribute('aria-invalid')).toBeNull()
     expect(screen.getByText('Panel 1')).toBeTruthy()
 
-    // Moving backward skips validate
+    // Moving backward skips validateStep and onStepComplete
     valid = false
     fireEvent.click(screen.getByTestId('prev'))
-    expect(validate).toHaveBeenCalledTimes(2)
+    expect(validateStep).toHaveBeenCalledTimes(2)
+    expect(onStepComplete).toHaveBeenCalledTimes(1)
     expect(screen.getByText('Panel 0')).toBeTruthy()
   })
 
-  it('supports async validate, handles thrown/rejected errors, and ignores stale resolutions', async () => {
+  it('supports async validateStep, handles thrown/rejected errors, and ignores stale resolutions', async () => {
     let resolveFirst!: (val: boolean) => void
     let callCount = 0
-    const onValidationError =
+    const onStepInvalid =
       vi.fn<
         (value: StepperValue, details: StepperRootChangeEventDetails, error?: unknown) => void
       >()
 
-    const validate = vi.fn<(current: StepperValue, next: StepperValue) => Promise<boolean>>(() => {
-      callCount += 1
-      if (callCount === 1) {
-        return new Promise<boolean>((resolve) => {
-          resolveFirst = resolve
-        })
-      }
-      if (callCount === 2) {
-        return Promise.resolve(true)
-      }
-      return Promise.reject(new Error('Network error'))
-    })
+    const validateStep = vi.fn<(current: StepperValue, next: StepperValue) => Promise<boolean>>(
+      () => {
+        callCount += 1
+        if (callCount === 1) {
+          return new Promise<boolean>((resolve) => {
+            resolveFirst = resolve
+          })
+        }
+        if (callCount === 2) {
+          return Promise.resolve(true)
+        }
+        return Promise.reject(new Error('Network error'))
+      },
+    )
 
     render(() => (
-      <Stepper.Root defaultValue={0} validate={validate} onValidationError={onValidationError}>
+      <Stepper.Root defaultValue={0} validateStep={validateStep} onStepInvalid={onStepInvalid}>
         <Stepper.List>
           <Stepper.Item value={0} data-testid="item-0">
             <Stepper.Trigger data-testid="t-0">Step 1</Stepper.Trigger>
@@ -401,25 +412,26 @@ describe('<Stepper.Root />', () => {
     await Promise.resolve()
     await Promise.resolve()
     flush()
-    expect(onValidationError).not.toHaveBeenCalled()
+    expect(onStepInvalid).not.toHaveBeenCalled()
     expect(screen.getByText('Panel 1')).toBeTruthy()
 
-    // Rejected promise marks step 1 invalid and forwards error to onValidationError
+    // Rejected promise marks step 1 invalid and forwards error to onStepInvalid
     fireEvent.click(screen.getByTestId('next'))
     await Promise.resolve()
     await Promise.resolve()
     flush()
 
-    expect(onValidationError).toHaveBeenCalledTimes(1)
-    expect(onValidationError.mock.calls[0]?.[0]).toBe(1)
-    expect(onValidationError.mock.calls[0]?.[2]).toBeInstanceOf(Error)
+    expect(onStepInvalid).toHaveBeenCalledTimes(1)
+    expect(onStepInvalid.mock.calls[0]?.[0]).toBe(1)
+    expect(onStepInvalid.mock.calls[0]?.[2]).toBeInstanceOf(Error)
     expect(screen.getByTestId('item-1').hasAttribute(StepperItemDataAttributes.invalid)).toBe(true)
     expect(screen.getByText('Panel 1')).toBeTruthy()
   })
 
-  it('supports canSkip and onSkip in linear mode and when validation fails on skippable steps', () => {
-    const onSkip = vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails) => void>()
-    const onValidationError =
+  it('supports canSkipStep and onStepComplete in linear mode and when validation fails on skippable steps', () => {
+    const onStepComplete =
+      vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails, skip: boolean) => void>()
+    const onStepInvalid =
       vi.fn<
         (value: StepperValue, details: StepperRootChangeEventDetails, error?: unknown) => void
       >()
@@ -428,10 +440,10 @@ describe('<Stepper.Root />', () => {
       <Stepper.Root
         defaultValue={0}
         linear
-        canSkip={(step) => step === 1}
-        validate={(current) => current !== 1}
-        onSkip={onSkip}
-        onValidationError={onValidationError}
+        canSkipStep={(step) => step === 1}
+        validateStep={(current) => current !== 1}
+        onStepComplete={onStepComplete}
+        onStepInvalid={onStepInvalid}
       >
         <Stepper.List>
           <Stepper.Item value={0} data-testid="item-0">
@@ -460,35 +472,40 @@ describe('<Stepper.Root />', () => {
     // Step 2 is blocked while on non-skippable step 0
     expect(t2.getAttribute('aria-disabled')).toBe('true')
 
-    // Advance to skippable step 1
+    // Advance to skippable step 1 (completes step 0 normally with skip=false)
     fireEvent.click(screen.getByTestId('next'))
     expect(screen.getByText('Panel 1')).toBeTruthy()
+    expect(onStepComplete).toHaveBeenCalledTimes(1)
+    expect(onStepComplete.mock.calls[0]?.[0]).toBe(0)
+    expect(onStepComplete.mock.calls[0]?.[2]).toBe(false)
     // Now step 2 is unblocked in linear mode because step 1 is skippable
     expect(t2.getAttribute('aria-disabled')).toBeNull()
 
-    // Advancing from step 1 fails validate(), but step 1 is skippable so onSkip fires instead of onValidationError
+    // Advancing from step 1 fails validateStep(), but step 1 is skippable so onStepComplete fires with skip=true instead of onStepInvalid
     fireEvent.click(screen.getByTestId('next'))
-    expect(onValidationError).not.toHaveBeenCalled()
-    expect(onSkip).toHaveBeenCalledTimes(1)
-    expect(onSkip.mock.calls[0]?.[0]).toBe(1)
-    expect(onSkip.mock.calls[0]?.[1]?.reason).toBe(REASONS.triggerPress)
+    expect(onStepInvalid).not.toHaveBeenCalled()
+    expect(onStepComplete).toHaveBeenCalledTimes(2)
+    expect(onStepComplete.mock.calls[1]?.[0]).toBe(1)
+    expect(onStepComplete.mock.calls[1]?.[1]?.reason).toBe(REASONS.triggerPress)
+    expect(onStepComplete.mock.calls[1]?.[2]).toBe(true)
     expect(screen.getByText('Panel 2')).toBeTruthy()
   })
 
-  it('fires onSkip for skipped intermediate steps and respects eventDetails.cancel()', () => {
+  it('fires onStepComplete for skipped intermediate steps and respects eventDetails.cancel()', () => {
     let cancelNext = true
-    const onSkip = vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails) => void>()
+    const onStepComplete =
+      vi.fn<(value: StepperValue, details: StepperRootChangeEventDetails, skip: boolean) => void>()
 
     render(() => (
       <Stepper.Root
         defaultValue={0}
-        canSkip={(step) => step === 1}
+        canSkipStep={(step) => step === 1}
         onValueChange={(_next, details) => {
           if (cancelNext) {
             details.cancel()
           }
         }}
-        onSkip={onSkip}
+        onStepComplete={onStepComplete}
       >
         <Stepper.List>
           <Stepper.Item value={0}>
@@ -506,16 +523,19 @@ describe('<Stepper.Root />', () => {
       </Stepper.Root>
     ))
 
-    // Jumping over step 1 while onValueChange cancels must not fire onSkip
+    // Jumping over step 1 while onValueChange cancels must not fire onStepComplete
     fireEvent.click(screen.getByTestId('t-2'))
-    expect(onSkip).not.toHaveBeenCalled()
+    expect(onStepComplete).not.toHaveBeenCalled()
     expect(screen.getByText('Panel 0')).toBeTruthy()
 
-    // Allowing transition fires onSkip for intermediate step 1
+    // Allowing transition fires onStepComplete for step 0 (skip=false) and intermediate step 1 (skip=true)
     cancelNext = false
     fireEvent.click(screen.getByTestId('t-2'))
-    expect(onSkip).toHaveBeenCalledTimes(1)
-    expect(onSkip.mock.calls[0]?.[0]).toBe(1)
+    expect(onStepComplete).toHaveBeenCalledTimes(2)
+    expect(onStepComplete.mock.calls[0]?.[0]).toBe(0)
+    expect(onStepComplete.mock.calls[0]?.[2]).toBe(false)
+    expect(onStepComplete.mock.calls[1]?.[0]).toBe(1)
+    expect(onStepComplete.mock.calls[1]?.[2]).toBe(true)
     expect(screen.getByText('Panel 2')).toBeTruthy()
   })
 

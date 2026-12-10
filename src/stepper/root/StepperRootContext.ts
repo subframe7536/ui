@@ -57,11 +57,11 @@ export interface StepperRootContextValue {
    */
   activateOnFocus: Accessor<boolean>
   /**
-   * Returns whether a step is currently marked invalid by `Stepper.Root`'s `validate` callback.
+   * Returns whether a step is currently marked invalid by `Stepper.Root`'s `validateStep` callback.
    */
   isStepInvalid: (stepValue: StepperValue) => boolean
   /**
-   * Returns whether a step can be skipped according to `Stepper.Root`'s `canSkip` predicate.
+   * Returns whether a step can be skipped according to `Stepper.Root`'s `canSkipStep` predicate.
    */
   isStepSkippable: (stepValue: StepperValue) => boolean
   /**

@@ -32,7 +32,7 @@ export interface StepperItemState extends Record<string, unknown> {
    */
   invalid: boolean
   /**
-   * Whether the step can be skipped according to `Stepper.Root`'s `canSkip` predicate.
+   * Whether the step can be skipped according to `Stepper.Root`'s `canSkipStep` predicate.
    */
   skippable: boolean
   /**
@@ -65,7 +65,7 @@ export interface StepperItemProps extends Omit<
   completed?: boolean | undefined
   /**
    * Explicitly overrides whether this step is in an invalid / error state.
-   * When omitted, reflects validation errors tracked by `Stepper.Root`'s `validate` callback.
+   * When omitted, reflects validation errors tracked by `Stepper.Root`'s `validateStep` callback.
    */
   invalid?: boolean | undefined
 }

@@ -31,7 +31,7 @@ export interface StepperItemContextValue {
    */
   invalid: Accessor<boolean>
   /**
-   * Whether the step can be skipped according to `Stepper.Root`'s `canSkip` predicate.
+   * Whether the step can be skipped according to `Stepper.Root`'s `canSkipStep` predicate.
    */
   skippable: Accessor<boolean>
   /**

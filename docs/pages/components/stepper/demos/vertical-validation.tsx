@@ -16,13 +16,13 @@ export function StepperVerticalValidationDemo() {
         setError(null)
         setStep(nextValue)
       }}
-      validate={(currentValue) => {
+      validateStep={(currentValue) => {
         if (currentValue === 0) {
           return email().includes('@')
         }
         return true
       }}
-      onValidationError={() => {
+      onStepInvalid={() => {
         setError('Enter a valid email address before continuing.')
       }}
       class="w-full max-w-md space-y-4"
