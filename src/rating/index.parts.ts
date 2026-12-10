@@ -1,0 +1,6 @@
+export { RatingRoot as Root } from './root/RatingRoot'
+export { RatingLabel as Label } from './label/RatingLabel'
+export { RatingControl as Control } from './control/RatingControl'
+export { RatingItem as Item } from './item/RatingItem'
+export { RatingItemIndicator as ItemIndicator } from './item-indicator/RatingItemIndicator'
+export { RatingValue as Value } from './value/RatingValue'

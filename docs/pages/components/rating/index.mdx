@@ -1,0 +1,92 @@
+---
+title: Rating
+description: A headless star rating primitive with half-unit precision, hover preview, keyboard navigation, and form integration.
+section: Components
+package: '@subf/ui/rating'
+---
+
+import { RatingBasicDemo } from './demos/basic'
+import { RatingClearDemo } from './demos/clear'
+import { RatingFormDemo } from './demos/form'
+import { RatingHalfDemo } from './demos/half'
+
+> **Note:** Rating is currently in preview. Its API may change before it becomes stable.
+
+<Demo preview={<RatingBasicDemo />} title="Rating.tsx" />
+
+## Usage guidelines
+
+- **Accessible naming**: Use `Rating.Label` or wrap `Rating.Root` inside `Field.Root` with `Field.Label` so `Rating.Control` receives an automatic `aria-labelledby` association. For standalone read-only displays without a visible label, provide `aria-label` on `Rating.Control`.
+- **Half-star precision**: Enable `allowHalf` to support `0.5` increments via pointer position (RTL- and orientation-aware) and keyboard arrow stepping. Style full and half states with `data-filled` and `data-half`.
+- **Clearing ratings**: Enable `allowClear` to let users reset the rating back to `0` by clicking the currently selected value or pressing `Backspace`, `Delete`, or `0`.
+- **Form submission & reset**: Pass `name` (or nest inside `Field.Root` with `name`) to submit the selected rating via the built-in hidden input and restore `defaultValue` on native `<form>` reset.
+
+## Anatomy
+
+Import the component parts and compose them inside `Rating.Root`:
+
+```tsx title="Anatomy"
+import { Rating } from '@subf/ui/rating'
+
+export default () => (
+  <Rating.Root defaultValue={3} count={5}>
+    <Rating.Label>Rating</Rating.Label>
+    <Rating.Control>
+      {[1, 2, 3, 4, 5].map((index) => (
+        <Rating.Item index={index}>
+          <Rating.ItemIndicator>★</Rating.ItemIndicator>
+        </Rating.Item>
+      ))}
+    </Rating.Control>
+    <Rating.Value />
+  </Rating.Root>
+)
+```
+
+## Examples
+
+### Half-star precision
+
+Enable `allowHalf` for `0.5` increments with controlled `value` and `hoverValue` preview.
+
+<Demo preview={<RatingHalfDemo />} title="RatingHalf.tsx" />
+
+### Clearable rating
+
+Enable `allowClear` to let users reset the rating to `0` by clicking the currently selected star again or pressing `Backspace`, `Delete`, or `0`.
+
+<Demo preview={<RatingClearDemo />} title="RatingClear.tsx" />
+
+### Read-only and form integration
+
+Use `readOnly` for static rating summaries, or integrate `Rating.Root` with `Field` and `Form` for native form submission and reset.
+
+<Demo preview={<RatingFormDemo />} title="RatingForm.tsx" />
+
+## API reference
+
+import { TypesRating } from './types'
+
+### Root
+
+<TypesRating.Root />
+
+### Label
+
+<TypesRating.Label />
+
+### Control
+
+<TypesRating.Control />
+
+### Item
+
+<TypesRating.Item />
+
+### ItemIndicator
+
+<TypesRating.ItemIndicator />
+
+### Value
+
+<TypesRating.Value />

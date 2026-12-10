@@ -72,6 +72,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Preview Card', href: '/components/preview-card' },
       { title: 'Progress', href: '/components/progress' },
       { title: 'Radio Group', href: '/components/radio-group' },
+      { title: 'Rating', href: '/components/rating', badge: 'Preview' },
       { title: 'Resizable', href: '/components/resizable', badge: 'Preview' },
       { title: 'Scroll Area', href: '/components/scroll-area' },
       { title: 'Select', href: '/components/select' },

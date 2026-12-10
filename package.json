@@ -129,6 +129,9 @@
       "radio-group": [
         "./dist/radio-group.d.mts"
       ],
+      "rating": [
+        "./dist/rating.d.mts"
+      ],
       "resizable": [
         "./dist/resizable.d.mts"
       ],
@@ -343,6 +346,11 @@
       "types": "./dist/radio-group.d.mts",
       "solid": "./dist/radio-group.jsx",
       "default": "./dist/radio-group.mjs"
+    },
+    "./rating": {
+      "types": "./dist/rating.d.mts",
+      "solid": "./dist/rating.jsx",
+      "default": "./dist/rating.mjs"
     },
     "./resizable": {
       "types": "./dist/resizable.d.mts",

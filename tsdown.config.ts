@@ -37,6 +37,7 @@ const componentEntries = {
   progress: './src/progress/index.ts',
   radio: './src/radio/index.ts',
   'radio-group': './src/radio-group/index.ts',
+  rating: './src/rating/index.ts',
   resizable: './src/resizable/index.ts',
   'scroll-area': './src/scroll-area/index.ts',
   select: './src/select/index.ts',
