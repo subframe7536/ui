@@ -925,10 +925,11 @@ import {
   createSignal,
   createStore,
   flush,
-  onCleanup,
   onSettled,
   reconcile,
 } from 'solid-js'
+
+type DemoVirtualizer = ReturnType<typeof createVirtualizer>
 
 interface VirtualNode {
   id: string
@@ -947,7 +948,7 @@ const GROUPS: Array<VirtualNode> = Array.from({ length: 200 }, (_, group) => ({
 
 export function TreeVirtualizedDemo(): JSX.Element {
   const [scrollElement, setScrollElement] = createSignal<HTMLDivElement | null>(null)
-  let virtualizer: ReturnType<typeof createVirtualizer> | null = null
+  let virtualizer: DemoVirtualizer | null = null
 
   return (
     <div class="w-full max-w-xs space-y-2">
@@ -964,79 +965,90 @@ export function TreeVirtualizedDemo(): JSX.Element {
         }}
         class="h-72 overflow-auto border border-neutral-200 p-1 text-sm text-neutral-900 select-none dark:border-neutral-800 dark:text-neutral-100"
       >
-        {(() => {
-          const flattened = createMemo(() => Tree.useFlattenedItems<VirtualNode>())
-          const treeVirtualizer = createVirtualizer({
-            count: () => flattened().length,
-            getScrollElement: scrollElement,
-            estimateSize: () => 28,
-            overscan: 8,
-          })
-          virtualizer = treeVirtualizer
-          onCleanup(() => {
-            if (virtualizer === treeVirtualizer) {
-              virtualizer = null
-            }
-          })
-
-          return (
-            <div
-              role="presentation"
-              class="relative w-full"
-              style={{ height: `${treeVirtualizer.totalSize()}px` }}
-            >
-              <For each={treeVirtualizer.virtualItems}>
-                {(virtualItem) => {
-                  const item = () => flattened()[virtualItem.index]
-                  return (
-                    <Show when={item()}>
-                      {(resolvedItem) => (
-                        <Tree.Item
-                          item={resolvedItem()}
-                          data-index={virtualItem.index}
-                          ref={treeVirtualizer.measureElement}
-                          class="outline-none"
-                          style={{
-                            position: 'absolute',
-                            top: '0px',
-                            left: '0px',
-                            width: '100%',
-                            height: `${virtualItem.size}px`,
-                            transform: `translateY(${virtualItem.start}px)`,
-                          }}
-                        >
-                          <Tree.ItemRow class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
-                            <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
-                            <Tree.ItemIndicator class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
-                              <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
-                            </Tree.ItemIndicator>
-                            <Switch
-                              fallback={
-                                <FileIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
-                              }
-                            >
-                              <Match when={!resolvedItem().leaf && resolvedItem().open}>
-                                <FolderOpenIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
-                              </Match>
-                              <Match when={!resolvedItem().leaf}>
-                                <FolderIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
-                              </Match>
-                            </Switch>
-                            <Tree.ItemLabel class="ml-1.5 truncate" />
-                          </Tree.ItemRow>
-                        </Tree.Item>
-                      )}
-                    </Show>
-                  )
-                }}
-              </For>
-            </div>
-          )
-        })()}
+        <VirtualizedTreeBody
+          scrollElement={scrollElement}
+          onVirtualizer={(v) => {
+            virtualizer = v
+          }}
+        />
       </Tree.Root>
       <p class="text-xs text-neutral-500 dark:text-neutral-400">
         Expand any group to flatten its 50 children into the same virtualized list.
       </p>
+    </div>
+  )
+}
+
+function VirtualizedTreeBody(props: {
+  scrollElement: () => HTMLDivElement | null
+  onVirtualizer: (virtualizer: DemoVirtualizer | null) => void
+}) {
+  const flattened = createMemo(() => Tree.useFlattenedItems<VirtualNode>())
+
+  const virtualizer = createVirtualizer({
+    count: () => flattened().length,
+    getScrollElement: () => props.scrollElement(),
+    estimateSize: () => 28,
+    overscan: 8,
+  })
+
+  createEffect(
+    () => props.onVirtualizer,
+    (onVirtualizer) => {
+      onVirtualizer(virtualizer)
+      return () => {
+        onVirtualizer(null)
+      }
+    },
+  )
+
+  return (
+    <div
+      role="presentation"
+      class="relative w-full"
+      style={{ height: `${virtualizer.totalSize()}px` }}
+    >
+      <For each={virtualizer.virtualItems}>
+        {(virtualItem) => {
+          const item = () => flattened()[virtualItem.index]
+          return (
+            <Show when={item()}>
+              {(resolvedItem) => (
+                <Tree.Item
+                  item={resolvedItem()}
+                  data-index={virtualItem.index}
+                  ref={virtualizer.measureElement}
+                  class="outline-none"
+                  style={{
+                    position: 'absolute',
+                    top: '0px',
+                    left: '0px',
+                    width: '100%',
+                    height: `${virtualItem.size}px`,
+                    transform: `translateY(${virtualItem.start}px)`,
+                  }}
+                >
+                  <Tree.ItemRow class="flex h-7 w-full cursor-pointer items-center px-2 hover:bg-neutral-100 data-[selected]:bg-neutral-200 [:focus-visible>&]:outline-2 [:focus-visible>&]:-outline-offset-2 [:focus-visible>&]:outline-neutral-950 dark:hover:bg-neutral-800 dark:data-[selected]:bg-neutral-700 dark:[:focus-visible>&]:outline-white">
+                    <Tree.IndentGuide class="inline-flex w-4 shrink-0 self-stretch items-stretch justify-center before:w-px before:bg-neutral-200 before:content-[''] dark:before:bg-neutral-800" />
+                    <Tree.ItemIndicator class="group inline-flex size-4 shrink-0 items-center justify-center text-neutral-500 data-[leaf]:invisible">
+                      <ChevronRightIcon class="size-3.5 transition-transform duration-100 group-data-[open]:rotate-90" />
+                    </Tree.ItemIndicator>
+                    <Switch fallback={<FileIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />}>
+                      <Match when={!resolvedItem().leaf && resolvedItem().open}>
+                        <FolderOpenIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                      </Match>
+                      <Match when={!resolvedItem().leaf}>
+                        <FolderIcon class="ml-1.5 size-4 shrink-0 text-neutral-500" />
+                      </Match>
+                    </Switch>
+                    <Tree.ItemLabel class="ml-1.5 truncate" />
+                  </Tree.ItemRow>
+                </Tree.Item>
+              )}
+            </Show>
+          )
+        }}
+      </For>
     </div>
   )
 }
