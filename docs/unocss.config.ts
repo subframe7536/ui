@@ -261,7 +261,18 @@ body {
 .demo-code-viewport[data-open] {
   max-height: min(65dvh, 36rem);
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
+.demo-code-viewport,
+.demo-code-viewport * {
+  scrollbar-width: none;
+}
+
+.demo-code-viewport::-webkit-scrollbar,
+.demo-code-viewport *::-webkit-scrollbar {
+  display: none;
 }
 
 .demo-code-viewport::after {

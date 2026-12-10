@@ -63,7 +63,7 @@ export function Demo(props: DemoProps): JSX.Element {
         <div class="demo-code-container relative flex flex-col bg-(--gray-s1)">
           <div
             data-open={open() ? '' : undefined}
-            class={['demo-code-viewport docs-scroll', open() ? 'pb-12' : 'demo-code-collapsed']}
+            class={['demo-code-viewport', open() ? 'pb-12' : 'demo-code-collapsed']}
           >
             {props.children}
           </div>
