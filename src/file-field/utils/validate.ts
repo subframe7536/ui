@@ -77,6 +77,9 @@ export function matchesAccept(file: File, tokens: ReadonlyArray<string>): boolea
     return true
   }
   const fileType = file.type.toLowerCase()
+  if (fileType === 'application/x-moz-file') {
+    return true
+  }
   const fileName = file.name.toLowerCase()
 
   for (const token of tokens) {
@@ -109,6 +112,9 @@ export function matchesDraggedItemType(mimeType: string, tokens: ReadonlyArray<s
     return true
   }
   const normalizedType = mimeType.toLowerCase()
+  if (normalizedType === 'application/x-moz-file') {
+    return true
+  }
   let hasExtensionOnly = true
 
   for (const token of tokens) {
@@ -242,7 +248,7 @@ const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const
 /**
  * Formats a byte count into a human-readable file size string (e.g. `1.5 KB`, `2.25 MB`).
  */
-export function formatFileSize(bytes: number): string {
+export function formatFileSize(bytes: number, precision?: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) {
     return '0 B'
   }
@@ -251,6 +257,11 @@ export function formatFileSize(bytes: number): string {
     return `${Math.round(bytes)} B`
   }
   const value = bytes / 1024 ** unitIndex
-  const decimals = unitIndex === 1 ? 1 : 2
+  const decimals =
+    precision !== undefined && Number.isFinite(precision)
+      ? Math.max(0, Math.floor(precision))
+      : unitIndex === 1
+        ? 1
+        : 2
   return `${Number.parseFloat(value.toFixed(decimals))} ${SIZE_UNITS[unitIndex]}`
 }

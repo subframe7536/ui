@@ -15,6 +15,22 @@ import { matchesDraggedItemType } from '../utils/validate'
 
 const INTERACTIVE_SELECTOR = 'button,input,select,textarea,a[href],label,[role="button"]'
 
+function isDragEventWithFiles(event: DragEvent): boolean {
+  const dt = event.dataTransfer
+  if (!dt) {
+    return Boolean(event.target && 'files' in event.target)
+  }
+  if (dt.types && dt.types.length > 0) {
+    return Array.from(dt.types).some(
+      (type) => type === 'Files' || type === 'application/x-moz-file',
+    )
+  }
+  if (dt.items && dt.items.length > 0) {
+    return Array.from(dt.items).some((item) => item.kind === 'file')
+  }
+  return Boolean(dt.files && dt.files.length > 0)
+}
+
 export interface FileFieldDropzoneState extends Record<string, unknown> {
   /**
    * Whether files are currently being dragged over the dropzone.
@@ -148,7 +164,7 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
   }
 
   const handleDragEnter = (event: DragEvent): void => {
-    if (untrack(noDrag) || untrack(disabled) || untrack(readOnly)) {
+    if (untrack(noDrag) || untrack(disabled) || untrack(readOnly) || !isDragEventWithFiles(event)) {
       return
     }
     event.preventDefault()
@@ -160,18 +176,20 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
   }
 
   const handleDragOver = (event: DragEvent): void => {
-    if (untrack(noDrag) || untrack(disabled) || untrack(readOnly)) {
+    if (untrack(noDrag) || untrack(disabled) || untrack(readOnly) || !isDragEventWithFiles(event)) {
       return
     }
     event.preventDefault()
+    let isInvalid = untrack(dragInvalid)
     if (!untrack(dragging)) {
       dragDepth = Math.max(dragDepth, 1)
       const { valid, invalid } = evaluateDragValidity(event.dataTransfer)
+      isInvalid = invalid
       updateDragState(true, valid, invalid)
     }
     if (event.dataTransfer) {
       try {
-        event.dataTransfer.dropEffect = untrack(dragInvalid) ? 'none' : 'copy'
+        event.dataTransfer.dropEffect = isInvalid ? 'none' : 'copy'
       } catch {
         // Ignore read-only dataTransfer in simulated environments.
       }
@@ -179,7 +197,7 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
   }
 
   const handleDragLeave = (event: DragEvent): void => {
-    if (untrack(noDrag)) {
+    if (untrack(noDrag) || !isDragEventWithFiles(event)) {
       return
     }
     event.preventDefault()
@@ -191,6 +209,10 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
 
   const handleDrop = (event: DragEvent): void => {
     if (untrack(noDrag)) {
+      return
+    }
+    if (!isDragEventWithFiles(event)) {
+      resetDragState()
       return
     }
     event.preventDefault()
@@ -232,7 +254,7 @@ export function FileFieldDropzone(props: FileFieldDropzoneProps): JSX.Element {
   }
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (untrack(noClick) || untrack(disabled) || untrack(readOnly)) {
+    if (event.defaultPrevented || untrack(noClick) || untrack(disabled) || untrack(readOnly)) {
       return
     }
     if (event.target !== event.currentTarget) {

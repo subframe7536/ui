@@ -27,6 +27,10 @@ export interface FileFieldItemSizeProps extends BaseUIComponentProps<
   FileFieldItemSizeState
 > {
   /**
+   * Number of decimal places to display when formatting kilobytes and larger units.
+   */
+  precision?: number | undefined
+  /**
    * Custom formatter for converting the byte count into a display string.
    */
   format?: ((bytes: number) => string) | undefined
@@ -41,7 +45,8 @@ export function FileFieldItemSize(props: FileFieldItemSizeProps): JSX.Element {
   const item = useFileFieldItemContext()
 
   const size = (): number => item.file().size
-  const formattedSize = (): string => (props.format ? props.format(size()) : formatFileSize(size()))
+  const formattedSize = (): string =>
+    props.format ? props.format(size()) : formatFileSize(size(), props.precision)
   const disabled = (): boolean => root.state.disabled
 
   const state: FileFieldItemSizeState = {
@@ -56,7 +61,7 @@ export function FileFieldItemSize(props: FileFieldItemSizeProps): JSX.Element {
     },
   }
 
-  const rest = omit(props, 'format', 'children')
+  const rest = omit(props, 'precision', 'format', 'children')
 
   return (
     <Render defaultTag="span" state={state} data-disabled={disabled()} {...rest}>
