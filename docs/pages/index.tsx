@@ -133,9 +133,14 @@ export default function LandingPage(): JSX.Element {
         <GridNode class="-bottom-1 -left-1" />
         <GridNode class="-bottom-1 -right-1" />
 
-        <div class="relative flex min-w-0 items-center gap-3 border-b border-(--color-border) px-6 py-3.5 md:col-span-7 md:border-b-0 md:border-r">
+        <div class="relative flex min-w-0 items-center gap-3 border-b border-(--color-border) px-6 py-3.5 md:col-span-6 md:border-b-0 md:border-r">
           <GridNode class="hidden md:block -bottom-1 -right-1" />
           <GridNode class="hidden md:block -top-1 -right-1" />
+
+          <span class="hidden shrink-0 items-center gap-1.5 border-r border-(--color-border) pr-3.5 font-mono text-xs uppercase tracking-wider text-(--gray-t1) select-none xl:inline-flex">
+            <span class="i-lucide:terminal size-3.5" />
+            <span>Install</span>
+          </span>
 
           <div class="docs-scroll min-w-0 flex-1 overflow-x-auto font-mono text-sm leading-5 text-(--color-foreground)">
             <code class="whitespace-nowrap">
@@ -149,15 +154,18 @@ export default function LandingPage(): JSX.Element {
             onClick={handleCopy}
             aria-label={copied() ? 'Copied install command' : 'Copy install command'}
             title={copied() ? 'Copied' : 'Copy install command'}
-            class="docs-ghost-icon-btn shrink-0"
+            class="docs-ghost-btn shrink-0"
           >
             <span
-              class={copied() ? 'i-lucide:check size-4 text-(--green-t1)' : 'i-lucide:copy size-4'}
+              class={
+                copied() ? 'i-lucide:check size-3.5 text-(--green-t1)' : 'i-lucide:copy size-3.5'
+              }
             />
+            <span class="hidden text-xs sm:inline">{copied() ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
 
-        <div class="grid min-w-0 grid-cols-3 text-center md:col-span-5">
+        <div class="grid min-w-0 grid-cols-3 text-center md:col-span-6">
           <div class="flex flex-col items-center justify-center border-r border-(--color-border) px-3 py-4">
             <div class="font-mono text-base font-semibold text-(--color-foreground)">ARIA</div>
             <div class="mt-0.5 text-xs text-(--gray-t1)">Accessible</div>
