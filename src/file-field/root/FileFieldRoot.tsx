@@ -312,7 +312,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     const message = props.getAnnouncement
       ? props.getAnnouncement(event)
       : defaultGetAnnouncement(event)
-    if (message == null) {
+    if (message === null || message === undefined) {
       return
     }
     setAnnouncementEvent(event)
