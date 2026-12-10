@@ -1,9 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
+import { invokeRef } from '../../internals/element-ref'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import { useSetFieldFocused } from '../../internals/field-root-context'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -70,10 +71,10 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     },
   )
 
-  const index = (): number => {
+  const index = createMemo<number>(() => {
     const idx = root.getInputIndex(slotItem)
     return idx >= 0 ? idx : 0
-  }
+  })
 
   const setFocused = useSetFieldFocused(() => root.state.disabled, inputElement, root.setFocused)
 
@@ -83,7 +84,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   // and committed once on `compositionend`.
   const [composingValue, setComposingValue] = createSignal<string | null>(null)
 
-  const slotValue = (): string => root.state.value[index()] ?? ''
+  const slotValue = createMemo<string>(() => root.state.value[index()] ?? '')
   const displayedValue = (): string => composingValue() ?? slotValue()
   const inputState: OTPFieldInputState = mergeGetterState(root.state, {
     get value() {
@@ -153,17 +154,15 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       return
     }
 
-    const committedValue = root.setValue(
+    root.setValue(
       nextValue,
       createChangeEventDetails(reason, event),
       Math.min(currentIndex + nextDigits.length, currentLength - 1),
     )
 
-    if (committedValue === undefined || committedValue === null) {
-      const restored = untrack(slotValue)
-      if (event.currentTarget.value !== restored) {
-        event.currentTarget.value = restored
-      }
+    const resolved = untrack(slotValue)
+    if (event.currentTarget.value !== resolved) {
+      event.currentTarget.value = resolved
     }
   }
 
@@ -377,6 +376,65 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     commitValue(rawValue, OTP_INPUT_PASTE_REASON, event)
   }
 
+  const assignInputRef = (el: HTMLInputElement): void => {
+    invokeRef(props.ref, el)
+    setInputElement(el)
+  }
+
+  const onSlotMouseDown = (
+    event: MouseEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onMouseDown as any, handleMouseDown)
+  }
+
+  const onSlotFocus = (
+    event: FocusEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocus as any, handleFocus)
+  }
+
+  const onSlotBlur = (
+    event: FocusEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onBlur as any, handleBlur)
+  }
+
+  const onSlotCompositionStart = (
+    event: CompositionEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onCompositionStart as any, handleCompositionStart)
+  }
+
+  const onSlotCompositionEnd = (
+    event: CompositionEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onCompositionEnd as any, handleCompositionEnd)
+  }
+
+  const onSlotInput = (
+    event: InputEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onInput as any, handleInputOrChange)
+  }
+
+  const onSlotChange = (
+    event: Event & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onChange as any, handleInputOrChange)
+  }
+
+  const onSlotKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onKeyDown as any, handleKeyDown)
+  }
+
+  const onSlotPaste = (
+    event: ClipboardEvent & { currentTarget: HTMLInputElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onPaste as any, handlePaste)
+  }
+
   const rest = omit(
     props,
     'ref',
@@ -406,7 +464,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       spellcheck="false"
       enterkeyhint={index() === root.length() - 1 ? 'done' : 'next'}
       maxlength={index() === 0 ? root.length() : undefined}
-      tabindex={root.activeIndex() === index() ? 0 : -1}
+      tabindex={root.isActiveSlot(index()) ? 0 : -1}
       disabled={root.state.disabled}
       form={root.form()}
       pattern={root.pattern()}
@@ -428,16 +486,16 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
       data-dirty={inputState.dirty}
       data-focused={inputState.focused}
       {...rest}
-      ref={[props.ref, (el) => setInputElement(el as HTMLInputElement)]}
-      onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
-      onFocus={composeHandlers(props.onFocus as any, handleFocus)}
-      onBlur={composeHandlers(props.onBlur as any, handleBlur)}
-      onCompositionStart={composeHandlers(props.onCompositionStart, handleCompositionStart)}
-      onCompositionEnd={composeHandlers(props.onCompositionEnd, handleCompositionEnd)}
-      onInput={composeHandlers(props.onInput as any, handleInputOrChange)}
-      onChange={composeHandlers(props.onChange as any, handleInputOrChange)}
-      onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
-      onPaste={composeHandlers(props.onPaste, handlePaste)}
+      ref={assignInputRef}
+      onMouseDown={onSlotMouseDown}
+      onFocus={onSlotFocus}
+      onBlur={onSlotBlur}
+      onCompositionStart={onSlotCompositionStart}
+      onCompositionEnd={onSlotCompositionEnd}
+      onInput={onSlotInput}
+      onChange={onSlotChange}
+      onKeyDown={onSlotKeyDown}
+      onPaste={onSlotPaste}
     />
   )
 }

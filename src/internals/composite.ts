@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js'
-import { createMemo, createSignal, latest, untrack } from 'solid-js'
+import { createMemo, createProjection, createSignal, latest, untrack } from 'solid-js'
 
 import type { TextDirection } from './direction-context'
 import { focusWithoutScrolling } from './overlay/focus'
@@ -356,6 +356,42 @@ export function createCompositeNavigation<T extends CompositeItem>(
     return -1
   })
 
+  const itemIds = new WeakMap<T, number>()
+  let nextItemId = 1
+  const getItemId = (item: T): number => {
+    let id = itemIds.get(item)
+    if (id === undefined) {
+      id = nextItemId
+      nextItemId += 1
+      itemIds.set(item, id)
+    }
+    return id
+  }
+
+  const activeTabStopId = createMemo<number | undefined>(() => {
+    const list = collection.items()
+    const current = activeIndex()
+    if (current >= 0 && current < list.length && !list[current]?.disabled?.()) {
+      const activeItem = list[current]
+      return activeItem ? getItemId(activeItem) : undefined
+    }
+    const first = firstEnabledIndex()
+    const fallbackItem = first >= 0 ? list[first] : undefined
+    return fallbackItem ? getItemId(fallbackItem) : undefined
+  })
+
+  let previousActiveTabStopId: number | undefined
+  const activeTabStopMap = createProjection<Record<number, boolean>>((draft) => {
+    const next = activeTabStopId()
+    if (previousActiveTabStopId !== undefined && previousActiveTabStopId !== next) {
+      delete draft[previousActiveTabStopId]
+    }
+    if (next !== undefined) {
+      draft[next] = true
+    }
+    previousActiveTabStopId = next
+  }, {})
+
   const setActiveIndex = (index: number): void => {
     setOverrideState({ index, forDefault: untrack(defaultIndex) })
     const currentItems = untrack(() => latest(collection.items))
@@ -366,16 +402,7 @@ export function createCompositeNavigation<T extends CompositeItem>(
     if (item.disabled?.()) {
       return -1
     }
-    const list = collection.items()
-    const index = list.indexOf(item)
-    if (index === -1) {
-      return -1
-    }
-    const current = activeIndex()
-    if (current >= 0 && current < list.length && !list[current]?.disabled?.()) {
-      return current === index ? 0 : -1
-    }
-    return firstEnabledIndex() === index ? 0 : -1
+    return activeTabStopMap[getItemId(item)] === true ? 0 : -1
   }
 
   function handleKeyDown(event: KeyboardEvent): boolean {

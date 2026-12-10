@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { createEffect, untrack } from 'solid-js'
+import { createEffect, onCleanup, untrack } from 'solid-js'
 
 import { createContextProvider } from './create-context-provider'
 import { useFormContext } from './form-context'
@@ -402,6 +402,9 @@ export function useSetFieldFocused(
   onFocusedChange?: ((focused: boolean) => void) | undefined,
 ): (focused: boolean) => void {
   const fieldCtx = useFieldRootContext()
+  if (fieldCtx.hasProvider === false && !onFocusedChange) {
+    return NOOP
+  }
   const { setFocused } = fieldCtx
   let localFocusOwner: unknown
   const getFocusOwner = () =>
@@ -529,6 +532,12 @@ export interface UseRegisterFieldControlOptions {
  */
 export function useRegisterFieldControl(options: UseRegisterFieldControlOptions): void {
   const field = options.field ?? useFieldRootContext(true)
+  if (field.hasProvider === false) {
+    if (options.onCleanup) {
+      onCleanup(options.onCleanup)
+    }
+    return
+  }
   const controlSource = Symbol('field-control')
 
   createEffect(
@@ -584,6 +593,16 @@ export interface CreateFieldValueSyncOptions<T> {
 export function createFieldValueSync<T>(options: CreateFieldValueSyncOptions<T>): void {
   const field = options.field ?? useFieldRootContext(true)
   const form = useFormContext()
+  const hasCustomValidation =
+    options.validation !== undefined && options.validation !== DEFAULT_FIELD_ROOT_CONTEXT.validation
+  if (
+    field.hasProvider === false &&
+    form.hasProvider === false &&
+    !options.onValueUpdated &&
+    !hasCustomValidation
+  ) {
+    return
+  }
 
   if (options.isFilled) {
     createEffect(
@@ -631,6 +650,19 @@ export function resolveFieldAriaProps<TInvalid = JSX.AriaAttributes['aria-invali
   ariaInvalid: () => TInvalid | 'true' | undefined
   ariaDescribedBy: () => string | undefined
 } {
+  if (options.validation === DEFAULT_FIELD_ROOT_CONTEXT.validation) {
+    const ariaInvalid = (): TInvalid | 'true' | undefined => {
+      const ext = options.externalAriaInvalid()
+      if (ext !== undefined) {
+        return ((ext as unknown) === true ? 'true' : ext) as TInvalid | 'true' | undefined
+      }
+      return options.stateInvalid() && !options.disabled() ? 'true' : undefined
+    }
+    const ariaDescribedBy = (): string | undefined =>
+      options.getAriaDescribedBy(options.externalAriaDescribedBy())
+    return { ariaInvalid, ariaDescribedBy }
+  }
+
   const validationProps = () =>
     options.validation.getValidationProps(options.disabled(), {
       'aria-invalid': options.externalAriaInvalid(),

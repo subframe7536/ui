@@ -1,12 +1,20 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack, Show } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createProjection,
+  createSignal,
+  omit,
+  untrack,
+  Show,
+} from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { useDirection } from '../../internals/direction-context'
 import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../../internals/event-details'
-import { composeHandlers } from '../../internals/events'
+import { invokeHandlers } from '../../internals/events'
 import {
   bindActionsRef,
   createFieldValueSync,
@@ -59,6 +67,7 @@ import {
 import type {
   CalendarDate,
   CalendarDateRange,
+  CalendarMonthGrid,
   CalendarNavigationStep,
   CalendarSelectionMode,
   CalendarView,
@@ -128,6 +137,27 @@ function getInitialAnchorDate(
     return (value as CalendarDateRange).start
   }
   return fallbackToday
+}
+
+function cloneCalendarDate(date: CalendarDate): CalendarDate {
+  return { year: date.year, month: date.month, day: date.day }
+}
+
+interface MutableCalendarDate {
+  year: number
+  month: number
+  day: number
+}
+
+interface MutableCalendarWeek {
+  weekNumber: number
+  days: Array<MutableCalendarDate>
+}
+
+interface MutableCalendarMonthGrid {
+  year: number
+  month: number
+  weeks: Array<MutableCalendarWeek>
 }
 
 function getCellKey(view: CalendarView, date: CalendarDate): string {
@@ -472,6 +502,8 @@ export type CalendarRootProps =
  * keyboard navigation, localization, and form/field integration.
  * Renders a `<div>` element.
  */
+const toDayKey = (date: CalendarDate): string => `${date.year}-${date.month}-${date.day}`
+
 export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   const rest = omit(
     props as CalendarRootBaseProps & Record<string, unknown>,
@@ -635,9 +667,58 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     equals: isSameDay,
   })
 
-  const months = createMemo(() =>
-    buildVisibleMonths(visibleMonth(), numberOfMonths(), weekStartsOn(), fixedWeeks()),
-  )
+  const monthsStore = createProjection<Array<MutableCalendarMonthGrid>>((draft) => {
+    const nextMonths = buildVisibleMonths(
+      visibleMonth(),
+      numberOfMonths(),
+      weekStartsOn(),
+      fixedWeeks(),
+    )
+    for (let m = 0; m < nextMonths.length; m += 1) {
+      const srcMonth = nextMonths[m]!
+      const dstMonth = draft[m]
+      if (!dstMonth) {
+        draft[m] = srcMonth as MutableCalendarMonthGrid
+        continue
+      }
+      dstMonth.year = srcMonth.year
+      dstMonth.month = srcMonth.month
+      const dstWeeks = dstMonth.weeks
+      const srcWeeks = srcMonth.weeks
+      for (let w = 0; w < srcWeeks.length; w += 1) {
+        const srcWeek = srcWeeks[w]!
+        const dstWeek = dstWeeks[w]
+        if (!dstWeek) {
+          dstWeeks[w] = srcWeek as MutableCalendarWeek
+          continue
+        }
+        dstWeek.weekNumber = srcWeek.weekNumber
+        const dstDays = dstWeek.days
+        const srcDays = srcWeek.days
+        for (let d = 0; d < srcDays.length; d += 1) {
+          const srcDay = srcDays[d]!
+          const dstDay = dstDays[d]
+          if (!dstDay) {
+            dstDays[d] = srcDay as MutableCalendarDate
+            continue
+          }
+          dstDay.year = srcDay.year
+          dstDay.month = srcDay.month
+          dstDay.day = srcDay.day
+        }
+        if (dstDays.length !== srcDays.length) {
+          dstDays.length = srcDays.length
+        }
+      }
+      if (dstWeeks.length !== srcWeeks.length) {
+        dstWeeks.length = srcWeeks.length
+      }
+    }
+    if (draft.length !== nextMonths.length) {
+      draft.length = nextMonths.length
+    }
+  }, [])
+  const months = (): ReadonlyArray<CalendarMonthGrid> => monthsStore
 
   const weekdays = createMemo(() => getWeekdays(locale(), weekStartsOn()))
 
@@ -720,12 +801,36 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     return false
   }
 
+  let prevFocusedDayKey: string | undefined
+  const focusedDayMap = createProjection<Record<string, boolean>>((draft) => {
+    const next = toDayKey(focusedDate())
+    if (prevFocusedDayKey !== undefined && prevFocusedDayKey !== next) {
+      delete draft[prevFocusedDayKey]
+    }
+    draft[next] = true
+    prevFocusedDayKey = next
+  }, {})
+
+  const isDateFocused = (date: CalendarDate): boolean => focusedDayMap[toDayKey(date)] === true
+
+  let prevSelectedSingleKey: string | undefined
+  const selectedSingleDayMap = createProjection<Record<string, boolean>>((draft) => {
+    const next = mode() === 'single' && value() ? toDayKey(value() as CalendarDate) : undefined
+    if (prevSelectedSingleKey !== undefined && prevSelectedSingleKey !== next) {
+      delete draft[prevSelectedSingleKey]
+    }
+    if (next !== undefined) {
+      draft[next] = true
+    }
+    prevSelectedSingleKey = next
+  }, {})
+
   const isDateSelected = (date: CalendarDate): boolean => {
-    const current = value()
     const currentMode = mode()
     if (currentMode === 'single') {
-      return isSameDay(current as CalendarDate | null, date)
+      return selectedSingleDayMap[toDayKey(date)] === true
     }
+    const current = value()
     if (currentMode === 'multiple') {
       const arr = current as ReadonlyArray<CalendarDate>
       return arr.some((item) => isSameDay(item, date))
@@ -931,7 +1036,7 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
       reason?: CalendarRootChangeEventReason
     },
   ): void => {
-    const clamped = clampCalendarDate(nextDate, minDate(), maxDate())
+    const clamped = cloneCalendarDate(clampCalendarDate(nextDate, minDate(), maxDate()))
     const reason =
       options?.reason ??
       (options?.event instanceof KeyboardEvent ? REASONS.keyboard : REASONS.imperativeAction)
@@ -1034,10 +1139,11 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     return false
   }
 
-  const selectDate = (date: CalendarDate, event?: Event, trigger?: Element): void => {
+  const selectDate = (rawDate: CalendarDate, event?: Event, trigger?: Element): void => {
     if (disabled() || readOnly()) {
       return
     }
+    const date = cloneCalendarDate(rawDate)
     if (isDateDisabled(date) || isDateUnavailable(date)) {
       return
     }
@@ -1149,13 +1255,14 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   }
 
   const navigateToMonth = (ym: CalendarYearMonth, event?: Event, trigger?: Element): void => {
+    const target: CalendarYearMonth = { year: ym.year, month: ym.month }
     const reason = event ? REASONS.triggerPress : REASONS.imperativeAction
     const details = createChangeEventDetails(reason, event as never, trigger)
-    setVisibleMonth(ym, details)
+    setVisibleMonth(target, details)
     if (!details.isCanceled) {
-      const targetDay = Math.min(focusedDate().day, getDaysInMonth(ym.year, ym.month))
+      const targetDay = Math.min(focusedDate().day, getDaysInMonth(target.year, target.month))
       const clamped = clampCalendarDate(
-        { year: ym.year, month: ym.month, day: targetDay },
+        { year: target.year, month: target.month, day: targetDay },
         minDate(),
         maxDate(),
       )
@@ -1424,6 +1531,7 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
     isDateUnavailable,
     isMonthDisabled,
     isYearDisabled,
+    isDateFocused,
     isDateSelected,
     isDateInRange,
     isRangeStart,
@@ -1490,6 +1598,16 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   }
 
   const setRootRef = createElementSetterRef(setRootElement)
+  const handleRootFocusIn = (
+    event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocusIn as any, onGridFocusIn)
+  }
+  const handleRootFocusOut = (
+    event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
+  ): void => {
+    invokeHandlers(event, props.onFocusOut as any, onGridFocusOut)
+  }
   const setHiddenInputRef = createElementSetterRef(setHiddenInputElement)
 
   return (
@@ -1517,12 +1635,8 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
         data-dirty={state.dirty || undefined}
         data-filled={state.filled || undefined}
         data-focused={state.focused || undefined}
-        onFocusIn={composeHandlers(props.onFocusIn, () => {
-          onGridFocusIn()
-        })}
-        onFocusOut={composeHandlers(props.onFocusOut, (event) => {
-          onGridFocusOut(event)
-        })}
+        onFocusIn={handleRootFocusIn}
+        onFocusOut={handleRootFocusOut}
       >
         {typeof props.children === 'function'
           ? (props.children as (calendar: CalendarInstance) => JSX.Element)(instance)

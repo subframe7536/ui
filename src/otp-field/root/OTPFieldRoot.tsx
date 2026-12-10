@@ -1,5 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, Show, untrack } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createProjection,
+  createSignal,
+  omit,
+  Show,
+  untrack,
+} from 'solid-js'
 
 import { createDomCollection } from '../../internals/composite'
 import { createChangeEventDetails, createGenericEventDetails } from '../../internals/event-details'
@@ -310,6 +318,18 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     return focused() ? Math.min(focusedIndex(), maxIndex) : Math.min(value().length, maxIndex)
   }
 
+  let previousActiveSlot: number | undefined
+  const activeSlotMap = createProjection<Record<number, boolean>>((draft) => {
+    const next = activeIndex()
+    if (previousActiveSlot !== undefined && previousActiveSlot !== next) {
+      delete draft[previousActiveSlot]
+    }
+    draft[next] = true
+    previousActiveSlot = next
+  }, {})
+
+  const isActiveSlot = (index: number): boolean => activeSlotMap[index] === true
+
   useRegisterFieldControl({
     field,
     enabled: () => !disabled(),
@@ -350,8 +370,15 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     }
     const targetIndex = clamp(index, 0, Math.max(inputs.length - 1, 0))
     const target = inputs[targetIndex]
-    target?.focus()
-    target?.select()
+    if (!target) {
+      return
+    }
+    const alreadyFocused = getActiveElement(target.ownerDocument) === target
+    if (!alreadyFocused) {
+      target.focus()
+    } else if (target.value.length > 0) {
+      target.select()
+    }
   }
 
   const queueFocusInput = (index: number, nextValue: string): void => {
@@ -391,13 +418,18 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
   }
 
   let hasValueEffectInitialized = false
+  let prevValueLength = untrack(value).length
   createEffect(
     () => value(),
     (nextValue) => {
       if (!hasValueEffectInitialized) {
         hasValueEffectInitialized = true
+        prevValueLength = nextValue.length
         return
       }
+
+      const shrank = nextValue.length < prevValueLength
+      prevValueLength = nextValue.length
 
       formContext.clearErrors(untrack(name))
       field.setDirty(nextValue !== (untrack(field.validityData).initialValue ?? ''))
@@ -413,14 +445,17 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
 
       // When the value shrinks externally, move focus off slots past the first empty one so typing
       // and Backspace keep working.
-      const rootEl = untrack(rootElement)
-      const ownerDoc = rootEl?.ownerDocument ?? document
-      const focusedElement = getActiveElement(ownerDoc)
-      const inputs = getInputElements()
-
-      if (focusedElement && inputs.indexOf(focusedElement as HTMLInputElement) > nextValue.length) {
-        focusInput(nextValue.length)
-        setFocusedIndex(nextValue.length)
+      if (shrank) {
+        const rootEl = untrack(rootElement)
+        const ownerDoc = rootEl?.ownerDocument ?? document
+        const focusedElement = getActiveElement(ownerDoc)
+        if (focusedElement && containsNode(rootEl, focusedElement)) {
+          const inputs = getInputElements()
+          if (inputs.indexOf(focusedElement as HTMLInputElement) > nextValue.length) {
+            focusInput(nextValue.length)
+            setFocusedIndex(nextValue.length)
+          }
+        }
       }
 
       const currentPendingComplete = pendingCompleteValue
@@ -567,7 +602,9 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     }
 
     setFocusedIndex(index)
-    event.currentTarget.select()
+    if (event.currentTarget.value.length > 0) {
+      event.currentTarget.select()
+    }
   }
 
   const handleInputBlur = (event: FocusEvent): void => {
@@ -621,6 +658,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
 
   const contextValue: OTPFieldRootContextValue = {
     activeIndex,
+    isActiveSlot,
     autoComplete,
     form,
     focusInput,

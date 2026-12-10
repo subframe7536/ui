@@ -8,12 +8,13 @@ function getFormElement(element: Element | null | undefined): HTMLFormElement | 
     return null
   }
 
-  if (
-    'form' in element &&
-    typeof HTMLFormElement !== 'undefined' &&
-    element.form instanceof HTMLFormElement
-  ) {
-    return element.form
+  if ('form' in element && typeof HTMLFormElement !== 'undefined') {
+    if (element.form instanceof HTMLFormElement) {
+      return element.form
+    }
+    if (element.form === null && !element.hasAttribute('form')) {
+      return null
+    }
   }
 
   const formId = element.getAttribute('form')

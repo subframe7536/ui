@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit, untrack } from 'solid-js'
+import { createProjection, createSignal, omit, untrack } from 'solid-js'
 
 import { isEligibleInput } from '../field/root/useFieldValidation'
 import { useFieldsetRootContext } from '../fieldset/root/FieldsetRootContext'
@@ -8,7 +8,7 @@ import { createControllableValue } from '../internals/controllable-value'
 import { useDirection } from '../internals/direction-context'
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
-import { composeHandlers } from '../internals/events'
+import { invokeHandlers } from '../internals/events'
 import {
   createFieldValueSync,
   resolveFieldAriaProps,
@@ -130,6 +130,58 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     defaultValue: () => props.defaultValue,
     onChange: (next, details) => props.onValueChange?.(next as Value, details),
   })
+
+  const objectValueKeys = new WeakMap<object, string>()
+  let nextObjectValueKey = 1
+  const getValueKey = (val: unknown): PropertyKey => {
+    if (val === null) {
+      return 'null'
+    }
+    const type = typeof val
+    if (type === 'string') {
+      return `s:${val as string}`
+    }
+    if (type === 'number') {
+      return Object.is(val, -0) ? 'n:-0' : `n:${val as number}`
+    }
+    if (type === 'boolean') {
+      return (val as boolean) ? 'b:1' : 'b:0'
+    }
+    if (type === 'bigint') {
+      return `bi:${val as bigint}`
+    }
+    if (type === 'symbol') {
+      return val as symbol
+    }
+    const obj = val as object
+    let key = objectValueKeys.get(obj)
+    if (key === undefined) {
+      key = `o:${nextObjectValueKey}`
+      nextObjectValueKey += 1
+      objectValueKeys.set(obj, key)
+    }
+    return key
+  }
+
+  let previousCheckedKey: PropertyKey | undefined
+  const checkedMap = createProjection<Record<PropertyKey, boolean>>((draft) => {
+    const next = checkedValue()
+    const nextKey = next === undefined ? undefined : getValueKey(next)
+    if (previousCheckedKey !== undefined && previousCheckedKey !== nextKey) {
+      delete draft[previousCheckedKey]
+    }
+    if (nextKey !== undefined) {
+      draft[nextKey] = true
+    }
+    previousCheckedKey = nextKey
+  }, {})
+
+  const isChecked = (val: Value): boolean => {
+    if (val === undefined) {
+      return checkedValue() === undefined
+    }
+    return checkedMap[getValueKey(val)] === true
+  }
 
   let touchedFlag = false
   const touched = (): boolean => touchedFlag
@@ -255,7 +307,10 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     direction,
     loop: () => true,
     manageFocus: () => true,
-    defaultActiveIndex: (items) => items.findIndex((item) => item.checked()),
+    defaultActiveIndex: (items) => {
+      const current = checkedValue()
+      return items.findIndex((item) => Object.is(current, item.value()))
+    },
     preserveActiveIndex: focusWithin,
   })
 
@@ -314,6 +369,7 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     form: formAttr,
     name,
     checkedValue,
+    isChecked,
     setCheckedValue: setCheckedValueState,
     touched,
     setTouched,
@@ -333,6 +389,19 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
     externalAriaDescribedBy: () => props['aria-describedby'],
     getAriaDescribedBy: labelable.getAriaDescribedBy,
   })
+
+  const assignGroupRef = (el: HTMLDivElement): void => {
+    setGroupElement(el)
+    assignRef(props.ref, el)
+  }
+
+  const onGroupKeyDown: ElementPropsOf<'div'>['onKeyDown'] = (event) => {
+    invokeHandlers(event, props.onKeyDown as any, handleKeyDown)
+  }
+
+  const onGroupBlur: ElementPropsOf<'div'>['onBlur'] = (event) => {
+    invokeHandlers(event, props.onBlur as any, handleBlur)
+  }
 
   const rest = omit(
     props,
@@ -377,11 +446,9 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
         data-filled={state.filled}
         data-focused={state.focused}
         {...rest}
-        ref={[props.ref, (el) => setGroupElement(el as HTMLDivElement)]}
-        onKeyDown={
-          composeHandlers(props.onKeyDown, handleKeyDown) as ElementPropsOf<'div'>['onKeyDown']
-        }
-        onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'div'>['onBlur']}
+        ref={assignGroupRef}
+        onKeyDown={onGroupKeyDown}
+        onBlur={onGroupBlur}
       />
     </RadioGroupContextProvider>
   )

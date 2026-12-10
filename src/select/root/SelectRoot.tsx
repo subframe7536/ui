@@ -193,6 +193,20 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
 }
 
 function sortItemsByDomOrder(list: Array<SelectRegisteredItem>): Array<SelectRegisteredItem> {
+  const len = list.length
+  if (len <= 1) {
+    return list
+  }
+  let sorted = true
+  for (let i = 1; i < len; i += 1) {
+    if (compareDomPosition(list[i - 1]!.element(), list[i]!.element()) > 0) {
+      sorted = false
+      break
+    }
+  }
+  if (sorted) {
+    return list
+  }
   return [...list].sort((a, b) => compareDomPosition(a.element(), b.element()))
 }
 
@@ -264,7 +278,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   const highlightProjection = createHighlightProjection<string>()
   const highlightedId = highlightProjection.activeKey
   const registeredItemsMap = new Map<string, SelectRegisteredItem>()
-  const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0)
+  const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0, { ownedWrite: true })
   const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined, {
     ownedWrite: true,
   })

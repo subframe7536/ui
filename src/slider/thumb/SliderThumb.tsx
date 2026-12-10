@@ -203,18 +203,23 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
   }
 
   createEffect(
-    () => [root.inset(), vertical(), thumbValuePercent(), index(), last(), thumbElement()] as const,
-    ([isInset]) => {
-      if (isInset) {
+    () => {
+      if (!root.inset()) {
+        return null
+      }
+      return [vertical(), thumbValuePercent(), index(), last(), thumbElement()] as const
+    },
+    (deps) => {
+      if (deps) {
         updateInsetPosition()
       }
     },
   )
 
   createEffect(
-    () => [root.inset(), thumbElement()] as const,
-    ([isInset, thumb]) => {
-      if (!isInset || !thumb) {
+    () => (root.inset() ? thumbElement() : null),
+    (thumb) => {
+      if (!thumb) {
         return
       }
       let active = true
@@ -446,12 +451,12 @@ export function SliderThumb(props: SliderThumbProps): JSX.Element {
     }
   }
 
-  const inputStyle = (): JSX.CSSProperties => ({
+  const inputStyle = createMemo<JSX.CSSProperties>(() => ({
     ...VISUALLY_HIDDEN_STYLE,
     width: '100%',
     height: '100%',
     'writing-mode': vertical() ? (rtl() ? 'vertical-rl' : 'vertical-lr') : undefined,
-  })
+  }))
 
   const rest = omit(
     props,

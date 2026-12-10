@@ -239,38 +239,34 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   // Align the selected item's text directly over the trigger's value text when alignItemWithTrigger is active.
   createEffect(
     () => {
+      const open = ctx.open()
+      const active = alignItemWithTriggerActive()
+      const isPositioned = positioned()
+      const positioner = el()
+      const popup = ctx.popupElement()
+      const trigger = ctx.triggerElement()
+      if (!open || !active || !isPositioned || !positioner || !popup || !trigger) {
+        return null
+      }
       const items = ctx.items()
       const selectedItem = untrack(
         () => items.find((item) => ctx.isValueSelected(item.value)) ?? items[0],
       )
       return {
-        open: ctx.open(),
-        active: alignItemWithTriggerActive(),
-        isPositioned: positioned(),
-        positioner: el(),
-        popup: ctx.popupElement(),
-        trigger: ctx.triggerElement(),
+        positioner,
+        popup,
+        trigger,
         list: ctx.listElement(),
         valueEl: ctx.valueElement(),
         textElement: selectedItem?.textElement?.() ?? selectedItem?.element(),
         dir: directionCtx?.direction() ?? 'ltr',
       }
     },
-    ({
-      open,
-      active,
-      isPositioned,
-      positioner,
-      popup,
-      trigger,
-      list,
-      valueEl,
-      textElement,
-      dir,
-    }) => {
-      if (!open || !active || !isPositioned || !positioner || !popup || !trigger) {
+    (state) => {
+      if (!state) {
         return
       }
+      const { positioner, popup, trigger, list, valueEl, textElement, dir } = state
       if (untrack(ctx.transitionStatus) === 'ending') {
         return
       }

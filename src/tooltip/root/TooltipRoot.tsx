@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createSignal, onCleanup, untrack } from 'solid-js'
 
 import {
   createOverlayChangeEventDetails,
@@ -105,26 +105,50 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   const providerCtx = useOptionalTooltipProviderContext()
   const rootId = createId(undefined, 'tooltip-root')()
 
-  const disabled = createMemo(() => props.disabled ?? false)
-  const disableHoverablePopup = createMemo(() => props.disableHoverablePopup ?? false)
-  const trackCursorAxis = createMemo(() => props.trackCursorAxis ?? 'none')
+  const disabled = () => props.disabled ?? false
+  const disableHoverablePopup = () => props.disableHoverablePopup ?? false
+  const trackCursorAxis = () => props.trackCursorAxis ?? 'none'
 
   const [instantType, setInstantType] = createSignal<TooltipInstantType>(undefined)
-  const [previousTriggerRect, setPreviousTriggerRect] = createSignal<DOMRect | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
-  const [closeDelay, setCloseDelay] = createSignal(0)
-  const [closeOnClick, setCloseOnClick] = createSignal(true)
   const [cursorCoords, setCursorCoords] = createSignal<{ x: number; y: number } | undefined>(
-    undefined,
-  )
-  const [pointerOrigin, setPointerOrigin] = createSignal<readonly [number, number] | undefined>(
     undefined,
   )
   const [side, setSide] = createSignal<Side>('top')
   const [align, setAlign] = createSignal<Align>('center')
-  const [isPointerInPopup, setIsPointerInPopup] = createSignal(false)
-  const [isPointerInTrigger, setIsPointerInTrigger] = createSignal(false)
+
+  let previousTriggerRectVal: DOMRect | undefined
+  let closeDelayVal = 0
+  let closeOnClickVal = true
+  let pointerOriginVal: readonly [number, number] | undefined
+  let isPointerInPopupVal = false
+  let isPointerInTriggerVal = false
+
+  const previousTriggerRect = () => previousTriggerRectVal
+  const setPreviousTriggerRect = (rect: DOMRect | undefined) => {
+    previousTriggerRectVal = rect
+  }
+  const closeDelay = () => closeDelayVal
+  const setCloseDelay = (delay: number) => {
+    closeDelayVal = delay
+  }
+  const closeOnClick = () => closeOnClickVal
+  const setCloseOnClick = (close: boolean) => {
+    closeOnClickVal = close
+  }
+  const pointerOrigin = () => pointerOriginVal
+  const setPointerOrigin = (pt: readonly [number, number] | undefined) => {
+    pointerOriginVal = pt
+  }
+  const isPointerInPopup = () => isPointerInPopupVal
+  const setIsPointerInPopup = (inside: boolean) => {
+    isPointerInPopupVal = inside
+  }
+  const isPointerInTrigger = () => isPointerInTriggerVal
+  const setIsPointerInTrigger = (inside: boolean) => {
+    isPointerInTriggerVal = inside
+  }
 
   const hover = createHoverController()
 
@@ -206,9 +230,9 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
 
   // Close when disabled becomes true while open.
   createEffect(
-    () => ({ isOpen: open(), isDisabled: disabled() }),
-    ({ isOpen, isDisabled }) => {
-      if (isOpen && isDisabled) {
+    () => (open() ? disabled() : false),
+    (shouldClose) => {
+      if (shouldClose) {
         setOpen(false, createOverlayChangeEventDetails(REASONS.disabled))
       }
     },

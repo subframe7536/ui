@@ -90,9 +90,9 @@ export function createOverlayDismissal<
 
   if (registerLayer) {
     createEffect(
-      () => [open(), registerLayer()] as const,
-      ([isOpen, canRegister]) => {
-        if (!isOpen || !canRegister) {
+      () => (open() ? registerLayer() : false),
+      (shouldRegister) => {
+        if (!shouldRegister) {
           return
         }
         return untrack(() => pushOverlayLayer(layerEntry))
@@ -101,9 +101,9 @@ export function createOverlayDismissal<
   }
 
   createEffect(
-    () => [open(), enabled ? enabled() : true] as const,
-    ([isOpen, isEnabled]) => {
-      if (!isOpen || !isEnabled) {
+    () => (open() ? (enabled ? enabled() : true) : false),
+    (isActive) => {
+      if (!isActive) {
         return
       }
 

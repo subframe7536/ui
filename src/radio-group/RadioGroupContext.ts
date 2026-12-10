@@ -9,6 +9,7 @@ import type { REASONS } from '../internals/reasons'
 
 export interface RadioCompositeItem extends CompositeItem {
   checked: Accessor<boolean>
+  value: Accessor<unknown>
 }
 
 export interface RadioGroupContextValue<Value = any> {
@@ -18,6 +19,7 @@ export interface RadioGroupContextValue<Value = any> {
   form: Accessor<string | undefined>
   name: Accessor<string | undefined>
   checkedValue: Accessor<Value | undefined>
+  isChecked: (value: Value) => boolean
   setCheckedValue: (
     value: Value,
     eventDetails: BaseUIChangeEventDetails<typeof REASONS.none>,
