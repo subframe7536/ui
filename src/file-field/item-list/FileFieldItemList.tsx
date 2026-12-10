@@ -22,7 +22,7 @@ export interface FileFieldItemListState extends Record<string, unknown> {
 }
 
 export interface FileFieldItemListProps extends Omit<
-  BaseUIComponentProps<'ul', FileFieldItemListState>,
+  BaseUIComponentProps<'div', FileFieldItemListState>,
   'children'
 > {
   /**
@@ -34,7 +34,7 @@ export interface FileFieldItemListProps extends Omit<
 /**
  * A list container for displaying selected files.
  * Supports either standard children or a per-file function child `(file, index) => JSX.Element`.
- * Renders a `<ul>` element.
+ * Renders a `<div>` element with `role="list"`.
  */
 export function FileFieldItemList(props: FileFieldItemListProps): JSX.Element {
   const root = useFileFieldRootContext()
@@ -60,7 +60,14 @@ export function FileFieldItemList(props: FileFieldItemListProps): JSX.Element {
     typeof props.children === 'function' && props.children.length > 0
 
   return (
-    <Render defaultTag="ul" state={state} data-empty={empty()} data-disabled={disabled()} {...rest}>
+    <Render
+      defaultTag="div"
+      role="list"
+      state={state}
+      data-empty={empty()}
+      data-disabled={disabled()}
+      {...rest}
+    >
       <Show when={isRenderCallback()} fallback={props.children as JSX.Element}>
         <For each={root.files()}>
           {props.children as (file: File, index: Accessor<number>) => JSX.Element}

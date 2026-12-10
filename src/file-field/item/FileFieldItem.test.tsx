@@ -263,7 +263,12 @@ describe('<FileField.Item /> and item subparts', () => {
       flush()
 
       expect(screen.getByTestId('list').className).toContain('count-2 empty-false')
-      expect(screen.getByTestId('list').hasAttribute('data-empty')).toBe(false)
+      const list = screen.getByTestId('list')
+      expect(list.tagName).toBe('DIV')
+      expect(list.getAttribute('role')).toBe('list')
+      expect(list.hasAttribute('data-empty')).toBe(false)
+      expect(screen.getByTestId('item-pic.png').tagName).toBe('DIV')
+      expect(screen.getByTestId('item-pic.png').getAttribute('role')).toBe('listitem')
       expect(screen.getByTestId('item-pic.png').className).toContain('idx-0 img-true')
       expect(screen.getByTestId('item-doc.txt').className).toContain('idx-1 img-false')
       expect(screen.getByTestId('item-pic.png').getAttribute('data-cb-index')).toBe('0')

@@ -20,7 +20,7 @@ import {
 } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
-import { mergeGetterState } from '../../internals/utils'
+import { VISUALLY_HIDDEN_STYLE, mergeGetterState } from '../../internals/utils'
 import {
   areFileArraysEqual,
   normalizeAccept,
@@ -298,8 +298,6 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
   const [dragValid, setDragValid] = createSignal(false)
   const [dragInvalid, setDragInvalid] = createSignal(false)
   const [announcement, setAnnouncement] = createSignal('')
-  const [announcementEvent, setAnnouncementEvent] =
-    createSignal<FileFieldRootAnnouncementEvent | null>(null)
 
   const [rootElement, setRootElement] = createSignal<HTMLDivElement | null>(null)
   const [inputElement, setInputElementSignal] = createSignal<HTMLInputElement | null>(null)
@@ -315,7 +313,6 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     if (message === null || message === undefined) {
       return
     }
-    setAnnouncementEvent(event)
     setAnnouncement(message)
   }
 
@@ -519,8 +516,6 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     multiple,
     directory,
     maxFiles,
-    announcement,
-    announcementEvent,
     openFilePicker,
     addFiles,
     removeFile,
@@ -582,6 +577,9 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
         ref={[props.ref, (el) => setRootElement(el as HTMLDivElement)]}
       >
         {props.children}
+        <div role="status" aria-live="polite" aria-atomic="true" style={VISUALLY_HIDDEN_STYLE}>
+          {announcement()}
+        </div>
       </Render>
     </FileFieldRootContextProvider>
   )

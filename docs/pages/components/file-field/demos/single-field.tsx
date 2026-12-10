@@ -39,7 +39,6 @@ export function FileFieldSingleFieldDemo() {
         class="flex flex-col gap-2"
       >
         <FileField.HiddenInput />
-        <FileField.Announcement />
         <div class="flex items-center gap-2">
           <FileField.Trigger class="inline-flex h-8 cursor-pointer items-center gap-1.5 border border-neutral-950 bg-white px-3 text-sm font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white">
             <PaperclipIcon class="size-3.5" />
@@ -50,7 +49,7 @@ export function FileFieldSingleFieldDemo() {
           </FileField.Clear>
         </div>
 
-        <FileField.ItemList class="m-0 list-none p-0 empty:hidden">
+        <FileField.ItemList class="empty:hidden">
           {(file) => (
             <FileField.Item
               file={file}

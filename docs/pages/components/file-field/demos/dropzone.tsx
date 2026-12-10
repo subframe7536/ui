@@ -16,7 +16,6 @@ export function FileFieldDropzoneDemo() {
       class="flex w-full max-w-md flex-col gap-3"
     >
       <FileField.HiddenInput />
-      <FileField.Announcement />
 
       <FileField.Dropzone class="group flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-neutral-400 bg-white px-6 py-8 text-center transition-colors hover:border-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[dragging]:border-neutral-950 data-[dragging]:bg-neutral-100 data-[drag-invalid]:border-red-600 data-[drag-invalid]:bg-red-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:border-neutral-600 dark:bg-neutral-950 dark:hover:border-white dark:focus-visible:outline-white dark:data-[dragging]:border-white dark:data-[dragging]:bg-neutral-900 dark:data-[drag-invalid]:border-red-400 dark:data-[drag-invalid]:bg-red-950/30">
         <UploadIcon class="size-6 text-neutral-600 group-data-[dragging]:text-neutral-950 dark:text-neutral-400 dark:group-data-[dragging]:text-white" />
@@ -45,7 +44,7 @@ export function FileFieldDropzoneDemo() {
         </ul>
       </Show>
 
-      <FileField.ItemList class="m-0 flex list-none flex-col gap-2 p-0 empty:hidden">
+      <FileField.ItemList class="flex flex-col gap-2 empty:hidden">
         {(file) => (
           <FileField.Item
             file={file}

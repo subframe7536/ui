@@ -5,6 +5,7 @@ section: Components
 package: '@subf/ui/file-field'
 ---
 
+import { FileFieldDirectoryDemo } from './demos/directory'
 import { FileFieldDropzoneDemo } from './demos/dropzone'
 import { FileFieldSingleFieldDemo } from './demos/single-field'
 
@@ -18,7 +19,7 @@ import { FileFieldSingleFieldDemo } from './demos/single-field'
 - **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
 - **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
 - **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
-- **Screen-reader announcements**: Include `FileField.Announcement` inside `FileField.Root` to politely announce file additions, rejections, removals, clears, and resets, or customize messages via `getAnnouncement`.
+- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `getAnnouncement`.
 
 ## Anatomy
 
@@ -30,7 +31,6 @@ import { FileField } from '@subf/ui/file-field'
 export default () => (
   <FileField.Root multiple>
     <FileField.HiddenInput />
-    <FileField.Announcement />
     <FileField.Dropzone>
       <FileField.Trigger>Choose files</FileField.Trigger>
     </FileField.Dropzone>
@@ -57,6 +57,12 @@ Use `FileField.Trigger` without a dropzone for compact single-file uploads insid
 
 <Demo preview={<FileFieldSingleFieldDemo />} title="FileFieldSingleField.tsx" />
 
+### Directory upload
+
+Set `directory` on `FileField.Root` to allow selecting an entire folder from the file picker or dragging and dropping a folder into `FileField.Dropzone` with recursive traversal.
+
+<Demo preview={<FileFieldDirectoryDemo />} title="FileFieldDirectory.tsx" />
+
 ## API reference
 
 import { TypesFileField } from './types'
@@ -80,10 +86,6 @@ import { TypesFileField } from './types'
 ### Clear
 
 <TypesFileField.Clear />
-
-### Announcement
-
-<TypesFileField.Announcement />
 
 ### ItemList
 

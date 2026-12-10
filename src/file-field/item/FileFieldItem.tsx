@@ -27,7 +27,7 @@ export interface FileFieldItemState extends Record<string, unknown> {
   disabled: boolean
 }
 
-export interface FileFieldItemProps extends BaseUIComponentProps<'li', FileFieldItemState> {
+export interface FileFieldItemProps extends BaseUIComponentProps<'div', FileFieldItemState> {
   /**
    * The `File` instance represented by this item.
    */
@@ -41,7 +41,7 @@ export interface FileFieldItemProps extends BaseUIComponentProps<'li', FileField
 
 /**
  * Provides per-file context and lazy preview URL lifecycle management for a single selected file.
- * Renders an `<li>` element.
+ * Renders a `<div>` element with `role="listitem"`.
  */
 export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
   const root = useFileFieldRootContext()
@@ -128,7 +128,7 @@ export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
 
   return (
     <FileFieldItemContextProvider value={contextValue}>
-      <Render defaultTag="li" state={state} data-disabled={disabled()} {...rest} />
+      <Render defaultTag="div" role="listitem" state={state} data-disabled={disabled()} {...rest} />
     </FileFieldItemContextProvider>
   )
 }

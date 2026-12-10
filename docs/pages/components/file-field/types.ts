@@ -8,7 +8,6 @@ export const TypesFileField = createMultipleTypes(typesMd, [
   'Trigger',
   'HiddenInput',
   'Clear',
-  'Announcement',
   'ItemList',
   'Item',
   'ItemPreview',

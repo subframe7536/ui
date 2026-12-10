@@ -46,14 +46,6 @@ export interface FileFieldRootContextValue {
    */
   maxFiles: Accessor<number | undefined>
   /**
-   * Latest screen-reader announcement text produced by file field actions.
-   */
-  announcement: Accessor<string>
-  /**
-   * Structured payload for the latest announcement event, or `null` before any action.
-   */
-  announcementEvent: Accessor<FileFieldRoot.AnnouncementEvent | null>
-  /**
    * Opens the native file picker dialog by clicking the hidden `<input type="file">`.
    */
   openFilePicker: () => void

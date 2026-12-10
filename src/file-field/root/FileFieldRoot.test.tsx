@@ -1066,6 +1066,109 @@ describe('<FileField.Root />', () => {
     })
   })
 
+  describe('screen-reader announcements', () => {
+    it('renders a built-in visually hidden polite live region and announces file changes', () => {
+      const fileA = createTestFile('a.png', 100, 'image/png')
+      const fileB = createTestFile('b.png', 100, 'image/png')
+      const badFile = createTestFile('bad.txt', 100, 'text/plain')
+
+      render(() => (
+        <Form data-testid="form">
+          <FileField.Root multiple accept="image/*">
+            <FileField.HiddenInput data-testid="input" />
+            <FileField.Clear>Clear</FileField.Clear>
+            <FileField.ItemList>
+              {(file) => (
+                <FileField.Item file={file}>
+                  <FileField.ItemDelete aria-label={`Remove ${file.name}`}>x</FileField.ItemDelete>
+                </FileField.Item>
+              )}
+            </FileField.ItemList>
+          </FileField.Root>
+        </Form>
+      ))
+      flush()
+
+      const liveRegion = screen.getByRole('status')
+      const input = screen.getByTestId('input') as HTMLInputElement
+
+      expect(liveRegion.getAttribute('aria-live')).toBe('polite')
+      expect(liveRegion.getAttribute('aria-atomic')).toBe('true')
+      expect(liveRegion.style.position).toBe('fixed')
+      expect(liveRegion.textContent).toBe('')
+
+      selectFilesOnInput(input, [fileA])
+      expect(liveRegion.textContent).toBe('Added a.png.')
+
+      selectFilesOnInput(input, [fileB, badFile])
+      expect(liveRegion.textContent).toBe('Added b.png. 1 file rejected.')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove a.png' }))
+      expect(liveRegion.textContent).toBe('Removed a.png.')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+      expect(liveRegion.textContent).toBe('Cleared 1 file.')
+
+      selectFilesOnInput(input, [fileA, fileB])
+      expect(liveRegion.textContent).toBe('Added 2 files.')
+      fireEvent.reset(screen.getByTestId('form'))
+      expect(liveRegion.textContent).toBe('Reset file selection.')
+    })
+
+    it('supports custom getAnnouncement, null suppression, and canceled updates', () => {
+      const fileA = createTestFile('report.pdf', 100, 'application/pdf')
+      const fileB = createTestFile('notes.txt', 100, 'text/plain')
+      let shouldCancel = false
+
+      render(() => (
+        <FileField.Root
+          multiple
+          accept=".pdf"
+          onValueChange={(_files, details) => {
+            if (shouldCancel) {
+              details.cancel()
+            }
+          }}
+          getAnnouncement={(event) => {
+            if (event.type === 'reject') {
+              return null
+            }
+            if (event.type === 'add') {
+              return `Uploaded ${event.files.length} file(s)`
+            }
+            if (event.type === 'clear') {
+              return `Cleared ${event.clearedCount} file(s)`
+            }
+            return null
+          }}
+        >
+          <FileField.HiddenInput data-testid="input" />
+          <FileField.Clear>Clear</FileField.Clear>
+        </FileField.Root>
+      ))
+      flush()
+
+      const liveRegion = screen.getByRole('status')
+      const input = screen.getByTestId('input') as HTMLInputElement
+
+      selectFilesOnInput(input, [fileA])
+      expect(liveRegion.textContent).toBe('Uploaded 1 file(s)')
+
+      // Returning null suppresses the announcement
+      selectFilesOnInput(input, [fileB])
+      expect(liveRegion.textContent).toBe('Uploaded 1 file(s)')
+
+      // Canceled update does not announce
+      shouldCancel = true
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+      expect(liveRegion.textContent).toBe('Uploaded 1 file(s)')
+
+      shouldCancel = false
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+      expect(liveRegion.textContent).toBe('Cleared 1 file(s)')
+    })
+  })
+
   describe('context errors and composition', () => {
     it('throws when a FileField part is rendered outside FileField.Root', () => {
       expect(() => {
