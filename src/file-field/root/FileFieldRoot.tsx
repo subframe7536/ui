@@ -370,7 +370,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
           type: 'add',
           accepted,
           rejected,
-          files: untrack(files),
+          files: nextFiles,
           reason,
         })
       }
@@ -379,7 +379,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
         type: 'reject',
         accepted: [],
         rejected,
-        files: untrack(files),
+        files: currentFiles,
         reason,
       })
     }
@@ -408,7 +408,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
       announce({
         type: 'remove',
         file: fileToRemove,
-        files: untrack(files),
+        files: nextFiles,
         reason,
       })
     }
@@ -434,7 +434,7 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
       announce({
         type: 'clear',
         clearedCount: currentFiles.length,
-        files: untrack(files),
+        files: [],
         reason,
       })
     }
@@ -464,14 +464,15 @@ function FileFieldRootInner(props: FileFieldRootProps): JSX.Element {
     () => inputElement() ?? rootElement(),
     (event) => {
       const eventDetails = createChangeEventDetails('form-reset', event)
-      setFiles([...initialFiles], eventDetails)
+      const resetFiles = [...initialFiles]
+      setFiles(resetFiles, eventDetails)
       if (!eventDetails.isCanceled) {
         formContext.clearErrors(untrack(name))
         field.setDirty(false)
         field.setTouched(false)
         announce({
           type: 'reset',
-          files: untrack(files),
+          files: resetFiles,
           reason: 'form-reset',
         })
       }

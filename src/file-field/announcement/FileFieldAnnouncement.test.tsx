@@ -49,7 +49,7 @@ describe('<FileField.Announcement />', () => {
     expect(announcement.getAttribute('aria-atomic')).toBe('true')
     expect(announcement.hasAttribute('data-empty')).toBe(true)
     expect(announcement.textContent).toBe('')
-    expect(announcement.style.position).toBe('absolute')
+    expect(announcement.style.position).toBe('fixed')
 
     // Adding a single file
     selectFilesOnInput(input, [fileA])
@@ -58,7 +58,7 @@ describe('<FileField.Announcement />', () => {
 
     // Adding and rejecting in the same batch
     selectFilesOnInput(input, [fileB, badFile])
-    expect(announcement.textContent).toBe('Added b.png. Rejected bad.txt: invalid file type.')
+    expect(announcement.textContent).toBe('Added b.png. 1 file rejected.')
 
     // Removing a single file
     fireEvent.click(screen.getByRole('button', { name: 'Remove a.png' }))
@@ -66,13 +66,13 @@ describe('<FileField.Announcement />', () => {
 
     // Clearing all files
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(announcement.textContent).toBe('Cleared all files.')
+    expect(announcement.textContent).toBe('Cleared 1 file.')
 
     // Adding then resetting via form
     selectFilesOnInput(input, [fileA, fileB])
     expect(announcement.textContent).toBe('Added 2 files.')
     fireEvent.reset(screen.getByTestId('form'))
-    expect(announcement.textContent).toBe('Reset files.')
+    expect(announcement.textContent).toBe('Reset file selection.')
   })
 
   it('supports custom getAnnouncement, null suppression, visuallyHidden={false}, and function children', () => {
@@ -90,7 +90,10 @@ describe('<FileField.Announcement />', () => {
           if (event.type === 'add') {
             return `Uploaded ${event.files.length} file(s)`
           }
-          return `Cleared ${event.files.length} file(s)`
+          if (event.type === 'clear') {
+            return `Cleared ${event.clearedCount} file(s)`
+          }
+          return null
         }}
       >
         <FileField.HiddenInput data-testid="input" />

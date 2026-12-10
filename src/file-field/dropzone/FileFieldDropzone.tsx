@@ -40,7 +40,7 @@ interface WebkitFileSystemDirectoryEntry extends WebkitFileSystemEntry {
   createReader: () => WebkitFileSystemDirectoryReader
 }
 
-interface DataTransferItemWithEntry extends DataTransferItem {
+type DataTransferItemWithEntry = Omit<DataTransferItem, 'webkitGetAsEntry'> & {
   webkitGetAsEntry?: () => WebkitFileSystemEntry | null
 }
 

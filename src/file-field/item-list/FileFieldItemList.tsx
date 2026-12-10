@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
-import { For, omit } from 'solid-js'
+import { For, Show, omit } from 'solid-js'
 
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -56,16 +56,16 @@ export function FileFieldItemList(props: FileFieldItemListProps): JSX.Element {
   }
 
   const rest = omit(props, 'children')
+  const isRenderCallback = (): boolean =>
+    typeof props.children === 'function' && props.children.length > 0
 
   return (
     <Render defaultTag="ul" state={state} data-empty={empty()} data-disabled={disabled()} {...rest}>
-      {typeof props.children === 'function' ? (
+      <Show when={isRenderCallback()} fallback={props.children as JSX.Element}>
         <For each={root.files()}>
           {props.children as (file: File, index: Accessor<number>) => JSX.Element}
         </For>
-      ) : (
-        props.children
-      )}
+      </Show>
     </Render>
   )
 }
