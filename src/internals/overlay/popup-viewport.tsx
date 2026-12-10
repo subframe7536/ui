@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, flush, onCleanup, untrack } from 'solid-js'
+import { For, Show, createEffect, createMemo, createSignal, flush, onCleanup, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import type { Side } from '../types'
@@ -439,7 +439,7 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
             data-ending-style={showStartingStyle() ? undefined : ''}
           />
         </Show>
-        <Show when={contentVersion()} keyed>
+        <For each={[contentVersion()]}>
           {() => (
             <div
               data-current=""
@@ -449,7 +449,7 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
               {options.children()}
             </div>
           )}
-        </Show>
+        </For>
       </>
     ),
   }
