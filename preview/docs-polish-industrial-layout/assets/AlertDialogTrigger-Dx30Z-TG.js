@@ -1,1 +1,0 @@
-import{X as e,lt as t}from"./base-ByIlFwwl.js";import{$t as n,in as r}from"./DocsLayout-DTyicYbJ.js";function i(n){return e(r,t(n,{modal:!0,disablePointerDismissal:!0,role:`alertdialog`}))}function a(t){return e(n,t)}export{i as n,a as t};
