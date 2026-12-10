@@ -459,16 +459,13 @@ function TocList(props: TocListProps): JSX.Element {
   )
 
   return (
-    <div
-      ref={setList}
-      class={['relative flex flex-col border-l border-(--color-border)', props.class]}
-    >
+    <div ref={setList} class={['relative flex flex-col', props.class]}>
       <Show when={blockStyle()}>
         {(style) => (
           <div
             aria-hidden="true"
             data-loaded={loaded() ? '' : undefined}
-            class="pointer-events-none absolute inset-0 -left-px border-l-2 border-(--color-foreground) bg-(--gray-c1)/60 motion-reduce:transition-none data-[loaded]:(transition-[clip-path] duration-150 ease-out)"
+            class="pointer-events-none absolute inset-0 bg-(--gray-c1)/80 motion-reduce:transition-none data-[loaded]:(transition-[clip-path] duration-150 ease-out)"
             style={style()}
           />
         )}
@@ -522,7 +519,8 @@ export function OnThisPage(props: {
             entries={props.entries}
             activeIds={props.activeIds}
             primaryActiveId={props.primaryActiveId}
-            itemClass="px-3 py-1.5 text-xs leading-5"
+            class="-mx-2"
+            itemClass="px-2 py-1.5 text-xs leading-5"
           />
         </nav>
       </div>
@@ -579,7 +577,7 @@ export function CompactOnThisPage(props: {
         class="sticky top-(--header-height) z-20 border-b border-(--color-border) bg-(--color-content)/95 backdrop-blur-sm lg:hidden [overflow-anchor:none]"
       >
         <Collapsible.Root open={open()} onOpenChange={setOpen}>
-          <Collapsible.Trigger class="flex h-10 w-full cursor-default items-center gap-2 px-6 text-sm text-(--gray-t1) select-none transition-colors hover:text-(--color-foreground) sm:px-10 md:px-12 focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)">
+          <Collapsible.Trigger class="flex h-10 w-full cursor-default items-center gap-2 px-6 text-sm text-(--gray-t1) select-none transition-colors hover:text-(--color-foreground) focus-visible:(outline-2 -outline-offset-2) focus-visible:outline-(--gray-t2)">
             <TocProgressCircle progress={props.progress()} />
             <span class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-left">
               <span
@@ -613,13 +611,14 @@ export function CompactOnThisPage(props: {
           <Collapsible.Panel class="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out [&[hidden]:not([hidden='until-found'])]:hidden data-[starting-style]:h-0 data-[ending-style]:h-0 motion-reduce:transition-none">
             <nav
               aria-label="On this page"
-              class="docs-scroll max-h-[33dvh] overflow-y-auto overscroll-contain border-t border-(--color-border) px-6 py-2 sm:px-10 md:px-12"
+              class="docs-scroll max-h-[33dvh] overflow-y-auto overscroll-contain border-t border-(--color-border) px-6 py-2"
             >
               <TocList
                 entries={props.entries}
                 activeIds={props.activeIds}
                 primaryActiveId={props.primaryActiveId}
-                itemClass="px-3 py-1.5 text-sm leading-5"
+                class="-mx-2"
+                itemClass="px-2 py-1.5 text-sm leading-5"
                 onItemClick={() => setOpen(false)}
               />
             </nav>

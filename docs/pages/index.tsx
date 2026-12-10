@@ -1,4 +1,5 @@
 import type { JSX } from '@solidjs/web'
+import { Select } from '@subf/ui/select'
 import { defineRoute } from 'solid-file-router'
 import { For, createSignal } from 'solid-js'
 
@@ -28,17 +29,19 @@ export const route = defineRoute({
 })
 
 const INSTALL_MANAGERS = [
-  { id: 'pnpm', label: 'pnpm', cmd: 'pnpm add @subf/ui solid-js @solidjs/web' },
-  { id: 'npm', label: 'npm', cmd: 'npm install @subf/ui solid-js @solidjs/web' },
-  { id: 'bun', label: 'bun', cmd: 'bun add @subf/ui solid-js @solidjs/web' },
+  { value: 'pnpm', label: 'pnpm', cmd: 'pnpm add @subf/ui solid-js @solidjs/web' },
+  { value: 'npm', label: 'npm', cmd: 'npm install @subf/ui solid-js @solidjs/web' },
+  { value: 'bun', label: 'bun', cmd: 'bun add @subf/ui solid-js @solidjs/web' },
 ] as const
 
+type InstallManager = (typeof INSTALL_MANAGERS)[number]['value']
+
 export default function LandingPage(): JSX.Element {
-  const [manager, setManager] = createSignal<(typeof INSTALL_MANAGERS)[number]['id']>('pnpm')
+  const [manager, setManager] = createSignal<InstallManager>('pnpm')
   const [copied, setCopied] = createSignal(false)
 
   const currentCmd = () =>
-    INSTALL_MANAGERS.find((item) => item.id === manager())?.cmd ?? INSTALL_MANAGERS[0].cmd
+    INSTALL_MANAGERS.find((item) => item.value === manager())?.cmd ?? INSTALL_MANAGERS[0].cmd
 
   const handleCopy = async () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) {
@@ -55,7 +58,7 @@ export default function LandingPage(): JSX.Element {
 
   return (
     <div class="flex flex-1 flex-col bg-(--color-content)">
-      <section class="relative border-b border-(--color-border) px-6 py-10 sm:px-10 sm:py-14 md:px-12">
+      <section class="relative border-b border-(--color-border) px-6 py-10 sm:py-14">
         <GridNode class="-bottom-1 -left-1" />
         <GridNode class="-bottom-1 -right-1" />
 
@@ -141,46 +144,69 @@ export default function LandingPage(): JSX.Element {
         <GridNode class="-bottom-1 -left-1" />
         <GridNode class="-bottom-1 -right-1" />
 
-        <div class="relative flex min-w-0 flex-col border-b border-(--color-border) md:col-span-7 md:border-b-0 md:border-r">
+        <div class="relative flex min-w-0 items-center gap-3 border-b border-(--color-border) px-6 py-3.5 md:col-span-7 md:border-b-0 md:border-r">
           <GridNode class="hidden md:block -bottom-1 -right-1" />
           <GridNode class="hidden md:block -top-1 -right-1" />
 
-          <div class="flex items-center justify-between border-b border-(--color-border) px-6 py-2 sm:px-10 md:px-12">
-            <div class="flex items-center gap-3" role="group" aria-label="Package manager">
-              <For each={INSTALL_MANAGERS}>
-                {(item) => (
-                  <button
-                    type="button"
-                    onClick={() => setManager(item.id)}
-                    data-active={manager() === item.id || undefined}
-                    class="font-mono text-xs text-(--gray-t1) transition-colors hover:text-(--color-foreground) data-[active]:(font-semibold underline underline-offset-4) data-[active]:text-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
-                  >
-                    {item.label}
-                  </button>
-                )}
-              </For>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopy}
-              aria-label={copied() ? 'Copied install command' : 'Copy install command'}
-              class="inline-flex items-center gap-1 text-xs text-(--gray-t1) transition-colors hover:text-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
+          <Select.Root
+            items={INSTALL_MANAGERS}
+            value={manager()}
+            onValueChange={(next) => {
+              if (next) {
+                setManager(next as InstallManager)
+              }
+            }}
+          >
+            <Select.Trigger
+              aria-label="Package manager"
+              class="flex h-8 min-w-20 shrink-0 items-center justify-between gap-1.5 border border-(--color-border) bg-(--color-content) px-2.5 font-mono text-xs text-(--color-foreground) select-none transition-colors hover:bg-(--gray-s2) focus-visible:(outline-2 -outline-offset-1) focus-visible:outline-(--gray-t2)"
             >
-              <span
-                class={
-                  copied() ? 'i-lucide:check size-3.5 text-(--green-t1)' : 'i-lucide:copy size-3.5'
-                }
-              />
-              <span>{copied() ? 'Copied' : 'Copy'}</span>
-            </button>
-          </div>
+              <Select.Value />
+              <Select.Icon class="text-(--gray-t1)">
+                <span class="i-lucide:chevrons-up-down size-3" />
+              </Select.Icon>
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner sideOffset={4} class="z-40 outline-none">
+                <Select.Popup class="min-w-(--anchor-width) origin-(--transform-origin) border border-(--gray-p1) bg-(--color-popup) p-1 text-(--color-foreground) shadow-(--shadow-4) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:(scale-95 opacity-0) data-[ending-style]:(scale-95 opacity-0)">
+                  <Select.List class="outline-none">
+                    <For each={INSTALL_MANAGERS}>
+                      {(item) => (
+                        <Select.Item
+                          value={item.value}
+                          class="grid cursor-default grid-cols-[0.875rem_1fr] items-center gap-1.5 px-2 py-1 font-mono text-xs outline-none select-none data-[highlighted]:bg-(--color-foreground) data-[highlighted]:text-(--color-content)"
+                        >
+                          <Select.ItemIndicator class="col-start-1 flex items-center justify-center">
+                            <span class="i-lucide:check size-3" />
+                          </Select.ItemIndicator>
+                          <Select.ItemText class="col-start-2">{item.label}</Select.ItemText>
+                        </Select.Item>
+                      )}
+                    </For>
+                  </Select.List>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
 
-          <div class="flex flex-1 items-center overflow-x-auto px-6 py-3.5 font-mono text-sm leading-5 text-(--color-foreground) sm:px-10 md:px-12">
+          <div class="docs-scroll min-w-0 flex-1 overflow-x-auto font-mono text-sm leading-5 text-(--color-foreground)">
             <code class="whitespace-nowrap">
               <span class="mr-2 select-none text-(--gray-p1)">$</span>
               {currentCmd()}
             </code>
           </div>
+
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label={copied() ? 'Copied install command' : 'Copy install command'}
+            title={copied() ? 'Copied' : 'Copy install command'}
+            class="docs-ghost-icon-btn shrink-0"
+          >
+            <span
+              class={copied() ? 'i-lucide:check size-4 text-(--green-t1)' : 'i-lucide:copy size-4'}
+            />
+          </button>
         </div>
 
         <div class="grid min-w-0 grid-cols-3 text-center md:col-span-5">
@@ -205,7 +231,7 @@ export default function LandingPage(): JSX.Element {
         <GridNode class="-bottom-1 -right-1" />
       </div>
 
-      <footer class="flex flex-col items-start justify-between gap-3 px-6 py-5 text-sm text-(--gray-t1) sm:flex-row sm:items-center sm:px-10 md:px-12">
+      <footer class="flex flex-col items-start justify-between gap-3 px-6 py-5 text-sm text-(--gray-t1) sm:flex-row sm:items-center">
         <div class="flex items-center gap-2">
           <BrandLogo />
           <span class="text-(--gray-p1)">·</span>
