@@ -76,6 +76,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Select', href: '/components/select' },
       { title: 'Separator', href: '/components/separator' },
       { title: 'Slider', href: '/components/slider' },
+      { title: 'Stepper', href: '/components/stepper', badge: 'Preview' },
       { title: 'Switch', href: '/components/switch' },
       { title: 'Tabs', href: '/components/tabs' },
       { title: 'Toast', href: '/components/toast' },

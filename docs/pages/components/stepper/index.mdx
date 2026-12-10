@@ -1,0 +1,111 @@
+---
+title: Stepper
+description: A headless multi-step wizard and progress primitive with linear progression, validation hooks, and roving keyboard navigation.
+section: Components
+package: '@subf/ui/stepper'
+---
+
+import { StepperBasicDemo } from './demos/basic'
+import { StepperVerticalValidationDemo } from './demos/vertical-validation'
+
+> **Note:** Stepper is currently in preview. Its API may change before it becomes stable.
+
+<Demo preview={<StepperBasicDemo />} title="Stepper.tsx" />
+
+## Usage guidelines
+
+- **Linear vs. non-linear flows**: Set `linear` on `Stepper.Root` to prevent users from jumping ahead to uncompleted steps via `Stepper.Trigger` while still allowing backward navigation and `Stepper.NextTrigger` progression.
+- **Validation before advancing**: Pass `onValueChange` to `Stepper.Root` and call `eventDetails.cancel()` when validation fails. Pair this with `invalid` on `Stepper.Item` to expose `data-invalid` and `aria-invalid="true"` for error styling.
+- **Preserving form state across steps**: Set `keepMounted` on `Stepper.Content` if inactive panels contain uncontrolled inputs or animations whose DOM state should be preserved while hidden.
+- **Progress styling**: Read `--stepper-index`, `--stepper-count`, and `--stepper-progress` on `Stepper.Root` to drive animated progress bars without duplicating state.
+
+## Anatomy
+
+Import the component parts and compose them inside `Stepper.Root`:
+
+```tsx title="Anatomy"
+import { Stepper } from '@subf/ui/stepper'
+
+export default () => (
+  <Stepper.Root defaultValue={0}>
+    <Stepper.List>
+      <Stepper.Item value={0}>
+        <Stepper.Trigger>
+          <Stepper.Indicator>1</Stepper.Indicator>
+          <Stepper.Title>Account</Stepper.Title>
+          <Stepper.Description>Create login details</Stepper.Description>
+        </Stepper.Trigger>
+        <Stepper.Separator />
+      </Stepper.Item>
+      <Stepper.Item value={1}>
+        <Stepper.Trigger>
+          <Stepper.Indicator>2</Stepper.Indicator>
+          <Stepper.Title>Review</Stepper.Title>
+        </Stepper.Trigger>
+      </Stepper.Item>
+    </Stepper.List>
+
+    <Stepper.Content value={0}>Step 1 content</Stepper.Content>
+    <Stepper.Content value={1}>Step 2 content</Stepper.Content>
+
+    <Stepper.PrevTrigger>Previous</Stepper.PrevTrigger>
+    <Stepper.NextTrigger>Next</Stepper.NextTrigger>
+  </Stepper.Root>
+)
+```
+
+## Examples
+
+### Vertical stepper with validation
+
+Use `orientation="vertical"`, `invalid` on `Stepper.Item`, and `eventDetails.cancel()` in `onValueChange` to block progression until the current step passes validation.
+
+<Demo preview={<StepperVerticalValidationDemo />} title="StepperVerticalValidation.tsx" />
+
+## API reference
+
+import { TypesStepper } from './types'
+
+### Root
+
+<TypesStepper.Root />
+
+### List
+
+<TypesStepper.List />
+
+### Item
+
+<TypesStepper.Item />
+
+### Trigger
+
+<TypesStepper.Trigger />
+
+### Indicator
+
+<TypesStepper.Indicator />
+
+### Title
+
+<TypesStepper.Title />
+
+### Description
+
+<TypesStepper.Description />
+
+### Separator
+
+<TypesStepper.Separator />
+
+### Content
+
+<TypesStepper.Content />
+
+### PrevTrigger
+
+<TypesStepper.PrevTrigger />
+
+### NextTrigger
+
+<TypesStepper.NextTrigger />
