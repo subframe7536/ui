@@ -1,1 +1,0 @@
-import{ft as e,jn as t}from"./base-YAFo9Stf.js";function n(){let n;function r(){n!==void 0&&(clearTimeout(n),n=void 0)}function i(e,t){r(),n=setTimeout(()=>{n=void 0,t()},e)}function a(){return n!==void 0}return t()&&e(r),{start:i,clear:r,isStarted:a}}export{n as t};
