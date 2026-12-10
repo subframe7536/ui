@@ -340,7 +340,7 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
   return (
     <SelectItemProvider value={providerValue}>
       {visible ? (
-        <Show when={visible()}>
+        <Show when={visible?.()}>
           <Render
             defaultTag="div"
             state={state}
