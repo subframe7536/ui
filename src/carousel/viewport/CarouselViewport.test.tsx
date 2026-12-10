@@ -128,10 +128,10 @@ describe('<Carousel.Viewport />', () => {
     expect(onIndexChange).toHaveBeenLastCalledWith(2, expect.objectContaining({ reason: 'scroll' }))
   })
 
-  it('supports pointer-drag scrolling when drag is enabled', () => {
+  it('supports pointer-drag scrolling by default and advances on short swipe drags', () => {
     const onIndexChange = vi.fn<OnIndexChange>()
     render(() => (
-      <Carousel.Root aria-label="Draggable" drag onIndexChange={onIndexChange}>
+      <Carousel.Root aria-label="Draggable" onIndexChange={onIndexChange}>
         <Carousel.Viewport data-testid="viewport">
           <Carousel.Track data-testid="track">
             <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
@@ -151,15 +151,17 @@ describe('<Carousel.Viewport />', () => {
     ]
     mockHorizontalLayout(viewport, slides, 300)
 
-    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 250 })
-    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
+    // Drag 80px (< 50% of 300px slide width) — should still advance via swipe threshold
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 200 })
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'mouse', clientX: 120 })
     flush()
 
     expect(viewport.getAttribute('data-dragging')).toBe('')
     expect(track.getAttribute('data-dragging')).toBe('')
-    expect(viewport.scrollLeft).toBe(250)
+    expect(viewport.style.scrollSnapType).toBe('none')
+    expect(viewport.scrollLeft).toBe(80)
 
-    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', clientX: 120 })
     flush()
 
     expect(viewport.getAttribute('data-dragging')).toBeNull()
@@ -168,5 +170,61 @@ describe('<Carousel.Viewport />', () => {
       1,
       expect.objectContaining({ reason: 'pointer' }),
     )
+  })
+
+  it('disables pointer dragging when drag={false} or disabled={true}', () => {
+    const onIndexChange = vi.fn<OnIndexChange>()
+    const { unmount } = render(() => (
+      <Carousel.Root aria-label="No drag" drag={false} onIndexChange={onIndexChange}>
+        <Carousel.Viewport data-testid="viewport">
+          <Carousel.Track>
+            <Carousel.Item data-testid="slide-0">Slide 1</Carousel.Item>
+            <Carousel.Item data-testid="slide-1">Slide 2</Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    const viewport = screen.getByTestId('viewport')
+    const slides = [screen.getByTestId('slide-0'), screen.getByTestId('slide-1')]
+    mockHorizontalLayout(viewport, slides, 300)
+
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 250 })
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', clientX: 0 })
+    flush()
+
+    expect(viewport.getAttribute('data-dragging')).toBeNull()
+    expect(viewport.scrollLeft).toBe(0)
+    expect(onIndexChange).not.toHaveBeenCalled()
+    unmount()
+
+    render(() => (
+      <Carousel.Root aria-label="Disabled viewport" disabled onIndexChange={onIndexChange}>
+        <Carousel.Viewport data-testid="disabled-viewport">
+          <Carousel.Track>
+            <Carousel.Item data-testid="d-0">Slide 1</Carousel.Item>
+            <Carousel.Item data-testid="d-1">Slide 2</Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    const disabledViewport = screen.getByTestId('disabled-viewport')
+    expect(disabledViewport.style.overflowX).toBe('hidden')
+    expect(disabledViewport.style.overflowY).toBe('hidden')
+
+    fireEvent.pointerDown(disabledViewport, {
+      button: 0,
+      pointerId: 2,
+      pointerType: 'mouse',
+      clientX: 250,
+    })
+    fireEvent.pointerMove(window, { pointerId: 2, pointerType: 'mouse', clientX: 0 })
+    fireEvent.pointerUp(window, { pointerId: 2, pointerType: 'mouse', clientX: 0 })
+    flush()
+
+    expect(disabledViewport.getAttribute('data-dragging')).toBeNull()
+    expect(onIndexChange).not.toHaveBeenCalled()
   })
 })

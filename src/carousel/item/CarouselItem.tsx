@@ -20,6 +20,10 @@ export interface CarouselItemState extends Record<string, unknown> {
    */
   inView: boolean
   /**
+   * Whether the carousel is disabled.
+   */
+  disabled: boolean
+  /**
    * The layout and scrolling orientation of the carousel.
    */
   orientation: Orientation
@@ -82,6 +86,9 @@ export function CarouselItem(props: CarouselItemProps): JSX.Element {
     get inView() {
       return inView()
     },
+    get disabled() {
+      return root.disabled()
+    },
     get orientation() {
       return root.orientation()
     },
@@ -103,6 +110,7 @@ export function CarouselItem(props: CarouselItemProps): JSX.Element {
       aria-roledescription="slide"
       aria-label={ariaLabel()}
       data-orientation={root.orientation()}
+      data-disabled={root.disabled() ? '' : undefined}
       data-active={active() ? '' : undefined}
       data-in-view={inView() ? '' : undefined}
       data-index={itemIndex() >= 0 ? itemIndex() : undefined}

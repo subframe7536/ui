@@ -11,6 +11,10 @@ export interface CarouselIndicatorGroupState extends Record<string, unknown> {
    */
   orientation: Orientation
   /**
+   * Whether the carousel is disabled.
+   */
+  disabled: boolean
+  /**
    * The zero-based index of the currently active slide.
    */
   index: number
@@ -36,6 +40,9 @@ export function CarouselIndicatorGroup(props: CarouselIndicatorGroupProps): JSX.
     get orientation() {
       return root.orientation()
     },
+    get disabled() {
+      return root.disabled()
+    },
     get index() {
       return root.index()
     },
@@ -53,6 +60,7 @@ export function CarouselIndicatorGroup(props: CarouselIndicatorGroupProps): JSX.
       role="group"
       aria-label={props['aria-label'] ?? 'Choose a slide to display'}
       data-orientation={root.orientation()}
+      data-disabled={root.disabled() ? '' : undefined}
       {...rest}
     />
   )

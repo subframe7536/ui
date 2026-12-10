@@ -13,8 +13,8 @@ const TRIGGER_CLASS =
 
 export function CarouselBasicDemo() {
   return (
-    <Carousel.Root aria-label="Feature highlights" drag class="w-full max-w-md space-y-3">
-      <Carousel.Viewport class="border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
+    <Carousel.Root aria-label="Feature highlights" class="w-full max-w-md space-y-3">
+      <Carousel.Viewport class="cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
         <Carousel.Track>
           <For each={SLIDES}>
             {(slide) => (
@@ -34,12 +34,12 @@ export function CarouselBasicDemo() {
 
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-1.5">
-          <Carousel.PrevTrigger aria-label="Previous slide" class={TRIGGER_CLASS}>
+          <Carousel.Previous aria-label="Previous slide" class={TRIGGER_CLASS}>
             <ChevronLeftIcon />
-          </Carousel.PrevTrigger>
-          <Carousel.NextTrigger aria-label="Next slide" class={TRIGGER_CLASS}>
+          </Carousel.Previous>
+          <Carousel.Next aria-label="Next slide" class={TRIGGER_CLASS}>
             <ChevronRightIcon />
-          </Carousel.NextTrigger>
+          </Carousel.Next>
         </div>
 
         <Carousel.IndicatorGroup class="flex items-center gap-1.5">

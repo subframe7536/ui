@@ -13,7 +13,7 @@ export function CarouselVerticalDemo() {
       orientation="vertical"
       class="flex w-full max-w-md items-center gap-3"
     >
-      <Carousel.Viewport class="h-40 flex-1 border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white dark:bg-neutral-900">
+      <Carousel.Viewport class="h-40 flex-1 cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
         <Carousel.Track class="h-full">
           <For each={ITEMS}>
             {(title, idx) => (
@@ -29,9 +29,9 @@ export function CarouselVerticalDemo() {
       </Carousel.Viewport>
 
       <div class="flex flex-col items-center gap-2">
-        <Carousel.PrevTrigger aria-label="Previous slide" class={TRIGGER_CLASS}>
+        <Carousel.Previous aria-label="Previous slide" class={TRIGGER_CLASS}>
           <ChevronUpIcon />
-        </Carousel.PrevTrigger>
+        </Carousel.Previous>
 
         <Carousel.IndicatorGroup class="flex flex-col items-center gap-1.5">
           <For each={ITEMS}>
@@ -45,9 +45,9 @@ export function CarouselVerticalDemo() {
           </For>
         </Carousel.IndicatorGroup>
 
-        <Carousel.NextTrigger aria-label="Next slide" class={TRIGGER_CLASS}>
+        <Carousel.Next aria-label="Next slide" class={TRIGGER_CLASS}>
           <ChevronDownIcon />
-        </Carousel.NextTrigger>
+        </Carousel.Next>
       </div>
     </Carousel.Root>
   )

@@ -33,6 +33,7 @@ export interface CarouselRootContextValue {
   align: Accessor<CarouselAlign>
   slidesPerMove: Accessor<number>
   drag: Accessor<boolean>
+  disabled: Accessor<boolean>
   playing: Accessor<boolean>
   dragging: Accessor<boolean>
   setDragging: (value: boolean) => void

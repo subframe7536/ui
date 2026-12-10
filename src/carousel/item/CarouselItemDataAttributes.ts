@@ -3,6 +3,10 @@
  */
 export const orientation = 'data-orientation'
 /**
+ * Present when the carousel is disabled.
+ */
+export const disabled = 'data-disabled'
+/**
  * Present when this slide is the currently active slide.
  */
 export const active = 'data-active'

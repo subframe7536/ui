@@ -7,9 +7,9 @@ import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps, Orientation } from '../../internals/types'
 import { useCarouselRootContext } from '../root/CarouselRootContext'
 
-export interface CarouselNextTriggerState extends Record<string, unknown> {
+export interface CarouselPreviousState extends Record<string, unknown> {
   /**
-   * Whether the next slide trigger is disabled.
+   * Whether the previous slide button is disabled.
    */
   disabled: boolean
   /**
@@ -18,8 +18,8 @@ export interface CarouselNextTriggerState extends Record<string, unknown> {
   orientation: Orientation
 }
 
-export interface CarouselNextTriggerProps
-  extends NativeButtonProps, BaseUIComponentProps<'button', CarouselNextTriggerState> {
+export interface CarouselPreviousProps
+  extends NativeButtonProps, BaseUIComponentProps<'button', CarouselPreviousState> {
   /**
    * Whether the button should ignore user interaction.
    * @default false
@@ -33,15 +33,16 @@ export interface CarouselNextTriggerProps
 }
 
 /**
- * A button that navigates to the next slide.
- * Automatically disabled when `loop` is `false` and the carousel cannot scroll further forward.
+ * A button that navigates to the previous slide.
+ * Automatically disabled when the carousel is disabled, or when `loop` is `false`
+ * and the carousel cannot scroll further backward.
  * Renders a `<button>` element.
  */
-export function CarouselNextTrigger(props: CarouselNextTriggerProps): JSX.Element {
+export function CarouselPrevious(props: CarouselPreviousProps): JSX.Element {
   const root = useCarouselRootContext()
 
   const isDisabled = (): boolean =>
-    Boolean(props.disabled) || (!root.loop() && !root.canScrollNext())
+    Boolean(props.disabled) || root.disabled() || (!root.loop() && !root.canScrollPrev())
   const focusableWhenDisabled = (): boolean => Boolean(props.focusableWhenDisabled)
   const isNativeButton = (): boolean => props.nativeButton ?? true
 
@@ -55,7 +56,7 @@ export function CarouselNextTrigger(props: CarouselNextTriggerProps): JSX.Elemen
 
   const handleClick = (event: MouseEvent): void => {
     behavior.handleClick(event, (ev) => {
-      root.scrollNext(
+      root.scrollPrev(
         'trigger-press',
         ev,
         ev.currentTarget instanceof Element ? ev.currentTarget : undefined,
@@ -63,7 +64,7 @@ export function CarouselNextTrigger(props: CarouselNextTriggerProps): JSX.Elemen
     })
   }
 
-  const state: CarouselNextTriggerState = {
+  const state: CarouselPreviousState = {
     get disabled() {
       return isDisabled()
     },
@@ -120,7 +121,7 @@ export function CarouselNextTrigger(props: CarouselNextTriggerProps): JSX.Elemen
   )
 }
 
-export namespace CarouselNextTrigger {
-  export type State = CarouselNextTriggerState
-  export type Props = CarouselNextTriggerProps
+export namespace CarouselPrevious {
+  export type State = CarouselPreviousState
+  export type Props = CarouselPreviousProps
 }

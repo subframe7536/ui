@@ -43,7 +43,7 @@ export interface CarouselAutoplayTriggerProps
 export function CarouselAutoplayTrigger(props: CarouselAutoplayTriggerProps): JSX.Element {
   const root = useCarouselRootContext()
 
-  const isDisabled = (): boolean => Boolean(props.disabled)
+  const isDisabled = (): boolean => Boolean(props.disabled) || root.disabled()
   const isPlaying = (): boolean => root.playing()
   const focusableWhenDisabled = (): boolean => Boolean(props.focusableWhenDisabled)
   const isNativeButton = (): boolean => props.nativeButton ?? true

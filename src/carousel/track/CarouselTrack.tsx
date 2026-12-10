@@ -10,6 +10,10 @@ export interface CarouselTrackState extends Record<string, unknown> {
    */
   orientation: Orientation
   /**
+   * Whether the carousel is disabled.
+   */
+  disabled: boolean
+  /**
    * Whether the user is currently dragging the carousel viewport.
    */
   dragging: boolean
@@ -28,6 +32,9 @@ export function CarouselTrack(props: CarouselTrackProps): JSX.Element {
     get orientation() {
       return root.orientation()
     },
+    get disabled() {
+      return root.disabled()
+    },
     get dragging() {
       return root.dragging()
     },
@@ -44,6 +51,7 @@ export function CarouselTrack(props: CarouselTrackProps): JSX.Element {
       state={state}
       baseStyle={baseStyle()}
       data-orientation={root.orientation()}
+      data-disabled={root.disabled() ? '' : undefined}
       data-dragging={root.dragging() ? '' : undefined}
       {...props}
     />

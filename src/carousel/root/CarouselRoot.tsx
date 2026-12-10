@@ -60,6 +60,10 @@ export interface CarouselRootState extends Record<string, unknown> {
    */
   orientation: Orientation
   /**
+   * Whether the carousel is disabled.
+   */
+  disabled: boolean
+  /**
    * Whether the carousel can scroll to a previous slide.
    */
   canScrollPrev: boolean
@@ -119,9 +123,14 @@ export interface CarouselRootProps extends BaseUIComponentProps<'div', CarouselR
   slidesPerMove?: number | undefined
   /**
    * Whether pointer dragging on the viewport scrolls the carousel.
-   * @default false
+   * @default true
    */
   drag?: boolean | undefined
+  /**
+   * Whether the carousel should ignore user interaction.
+   * @default false
+   */
+  disabled?: boolean | undefined
   /**
    * Whether the carousel automatically advances slides on an interval.
    * Disabled by default when `prefers-reduced-motion: reduce` is active.
@@ -190,7 +199,8 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   const loop = (): boolean => Boolean(props.loop)
   const align = (): CarouselAlign => props.align ?? 'start'
   const slidesPerMove = createMemo(() => normalizePositiveInt(props.slidesPerMove, 1))
-  const drag = (): boolean => Boolean(props.drag)
+  const drag = (): boolean => props.drag ?? true
+  const disabled = (): boolean => Boolean(props.disabled)
   const autoplayInterval = createMemo(() => normalizePositiveInt(props.autoplayInterval, 4000))
   const pauseOnHover = (): boolean => props.pauseOnHover ?? true
   const pauseOnFocus = (): boolean => props.pauseOnFocus ?? true
@@ -253,8 +263,15 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   let scrollToSlideImpl:
     | ((targetIndex: number, options?: CarouselScrollOptions) => void)
     | undefined
+  let pointerInteracting = false
+  let cleanupPointerUp: (() => void) | undefined
 
   const autoplayTimeout = createTimeout()
+
+  onCleanup(() => {
+    cleanupPointerUp?.()
+    cleanupPointerUp = undefined
+  })
 
   let initializedAutoplayProp = false
   createEffect(
@@ -337,6 +354,10 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     return Math.min(Math.max(0, truncated), total - 1)
   }
 
+  // Track the last index already synced to the viewport so commitIndex and the
+  // controlled-index effect never trigger duplicate scrollToSlide calls.
+  let lastSyncedIndex = untrack(index)
+
   const commitIndex = (
     targetIndex: number,
     reason: CarouselRootChangeEventReason,
@@ -345,6 +366,10 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     scrollOptions?: CarouselScrollOptions,
     shouldScroll = true,
   ): boolean => {
+    if (disabled() && reason !== 'imperative-action') {
+      return false
+    }
+
     const total = count()
     if (total <= 0) {
       return false
@@ -361,8 +386,11 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
       trigger,
     ) as CarouselRootChangeEventDetails
     const accepted = setRawIndex(next, details)
-    if (accepted && shouldScroll) {
-      scrollToSlideImpl?.(next, scrollOptions)
+    if (accepted) {
+      lastSyncedIndex = next
+      if (shouldScroll) {
+        scrollToSlideImpl?.(next, scrollOptions)
+      }
     }
     return accepted
   }
@@ -406,6 +434,10 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     reason,
     event,
   ) => {
+    if (disabled()) {
+      scrollToSlideImpl?.(index(), { instant: true })
+      return false
+    }
     const accepted = commitIndex(targetIndex, reason, event, undefined, undefined, false)
     if (!accepted && targetIndex !== index()) {
       // Revert scroll position if change was canceled by onIndexChange
@@ -415,6 +447,9 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   }
 
   const play = (): void => {
+    // Explicit play intent clears focus-induced pause so clicking or activating
+    // AutoplayTrigger actually starts autoplay instead of staying paused.
+    setIsFocused(false)
     setPlaying(true)
   }
 
@@ -424,6 +459,9 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   }
 
   const toggleAutoplay = (): void => {
+    if (disabled()) {
+      return
+    }
     if (playing()) {
       pause()
     } else {
@@ -431,8 +469,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     }
   }
 
-  // Sync controlled index changes to the viewport scroll position
-  let lastSyncedIndex = untrack(index)
+  // Sync external controlled index changes to the viewport scroll position
   createEffect(
     () => index(),
     (currentIndex) => {
@@ -444,6 +481,9 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   )
 
   function handleAutoplayTick(): void {
+    if (untrack(disabled)) {
+      return
+    }
     const moved = scrollNext('autoplay')
     if (!moved && !untrack(loop)) {
       setPlaying(false)
@@ -453,6 +493,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   // Autoplay scheduler
   createEffect(
     () => ({
+      isDisabled: disabled(),
       isPlaying: playing(),
       pausedByHover: pauseOnHover() && isHovered(),
       pausedByFocus: pauseOnFocus() && isFocused(),
@@ -462,9 +503,26 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
       total: count(),
       canAdvance: loop() || canScrollNext(),
     }),
-    ({ isPlaying, pausedByHover, pausedByFocus, isDragging, interval, total, canAdvance }) => {
+    ({
+      isDisabled,
+      isPlaying,
+      pausedByHover,
+      pausedByFocus,
+      isDragging,
+      interval,
+      total,
+      canAdvance,
+    }) => {
       autoplayTimeout.clear()
-      if (!isPlaying || pausedByHover || pausedByFocus || isDragging || total <= 1 || !canAdvance) {
+      if (
+        isDisabled ||
+        !isPlaying ||
+        pausedByHover ||
+        pausedByFocus ||
+        isDragging ||
+        total <= 1 ||
+        !canAdvance
+      ) {
         return
       }
       autoplayTimeout.start(interval, handleAutoplayTick)
@@ -495,7 +553,8 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
   )
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || isEditableElement(event.target)) {
+    pointerInteracting = false
+    if (disabled() || event.defaultPrevented || isEditableElement(event.target)) {
       return
     }
 
@@ -547,15 +606,46 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     }
   }
 
-  const handleEnter = (): void => {
+  const handlePointerDown = (): void => {
+    pointerInteracting = true
+    cleanupPointerUp?.()
+    const win = rootEl?.ownerDocument.defaultView
+    if (!win) {
+      return
+    }
+    const resetPointer = (): void => {
+      pointerInteracting = false
+      cleanupPointerUp?.()
+      cleanupPointerUp = undefined
+    }
+    win.addEventListener('pointerup', resetPointer, { once: true })
+    win.addEventListener('pointercancel', resetPointer, { once: true })
+    cleanupPointerUp = () => {
+      win.removeEventListener('pointerup', resetPointer)
+      win.removeEventListener('pointercancel', resetPointer)
+    }
+  }
+
+  const handleEnter = (event: MouseEvent | PointerEvent): void => {
+    if ('pointerType' in event && event.pointerType === 'touch') {
+      return
+    }
     setIsHovered(true)
   }
 
-  const handleLeave = (): void => {
+  const handleLeave = (event: MouseEvent | PointerEvent): void => {
+    if ('pointerType' in event && event.pointerType === 'touch') {
+      return
+    }
     setIsHovered(false)
   }
 
   const handleFocusIn = (): void => {
+    // Pointer clicks on internal triggers (Previous/Next/AutoplayTrigger) focus the
+    // button, which shouldn't latch pauseOnFocus after the pointer leaves.
+    if (pointerInteracting) {
+      return
+    }
     setIsFocused(true)
   }
 
@@ -584,6 +674,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     align,
     slidesPerMove,
     drag,
+    disabled,
     playing,
     dragging,
     setDragging,
@@ -630,6 +721,9 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     get orientation() {
       return orientation()
     },
+    get disabled() {
+      return disabled()
+    },
     get canScrollPrev() {
       return canScrollPrev()
     },
@@ -664,6 +758,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     'align',
     'slidesPerMove',
     'drag',
+    'disabled',
     'autoplay',
     'autoplayInterval',
     'pauseOnHover',
@@ -673,6 +768,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     'onKeyDown',
     'onMouseEnter',
     'onMouseLeave',
+    'onPointerDown',
     'onPointerEnter',
     'onPointerLeave',
     'onFocusIn',
@@ -688,6 +784,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
         role="region"
         aria-roledescription="carousel"
         data-orientation={orientation()}
+        data-disabled={disabled() ? '' : undefined}
         data-dragging={dragging() ? '' : undefined}
         data-playing={playing() ? '' : undefined}
         data-can-scroll-prev={canScrollPrev() ? '' : undefined}
@@ -699,6 +796,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
           },
         ]}
         onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
+        onPointerDown={composeHandlers(props.onPointerDown, handlePointerDown)}
         onMouseEnter={composeHandlers(props.onMouseEnter, handleEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleLeave)}
         onPointerEnter={composeHandlers(props.onPointerEnter, handleEnter)}

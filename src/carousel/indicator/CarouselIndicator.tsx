@@ -51,7 +51,7 @@ export interface CarouselIndicatorProps
 export function CarouselIndicator(props: CarouselIndicatorProps): JSX.Element {
   const root = useCarouselRootContext()
 
-  const isDisabled = (): boolean => Boolean(props.disabled)
+  const isDisabled = (): boolean => Boolean(props.disabled) || root.disabled()
   const isActive = (): boolean => props.index === root.index()
   const focusableWhenDisabled = (): boolean => Boolean(props.focusableWhenDisabled)
   const isNativeButton = (): boolean => props.nativeButton ?? true

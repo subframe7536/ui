@@ -27,9 +27,9 @@ function renderCarousel(
           </For>
         </Carousel.Track>
       </Carousel.Viewport>
-      <Carousel.PrevTrigger>Prev</Carousel.PrevTrigger>
-      <Carousel.NextTrigger>Next</Carousel.NextTrigger>
-      <Carousel.IndicatorGroup>
+      <Carousel.Previous>Prev</Carousel.Previous>
+      <Carousel.Next>Next</Carousel.Next>
+      <Carousel.IndicatorGroup data-testid="indicator-group">
         <For each={indices}>
           {(i) => (
             <Carousel.Indicator index={i} aria-label={`Go to slide ${i + 1}`}>
@@ -78,7 +78,7 @@ describe('<Carousel.Root />', () => {
     expect(next.getAttribute('data-disabled')).toBeNull()
   })
 
-  it('supports uncontrolled navigation via PrevTrigger, NextTrigger, and Indicator', () => {
+  it('supports uncontrolled navigation via Previous, Next, and Indicator', () => {
     const onIndexChange = vi.fn<OnIndexChange>()
     renderCarousel({ slideCount: 4, defaultIndex: 1, onIndexChange })
 
@@ -113,6 +113,18 @@ describe('<Carousel.Root />', () => {
     )
   })
 
+  it('calls viewport.scrollTo only once per user navigation', () => {
+    renderCarousel({ slideCount: 3 })
+
+    const viewport = screen.getByTestId('viewport')
+    const scrollToSpy = vi.fn<(options?: ScrollToOptions) => void>()
+    viewport.scrollTo = scrollToSpy as unknown as typeof viewport.scrollTo
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    flush()
+    expect(scrollToSpy).toHaveBeenCalledTimes(1)
+  })
+
   it('supports controlled index and onIndexChange', () => {
     const [index, setIndex] = createSignal(0)
     render(() => (
@@ -128,7 +140,7 @@ describe('<Carousel.Root />', () => {
             <Carousel.Item data-testid="slide-2">Slide 3</Carousel.Item>
           </Carousel.Track>
         </Carousel.Viewport>
-        <Carousel.NextTrigger>Next</Carousel.NextTrigger>
+        <Carousel.Next>Next</Carousel.Next>
       </Carousel.Root>
     ))
 
@@ -156,6 +168,52 @@ describe('<Carousel.Root />', () => {
 
     fireEvent.click(next)
     expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
+  })
+
+  it('disables all interactive parts, keyboard navigation, and autoplay when disabled', () => {
+    vi.useFakeTimers()
+    const onIndexChange = vi.fn<OnIndexChange>()
+    renderCarousel({
+      slideCount: 3,
+      defaultIndex: 1,
+      loop: true,
+      autoplay: true,
+      autoplayInterval: 500,
+      disabled: true,
+      showAutoplayTrigger: true,
+      onIndexChange,
+    })
+
+    const root = screen.getByRole('region', { name: 'Featured' })
+    const viewport = screen.getByTestId('viewport')
+    const track = screen.getByTestId('track')
+    const slide0 = screen.getByTestId('slide-0')
+    const indicatorGroup = screen.getByTestId('indicator-group')
+    const prev = screen.getByRole('button', { name: 'Prev' }) as HTMLButtonElement
+    const next = screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement
+    const indicator = screen.getByRole('button', { name: 'Go to slide 1' }) as HTMLButtonElement
+    const autoplayBtn = screen.getByRole('button', { name: 'Autoplay' }) as HTMLButtonElement
+
+    expect(root.getAttribute('data-disabled')).toBe('')
+    expect(viewport.getAttribute('data-disabled')).toBe('')
+    expect(track.getAttribute('data-disabled')).toBe('')
+    expect(slide0.getAttribute('data-disabled')).toBe('')
+    expect(indicatorGroup.getAttribute('data-disabled')).toBe('')
+    expect(prev.disabled).toBe(true)
+    expect(next.disabled).toBe(true)
+    expect(indicator.disabled).toBe(true)
+    expect(autoplayBtn.disabled).toBe(true)
+
+    fireEvent.click(next)
+    fireEvent.click(prev)
+    fireEvent.click(indicator)
+    fireEvent.keyDown(root, { key: 'ArrowRight' })
+    fireEvent.keyDown(root, { key: 'End' })
+    vi.advanceTimersByTime(2000)
+    flush()
+
+    expect(onIndexChange).not.toHaveBeenCalled()
+    expect(screen.getByTestId('slide-1').getAttribute('data-active')).toBe('')
   })
 
   it('exposes imperative actions via actionsRef', () => {
@@ -259,7 +317,7 @@ describe('<Carousel.Root />', () => {
     expect(screen.getByTestId('rtl-0').getAttribute('data-active')).toBe('')
   })
 
-  it('supports autoplay, AutoplayTrigger, pauseOnHover, and pauseOnFocus', () => {
+  it('supports autoplay, AutoplayTrigger, pauseOnHover, and pauseOnFocus without pointer click conflict', () => {
     vi.useFakeTimers()
     const onIndexChange = vi.fn<OnIndexChange>()
     renderCarousel({
@@ -274,6 +332,7 @@ describe('<Carousel.Root />', () => {
     })
 
     const root = screen.getByRole('region', { name: 'Featured' })
+    const nextBtn = screen.getByRole('button', { name: 'Next' })
     const autoplayBtn = screen.getByRole('button', { name: 'Autoplay' })
     expect(root.getAttribute('data-playing')).toBe('')
     expect(autoplayBtn.getAttribute('aria-pressed')).toBe('true')
@@ -286,36 +345,38 @@ describe('<Carousel.Root />', () => {
       expect.objectContaining({ reason: 'autoplay' }),
     )
 
-    // Hover pauses autoplay
+    // Pointer click on Next focuses the button, but autoplay resumes once pointer leaves
     fireEvent.mouseEnter(root)
-    vi.advanceTimersByTime(2500)
-    flush()
-    expect(screen.getByTestId('slide-1').getAttribute('data-active')).toBe('')
+    fireEvent.pointerDown(nextBtn)
+    fireEvent.focusIn(nextBtn)
+    fireEvent.click(nextBtn)
+    fireEvent.pointerUp(window)
+    expect(screen.getByTestId('slide-2').getAttribute('data-active')).toBe('')
 
     fireEvent.mouseLeave(root)
     vi.advanceTimersByTime(1000)
     flush()
-    expect(screen.getByTestId('slide-2').getAttribute('data-active')).toBe('')
+    expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
 
-    // Focus pauses autoplay
+    // Keyboard focus pauses autoplay
     fireEvent.focusIn(autoplayBtn)
     vi.advanceTimersByTime(2500)
     flush()
-    expect(screen.getByTestId('slide-2').getAttribute('data-active')).toBe('')
+    expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
 
     fireEvent.focusOut(autoplayBtn, { relatedTarget: document.body })
     vi.advanceTimersByTime(1000)
     flush()
-    expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
+    expect(screen.getByTestId('slide-1').getAttribute('data-active')).toBe('')
 
-    // AutoplayTrigger toggles playing state off
+    // AutoplayTrigger toggles playing state off and back on
     fireEvent.click(autoplayBtn)
     expect(root.getAttribute('data-playing')).toBeNull()
     expect(autoplayBtn.getAttribute('aria-pressed')).toBe('false')
 
     vi.advanceTimersByTime(2000)
     flush()
-    expect(screen.getByTestId('slide-0').getAttribute('data-active')).toBe('')
+    expect(screen.getByTestId('slide-1').getAttribute('data-active')).toBe('')
   })
 
   it('disables autoplay by default and uses instant scrolling when prefers-reduced-motion is reduce', () => {
@@ -377,9 +438,7 @@ describe('<Carousel.Root />', () => {
             <Carousel.Item data-testid="p-1">2</Carousel.Item>
           </Carousel.Track>
         </Carousel.Viewport>
-        <Carousel.NextTrigger onClick={(event) => event.preventBaseUIHandler()}>
-          Next
-        </Carousel.NextTrigger>
+        <Carousel.Next onClick={(event) => event.preventBaseUIHandler()}>Next</Carousel.Next>
       </Carousel.Root>
     ))
 

@@ -3,6 +3,6 @@
  */
 export const orientation = 'data-orientation'
 /**
- * Present when the next slide trigger is disabled.
+ * Present when the next slide button is disabled.
  */
 export const disabled = 'data-disabled'
