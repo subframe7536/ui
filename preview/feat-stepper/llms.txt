@@ -61,6 +61,7 @@ The library is designed to be composable and styling agnostic.
 - [Select](https://ui.subf.dev/preview/feat-stepper/components/select.md): A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
 - [Separator](https://ui.subf.dev/preview/feat-stepper/components/separator.md): A separator element accessible to screen readers.
 - [Slider](https://ui.subf.dev/preview/feat-stepper/components/slider.md): An easily stylable single-thumb or range slider component with keyboard, pointer, touch, and RTL support.
+- [Stepper](https://ui.subf.dev/preview/feat-stepper/components/stepper.md): A headless multi-step wizard and progress primitive with linear progression, validation hooks, and roving keyboard navigation.
 - [Switch](https://ui.subf.dev/preview/feat-stepper/components/switch.md): A control that indicates whether a setting is on or off.
 - [Tabs](https://ui.subf.dev/preview/feat-stepper/components/tabs.md): A component for toggling between related panels on the same page with animated indicator measurements.
 - [Toast](https://ui.subf.dev/preview/feat-stepper/components/toast.md): Generates accessible toast notifications with queueing, limit handling, auto-dismiss timers that pause on hover, focus, or tab switches, swipe-to-dismiss, promise tracking, and optional anchor positioning.
