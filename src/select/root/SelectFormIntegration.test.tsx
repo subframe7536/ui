@@ -81,6 +81,45 @@ describe('<Select.Root /> x <Field.Root /> x <Form />', () => {
     expect(screen.getByRole('combobox', { name: 'Fruit' })).toBeTruthy()
   })
 
+  it('points Field.Label `for` at the trigger for generated, root, and trigger ids', () => {
+    render(() => (
+      <>
+        <Field.Root>
+          <Field.Label data-testid="label-auto">Auto</Field.Label>
+          <Select.Root>
+            <Select.Trigger data-testid="trigger-auto">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        </Field.Root>
+        <Field.Root>
+          <Field.Label data-testid="label-root">Root</Field.Label>
+          <Select.Root id="root-id">
+            <Select.Trigger data-testid="trigger-root">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        </Field.Root>
+        <Field.Root>
+          <Field.Label data-testid="label-trigger">Trigger</Field.Label>
+          <Select.Root>
+            <Select.Trigger data-testid="trigger-trigger" id="trigger-id">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        </Field.Root>
+      </>
+    ))
+
+    for (const key of ['auto', 'root', 'trigger']) {
+      const trigger = screen.getByTestId(`trigger-${key}`)
+      expect(trigger.id).not.toBe('')
+      expect(screen.getByTestId(`label-${key}`).getAttribute('for')).toBe(trigger.id)
+    }
+    expect(screen.getByTestId('trigger-root').id).toBe('root-id')
+    expect(screen.getByTestId('trigger-trigger').id).toBe('trigger-id')
+  })
+
   it('prefers Field.Label over Select.Label and an explicit aria-labelledby over both', () => {
     render(() => (
       <>

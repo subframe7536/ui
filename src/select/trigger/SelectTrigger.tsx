@@ -3,7 +3,7 @@ import { createMemo, omit } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
-import { useLabelableContext } from '../../internals/labelable-provider'
+import { useLabelableContext, useLabelableId } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import { createTypeahead } from '../../internals/typeahead'
@@ -42,6 +42,8 @@ export interface SelectTriggerProps
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const ctx = useSelectContext()
   const labelable = useLabelableContext()
+  // The trigger is the labelable control, so `Field.Label`'s `for` must resolve to its id.
+  const controlId = useLabelableId({ id: () => props.id ?? ctx.rootId() })
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
   const isNativeButton = () => props.nativeButton ?? true
 
@@ -85,7 +87,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     <Render
       defaultTag="button"
       state={state}
-      id={props.id ?? ctx.rootId()}
+      id={controlId()}
       type={isNativeButton() ? (props.type ?? 'button') : undefined}
       role={props.role ?? 'combobox'}
       tabindex={disabled() ? undefined : 0}
