@@ -1,1 +1,0 @@
-import{En as e,Ot as t,st as n}from"./base-Ct-VKIit.js";function r(t){let r,i,a=()=>{if(r===void 0)return;let e=i;r=void 0,i=void 0,e?.()};return e()&&n(a),e=>{r!==e&&(a(),r=e,i=t(e))}}function i(e,n){return r(r=>(e(r),()=>{n&&t(n)!==r||e(void 0)}))}export{i as n,r as t};

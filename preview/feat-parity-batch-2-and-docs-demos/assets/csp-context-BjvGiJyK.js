@@ -1,1 +1,0 @@
-import{t as e}from"./create-context-provider-BznrOIJe.js";var t={nonce:()=>void 0,disableStyleElements:()=>!1},[n,,r]=e(`CSP`);function i(){return r()??t}export{i as t};

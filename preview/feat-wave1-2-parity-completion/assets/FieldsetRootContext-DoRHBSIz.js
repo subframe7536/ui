@@ -1,1 +1,0 @@
-import{t as e}from"./create-context-provider--wna1KLM.js";var[t,,n]=e(`FieldsetRoot`);function r(e=!1){let t=n();if(!t&&!e)throw Error(`@subf/ui: FieldsetRootContext is missing. Fieldset parts must be placed within <Fieldset.Root>.`);return t}export{r as n,t};

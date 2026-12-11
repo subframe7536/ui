@@ -1,1 +1,0 @@
-import{t as e}from"./handle-BeB8y7a6.js";var t=class extends e{};function n(){return new t}export{n,t};

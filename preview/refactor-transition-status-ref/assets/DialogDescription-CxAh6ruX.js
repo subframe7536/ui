@@ -1,1 +1,0 @@
-import{s as e}from"./DialogTrigger-CW6NBO14.js";function t(t){return e({defaultTag:`p`,idPrefix:`dialog-description`,getContextId:e=>e.descriptionId,setContextId:(e,t)=>e.setDescriptionId(t),props:t})}export{t};

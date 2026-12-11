@@ -1,1 +1,0 @@
-import{t as e}from"./create-context-provider-ojrbeAJr.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};

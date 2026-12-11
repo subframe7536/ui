@@ -1,1 +1,0 @@
-import{$ as e,W as t}from"./base-C8my91_w.js";function n(n,r){let i=t(r===void 0?void 0:r,{name:n});return[i,r===void 0?()=>{try{return e(i)}catch(e){throw e instanceof Error?TypeError(`use${n}Context must be used within <${n}Provider />`,{cause:e}):e}}:()=>e(i),()=>{try{return e(i)}catch{return}}]}export{n as t};
