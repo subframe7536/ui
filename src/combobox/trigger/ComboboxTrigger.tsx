@@ -7,7 +7,7 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import { useLabelableContext } from '../../internals/labelable-provider'
+import { useLabelableContext, useLabelableId } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
 import { mergeGetterState } from '../../internals/utils'
@@ -59,6 +59,10 @@ export interface ComboboxTriggerProps
 export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const labelable = useLabelableContext()
+  // With the input inside the popup, the trigger takes the root id and the label association.
+  const triggerId = (): string | JSX.RemoveAttribute =>
+    ctx.inputInsidePopup() ? (props.id ?? ctx.id()) : props.id
+  useLabelableId({ id: triggerId, enabled: ctx.inputInsidePopup })
   const fieldCtx = useFieldRootContext()
 
   const [el, setEl] = createSignal<HTMLElement>()
@@ -109,6 +113,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
 
   const rest = omit(
     props,
+    'id',
     'nativeButton',
     'disabled',
     'ref',
@@ -125,6 +130,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
     <Render
       defaultTag="button"
       state={state}
+      id={triggerId()}
       type={buttonBehavior.type()}
       disabled={buttonBehavior.disabled()}
       aria-disabled={buttonBehavior.ariaDisabled()}

@@ -77,6 +77,31 @@ describe('<Combobox.Input />', () => {
     expect(screen.getByRole('combobox', { name: 'Fruit' })).toBeTruthy()
   })
 
+  it('points Field.Label `for` at the input for generated and custom ids', () => {
+    render(() => (
+      <>
+        <Field.Root>
+          <Field.Label data-testid="label-auto">Auto</Field.Label>
+          <Combobox.Root items={FRUITS}>
+            <Combobox.Input data-testid="input-auto" />
+          </Combobox.Root>
+        </Field.Root>
+        <Field.Root>
+          <Field.Label data-testid="label-custom">Custom</Field.Label>
+          <Combobox.Root items={FRUITS}>
+            <Combobox.Input data-testid="input-custom" id="custom-input" />
+          </Combobox.Root>
+        </Field.Root>
+      </>
+    ))
+    flush()
+
+    const auto = screen.getByTestId('input-auto')
+    expect(auto.id).not.toBe('')
+    expect(screen.getByTestId('label-auto').getAttribute('for')).toBe(auto.id)
+    expect(screen.getByTestId('label-custom').getAttribute('for')).toBe('custom-input')
+  })
+
   it('supports custom id prop overriding root id', () => {
     renderCombobox({ id: 'root-id' }, { id: 'custom-input-id' })
     flush()
