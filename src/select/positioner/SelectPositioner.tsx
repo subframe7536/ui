@@ -1,4 +1,5 @@
-import type { ReferenceElement } from '@floating-ui/dom'
+import { platform } from '@floating-ui/dom'
+import type { ClientRectObject, ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
@@ -129,6 +130,17 @@ function unsetTransformStyles(popupElement: HTMLElement) {
       }
     }
   }
+}
+
+function normalizeRect(
+  rect: DOMRect | DOMRectReadOnly,
+  scale: { x: number; y: number },
+): ClientRectObject {
+  const x = rect.left / scale.x
+  const y = rect.top / scale.y
+  const width = rect.width / scale.x
+  const height = rect.height / scale.y
+  return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height }
 }
 
 function clearAlignStyles(positioner: HTMLElement | undefined, popup: HTMLElement | undefined) {
@@ -296,8 +308,11 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
         popup.style.height = ''
         scroller.scrollTop = 0
 
-        const triggerRect = trigger.getBoundingClientRect()
-        const positionerRect = positioner.getBoundingClientRect()
+        // Measure in the trigger's untransformed coordinate space so a CSS `scale` on an ancestor
+        // does not skew the alignment.
+        const scale = platform.getScale(trigger) as { x: number; y: number }
+        const triggerRect = normalizeRect(trigger.getBoundingClientRect(), scale)
+        const positionerRect = normalizeRect(positioner.getBoundingClientRect(), scale)
         const positionerStyles = win.getComputedStyle(positioner)
         const popupStyles = win.getComputedStyle(popup)
 
@@ -316,11 +331,11 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
         let alignedLeft =
           dir === 'rtl' ? triggerRect.right - positionerRect.width : triggerRect.left
         let offsetY = 0
-        let textRect: DOMRect | undefined
+        let textRect: ClientRectObject | undefined
 
         if (textElement && valueEl) {
-          const valueRect = valueEl.getBoundingClientRect()
-          textRect = textElement.getBoundingClientRect()
+          const valueRect = normalizeRect(valueEl.getBoundingClientRect(), scale)
+          textRect = normalizeRect(textElement.getBoundingClientRect(), scale)
           alignedLeft =
             positionerRect.left +
             (dir === 'rtl' ? valueRect.right - textRect.right : valueRect.left - textRect.left)
@@ -329,7 +344,7 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
             textRect.top - positionerRect.top + textRect.height / 2
           offsetY = textCenterFromPositionerTop - valueCenterFromTriggerTop
         } else if (textElement) {
-          textRect = textElement.getBoundingClientRect()
+          textRect = normalizeRect(textElement.getBoundingClientRect(), scale)
           const textCenterFromPositionerTop =
             textRect.top - positionerRect.top + textRect.height / 2
           offsetY = textCenterFromPositionerTop - triggerRect.height / 2

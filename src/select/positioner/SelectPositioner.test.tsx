@@ -90,6 +90,66 @@ describe('select.Positioner', () => {
     expect(pos.style.top).toBe('164px')
   })
 
+  it('measures alignItemWithTrigger in the unscaled coordinate space of a CSS-scaled trigger', async () => {
+    render(() => (
+      <Select.Root defaultOpen defaultValue="b">
+        <Select.Trigger
+          data-testid="trigger"
+          style={{ width: '80px', height: '18px' }}
+          ref={(el) => {
+            // Rendered at 2x: the box is 80x18 but measures 160x36 on screen.
+            Object.defineProperty(el, 'offsetWidth', { configurable: true, get: () => 80 })
+            Object.defineProperty(el, 'offsetHeight', { configurable: true, get: () => 18 })
+            el.getBoundingClientRect = () => new DOMRect(200, 200, 160, 36)
+          }}
+        >
+          <Select.Value
+            ref={(el) => {
+              el.getBoundingClientRect = () => new DOMRect(112, 208, 80, 20)
+            }}
+          />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner
+            data-testid="pos"
+            ref={(el) => {
+              el.getBoundingClientRect = () => new DOMRect(0, 0, 160, 80)
+            }}
+          >
+            <Select.Popup>
+              <Select.List>
+                <Select.Item value="a">
+                  <Select.ItemText>Alpha</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="b">
+                  <Select.ItemText
+                    ref={(el) => {
+                      el.getBoundingClientRect = () => new DOMRect(28, 44, 80, 20)
+                    }}
+                  >
+                    Beta
+                  </Select.ItemText>
+                </Select.Item>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const pos = screen.getByTestId('pos')
+    await Promise.resolve()
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 25)
+    })
+
+    // Every rect is halved: alignedLeft = 0 + (56 - 14) = 42px. The unscaled computation
+    // would give 84px.
+    expect(pos.style.left).toBe('42px')
+    // offsetY = textCenter(27) - valueCenterFromTrigger(9) = 18 -> top = triggerTop(100) - 18.
+    expect(pos.style.top).toBe('82px')
+  })
+
   it('aligns a lower selected item in a scrollable list directly over the trigger using top positioning', async () => {
     mockViewport(1200, 900)
 
