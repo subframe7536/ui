@@ -1,13 +1,15 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createSignal, omit } from 'solid-js'
+import { Show, createSignal, omit } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import {
   OverlayPositionerProvider,
   useOverlayPortalContext,
 } from '../../internals/overlay/floating-context'
+import { InternalBackdrop } from '../../internals/overlay/internal-backdrop'
 import { useOverlayPositioner } from '../../internals/overlay/positioner'
+import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
 import { usePopoverContext } from '../root/PopoverRootContext'
@@ -191,6 +193,11 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
 
   return (
     <OverlayPositionerProvider owner="Popover" value={positioner.positionerContextValue}>
+      <Show
+        when={ctx.mounted() && ctx.modal() === true && ctx.openReason() !== REASONS.triggerHover}
+      >
+        <InternalBackdrop inert={!ctx.open()} cutout={ctx.triggerElement()} />
+      </Show>
       <Render
         defaultTag="div"
         state={state}

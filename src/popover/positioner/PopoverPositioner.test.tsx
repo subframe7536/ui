@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Align, Side } from '../../internals/types'
 import { Popover } from '../index'
@@ -579,5 +579,50 @@ describe('<Popover.Positioner />', () => {
     expect(() => render(() => <Popover.Positioner />)).toThrow(
       /@subf\/ui: PopoverContext is missing/,
     )
+  })
+})
+
+describe('popover internal backdrop', () => {
+  function renderPopover(modal: boolean | 'trap-focus') {
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+    render(() => (
+      <Popover.Root defaultOpen modal={modal} onOpenChange={onOpenChange}>
+        <Popover.Trigger data-testid="trigger">Toggle</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner data-testid="positioner">
+            <Popover.Popup>Content</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    return onOpenChange
+  }
+
+  it('renders a backdrop before the positioner when modal and closes on press', () => {
+    const onOpenChange = renderPopover(true)
+    const backdrop = screen.getByTestId('positioner').previousElementSibling as HTMLElement
+
+    expect(backdrop.getAttribute('role')).toBe('presentation')
+    expect(backdrop.hasAttribute('data-base-ui-inert')).toBe(true)
+    expect(backdrop.style.position).toBe('fixed')
+
+    fireEvent.pointerDown(backdrop, { button: 0, pointerType: 'mouse' })
+    fireEvent.pointerUp(backdrop, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(backdrop, { button: 0 })
+    flush()
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'outside-press' }),
+    )
+  })
+
+  it('does not render a backdrop when not fully modal', () => {
+    renderPopover(false)
+    expect(screen.getByTestId('positioner').previousElementSibling).toBeNull()
+    cleanup()
+
+    renderPopover('trap-focus')
+    expect(screen.getByTestId('positioner').previousElementSibling).toBeNull()
   })
 })
