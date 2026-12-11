@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, flush, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
 import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
@@ -133,11 +133,9 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
   const [popupId, setPopupId] = createSignal(untrack(defaultPopupId))
   const [titleId, setTitleId] = createSignal<string | undefined>(undefined)
   const [descriptionId, setDescriptionId] = createSignal<string | undefined>(undefined)
-  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [activeTriggerId, setActiveTriggerIdState] = createSignal<string | null>(
     untrack(() => props.triggerId ?? props.defaultTriggerId ?? null),
   )
-  const [payload, setPayload] = createSignal<Payload | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [backdropElement, setBackdropElement] = createSignal<HTMLElement | undefined>(undefined)
   const [nestedOpenDialogCount, setNestedOpenDialogCount] = createSignal(0)
@@ -147,6 +145,22 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
 
   const resolvedActiveTriggerId = createMemo<string | null>(() =>
     props.triggerId !== undefined ? props.triggerId : activeTriggerId(),
+  )
+
+  // The active trigger registration, re-resolved when the id or the registered triggers change.
+  const activeTriggerEntry = createMemo<DialogTriggerRegistration<Payload> | undefined>(() => {
+    const id = resolvedActiveTriggerId()
+    props.handle?.triggersVersion()
+    localTriggersVersion()
+    return id ? findTrigger(id) : undefined
+  })
+
+  // Follow the active trigger, while still accepting manual writes between changes.
+  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | undefined>(
+    () => activeTriggerEntry()?.element() ?? undefined,
+  )
+  const [payload, setPayload] = createSignal<Payload | undefined>(
+    () => activeTriggerEntry()?.payload() as Payload | undefined,
   )
 
   function setActiveTriggerId(id: string | null) {
@@ -243,36 +257,6 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     },
   )
 
-  // Keep triggerElement and payload in sync with the active trigger when opened via triggerId.
-  createEffect(
-    () => {
-      const handle = props.handle
-      return {
-        id: resolvedActiveTriggerId(),
-        handle,
-        triggersVersion: handle?.triggersVersion(),
-        localVersion: localTriggersVersion(),
-      }
-    },
-    ({ id }) => {
-      if (!id) {
-        return
-      }
-      const entry = findTrigger(id)
-      if (!entry) {
-        return
-      }
-      const el = untrack(entry.element)
-      if (el) {
-        setTriggerElement(el)
-      }
-      const triggerPayload = untrack(entry.payload)
-      if (triggerPayload !== undefined) {
-        setPayload(() => triggerPayload)
-      }
-    },
-  )
-
   function setOpen(nextOpen: boolean, eventDetails: DialogRootChangeEventDetails) {
     setOpenState(nextOpen, eventDetails)
   }
@@ -304,7 +288,9 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
   }
 
   function openWithPayload(nextPayload: Payload) {
+    // Land the cleared trigger first so the derivations reset before the explicit payload write.
     setActiveTriggerId(null)
+    flush()
     setTriggerElement(undefined)
     setPayload(() => nextPayload)
     setOpen(true, createOverlayChangeEventDetails(REASONS.imperativeAction))
