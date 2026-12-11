@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useDirection } from '../../internals/direction-context'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -13,6 +13,7 @@ import type { BaseUIComponentProps, Side } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
 import { useComboboxChipsContext } from '../chips/ComboboxChipsContext'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
+import { ComboboxInternalDismissButton } from '../utils/ComboboxInternalDismissButton'
 import {
   clickHighlightedItem,
   getChipNavigationKeys,
@@ -193,232 +194,240 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
     return vp['aria-describedby'] as string | undefined
   }
 
+  // Mirrors upstream's focus-trapping condition: an input outside the popup, or a modal combobox.
+  const showDismissButton = (): boolean => ctx.open() && (!ctx.inputInsidePopup() || ctx.modal())
+
   return (
-    <Render
-      defaultTag="input"
-      state={state}
-      id={inputId()}
-      type={props.type ?? 'text'}
-      role="combobox"
-      autocomplete={ctx.formAutoComplete() ?? 'off'}
-      spellcheck={false}
-      autocorrect="off"
-      autocapitalize="none"
-      aria-autocomplete={ctx.autoComplete()}
-      aria-expanded={ctx.open() ? 'true' : 'false'}
-      aria-controls={ctx.open() ? ctx.listId() : undefined}
-      aria-activedescendant={ctx.open() ? ctx.highlightedId() : undefined}
-      aria-haspopup={ctx.grid() ? 'grid' : 'listbox'}
-      aria-labelledby={labelable.labelId() ?? ctx.labelId()}
-      aria-readonly={readOnly() ? 'true' : undefined}
-      aria-required={required() ? 'true' : undefined}
-      aria-invalid={ariaInvalid()}
-      aria-describedby={ariaDescribedBy()}
-      disabled={disabled()}
-      readonly={readOnly()}
-      required={required()}
-      name={ctx.selectionMode() === 'none' ? (props.name ?? ctx.name()) : props.name}
-      form={ctx.selectionMode() === 'none' ? (props.form ?? ctx.form()) : props.form}
-      value={composingValue() ?? props.value ?? ctx.inputValue()}
-      data-popup-open={ctx.open()}
-      data-pressed={pressed()}
-      data-disabled={disabled()}
-      data-readonly={readOnly()}
-      data-popup-side={popupSide() ?? undefined}
-      data-required={required()}
-      data-valid={fieldCtx.state.valid === true}
-      data-invalid={fieldCtx.state.valid === false}
-      data-touched={fieldCtx.state.touched}
-      data-dirty={fieldCtx.state.dirty}
-      data-filled={fieldCtx.state.filled}
-      data-focused={ctx.inputFocused() || fieldCtx.state.focused}
-      data-list-empty={listEmpty()}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
-      onCompositionStart={composeHandlers(props.onCompositionStart, (event) => {
-        isComposing = true
-        setComposingValue(event.currentTarget.value)
-      })}
-      onCompositionEnd={composeHandlers(props.onCompositionEnd, (event) => {
-        if (!isComposing) {
-          return
-        }
-        isComposing = false
-        setComposingValue(null)
-        commitInput(event.currentTarget.value, event)
-      })}
-      onInput={composeHandlers(
-        props.onInput as JSX.EventHandlerUnion<HTMLInputElement, InputEvent> | undefined,
-        (event) => {
-          if (isComposing) {
-            setComposingValue(event.currentTarget.value)
+    <>
+      <Show when={showDismissButton()}>
+        <ComboboxInternalDismissButton />
+      </Show>
+      <Render
+        defaultTag="input"
+        state={state}
+        id={inputId()}
+        type={props.type ?? 'text'}
+        role="combobox"
+        autocomplete={ctx.formAutoComplete() ?? 'off'}
+        spellcheck={false}
+        autocorrect="off"
+        autocapitalize="none"
+        aria-autocomplete={ctx.autoComplete()}
+        aria-expanded={ctx.open() ? 'true' : 'false'}
+        aria-controls={ctx.open() ? ctx.listId() : undefined}
+        aria-activedescendant={ctx.open() ? ctx.highlightedId() : undefined}
+        aria-haspopup={ctx.grid() ? 'grid' : 'listbox'}
+        aria-labelledby={labelable.labelId() ?? ctx.labelId()}
+        aria-readonly={readOnly() ? 'true' : undefined}
+        aria-required={required() ? 'true' : undefined}
+        aria-invalid={ariaInvalid()}
+        aria-describedby={ariaDescribedBy()}
+        disabled={disabled()}
+        readonly={readOnly()}
+        required={required()}
+        name={ctx.selectionMode() === 'none' ? (props.name ?? ctx.name()) : props.name}
+        form={ctx.selectionMode() === 'none' ? (props.form ?? ctx.form()) : props.form}
+        value={composingValue() ?? props.value ?? ctx.inputValue()}
+        data-popup-open={ctx.open()}
+        data-pressed={pressed()}
+        data-disabled={disabled()}
+        data-readonly={readOnly()}
+        data-popup-side={popupSide() ?? undefined}
+        data-required={required()}
+        data-valid={fieldCtx.state.valid === true}
+        data-invalid={fieldCtx.state.valid === false}
+        data-touched={fieldCtx.state.touched}
+        data-dirty={fieldCtx.state.dirty}
+        data-filled={fieldCtx.state.filled}
+        data-focused={ctx.inputFocused() || fieldCtx.state.focused}
+        data-list-empty={listEmpty()}
+        {...rest}
+        ref={[props.ref, (node) => setEl(node)]}
+        onCompositionStart={composeHandlers(props.onCompositionStart, (event) => {
+          isComposing = true
+          setComposingValue(event.currentTarget.value)
+        })}
+        onCompositionEnd={composeHandlers(props.onCompositionEnd, (event) => {
+          if (!isComposing) {
             return
           }
+          isComposing = false
+          setComposingValue(null)
           commitInput(event.currentTarget.value, event)
-          setDomSyncTick((t) => t + 1)
-        },
-      )}
-      onChange={composeHandlers(
-        props.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined,
-        (event) => {
-          if (isComposing) {
-            setComposingValue(event.currentTarget.value)
-            return
-          }
-          if (event.currentTarget.value !== untrack(ctx.inputValue)) {
+        })}
+        onInput={composeHandlers(
+          props.onInput as JSX.EventHandlerUnion<HTMLInputElement, InputEvent> | undefined,
+          (event) => {
+            if (isComposing) {
+              setComposingValue(event.currentTarget.value)
+              return
+            }
             commitInput(event.currentTarget.value, event)
-          }
-        },
-      )}
-      onPointerDown={composeHandlers(props.onPointerDown, () => {
-        setPressed(true)
-      })}
-      onPointerUp={composeHandlers(props.onPointerUp, () => {
-        setPressed(false)
-      })}
-      onClick={composeHandlers(props.onClick, (event) => {
-        if (untrack(disabled) || untrack(readOnly)) {
-          return
-        }
-        if (untrack(ctx.openOnInputClick) && !untrack(ctx.open)) {
-          ctx.setOpen(true, createChangeEventDetails('input-press', event))
-        }
-      })}
-      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        if (untrack(disabled)) {
-          return
-        }
-        if (event.isComposing || event.keyCode === 229) {
-          return
-        }
-
-        const isOpen = untrack(ctx.open)
-
-        if (event.key === 'ArrowDown') {
-          event.preventDefault()
-          if (!isOpen) {
-            ctx.setOpen(true, createChangeEventDetails('list-navigation', event))
-          } else {
-            ctx.navigateList('next', event)
-          }
-          return
-        }
-
-        if (event.key === 'ArrowUp') {
-          event.preventDefault()
-          if (!isOpen) {
-            ctx.setOpen(true, createChangeEventDetails('list-navigation', event))
-          } else {
-            ctx.navigateList('prev', event)
-          }
-          return
-        }
-
-        if (event.key === 'Enter') {
-          if (isOpen) {
-            const activeIdx = untrack(ctx.activeIndex)
-            if (activeIdx !== undefined && activeIdx !== null) {
-              event.preventDefault()
-              event.stopPropagation()
-              clickHighlightedItem(ctx, activeIdx, event)
+            setDomSyncTick((t) => t + 1)
+          },
+        )}
+        onChange={composeHandlers(
+          props.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined,
+          (event) => {
+            if (isComposing) {
+              setComposingValue(event.currentTarget.value)
+              return
             }
-          }
-          return
-        }
-
-        if (event.key === 'Escape') {
-          if (isOpen && !untrack(ctx.inline)) {
-            const details = createChangeEventDetails('escape-key', event)
-            ctx.setOpen(false, details)
-            if (!details.isCanceled && !details.isPropagationAllowed) {
-              event.stopPropagation()
+            if (event.currentTarget.value !== untrack(ctx.inputValue)) {
+              commitInput(event.currentTarget.value, event)
             }
+          },
+        )}
+        onPointerDown={composeHandlers(props.onPointerDown, () => {
+          setPressed(true)
+        })}
+        onPointerUp={composeHandlers(props.onPointerUp, () => {
+          setPressed(false)
+        })}
+        onClick={composeHandlers(props.onClick, (event) => {
+          if (untrack(disabled) || untrack(readOnly)) {
+            return
           }
-          return
-        }
-
-        if (event.key === 'Home' || event.key === 'End') {
-          if (isOpen && untrack(ctx.inputValue) === '') {
-            event.preventDefault()
-            ctx.navigateList(event.key === 'Home' ? 'first' : 'last', event)
+          if (untrack(ctx.openOnInputClick) && !untrack(ctx.open)) {
+            ctx.setOpen(true, createChangeEventDetails('input-press', event))
           }
-          return
-        }
-
-        // Chip navigation from input when multiple & chips are rendered
-        if (chipsCtx && untrack(ctx.multiple) && !untrack(readOnly)) {
-          const [previousChipKey] = getChipNavigationKeys(direction())
-          const inputEl = event.currentTarget
-          const atStart = inputEl.selectionStart === 0 && inputEl.selectionEnd === 0
-          const chips = chipsCtx.getChips()
-
-          if (event.key === previousChipKey && atStart && chips.length > 0) {
-            event.preventDefault()
-            chips.at(-1)?.focus()
+        })}
+        onKeyDown={composeHandlers(props.onKeyDown, (event) => {
+          if (untrack(disabled)) {
+            return
+          }
+          if (event.isComposing || event.keyCode === 229) {
             return
           }
 
-          if (event.key === 'Backspace' && inputEl.value === '' && chips.length > 0) {
-            const currentSelected = untrack(ctx.selectedValue)
-            if (Array.isArray(currentSelected) && currentSelected.length > 0) {
-              event.preventDefault()
-              ctx.setSelectedValue(
-                currentSelected.slice(0, -1),
-                createChangeEventDetails('none', event),
-              )
+          const isOpen = untrack(ctx.open)
+
+          if (event.key === 'ArrowDown') {
+            event.preventDefault()
+            if (!isOpen) {
+              ctx.setOpen(true, createChangeEventDetails('list-navigation', event))
+            } else {
+              ctx.navigateList('next', event)
             }
+            return
           }
-        }
-      })}
-      onFocus={composeHandlers(
-        props.onFocus as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined,
-        () => {
-          setFieldFocused(true)
-        },
-      )}
-      onBlur={composeHandlers(
-        props.onBlur as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined,
-        (event) => {
-          setPressed(false)
-          setFieldFocused(false)
-          fieldCtx.setTouched(true)
 
-          const relatedTarget = event.relatedTarget as Node | null
-          const popup = untrack(ctx.popupElement)
-          const clearEl = untrack(ctx.clearElement)
-          const triggerEl = untrack(ctx.triggerElement)
-          const insidePopup = Boolean(
-            relatedTarget &&
-            (popup?.contains(relatedTarget) ||
-              clearEl?.contains(relatedTarget) ||
-              triggerEl?.contains(relatedTarget)),
-          )
-
-          if (!insidePopup) {
-            if (untrack(ctx.open) && !untrack(ctx.inline)) {
-              ctx.setOpen(false, createChangeEventDetails('focus-out', event))
+          if (event.key === 'ArrowUp') {
+            event.preventDefault()
+            if (!isOpen) {
+              ctx.setOpen(true, createChangeEventDetails('list-navigation', event))
+            } else {
+              ctx.navigateList('prev', event)
             }
-            if (untrack(ctx.selectionMode) === 'single') {
-              const sel = untrack(ctx.selectedValue)
-              const expectedLabel =
-                sel !== undefined && sel !== null
-                  ? stringifyAsLabel(sel, untrack(ctx.itemToStringLabel))
-                  : ''
-              if (untrack(ctx.inputValue) !== expectedLabel) {
-                ctx.setInputValue(expectedLabel, createChangeEventDetails('none', event))
+            return
+          }
+
+          if (event.key === 'Enter') {
+            if (isOpen) {
+              const activeIdx = untrack(ctx.activeIndex)
+              if (activeIdx !== undefined && activeIdx !== null) {
+                event.preventDefault()
+                event.stopPropagation()
+                clickHighlightedItem(ctx, activeIdx, event)
               }
             }
-            if (fieldCtx.validationMode() === 'onBlur') {
-              void fieldCtx.validation.commit(
-                untrack(ctx.selectionMode) === 'none'
-                  ? untrack(ctx.inputValue)
-                  : untrack(ctx.selectedValue),
-              )
+            return
+          }
+
+          if (event.key === 'Escape') {
+            if (isOpen && !untrack(ctx.inline)) {
+              const details = createChangeEventDetails('escape-key', event)
+              ctx.setOpen(false, details)
+              if (!details.isCanceled && !details.isPropagationAllowed) {
+                event.stopPropagation()
+              }
+            }
+            return
+          }
+
+          if (event.key === 'Home' || event.key === 'End') {
+            if (isOpen && untrack(ctx.inputValue) === '') {
+              event.preventDefault()
+              ctx.navigateList(event.key === 'Home' ? 'first' : 'last', event)
+            }
+            return
+          }
+
+          // Chip navigation from input when multiple & chips are rendered
+          if (chipsCtx && untrack(ctx.multiple) && !untrack(readOnly)) {
+            const [previousChipKey] = getChipNavigationKeys(direction())
+            const inputEl = event.currentTarget
+            const atStart = inputEl.selectionStart === 0 && inputEl.selectionEnd === 0
+            const chips = chipsCtx.getChips()
+
+            if (event.key === previousChipKey && atStart && chips.length > 0) {
+              event.preventDefault()
+              chips.at(-1)?.focus()
+              return
+            }
+
+            if (event.key === 'Backspace' && inputEl.value === '' && chips.length > 0) {
+              const currentSelected = untrack(ctx.selectedValue)
+              if (Array.isArray(currentSelected) && currentSelected.length > 0) {
+                event.preventDefault()
+                ctx.setSelectedValue(
+                  currentSelected.slice(0, -1),
+                  createChangeEventDetails('none', event),
+                )
+              }
             }
           }
-        },
-      )}
-    />
+        })}
+        onFocus={composeHandlers(
+          props.onFocus as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined,
+          () => {
+            setFieldFocused(true)
+          },
+        )}
+        onBlur={composeHandlers(
+          props.onBlur as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined,
+          (event) => {
+            setPressed(false)
+            setFieldFocused(false)
+            fieldCtx.setTouched(true)
+
+            const relatedTarget = event.relatedTarget as Node | null
+            const popup = untrack(ctx.popupElement)
+            const clearEl = untrack(ctx.clearElement)
+            const triggerEl = untrack(ctx.triggerElement)
+            const insidePopup = Boolean(
+              relatedTarget &&
+              (popup?.contains(relatedTarget) ||
+                clearEl?.contains(relatedTarget) ||
+                triggerEl?.contains(relatedTarget)),
+            )
+
+            if (!insidePopup) {
+              if (untrack(ctx.open) && !untrack(ctx.inline)) {
+                ctx.setOpen(false, createChangeEventDetails('focus-out', event))
+              }
+              if (untrack(ctx.selectionMode) === 'single') {
+                const sel = untrack(ctx.selectedValue)
+                const expectedLabel =
+                  sel !== undefined && sel !== null
+                    ? stringifyAsLabel(sel, untrack(ctx.itemToStringLabel))
+                    : ''
+                if (untrack(ctx.inputValue) !== expectedLabel) {
+                  ctx.setInputValue(expectedLabel, createChangeEventDetails('none', event))
+                }
+              }
+              if (fieldCtx.validationMode() === 'onBlur') {
+                void fieldCtx.validation.commit(
+                  untrack(ctx.selectionMode) === 'none'
+                    ? untrack(ctx.inputValue)
+                    : untrack(ctx.selectedValue),
+                )
+              }
+            }
+          },
+        )}
+      />
+    </>
   )
 }
 

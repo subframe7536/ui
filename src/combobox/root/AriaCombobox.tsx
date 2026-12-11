@@ -497,6 +497,7 @@ export function AriaCombobox<
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [listElement, setListElement] = createSignal<HTMLElement | undefined>(undefined)
   const [clearElement, setClearElement] = createSignal<HTMLButtonElement | undefined>(undefined)
+  const dismissElements = new Set<HTMLElement>()
   const [hiddenInputElement, setHiddenInputElement] = createSignal<HTMLInputElement | undefined>(
     undefined,
   )
@@ -1333,6 +1334,20 @@ export function AriaCombobox<
     setListElement,
     clearElement,
     setClearElement,
+    registerDismissElement(el) {
+      dismissElements.add(el)
+      return () => {
+        dismissElements.delete(el)
+      }
+    },
+    isDismissElement(node) {
+      for (const el of dismissElements) {
+        if (el === node || el.contains(node)) {
+          return true
+        }
+      }
+      return false
+    },
     inputInsidePopup,
     setInputInsidePopup,
     side,

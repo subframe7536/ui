@@ -138,6 +138,12 @@ export interface ComboboxRootContextValue {
   setListElement: (el: HTMLElement | undefined) => void
   clearElement: Accessor<HTMLButtonElement | undefined>
   setClearElement: (el: HTMLButtonElement | undefined) => void
+  /**
+   * Registers an internal screen-reader dismiss button so presses on it are not treated as
+   * outside presses. Returns the unregister function.
+   */
+  registerDismissElement: (el: HTMLElement) => () => void
+  isDismissElement: (node: Node) => boolean
   inputInsidePopup: Accessor<boolean>
   setInputInsidePopup: (inside: boolean) => void
   // Positioning state

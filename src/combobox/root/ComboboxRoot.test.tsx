@@ -89,6 +89,84 @@ function TestCombobox(props: TestComboboxProps) {
 }
 
 describe('<Combobox.Root />', () => {
+  describe('internal dismiss buttons', () => {
+    it('renders internal dismiss buttons before the input and after the popup', () => {
+      render(() => (
+        <Combobox.Root defaultOpen modal items={['Apple', 'Banana']}>
+          <Combobox.Trigger>Open</Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup data-testid="popup" aria-label="Demo">
+                <Combobox.Input aria-label="Combobox input" />
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+      flush()
+
+      const popup = screen.getByTestId('popup')
+      const input = screen.getByRole('combobox', { name: 'Combobox input' })
+      const [startDismissButton, endDismissButton] = screen.getAllByRole('button', {
+        name: 'Dismiss',
+      })
+
+      expect(input.previousElementSibling).toBe(startDismissButton)
+      expect(popup.nextElementSibling).toBe(endDismissButton)
+      expect(startDismissButton!.hasAttribute('tabindex')).toBe(false)
+      expect(endDismissButton!.hasAttribute('tabindex')).toBe(false)
+
+      fireEvent.pointerDown(endDismissButton!, { pointerType: 'mouse' })
+      fireEvent.click(endDismissButton!)
+      flush()
+
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('renders an internal dismiss button for the input-outside-popup pattern', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Combobox.Root items={['Apple', 'Banana']} onOpenChange={onOpenChange}>
+          <Combobox.Input data-testid="input" />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup data-testid="popup">
+                <Combobox.List>
+                  {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      ))
+
+      expect(screen.queryAllByRole('button', { name: 'Dismiss' })).toHaveLength(0)
+
+      fireEvent.click(screen.getByTestId('input'))
+      flush()
+
+      const popup = screen.getByTestId('popup')
+      const input = screen.getByTestId('input')
+      const [startDismissButton, endDismissButton] = screen.getAllByRole('button', {
+        name: 'Dismiss',
+      })
+
+      expect(input.previousElementSibling).toBe(startDismissButton)
+      expect(popup.nextElementSibling).toBe(endDismissButton)
+
+      fireEvent.pointerDown(startDismissButton!, { pointerType: 'mouse' })
+      fireEvent.click(startDismissButton!)
+      flush()
+
+      expect(screen.queryByRole('listbox')).toBeNull()
+      // A press on the dismiss button is not an outside press.
+      expect(onOpenChange.mock.lastCall?.[1].reason).toBe('close-press')
+    })
+  })
+
   describe('core selection and filtering', () => {
     it('renders and opens popup on input click, selects an item, and updates input value', () => {
       const onValueChange = vi.fn<(...args: Array<any>) => any>()

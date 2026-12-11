@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
@@ -9,6 +9,7 @@ import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
+import { ComboboxInternalDismissButton } from '../utils/ComboboxInternalDismissButton'
 import { useListEmpty } from '../utils/parts'
 
 export interface ComboboxPopupState extends Record<string, unknown> {
@@ -141,7 +142,8 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
     layerEntry: ctx.layerEntry,
     isInside: (target) =>
       isInsideOverlayLayer(ctx.layerEntry, target) ||
-      Boolean(target instanceof Node && untrack(ctx.clearElement)?.contains(target)),
+      Boolean(target instanceof Node && untrack(ctx.clearElement)?.contains(target)) ||
+      ctx.isDismissElement(target),
     createDetails: (reason, event) =>
       createChangeEventDetails(
         reason,
@@ -179,22 +181,30 @@ export function ComboboxPopup(props: ComboboxPopupProps): JSX.Element {
 
   const rest = omit(props, 'id', 'initialFocus', 'finalFocus', 'ref')
 
+  // Mirrors upstream's focus-trapping condition: an input outside the popup, or a modal combobox.
+  const showDismissButtons = (): boolean => !ctx.inputInsidePopup() || ctx.modal()
+
   return (
-    <Render
-      defaultTag="div"
-      state={state}
-      id={props.id ?? ctx.popupId()}
-      role={ctx.inputInsidePopup() ? 'dialog' : undefined}
-      tabindex={props.tabindex ?? -1}
-      {...ctx.transition.dataAttrs}
-      data-side={ctx.side()}
-      data-align={ctx.align()}
-      data-anchor-hidden={ctx.anchorHidden()}
-      data-empty={empty()}
-      data-instant={ctx.instantType()}
-      {...rest}
-      ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
-    />
+    <>
+      <Render
+        defaultTag="div"
+        state={state}
+        id={props.id ?? ctx.popupId()}
+        role={ctx.inputInsidePopup() ? 'dialog' : undefined}
+        tabindex={props.tabindex ?? -1}
+        {...ctx.transition.dataAttrs}
+        data-side={ctx.side()}
+        data-align={ctx.align()}
+        data-anchor-hidden={ctx.anchorHidden()}
+        data-empty={empty()}
+        data-instant={ctx.instantType()}
+        {...rest}
+        ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
+      />
+      <Show when={showDismissButtons()}>
+        <ComboboxInternalDismissButton />
+      </Show>
+    </>
   )
 }
 
