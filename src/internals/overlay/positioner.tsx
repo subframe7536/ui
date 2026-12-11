@@ -113,22 +113,23 @@ export function useOverlayPositioner(
 ): OverlayPositionerController {
   const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
   const [arrowData, setArrowData] = createSignal<FloatingArrowData>()
-  const [actualSide, setActualSide] = createSignal<Side>()
-  const [actualAlign, setActualAlign] = createSignal<Align>()
   const [anchorHidden, setAnchorHidden] = createSignal(false)
 
   const requestedSide = createMemo<Side>(() => options.side() ?? options.defaultSide ?? 'bottom')
   const requestedAlign = createMemo<Align>(() => options.align() ?? 'center')
+  // Collision-resolved placement falls back to the requested one whenever the request changes.
+  const [actualSide, setActualSide] = createSignal<Side | undefined>(() => {
+    requestedSide()
+    requestedAlign()
+    return undefined
+  })
+  const [actualAlign, setActualAlign] = createSignal<Align | undefined>(() => {
+    requestedSide()
+    requestedAlign()
+    return undefined
+  })
   const resolvedSide = createMemo<Side>(() => actualSide() ?? requestedSide())
   const resolvedAlign = createMemo<Align>(() => actualAlign() ?? requestedAlign())
-
-  createEffect(
-    () => [requestedSide(), requestedAlign()] as const,
-    () => {
-      setActualSide(undefined)
-      setActualAlign(undefined)
-    },
-  )
 
   if (options.onPlacementChange) {
     createEffect(
