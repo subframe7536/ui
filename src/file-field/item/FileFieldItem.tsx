@@ -1,6 +1,17 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createRoot, getOwner, omit, onCleanup, runWithOwner, untrack } from 'solid-js'
+import {
+  createMemo,
+  createRoot,
+  createSignal,
+  getOwner,
+  isHydrating,
+  omit,
+  onCleanup,
+  onSettled,
+  runWithOwner,
+  untrack,
+} from 'solid-js'
 import type { Accessor, Owner } from 'solid-js'
 
 import { Render } from '../../internals/render'
@@ -64,8 +75,15 @@ export function FileFieldItem(props: FileFieldItemProps): JSX.Element {
     disposePreviewScope?.()
   })
 
+  // The server never has an object URL, so while the browser claims server HTML the preview
+  // must render the same fallback and only switch to the image once hydration has settled.
+  const [hydrated, setHydrated] = createSignal(!isHydrating())
+  onSettled(() => {
+    setHydrated(true)
+  })
+
   const getPreviewUrl = (): string | undefined => {
-    if (isServer) {
+    if (isServer || !hydrated()) {
       return undefined
     }
     if (!previewMemo) {
