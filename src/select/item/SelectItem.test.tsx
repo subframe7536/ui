@@ -453,6 +453,41 @@ describe('select.Item', () => {
       expect(screen.getByTestId('value').textContent).toBe('two')
     })
 
+    it('should focus disabled items', () => {
+      render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two" disabled>
+                  two
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByTestId('trigger')
+      trigger.focus()
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+
+      const one = screen.getByRole('option', { name: 'one' })
+      expect(document.activeElement).toBe(one)
+
+      fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowDown' })
+      const two = screen.getByRole('option', { name: 'two' })
+      expect(document.activeElement).toBe(two)
+
+      // Focusable, but still not selectable.
+      fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' })
+      expect(screen.getByTestId('value').textContent).toBe('')
+    })
+
     it('should focus the selected item upon opening the popup', () => {
       render(() => (
         <Select.Root>

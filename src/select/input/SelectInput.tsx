@@ -81,6 +81,8 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
         ctx.setHighlightedId(item.id, REASONS.keyboard, event)
       },
       scrollContainer: untrack(ctx.listElement) ?? untrack(ctx.popupElement),
+      // Keyboard navigation reaches disabled options; they just can't be selected.
+      allowDisabled: true,
     })
   }
 
@@ -256,7 +258,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
           if (currentIndex >= 0 && !hasValue) {
             event.preventDefault()
             event.stopPropagation()
-            const targetIndex = findBoundaryEnabledIndex(list, event.key === 'End')
+            const targetIndex = findBoundaryEnabledIndex(list, event.key === 'End', false)
             if (targetIndex >= 0) {
               highlightByIndex(targetIndex)
             }
@@ -269,7 +271,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
         if (event.key === 'ArrowDown') {
           event.preventDefault()
           event.stopPropagation()
-          const next = findNextEnabledIndex(list, currentIndex, 1, shouldWrap)
+          const next = findNextEnabledIndex(list, currentIndex, 1, shouldWrap, false)
           if (next >= 0) {
             highlightByIndex(next, event)
           } else if (!shouldWrap) {
@@ -281,7 +283,7 @@ export function SelectInput(props: SelectInputProps): JSX.Element {
         if (event.key === 'ArrowUp') {
           event.preventDefault()
           event.stopPropagation()
-          const next = findNextEnabledIndex(list, currentIndex, -1, shouldWrap)
+          const next = findNextEnabledIndex(list, currentIndex, -1, shouldWrap, false)
           if (next >= 0) {
             highlightByIndex(next, event)
           } else if (!shouldWrap) {

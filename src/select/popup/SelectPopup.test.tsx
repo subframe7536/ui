@@ -328,7 +328,7 @@ describe('select.Popup', () => {
       expect(document.activeElement).toBe(alpha)
     })
 
-    it('skips leading disabled items when choosing initial highlight on open', () => {
+    it('highlights and focuses the first item on open even when it is disabled', () => {
       render(() => (
         <Select.Root defaultOpen>
           <Select.Trigger>
@@ -347,9 +347,9 @@ describe('select.Popup', () => {
         </Select.Root>
       ))
 
-      const beta = screen.getByRole('option', { name: 'Beta' })
-      expect(beta.hasAttribute('data-highlighted')).toBe(true)
-      expect(document.activeElement).toBe(beta)
+      const alpha = screen.getByRole('option', { name: 'Alpha' })
+      expect(alpha.hasAttribute('data-highlighted')).toBe(true)
+      expect(document.activeElement).toBe(alpha)
     })
 
     it('highlights and focuses the currently selected item on open', () => {
@@ -399,7 +399,24 @@ describe('select.Popup', () => {
       expect(document.activeElement).toBe(alpha)
     })
 
-    it('focuses the popup itself when there are no items or all items are disabled', () => {
+    it('focuses the popup itself when there are no items', () => {
+      render(() => (
+        <Select.Root defaultOpen>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup data-testid="popup" />
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      expect(document.activeElement).toBe(screen.getByTestId('popup'))
+    })
+
+    it('focuses a disabled item on open when all items are disabled', () => {
       render(() => (
         <Select.Root defaultOpen>
           <Select.Trigger>
@@ -417,7 +434,7 @@ describe('select.Popup', () => {
         </Select.Root>
       ))
 
-      expect(document.activeElement).toBe(screen.getByTestId('popup'))
+      expect(document.activeElement).toBe(screen.getByRole('option', { name: 'Alpha' }))
     })
 
     it('focuses Select.Input on open inside Select.FilterProvider', () => {
@@ -502,7 +519,7 @@ describe('select.Popup', () => {
       expect(gamma.hasAttribute('data-highlighted')).toBe(true)
     })
 
-    it('skips disabled items when navigating with ArrowDown and ArrowUp', () => {
+    it('focuses disabled items when navigating with ArrowDown and ArrowUp', () => {
       render(() => (
         <Select.Root defaultOpen>
           <Select.Trigger>
@@ -524,16 +541,22 @@ describe('select.Popup', () => {
 
       const listbox = screen.getByRole('listbox')
       const alpha = screen.getByRole('option', { name: 'Alpha' })
+      const beta = screen.getByRole('option', { name: 'Beta' })
       const gamma = screen.getByRole('option', { name: 'Gamma' })
+
+      fireEvent.keyDown(listbox, { key: 'ArrowDown' })
+      expect(beta.hasAttribute('data-highlighted')).toBe(true)
+      expect(document.activeElement).toBe(beta)
 
       fireEvent.keyDown(listbox, { key: 'ArrowDown' })
       expect(gamma.hasAttribute('data-highlighted')).toBe(true)
 
       fireEvent.keyDown(listbox, { key: 'ArrowUp' })
+      fireEvent.keyDown(listbox, { key: 'ArrowUp' })
       expect(alpha.hasAttribute('data-highlighted')).toBe(true)
     })
 
-    it('jumps to first enabled item on Home and last enabled item on End', () => {
+    it('jumps to the first and last items on Home and End, including disabled ones', () => {
       render(() => (
         <Select.Root defaultOpen defaultValue="c">
           <Select.Trigger>
@@ -557,14 +580,14 @@ describe('select.Popup', () => {
       ))
 
       const listbox = screen.getByRole('listbox')
-      const beta = screen.getByRole('option', { name: 'Beta' })
-      const gamma = screen.getByRole('option', { name: 'Gamma' })
+      const alpha = screen.getByRole('option', { name: 'Alpha' })
+      const delta = screen.getByRole('option', { name: 'Delta' })
 
       fireEvent.keyDown(listbox, { key: 'Home' })
-      expect(beta.hasAttribute('data-highlighted')).toBe(true)
+      expect(alpha.hasAttribute('data-highlighted')).toBe(true)
 
       fireEvent.keyDown(listbox, { key: 'End' })
-      expect(gamma.hasAttribute('data-highlighted')).toBe(true)
+      expect(delta.hasAttribute('data-highlighted')).toBe(true)
     })
 
     it('supports Home, End, ArrowUp, Escape, and Tab keyboard interactions', () => {

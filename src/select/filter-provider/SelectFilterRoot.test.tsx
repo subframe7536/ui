@@ -736,7 +736,7 @@ describe('<Select.FilterProvider /> (SelectFilterRoot)', () => {
       )
     })
 
-    it('skips disabled items on ArrowDown and ArrowUp', () => {
+    it('highlights disabled items on ArrowDown and ArrowUp', () => {
       renderFilterSelect({
         items: [
           { label: 'Australia', value: 'au' },
@@ -753,10 +753,16 @@ describe('<Select.FilterProvider /> (SelectFilterRoot)', () => {
       ).toBe(true)
 
       fireEvent.keyDown(input, { key: 'ArrowDown' })
+      const brazil = screen.getByRole('option', { name: 'Brazil' })
+      expect(brazil.hasAttribute('data-highlighted')).toBe(true)
+      expect(input.getAttribute('aria-activedescendant')).toBe(brazil.id)
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
       expect(screen.getByRole('option', { name: 'Canada' }).hasAttribute('data-highlighted')).toBe(
         true,
       )
 
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
       fireEvent.keyDown(input, { key: 'ArrowUp' })
       expect(
         screen.getByRole('option', { name: 'Australia' }).hasAttribute('data-highlighted'),

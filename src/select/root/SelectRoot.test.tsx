@@ -2529,7 +2529,7 @@ describe('select.Root', () => {
       )
     })
 
-    it('skips disabled items and reports actual DOM index of highlighted item', () => {
+    it('reports disabled items and the actual DOM index of the highlighted item', () => {
       const onItemHighlighted = vi.fn<(...args: Array<any>) => any>()
       render(() => (
         <BasicSelect
@@ -2543,11 +2543,20 @@ describe('select.Root', () => {
       ))
       onItemHighlighted.mockClear()
 
-      fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowDown' })
-      expect(onItemHighlighted).toHaveBeenCalledWith(
+      const listbox = screen.getByRole('listbox')
+      fireEvent.keyDown(listbox, { key: 'ArrowDown' })
+      expect(onItemHighlighted).toHaveBeenLastCalledWith(
+        'banana',
+        expect.objectContaining({ index: 1, reason: 'keyboard' }),
+      )
+
+      fireEvent.keyDown(listbox, { key: 'ArrowDown' })
+      expect(onItemHighlighted).toHaveBeenLastCalledWith(
         'cherry',
         expect.objectContaining({ index: 2, reason: 'keyboard' }),
       )
+      // Focusing the newly highlighted item must not report it a second time.
+      expect(onItemHighlighted).toHaveBeenCalledTimes(2)
     })
 
     it('does not fire duplicate callbacks when the same item remains highlighted', () => {
@@ -2862,7 +2871,7 @@ describe('select.Root', () => {
   })
 
   describe('keyboard navigation, typeahead, and accessibility', () => {
-    it('opens listbox, navigates by keyboard, skips disabled items, and selects value', () => {
+    it('opens listbox, navigates by keyboard through disabled items, and selects value', () => {
       const reasons: Array<string> = []
 
       render(() => (
@@ -2916,6 +2925,13 @@ describe('select.Root', () => {
       const options = screen.getAllByRole('option')
       expect(options).toHaveLength(3)
       expect(options[0]!.hasAttribute('data-highlighted')).toBe(true)
+
+      // The disabled option is reachable but cannot be selected.
+      fireEvent.keyDown(listbox, { key: 'ArrowDown' })
+      expect(options[1]!.hasAttribute('data-highlighted')).toBe(true)
+      fireEvent.keyDown(listbox, { key: 'Enter' })
+      expect(screen.getByRole('listbox')).toBe(listbox)
+      expect(reasons).toEqual([])
 
       fireEvent.keyDown(listbox, { key: 'ArrowDown' })
       expect(options[2]!.hasAttribute('data-highlighted')).toBe(true)

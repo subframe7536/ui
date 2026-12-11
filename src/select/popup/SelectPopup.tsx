@@ -72,6 +72,8 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
       },
       scrollContainer: untrack(ctx.listElement) ?? untrack(el),
       focusItem: !filterCtx,
+      // Keyboard navigation reaches disabled options; they just can't be selected.
+      allowDisabled: true,
     })
   }
 
@@ -87,7 +89,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
         const selectedIdx = list.findIndex(
           (item) => !item.disabled() && ctx.isValueSelected(item.value),
         )
-        initialIndex = selectedIdx >= 0 ? selectedIdx : findBoundaryEnabledIndex(list, false)
+        initialIndex = selectedIdx >= 0 ? selectedIdx : findBoundaryEnabledIndex(list, false, false)
       }
       return {
         isOpen,
@@ -251,7 +253,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'ArrowDown') {
           event.preventDefault()
-          const next = findNextEnabledIndex(list, currentIndex, 1, true)
+          const next = findNextEnabledIndex(list, currentIndex, 1, true, false)
           if (next >= 0) {
             highlightByIndex(next, REASONS.keyboard, event)
           }
@@ -260,7 +262,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'ArrowUp') {
           event.preventDefault()
-          const next = findNextEnabledIndex(list, currentIndex, -1, true)
+          const next = findNextEnabledIndex(list, currentIndex, -1, true, false)
           if (next >= 0) {
             highlightByIndex(next, REASONS.keyboard, event)
           }
@@ -269,7 +271,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'Home') {
           event.preventDefault()
-          const first = findBoundaryEnabledIndex(list, false)
+          const first = findBoundaryEnabledIndex(list, false, false)
           if (first >= 0) {
             highlightByIndex(first, REASONS.keyboard, event)
           }
@@ -278,7 +280,7 @@ export function SelectPopup(props: SelectPopupProps): JSX.Element {
 
         if (event.key === 'End') {
           event.preventDefault()
-          const last = findBoundaryEnabledIndex(list, true)
+          const last = findBoundaryEnabledIndex(list, true, false)
           if (last >= 0) {
             highlightByIndex(last, REASONS.keyboard, event)
           }
