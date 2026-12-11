@@ -1,4 +1,3 @@
-import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, untrack } from 'solid-js'
 import type { Accessor, Setter } from 'solid-js'
@@ -398,10 +397,6 @@ export function useAriaLabelledBy(
       generatedId: generatedLabelId(),
     }),
     ({ explicit, label, source, enabled, aria, generatedId }) => {
-      if (isServer) {
-        return
-      }
-
       const hasAriaLabel = Boolean(aria && aria.trim())
       const nextAriaLabelledBy =
         explicit || label || hasAriaLabel || !enabled
