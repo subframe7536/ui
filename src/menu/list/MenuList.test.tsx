@@ -403,6 +403,116 @@ describe('<Menu.List />', () => {
     expect(listEl).toBe(screen.getByTestId('list'))
   })
 
+  it('points the trigger aria-controls at the list', () => {
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup data-testid="popup">
+              <Menu.List data-testid="list">
+                <Menu.Item>Rename</Menu.Item>
+              </Menu.List>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Actions' })
+    fireEvent.click(trigger)
+
+    const list = screen.getByTestId('list')
+    expect(list.getAttribute('aria-labelledby')).toBe(trigger.id)
+    expect(screen.getByTestId('popup').getAttribute('role')).toBe('presentation')
+    expect(screen.getByTestId('popup').hasAttribute('aria-labelledby')).toBe(false)
+    expect(trigger.getAttribute('aria-controls')).toBe(list.id)
+  })
+
+  it('updates the trigger when the open list changes its id', () => {
+    const [listId, setListId] = createSignal('old-list')
+    render(() => (
+      <Menu.Root>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.List data-testid="list" id={listId()}>
+                <Menu.Item>Rename</Menu.Item>
+              </Menu.List>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Actions' })
+    fireEvent.click(trigger)
+    expect(trigger.getAttribute('aria-controls')).toBe('old-list')
+
+    setListId('new-list')
+    flush()
+    expect(trigger.getAttribute('aria-controls')).toBe('new-list')
+  })
+
+  it('does not point an inactive trigger at the list', () => {
+    const handle = Menu.createHandle()
+    render(() => (
+      <>
+        <Menu.Trigger handle={handle}>First</Menu.Trigger>
+        <Menu.Trigger handle={handle}>Second</Menu.Trigger>
+        <Menu.Root handle={handle}>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.List data-testid="list">
+                  <Menu.Item>Rename</Menu.Item>
+                </Menu.List>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </>
+    ))
+
+    const first = screen.getByRole('button', { name: 'First' })
+    const second = screen.getByRole('button', { name: 'Second' })
+    fireEvent.click(first)
+
+    const list = screen.getByTestId('list')
+    expect(first.getAttribute('aria-controls')).toBe(list.id)
+    expect(second.hasAttribute('aria-controls')).toBe(false)
+  })
+
+  it('enters the list from the end with ArrowUp after a pointer open without looping', () => {
+    render(() => (
+      <Menu.Root loopFocus={false}>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.List data-testid="list">
+                <Menu.Item>Rename</Menu.Item>
+                <Menu.Item>Duplicate</Menu.Item>
+                <Menu.Item>Delete</Menu.Item>
+              </Menu.List>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Actions' })
+    fireEvent.mouseDown(trigger, { detail: 1 })
+    fireEvent.click(trigger, { detail: 1 })
+
+    const list = screen.getByTestId('list')
+    expect(document.activeElement).toBe(list)
+
+    fireEvent.keyDown(list, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Delete' }))
+  })
+
   it('works with Menu.FilterProvider and Menu.Input inside the same popup', () => {
     const onClick = vi.fn<(...args: Array<any>) => any>()
     render(() => (

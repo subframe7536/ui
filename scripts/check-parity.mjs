@@ -140,7 +140,6 @@ function parseArgs(argv) {
   const args = {
     component: null,
     json: false,
-    strict: false,
     showClean: false,
     verbose: false,
     help: false,
@@ -150,8 +149,6 @@ function parseArgs(argv) {
     const token = argv[i]
     if (token === '--json') {
       args.json = true
-    } else if (token === '--strict') {
-      args.strict = true
     } else if (token === '--all' || token === '--show-clean') {
       args.showClean = true
     } else if (token === '--verbose' || token === '-v') {
@@ -2098,7 +2095,6 @@ function main() {
         '  -v, --verbose           Show per-suite test case gaps and missing prop:* test groups',
         '  --all, --show-clean     Include modules with 0 gaps in text output',
         '  --json                  Print machine-readable JSON report',
-        '  --strict                Exit with code 1 if any migrated module has gaps',
         '  -h, --help              Show this help message',
       ].join('\n'),
     )
@@ -2109,7 +2105,7 @@ function main() {
     console.error(
       `Base UI submodule not found at ${path.relative(ROOT, BASE_UI_SRC)}.\nRun: git submodule update --init ref/base-ui`,
     )
-    process.exit(args.strict ? 1 : 0)
+    process.exit(1)
   }
 
   const baseModules = parseIndexModules(path.join(BASE_UI_SRC, 'index.ts')).filter(
@@ -2251,7 +2247,7 @@ function main() {
     }
   }
 
-  if (args.strict && totalIssues > 0) {
+  if (totalIssues > 0) {
     process.exit(1)
   }
 }

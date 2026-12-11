@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
+import { createEffect, createSignal, omit } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
@@ -7,6 +7,8 @@ import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabel } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { mergeGetterState } from '../../internals/utils'
+import { useFieldItemContext } from '../item/FieldItemContext'
 
 export interface FieldLabelState extends FieldRootState, Record<string, unknown> {}
 
@@ -27,17 +29,52 @@ export interface FieldLabelProps extends BaseUIComponentProps<'label', FieldLabe
  */
 export function FieldLabel(props: FieldLabelProps): JSX.Element {
   const fieldRoot = useFieldRootContext(false)
-  const state = fieldRoot.state as FieldLabelState
+  const fieldItem = useFieldItemContext()
+  const [labelEl, setLabelEl] = createSignal<HTMLElement>()
+
+  const state: FieldLabelState = mergeGetterState(fieldRoot.state, {
+    get disabled() {
+      return Boolean(fieldRoot.disabled()) || fieldItem.disabled()
+    },
+  })
+  const nativeLabel = () => props.nativeLabel ?? true
   const labelProps = useLabel({
     id: () => props.id,
-    native: () => props.nativeLabel ?? true,
+    native: nativeLabel,
   })
-  const rest = omit(props, 'id', 'nativeLabel', 'onMouseDown', 'onClick', 'onPointerDown')
+
+  if (process.env.NODE_ENV !== 'production') {
+    createEffect(
+      () => ({ element: labelEl(), native: nativeLabel() }),
+      ({ element, native }) => {
+        if (!element) {
+          return
+        }
+
+        const isLabelTag = element.tagName === 'LABEL'
+
+        if (native ? !isLabelTag : isLabelTag) {
+          const message = native
+            ? '<Field.Label> expected a <label> element because the `nativeLabel` prop is true. ' +
+              'Rendering a non-<label> disables native label association, so `for` will not ' +
+              'work. Use a real <label> in the `render` prop, or set `nativeLabel` to `false`.'
+            : '<Field.Label> expected a non-<label> element because the `nativeLabel` prop is false. ' +
+              'Rendering a <label> assumes native label behavior while Base UI treats it as ' +
+              'non-native, which can cause unexpected pointer behavior. Use a non-<label> in the ' +
+              '`render` prop, or set `nativeLabel` to `true`.'
+          console.error(`@subf/ui: ${message}`)
+        }
+      },
+    )
+  }
+
+  const rest = omit(props, 'ref', 'id', 'nativeLabel', 'onMouseDown', 'onClick', 'onPointerDown')
 
   return (
     <Render
       defaultTag="label"
       state={state}
+      ref={[props.ref, (node) => setLabelEl(node)]}
       id={labelProps.id}
       for={labelProps.for}
       data-disabled={state.disabled}

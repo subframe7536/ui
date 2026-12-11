@@ -639,6 +639,34 @@ describe('<Avatar.Image />', () => {
       expect(image.getAttribute('srcset')).toBe('avatar.png 1x')
     })
 
+    it('applies the source props after the ones configuring the request', () => {
+      let keys: Array<string> = []
+
+      render(() => (
+        <Avatar.Root>
+          <Avatar.Image
+            keepMounted
+            src="avatar.png"
+            loading="lazy"
+            sizes="48px"
+            srcset="avatar.png 1x, avatar@2x.png 2x"
+            render={(props) => {
+              keys = Object.keys(props)
+              return <img alt="" {...props} />
+            }}
+          />
+          <Avatar.Fallback>JD</Avatar.Fallback>
+        </Avatar.Root>
+      ))
+
+      // Attributes are set in props order, and Safari and Firefox start fetching as soon as
+      // `src` lands. Anything configuring that request has to be applied before it.
+      expect(keys).toEqual(expect.arrayContaining(['loading', 'sizes', 'srcset', 'src']))
+      expect(keys.indexOf('src')).toBeGreaterThan(keys.indexOf('loading'))
+      expect(keys.indexOf('src')).toBeGreaterThan(keys.indexOf('sizes'))
+      expect(keys.indexOf('src')).toBeGreaterThan(keys.indexOf('srcset'))
+    })
+
     it('reports error when keepMounted has no src or srcset', () => {
       const onLoadingStatusChange = vi.fn<(...args: Array<any>) => any>()
 

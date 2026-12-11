@@ -267,6 +267,222 @@ describe('<ContextMenu.Trigger />', () => {
     expect(screen.getByRole('menuitem', { name: 'Inner Item' })).toBeTruthy()
   })
 
+  it('does not cancel opening menu on mouseup after mousedown outside before 500ms', () => {
+    vi.useFakeTimers()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ContextMenu.Root onOpenChange={onOpenChange}>
+        <ContextMenu.Trigger data-testid="trigger">Right click me</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner>
+            <ContextMenu.Popup />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    const trigger = screen.getByTestId('trigger')
+    fireEvent.mouseDown(trigger)
+    fireEvent.contextMenu(trigger)
+
+    vi.advanceTimersByTime(499)
+    flush()
+
+    expect(onOpenChange.mock.calls.length).toBe(1)
+    expect(onOpenChange.mock.lastCall?.[0]).toBe(true)
+
+    fireEvent.mouseUp(document.body)
+
+    vi.advanceTimersByTime(1)
+    flush()
+
+    expect(onOpenChange.mock.calls.length).toBe(1)
+  })
+
+  it('cancels opening menu on mouseup after mousedown outside after 500ms', () => {
+    vi.useFakeTimers()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ContextMenu.Root onOpenChange={onOpenChange}>
+        <ContextMenu.Trigger data-testid="trigger">Right click me</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner>
+            <ContextMenu.Popup />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    const trigger = screen.getByTestId('trigger')
+    fireEvent.mouseDown(trigger)
+    fireEvent.contextMenu(trigger)
+
+    vi.advanceTimersByTime(501)
+    flush()
+
+    fireEvent.mouseUp(document.body)
+
+    expect(onOpenChange.mock.calls.length).toBe(2)
+    expect(onOpenChange.mock.lastCall?.[0]).toBe(false)
+  })
+
+  it('keeps the menu open when the context-menu gesture ends inside its positioner', () => {
+    vi.useFakeTimers()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ContextMenu.Root onOpenChange={onOpenChange}>
+        <ContextMenu.Trigger data-testid="trigger">Right click me</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner data-testid="positioner">
+            <ContextMenu.Popup />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    fireEvent.contextMenu(screen.getByTestId('trigger'))
+    vi.advanceTimersByTime(501)
+    flush()
+    fireEvent.mouseUp(screen.getByTestId('positioner'))
+
+    expect(onOpenChange.mock.calls).toHaveLength(1)
+    expect(screen.queryByRole('menu')).not.toBeNull()
+  })
+
+  it('keeps the root menu open when the context-menu gesture ends in a portaled submenu', () => {
+    vi.useFakeTimers()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+
+    render(() => (
+      <ContextMenu.Root onOpenChange={onOpenChange}>
+        <ContextMenu.Trigger data-testid="trigger">Right click me</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner>
+            <ContextMenu.Popup>
+              <ContextMenu.SubmenuRoot defaultOpen>
+                <ContextMenu.SubmenuTrigger>More</ContextMenu.SubmenuTrigger>
+                <ContextMenu.Portal>
+                  <ContextMenu.Positioner>
+                    <ContextMenu.Popup data-testid="submenu-popup" />
+                  </ContextMenu.Positioner>
+                </ContextMenu.Portal>
+              </ContextMenu.SubmenuRoot>
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    fireEvent.contextMenu(screen.getByTestId('trigger'))
+    vi.advanceTimersByTime(501)
+    flush()
+    fireEvent.mouseUp(screen.getByTestId('submenu-popup'))
+
+    expect(onOpenChange.mock.calls).toHaveLength(1)
+    expect(screen.queryByTestId('submenu-popup')).not.toBeNull()
+  })
+
+  it('aborts the pending document mouseup listener when the trigger unmounts', () => {
+    vi.useFakeTimers()
+    const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+    const [showTrigger, setShowTrigger] = createSignal(true)
+
+    render(() => (
+      <ContextMenu.Root onOpenChange={onOpenChange}>
+        <Show when={showTrigger()}>
+          <ContextMenu.Trigger data-testid="trigger">Right click me</ContextMenu.Trigger>
+        </Show>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner>
+            <ContextMenu.Popup />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    fireEvent.contextMenu(screen.getByTestId('trigger'))
+
+    setShowTrigger(false)
+    flush()
+
+    vi.advanceTimersByTime(501)
+    flush()
+    fireEvent.mouseUp(document.body)
+
+    expect(onOpenChange.mock.calls).toHaveLength(1)
+    expect(screen.queryByRole('menu')).not.toBeNull()
+  })
+
+  it('blocks native context menus on the backdrop', () => {
+    render(() => (
+      <ContextMenu.Root defaultOpen>
+        <ContextMenu.Trigger>Right click me</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Backdrop data-testid="backdrop" />
+          <ContextMenu.Positioner>
+            <ContextMenu.Popup />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    const backdropEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    const outsideEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+
+    screen.getByTestId('backdrop').dispatchEvent(backdropEvent)
+    document.body.dispatchEvent(outsideEvent)
+
+    expect(backdropEvent.defaultPrevented).toBe(true)
+    expect(outsideEvent.defaultPrevented).toBe(false)
+  })
+
+  it('blocks native context menus in a portal mounted inside the trigger DOM subtree', () => {
+    const [container, setContainer] = createSignal<HTMLDivElement>()
+
+    render(() => (
+      <ContextMenu.Root defaultOpen>
+        <ContextMenu.Trigger>
+          Right click me
+          <div ref={setContainer} />
+        </ContextMenu.Trigger>
+        <ContextMenu.Portal container={container()}>
+          <ContextMenu.Positioner>
+            <ContextMenu.Popup data-testid="popup" />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    const popup = screen.getByTestId('popup')
+    expect(container()?.contains(popup)).toBe(true)
+
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    popup.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('blocks the native context menu when onContextMenu skips the Base UI handler', () => {
+    render(() => (
+      <ContextMenu.Root>
+        <ContextMenu.Trigger
+          data-testid="trigger"
+          onContextMenu={(event) => event.preventBaseUIHandler()}
+        >
+          Right click me
+        </ContextMenu.Trigger>
+      </ContextMenu.Root>
+    ))
+
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    screen.getByTestId('trigger').dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
   describe('prop: disabled', () => {
     it('does not open on right-click when disabled', () => {
       render(() => (

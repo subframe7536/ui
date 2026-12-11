@@ -393,6 +393,94 @@ describe('select.Item', () => {
       fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(itemB)
     })
+
+    it('treats a null value as an empty selection in multiple mode', () => {
+      const handleValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      // A controlled multiple select can legitimately be handed `null` (for example while its
+      // value is still loading) instead of an array.
+      render(() => (
+        <Select.Root multiple value={null} onValueChange={handleValueChange}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.click(screen.getByTestId('trigger'))
+
+      const option = screen.getByRole('option', { name: 'one' })
+      expect(option.getAttribute('aria-selected')).toBe('false')
+
+      fireEvent.click(option)
+
+      expect(handleValueChange).toHaveBeenCalledWith(['one'], expect.anything())
+    })
+
+    it('should select an unhighlighted item with the mouse', () => {
+      render(() => (
+        <Select.Root defaultOpen highlightItemOnHover={false}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const option = screen.getByRole('option', { name: 'two' })
+      expect(option.hasAttribute('data-highlighted')).toBe(false)
+
+      fireEvent.pointerDown(option, { pointerType: 'mouse' })
+      fireEvent.mouseDown(option)
+      fireEvent.mouseUp(option)
+      fireEvent.click(option, { detail: 1 })
+
+      expect(screen.getByTestId('value').textContent).toBe('two')
+    })
+
+    it('should focus the selected item upon opening the popup', () => {
+      render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+                <Select.Item value="three">three</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByTestId('trigger')
+
+      fireEvent.click(trigger)
+      fireEvent.click(screen.getByRole('option', { name: 'three' }), { detail: 1 })
+      expect(screen.getByTestId('value').textContent).toBe('three')
+
+      fireEvent.click(trigger)
+
+      expect(document.activeElement).toBe(screen.getByRole('option', { name: 'three' }))
+    })
   })
 
   describe('pointer, hover, and touch interactions', () => {

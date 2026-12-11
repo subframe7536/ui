@@ -135,16 +135,20 @@ export function MenuPopup(props: MenuPopupProps): JSX.Element {
   }
 
   createEffect(
-    () => ({ isOpen: ctx.open(), mounted: ctx.mounted(), node: el() }),
-    ({ isOpen, mounted, node }) => {
+    () => ({ isOpen: ctx.open(), mounted: ctx.mounted(), node: el(), list: ctx.listElement() }),
+    ({ isOpen, mounted, node, list }) => {
       if (isOpen && mounted && !wasOpen && node) {
         wasOpen = true
         const focusTarget =
-          (filterCtx ? untrack(filterCtx.focusOwnerElement) : undefined) ??
-          untrack(ctx.listElement) ??
-          node
+          (filterCtx ? untrack(filterCtx.focusOwnerElement) : undefined) ?? list ?? node
         if (focusTarget && document.contains(focusTarget)) {
           focusTarget.focus({ preventScroll: true })
+        }
+      } else if (isOpen && wasOpen && node && list && !filterCtx) {
+        // The list holds the `menu` role, so a pointer open lands focus on it rather than on
+        // the presentational popup, even when the list registers after the popup.
+        if (document.activeElement === node && document.contains(list)) {
+          list.focus({ preventScroll: true })
         }
       }
       // Paired teardown: restore focus once the popup closes or is disposed while closing.

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Menu } from '../menu'
 
 import { Menubar } from './Menubar'
+import { useMenubarContext } from './MenubarContext'
 
 function renderMenubar(
   props: {
@@ -559,7 +560,42 @@ describe('<Menubar />', () => {
     })
   })
 
+  it('throws when the menubar context is missing', () => {
+    function ContextConsumer() {
+      useMenubarContext()
+      return null
+    }
+
+    expect(() => render(() => <ContextConsumer />)).toThrow(/MenubarContext is missing/)
+  })
+
   describe('prop: disabled', () => {
+    it('disables menu items while the menubar is disabled', () => {
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Menubar disabled>
+          <Menu.Root open>
+            <Menu.Trigger data-testid="file-trigger">File</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner>
+                <Menu.Popup>
+                  <Menu.Item data-testid="file-item" onClick={handleClick}>
+                    Open
+                  </Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        </Menubar>
+      ))
+
+      const item = screen.getByTestId('file-item')
+      expect(item.getAttribute('aria-disabled')).toBe('true')
+
+      fireEvent.click(item)
+      expect(handleClick).not.toHaveBeenCalled()
+    })
+
     it('disables child menu triggers when menubar is disabled', () => {
       renderMenubar({ disabled: true })
       expect((screen.getByRole('menuitem', { name: 'File' }) as HTMLButtonElement).disabled).toBe(

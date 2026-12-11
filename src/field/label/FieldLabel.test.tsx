@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { Show, createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Field } from '../index'
@@ -66,7 +66,159 @@ describe('<Field.Label />', () => {
     expect(event.defaultPrevented).toBe(true)
   })
 
+  describe('control selection', () => {
+    function Fields(props: { first: () => boolean; second: () => boolean }) {
+      return (
+        <Field.Root>
+          <Show when={props.first()}>
+            <Field.Control id="a" />
+          </Show>
+          <Show when={props.second()}>
+            <Field.Control id="b" />
+          </Show>
+          <Field.Label data-testid="label">Label</Field.Label>
+        </Field.Root>
+      )
+    }
+
+    it('keeps the selected control id when another control unmounts', () => {
+      const [second, setSecond] = createSignal(true)
+      render(() => <Fields first={() => true} second={second} />)
+
+      expect(screen.getByTestId('label').getAttribute('for')).toBe('a')
+
+      setSecond(false)
+      flush()
+
+      expect(screen.getByTestId('label').getAttribute('for')).toBe('a')
+    })
+
+    it('falls over to the remaining control when the selected one unmounts', () => {
+      const [first, setFirst] = createSignal(true)
+      render(() => <Fields first={first} second={() => true} />)
+
+      expect(screen.getByTestId('label').getAttribute('for')).toBe('a')
+
+      setFirst(false)
+      flush()
+
+      expect(screen.getByTestId('label').getAttribute('for')).toBe('b')
+    })
+  })
+
+  it('reflects the disabled state from Field.Item', () => {
+    render(() => (
+      <Field.Root>
+        <Field.Item disabled>
+          <Field.Label data-testid="label">Label</Field.Label>
+        </Field.Item>
+      </Field.Root>
+    ))
+
+    expect(screen.getByTestId('label').hasAttribute('data-disabled')).toBe(true)
+  })
+
+  describe('dev warnings', () => {
+    it('does not warn by default', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      try {
+        render(() => (
+          <Field.Root>
+            <Field.Control />
+            <Field.Label>Label</Field.Label>
+          </Field.Root>
+        ))
+
+        expect(errorSpy).not.toHaveBeenCalled()
+      } finally {
+        errorSpy.mockRestore()
+      }
+    })
+
+    it('does not warn when the render function returns no element', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      try {
+        render(() => (
+          <Field.Root>
+            <Field.Label render={() => null}>Label</Field.Label>
+          </Field.Root>
+        ))
+
+        expect(errorSpy).not.toHaveBeenCalled()
+      } finally {
+        errorSpy.mockRestore()
+      }
+    })
+
+    it('errors if nativeLabel=true but ref is not a label', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      try {
+        render(() => (
+          <Field.Root>
+            <Field.Control />
+            <Field.Label nativeLabel render={(p) => <div {...p} />}>
+              Label
+            </Field.Label>
+          </Field.Root>
+        ))
+
+        expect(errorSpy).toHaveBeenCalledTimes(1)
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            '<Field.Label> expected a <label> element because the `nativeLabel` prop is true.',
+          ),
+        )
+      } finally {
+        errorSpy.mockRestore()
+      }
+    })
+
+    it('errors if nativeLabel=false but ref is a label', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      try {
+        render(() => (
+          <Field.Root>
+            <Field.Control />
+            <Field.Label nativeLabel={false}>Label</Field.Label>
+          </Field.Root>
+        ))
+
+        expect(errorSpy).toHaveBeenCalledTimes(1)
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            '<Field.Label> expected a non-<label> element because the `nativeLabel` prop is false.',
+          ),
+        )
+      } finally {
+        errorSpy.mockRestore()
+      }
+    })
+  })
+
   describe('prop: id', () => {
+    it('labels the control with the new id when the id changes', () => {
+      const [labelId, setLabelId] = createSignal('first')
+
+      render(() => (
+        <Field.Root>
+          <Field.Control />
+          <Field.Label id={labelId()}>Label</Field.Label>
+        </Field.Root>
+      ))
+
+      expect(screen.getByRole('textbox').getAttribute('aria-labelledby')).toBe('first')
+
+      setLabelId('second')
+      flush()
+
+      expect(screen.getByText('Label').id).toBe('second')
+      expect(screen.getByRole('textbox').getAttribute('aria-labelledby')).toBe('second')
+    })
+
     it('generates a default id when id prop is not provided', () => {
       render(() => (
         <Field.Root>

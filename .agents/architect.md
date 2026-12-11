@@ -229,11 +229,11 @@ Event contract: `composeHandlers(userHandler, internalHandler)` runs the user ha
 
 ## 5. Parity Maintenance & Tooling
 
-| Command                       | Purpose                                                                                                                                                                                                                  |
-| :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm run check:parity`       | AST diff of `src/` + `docs/` against `ref/base-ui`: migrated modules, missing props/state fields, per-suite test-case coverage, docs example drift. Flags: `-c <component>`, `--all`, `--verbose`, `--json`, `--strict`. |
-| `pnpm run docs:generate`      | Regenerates `docs/pages/components/<c>/types.md` + `types.ts` API tables from TypeScript, JSDoc, `*DataAttributes.ts`, and `*CssVars.ts` (never hand-edit them). `docs:validate` checks they are up to date.             |
-| `pnpm run docs:check-console` | Renders every docs route/demo and fails on console warnings/errors (runs as part of `pnpm run lint` / `qa`).                                                                                                             |
+| Command                       | Purpose                                                                                                                                                                                                      |
+| :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run check:parity`       | AST diff of `src/` + `docs/` against `ref/base-ui`: migrated modules, missing props/state fields, per-suite test-case coverage, docs example drift. Flags: `-c <component>`, `--all`, `--verbose`, `--json`. |
+| `pnpm run docs:generate`      | Regenerates `docs/pages/components/<c>/types.md` + `types.ts` API tables from TypeScript, JSDoc, `*DataAttributes.ts`, and `*CssVars.ts` (never hand-edit them). `docs:validate` checks they are up to date. |
+| `pnpm run docs:check-console` | Renders every docs route/demo and fails on console warnings/errors (runs as part of `pnpm run lint` / `qa`).                                                                                                 |
 
 Live state is whatever these commands report — do not hand-maintain counts in docs. Known standing items:
 

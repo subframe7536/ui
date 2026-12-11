@@ -76,13 +76,13 @@ export interface SelectRootProps<Value = string, Multiple extends boolean | unde
   /**
    * The controlled value of the select.
    */
-  value?: SelectRootValue<Value, Multiple> | undefined
+  value?: SelectRootValue<Value, Multiple> | null | undefined
   /**
    * The uncontrolled value of the select when it is initially rendered.
    *
    * To render a controlled select, use the `value` prop instead.
    */
-  defaultValue?: SelectRootValue<Value, Multiple> | undefined
+  defaultValue?: SelectRootValue<Value, Multiple> | null | undefined
   /**
    * Callback fired when the value of the select changes.
    */
