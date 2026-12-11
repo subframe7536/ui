@@ -171,6 +171,17 @@ export interface CarouselRootProps extends Omit<
    * A ref to imperative actions for controlling the carousel programmatically.
    */
   actionsRef?: ((actions: CarouselRootActions) => void) | undefined
+  /**
+   * Accepts a function which returns a string value that provides a user-friendly name for
+   * each slide, such as a localized "Slide 2 of 5". Receives the 0-based slide index and the
+   * slide count. An `aria-label` on an individual `Carousel.Item` takes precedence.
+   * @default (index, count) => `${index + 1} of ${count}`
+   */
+  getItemAriaLabel?: ((index: number, count: number) => string) | undefined
+}
+
+function defaultGetItemAriaLabel(index: number, count: number): string {
+  return `${index + 1} of ${count}`
 }
 
 function normalizeSlideIndex(value: number | undefined, fallback: number): number {
@@ -696,6 +707,8 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
       }
       return slideIdx === index()
     },
+    getItemAriaLabel: (slideIdx, total) =>
+      (props.getItemAriaLabel ?? defaultGetItemAriaLabel)(slideIdx, total),
     setInViewIndices,
     setScrollMetrics: (metrics) => {
       setScrollMetricsState({
@@ -772,6 +785,7 @@ export function CarouselRoot(props: CarouselRootProps): JSX.Element {
     'pauseOnHover',
     'pauseOnFocus',
     'actionsRef',
+    'getItemAriaLabel',
     'ref',
     'onKeyDown',
     'onMouseEnter',

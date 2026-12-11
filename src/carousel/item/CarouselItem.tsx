@@ -71,7 +71,7 @@ export function CarouselItem(props: CarouselItemProps): JSX.Element {
     const idx = itemIndex()
     const total = root.count()
     if (idx >= 0 && total > 0) {
-      return `${idx + 1} of ${total}`
+      return root.getItemAriaLabel(idx, total)
     }
     return undefined
   }

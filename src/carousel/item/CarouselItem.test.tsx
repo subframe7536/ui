@@ -62,6 +62,24 @@ describe('<Carousel.Item />', () => {
     expect(screen.getByTestId('item-C').getAttribute('data-index')).toBe('2')
   })
 
+  it('names slides with the root getItemAriaLabel formatter unless the item sets aria-label', () => {
+    render(() => (
+      <Carousel.Root aria-label="Diapositives" getItemAriaLabel={(i, n) => `Diapo ${i + 1} sur ${n}`}>
+        <Carousel.Viewport>
+          <Carousel.Track>
+            <Carousel.Item data-testid="slide-0">A</Carousel.Item>
+            <Carousel.Item data-testid="slide-1" aria-label="Custom">
+              B
+            </Carousel.Item>
+          </Carousel.Track>
+        </Carousel.Viewport>
+      </Carousel.Root>
+    ))
+
+    expect(screen.getByTestId('slide-0').getAttribute('aria-label')).toBe('Diapo 1 sur 2')
+    expect(screen.getByTestId('slide-1').getAttribute('aria-label')).toBe('Custom')
+  })
+
   it('supports render prop, function class/style, and ref composition', () => {
     let itemRef: HTMLElement | undefined
     render(() => (

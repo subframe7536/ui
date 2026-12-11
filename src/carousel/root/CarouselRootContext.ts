@@ -45,6 +45,7 @@ export interface CarouselRootContextValue {
   registerSlide: (slide: CarouselSlideRegistration) => () => void
   getSlideIndex: (slide: CarouselSlideRegistration) => number
   isSlideInView: (index: number) => boolean
+  getItemAriaLabel: (index: number, count: number) => string
   setInViewIndices: (indices: ReadonlySet<number>) => void
   setScrollMetrics: (metrics: {
     progress: number
