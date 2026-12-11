@@ -383,6 +383,82 @@ describe('<Menu.Trigger />', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
   })
 
+  describe('focus guards', () => {
+    function GuardedMenu(props: { modal?: boolean }) {
+      return (
+        <div>
+          <input data-testid="before" />
+          <Menu.Root modal={props.modal}>
+            <Menu.Trigger data-testid="trigger">Toggle</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner>
+                <Menu.Popup data-testid="menu">
+                  <Menu.Item data-testid="item-1">One</Menu.Item>
+                  <Menu.Item>Two</Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+          <input data-testid="after" />
+        </div>
+      )
+    }
+
+    function open() {
+      fireEvent.click(screen.getByTestId('trigger'))
+      flush()
+      expect(screen.getByTestId('menu')).toBeTruthy()
+    }
+
+    it('renders guards around the trigger only while its menu is open', () => {
+      render(() => <GuardedMenu />)
+      const trigger = screen.getByTestId('trigger')
+      expect(trigger.previousElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(false)
+
+      open()
+      expect(trigger.previousElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(true)
+      expect(trigger.nextElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(true)
+    })
+
+    it('closes the menu and moves focus to the next element when tabbing forward from the open menu', () => {
+      render(() => <GuardedMenu modal={false} />)
+      open()
+
+      const item = screen.getByTestId('item-1')
+      item.focus()
+      fireEvent.keyDown(item, { key: 'Tab' })
+      flush()
+
+      expect(document.activeElement).toBe(screen.getByTestId('after'))
+      expect(screen.queryByTestId('menu')).toBeNull()
+    })
+
+    it('closes the menu and moves focus to the trigger when shift-tabbing from the open menu', () => {
+      render(() => <GuardedMenu />)
+      open()
+
+      const item = screen.getByTestId('item-1')
+      item.focus()
+      fireEvent.keyDown(item, { key: 'Tab', shiftKey: true })
+      flush()
+
+      expect(document.activeElement).toBe(screen.getByTestId('trigger', { hidden: true } as never))
+      expect(screen.queryByTestId('menu')).toBeNull()
+    })
+
+    it('closes and moves before the trigger when shift-tabbing from the trigger', () => {
+      render(() => <GuardedMenu modal={false} />)
+      open()
+
+      const trigger = screen.getByTestId('trigger')
+      fireEvent.focus(trigger.previousElementSibling!, { relatedTarget: trigger })
+      flush()
+
+      expect(document.activeElement).toBe(screen.getByTestId('before'))
+      expect(screen.queryByTestId('menu')).toBeNull()
+    })
+  })
+
   describe('prop: disabled', () => {
     it('prevents opening on click and sets disabled attribute on native button', () => {
       render(() => (

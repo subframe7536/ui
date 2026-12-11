@@ -1,8 +1,9 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createButtonBehavior } from '../../internals/button-behavior'
 import { composeHandlers, invokeHandlers } from '../../internals/events'
+import { FocusGuard, createTriggerFocusGuards } from '../../internals/overlay/focus-guards'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
@@ -331,6 +332,23 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
     },
   }
 
+  // Menubar triggers rely on the menubar's own roving focus, so only standalone triggers get guards.
+  const hasFocusGuards = (): boolean => !isInMenubar && isOpenedByThisTrigger()
+
+  const focusGuards = createTriggerFocusGuards({
+    triggerElement: el,
+    positionerElement: () => getCtx()?.positionerElement(),
+    close(event) {
+      untrack(getCtx)?.closeTree(REASONS.focusOut, event)
+    },
+    focusPopupStart() {
+      const ctx = untrack(getCtx)
+      ;(untrack(() => ctx?.listElement()) ?? untrack(() => ctx?.popupElement()))?.focus({
+        preventScroll: true,
+      })
+    },
+  })
+
   const rest = omit(
     props,
     'nativeButton',
@@ -351,47 +369,55 @@ export function MenuTrigger<Payload = unknown>(props: MenuTriggerProps<Payload>)
   )
 
   return (
-    <Render
-      defaultTag="button"
-      state={state}
-      id={triggerId()}
-      type={nativeButton() ? (props.type ?? 'button') : undefined}
-      role={isInMenubar ? 'menuitem' : button.role()}
-      tabindex={button.tabIndex()}
-      disabled={button.disabled()}
-      aria-disabled={button.ariaDisabled()}
-      aria-haspopup="menu"
-      aria-expanded={isOpenedByThisTrigger() ? 'true' : 'false'}
-      aria-controls={controlsId()}
-      data-popup-open={isOpenedByThisTrigger()}
-      data-pressed={isOpenedByThisTrigger()}
-      data-disabled={disabled()}
-      {...rest}
-      ref={[props.ref, (node) => setEl(node)]}
-      onClick={(event: MouseEvent) => {
-        if (untrack(disabled)) {
-          event.preventDefault()
-          event.stopPropagation()
-          return
-        }
-        invokeHandlers(
-          event as MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
-          props.onClick,
-          // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
-          (e: MouseEvent) => {
-            button.handleClick(e, handleActivate)
-          },
-        )
-      }}
-      onKeyDown={composeHandlers(
-        props.onKeyDown,
-        composeHandlers(handleKeyDown, button.handleKeyDown),
-      )}
-      onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
-      onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
-      onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
-      onFocus={composeHandlers(props.onFocus, handleFocus)}
-    />
+    <>
+      <Show when={hasFocusGuards()}>
+        <FocusGuard onFocus={focusGuards.handleBeforeTriggerFocus} />
+      </Show>
+      <Render
+        defaultTag="button"
+        state={state}
+        id={triggerId()}
+        type={nativeButton() ? (props.type ?? 'button') : undefined}
+        role={isInMenubar ? 'menuitem' : button.role()}
+        tabindex={button.tabIndex()}
+        disabled={button.disabled()}
+        aria-disabled={button.ariaDisabled()}
+        aria-haspopup="menu"
+        aria-expanded={isOpenedByThisTrigger() ? 'true' : 'false'}
+        aria-controls={controlsId()}
+        data-popup-open={isOpenedByThisTrigger()}
+        data-pressed={isOpenedByThisTrigger()}
+        data-disabled={disabled()}
+        {...rest}
+        ref={[props.ref, (node) => setEl(node)]}
+        onClick={(event: MouseEvent) => {
+          if (untrack(disabled)) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+          }
+          invokeHandlers(
+            event as MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+            props.onClick,
+            // oxlint-disable-next-line subf/solid-reactivity -- callback runs inside an event handler, not during render
+            (e: MouseEvent) => {
+              button.handleClick(e, handleActivate)
+            },
+          )
+        }}
+        onKeyDown={composeHandlers(
+          props.onKeyDown,
+          composeHandlers(handleKeyDown, button.handleKeyDown),
+        )}
+        onKeyUp={composeHandlers(props.onKeyUp, button.handleKeyUp)}
+        onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnter)}
+        onPointerLeave={composeHandlers(props.onPointerLeave, handlePointerLeave)}
+        onFocus={composeHandlers(props.onFocus, handleFocus)}
+      />
+      <Show when={hasFocusGuards()}>
+        <FocusGuard onFocus={focusGuards.handleAfterTriggerFocus} />
+      </Show>
+    </>
   )
 }
 

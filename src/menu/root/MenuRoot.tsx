@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, flush, onCleanup, untrack } from 'solid-js'
 
 import { useOptionalContextMenuRootContext } from '../../context-menu/root/ContextMenuRootContext'
 import {
@@ -14,6 +14,7 @@ import { attachEventListener } from '../../internals/event-listener'
 import { getFilter } from '../../internals/filter'
 import { createHighlightProjection } from '../../internals/highlight-projection'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
+import { getTabbableNearElement } from '../../internals/overlay/focus-guards'
 import { useOverlayHandle } from '../../internals/overlay/handle'
 import { createHoverController } from '../../internals/overlay/hover'
 import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
@@ -675,6 +676,22 @@ export function MenuRootInternal<Payload = unknown>(
     }
   }
 
+  function getRootMenuElements(): {
+    trigger: HTMLElement | undefined
+    positioner: HTMLElement | undefined
+    parentType: MenuParent['type']
+  } {
+    let trigger = untrack(triggerElement)
+    let positioner = untrack(positionerElement)
+    let p = untrack(parent)
+    while (p.type === 'menu') {
+      trigger = untrack(p.context.triggerElement)
+      positioner = untrack(p.context.positionerElement)
+      p = untrack(p.context.parent)
+    }
+    return { trigger, positioner, parentType: p.type }
+  }
+
   function closeTree(reason: MenuRootChangeEventReason, event?: Event) {
     const p = untrack(parent)
     if (p.type === 'menu') {
@@ -975,7 +992,19 @@ export function MenuRootInternal<Payload = unknown>(
     const closeSubKey = isRtl ? 'ArrowRight' : 'ArrowLeft'
 
     if (event.key === 'Tab') {
+      const root = getRootMenuElements()
       closeTree(REASONS.focusOut, event)
+      // A standalone menu is portaled away from its trigger, so native tab order would leave
+      // from the end of the document. Continue from the root trigger instead: Shift+Tab returns
+      // to it and Tab moves past it, skipping the menu.
+      if (root.parentType === undefined && root.trigger?.isConnected) {
+        event.preventDefault()
+        flush()
+        const target = event.shiftKey
+          ? root.trigger
+          : getTabbableNearElement(root.trigger, 1, root.positioner)
+        target?.focus()
+      }
       return
     }
 
