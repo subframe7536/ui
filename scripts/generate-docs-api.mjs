@@ -22,6 +22,7 @@ const SINGLE_COMPONENT_MODULES = new Map([
   ['input', 'Input'],
   ['menubar', 'Menubar'],
   ['separator', 'Separator'],
+  ['textarea', 'Textarea'],
   ['toggle', 'Toggle'],
   ['toggle-group', 'ToggleGroup'],
 ])
@@ -46,6 +47,7 @@ const IGNORED_BASE_TYPES = new Set([
   'JSX.HTMLAttributes',
   'JSX.ButtonHTMLAttributes',
   'JSX.InputHTMLAttributes',
+  'JSX.TextareaHTMLAttributes',
   'JSX.LabelHTMLAttributes',
   'JSX.FormHTMLAttributes',
   'JSX.FieldsetHTMLAttributes',

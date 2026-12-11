@@ -162,6 +162,9 @@
       "tabs": [
         "./dist/tabs.d.mts"
       ],
+      "textarea": [
+        "./dist/textarea.d.mts"
+      ],
       "toast": [
         "./dist/toast.d.mts"
       ],
@@ -410,6 +413,11 @@
       "types": "./dist/tabs.d.mts",
       "solid": "./dist/tabs.jsx",
       "default": "./dist/tabs.mjs"
+    },
+    "./textarea": {
+      "types": "./dist/textarea.d.mts",
+      "solid": "./dist/textarea.jsx",
+      "default": "./dist/textarea.mjs"
     },
     "./toast": {
       "types": "./dist/toast.d.mts",

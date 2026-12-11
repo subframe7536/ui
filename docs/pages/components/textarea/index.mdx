@@ -1,0 +1,49 @@
+---
+title: Textarea
+description: A native multi-line textarea element that automatically works with Field and Form, with optional auto-resizing.
+section: Components
+package: '@subf/ui/textarea'
+---
+
+import { TextareaAutoResizeDemo } from './demos/auto-resize'
+import { TextareaBasicDemo } from './demos/basic'
+import { TextareaControlledDemo } from './demos/controlled'
+
+> **Note:** Textarea is currently in preview. Its API may change before it becomes stable.
+
+<Demo preview={<TextareaBasicDemo />} title="Textarea.tsx" />
+
+## Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See the [forms guide](/handbook/forms).
+- **Bound auto-resize with CSS**: When using `autoResize`, set CSS `min-height` and `max-height` to bound growth. Browsers supporting `field-sizing: content` size the textarea natively; other browsers measure `scrollHeight` on input, value updates, form resets, and width changes.
+
+## Anatomy
+
+Import the component and render it directly or inside `Field.Root`:
+
+```tsx title="Anatomy"
+import { Textarea } from '@subf/ui/textarea'
+
+export default () => <Textarea />
+```
+
+## Examples
+
+### Auto resize
+
+Set `autoResize` to grow and shrink the textarea with its text content. Combine it with CSS `min-height` and `max-height` so long content scrolls past the maximum height.
+
+<Demo preview={<TextareaAutoResizeDemo />} title="TextareaAutoResize.tsx" />
+
+### Controlled
+
+Keep `value` in a signal and update it with `onValueChange`. Native attributes like `maxlength` and `required` forward directly to the underlying `<textarea>`.
+
+<Demo preview={<TextareaControlledDemo />} title="TextareaControlled.tsx" />
+
+## API reference
+
+import { TypesTextarea } from './types'
+
+<TypesTextarea />

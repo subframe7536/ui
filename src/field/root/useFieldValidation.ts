@@ -9,6 +9,7 @@ import type {
   FieldRootState,
   FieldStateSetter,
   FieldValidation,
+  FieldValidationElement,
   FieldValidityData,
 } from '../../internals/field-root-context'
 import { useFormContext } from '../../internals/form-context'
@@ -52,7 +53,7 @@ const makeState = (customError: boolean): Record<keyof ValidityState, boolean> =
   customError,
 })
 
-const nativeErrors = (el: HTMLInputElement | null) =>
+const nativeErrors = (el: FieldValidationElement | null) =>
   el?.validationMessage ? [el.validationMessage] : []
 
 export interface UseFieldValidationParameters {
@@ -77,10 +78,10 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
   const { getElement, fields } = useFormContext()
   const { controlId, getAriaDescribedBy } = useLabelableContext()
   const timeout = createTimeout()
-  let inputElement: HTMLInputElement | null = null
+  let inputElement: FieldValidationElement | null = null
   const registeredInputs: RegisteredInputs = new Map()
   let commitSeq = 0
-  let customValidity: [HTMLInputElement, string, string] | null = null
+  let customValidity: [FieldValidationElement, string, string] | null = null
 
   const registerInput = (el: HTMLInputElement, reg: RegisteredInput) => {
     registeredInputs.set(el, reg)
@@ -94,7 +95,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
     return (el && registeredInputs.get(el)?.getControlElement()) || null
   }
 
-  const setCustom = (el: HTMLInputElement, msg: string) => {
+  const setCustom = (el: FieldValidationElement, msg: string) => {
     const displaced = el.validity.customError ? el.validationMessage : ''
     const owned = msg.replaceAll(/\r\n?/g, '\n')
     el.setCustomValidity(owned)
@@ -140,7 +141,7 @@ export function useFieldValidation(params: UseFieldValidationParameters): FieldV
       }
       params.setValidityData(next)
     }
-    const getState = (el: HTMLInputElement) => {
+    const getState = (el: FieldValidationElement) => {
       const s = {} as Record<keyof ValidityState, boolean>
       for (const k of validityKeys) {
         s[k] = el.validity[k]

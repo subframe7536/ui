@@ -133,6 +133,8 @@ export interface FieldRegisteredInput {
 /**
  * Map of native `<input>` elements currently registered with a field's validation controller.
  */
+export type FieldValidationElement = HTMLInputElement | HTMLTextAreaElement
+
 export type FieldRegisteredInputs = Map<HTMLInputElement, FieldRegisteredInput>
 
 /**
@@ -157,13 +159,13 @@ export interface FieldValidation {
     props?: TProps,
   ) => TProps & FieldAriaProps
   /**
-   * Returns the primary native `<input>` element used for constraint validation.
+   * Returns the primary native `<input>` or `<textarea>` element used for constraint validation.
    */
-  getInputElement: () => HTMLInputElement | null
+  getInputElement: () => FieldValidationElement | null
   /**
-   * Updates the primary native `<input>` element used for constraint validation.
+   * Updates the primary native `<input>` or `<textarea>` element used for constraint validation.
    */
-  setInputElement: (element: HTMLInputElement | null) => void
+  setInputElement: (element: FieldValidationElement | null) => void
   /**
    * Map of all native `<input>` elements registered in this field (for multi-input controls
    * such as checkbox or radio groups).
