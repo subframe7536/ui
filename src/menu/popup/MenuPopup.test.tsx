@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
+import { userClick } from '../../test-util/user-click'
 import { Menu } from '../index'
 
 describe('<Menu.Popup />', () => {
@@ -189,6 +190,92 @@ describe('<Menu.Popup />', () => {
     setOpen(true)
     flush()
     expect(popup.getAttribute('data-open')).toBe('')
+  })
+
+  describe('data-instant', () => {
+    function NestedMenu(props: { keepSubmenuMounted?: boolean }) {
+      return (
+        <Menu.Root>
+          <Menu.Trigger>Open</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup data-testid="popup">
+                <Menu.Item>Item</Menu.Item>
+                <Menu.SubmenuRoot>
+                  <Menu.SubmenuTrigger data-testid="submenu-trigger">More</Menu.SubmenuTrigger>
+                  <Menu.Portal keepMounted={props.keepSubmenuMounted}>
+                    <Menu.Positioner>
+                      <Menu.Popup data-testid="submenu-popup">
+                        <Menu.Item>Sub item</Menu.Item>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      )
+    }
+
+    it('is absent when the menu is opened with a mouse click', () => {
+      render(() => <NestedMenu />)
+
+      userClick(screen.getByRole('button', { name: 'Open' }))
+
+      expect(screen.getByTestId('popup').hasAttribute('data-instant')).toBe(false)
+    })
+
+    it('is "click" when the menu is opened with an arrow key', () => {
+      render(() => <NestedMenu />)
+
+      const trigger = screen.getByRole('button', { name: 'Open' })
+      trigger.focus()
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+
+      expect(screen.getByTestId('popup').getAttribute('data-instant')).toBe('click')
+    })
+
+    it('is "click" when a submenu is opened with an arrow key', async () => {
+      render(() => <NestedMenu />)
+
+      userClick(screen.getByRole('button', { name: 'Open' }))
+      const popup = screen.getByTestId('popup')
+      fireEvent.keyDown(popup, { key: 'ArrowDown' })
+      fireEvent.keyDown(popup, { key: 'ArrowDown' })
+      const submenuTrigger = screen.getByTestId('submenu-trigger')
+      expect(document.activeElement).toBe(submenuTrigger)
+
+      fireEvent.keyDown(submenuTrigger, { key: 'ArrowRight' })
+      await Promise.resolve()
+      flush()
+
+      expect(screen.getByTestId('submenu-popup').getAttribute('data-instant')).toBe('click')
+    })
+
+    it('is "dismiss" when a submenu is closed with an arrow key', async () => {
+      render(() => <NestedMenu keepSubmenuMounted />)
+
+      userClick(screen.getByRole('button', { name: 'Open' }))
+      const popup = screen.getByTestId('popup')
+      fireEvent.keyDown(popup, { key: 'ArrowDown' })
+      fireEvent.keyDown(popup, { key: 'ArrowDown' })
+      const submenuTrigger = screen.getByTestId('submenu-trigger')
+      expect(document.activeElement).toBe(submenuTrigger)
+
+      // Open with Enter so the starting instant value differs from the close value.
+      fireEvent.click(submenuTrigger, { detail: 0 })
+      await Promise.resolve()
+      flush()
+      const submenuPopup = screen.getByTestId('submenu-popup')
+      expect(submenuPopup.hasAttribute('data-open')).toBe(true)
+      expect(submenuPopup.getAttribute('data-instant')).toBe('click')
+
+      fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Sub item' }), { key: 'ArrowLeft' })
+
+      expect(submenuPopup.hasAttribute('data-closed')).toBe(true)
+      expect(submenuPopup.getAttribute('data-instant')).toBe('dismiss')
+    })
   })
 
   describe('prop: finalFocus', () => {

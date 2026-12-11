@@ -2,9 +2,149 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
+import { userClick } from '../../test-util/user-click'
 import { Menu } from '../index'
 
+async function nextFrame(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
+  })
+  await Promise.resolve()
+  flush()
+}
+
 describe('<Menu.Positioner />', () => {
+  describe('data-instant', () => {
+    function renderDetachedMenu() {
+      const handle = Menu.createHandle<string>()
+      render(() => (
+        <>
+          <Menu.Trigger handle={handle} payload="a">
+            First
+          </Menu.Trigger>
+          <Menu.Trigger handle={handle} payload="b">
+            Second
+          </Menu.Trigger>
+          <Menu.Root handle={handle} modal={false}>
+            <Menu.Portal>
+              <Menu.Positioner data-testid="positioner">
+                <Menu.Popup>
+                  <Menu.Item>Item</Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        </>
+      ))
+    }
+
+    it('is absent when opened with a mouse click, so the open transition runs', () => {
+      renderDetachedMenu()
+
+      userClick(screen.getByRole('button', { name: 'First' }))
+
+      expect(screen.getByTestId('positioner').hasAttribute('data-instant')).toBe(false)
+    })
+
+    it('is "click" when opened with a keyboard press', () => {
+      renderDetachedMenu()
+
+      // Enter/Space on a button dispatch a `detail: 0` click.
+      fireEvent.click(screen.getByRole('button', { name: 'First' }), { detail: 0 })
+
+      expect(screen.getByTestId('positioner').getAttribute('data-instant')).toBe('click')
+    })
+
+    it('is cleared while moving between detached triggers, then becomes "trigger-change"', async () => {
+      renderDetachedMenu()
+      fireEvent.click(screen.getByRole('button', { name: 'First' }), { detail: 0 })
+      const positioner = screen.getByTestId('positioner')
+      expect(positioner.getAttribute('data-instant')).toBe('click')
+
+      userClick(screen.getByRole('button', { name: 'Second' }))
+      expect(screen.getByTestId('positioner')).toBe(positioner)
+      // The move between triggers may transition.
+      expect(positioner.hasAttribute('data-instant')).toBe(false)
+
+      await nextFrame()
+      expect(positioner.getAttribute('data-instant')).toBe('trigger-change')
+    })
+
+    it('places the first position of an open without running a position transition', async () => {
+      render(() => (
+        <Menu.Root modal={false}>
+          <Menu.Trigger>Open</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner data-testid="positioner" style={{ transition: 'transform 1s' }}>
+              <Menu.Popup>
+                <Menu.Item>Item</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+
+      userClick(screen.getByRole('button', { name: 'Open' }))
+      const positioner = screen.getByTestId('positioner')
+      expect(positioner.style.transform).toBe('')
+
+      // The reflow that commits the first position must see it with transitions off.
+      const committed: Array<{ transform: string; transition: string }> = []
+      Object.defineProperty(positioner, 'offsetWidth', {
+        configurable: true,
+        get() {
+          committed.push({
+            transform: positioner.style.transform,
+            transition: positioner.style.transition,
+          })
+          return 0
+        },
+      })
+      await nextFrame()
+
+      const firstPositioned = committed.find((entry) => entry.transform !== '')
+      expect(firstPositioned?.transform).toMatch(/^translate3d\(/)
+      expect(firstPositioned?.transition).toBe('none')
+      // Later moves, such as switching triggers, animate again.
+      expect(positioner.style.transition).toBe('transform 1s')
+    })
+
+    it('keeps the positioner mounted when payload-driven children change between triggers', () => {
+      const handle = Menu.createHandle<string>()
+      render(() => (
+        <>
+          <Menu.Trigger handle={handle} payload="Library">
+            First
+          </Menu.Trigger>
+          <Menu.Trigger handle={handle} payload="Share">
+            Second
+          </Menu.Trigger>
+          <Menu.Root handle={handle} modal={false}>
+            {(ctx) => (
+              <Menu.Portal>
+                <Menu.Positioner data-testid="positioner">
+                  <Menu.Popup>
+                    <Menu.Item>{ctx.payload}</Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            )}
+          </Menu.Root>
+        </>
+      ))
+
+      fireEvent.click(screen.getByRole('button', { name: 'First' }))
+      const positioner = screen.getByTestId('positioner')
+      expect(screen.getByRole('menuitem').textContent).toBe('Library')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Second' }))
+
+      // Rebuilding it would restart it at its initial position, so it would fly in from there.
+      expect(screen.getByTestId('positioner')).toBe(positioner)
+      expect(screen.getByRole('menuitem').textContent).toBe('Share')
+    })
+  })
+
   it('renders with role="presentation" and default data-side="bottom" data-align="center"', () => {
     render(() => (
       <Menu.Root defaultOpen>

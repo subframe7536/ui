@@ -485,6 +485,16 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                   position.middlewareData.subfTransformOrigin.value,
                 )
 
+                // The first position of an open replaces the `0, 0` placeholder. Like upstream, which
+                // computes it before the popup is first shown, it must not animate: a consumer
+                // transition on `top`/`left`/`transform` would otherwise fly the popup in from the
+                // corner of the page. Later updates, such as a move between triggers, still animate.
+                const isFirstPosition = !positioned
+                const previousTransition = floating.style.transition
+                if (isFirstPosition) {
+                  floating.style.transition = 'none'
+                }
+
                 if (useOffsetPosition) {
                   const left = `${round(position.x)}px`
                   const top = `${round(position.y)}px`
@@ -507,7 +517,10 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
                 if (floating.style.visibility !== targetVisibility) {
                   floating.style.visibility = targetVisibility
                 }
-                if (!positioned) {
+                if (isFirstPosition) {
+                  // Commit the position with transitions off, then hand them back.
+                  void floating.offsetWidth
+                  floating.style.transition = previousTransition
                   publishPositioned(true)
                 }
               }

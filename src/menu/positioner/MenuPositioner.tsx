@@ -54,7 +54,7 @@ export interface MenuPositionerState extends Record<string, unknown> {
   /**
    * Whether CSS transitions should be disabled.
    */
-  instant: 'click' | 'dismiss' | undefined
+  instant: string | undefined
 }
 
 export interface MenuPositionerProps extends BaseUIComponentProps<'div', MenuPositionerState> {
@@ -298,7 +298,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
       return ctx.nested()
     },
     get instant() {
-      return undefined
+      return ctx.instantType()
     },
   }
 
@@ -387,6 +387,7 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
         data-side={ctx.side()}
         data-align={ctx.align()}
         data-anchor-hidden={anchorHidden()}
+        data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}

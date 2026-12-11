@@ -158,6 +158,8 @@ export interface MenuRootProps<Payload = unknown> {
   /**
    * The content of the menu.
    * This can be a regular JSX node or a render function that receives `{ payload }` of the active trigger.
+   * The function runs once and `payload` is reactive, so read it where it's used instead of
+   * destructuring it.
    */
   children?: JSX.Element | ((props: { payload: Payload | undefined }) => JSX.Element)
 }
@@ -172,6 +174,29 @@ export interface MenuRootInternalProps<Payload = unknown> extends MenuRootProps<
 /**
  * @internal
  */
+/**
+ * The `instantType` of a menu opened or closed by `reason`, like upstream's
+ * `getPressPopupInstantType`. A keyboard or assistive-technology press (a `detail === 0` click) on
+ * the trigger or an item and an arrow-key open skip the transition, and so does a close with
+ * Escape or an arrow key. A mouse press keeps it.
+ */
+function getPressPopupInstantType(
+  nextOpen: boolean,
+  reason: MenuRootChangeEventReason,
+  event: Event | undefined,
+): 'click' | 'dismiss' | undefined {
+  const isKeyboardClick =
+    (reason === REASONS.triggerPress || reason === REASONS.itemPress) &&
+    (event as MouseEvent | undefined)?.detail === 0
+  if (isKeyboardClick || (nextOpen && reason === REASONS.listNavigation)) {
+    return 'click'
+  }
+  if (!nextOpen && (reason === REASONS.escapeKey || reason === REASONS.listNavigation)) {
+    return 'dismiss'
+  }
+  return undefined
+}
+
 export function MenuRootInternal<Payload = unknown>(
   props: MenuRootInternalProps<Payload>,
 ): JSX.Element {
@@ -525,6 +550,17 @@ export function MenuRootInternal<Payload = unknown>(
     return untrack(() => props.handle)?.getTrigger(triggerId)
   }
 
+  function isInsideAnyTrigger(target: Node): boolean {
+    const contains = (element: HTMLElement): boolean => containsComposed(element, target)
+    for (const entry of localTriggers.values()) {
+      const element = untrack(entry.element)
+      if (element && contains(element)) {
+        return true
+      }
+    }
+    return Boolean(untrack(() => props.handle)?.hasMatchingTrigger(contains))
+  }
+
   function registerTrigger(entry: MenuTriggerRegistration<Payload>): () => void {
     localTriggers.set(entry.id, entry)
     return () => {
@@ -599,6 +635,41 @@ export function MenuRootInternal<Payload = unknown>(
   const cancelHoverClose = hover.cancelClose
   const cancelHoverTimers = hover.clearAll
 
+  // Like upstream's `useTriggerSwitchTransition`: the positioner is normally instant, so a hand-off
+  // between detached triggers would teleport. Clear `instantType` for the move so it can transition,
+  // then mark it `trigger-change` once the move's animations finish. Any later open or close bumps
+  // the generation, cancelling a pending mark.
+  let triggerSwitchGen = 0
+  function markTriggerChangeAfterMove(): void {
+    triggerSwitchGen += 1
+    const gen = triggerSwitchGen
+    setInstantType(undefined)
+
+    const mark = (): void => {
+      if (gen === triggerSwitchGen && untrack(open)) {
+        setInstantType('trigger-change')
+      }
+    }
+    // Wait a frame so the new position is applied and its transitions have started.
+    const waitForAnimations = (): void => {
+      const positioner = untrack(positionerElement)
+      const animations =
+        positioner && typeof positioner.getAnimations === 'function'
+          ? positioner.getAnimations()
+          : []
+      if (animations.length === 0) {
+        mark()
+        return
+      }
+      void Promise.allSettled(animations.map((animation) => animation.finished)).then(mark)
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(waitForAnimations)
+    } else {
+      queueMicrotask(waitForAnimations)
+    }
+  }
+
   function setOpen(
     nextOpen: boolean,
     reason: MenuRootChangeEventReason,
@@ -638,14 +709,12 @@ export function MenuRootInternal<Payload = unknown>(
     if (nextOpen) {
       setUnmountPrevented(false)
       setOpenReason(reason)
-      setInstantType(
-        options?.instant ??
-          (isTriggerSwitch
-            ? 'trigger-change'
-            : reason === REASONS.triggerPress
-              ? 'click'
-              : undefined),
-      )
+      if (isTriggerSwitch && options?.instant === undefined) {
+        markTriggerChangeAfterMove()
+      } else {
+        triggerSwitchGen += 1
+        setInstantType(options?.instant ?? getPressPopupInstantType(true, reason, event))
+      }
       if (triggerEl) {
         setTriggerElement(triggerEl)
       }
@@ -659,10 +728,11 @@ export function MenuRootInternal<Payload = unknown>(
         setStickIfOpen(true)
       }
     } else {
+      triggerSwitchGen += 1
       cancelHoverTimers()
       closeAllSubmenus(reason, event)
       setOpenReason(reason)
-      setInstantType(options?.instant ?? (reason === REASONS.escapeKey ? 'dismiss' : undefined))
+      setInstantType(options?.instant ?? getPressPopupInstantType(false, reason, event))
       setStickIfOpen(false)
       setHighlightedIndex(null, REASONS.none, event, false)
       if (preventUnmount) {
@@ -971,6 +1041,10 @@ export function MenuRootInternal<Payload = unknown>(
           if (trigEl && isNode(target) && containsComposed(trigEl, target)) {
             return
           }
+          // Pressing another of this menu's triggers moves the menu there instead of closing it.
+          if (isNode(target) && isInsideAnyTrigger(target)) {
+            return
+          }
           const p = untrack(parent)
           const menubarEl = p.type === 'menubar' ? untrack(p.context.contentElement) : undefined
           if (menubarEl && isNode(target) && containsComposed(menubarEl, target)) {
@@ -1232,10 +1306,17 @@ export function MenuRootInternal<Payload = unknown>(
       }
     : null
 
+  // `payload` is a getter so it is only read where the children use it. Reading it here would rerun
+  // this for every trigger switch and rebuild the whole portal, including the positioner, which then
+  // animates in from its initial position instead of moving from the previous trigger.
   const renderChildren = (): JSX.Element => {
     const c = props.children
     if (typeof c === 'function') {
-      return c({ payload: payload() })
+      return c({
+        get payload() {
+          return payload()
+        },
+      })
     }
     return c
   }
