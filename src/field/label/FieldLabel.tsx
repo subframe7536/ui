@@ -1,10 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit } from 'solid-js'
+import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
-import { useLabel } from '../../internals/labelable-provider'
+import { useLabel, useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { mergeGetterState } from '../../internals/utils'
@@ -42,6 +42,27 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
     id: () => props.id,
     native: nativeLabel,
   })
+
+  // A `render` callback can override or drop the `id`, so label the control with the id that
+  // actually reached the DOM. Created after `useLabel`, so it lands after the registered id.
+  const labelable = useLabelableContext()
+  if (labelable.hasProvider) {
+    createEffect(
+      () => ({ node: labelEl(), id: labelProps.id, render: props.render }),
+      ({ node }) => {
+        if (!node) {
+          return
+        }
+        const domId = node.getAttribute('id') || undefined
+        labelable.setLabelId(domId)
+        return () => {
+          if (untrack(labelable.labelId) === domId) {
+            labelable.setLabelId(undefined)
+          }
+        }
+      },
+    )
+  }
 
   if (process.env.NODE_ENV !== 'production') {
     createEffect(

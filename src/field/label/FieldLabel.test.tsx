@@ -263,6 +263,55 @@ describe('<Field.Label />', () => {
   })
 
   describe('prop: render', () => {
+    it('labels the control with the id of the render element', () => {
+      render(() => (
+        <Field.Root>
+          <Field.Control />
+          <Field.Label render={(p) => <label {...p} id="custom" />}>Label</Field.Label>
+        </Field.Root>
+      ))
+
+      expect(screen.getByText('Label').id).toBe('custom')
+      expect(screen.getByRole('textbox').getAttribute('aria-labelledby')).toBe('custom')
+    })
+
+    it('does not reference a missing id when the render element removes it', () => {
+      render(() => (
+        <Field.Root>
+          <Field.Control />
+          <Field.Label render={(p) => <label {...p} id={undefined} />}>Label</Field.Label>
+        </Field.Root>
+      ))
+
+      expect(screen.getByText('Label').hasAttribute('id')).toBe(false)
+      expect(screen.getByRole('textbox').hasAttribute('aria-labelledby')).toBe(false)
+    })
+
+    it('labels the control with the id prop when the render element id goes away', () => {
+      type LabelRender = NonNullable<Field.Label.Props['render']>
+      const withTemporaryId: LabelRender = (p) => <label {...p} id="temporary" />
+      const plain: LabelRender = (p) => <label {...p} />
+      // `createSignal(fn)` derives its value, so wrap the function value itself.
+      const [renderFn, setRenderFn] = createSignal<LabelRender>(() => withTemporaryId)
+
+      render(() => (
+        <Field.Root>
+          <Field.Control />
+          <Field.Label id="fallback" render={renderFn()}>
+            Label
+          </Field.Label>
+        </Field.Root>
+      ))
+
+      expect(screen.getByRole('textbox').getAttribute('aria-labelledby')).toBe('temporary')
+
+      setRenderFn(() => plain)
+      flush()
+
+      expect(screen.getByText('Label').id).toBe('fallback')
+      expect(screen.getByRole('textbox').getAttribute('aria-labelledby')).toBe('fallback')
+    })
+
     it('supports function render prop receiving props and field state', () => {
       render(() => (
         <Field.Root disabled>
