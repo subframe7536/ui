@@ -16,6 +16,21 @@ import type {
 import type { Align, Side } from '../../internals/types'
 import type { SelectFilterContextValue } from '../filter-provider/SelectFilterProviderContext'
 
+export interface SelectMouseSelectionState {
+  /**
+   * Whether releasing the mouse over the already-selected item commits it.
+   */
+  allowSelectedMouseUp: boolean
+  /**
+   * Whether releasing the mouse over an unselected item commits it.
+   */
+  allowUnselectedMouseUp: boolean
+  /**
+   * Accumulated vertical pointer movement while dragging with the button held.
+   */
+  dragY: number
+}
+
 export type SelectRootChangeEventReason =
   | typeof REASONS.triggerPress
   | typeof REASONS.outsidePress
@@ -116,6 +131,11 @@ export interface SelectContextValue {
    */
   openMethod: Accessor<string | null>
   setOpenMethod: (method: string) => void
+  /**
+   * Mouseup (drag-to-select) bookkeeping shared by the trigger and items. Plain mutable state:
+   * it is only read and written inside event handlers.
+   */
+  selection: SelectMouseSelectionState
   setAlignItemWithTriggerActive: (active: boolean) => void
   instant: Accessor<'click' | 'dismiss' | undefined>
   filter: SelectFilterContextValue | null

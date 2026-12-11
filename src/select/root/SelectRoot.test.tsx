@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Field } from '../../field'
 import { Form } from '../../form'
 import { REASONS } from '../../internals/reasons'
+import { userClick } from '../../test-util/user-click'
 import { Select } from '../index'
 import type { SelectRootActions } from '../index'
 
@@ -112,7 +113,7 @@ describe('select.Root', () => {
 
     it('allows changing uncontrolled value by clicking another option', () => {
       render(() => <BasicSelect rootProps={{ defaultValue: 'apple', defaultOpen: true }} />)
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(screen.getByRole('combobox').textContent).toContain('Cherry')
     })
 
@@ -249,7 +250,7 @@ describe('select.Root', () => {
 
     it('does not change displayed value on click if controlled value is not updated', () => {
       render(() => <BasicSelect rootProps={{ value: 'apple', defaultOpen: true, items: FRUITS }} />)
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(screen.getByRole('combobox').textContent).toContain('Apple')
     })
 
@@ -277,7 +278,7 @@ describe('select.Root', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(val()).toBe('banana')
       expect(screen.getByRole('combobox').textContent).toBe('Banana')
     })
@@ -362,7 +363,7 @@ describe('select.Root', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(val()).toEqual(['apple', 'cherry'])
       expect(screen.getByRole('option', { name: 'Cherry' }).getAttribute('aria-selected')).toBe(
         'true',
@@ -378,7 +379,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(initial).toEqual(['apple'])
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(['apple', 'banana'])
     })
@@ -503,7 +504,7 @@ describe('select.Root', () => {
       const onValueChange = vi.fn<(...args: Array<any>) => any>()
       render(() => <BasicSelect rootProps={{ defaultOpen: true, onValueChange }} />)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(onValueChange).toHaveBeenCalledTimes(1)
       expect(onValueChange.mock.calls[0]?.[0]).toBe('banana')
       expect(onValueChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.itemPress)
@@ -566,7 +567,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(screen.getByRole('listbox')).toBeTruthy()
       expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
         'true',
@@ -587,7 +588,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(screen.getByRole('option', { name: 'Banana' }).getAttribute('aria-selected')).toBe(
         'false',
       )
@@ -601,7 +602,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(['apple', 'cherry'])
     })
 
@@ -618,7 +619,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(['banana'])
     })
 
@@ -634,7 +635,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'None' }))
+      userClick(screen.getByRole('option', { name: 'None' }))
       expect(onValueChange.mock.calls[0]?.[0]).toBeNull()
     })
 
@@ -652,7 +653,7 @@ describe('select.Root', () => {
         />
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'B' }))
+      userClick(screen.getByRole('option', { name: 'B' }))
       expect(onValueChange.mock.calls[0]?.[0]).toBe(itemB)
     })
 
@@ -660,7 +661,7 @@ describe('select.Root', () => {
       const onValueChange = vi.fn<(...args: Array<any>) => any>()
       render(() => <BasicSelect rootProps={{ defaultOpen: true, disabled: true, onValueChange }} />)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(onValueChange).not.toHaveBeenCalled()
     })
 
@@ -668,7 +669,7 @@ describe('select.Root', () => {
       const onValueChange = vi.fn<(...args: Array<any>) => any>()
       render(() => <BasicSelect rootProps={{ defaultOpen: true, readOnly: true, onValueChange }} />)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(onValueChange).not.toHaveBeenCalled()
     })
 
@@ -682,7 +683,7 @@ describe('select.Root', () => {
         </form>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       onValueChange.mockClear()
 
       ;(screen.getByTestId('form') as HTMLFormElement).reset()
@@ -730,7 +731,7 @@ describe('select.Root', () => {
 
     it('allows closing an initially open select via selecting an item', () => {
       render(() => <BasicSelect rootProps={{ defaultOpen: true }} />)
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(screen.queryByRole('listbox')).toBeNull()
     })
 
@@ -850,7 +851,7 @@ describe('select.Root', () => {
       const onOpenChange = vi.fn<(...args: Array<any>) => any>()
       render(() => <BasicSelect rootProps={{ defaultOpen: true, onOpenChange }} />)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(onOpenChange.mock.calls[0]?.[0]).toBe(false)
       expect(onOpenChange.mock.calls[0]?.[1]?.reason).toBe(REASONS.itemPress)
     })
@@ -1329,7 +1330,7 @@ describe('select.Root', () => {
           rootProps={{ defaultOpen: true, highlightItemOnHover: false, onValueChange }}
         />
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(onValueChange.mock.calls[0]?.[0]).toBe('cherry')
     })
 
@@ -1577,7 +1578,7 @@ describe('select.Root', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Grace' }))
+      userClick(screen.getByRole('option', { name: 'Grace' }))
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([
         { id: 1, name: 'Ada' },
         { id: 3, name: 'Grace' },
@@ -1607,7 +1608,7 @@ describe('select.Root', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Ada' }))
+      userClick(screen.getByRole('option', { name: 'Ada' }))
       expect(onValueChange.mock.calls[0]?.[0]).toEqual([])
     })
 
@@ -1786,7 +1787,7 @@ describe('select.Root', () => {
       ))
 
       expect(screen.getByRole('combobox', { hidden: true }).textContent).toBe('User: Ada')
-      fireEvent.click(screen.getByRole('option', { name: 'Linus' }))
+      userClick(screen.getByRole('option', { name: 'Linus' }))
       expect(screen.getByRole('combobox').textContent).toBe('User: Linus')
     })
 
@@ -1990,7 +1991,7 @@ describe('select.Root', () => {
 
       const hidden = document.querySelector('input[name="user"]') as HTMLInputElement
       expect(hidden.value).toBe('1')
-      fireEvent.click(screen.getByRole('option', { name: 'Linus' }))
+      userClick(screen.getByRole('option', { name: 'Linus' }))
       expect(hidden.value).toBe('2')
     })
 
@@ -2076,23 +2077,23 @@ describe('select.Root', () => {
       expect(hidden.value).toBe('ts')
       expect(hidden.required).toBe(false)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Rust' }))
+      userClick(screen.getByRole('option', { name: 'Rust' }))
       expect(screen.getByRole('listbox')).toBeTruthy()
       expect(screen.getByRole('combobox', { hidden: true }).textContent).toContain(
         'TypeScript, Rust',
       )
       expect(hidden.value).toBe('ts,rs')
 
-      fireEvent.click(screen.getByRole('option', { name: 'TypeScript' }))
-      fireEvent.click(screen.getByRole('option', { name: 'Rust' }))
+      userClick(screen.getByRole('option', { name: 'TypeScript' }))
+      userClick(screen.getByRole('option', { name: 'Rust' }))
       expect(hidden.value).toBe('')
       expect(hidden.required).toBe(true)
     })
 
     it('selects multiple items sequentially via click', () => {
       render(() => <BasicSelect rootProps={{ multiple: true, defaultOpen: true }} />)
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
 
       expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
         'true',
@@ -2109,7 +2110,7 @@ describe('select.Root', () => {
           rootProps={{ multiple: true, defaultOpen: true, defaultValue: ['apple', 'banana'] }}
         />
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(screen.getByRole('option', { name: 'Apple' }).getAttribute('aria-selected')).toBe(
         'false',
       )
@@ -2156,10 +2157,10 @@ describe('select.Root', () => {
       const trigger = screen.getByRole('combobox', { hidden: true })
       expect(trigger.hasAttribute('data-placeholder')).toBe(false)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(trigger.hasAttribute('data-placeholder')).toBe(true)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(trigger.hasAttribute('data-placeholder')).toBe(false)
     })
 
@@ -2197,8 +2198,8 @@ describe('select.Root', () => {
 
     it('preserves all selected items after closing with Escape', () => {
       render(() => <BasicSelect rootProps={{ multiple: true, defaultOpen: true }} />)
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       fireEvent.keyDown(document, { key: 'Escape' })
 
       expect(screen.queryByRole('listbox')).toBeNull()
@@ -2214,7 +2215,7 @@ describe('select.Root', () => {
           <BasicSelect rootProps={{ multiple: true, defaultOpen: true }} />
         </div>
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       const out = screen.getByTestId('out')
       fireEvent.pointerDown(out)
       fireEvent.pointerUp(out)
@@ -2234,7 +2235,7 @@ describe('select.Root', () => {
           rootProps={{ multiple: true, defaultOpen: true, onValueChange }}
         />
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(onValueChange).not.toHaveBeenCalled()
     })
 
@@ -2279,7 +2280,7 @@ describe('select.Root', () => {
       const listbox = screen.getByRole('listbox')
       expect(listbox.getAttribute('aria-readonly')).toBe('true')
 
-      fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
+      userClick(screen.getByRole('option', { name: 'Beta' }))
       fireEvent.keyDown(listbox, { key: 'ArrowDown' })
       fireEvent.keyDown(listbox, { key: 'Enter' })
       expect(onValueChange).not.toHaveBeenCalled()
@@ -2308,7 +2309,7 @@ describe('select.Root', () => {
           rootProps={{ multiple: true, defaultOpen: true, readOnly: true, onValueChange }}
         />
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(onValueChange).not.toHaveBeenCalled()
     })
 
@@ -2337,12 +2338,12 @@ describe('select.Root', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Alpha' }))
+      userClick(screen.getByRole('option', { name: 'Alpha' }))
       expect(onValueChange).not.toHaveBeenCalled()
 
       setRo(false)
       flush()
-      fireEvent.click(screen.getByRole('option', { name: 'Alpha' }))
+      userClick(screen.getByRole('option', { name: 'Alpha' }))
       expect(onValueChange).toHaveBeenCalledTimes(1)
     })
 
@@ -2684,7 +2685,7 @@ describe('select.Root', () => {
       const hidden = document.querySelector('input[name="fruit"]') as HTMLInputElement
       expect(hidden.required).toBe(true)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       expect(hidden.required).toBe(false)
     })
 
@@ -2693,7 +2694,7 @@ describe('select.Root', () => {
       const hidden = document.querySelector('input[name="fruit"]') as HTMLInputElement
       expect(hidden.value).toBe('')
 
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(hidden.value).toBe('cherry')
     })
 
@@ -2703,8 +2704,8 @@ describe('select.Root', () => {
       ))
       const hidden = document.querySelector('input[name="fruits"]') as HTMLInputElement
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       expect(hidden.value).toBe('apple,banana')
     })
 
@@ -2716,7 +2717,7 @@ describe('select.Root', () => {
           />
         </form>
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       expect(screen.getByRole('combobox').textContent).toContain('Cherry')
 
       ;(screen.getByTestId('form') as HTMLFormElement).reset()
@@ -2738,7 +2739,7 @@ describe('select.Root', () => {
           />
         </form>
       ))
-      fireEvent.click(screen.getByRole('option', { name: 'Cherry' }))
+      userClick(screen.getByRole('option', { name: 'Cherry' }))
       const hidden = document.querySelector('input[name="fruits"]') as HTMLInputElement
       expect(hidden.value).toBe('apple,cherry')
 
@@ -2773,7 +2774,7 @@ describe('select.Root', () => {
       const field = screen.getByTestId('field')
       expect(field.hasAttribute('data-filled')).toBe(false)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       flush()
       expect(field.hasAttribute('data-filled')).toBe(true)
     })
@@ -2788,7 +2789,7 @@ describe('select.Root', () => {
       const field = screen.getByTestId('field')
       expect(field.hasAttribute('data-dirty')).toBe(false)
 
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       flush()
       expect(field.hasAttribute('data-dirty')).toBe(true)
     })
@@ -2803,7 +2804,7 @@ describe('select.Root', () => {
       ))
 
       const field = screen.getByTestId('field')
-      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      userClick(screen.getByRole('option', { name: 'Banana' }))
       flush()
       expect(field.hasAttribute('data-dirty')).toBe(true)
 
@@ -2826,7 +2827,7 @@ describe('select.Root', () => {
 
       expect(screen.getByTestId('error').textContent).toBe('Invalid fruit')
 
-      fireEvent.click(screen.getByRole('option', { name: 'Apple' }))
+      userClick(screen.getByRole('option', { name: 'Apple' }))
       flush()
       expect(screen.queryByTestId('error')).toBeNull()
     })

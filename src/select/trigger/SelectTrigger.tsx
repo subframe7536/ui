@@ -1,17 +1,22 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit, untrack } from 'solid-js'
+import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import { useLabelableContext, useLabelableId } from '../../internals/labelable-provider'
-import { containsComposed, isNode } from '../../internals/overlay/dom'
+import { containsComposed, getEventTarget, isNode } from '../../internals/overlay/dom'
+import { isMouseWithinBounds } from '../../internals/pointer-events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
+import { createTimeout } from '../../internals/timeout-manager'
 import { createTypeahead } from '../../internals/typeahead'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
 import { mergeGetterState } from '../../internals/utils'
 import { useSelectContext } from '../root/SelectRootContext'
+
+// How long after opening a mouseup may commit a selection without a deliberate drag.
+const SELECTED_DELAY = 400
 
 export interface SelectTriggerState extends Record<string, unknown> {
   open: boolean
@@ -86,6 +91,72 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const field = useFieldRootContext()
   const setFieldFocused = useSetFieldFocused(disabled, ctx.triggerElement)
 
+  // A mousedown on the trigger opens the popup, so pressing and dragging onto an item can select
+  // it on release. The click that follows such a press must not toggle the popup again.
+  let openedOnMouseDown = false
+  const selectedDelayTimeout = createTimeout()
+
+  createEffect(ctx.open, (isOpen) => {
+    const selection = ctx.selection
+    if (isOpen) {
+      // The popup can open under the cursor. Keep mouseup selection disabled briefly so releasing
+      // over the selected item or a neighbor doesn't commit an accidental selection. An item can
+      // still allow an unselected mouseup sooner after a real drag over it.
+      selectedDelayTimeout.start(SELECTED_DELAY, () => {
+        selection.allowUnselectedMouseUp = true
+        selection.allowSelectedMouseUp = true
+      })
+      return () => {
+        selectedDelayTimeout.clear()
+      }
+    }
+    selection.allowSelectedMouseUp = false
+    selection.allowUnselectedMouseUp = false
+    selection.dragY = 0
+    return undefined
+  })
+
+  function toggleOpen(event: MouseEvent): void {
+    ctx.setOpen(
+      !untrack(ctx.open),
+      createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget as Element),
+    )
+  }
+
+  function handleMouseDown(event: MouseEvent): void {
+    if (event.button !== 0 || disabled()) {
+      return
+    }
+    const wasOpen = untrack(ctx.open)
+    openedOnMouseDown = true
+    toggleOpen(event)
+
+    if (wasOpen) {
+      return
+    }
+
+    // Releasing outside the trigger and the popup after a press-and-drag cancels the open.
+    const trigger = event.currentTarget as HTMLElement
+    trigger.ownerDocument.addEventListener(
+      'mouseup',
+      (mouseEvent) => {
+        const target = getEventTarget(mouseEvent)
+        const positioner = untrack(ctx.positionerElement)
+        if (
+          !trigger.isConnected ||
+          (isNode(target) &&
+            (containsComposed(trigger, target) ||
+              (positioner && containsComposed(positioner, target)))) ||
+          isMouseWithinBounds(mouseEvent, trigger)
+        ) {
+          return
+        }
+        ctx.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, mouseEvent))
+      },
+      { once: true },
+    )
+  }
+
   const rest = omit(
     props,
     'nativeButton',
@@ -97,6 +168,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     'onFocus',
     'onBlur',
     'onPointerDown',
+    'onMouseDown',
     'role',
   )
 
@@ -124,14 +196,17 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       data-placeholder={!ctx.hasValue()}
       {...rest}
       ref={[props.ref, ctx.setTriggerElement]}
+      onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
       onClick={composeHandlers(props.onClick, (event) => {
+        // The press that produced this click already toggled the popup on mousedown.
+        if (openedOnMouseDown) {
+          openedOnMouseDown = false
+          return
+        }
         if (disabled()) {
           return
         }
-        ctx.setOpen(
-          !ctx.open(),
-          createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget as Element),
-        )
+        toggleOpen(event)
       })}
       onKeyDown={composeHandlers(props.onKeyDown, (event) => {
         if (disabled()) {

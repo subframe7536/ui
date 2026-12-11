@@ -15,6 +15,107 @@ describe('select.Trigger', () => {
     }
   })
 
+  describe('releasing the opening press', () => {
+    function pressTrigger(
+      options: {
+        container?: ShadowRoot
+        onOpenChange?: Select.Root.Props<string>['onOpenChange']
+        release?: boolean
+      } = {},
+    ): HTMLElement {
+      render(() => (
+        <Select.Root onOpenChange={options.onOpenChange}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal container={options.container}>
+            <Select.Positioner alignItemWithTrigger={false}>
+              <Select.Popup>
+                <Select.Item value="a">a</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByTestId('trigger')
+      trigger.getBoundingClientRect = () =>
+        DOMRect.fromRect({ x: 100, y: 100, width: 100, height: 40 })
+
+      fireEvent.pointerDown(trigger, { pointerType: 'mouse', button: 0 })
+      fireEvent.mouseDown(trigger, { button: 0 })
+      if (options.release) {
+        fireEvent.mouseUp(trigger, { button: 0, clientX: 150, clientY: 120 })
+      }
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      return trigger
+    }
+
+    it('opens on mousedown and does not toggle again on the click that follows', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const trigger = pressTrigger({ onOpenChange, release: true })
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+      expect(onOpenChange.mock.calls[0]?.[1]?.reason).toBe('trigger-press')
+
+      fireEvent.click(trigger, { button: 0, detail: 1 })
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+
+      // A later full press on the trigger closes it again.
+      fireEvent.mouseDown(trigger, { button: 0 })
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it('ignores a later release when the opening press was released immediately', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const trigger = pressTrigger({ onOpenChange, release: true })
+      onOpenChange.mockClear()
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+
+      // e.g. a press that started inside the popup and was dragged off it
+      fireEvent.mouseUp(document.body, { button: 0, clientX: 10, clientY: 10 })
+
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('keeps the popup open when the press slips up to 5px off the trigger', () => {
+      const trigger = pressTrigger()
+
+      fireEvent.mouseUp(document.body, { button: 0, clientX: 96, clientY: 120 })
+
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it('closes the popup when the press is dragged off the trigger and released', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      const trigger = pressTrigger({ onOpenChange })
+
+      fireEvent.mouseUp(document.body, { button: 0, clientX: 94, clientY: 120 })
+
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      expect(onOpenChange.mock.lastCall?.[1]?.reason).toBe('cancel-open')
+    })
+
+    it('keeps the popup open when the press is released inside a popup in a shadow root', () => {
+      const host = document.createElement('div')
+      document.body.append(host)
+      const shadowRoot = host.attachShadow({ mode: 'open' })
+
+      try {
+        const trigger = pressTrigger({ container: shadowRoot })
+        const popup = shadowRoot.querySelector('[role="listbox"]')
+        expect(popup).not.toBeNull()
+
+        fireEvent.mouseUp(popup!, { button: 0, clientX: 500, clientY: 500 })
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      } finally {
+        host.remove()
+      }
+    })
+  })
+
   describe('disabled state', () => {
     it('is removed from the tab order when disabled and not rendered as a button', () => {
       render(() => (

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
+import { userClick } from '../../test-util/user-click'
 import { Select } from '../index'
 
 describe('select.ItemIndicator', () => {
@@ -67,11 +68,11 @@ describe('select.ItemIndicator', () => {
     expect(indA.hasAttribute('data-selected')).toBe(true)
     expect(indB.hasAttribute('data-selected')).toBe(false)
 
-    fireEvent.click(screen.getByRole('option', { name: 'Alpha' }))
+    userClick(screen.getByRole('option', { name: 'Alpha' }))
     expect(screen.getByTestId('ind-a')).toBe(indA)
     expect(indA.hasAttribute('data-selected')).toBe(false)
 
-    fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
+    userClick(screen.getByRole('option', { name: 'Beta' }))
     expect(screen.getByTestId('ind-b')).toBe(indB)
     expect(indB.hasAttribute('data-selected')).toBe(true)
   })

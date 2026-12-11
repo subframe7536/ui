@@ -3,6 +3,7 @@ import { Show, createEffect, createMemo, createSignal, omit, onCleanup, untrack 
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { ensureBaseUIEvent } from '../../internals/events'
+import { dispatchClickWithModifiers, isVirtualClick } from '../../internals/pointer-events'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, ElementPropsOf } from '../../internals/types'
@@ -16,6 +17,9 @@ import type {
   SelectItemContextValue,
   SelectRootHighlightEventReason,
 } from '../root/SelectRootContext'
+
+// Vertical drag distance (squared, 8px) that marks a deliberate drag-to-select.
+const DRAG_THRESHOLD_SQUARED = 64
 
 export interface SelectItemState extends Record<string, unknown> {
   /**
@@ -106,6 +110,8 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     'onPointerDown',
     'onPointerMove',
     'onPointerLeave',
+    'onPointerEnter',
+    'onMouseUp',
     'onClick',
   )
 
@@ -130,7 +136,21 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     highlightSelf(REASONS.none, baseEvent)
   }
 
+  // Pointer type of the last interaction with this item, and whether the current press started on
+  // it. A real mouse click only commits when the press began on the item: opening the popup on
+  // mousedown can place an item under a cursor that never pressed it.
+  let pointerType: string | undefined
+  let allowMouseSelection = false
+
+  const handlePointerEnter: ElementPropsOf<'div'>['onPointerEnter'] = (event) => {
+    pointerType = event.pointerType
+    callHandler(ensureBaseUIEvent(event), props.onPointerEnter)
+  }
+
   const handlePointerDown: ElementPropsOf<'div'>['onPointerDown'] = (event) => {
+    pointerType = event.pointerType
+    allowMouseSelection = true
+    ctx.selection.dragY = 0
     const baseEvent = ensureBaseUIEvent(event)
     callHandler(baseEvent, props.onPointerDown)
     if (baseEvent.baseUIHandlerPrevented) {
@@ -143,6 +163,14 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
   }
 
   const handlePointerMove: ElementPropsOf<'div'>['onPointerMove'] = (event) => {
+    // Dragging with the button held (from a trigger press) counts toward a deliberate drag-select.
+    if (event.pointerType === 'mouse' && event.buttons === 1) {
+      const selection = ctx.selection
+      selection.dragY += event.movementY
+      if (selection.dragY ** 2 >= DRAG_THRESHOLD_SQUARED) {
+        selection.allowUnselectedMouseUp = true
+      }
+    }
     const baseEvent = ensureBaseUIEvent(event)
     callHandler(baseEvent, props.onPointerMove)
     if (
@@ -181,10 +209,53 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
     ctx.setHighlightedId(undefined, REASONS.pointer, baseEvent)
   }
 
+  const handleMouseUp: ElementPropsOf<'div'>['onMouseUp'] = (event) => {
+    callHandler(ensureBaseUIEvent(event), props.onMouseUp)
+    const selection = ctx.selection
+    selection.dragY = 0
+
+    if (disabled() || pointerType === 'touch') {
+      return
+    }
+    // A press that started on the item commits through the click event.
+    if (allowMouseSelection) {
+      return
+    }
+    if (!(selected() ? selection.allowSelectedMouseUp : selection.allowUnselectedMouseUp)) {
+      return
+    }
+
+    const node = event.currentTarget as HTMLElement
+    allowMouseSelection = true
+    // Drag selection has no mousedown on the item. Focus it before the synthetic click so arrow
+    // navigation continues from the selected item.
+    if (!filterCtx) {
+      node.focus({ preventScroll: true })
+    }
+    // `detail: 1` and `pointerType: 'mouse'` mark this as a mouse gesture, not a keyboard press.
+    dispatchClickWithModifiers(node, event, { detail: 1, pointerType: 'mouse' })
+    allowMouseSelection = false
+  }
+
   const handleClick: ElementPropsOf<'div'>['onClick'] = (event) => {
     const baseEvent = ensureBaseUIEvent(event)
     callHandler(baseEvent, props.onClick)
-    if (baseEvent.baseUIHandlerPrevented || disabled() || ctx.readOnly()) {
+
+    const isMouseClick = pointerType !== 'touch'
+    const clickPointerType = (event as { pointerType?: string }).pointerType
+    // Generic no-pointer `detail === 0` clicks stay tied to highlight state. Virtual clicks that
+    // carry browser pointer data, including an empty string from assistive technology, can
+    // activate unhighlighted items.
+    const isVirtualMouseClick =
+      isMouseClick &&
+      isVirtualClick(event) &&
+      (clickPointerType !== undefined || untrack(highlighted))
+    // Real mouse clicks must start on the item. A filterable popup never covers the trigger.
+    const isInvalidMouseClick =
+      !filterCtx && isMouseClick && !isVirtualMouseClick && !allowMouseSelection
+    allowMouseSelection = false
+
+    if (baseEvent.baseUIHandlerPrevented || disabled() || ctx.readOnly() || isInvalidMouseClick) {
       return
     }
     highlightSelf(REASONS.pointer, baseEvent)
@@ -370,6 +441,8 @@ export function SelectItem<Value = unknown>(props: SelectItemProps<Value>): JSX.
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
+          onPointerEnter={handlePointerEnter}
+          onMouseUp={handleMouseUp}
           onClick={handleClick}
         />
       </Show>

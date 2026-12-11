@@ -701,6 +701,7 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     alignItemWithTriggerActive,
     openMethod,
     setOpenMethod: (method) => setOpenMethod(() => method),
+    selection: { allowSelectedMouseUp: false, allowUnselectedMouseUp: false, dragY: 0 },
     setAlignItemWithTriggerActive,
     instant: () => undefined,
     filter: filterContextValue,

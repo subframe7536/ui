@@ -8,6 +8,7 @@ import { Menu } from '../../menu'
 import { Popover } from '../../popover'
 import { Select } from '../../select'
 import { Switch } from '../../switch'
+import { userClick } from '../../test-util/user-click'
 import { Toggle } from '../../toggle'
 import { ToggleGroup } from '../../toggle-group'
 import { Toolbar, ToolbarButtonDataAttributes } from '../index'
@@ -492,7 +493,7 @@ describe('<Toolbar.Button />', () => {
 
         expect(screen.getByRole('listbox')).toBe(screen.getByTestId('popup'))
 
-        fireEvent.click(screen.getByRole('option', { name: 'b' }))
+        userClick(screen.getByRole('option', { name: 'b' }))
         await waitFor(() => {
           expect(screen.queryByRole('listbox')).toBeNull()
         })

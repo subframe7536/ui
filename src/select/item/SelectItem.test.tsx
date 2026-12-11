@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { describe, expect, it, vi } from 'vitest'
+import { For } from 'solid-js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { userClick } from '../../test-util/user-click'
 import { Select } from '../index'
 
 describe('select.Item', () => {
@@ -167,7 +169,7 @@ describe('select.Item', () => {
       expect(alpha.hasAttribute('data-highlighted')).toBe(true)
       expect(document.activeElement).toBe(alpha)
 
-      fireEvent.click(beta)
+      userClick(beta)
       expect(onClick).toHaveBeenCalledTimes(1)
       expect(onValueChange).toHaveBeenCalledTimes(1)
       expect(onValueChange.mock.calls[0]?.[0]).toBe('b')
@@ -193,7 +195,7 @@ describe('select.Item', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Alpha' }))
+      userClick(screen.getByRole('option', { name: 'Alpha' }))
       expect(onValueChange.mock.calls[0]?.[1]?.reason).toBe('item-press')
       expect(onOpenChange.mock.calls[0]?.[1]?.reason).toBe('item-press')
     })
@@ -220,12 +222,12 @@ describe('select.Item', () => {
       const alpha = screen.getByRole('option', { name: 'Alpha' })
       const beta = screen.getByRole('option', { name: 'Beta' })
 
-      fireEvent.click(beta)
+      userClick(beta)
       expect(screen.getByRole('listbox')).toBeTruthy()
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(['a', 'b'])
       expect(beta.getAttribute('aria-selected')).toBe('true')
 
-      fireEvent.click(alpha)
+      userClick(alpha)
       expect(onValueChange.mock.calls[1]?.[0]).toEqual(['b'])
       expect(alpha.getAttribute('aria-selected')).toBe('false')
     })
@@ -249,7 +251,7 @@ describe('select.Item', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Alpha' }))
+      userClick(screen.getByRole('option', { name: 'Alpha' }))
       expect(screen.queryByRole('listbox')).toBeNull()
     })
 
@@ -276,7 +278,7 @@ describe('select.Item', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
+      userClick(screen.getByRole('option', { name: 'Beta' }))
       expect(screen.getByRole('listbox')).toBeTruthy()
       expect(screen.getByRole('option', { name: 'Alpha' }).getAttribute('aria-selected')).toBe(
         'true',
@@ -307,7 +309,7 @@ describe('select.Item', () => {
       expect(alpha.getAttribute('aria-disabled')).toBe('true')
       expect(alpha.hasAttribute('data-disabled')).toBe(true)
 
-      fireEvent.click(alpha)
+      userClick(alpha)
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' })
       expect(onValueChange).not.toHaveBeenCalled()
     })
@@ -331,7 +333,7 @@ describe('select.Item', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
+      userClick(screen.getByRole('option', { name: 'Beta' }))
       expect(onValueChange).not.toHaveBeenCalled()
       expect(screen.getByRole('listbox')).toBeTruthy()
     })
@@ -355,7 +357,7 @@ describe('select.Item', () => {
         </Select.Root>
       ))
 
-      fireEvent.click(screen.getByRole('option', { name: 'None' }))
+      userClick(screen.getByRole('option', { name: 'None' }))
       expect(onValueChange).toHaveBeenCalledTimes(1)
       expect(onValueChange.mock.calls[0]?.[0]).toBeNull()
     })
@@ -390,7 +392,7 @@ describe('select.Item', () => {
       expect(screen.getByRole('option', { name: 'Alpha' }).getAttribute('aria-selected')).toBe(
         'true',
       )
-      fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
+      userClick(screen.getByRole('option', { name: 'Beta' }))
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(itemB)
     })
 
@@ -453,6 +455,36 @@ describe('select.Item', () => {
       expect(screen.getByTestId('value').textContent).toBe('two')
     })
 
+    it('should ignore an unhighlighted item with a generic virtual click', () => {
+      render(() => (
+        <Select.Root defaultOpen highlightItemOnHover={false}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const option = screen.getByRole('option', { name: 'two' })
+      expect(option.hasAttribute('data-highlighted')).toBe(false)
+
+      fireEvent.click(option, { detail: 0 })
+      expect(screen.getByTestId('value').textContent).toBe('')
+
+      // The same generic click on the highlighted item is a keyboard/AT activation and selects it.
+      fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowDown' })
+      expect(option.hasAttribute('data-highlighted')).toBe(true)
+      fireEvent.click(option, { detail: 0 })
+      expect(screen.getByTestId('value').textContent).toBe('two')
+    })
+
     it('should focus disabled items', () => {
       render(() => (
         <Select.Root>
@@ -509,7 +541,7 @@ describe('select.Item', () => {
       const trigger = screen.getByTestId('trigger')
 
       fireEvent.click(trigger)
-      fireEvent.click(screen.getByRole('option', { name: 'three' }), { detail: 1 })
+      userClick(screen.getByRole('option', { name: 'three' }))
       expect(screen.getByTestId('value').textContent).toBe('three')
 
       fireEvent.click(trigger)
@@ -670,10 +702,10 @@ describe('select.Item', () => {
       fireEvent.pointerMove(gamma)
       expect(gamma.hasAttribute('data-highlighted')).toBe(false)
 
-      fireEvent.click(beta)
+      userClick(beta)
       expect(screen.getByRole('listbox')).toBeTruthy()
 
-      fireEvent.click(gamma)
+      userClick(gamma)
       expect(screen.getByRole('listbox')).toBeTruthy()
       expect(screen.getByRole('option', { name: 'Alpha' }).getAttribute('aria-selected')).toBe(
         'true',
@@ -848,6 +880,470 @@ describe('select.Item', () => {
       expect(onPointerMove).toHaveBeenCalledTimes(1)
       expect(onFocus).toHaveBeenCalled()
       expect(onPointerLeave).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('quick selection', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    function dragOver(option: HTMLElement, movementY: number, pointerType = 'mouse'): void {
+      fireEvent.pointerEnter(option, { pointerType })
+      fireEvent.pointerMove(option, { pointerType, buttons: 1, movementY })
+    }
+
+    it('calls onClick once for a click made after the opening delay', () => {
+      // Past the delay, a release over an item can select it on its own, so a regular click must
+      // still only activate the item through its click event.
+      const onClick = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner alignItemWithTrigger={false}>
+              <Select.Popup>
+                <Select.Item value="a">a</Select.Item>
+                <Select.Item value="b" onClick={onClick}>
+                  b
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByTestId('trigger')
+      userClick(trigger)
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+
+      vi.advanceTimersByTime(500)
+      userClick(screen.getByRole('option', { name: 'b' }))
+
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('should not select an item on quick mouseup when showing a placeholder (no null item)', () => {
+      const fonts = [
+        { label: 'Sans-serif', value: 'sans' },
+        { label: 'Serif', value: 'serif' },
+        { label: 'Monospace', value: 'mono' },
+        { label: 'Cursive', value: 'cursive' },
+      ]
+
+      render(() => (
+        <Select.Root items={fonts}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <For each={fonts}>
+                  {({ label, value }) => <Select.Item value={value}>{label}</Select.Item>}
+                </For>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const value = screen.getByTestId('value')
+      expect(value.textContent).toBe('Select font')
+
+      // Open on mousedown and keep the mouse button "held" (no mouseup yet).
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'Sans-serif' })
+      fireEvent.mouseMove(option)
+
+      // Release quickly over an unselected option.
+      vi.advanceTimersByTime(250)
+      fireEvent.mouseUp(option)
+
+      expect(value.textContent).toBe('Select font')
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+    })
+
+    it('should not select an unselected item within the selected delay when aligned with the trigger', () => {
+      render(() => (
+        <Select.Root defaultValue="one">
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner alignItemWithTrigger>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const value = screen.getByTestId('value')
+      expect(value.textContent).toBe('one')
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      vi.advanceTimersByTime(250)
+      fireEvent.mouseUp(screen.getByRole('option', { name: 'two' }))
+
+      expect(value.textContent).toBe('one')
+    })
+
+    it('should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)', () => {
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one" onClick={handleClick}>
+                  one
+                </Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'one' })
+      fireEvent.pointerEnter(option, { pointerType: 'mouse' })
+      for (let i = 0; i < 4; i += 1) {
+        fireEvent.pointerMove(option, { pointerType: 'mouse', buttons: 1, movementY: 2 })
+      }
+
+      // Real pointer movement over the item allows drag-to-select before the opening delay elapses.
+      vi.advanceTimersByTime(100)
+      fireEvent.mouseUp(option)
+
+      expect(screen.getByTestId('value').textContent).toBe('one')
+      expect(handleClick).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('does not fire click handlers on a disabled item during drag-to-select', () => {
+      const handleClick = vi.fn<(...args: Array<any>) => any>()
+      const handleValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Select.Root onValueChange={handleValueChange}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one" disabled onClick={handleClick}>
+                  one
+                </Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'one' })
+      fireEvent.pointerEnter(option, { pointerType: 'mouse' })
+      for (let i = 0; i < 4; i += 1) {
+        fireEvent.pointerMove(option, { pointerType: 'mouse', buttons: 1, movementY: 2 })
+      }
+
+      vi.advanceTimersByTime(100)
+      fireEvent.mouseUp(option)
+
+      // Releasing over a disabled item must not synthesize a click on it at all.
+      expect(handleClick).not.toHaveBeenCalled()
+      expect(handleValueChange).not.toHaveBeenCalled()
+      expect(screen.getByTestId('value').textContent).toBe('Select font')
+    })
+
+    it('should not select on mouseup that follows a touch interaction', () => {
+      const handleValueChange = vi.fn<(...args: Array<any>) => any>()
+
+      render(() => (
+        <Select.Root onValueChange={handleValueChange}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'one' })
+      // A touch drag over the item: the synthesized mouseup must not commit a selection,
+      // otherwise scrolling the popup with a finger would pick whatever is released over.
+      fireEvent.pointerEnter(option, { pointerType: 'touch' })
+
+      vi.advanceTimersByTime(500)
+      fireEvent.mouseUp(option)
+
+      expect(handleValueChange).not.toHaveBeenCalled()
+      expect(screen.getByTestId('value').textContent).toBe('Select font')
+    })
+
+    it('should accumulate drag-to-select movement across items', () => {
+      render(() => (
+        <Select.Root defaultValue="one">
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner alignItemWithTrigger>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+                <Select.Item value="three">three</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      // Each move alone stays under the drag threshold; together they cross it.
+      dragOver(screen.getByRole('option', { name: 'two' }), 4)
+      const optionThree = screen.getByRole('option', { name: 'three' })
+      dragOver(optionThree, 4)
+
+      vi.advanceTimersByTime(100)
+      fireEvent.mouseUp(optionThree)
+
+      expect(screen.getByTestId('value').textContent).toBe('three')
+    })
+
+    it('should select via drag-to-select when hover highlighting is disabled', () => {
+      render(() => (
+        <Select.Root highlightItemOnHover={false}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'two' })
+      dragOver(option, 8)
+      expect(option.hasAttribute('data-highlighted')).toBe(false)
+
+      vi.advanceTimersByTime(500)
+      fireEvent.mouseUp(option)
+
+      expect(screen.getByTestId('value').textContent).toBe('two')
+    })
+
+    it('focuses the selected item after drag-to-select so arrow navigation continues from it', () => {
+      render(() => (
+        <Select.Root multiple highlightItemOnHover={false}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value>
+              {(value) => {
+                const items = value as Array<string>
+                return items.length ? items.join(', ') : 'Select items'
+              }}
+            </Select.Value>
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+                <Select.Item value="three">three</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'two' })
+      dragOver(option, 8)
+      expect(document.activeElement).not.toBe(option)
+
+      vi.advanceTimersByTime(500)
+      fireEvent.mouseUp(option)
+
+      expect(option.getAttribute('aria-selected')).toBe('true')
+      expect(document.activeElement).toBe(option)
+
+      fireEvent.keyDown(option, { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(screen.getByRole('option', { name: 'three' }))
+    })
+
+    it('should not treat small pointer movement as drag-to-select', () => {
+      render(() => (
+        <Select.Root defaultValue="one">
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner alignItemWithTrigger>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const value = screen.getByTestId('value')
+      expect(value.textContent).toBe('one')
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'two' })
+      dragOver(option, 2)
+
+      vi.advanceTimersByTime(100)
+      fireEvent.mouseUp(option)
+
+      expect(value.textContent).toBe('one')
+    })
+
+    it('should allow small pointer movement to select after the opening delay', () => {
+      render(() => (
+        <Select.Root defaultValue="one">
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner alignItemWithTrigger>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'two' })
+      dragOver(option, 2)
+
+      vi.advanceTimersByTime(500)
+      fireEvent.mouseUp(option)
+
+      expect(screen.getByTestId('value').textContent).toBe('two')
+    })
+
+    it('should ignore an opening click that did not start on the item', () => {
+      render(() => (
+        <Select.Root highlightItemOnHover={false}>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner alignItemWithTrigger>
+              <Select.Popup>
+                <Select.Item value="one">one</Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      const trigger = screen.getByTestId('trigger')
+      fireEvent.pointerDown(trigger, { pointerType: 'mouse' })
+      fireEvent.mouseDown(trigger)
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'one' })
+      fireEvent.mouseUp(option)
+      fireEvent.click(option, { detail: 1 })
+
+      expect(screen.getByTestId('value').textContent).toBe('Select font')
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+    })
+
+    it('should not select item when onClick calls preventBaseUIHandler during drag-to-select', () => {
+      const handleClick = vi.fn<(event: { preventBaseUIHandler: () => void }) => void>((event) => {
+        event.preventBaseUIHandler()
+      })
+
+      render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value data-testid="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                <Select.Item value="one" onClick={handleClick}>
+                  one
+                </Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+
+      fireEvent.mouseDown(screen.getByTestId('trigger'))
+      expect(screen.queryByRole('listbox')).not.toBeNull()
+
+      const option = screen.getByRole('option', { name: 'one' })
+      dragOver(option, 8)
+
+      // Wait past the delay gates and release the mouse over the option
+      vi.advanceTimersByTime(500)
+      fireEvent.mouseUp(option)
+
+      expect(handleClick).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId('value').textContent).toBe('Select font')
+      expect(screen.queryByRole('listbox')).not.toBeNull()
     })
   })
 

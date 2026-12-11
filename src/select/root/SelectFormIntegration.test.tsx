@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Field } from '../../field'
 import { Form } from '../../form'
+import { userClick } from '../../test-util/user-click'
 import { Select } from '../index'
 
 describe('<Select.Root /> x <Field.Root /> x <Form />', () => {
@@ -37,7 +38,7 @@ describe('<Select.Root /> x <Field.Root /> x <Form />', () => {
 
     fireEvent.click(trigger)
     flush()
-    fireEvent.click(screen.getByText('Banana'))
+    userClick(screen.getByText('Banana'))
     flush()
     expect(trigger.textContent).toContain('banana')
 
