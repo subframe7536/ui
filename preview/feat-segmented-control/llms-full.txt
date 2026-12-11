@@ -23866,7 +23866,11 @@ export function SegmentedControlFormDemo() {
   }
 
   return (
-    <form class="flex flex-col items-start gap-4" onSubmit={handleSubmit}>
+    <form
+      class="flex w-full max-w-sm flex-col items-start gap-4"
+      onSubmit={handleSubmit}
+      onReset={() => setSubmitted(null)}
+    >
       <div class="flex flex-col gap-1.5">
         <span class="text-xs font-medium text-neutral-600 dark:text-neutral-400">Theme</span>
         <SegmentedControl.Root
@@ -23914,17 +23918,23 @@ export function SegmentedControlFormDemo() {
         <button
           type="reset"
           class="h-8 rounded-md border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
-          onClick={() => setSubmitted(null)}
         >
           Reset
         </button>
       </div>
 
-      <Show when={submitted()}>
-        <p class="text-xs text-neutral-600 dark:text-neutral-400">
-          Submitted: <span class="font-mono text-neutral-950 dark:text-white">{submitted()}</span>
-        </p>
-      </Show>
+      <p
+        class="min-h-4 text-xs leading-4 text-neutral-600 dark:text-neutral-400"
+        aria-live="polite"
+      >
+        <Show when={submitted()} fallback="Not submitted yet.">
+          {(value) => (
+            <>
+              Submitted: <span class="font-mono text-neutral-950 dark:text-white">{value()}</span>
+            </>
+          )}
+        </Show>
+      </p>
     </form>
   )
 }
