@@ -416,6 +416,35 @@ describe('<ContextMenu.Trigger />', () => {
     expect(screen.queryByRole('menu')).not.toBeNull()
   })
 
+  it('blocks native context menus on both internal and external backdrops', () => {
+    render(() => (
+      <ContextMenu.Root defaultOpen>
+        <ContextMenu.Trigger>Right click me</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Backdrop data-testid="backdrop" />
+          <ContextMenu.Positioner data-testid="positioner">
+            <ContextMenu.Popup />
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    const internalBackdrop = screen.getByTestId('positioner').previousElementSibling!
+    expect(internalBackdrop.hasAttribute('data-base-ui-inert')).toBe(true)
+    const externalBackdrop = screen.getByTestId('backdrop')
+    const internalEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    const externalEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    const outsideEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+
+    internalBackdrop.dispatchEvent(internalEvent)
+    externalBackdrop.dispatchEvent(externalEvent)
+    document.body.dispatchEvent(outsideEvent)
+
+    expect(internalEvent.defaultPrevented).toBe(true)
+    expect(externalEvent.defaultPrevented).toBe(true)
+    expect(outsideEvent.defaultPrevented).toBe(false)
+  })
+
   it('blocks native context menus on the backdrop', () => {
     render(() => (
       <ContextMenu.Root defaultOpen>

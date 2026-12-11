@@ -475,3 +475,47 @@ describe('<Menu.Positioner />', () => {
     })
   })
 })
+
+describe('menu internal backdrop', () => {
+  it('renders a backdrop for a modal root menu but not for a non-modal menu or a submenu', () => {
+    const view = render(() => (
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner data-testid="positioner">
+            <Menu.Popup>
+              <Menu.SubmenuRoot defaultOpen>
+                <Menu.SubmenuTrigger>More</Menu.SubmenuTrigger>
+                <Menu.Portal>
+                  <Menu.Positioner data-testid="sub-positioner">
+                    <Menu.Popup>
+                      <Menu.Item>Nested</Menu.Item>
+                    </Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.SubmenuRoot>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+    const backdrop = screen.getByTestId('positioner').previousElementSibling as HTMLElement
+    expect(backdrop.hasAttribute('data-base-ui-inert')).toBe(true)
+    expect(screen.getByTestId('sub-positioner').previousElementSibling).toBeNull()
+    view.unmount()
+
+    render(() => (
+      <Menu.Root defaultOpen modal={false}>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner data-testid="positioner">
+            <Menu.Popup>
+              <Menu.Item>One</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    ))
+    expect(screen.getByTestId('positioner').previousElementSibling).toBeNull()
+  })
+})

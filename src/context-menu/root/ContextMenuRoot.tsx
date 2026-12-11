@@ -63,6 +63,7 @@ export function ContextMenuRoot(props: ContextMenuRootProps): JSX.Element {
   const rootId = createId(undefined, 'context-menu-root')
 
   let backdropEl: HTMLElement | undefined
+  let internalBackdropEl: HTMLElement | undefined
 
   const contextValue: ContextMenuRootContextValue = {
     anchor,
@@ -70,6 +71,10 @@ export function ContextMenuRoot(props: ContextMenuRootProps): JSX.Element {
     getBackdropElement: () => backdropEl,
     setBackdropElement: (el) => {
       backdropEl = el
+    },
+    getInternalBackdropElement: () => internalBackdropEl,
+    setInternalBackdropElement: (el) => {
+      internalBackdropEl = el
     },
     rootId,
   }

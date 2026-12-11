@@ -1,11 +1,13 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { getFloatingArrowStyles, useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
+import { InternalBackdrop } from '../../internals/overlay/internal-backdrop'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
+import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
 import { useOptionalMenuPortalContext } from '../portal/MenuPortalContext'
@@ -329,6 +331,35 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
   const keepMounted = () => Boolean(portalCtx?.keepMounted())
   const isHidden = () => keepMounted() && !ctx.mounted()
 
+  // A root or context menu is modal unless it opened on hover; a menubar menu follows the menubar.
+  // Submenus never block the page themselves.
+  const isModal = (): boolean => {
+    const p = ctx.parent()
+    if (p.type === 'menubar') {
+      return p.context.modal()
+    }
+    if (p.type === 'menu') {
+      return false
+    }
+    return ctx.modal() && ctx.openReason() !== REASONS.triggerHover
+  }
+
+  // Keep the menubar or the dropdown trigger interactive through the backdrop.
+  const backdropCutout = (): HTMLElement | undefined => {
+    const p = ctx.parent()
+    if (p.type === 'menubar') {
+      return p.context.contentElement()
+    }
+    return p.type === undefined ? ctx.triggerElement() : undefined
+  }
+
+  const registerInternalBackdrop = (node: HTMLDivElement): void => {
+    const p = untrack(ctx.parent)
+    if (p.type === 'context-menu') {
+      p.context.setInternalBackdropElement(node)
+    }
+  }
+
   return (
     <MenuPositionerProvider
       value={{
@@ -337,6 +368,13 @@ export function MenuPositioner(props: MenuPositionerProps): JSX.Element {
         setArrowElement,
       }}
     >
+      <Show when={ctx.mounted() && isModal()}>
+        <InternalBackdrop
+          ref={registerInternalBackdrop}
+          inert={!ctx.open()}
+          cutout={backdropCutout()}
+        />
+      </Show>
       <Render
         defaultTag="div"
         state={state}

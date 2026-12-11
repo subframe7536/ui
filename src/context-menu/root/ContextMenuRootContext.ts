@@ -8,6 +8,11 @@ export interface ContextMenuRootContextValue {
   setAnchor: (anchor: ReferenceElement) => void
   getBackdropElement: () => HTMLElement | undefined
   setBackdropElement: (element: HTMLElement | undefined) => void
+  /**
+   * The internal backdrop the positioner renders behind a modal context menu.
+   */
+  getInternalBackdropElement: () => HTMLElement | undefined
+  setInternalBackdropElement: (element: HTMLElement | undefined) => void
   rootId: Accessor<string>
 }
 
