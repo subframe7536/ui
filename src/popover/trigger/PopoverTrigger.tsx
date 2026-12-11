@@ -1,8 +1,13 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, omit, onSettled, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, omit, onSettled, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
+import {
+  FocusGuard,
+  createTriggerFocusGuards,
+  focusEdgeTabbable,
+} from '../../internals/overlay/focus-guards'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps } from '../../internals/types'
@@ -161,6 +166,29 @@ export function PopoverTrigger<Payload = unknown>(
     return ctx.openReason() === REASONS.triggerPress
   })
 
+  // A focus-trapping or hover-opened popover leaves tab order alone, so it needs no guards.
+  const hasFocusGuards = createMemo(() => {
+    const ctx = resolvedCtx()
+    if (!ctx || !isTriggerOpen()) {
+      return false
+    }
+    const modal = ctx.modal()
+    const trapsFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())
+    return !trapsFocus && ctx.openReason() !== REASONS.triggerHover
+  })
+
+  const focusGuards = createTriggerFocusGuards({
+    triggerElement: () => el,
+    positionerElement: () => resolvedCtx()?.positionerElement(),
+    close(event, guard) {
+      const ctx = untrack(resolvedCtx)
+      ctx?.setOpen(false, ctx.createEventDetails(REASONS.focusOut, event, guard))
+    },
+    focusPopupStart() {
+      focusEdgeTabbable(untrack(resolvedCtx)?.popupElement(), 1)
+    },
+  })
+
   const state: PopoverTriggerState = {
     get disabled() {
       return disabled()
@@ -221,76 +249,84 @@ export function PopoverTrigger<Payload = unknown>(
   }
 
   return (
-    <Render
-      defaultTag="button"
-      state={state}
-      id={triggerId()}
-      type={isNativeButton() ? (props.type ?? 'button') : undefined}
-      role={isNativeButton() ? undefined : 'button'}
-      tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
-      disabled={isNativeButton() ? disabled() : undefined}
-      aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
-      aria-haspopup="dialog"
-      aria-expanded={isTriggerOpen() ? 'true' : 'false'}
-      aria-controls={isTriggerOpen() ? resolvedCtx()?.popupId() : undefined}
-      data-popup-open={isTriggerOpen()}
-      data-pressed={isPressOpened()}
-      data-disabled={disabled()}
-      {...rest}
-      ref={[
-        props.ref,
-        (node) => {
-          el = node
-        },
-      ]}
-      onClick={composeHandlers(props.onClick, (event) => {
-        if (event.button !== 0) {
-          return
-        }
-        activate(event)
-      })}
-      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        if (disabled() || isNativeButton()) {
-          return
-        }
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
+    <>
+      <Show when={hasFocusGuards()}>
+        <FocusGuard onFocus={focusGuards.handleBeforeTriggerFocus} />
+      </Show>
+      <Render
+        defaultTag="button"
+        state={state}
+        id={triggerId()}
+        type={isNativeButton() ? (props.type ?? 'button') : undefined}
+        role={isNativeButton() ? undefined : 'button'}
+        tabindex={isNativeButton() ? undefined : disabled() ? undefined : 0}
+        disabled={isNativeButton() ? disabled() : undefined}
+        aria-disabled={!isNativeButton() && disabled() ? 'true' : undefined}
+        aria-haspopup="dialog"
+        aria-expanded={isTriggerOpen() ? 'true' : 'false'}
+        aria-controls={isTriggerOpen() ? resolvedCtx()?.popupId() : undefined}
+        data-popup-open={isTriggerOpen()}
+        data-pressed={isPressOpened()}
+        data-disabled={disabled()}
+        {...rest}
+        ref={[
+          props.ref,
+          (node) => {
+            el = node
+          },
+        ]}
+        onClick={composeHandlers(props.onClick, (event) => {
+          if (event.button !== 0) {
+            return
+          }
           activate(event)
-        }
-      })}
-      onMouseEnter={composeHandlers(props.onMouseEnter, (event) => {
-        const ctx = resolvedCtx()
-        if (!ctx || disabled() || !openOnHover()) {
-          return
-        }
-        const id = untrack(triggerId)
-        const target = event.currentTarget as HTMLElement
-        ctx.cancelHoverClose()
-        if (untrack(ctx.open) && untrack(ctx.activeTriggerId) === id) {
-          return
-        }
-        ctx.scheduleHoverOpen(
-          id,
-          target,
-          props.payload,
-          { openOnHover: true, closeDelay: closeDelay() },
-          delay(),
-          event,
-        )
-      })}
-      onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
-        const ctx = resolvedCtx()
-        if (!ctx || disabled() || !openOnHover()) {
-          return
-        }
-        const popupEl = untrack(ctx.popupElement)
-        const related = event.relatedTarget
-        if (popupEl && isNode(related) && containsComposed(popupEl, related)) {
-          return
-        }
-        ctx.scheduleHoverClose(closeDelay(), event, [event.clientX, event.clientY])
-      })}
-    />
+        })}
+        onKeyDown={composeHandlers(props.onKeyDown, (event) => {
+          if (disabled() || isNativeButton()) {
+            return
+          }
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            activate(event)
+          }
+        })}
+        onMouseEnter={composeHandlers(props.onMouseEnter, (event) => {
+          const ctx = resolvedCtx()
+          if (!ctx || disabled() || !openOnHover()) {
+            return
+          }
+          const id = untrack(triggerId)
+          const target = event.currentTarget as HTMLElement
+          ctx.cancelHoverClose()
+          if (untrack(ctx.open) && untrack(ctx.activeTriggerId) === id) {
+            return
+          }
+          ctx.scheduleHoverOpen(
+            id,
+            target,
+            props.payload,
+            { openOnHover: true, closeDelay: closeDelay() },
+            delay(),
+            event,
+          )
+        })}
+        onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
+          const ctx = resolvedCtx()
+          if (!ctx || disabled() || !openOnHover()) {
+            return
+          }
+          const popupEl = untrack(ctx.popupElement)
+          const related = event.relatedTarget
+          if (popupEl && isNode(related) && containsComposed(popupEl, related)) {
+            return
+          }
+          ctx.scheduleHoverClose(closeDelay(), event, [event.clientX, event.clientY])
+        })}
+      />
+      <Show when={hasFocusGuards()}>
+        <FocusGuard onFocus={focusGuards.handleAfterTriggerFocus} />
+      </Show>
+    </>
   )
 }
 

@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
@@ -12,6 +12,12 @@ import {
   focusTrigger,
   focusWithoutScrolling,
 } from '../../internals/overlay/focus'
+import {
+  FocusGuard,
+  createTriggerFocusGuards,
+  focusEdgeTabbable,
+  isOutsideFocusEvent,
+} from '../../internals/overlay/focus-guards'
 import { isInsideOverlayLayer } from '../../internals/overlay/overlay-stack'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -203,48 +209,114 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
     'onMouseLeave',
   )
 
+  const trapsFocus = (): boolean => {
+    const modal = ctx.modal()
+    return modal === 'trap-focus' || (modal === true && ctx.hasClosePart())
+  }
+  // A hover-opened popover leaves focus alone, so it renders no guards.
+  const hasFocusGuards = (): boolean => ctx.open() && ctx.openReason() !== REASONS.triggerHover
+
+  // A popover opened without a trigger interaction (e.g. `defaultOpen`) has no `triggerElement`
+  // yet; the trigger that reflects the open state points at this popup with `aria-controls`.
+  const resolveTrigger = (): HTMLElement | undefined => {
+    const fromContext = untrack(ctx.triggerElement)
+    if (fromContext) {
+      return fromContext
+    }
+    const popup = untrack(el)
+    const id = popup?.id
+    if (!popup || !id) {
+      return undefined
+    }
+    const match = popup.ownerDocument.querySelector(`[aria-controls="${CSS.escape(id)}"]`)
+    return match instanceof HTMLElement ? match : undefined
+  }
+
+  const triggerGuards = createTriggerFocusGuards({
+    triggerElement: resolveTrigger,
+    positionerElement: ctx.positionerElement,
+    close(event, guard) {
+      ctx.setOpen(false, ctx.createEventDetails(REASONS.focusOut, event, guard))
+    },
+    focusPopupStart() {
+      focusEdgeTabbable(untrack(el), 1)
+    },
+  })
+
+  function handleStartGuardFocus(event: FocusEvent): void {
+    const popup = untrack(el)
+    if (untrack(trapsFocus)) {
+      focusEdgeTabbable(popup, -1)
+    } else if (popup && !isOutsideFocusEvent(event, popup)) {
+      // Shift+Tab from the start of the popup returns to the trigger.
+      resolveTrigger()?.focus()
+    } else {
+      focusEdgeTabbable(popup, 1)
+    }
+  }
+
+  function handleEndGuardFocus(event: FocusEvent): void {
+    const popup = untrack(el)
+    if (untrack(trapsFocus)) {
+      focusEdgeTabbable(popup, 1)
+    } else if (popup && !isOutsideFocusEvent(event, popup)) {
+      // Tab past the end of the popup continues after the trigger, as if it followed it.
+      triggerGuards.closeAndFocus(event, 1, resolveTrigger())
+    } else {
+      focusEdgeTabbable(popup, -1)
+    }
+  }
+
   return (
-    <Render
-      defaultTag="div"
-      state={state}
-      id={props.id ?? ctx.popupId()}
-      role="dialog"
-      hidden={!ctx.mounted() ? true : undefined}
-      aria-labelledby={ctx.titleId()}
-      aria-describedby={ctx.descriptionId()}
-      tabindex={-1}
-      {...ctx.transition.dataAttrs}
-      data-side={positioner.side()}
-      data-align={positioner.align()}
-      data-instant={ctx.instantType()}
-      {...rest}
-      ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
-      onKeyDown={composeHandlers(props.onKeyDown, (event) => {
-        const modal = ctx.modal()
-        const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())
-        if (event.key === 'Tab' && shouldTrapFocus) {
-          const node = el()
-          if (node) {
-            containFocusInContainer(event, node)
+    <>
+      <Show when={hasFocusGuards()}>
+        <FocusGuard type="inside" onFocus={handleStartGuardFocus} />
+      </Show>
+      <Render
+        defaultTag="div"
+        state={state}
+        id={props.id ?? ctx.popupId()}
+        role="dialog"
+        hidden={!ctx.mounted() ? true : undefined}
+        aria-labelledby={ctx.titleId()}
+        aria-describedby={ctx.descriptionId()}
+        tabindex={-1}
+        {...ctx.transition.dataAttrs}
+        data-side={positioner.side()}
+        data-align={positioner.align()}
+        data-instant={ctx.instantType()}
+        {...rest}
+        ref={[props.ref, transitionRef, popupRef, (node) => setEl(node)]}
+        onKeyDown={composeHandlers(props.onKeyDown, (event) => {
+          const modal = ctx.modal()
+          const shouldTrapFocus = modal === 'trap-focus' || (modal === true && ctx.hasClosePart())
+          if (event.key === 'Tab' && shouldTrapFocus) {
+            const node = el()
+            if (node) {
+              containFocusInContainer(event, node)
+            }
           }
-        }
-      })}
-      onMouseEnter={composeHandlers(props.onMouseEnter, () => {
-        ctx.cancelHoverClose()
-      })}
-      onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
-        const hoverConfig = untrack(ctx.activeHoverConfig)
-        if (!hoverConfig.openOnHover) {
-          return
-        }
-        const triggerEl = untrack(ctx.triggerElement)
-        const related = event.relatedTarget
-        if (triggerEl && isNode(related) && containsComposed(triggerEl, related)) {
-          return
-        }
-        ctx.scheduleHoverClose(hoverConfig.closeDelay, event)
-      })}
-    />
+        })}
+        onMouseEnter={composeHandlers(props.onMouseEnter, () => {
+          ctx.cancelHoverClose()
+        })}
+        onMouseLeave={composeHandlers(props.onMouseLeave, (event) => {
+          const hoverConfig = untrack(ctx.activeHoverConfig)
+          if (!hoverConfig.openOnHover) {
+            return
+          }
+          const triggerEl = untrack(ctx.triggerElement)
+          const related = event.relatedTarget
+          if (triggerEl && isNode(related) && containsComposed(triggerEl, related)) {
+            return
+          }
+          ctx.scheduleHoverClose(hoverConfig.closeDelay, event)
+        })}
+      />
+      <Show when={hasFocusGuards()}>
+        <FocusGuard type="inside" onFocus={handleEndGuardFocus} />
+      </Show>
+    </>
   )
 }
 

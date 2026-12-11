@@ -1646,6 +1646,99 @@ describe('<Popover.Root />', () => {
     })
   })
 
+  describe('focus guards', () => {
+    function GuardedPopover(props: { modal?: boolean; withClose?: boolean }) {
+      return (
+        <div>
+          <input data-testid="before" />
+          <Popover.Root defaultOpen modal={props.modal}>
+            <Popover.Trigger data-testid="trigger">Toggle</Popover.Trigger>
+            <input data-testid="after" />
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup data-testid="popup">
+                  <input data-testid="inside" />
+                  <Show when={props.withClose}>
+                    <Popover.Close>Close</Popover.Close>
+                  </Show>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </div>
+      )
+    }
+
+    // jsdom does not move focus on Tab, so land on a guard the way the browser would.
+    function tabOnto(guard: Element | null, from: Element) {
+      expect(guard?.hasAttribute('data-base-ui-focus-guard')).toBe(true)
+      fireEvent.focus(guard!, { relatedTarget: from })
+      flush()
+    }
+
+    it('renders guards around the trigger and inside the popup while open', () => {
+      render(() => <GuardedPopover />)
+
+      const trigger = screen.getByTestId('trigger')
+      const popup = screen.getByTestId('popup')
+      expect(trigger.previousElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(true)
+      expect(trigger.nextElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(true)
+      expect(popup.previousElementSibling?.getAttribute('data-type')).toBe('inside')
+      expect(popup.nextElementSibling?.getAttribute('data-type')).toBe('inside')
+    })
+
+    it('moves into the popup when tabbing forward from the trigger', () => {
+      render(() => <GuardedPopover />)
+      const trigger = screen.getByTestId('trigger')
+
+      tabOnto(trigger.nextElementSibling, trigger)
+
+      expect(document.activeElement).toBe(screen.getByTestId('inside'))
+      expect(screen.getByTestId('popup')).toBeTruthy()
+    })
+
+    it('closes and moves past the trigger when tabbing forward out of the popup', () => {
+      render(() => <GuardedPopover />)
+      const inside = screen.getByTestId('inside')
+
+      tabOnto(screen.getByTestId('popup').nextElementSibling, inside)
+
+      expect(document.activeElement).toBe(screen.getByTestId('after'))
+      expect(screen.queryByTestId('popup')).toBeNull()
+    })
+
+    it('returns to the trigger when shift-tabbing from the start of the popup', () => {
+      render(() => <GuardedPopover />)
+      const inside = screen.getByTestId('inside')
+
+      tabOnto(screen.getByTestId('popup').previousElementSibling, inside)
+
+      expect(document.activeElement).toBe(screen.getByTestId('trigger'))
+      expect(screen.getByTestId('popup')).toBeTruthy()
+    })
+
+    it('closes and moves before the trigger when shift-tabbing from the trigger', () => {
+      render(() => <GuardedPopover />)
+      const trigger = screen.getByTestId('trigger')
+
+      tabOnto(trigger.previousElementSibling, trigger)
+
+      expect(document.activeElement).toBe(screen.getByTestId('before'))
+      expect(screen.queryByTestId('popup')).toBeNull()
+    })
+
+    it('renders only the inside guards when the popover traps focus', () => {
+      render(() => <GuardedPopover modal withClose />)
+
+      const trigger = screen.getByTestId('trigger', { hidden: true } as never)
+      expect(trigger.previousElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(false)
+      expect(trigger.nextElementSibling?.hasAttribute('data-base-ui-focus-guard')).toBe(false)
+      expect(
+        document.querySelectorAll('[data-base-ui-focus-guard][data-type="inside"]'),
+      ).toHaveLength(2)
+    })
+  })
+
   describe('outside press & nested popovers', () => {
     it('does not dismiss when clicking inside the popup', () => {
       render(() => (
