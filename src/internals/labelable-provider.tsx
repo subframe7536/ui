@@ -484,6 +484,20 @@ function handlePointerDown(event: PointerEvent): void {
 }
 
 /**
+ * Prevents text selection when a label is double-clicked, unless the press lands on a nested
+ * form control. Returns whether the press landed on such a control.
+ */
+export function preventLabelTextSelection(event: MouseEvent): boolean {
+  if (closestShadowAware(getEventTarget(event), 'button,input,select,textarea')) {
+    return true
+  }
+  if (!event.defaultPrevented && event.detail > 1) {
+    event.preventDefault()
+  }
+  return false
+}
+
+/**
  * Registers a label element with the nearest `<LabelableProvider>` and returns reactive DOM props
  * for either a native `<label>` (`for`, `onMouseDown`) or a non-native label (`onClick`, `onPointerDown`).
  */
@@ -547,14 +561,8 @@ export function useLabel(params: UseLabelParameters = {}): UseLabelReturnValue {
   }
 
   function handleInteraction(event: MouseEvent): void {
-    const target = getEventTarget(event)
-    if (closestShadowAware(target, 'button,input,select,textarea')) {
+    if (preventLabelTextSelection(event)) {
       return
-    }
-
-    // Prevent text selection when double clicking label.
-    if (!event.defaultPrevented && event.detail > 1) {
-      event.preventDefault()
     }
 
     if (untrack(isNative)) {
