@@ -1,0 +1,1 @@
+import{Fr as e}from"./DocsLayout-Dm1WnIte.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
