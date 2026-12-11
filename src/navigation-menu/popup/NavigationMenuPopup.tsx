@@ -7,12 +7,12 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
 import { containsComposed, isElement } from '../../internals/overlay/dom'
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { isInsideOverlayLayer, isTopOverlay } from '../../internals/overlay/overlay-stack'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
+import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import * as NavigationMenuPositionerCssVars from '../positioner/NavigationMenuPositionerCssVars'
 import type {
   NavigationMenuRootChangeEventDetails,
@@ -157,7 +157,7 @@ export interface NavigationMenuPopupProps extends BaseUIComponentProps<
  */
 export function NavigationMenuPopup(props: NavigationMenuPopupProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  const positioning = useOverlayPositionerContext('NavigationMenu')
+  const positioning = useNavigationMenuPositionerContext()
   const direction = useDirection()
 
   const id = createId(() => props.id, 'nav-popup')

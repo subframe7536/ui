@@ -7,7 +7,122 @@ import { Popover } from '../index'
 
 afterEach(cleanup)
 
+async function nextFrame(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
+  })
+  await Promise.resolve()
+  flush()
+}
+
 describe('<Popover.Positioner />', () => {
+  describe('data-instant on trigger switch', () => {
+    function renderDetachedPopover() {
+      const handle = Popover.createHandle<string>()
+      render(() => (
+        <>
+          <Popover.Trigger handle={handle} payload="a">
+            First
+          </Popover.Trigger>
+          <Popover.Trigger handle={handle} payload="b">
+            Second
+          </Popover.Trigger>
+          <Popover.Root handle={handle}>
+            <Popover.Portal keepMounted>
+              <Popover.Positioner data-testid="positioner">
+                <Popover.Popup data-testid="popup">
+                  <Popover.Close>Close</Popover.Close>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </>
+      ))
+    }
+
+    it('is cleared while moving between detached triggers, then becomes "trigger-change"', async () => {
+      renderDetachedPopover()
+      fireEvent.click(screen.getByRole('button', { name: 'First' }))
+      const positioner = screen.getByTestId('positioner')
+      expect(positioner.hasAttribute('data-instant')).toBe(false)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Second' }))
+      expect(screen.getByTestId('positioner')).toBe(positioner)
+      // The move between triggers may transition.
+      expect(positioner.hasAttribute('data-instant')).toBe(false)
+
+      await nextFrame()
+      expect(positioner.getAttribute('data-instant')).toBe('trigger-change')
+      expect(screen.getByTestId('popup').getAttribute('data-instant')).toBe('trigger-change')
+    })
+
+    it('keeps position transitions enabled when moving between triggers', async () => {
+      renderDetachedPopover()
+      const first = screen.getByRole('button', { name: 'First' })
+      const second = screen.getByRole('button', { name: 'Second' })
+      first.getBoundingClientRect = () => new DOMRect(10, 100, 50, 30)
+      second.getBoundingClientRect = () => new DOMRect(200, 100, 50, 30)
+
+      fireEvent.click(first)
+      await nextFrame()
+      const positioner = screen.getByTestId('positioner')
+      positioner.style.transition = 'transform 1s'
+      const firstTransform = positioner.style.transform
+      expect(firstTransform).toMatch(/^translate3d\(/)
+
+      // Mutation callbacks run asynchronously, so record every intermediate style via `oldValue`.
+      const styles: Array<string> = []
+      const observer = new MutationObserver((records) => {
+        for (const record of records) {
+          styles.push(record.oldValue ?? '')
+        }
+      })
+      observer.observe(positioner, {
+        attributes: true,
+        attributeFilter: ['style'],
+        attributeOldValue: true,
+      })
+
+      fireEvent.click(second)
+      await nextFrame()
+      await nextFrame()
+      styles.push(...observer.takeRecords().map((record) => record.oldValue ?? ''))
+      observer.disconnect()
+
+      // The new reference is positioned without re-entering the "first position" path, which
+      // commits with `transition: none`.
+      expect(styles.some((style) => /transition:\s*none/.test(style))).toBe(false)
+      expect(positioner.style.transition).toBe('transform 1s')
+    })
+
+    it('does not apply the trigger-change instant to a close after switching triggers', async () => {
+      renderDetachedPopover()
+      fireEvent.click(screen.getByRole('button', { name: 'First' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Second' }))
+      await nextFrame()
+      const popup = screen.getByTestId('popup')
+      expect(popup.getAttribute('data-instant')).toBe('trigger-change')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      expect(popup.hasAttribute('data-instant')).toBe(false)
+    })
+
+    it('does not restore the trigger-change instant when the popover closes mid-move', async () => {
+      renderDetachedPopover()
+      fireEvent.click(screen.getByRole('button', { name: 'First' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Second' }))
+      const popup = screen.getByTestId('popup')
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+      await nextFrame()
+      expect(popup.hasAttribute('data-instant')).toBe(false)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Second' }))
+      await nextFrame()
+      expect(screen.getByTestId('popup').hasAttribute('data-instant')).toBe(false)
+    })
+  })
+
   it('renders a presentation div with default side="bottom", align="center", and absolute positioning', () => {
     render(() => (
       <Popover.Root defaultOpen>
@@ -572,7 +687,7 @@ describe('<Popover.Positioner />', () => {
     expect(screen.getByTestId('vp').textContent).toBe('Left')
 
     fireEvent.click(rightBtn)
-    expect(screen.getByTestId('vp').getAttribute('data-activation-direction')).toBe('right')
+    expect(screen.getByTestId('vp').getAttribute('data-activation-direction')).toBe('right ')
   })
 
   it('throws when rendered outside Popover.Root', () => {

@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
 
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipInstantType } from '../root/TooltipRootContext'
 
@@ -39,7 +39,7 @@ export interface TooltipArrowProps extends BaseUIComponentProps<'div', TooltipAr
  */
 export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const positioner = useOverlayPositionerContext('Tooltip')
+  const positioner = useTooltipPositionerContext()
 
   const state: TooltipArrowState = {
     get open() {
@@ -61,7 +61,7 @@ export function TooltipArrow(props: TooltipArrowProps): JSX.Element {
 
   return (
     <FloatingArrow
-      owner="Tooltip"
+      positioner={positioner}
       open={ctx.open}
       instant={ctx.instantType}
       disableStartingTransition={ctx.transitionStatus() === 'starting'}

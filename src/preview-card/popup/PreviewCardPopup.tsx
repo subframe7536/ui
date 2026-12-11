@@ -2,13 +2,11 @@ import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
-import {
-  useOverlayPortalContext,
-  useOverlayPositionerContext,
-} from '../../internals/overlay/floating-context'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
+import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
 
@@ -45,8 +43,8 @@ export interface PreviewCardPopupProps extends BaseUIComponentProps<'div', Previ
  */
 export function PreviewCardPopup(props: PreviewCardPopupProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const positioner = useOverlayPositionerContext('PreviewCard')
-  const portalCtx = useOverlayPortalContext('PreviewCard')
+  const positioner = usePreviewCardPositionerContext()
+  const portalCtx = usePreviewCardPortalContext()
   const transitionRef = ctx.transition.createElementRef()
   const popupRef = createElementSetterRef(ctx.setPopupElement)
 

@@ -62,8 +62,9 @@ For upstream and Solid 2.0 reference inspection, **always check the local git su
 │   └── Overlay Engine (src/internals/overlay/)
 │       ├── overlay-stack           # Per-document LIFO stack (nested Escape / outside-press)
 │       ├── floating                # @floating-ui/dom autoUpdate + placement + CSS vars + direction/transformOrigin
-│       ├── floating-context        # Owner-scoped OverlayPortalProvider & OverlayPositionerProvider
-│       ├── positioner              # useOverlayPositioner, FloatingPortal/Arrow/Backdrop, computeActivationDirection
+│       ├── positioner              # useOverlayPositioner, FloatingPortal/Arrow/Backdrop, Overlay{Portal,Positioner}ContextValue (provided per part via <Component>{Portal,Positioner}Context.ts)
+│       ├── popup-viewport          # createPopupViewport (morphing [data-previous]/[data-current] containers + popup auto-resize)
+│       ├── trigger-switch-transition # createTriggerSwitchTransition (instantType cleared during a detached-trigger move, then `trigger-change`)
 │       ├── hover                   # Shared hover open/close delays, safe-polygon corridor & pointer-events mask
 │       ├── dismissal               # createOverlayDismissal (Escape/outside-press) & createOverlayChangeEventDetails
 │       ├── root-state              # createDetachedOverlayRoot (open, transition, triggers, handles, renderChildren)

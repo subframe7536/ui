@@ -475,6 +475,47 @@ describe('popover.Root detached triggers', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('does not dismiss on a pointer press on another detached trigger of the same handle', () => {
+    const handle = Popover.createHandle<string>()
+    const onOpenChange = vi.fn<(open: boolean) => void>()
+
+    render(() => (
+      <div>
+        <Popover.Trigger handle={handle} id="t1" payload="One">
+          One
+        </Popover.Trigger>
+        <Popover.Trigger handle={handle} id="t2" payload="Two">
+          Two
+        </Popover.Trigger>
+        <Popover.Root handle={handle} onOpenChange={onOpenChange}>
+          {(ctx) => (
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup>{ctx.payload}</Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          )}
+        </Popover.Root>
+      </div>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: 'One' }))
+    const popup = screen.getByRole('dialog')
+    expect(popup.textContent).toBe('One')
+    onOpenChange.mockClear()
+
+    const two = screen.getByRole('button', { name: 'Two' })
+    fireEvent.pointerDown(two, { button: 0, pointerType: 'mouse' })
+    expect(screen.getByRole('dialog')).toBe(popup)
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    // The press then switches the open popover to the other trigger instead of reopening it.
+    fireEvent.click(two)
+    expect(screen.getByRole('dialog')).toBe(popup)
+    expect(popup.textContent).toBe('Two')
+    expect(onOpenChange.mock.calls.some(([open]) => open === false)).toBe(false)
+  })
+
   it('closes detached popover via Popover.Close', () => {
     const handle = Popover.createHandle<string>()
 

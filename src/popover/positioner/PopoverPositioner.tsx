@@ -3,17 +3,17 @@ import type { JSX } from '@solidjs/web'
 import { Show, createSignal, omit } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
-import {
-  OverlayPositionerProvider,
-  useOverlayPortalContext,
-} from '../../internals/overlay/floating-context'
 import { InternalBackdrop } from '../../internals/overlay/internal-backdrop'
 import { useOverlayPositioner } from '../../internals/overlay/positioner'
+import { createTriggerSwitchTransition } from '../../internals/overlay/trigger-switch-transition'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
+import { usePopoverPortalContext } from '../portal/PopoverPortalContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type { PopoverInstantType } from '../root/PopoverRootContext'
+
+import { PopoverPositionerProvider } from './PopoverPositionerContext'
 
 export type PopoverCollisionBoundary =
   | 'clipping-ancestors'
@@ -115,7 +115,7 @@ export interface PopoverPositionerProps extends BaseUIComponentProps<
 
 export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
   const ctx = usePopoverContext()
-  const portalCtx = useOverlayPortalContext('Popover', true)
+  const portalCtx = usePopoverPortalContext(true)
   const [el, setEl] = createSignal<HTMLElement>()
 
   const positionerRef = createElementSetterRef(ctx.setPositionerElement)
@@ -143,6 +143,14 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
       ctx.setSide(s)
       ctx.setAlign(a)
     },
+  })
+
+  createTriggerSwitchTransition({
+    open: ctx.open,
+    instantType: ctx.rawInstantType,
+    setInstantType: ctx.setInstantType,
+    triggerElement: ctx.triggerElement,
+    positionerElement: el,
   })
 
   const state: PopoverPositionerState = {
@@ -192,7 +200,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
   const isHidden = () => (!ctx.mounted() && portalCtx?.keepMounted() ? true : undefined)
 
   return (
-    <OverlayPositionerProvider owner="Popover" value={positioner.positionerContextValue}>
+    <PopoverPositionerProvider value={positioner.positionerContextValue}>
       <Show
         when={ctx.mounted() && ctx.modal() === true && ctx.openReason() !== REASONS.triggerHover}
       >
@@ -208,11 +216,12 @@ export function PopoverPositioner(props: PopoverPositionerProps): JSX.Element {
         data-side={positioner.side()}
         data-align={positioner.align()}
         data-anchor-hidden={positioner.anchorHidden()}
+        data-instant={ctx.instantType()}
         {...rest}
         ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
-    </OverlayPositionerProvider>
+    </PopoverPositionerProvider>
   )
 }
 

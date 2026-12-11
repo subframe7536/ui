@@ -5,14 +5,12 @@ import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
-import {
-  useOverlayPortalContext,
-  useOverlayPositionerContext,
-} from '../../internals/overlay/floating-context'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
+import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipInstantType } from '../root/TooltipRootContext'
 
@@ -49,8 +47,8 @@ export interface TooltipPopupProps extends BaseUIComponentProps<'div', TooltipPo
  */
 export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const positioner = useOverlayPositionerContext('Tooltip')
-  const portalCtx = useOverlayPortalContext('Tooltip')
+  const positioner = useTooltipPositionerContext()
+  const portalCtx = useTooltipPortalContext()
   const transitionRef = ctx.transition.createElementRef()
   const popupRef = createElementSetterRef(ctx.setPopupElement)
 

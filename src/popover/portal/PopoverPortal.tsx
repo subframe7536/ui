@@ -4,6 +4,8 @@ import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { usePopoverContext } from '../root/PopoverRootContext'
 
+import { PopoverPortalProvider } from './PopoverPortalContext'
+
 export interface PopoverPortalState extends Record<string, unknown> {}
 
 export interface PopoverPortalProps extends BaseUIComponentProps<'div', PopoverPortalState> {
@@ -25,7 +27,9 @@ export interface PopoverPortalProps extends BaseUIComponentProps<'div', PopoverP
  */
 export function PopoverPortal(props: PopoverPortalProps): JSX.Element {
   const ctx = usePopoverContext()
-  return <FloatingPortal owner="Popover" mounted={ctx.mounted} portalProps={props} />
+  return (
+    <FloatingPortal provider={PopoverPortalProvider} mounted={ctx.mounted} portalProps={props} />
+  )
 }
 
 export namespace PopoverPortal {

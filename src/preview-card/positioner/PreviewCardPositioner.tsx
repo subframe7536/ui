@@ -4,15 +4,14 @@ import { createSignal, omit } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
-import {
-  OverlayPositionerProvider,
-  useOverlayPortalContext,
-} from '../../internals/overlay/floating-context'
 import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { Render } from '../../internals/render'
 import type { Align, BaseUIComponentProps, CollisionAvoidance, Side } from '../../internals/types'
+import { usePreviewCardPortalContext } from '../portal/PreviewCardPortalContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
+
+import { PreviewCardPositionerProvider } from './PreviewCardPositionerContext'
 
 export type PreviewCardCollisionBoundary =
   | 'clipping-ancestors'
@@ -119,7 +118,7 @@ export interface PreviewCardPositionerProps extends BaseUIComponentProps<
 
 export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const portalCtx = useOverlayPortalContext('PreviewCard')
+  const portalCtx = usePreviewCardPortalContext()
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
 
   const positionerRef = createElementSetterRef(ctx.setPositionerElement)
@@ -212,7 +211,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
   }
 
   return (
-    <OverlayPositionerProvider owner="PreviewCard" value={positioner.positionerContextValue}>
+    <PreviewCardPositionerProvider value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
@@ -230,7 +229,7 @@ export function PreviewCardPositioner(props: PreviewCardPositionerProps): JSX.El
         onMouseEnter={composeHandlers(props.onMouseEnter, handleMouseEnter)}
         onMouseLeave={composeHandlers(props.onMouseLeave, handleMouseLeave)}
       />
-    </OverlayPositionerProvider>
+    </PreviewCardPositionerProvider>
   )
 }
 

@@ -6,7 +6,10 @@ import { containsComposed } from '../../internals/overlay/dom'
 import { createHoverController } from '../../internals/overlay/hover'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { computeActivationDirection } from '../../internals/overlay/positioner'
+import {
+  calculateRelativePosition,
+  getActivationDirection,
+} from '../../internals/overlay/popup-viewport'
 import { createDetachedOverlayRoot } from '../../internals/overlay/root-state'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
@@ -102,7 +105,7 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [side, setSide] = createSignal<Side>('bottom')
   const [align, setAlign] = createSignal<Align>('center')
-  const [instantType, setInstantType] = createSignal<PopoverInstantType>(undefined)
+  const [rawInstantType, setInstantType] = createSignal<PopoverInstantType>(undefined)
   const [closePartCount, setClosePartCount] = createSignal(0)
   const [activeHoverConfig, setActiveHoverConfig] = createSignal<PopoverHoverConfig>({
     openOnHover: false,
@@ -125,11 +128,14 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
     onTriggerElementChange(prevEl, nextEl, isOpen) {
       if (isOpen && prevEl && nextEl && prevEl !== nextEl) {
+        // Calculate the relative position between the previous and new trigger,
+        // so the viewport can use it for direction-aware animations.
         setActivationDirection(
-          computeActivationDirection(
-            prevEl.getBoundingClientRect(),
-            nextEl.getBoundingClientRect(),
-            'edge',
+          getActivationDirection(
+            calculateRelativePosition(
+              prevEl.getBoundingClientRect(),
+              nextEl.getBoundingClientRect(),
+            ),
           ),
         )
       }
@@ -162,8 +168,19 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     createEventDetails,
   } = root
 
+  // `trigger-change` describes a popup moving between triggers, which only has
+  // meaning while it is open. Dropping it once closed keeps a late or stale
+  // restoration from marking a closing popup instant and skipping its exit
+  // transition, including on close paths that never reach `setOpen` — a
+  // controlled consumer committing `open={false}` goes straight through the prop.
+  const instantType = (): PopoverInstantType => {
+    const value = rawInstantType()
+    return value === 'trigger-change' && !open() ? undefined : value
+  }
+
+  // Kept through the exit transition and cleared once unmounted, like upstream's viewport state.
   const [activationDirection, setActivationDirection] = createSignal<string | undefined>((prev) =>
-    open() ? prev : undefined,
+    mounted() ? prev : undefined,
   )
   const [stickIfOpen, setStickIfOpen] = createSignal<boolean>((prev) =>
     !open() || prev === undefined ? false : prev,
@@ -294,6 +311,8 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     modal,
     openReason,
     instantType,
+    rawInstantType,
+    isInsideAnyTrigger: root.isInsideAnyTrigger,
     activationDirection,
     setInstantType,
     popupId,

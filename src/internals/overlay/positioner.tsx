@@ -2,7 +2,7 @@ import type { Coords, Padding, ReferenceElement } from '@floating-ui/dom'
 import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
-import type { Accessor } from 'solid-js'
+import type { Accessor, FlowComponent } from 'solid-js'
 
 import { createElementSetterRef } from '../element-ref'
 import { Render } from '../render'
@@ -17,9 +17,27 @@ import type {
 
 import { getFloatingArrowStyles, useFloatingPosition } from './floating'
 import type { FloatingArrowData } from './floating'
-import { OverlayPortalProvider, useOverlayPositionerContext } from './floating-context'
-import type { FloatingOverlayOwner, OverlayPositionerContextValue } from './floating-context'
 import { parseFloatingPlacement, resolveFloatingPlacement } from './placement'
+
+/**
+ * Floating positioner state (`side`, `align`, arrow registration) each overlay's
+ * `<Component>PositionerContext` provides to its parts.
+ */
+export interface OverlayPositionerContextValue {
+  side: Accessor<Side>
+  align: Accessor<Align>
+  anchorHidden: Accessor<boolean>
+  arrowUncentered: Accessor<boolean>
+  arrowStyles: Accessor<JSX.CSSProperties>
+  setArrowElement: (element: HTMLElement | undefined) => void
+}
+
+/**
+ * Portal mount state each overlay's `<Component>PortalContext` provides to its parts.
+ */
+export interface OverlayPortalContextValue {
+  keepMounted: Accessor<boolean>
+}
 
 /**
  * Computes the spatial activation direction (`left`/`right`/`up`/`down`) between the previous
@@ -236,7 +254,10 @@ export function useOverlayPositioner(
 }
 
 export function FloatingPortal(props: {
-  owner: FloatingOverlayOwner
+  /**
+   * The owning overlay's `<Component>PortalProvider`.
+   */
+  provider: FlowComponent<{ value: OverlayPortalContextValue }>
   mounted: Accessor<boolean>
   portalProps: BaseUIComponentProps<'div', Record<string, unknown>> & {
     container?: Element | ShadowRoot | null | undefined
@@ -244,33 +265,35 @@ export function FloatingPortal(props: {
   }
 }): JSX.Element {
   const portalProps = untrack(() => props.portalProps)
-  const owner = untrack(() => props.owner)
+  const Provider = untrack(() => props.provider)
   const keepMounted = () => Boolean(portalProps.keepMounted)
   const shouldRender = () => keepMounted() || props.mounted()
   const rest = omit(portalProps, 'container', 'keepMounted', 'ref')
 
   return (
     <Show when={shouldRender()}>
-      <OverlayPortalProvider owner={owner} value={{ keepMounted }}>
+      <Provider value={{ keepMounted }}>
         <Portal mount={portalProps.container ?? undefined}>
           <Render defaultTag="div" {...rest} ref={portalProps.ref} />
         </Portal>
-      </OverlayPortalProvider>
+      </Provider>
     </Show>
   )
 }
 
 export function FloatingArrow<State extends Record<string, unknown>>(props: {
-  owner: FloatingOverlayOwner
+  /**
+   * The owning overlay's positioner context value.
+   */
+  positioner: OverlayPositionerContextValue
   open: Accessor<boolean>
   instant?: Accessor<string | undefined>
   disableStartingTransition?: boolean
   state: State
   arrowProps: BaseUIComponentProps<'div', State>
 }): JSX.Element {
-  const owner = untrack(() => props.owner)
   const arrowProps = untrack(() => props.arrowProps)
-  const positioner = useOverlayPositionerContext(owner)
+  const positioner = untrack(() => props.positioner)
   const arrowRef = createElementSetterRef(positioner.setArrowElement)
 
   const baseStyle = (): JSX.CSSProperties => {

@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
 
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { useNavigationMenuPositionerContext } from '../positioner/NavigationMenuPositionerContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
 export interface NavigationMenuArrowState extends Record<string, unknown> {
@@ -37,7 +37,7 @@ export interface NavigationMenuArrowProps extends BaseUIComponentProps<
  */
 export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  const positioning = useOverlayPositionerContext('NavigationMenu')
+  const positioning = useNavigationMenuPositionerContext()
 
   const state: NavigationMenuArrowState = {
     get open() {
@@ -56,7 +56,7 @@ export function NavigationMenuArrow(props: NavigationMenuArrowProps): JSX.Elemen
 
   return (
     <FloatingArrow
-      owner="NavigationMenu"
+      positioner={positioning}
       open={root.open}
       disableStartingTransition={root.transitionStatus() === 'starting'}
       state={state}

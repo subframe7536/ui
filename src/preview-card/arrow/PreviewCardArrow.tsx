@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
 
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 
 export interface PreviewCardArrowState extends Record<string, unknown> {
@@ -34,7 +34,7 @@ export interface PreviewCardArrowProps extends BaseUIComponentProps<'div', Previ
  */
 export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  const positioner = useOverlayPositionerContext('PreviewCard')
+  const positioner = usePreviewCardPositionerContext()
 
   const state: PreviewCardArrowState = {
     get open() {
@@ -51,7 +51,7 @@ export function PreviewCardArrow(props: PreviewCardArrowProps): JSX.Element {
     },
   }
 
-  return <FloatingArrow owner="PreviewCard" open={ctx.open} state={state} arrowProps={props} />
+  return <FloatingArrow positioner={positioner} open={ctx.open} state={state} arrowProps={props} />
 }
 
 export namespace PreviewCardArrow {

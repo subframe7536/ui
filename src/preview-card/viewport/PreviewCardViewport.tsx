@@ -1,10 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit, untrack } from 'solid-js'
+import { omit } from 'solid-js'
 
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
-import { computeActivationDirection } from '../../internals/overlay/positioner'
+import { createPopupViewport } from '../../internals/overlay/popup-viewport'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { usePreviewCardPositionerContext } from '../positioner/PreviewCardPositionerContext'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 import type { PreviewCardInstantType } from '../root/PreviewCardRootContext'
 
@@ -33,46 +33,38 @@ export interface PreviewCardViewportProps extends BaseUIComponentProps<
   children?: JSX.Element
 }
 
+/**
+ * A viewport for displaying content transitions.
+ * This component is only required if one popup can be opened by multiple triggers, its content
+ * changes based on the trigger, and switching between them is animated.
+ * Renders a `<div>` element.
+ */
 export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
   // Ensure Viewport is rendered inside Positioner (matching Base UI context requirement).
-  useOverlayPositionerContext('PreviewCard')
+  const positioner = usePreviewCardPositionerContext()
 
-  const activationDirectionState = createMemo<{
-    lastTriggerId: string | null
-    direction: string | undefined
-  }>((prev) => {
-    const id = ctx.activeTriggerId()
-    const el = ctx.triggerElement()
-    const isOpen = ctx.open()
-
-    if (!isOpen) {
-      return { lastTriggerId: null, direction: undefined }
-    }
-
-    const lastTriggerId = prev ? prev.lastTriggerId : id
-    let direction = prev?.direction
-
-    if (lastTriggerId !== null && id !== null && id !== lastTriggerId && el) {
-      direction = computeActivationDirection(
-        untrack(ctx.previousTriggerRect),
-        el.getBoundingClientRect(),
-      )
-    }
-
-    return { lastTriggerId: id, direction }
+  const viewport = createPopupViewport({
+    open: ctx.open,
+    mounted: ctx.mounted,
+    activeTriggerId: ctx.activeTriggerId,
+    triggerElement: ctx.triggerElement,
+    previousTriggerRect: ctx.previousTriggerRect,
+    payload: ctx.payload,
+    popupElement: ctx.popupElement,
+    positionerElement: ctx.positionerElement,
+    side: positioner.side,
+    children: () => props.children,
   })
-
-  const activationDirection = (): string | undefined => activationDirectionState().direction
 
   const rest = omit(props, 'ref', 'children')
 
   const state: PreviewCardViewportState = {
     get activationDirection() {
-      return activationDirection()
+      return viewport.activationDirection()
     },
     get transitioning() {
-      return false
+      return viewport.transitioning()
     },
     get instant() {
       return ctx.instantType()
@@ -83,12 +75,13 @@ export function PreviewCardViewport(props: PreviewCardViewportProps): JSX.Elemen
     <Render
       defaultTag="div"
       state={state}
-      data-activation-direction={activationDirection()}
+      data-activation-direction={viewport.activationDirection()}
+      data-transitioning={viewport.transitioning() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
       ref={props.ref}
     >
-      <div data-current="">{props.children}</div>
+      {viewport.renderChildren()}
     </Render>
   )
 }

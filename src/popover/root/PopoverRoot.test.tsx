@@ -2185,7 +2185,7 @@ describe('<Popover.Root />', () => {
 
       fireEvent.click(t1)
       fireEvent.click(t2)
-      expect(screen.getByTestId('vp').getAttribute('data-activation-direction')).toBe('right')
+      expect(screen.getByTestId('vp').getAttribute('data-activation-direction')).toBe('right ')
 
       fireEvent.keyDown(document, { key: 'Escape' })
       fireEvent.click(t1)

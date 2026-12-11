@@ -162,6 +162,7 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
   }
 
   const owner = getOwner()
+  let positionedFloating: HTMLElement | undefined
   createEffect(
     () =>
       [
@@ -171,7 +172,13 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
         providerDirection(),
       ] as const,
     ([open, floating, reference, direction]) => {
-      publishPositioned(false)
+      // Only a fresh open (or a new floating element) starts a new positioning cycle. Moving an
+      // open popup to another reference, such as a detached trigger switch, keeps it positioned so
+      // the move can animate.
+      if (!open || !floating || floating !== positionedFloating) {
+        publishPositioned(false)
+      }
+      positionedFloating = open ? floating : undefined
       options.onAnchorHiddenChange?.(false)
       if (!open || !floating || !reference) {
         return
@@ -575,7 +582,6 @@ export function useFloatingPosition(options: FloatingPositionOptions): void {
       )
       return () => {
         dispose()
-        publishPositioned(false)
       }
     },
   )

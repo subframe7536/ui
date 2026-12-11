@@ -19,6 +19,10 @@ import { useOverlayHandle } from '../../internals/overlay/handle'
 import { createHoverController } from '../../internals/overlay/hover'
 import { isTopOverlay, pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
+import {
+  calculateRelativePosition,
+  getActivationDirection,
+} from '../../internals/overlay/popup-viewport'
 import type { Point } from '../../internals/overlay/safe-polygon'
 import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
 import { REASONS } from '../../internals/reasons'
@@ -389,27 +393,21 @@ export function MenuRootInternal<Payload = unknown>(
     undefined,
     { ownedWrite: true },
   )
-  const [activationDirection, setActivationDirection] = createSignal<string | undefined>(undefined)
+  // Kept through the exit transition and cleared once unmounted, like upstream's viewport state.
+  const [activationDirection, setActivationDirection] = createSignal<string | undefined>((prev) =>
+    mounted() ? prev : undefined,
+  )
 
   function setTriggerElement(nextEl: HTMLElement | undefined) {
     const prevEl = untrack(triggerElement)
     if (untrack(open) && prevEl && nextEl && prevEl !== nextEl) {
-      const prevRect = prevEl.getBoundingClientRect()
-      const nextRect = nextEl.getBoundingClientRect()
-      const dx = nextRect.left - prevRect.left
-      const dy = nextRect.top - prevRect.top
-      const parts: Array<string> = []
-      if (dx > 0) {
-        parts.push('right')
-      } else if (dx < 0) {
-        parts.push('left')
-      }
-      if (dy > 0) {
-        parts.push('down')
-      } else if (dy < 0) {
-        parts.push('up')
-      }
-      setActivationDirection(parts.length > 0 ? parts.join(' ') : undefined)
+      // Calculate the relative position between the previous and new trigger,
+      // so the viewport can use it for direction-aware animations.
+      setActivationDirection(
+        getActivationDirection(
+          calculateRelativePosition(prevEl.getBoundingClientRect(), nextEl.getBoundingClientRect()),
+        ),
+      )
     }
     setTriggerElementState(nextEl)
   }

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@solidjs/testing-library'
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
 import { Errored } from 'solid-js'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -78,6 +78,49 @@ describe('<Popover.Viewport />', () => {
     expect(vpFn.tagName).toBe('ARTICLE')
     expect(vpFn.getAttribute('data-transitioning')).toBe('false')
     expect(vpFn.querySelector('[data-current]')?.textContent).toBe('Fn Body')
+  })
+
+  it('renders previous content and activation direction when switching detached triggers', () => {
+    const handle = Popover.createHandle<string>()
+
+    render(() => (
+      <>
+        <Popover.Trigger handle={handle} payload="Left">
+          Left
+        </Popover.Trigger>
+        <Popover.Trigger handle={handle} payload="Right">
+          Right
+        </Popover.Trigger>
+        <Popover.Root handle={handle}>
+          {(ctx) => (
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup>
+                  <Popover.Viewport data-testid="viewport">{ctx.payload}</Popover.Viewport>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          )}
+        </Popover.Root>
+      </>
+    ))
+
+    const leftBtn = screen.getByRole('button', { name: 'Left' })
+    const rightBtn = screen.getByRole('button', { name: 'Right' })
+    leftBtn.getBoundingClientRect = () => new DOMRect(10, 100, 50, 30)
+    rightBtn.getBoundingClientRect = () => new DOMRect(200, 100, 50, 30)
+
+    fireEvent.click(leftBtn)
+    const viewport = screen.getByTestId('viewport')
+    expect(viewport.querySelector('[data-current]')?.textContent).toBe('Left')
+    expect(viewport.querySelector('[data-previous]')).toBeNull()
+    expect(viewport.hasAttribute('data-transitioning')).toBe(false)
+
+    fireEvent.click(rightBtn)
+    expect(viewport.querySelector('[data-current]')?.textContent).toBe('Right')
+    expect(viewport.querySelector('[data-previous]')?.textContent).toBe('Left')
+    expect(viewport.hasAttribute('data-transitioning')).toBe(true)
+    expect(viewport.getAttribute('data-activation-direction')).toBe('right ')
   })
 
   it('throws when rendered outside Popover.Root or Popover.Positioner', () => {

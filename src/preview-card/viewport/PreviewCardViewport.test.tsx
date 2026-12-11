@@ -42,10 +42,17 @@ describe('<PreviewCard.Viewport />', () => {
     expect(current).not.toBeNull()
     expect(current?.textContent).toBe('Left')
     expect(viewport.getAttribute('data-instant')).toBe('focus')
+    expect(viewport.querySelector('[data-previous]')).toBeNull()
+    expect(viewport.hasAttribute('data-transitioning')).toBe(false)
 
     fireEvent.focus(rightTrigger)
     expect(viewport.querySelector('[data-current]')?.textContent).toBe('Right')
-    expect(viewport.getAttribute('data-activation-direction')).toBe('right')
+    expect(viewport.getAttribute('data-activation-direction')).toBe('right ')
+    // The outgoing content morphs out of an inert `[data-previous]` container.
+    const previous = viewport.querySelector('[data-previous]')
+    expect(previous?.textContent).toBe('Left')
+    expect(previous?.hasAttribute('inert')).toBe(true)
+    expect(viewport.hasAttribute('data-transitioning')).toBe(true)
   })
 
   it('throws a descriptive error when rendered outside <PreviewCard.Positioner>', () => {

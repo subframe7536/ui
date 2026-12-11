@@ -65,12 +65,12 @@ describe('<Tooltip.Viewport />', () => {
     expect(viewport.querySelector('[data-current]')?.textContent).toBe('Right')
     expect(viewport.querySelector('[data-previous]')?.textContent).toBe('Left')
     expect(viewport.hasAttribute('data-transitioning')).toBe(true)
-    expect(viewport.getAttribute('data-activation-direction')).toBe('right')
+    expect(viewport.getAttribute('data-activation-direction')).toBe('right ')
 
     fireEvent.mouseEnter(leftBtn)
     expect(viewport.querySelector('[data-current]')?.textContent).toBe('Left')
     expect(viewport.querySelector('[data-previous]')?.textContent).toBe('Right')
-    expect(viewport.getAttribute('data-activation-direction')).toBe('left')
+    expect(viewport.getAttribute('data-activation-direction')).toBe('left ')
   })
 
   it('does not mark data-instant="delay" when switching triggers on the same open tooltip inside Tooltip.Provider', () => {
@@ -111,7 +111,7 @@ describe('<Tooltip.Viewport />', () => {
     expect(screen.getByTestId('positioner').getAttribute('data-instant')).toBeNull()
     expect(screen.getByTestId('popup').getAttribute('data-instant')).toBeNull()
     expect(screen.getByTestId('viewport').getAttribute('data-instant')).toBeNull()
-    expect(screen.getByTestId('viewport').getAttribute('data-activation-direction')).toBe('right')
+    expect(screen.getByTestId('viewport').getAttribute('data-activation-direction')).toBe('right ')
   })
 
   it('throws when rendered outside Tooltip.Positioner', () => {

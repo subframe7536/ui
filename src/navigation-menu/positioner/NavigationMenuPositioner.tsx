@@ -6,10 +6,6 @@ import { createElementSetterRef } from '../../internals/element-ref'
 import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
-import {
-  OverlayPositionerProvider,
-  useOverlayPortalContext,
-} from '../../internals/overlay/floating-context'
 import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -21,8 +17,11 @@ import type {
   ElementPropsOf,
   Side,
 } from '../../internals/types'
+import { useNavigationMenuPortalContext } from '../portal/NavigationMenuPortalContext'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 import { disableFocusInside, enableFocusInside, isOutsideFocusEvent } from '../utils/focusGuards'
+
+import { NavigationMenuPositionerProvider } from './NavigationMenuPositionerContext'
 
 export type NavigationMenuCollisionBoundary =
   | 'clipping-ancestors'
@@ -137,7 +136,7 @@ const DROPDOWN_COLLISION_AVOIDANCE: CollisionAvoidance = {
 export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): JSX.Element {
   const root = useNavigationMenuRootContext()
   // Enforce placement inside <NavigationMenu.Portal>.
-  useOverlayPortalContext('NavigationMenu')
+  useNavigationMenuPortalContext()
 
   const [positionedWhileMounted, setPositionedWhileMounted] = createSignal(false)
 
@@ -316,7 +315,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
   )
 
   return (
-    <OverlayPositionerProvider owner="NavigationMenu" value={positioner.positionerContextValue}>
+    <NavigationMenuPositionerProvider value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
@@ -345,7 +344,7 @@ export function NavigationMenuPositioner(props: NavigationMenuPositionerProps): 
           ) as ElementPropsOf<'div'>['onMouseLeave']
         }
       />
-    </OverlayPositionerProvider>
+    </NavigationMenuPositionerProvider>
   )
 }
 

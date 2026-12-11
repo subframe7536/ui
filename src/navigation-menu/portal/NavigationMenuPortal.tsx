@@ -4,6 +4,8 @@ import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useNavigationMenuRootContext } from '../root/NavigationMenuRootContext'
 
+import { NavigationMenuPortalProvider } from './NavigationMenuPortalContext'
+
 export interface NavigationMenuPortalState extends Record<string, unknown> {}
 
 export interface NavigationMenuPortalProps extends BaseUIComponentProps<
@@ -30,7 +32,13 @@ export interface NavigationMenuPortalProps extends BaseUIComponentProps<
  */
 export function NavigationMenuPortal(props: NavigationMenuPortalProps): JSX.Element {
   const root = useNavigationMenuRootContext()
-  return <FloatingPortal owner="NavigationMenu" mounted={root.mounted} portalProps={props} />
+  return (
+    <FloatingPortal
+      provider={NavigationMenuPortalProvider}
+      mounted={root.mounted}
+      portalProps={props}
+    />
+  )
 }
 
 export namespace NavigationMenuPortal {

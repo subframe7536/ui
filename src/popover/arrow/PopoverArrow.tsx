@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
 
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { FloatingArrow } from '../../internals/overlay/positioner'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { usePopoverPositionerContext } from '../positioner/PopoverPositionerContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 
 export interface PopoverArrowState extends Record<string, unknown> {
@@ -32,7 +32,7 @@ export interface PopoverArrowProps extends BaseUIComponentProps<'div', PopoverAr
  */
 export function PopoverArrow(props: PopoverArrowProps): JSX.Element {
   const ctx = usePopoverContext()
-  const positioner = useOverlayPositionerContext('Popover')
+  const positioner = usePopoverPositionerContext()
 
   const state: PopoverArrowState = {
     get open() {
@@ -49,7 +49,7 @@ export function PopoverArrow(props: PopoverArrowProps): JSX.Element {
     },
   }
 
-  return <FloatingArrow owner="Popover" open={ctx.open} state={state} arrowProps={props} />
+  return <FloatingArrow positioner={positioner} open={ctx.open} state={state} arrowProps={props} />
 }
 
 export namespace PopoverArrow {

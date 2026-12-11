@@ -3,10 +3,6 @@ import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
-import {
-  OverlayPositionerProvider,
-  useOverlayPortalContext,
-} from '../../internals/overlay/floating-context'
 import { useOverlayPositioner } from '../../internals/overlay/positioner'
 import { Render } from '../../internals/render'
 import type {
@@ -16,7 +12,10 @@ import type {
   PositionMethod,
   Side,
 } from '../../internals/types'
+import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
+
+import { TooltipPositionerProvider } from './TooltipPositionerContext'
 
 export interface TooltipPositionerState extends Record<string, unknown> {
   /**
@@ -113,7 +112,7 @@ export interface TooltipPositionerProps extends BaseUIComponentProps<
 
 export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  const portalCtx = useOverlayPortalContext('Tooltip')
+  const portalCtx = useTooltipPortalContext()
   const [el, setEl] = createSignal<HTMLElement | undefined>(undefined)
   const [positionedWhileMounted, setPositionedWhileMounted] = createSignal(false)
   const hasPositioned = (): boolean => ctx.mounted() && positionedWhileMounted()
@@ -230,7 +229,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
   }
 
   return (
-    <OverlayPositionerProvider owner="Tooltip" value={positioner.positionerContextValue}>
+    <TooltipPositionerProvider value={positioner.positionerContextValue}>
       <Render
         defaultTag="div"
         state={state}
@@ -246,7 +245,7 @@ export function TooltipPositioner(props: TooltipPositionerProps): JSX.Element {
         ref={[props.ref, positionerRef, (node) => setEl(node)]}
         baseStyle={baseStyle()}
       />
-    </OverlayPositionerProvider>
+    </TooltipPositionerProvider>
   )
 }
 

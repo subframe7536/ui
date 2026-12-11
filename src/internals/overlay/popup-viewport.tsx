@@ -13,8 +13,6 @@ import type { Accessor } from 'solid-js'
 
 import type { Side } from '../types'
 
-import { computeActivationDirection } from './positioner'
-
 interface Dimensions {
   width: number
   height: number
@@ -120,12 +118,65 @@ function captureNodeClone(source: HTMLElement): HTMLDivElement {
   return wrapper
 }
 
+interface Offset {
+  horizontal: number
+  vertical: number
+}
+
+/**
+ * Returns a label describing the value (positive/negative) treating values
+ * within a tolerance of 5 as zero.
+ */
+function getValueWithTolerance(
+  value: number,
+  positiveLabel: string,
+  negativeLabel: string,
+): string {
+  if (value > 5) {
+    return positiveLabel
+  }
+  if (value < -5) {
+    return negativeLabel
+  }
+  return ''
+}
+
+/**
+ * Returns a string describing the provided offset.
+ * It describes both the horizontal and vertical offset, separated by a space.
+ */
+export function getActivationDirection(offset: Offset): string {
+  return `${getValueWithTolerance(offset.horizontal, 'right', 'left')} ${getValueWithTolerance(offset.vertical, 'down', 'up')}`
+}
+
+/**
+ * Calculates the relative position between centers of two rects.
+ */
+type RectLike = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
+
+export function calculateRelativePosition(fromRect: RectLike, toRect: RectLike): Offset {
+  // The distance between the centers of the two elements.
+  return {
+    horizontal: toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2),
+    vertical: toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2),
+  }
+}
+
 export interface CreatePopupViewportOptions {
   open: Accessor<boolean>
   mounted: Accessor<boolean>
   activeTriggerId: Accessor<string | null>
   triggerElement: Accessor<HTMLElement | undefined>
-  previousTriggerRect: Accessor<DOMRect | undefined>
+  /**
+   * The previous trigger's rect, for roots that track it themselves. Defaults to the rect of the
+   * previously active trigger element.
+   */
+  previousTriggerRect?: Accessor<DOMRect | undefined>
+  /**
+   * Activation direction tracked by the root. When provided, it replaces the direction derived
+   * here, so it survives the viewport remounting.
+   */
+  activationDirection?: Accessor<string | undefined>
   payload: Accessor<unknown>
   popupElement: Accessor<HTMLElement | undefined>
   positionerElement: Accessor<HTMLElement | undefined>
@@ -196,6 +247,7 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
 
   const activationDirectionState = createMemo<{
     lastTriggerId: string | null
+    lastTriggerEl: HTMLElement | undefined
     direction: string | undefined
   }>((prev) => {
     const id = options.activeTriggerId()
@@ -203,23 +255,39 @@ export function createPopupViewport(options: CreatePopupViewportOptions): PopupV
     const isOpen = options.open()
 
     if (!isOpen) {
-      return { lastTriggerId: null, direction: undefined }
+      // Keep the last direction through the exit transition; drop it once unmounted so the next
+      // open starts without one.
+      return {
+        lastTriggerId: null,
+        lastTriggerEl: undefined,
+        direction: options.mounted() ? prev?.direction : undefined,
+      }
     }
 
     const lastTriggerId = prev ? prev.lastTriggerId : id
     let nextDirection = prev?.direction
 
     if (lastTriggerId !== null && id !== null && id !== lastTriggerId && el) {
-      nextDirection = computeActivationDirection(
-        untrack(options.previousTriggerRect),
-        el.getBoundingClientRect(),
-      )
+      // Calculate the relative position between the previous and new trigger,
+      // so it can be used for direction-aware animations.
+      const previousRect =
+        untrack(() => options.previousTriggerRect?.()) ??
+        prev?.lastTriggerEl?.getBoundingClientRect()
+      if (previousRect) {
+        nextDirection = getActivationDirection(
+          calculateRelativePosition(previousRect, el.getBoundingClientRect()),
+        )
+      }
     }
 
-    return { lastTriggerId: id, direction: nextDirection }
+    return { lastTriggerId: id, lastTriggerEl: el, direction: nextDirection }
   })
 
-  const activationDirection = (): string | undefined => activationDirectionState().direction
+  const externalActivationDirection = options.activationDirection
+  const activationDirection = (): string | undefined =>
+    externalActivationDirection
+      ? externalActivationDirection()
+      : activationDirectionState().direction
   const transitioning = (): boolean => previousContentNode() !== null
 
   // Populate the `[data-previous]` container with the cloned previous DOM children.

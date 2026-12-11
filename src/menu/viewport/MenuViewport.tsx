@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
+import { createPopupViewport } from '../../internals/overlay/popup-viewport'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuPositionerContext } from '../positioner/MenuPositionerContext'
@@ -41,12 +42,25 @@ export function MenuViewport(props: MenuViewportProps): JSX.Element {
   const ctx = useMenuRootContext()
   useMenuPositionerContext()
 
+  const viewport = createPopupViewport({
+    open: ctx.open,
+    mounted: ctx.mounted,
+    activeTriggerId: ctx.activeTriggerId,
+    triggerElement: ctx.triggerElement,
+    activationDirection: ctx.activationDirection,
+    payload: ctx.payload,
+    popupElement: ctx.popupElement,
+    positionerElement: ctx.positionerElement,
+    side: ctx.side,
+    children: () => props.children,
+  })
+
   const state: MenuViewportState = {
     get activationDirection() {
-      return ctx.activationDirection()
+      return viewport.activationDirection()
     },
     get transitioning() {
-      return false
+      return viewport.transitioning()
     },
     get instant() {
       return ctx.instantType()
@@ -59,11 +73,12 @@ export function MenuViewport(props: MenuViewportProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
-      data-activation-direction={ctx.activationDirection()}
+      data-activation-direction={viewport.activationDirection()}
+      data-transitioning={viewport.transitioning() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
     >
-      <div data-current="">{props.children}</div>
+      {viewport.renderChildren()}
     </Render>
   )
 }

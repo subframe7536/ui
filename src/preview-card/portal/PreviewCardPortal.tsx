@@ -4,6 +4,8 @@ import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { usePreviewCardRootContext } from '../root/PreviewCardRootContext'
 
+import { PreviewCardPortalProvider } from './PreviewCardPortalContext'
+
 export interface PreviewCardPortalState extends Record<string, unknown> {}
 
 export interface PreviewCardPortalProps extends BaseUIComponentProps<
@@ -30,7 +32,13 @@ export interface PreviewCardPortalProps extends BaseUIComponentProps<
  */
 export function PreviewCardPortal(props: PreviewCardPortalProps): JSX.Element {
   const ctx = usePreviewCardRootContext()
-  return <FloatingPortal owner="PreviewCard" mounted={ctx.mounted} portalProps={props} />
+  return (
+    <FloatingPortal
+      provider={PreviewCardPortalProvider}
+      mounted={ctx.mounted}
+      portalProps={props}
+    />
+  )
 }
 
 export namespace PreviewCardPortal {

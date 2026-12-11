@@ -65,6 +65,15 @@ export interface PopoverContextValue<Payload = unknown> {
   modal: Accessor<boolean | 'trap-focus'>
   openReason: Accessor<PopoverRootChangeEventReason | undefined>
   instantType: Accessor<PopoverInstantType>
+  /**
+   * The stored `instantType`, including a `trigger-change` value that `instantType` hides while
+   * closed.
+   */
+  rawInstantType: Accessor<PopoverInstantType>
+  /**
+   * Whether `target` is inside any trigger of this popover (local or detached via the handle).
+   */
+  isInsideAnyTrigger: (target: Node) => boolean
   activationDirection: Accessor<string | undefined>
   setInstantType: (value: PopoverInstantType) => void
   popupId: Accessor<string>

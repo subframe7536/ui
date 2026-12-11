@@ -5,7 +5,6 @@ import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
 import { containsComposed, isNode } from '../../internals/overlay/dom'
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import {
   containFocusInContainer,
   focusContent,
@@ -23,6 +22,7 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { usePopoverPositionerContext } from '../positioner/PopoverPositionerContext'
 import { usePopoverContext } from '../root/PopoverRootContext'
 import type {
   PopoverInstantType,
@@ -99,7 +99,7 @@ function resolveFocusTarget(target: PopoverFocusTarget): HTMLElement | boolean |
  */
 export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   const ctx = usePopoverContext()
-  const positioner = useOverlayPositionerContext('Popover')
+  const positioner = usePopoverPositionerContext()
   const [el, setEl] = createSignal<HTMLElement>()
 
   createEffect(
@@ -173,7 +173,9 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
     open: ctx.open,
     enabled: () => Boolean(el()),
     layerEntry: ctx.layerEntry,
-    isInside: (target) => isInsideOverlayLayer(ctx.layerEntry, target),
+    // If another trigger is pressed, don't close the popup; that trigger switches it instead.
+    isInside: (target) =>
+      isInsideOverlayLayer(ctx.layerEntry, target) || ctx.isInsideAnyTrigger(target),
     createDetails: (reason, event) =>
       ctx.createEventDetails(reason, event, untrack(ctx.triggerElement)),
     onDismiss: (_reason, _event, details) => {

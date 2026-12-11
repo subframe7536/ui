@@ -10,6 +10,7 @@ import type { TransitionStatus, TransitionStatusController } from '../transition
 
 import { createOverlayChangeEventDetails } from './dismissal'
 import type { OverlayChangeEventDetails } from './dismissal'
+import { containsComposed } from './dom'
 import { useOverlayHandle } from './handle'
 import type { OverlayHandle, OverlayHandleRootAdapter, OverlayHandleTriggerEntry } from './handle'
 
@@ -74,6 +75,8 @@ export interface DetachedOverlayRootController<
   setOpen: (nextOpen: boolean, eventDetails: Details) => void
   createEventDetails: (reason: Reason, event?: Event, trigger?: Element) => Details
   findTrigger: (triggerId: string) => TriggerEntry | undefined
+  /** Whether `target` is inside any trigger registered locally or on the handle. */
+  isInsideAnyTrigger: (target: Node) => boolean
   registerTrigger: (entry: TriggerEntry) => () => void
   openByTrigger: (triggerId: string | null) => void
   openWithPayload: (nextPayload: Payload) => void
@@ -160,6 +163,17 @@ export function createDetachedOverlayRoot<
       return local
     }
     return untrack(options.handle)?.getTrigger(triggerId)
+  }
+
+  function isInsideAnyTrigger(target: Node): boolean {
+    const matches = (el: HTMLElement): boolean => containsComposed(el, target)
+    for (const entry of localTriggers.values()) {
+      const el = untrack(entry.element)
+      if (el && matches(el)) {
+        return true
+      }
+    }
+    return Boolean(untrack(options.handle)?.hasMatchingTrigger(matches))
   }
 
   function registerTrigger(entry: TriggerEntry): () => void {
@@ -361,6 +375,7 @@ export function createDetachedOverlayRoot<
     setOpen,
     createEventDetails,
     findTrigger,
+    isInsideAnyTrigger,
     registerTrigger,
     openByTrigger,
     openWithPayload,

@@ -1,10 +1,10 @@
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
-import { useOverlayPositionerContext } from '../../internals/overlay/floating-context'
 import { createPopupViewport } from '../../internals/overlay/popup-viewport'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
+import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 import type { TooltipInstantType } from '../root/TooltipRootContext'
 
@@ -33,7 +33,7 @@ export interface TooltipViewportProps extends BaseUIComponentProps<'div', Toolti
 export function TooltipViewport(props: TooltipViewportProps): JSX.Element {
   const ctx = useTooltipRootContext()
   // Ensure Viewport is rendered inside Positioner (matching Base UI context requirement).
-  const positioner = useOverlayPositionerContext('Tooltip')
+  const positioner = useTooltipPositionerContext()
 
   const viewport = createPopupViewport({
     open: ctx.open,
@@ -67,7 +67,7 @@ export function TooltipViewport(props: TooltipViewportProps): JSX.Element {
       defaultTag="div"
       state={state}
       data-activation-direction={viewport.activationDirection()}
-      data-transitioning={viewport.transitioning()}
+      data-transitioning={viewport.transitioning() ? '' : undefined}
       data-instant={ctx.instantType()}
       {...rest}
       ref={props.ref}

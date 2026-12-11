@@ -4,6 +4,8 @@ import { FloatingPortal } from '../../internals/overlay/positioner'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
 
+import { TooltipPortalProvider } from './TooltipPortalContext'
+
 export interface TooltipPortalState extends Record<string, unknown> {}
 
 export interface TooltipPortalProps extends BaseUIComponentProps<'div', TooltipPortalState> {
@@ -27,7 +29,9 @@ export interface TooltipPortalProps extends BaseUIComponentProps<'div', TooltipP
  */
 export function TooltipPortal(props: TooltipPortalProps): JSX.Element {
   const ctx = useTooltipRootContext()
-  return <FloatingPortal owner="Tooltip" mounted={ctx.mounted} portalProps={props} />
+  return (
+    <FloatingPortal provider={TooltipPortalProvider} mounted={ctx.mounted} portalProps={props} />
+  )
 }
 
 export namespace TooltipPortal {
