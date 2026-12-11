@@ -17,7 +17,7 @@ import { useLabelableContext, useLabelableId } from '../internals/labelable-prov
 import { REASONS } from '../internals/reasons'
 import { Render } from '../internals/render'
 import { createTimeout } from '../internals/timeout-manager'
-import type { BaseUIComponentProps, BaseUIEvent, ElementPropsOf } from '../internals/types'
+import type { BaseUIComponentProps, ElementPropsOf } from '../internals/types'
 import { mergeGetterState } from '../internals/utils'
 
 function serializeValue(value: unknown): string | undefined {
@@ -34,10 +34,7 @@ export type InputChangeEventReason = typeof REASONS.none
 
 export type InputChangeEventDetails = BaseUIChangeEventDetails<InputChangeEventReason>
 
-export interface InputProps extends Omit<
-  BaseUIComponentProps<'input', InputState>,
-  'onInput' | 'onChange' | 'onFocus' | 'onBlur'
-> {
+export interface InputProps extends BaseUIComponentProps<'input', InputState> {
   /**
    * Callback fired when the `value` changes. Use when controlled.
    */
@@ -50,10 +47,6 @@ export interface InputProps extends Omit<
    * The value of the input. Use when controlled.
    */
   value?: ElementPropsOf<'input'>['value'] | undefined
-  onInput?: JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<InputEvent>> | undefined
-  onChange?: JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<Event>> | undefined
-  onFocus?: JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>> | undefined
-  onBlur?: JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>> | undefined
 }
 
 /**
@@ -342,13 +335,29 @@ export function Input(props: InputProps): JSX.Element {
       {...rest}
       ref={[props.ref, assignRef]}
       onInput={
-        composeHandlers(props.onInput, handleValueEvent) as ElementPropsOf<'input'>['onInput']
+        composeHandlers(
+          props.onInput as JSX.EventHandlerUnion<HTMLInputElement, InputEvent> | undefined,
+          handleValueEvent,
+        ) as ElementPropsOf<'input'>['onInput']
       }
       onChange={
-        composeHandlers(props.onChange, handleChange) as ElementPropsOf<'input'>['onChange']
+        composeHandlers(
+          props.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined,
+          handleChange,
+        ) as ElementPropsOf<'input'>['onChange']
       }
-      onFocus={composeHandlers(props.onFocus, handleFocus) as ElementPropsOf<'input'>['onFocus']}
-      onBlur={composeHandlers(props.onBlur, handleBlur) as ElementPropsOf<'input'>['onBlur']}
+      onFocus={
+        composeHandlers(
+          props.onFocus as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined,
+          handleFocus,
+        ) as ElementPropsOf<'input'>['onFocus']
+      }
+      onBlur={
+        composeHandlers(
+          props.onBlur as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined,
+          handleBlur,
+        ) as ElementPropsOf<'input'>['onBlur']
+      }
       onKeyDown={composeHandlers(props.onKeyDown, handleKeyDown)}
     />
   )
