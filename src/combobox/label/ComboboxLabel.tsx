@@ -3,6 +3,7 @@ import { createEffect, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext } from '../../internals/field-root-context'
+import { preventLabelTextSelection } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
@@ -44,7 +45,7 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
     }
   })
 
-  const rest = omit(props, 'id', 'onClick')
+  const rest = omit(props, 'id', 'onClick', 'onMouseDown')
 
   return (
     <Render
@@ -52,7 +53,15 @@ export function ComboboxLabel(props: ComboboxLabelProps): JSX.Element {
       state={state}
       id={id()}
       for={ctx.id()}
+      data-disabled={state.disabled}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-touched={state.touched}
+      data-dirty={state.dirty}
+      data-filled={state.filled}
+      data-focused={state.focused}
       {...rest}
+      onMouseDown={composeHandlers(props.onMouseDown, preventLabelTextSelection)}
       onClick={composeHandlers(props.onClick, () => {
         if (!untrack(ctx.disabled)) {
           const input = untrack(ctx.inputElement)

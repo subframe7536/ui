@@ -2,9 +2,28 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush, Show } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
+import { Field } from '../../field'
 import { Combobox } from '../index'
 
 describe('<Combobox.Label />', () => {
+  it('reflects field validity attributes and prevents text selection on double click', () => {
+    render(() => (
+      <Field.Root invalid>
+        <Combobox.Root items={['Apple']}>
+          <Combobox.Label data-testid="label">Fruit</Combobox.Label>
+          <Combobox.Input />
+        </Combobox.Root>
+      </Field.Root>
+    ))
+
+    const label = screen.getByTestId('label')
+    expect(label.hasAttribute('data-invalid')).toBe(true)
+
+    const doubleClick = new MouseEvent('mousedown', { detail: 2, bubbles: true, cancelable: true })
+    label.dispatchEvent(doubleClick)
+    expect(doubleClick.defaultPrevented).toBe(true)
+  })
+
   it('links label id to input via aria-labelledby and focuses input on click', () => {
     render(() => (
       <Combobox.Root items={['Apple']}>
