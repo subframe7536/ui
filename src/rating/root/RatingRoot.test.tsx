@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@solidjs/testing-library'
-import { createSignal, flush, For } from 'solid-js'
+import { createSignal, flush, For, Show } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Rating } from '..'
@@ -537,15 +537,13 @@ describe('<Rating.Root />', () => {
       const items = () => (
         <Rating.Control>
           <For each={[1, 2, 3]}>
-            {(index) =>
-              index === 3 ? (
+            {(index) => (
+              <Show when={index === 3} fallback={<Rating.Item index={index}>★</Rating.Item>}>
                 <Rating.Item index={index} aria-label="Top">
                   ★
                 </Rating.Item>
-              ) : (
-                <Rating.Item index={index}>★</Rating.Item>
-              )
-            }
+              </Show>
+            )}
           </For>
         </Rating.Control>
       )
