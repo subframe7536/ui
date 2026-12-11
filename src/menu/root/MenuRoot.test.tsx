@@ -1212,6 +1212,131 @@ describe('<Menu.Root />', () => {
     })
   })
 
+  describe('submenu safe polygon', () => {
+    function renderSubmenuMenu(options: { keepMounted?: boolean } = {}) {
+      render(() => (
+        <Menu.Root defaultOpen>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup data-testid="menu">
+                <Menu.Item data-testid="item-1">Item 1</Menu.Item>
+                <Menu.SubmenuRoot>
+                  <Menu.SubmenuTrigger data-testid="submenu-trigger" delay={0}>
+                    Item 2
+                  </Menu.SubmenuTrigger>
+                  <Menu.Portal keepMounted={options.keepMounted}>
+                    <Menu.Positioner data-testid="submenu-positioner">
+                      <Menu.Popup data-testid="submenu">
+                        <Menu.Item>Item 2.1</Menu.Item>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+                <Menu.Item data-testid="item-3">Item 3</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+    }
+
+    it('scopes submenu safePolygon pointer events to the parent menu with keepMounted portal', () => {
+      renderSubmenuMenu({ keepMounted: true })
+
+      const menu = screen.getByTestId('menu')
+      expect(menu.style.pointerEvents).toBe('')
+
+      fireEvent.pointerEnter(screen.getByTestId('submenu-trigger'), { pointerType: 'mouse' })
+      expect(screen.getByTestId('submenu-trigger').getAttribute('aria-expanded')).toBe('true')
+
+      // Sibling items in the parent menu can't steal the hover on the way to the submenu.
+      expect(menu.style.pointerEvents).toBe('none')
+      expect(screen.getByTestId('submenu-trigger').style.pointerEvents).toBe('auto')
+      expect(screen.getByTestId('submenu-positioner').style.pointerEvents).toBe('auto')
+      expect(screen.getByTestId('item-3').style.pointerEvents).toBe('')
+    })
+
+    it('restores parent menu pointer events once the pointer reaches the submenu', () => {
+      renderSubmenuMenu()
+
+      fireEvent.pointerEnter(screen.getByTestId('submenu-trigger'), { pointerType: 'mouse' })
+      const menu = screen.getByTestId('menu')
+      expect(menu.style.pointerEvents).toBe('none')
+
+      fireEvent.mouseMove(screen.getByRole('menuitem', { name: 'Item 2.1' }))
+
+      expect(menu.style.pointerEvents).toBe('')
+      expect(screen.getByTestId('submenu')).toBeTruthy()
+    })
+
+    it('restores parent menu pointer events when the hover-opened submenu closes', () => {
+      renderSubmenuMenu()
+
+      const trigger = screen.getByTestId('submenu-trigger')
+      fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+      const menu = screen.getByTestId('menu')
+      expect(menu.style.pointerEvents).toBe('none')
+
+      fireEvent.pointerLeave(trigger, { pointerType: 'mouse' })
+
+      expect(screen.queryByTestId('submenu')).toBeNull()
+      expect(menu.style.pointerEvents).toBe('')
+      expect(trigger.style.pointerEvents).toBe('')
+    })
+
+    it('keeps parent menu pointer events blocked after the pointer leaves the submenu trigger', () => {
+      vi.useFakeTimers()
+      render(() => (
+        <Menu.Root defaultOpen>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup data-testid="menu">
+                <Menu.SubmenuRoot>
+                  <Menu.SubmenuTrigger data-testid="submenu-trigger" delay={0} closeDelay={100}>
+                    More
+                  </Menu.SubmenuTrigger>
+                  <Menu.Portal>
+                    <Menu.Positioner>
+                      <Menu.Popup data-testid="submenu">
+                        <Menu.Item>Sub item</Menu.Item>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+                <Menu.Item>Below</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))
+
+      const trigger = screen.getByTestId('submenu-trigger')
+      const menu = screen.getByTestId('menu')
+      fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+      expect(menu.style.pointerEvents).toBe('none')
+
+      // Leaving the trigger starts the trip toward the submenu; the parent stays shielded.
+      fireEvent.pointerLeave(trigger, { pointerType: 'mouse' })
+      vi.advanceTimersByTime(50)
+      expect(screen.getByTestId('submenu')).toBeTruthy()
+      expect(menu.style.pointerEvents).toBe('none')
+
+      vi.advanceTimersByTime(60)
+      flush()
+      expect(screen.queryByTestId('submenu')).toBeNull()
+      expect(menu.style.pointerEvents).toBe('')
+    })
+
+    it('does not block parent menu pointer events when the submenu opens on click', () => {
+      renderSubmenuMenu()
+
+      fireEvent.click(screen.getByTestId('submenu-trigger'))
+
+      expect(screen.getByTestId('submenu')).toBeTruthy()
+      expect(screen.getByTestId('menu').style.pointerEvents).toBe('')
+    })
+  })
+
   describe('prop: closeParentOnEsc', () => {
     it('closes only the submenu on Escape when closeParentOnEsc is false (default)', () => {
       render(() => (

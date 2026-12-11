@@ -174,6 +174,118 @@ describe('<ContextMenu.Root />', () => {
     expect(screen.getByRole('menuitem', { name: 'Top Item' })).toBeTruthy()
   })
 
+  it('keeps a hover-opened submenu open while the pointer crosses the parent menu toward it', () => {
+    render(() => (
+      <ContextMenu.Root>
+        <ContextMenu.Trigger>Area</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner data-testid="positioner">
+            <ContextMenu.Popup data-testid="menu">
+              <ContextMenu.SubmenuRoot>
+                <ContextMenu.SubmenuTrigger delay={0}>Add to Playlist</ContextMenu.SubmenuTrigger>
+                <ContextMenu.Portal>
+                  <ContextMenu.Positioner data-testid="submenu-positioner">
+                    <ContextMenu.Popup data-testid="submenu">
+                      <ContextMenu.Item>Get Up!</ContextMenu.Item>
+                      <ContextMenu.Item>New playlist</ContextMenu.Item>
+                    </ContextMenu.Popup>
+                  </ContextMenu.Positioner>
+                </ContextMenu.Portal>
+              </ContextMenu.SubmenuRoot>
+              <ContextMenu.Item>Play Next</ContextMenu.Item>
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    fireEvent.contextMenu(screen.getByText('Area'))
+    const menu = screen.getByTestId('menu')
+    const subTrigger = screen.getByRole('menuitem', { name: 'Add to Playlist' })
+    expect(menu.style.pointerEvents).toBe('')
+
+    fireEvent.pointerEnter(subTrigger, { pointerType: 'mouse' })
+    const submenu = screen.getByTestId('submenu')
+
+    // Only the parent menu is shielded; the submenu trigger and the submenu stay interactive.
+    expect(menu.style.pointerEvents).toBe('none')
+    expect(subTrigger.style.pointerEvents).toBe('auto')
+    expect(screen.getByTestId('submenu-positioner').style.pointerEvents).toBe('auto')
+
+    // Trigger above "Play Next"; the submenu opens to its right and extends downward.
+    subTrigger.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 0, y: 40, width: 100, height: 20 })
+    submenu.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 104, y: 36, width: 100, height: 120 })
+
+    // Leave through the trigger's bottom edge, heading down-right toward "New playlist".
+    fireEvent.pointerLeave(subTrigger, { pointerType: 'mouse', clientX: 95, clientY: 60 })
+
+    // The parent menu is shielded, so the browser targets its positioner rather than "Play Next".
+    const parentPositioner = screen.getByTestId('positioner')
+    fireEvent.pointerMove(parentPositioner, { pointerType: 'mouse', clientX: 97, clientY: 62 })
+    fireEvent.mouseMove(parentPositioner, { clientX: 97, clientY: 62 })
+
+    expect(screen.getByTestId('submenu')).toBe(submenu)
+    expect(menu.style.pointerEvents).toBe('none')
+    expect(
+      screen.getByRole('menuitem', { name: 'Play Next' }).hasAttribute('data-highlighted'),
+    ).toBe(false)
+
+    const newPlaylist = screen.getByRole('menuitem', { name: 'New playlist' })
+    fireEvent.pointerMove(newPlaylist, { pointerType: 'mouse', clientX: 150, clientY: 140 })
+    fireEvent.mouseMove(newPlaylist, { clientX: 150, clientY: 140 })
+
+    expect(screen.getByTestId('submenu')).toBe(submenu)
+    expect(newPlaylist.hasAttribute('data-highlighted')).toBe(true)
+    expect(menu.style.pointerEvents).toBe('')
+  })
+
+  it('closes the submenu when the pointer leaves the safe area for a parent menu item', () => {
+    render(() => (
+      <ContextMenu.Root>
+        <ContextMenu.Trigger>Area</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner data-testid="positioner">
+            <ContextMenu.Popup data-testid="menu">
+              <ContextMenu.SubmenuRoot>
+                <ContextMenu.SubmenuTrigger delay={0}>Add to Playlist</ContextMenu.SubmenuTrigger>
+                <ContextMenu.Portal>
+                  <ContextMenu.Positioner>
+                    <ContextMenu.Popup data-testid="submenu">
+                      <ContextMenu.Item>New playlist</ContextMenu.Item>
+                    </ContextMenu.Popup>
+                  </ContextMenu.Positioner>
+                </ContextMenu.Portal>
+              </ContextMenu.SubmenuRoot>
+              <ContextMenu.Item>Play Next</ContextMenu.Item>
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ))
+
+    fireEvent.contextMenu(screen.getByText('Area'))
+    const subTrigger = screen.getByRole('menuitem', { name: 'Add to Playlist' })
+    fireEvent.pointerEnter(subTrigger, { pointerType: 'mouse' })
+    subTrigger.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 0, y: 40, width: 100, height: 20 })
+    screen.getByTestId('submenu').getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 104, y: 36, width: 100, height: 120 })
+
+    // Straight down onto "Play Next", away from the submenu.
+    fireEvent.pointerLeave(subTrigger, { pointerType: 'mouse', clientX: 30, clientY: 60 })
+    const parentPositioner = screen.getByTestId('positioner')
+    fireEvent.pointerMove(parentPositioner, { pointerType: 'mouse', clientX: 30, clientY: 72 })
+
+    expect(screen.queryByTestId('submenu')).toBeNull()
+    expect(screen.getByTestId('menu').style.pointerEvents).toBe('')
+
+    const playNext = screen.getByRole('menuitem', { name: 'Play Next' })
+    fireEvent.pointerMove(playNext, { pointerType: 'mouse', clientX: 30, clientY: 74 })
+    expect(playNext.hasAttribute('data-highlighted')).toBe(true)
+  })
+
   it('stays open when pressing ArrowLeft on a top-level item', () => {
     render(() => (
       <ContextMenu.Root defaultOpen>

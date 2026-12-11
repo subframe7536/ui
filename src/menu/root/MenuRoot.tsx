@@ -561,29 +561,32 @@ export function MenuRootInternal<Payload = unknown>(
     }
   }
 
-  function containsInTree(target: EventTarget | null): boolean {
+  /**
+   * Whether `target` is inside this menu's own popup or one of its open submenus. Ancestor menus
+   * don't count, so a submenu's safe polygon keeps tracking while the pointer crosses its parent.
+   */
+  function containsInSubtree(target: EventTarget | null): boolean {
     if (!isNode(target)) {
       return false
     }
-    const popEl = untrack(popupElement)
-    if (popEl && containsComposed(popEl, target)) {
+    const elements = [
+      untrack(popupElement),
+      untrack(positionerElement),
+      ...Array.from(childSubmenus.values(), (sub) => sub.popupElement()),
+    ]
+    return elements.some((el) => el !== undefined && containsComposed(el, target))
+  }
+
+  /**
+   * Like `containsInSubtree`, but also matches anything owned by the same root, including
+   * ancestor menus.
+   */
+  function containsInTree(target: EventTarget | null): boolean {
+    if (containsInSubtree(target)) {
       return true
     }
-    const posEl = untrack(positionerElement)
-    if (posEl && containsComposed(posEl, target)) {
-      return true
-    }
-    for (const sub of childSubmenus.values()) {
-      const subPop = sub.popupElement()
-      if (subPop && containsComposed(subPop, target)) {
-        return true
-      }
-    }
-    const ownerId = findRootOwnerId(target)
-    if (ownerId && ownerId === untrack(rootId)) {
-      return true
-    }
-    return false
+    const ownerId = isNode(target) ? findRootOwnerId(target) : undefined
+    return ownerId !== undefined && ownerId === untrack(rootId)
   }
 
   const layerEntry: OverlayStackEntry = {
@@ -720,7 +723,10 @@ export function MenuRootInternal<Payload = unknown>(
   }
 
   function scheduleHoverClose(closeDelay: number, event: Event) {
-    hover.clearAll()
+    // Keep the parent menu's pointer-events block: the pointer is about to cross it on its way to
+    // the submenu, and the safe polygon below decides when to give up.
+    hover.cancelOpen()
+    hover.cancelClose()
 
     const startCloseTimer = (closeEvent: Event) => {
       const doClose = () => {
@@ -749,8 +755,14 @@ export function MenuRootInternal<Payload = unknown>(
           getAnchor: () => untrack(triggerElement),
           getFloating: () => untrack(popupElement),
           getSide: () => untrack(side),
+          // A submenu's parent menus share its root id, so only its own subtree counts as arrived.
           isInsideTarget: (target, anchor) =>
-            Boolean((isNode(target) && containsComposed(anchor, target)) || containsInTree(target)),
+            Boolean(
+              (isNode(target) && containsComposed(anchor, target)) ||
+              (untrack(parent).type === 'menu'
+                ? containsInSubtree(target)
+                : containsInTree(target)),
+            ),
           onEnterInside: cancelHoverClose,
           onExitSafeArea: startCloseTimer,
         })
@@ -760,6 +772,39 @@ export function MenuRootInternal<Payload = unknown>(
 
     startCloseTimer(event)
   }
+
+  // Like upstream's `safePolygon({ blockPointerEvents: true })` on submenu triggers: while a
+  // hover-opened submenu is open, the parent menu ignores the pointer so crossing a sibling item on
+  // the way to the submenu neither highlights it nor closes the submenu. The submenu trigger and
+  // the submenu stay interactive. The block lifts once the pointer enters the submenu, leaves the
+  // safe area, or the submenu closes.
+  createEffect(
+    () => ({
+      isOpen: open(),
+      reason: openReason(),
+      trigger: triggerElement(),
+      positioner: positionerElement(),
+      p: parent(),
+    }),
+    ({ isOpen, reason, trigger, positioner, p }) => {
+      if (!isOpen || reason !== REASONS.triggerHover || p.type !== 'menu') {
+        return
+      }
+      const scope = untrack(p.context.popupElement)
+      if (!trigger || !positioner || !scope || containsComposed(scope, positioner)) {
+        return
+      }
+      hover.blockOutsidePointerEvents({
+        scopeElement: scope,
+        triggerElement: trigger,
+        floatingElement: positioner,
+        safeSide: untrack(side),
+      })
+      return () => {
+        hover.restoreOutsidePointerEvents()
+      }
+    },
+  )
 
   function unmount() {
     setUnmountPrevented(false)
