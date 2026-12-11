@@ -706,17 +706,10 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
     item.seq = seq
     seq += 1
     const stored = item
-    if (isServer) {
-      serverItems.push(stored)
-      return () => {
-        const index = serverItems.indexOf(stored)
-        if (index >= 0) {
-          serverItems.splice(index, 1)
-        }
-      }
-    }
     let registered = false
     let disposed = false
+    // Call `onSettled` on both server and client so SolidJS reserves the same
+    // child hydration id slot in `ResizablePanel` / `ResizableHandle` owners.
     onSettled(() => {
       if (disposed) {
         return
@@ -732,6 +725,15 @@ export function ResizableRoot(props: ResizableRootProps): JSX.Element {
         }
       }
     })
+    if (isServer) {
+      serverItems.push(stored)
+      return () => {
+        const index = serverItems.indexOf(stored)
+        if (index >= 0) {
+          serverItems.splice(index, 1)
+        }
+      }
+    }
     return () => {
       disposed = true
       if (registered) {
