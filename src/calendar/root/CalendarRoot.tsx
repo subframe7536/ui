@@ -56,6 +56,7 @@ import {
   getDefaultWeekStartsOn,
   getWeekdays,
   getWeekendDays,
+  resolveCalendarLocale,
 } from '../utils/format'
 import {
   buildMonthRows,
@@ -309,10 +310,11 @@ export interface CalendarRootBaseProps extends Omit<
     | ((date: CalendarDate, eventDetails: CalendarRootChangeEventDetails) => void)
     | undefined
   /**
-   * BCP 47 locale tag used for weekday names, month/year formatting, and default week start.
+   * The locale used for weekday names, month/year formatting, and default week start.
+   * Accepts a BCP 47 tag, an `Intl.Locale`, or a list (the first entry is used).
    * @default 'en-US'
    */
-  locale?: string | undefined
+  locale?: Intl.LocalesArgument | undefined
   /**
    * Explicit "today" reference date (recommended for deterministic SSR/hydration and tests).
    */
@@ -576,7 +578,7 @@ export function CalendarRoot(props: CalendarRootProps): JSX.Element {
   const mode = (): CalendarSelectionMode => props.mode ?? 'single'
   const minView = (): CalendarView => props.minView ?? 'day'
   const maxView = (): CalendarView => props.maxView ?? 'year'
-  const locale = (): string => props.locale ?? 'en-US'
+  const locale = (): string => resolveCalendarLocale(props.locale, 'en-US')
   const disabled = (): boolean => Boolean(props.disabled || field.disabled())
   const readOnly = (): boolean => Boolean(props.readOnly)
   const fixedWeeks = (): boolean => Boolean(props.fixedWeeks)

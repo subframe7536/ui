@@ -24,6 +24,19 @@ const WEEKDAY_SHORT_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'short', ti
 const WEEKDAY_NARROW_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'narrow', timeZone: 'UTC' }
 const WEEKDAY_LONG_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'long', timeZone: 'UTC' }
 
+/**
+ * Resolves a `locale` prop to the single BCP 47 tag the calendar formats with. An `Intl.Locale`
+ * uses its tag and a list uses its first entry, so server and client resolve the same tag
+ * without depending on runtime locale negotiation.
+ */
+export function resolveCalendarLocale(locale: Intl.LocalesArgument, fallback: string): string {
+  const first = Array.isArray(locale) ? locale[0] : locale
+  if (first === undefined || first === null) {
+    return fallback
+  }
+  return typeof first === 'string' ? first : first.toString()
+}
+
 function getCachedFormatter(
   locale: string,
   kind: string,

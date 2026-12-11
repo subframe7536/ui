@@ -774,6 +774,20 @@ describe('calendar', () => {
       expect(overrideFirstHeader.getAttribute('abbr')).toBe('Monday')
     })
 
+    it('accepts an Intl.Locale or a locale list, using the first entry of a list', () => {
+      const { container: objectContainer } = render(() => (
+        <FullCalendar locale={new Intl.Locale('fr-FR')} />
+      ))
+      expect(
+        objectContainer.querySelector('thead th')!.getAttribute('abbr')?.toLowerCase(),
+      ).toContain('lundi')
+
+      const { container: listContainer } = render(() => (
+        <FullCalendar locale={['de-DE', 'en-US']} />
+      ))
+      expect(listContainer.querySelector('thead th')!.getAttribute('abbr')).toBe('Montag')
+    })
+
     it('mirrors ArrowLeft and ArrowRight in RTL direction', async () => {
       const { container } = render(() => (
         <DirectionProvider direction="rtl">
