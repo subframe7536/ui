@@ -77,6 +77,7 @@ export const DOCS_NAV: ReadonlyArray<NavSection> = [
       { title: 'Rating', href: '/components/rating', badge: 'Preview' },
       { title: 'Resizable', href: '/components/resizable', badge: 'Preview' },
       { title: 'Scroll Area', href: '/components/scroll-area' },
+      { title: 'Segmented Control', href: '/components/segmented-control', badge: 'Preview' },
       { title: 'Select', href: '/components/select' },
       { title: 'Separator', href: '/components/separator' },
       { title: 'Slider', href: '/components/slider' },
