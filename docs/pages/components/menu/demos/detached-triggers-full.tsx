@@ -49,7 +49,7 @@ export function DetachedTriggersFullMenuDemo(): JSX.Element {
       </Menu.Trigger>
 
       <Menu.Root handle={demoMenu} modal={false}>
-        {({ payload }) => (
+        {(ctx) => (
           <Menu.Portal>
             <Menu.Positioner
               sideOffset={8}
@@ -58,7 +58,7 @@ export function DetachedTriggersFullMenuDemo(): JSX.Element {
             >
               <Menu.Popup class="relative h-(--popup-height,auto) w-(--popup-width,auto) py-1 origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-none transition-[width,height,opacity,scale] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:scale-90 data-[starting-style]:opacity-0 data-[ending-style]:scale-90 data-[ending-style]:opacity-0 data-[instant]:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
                 <Menu.Viewport class="relative h-full w-full overflow-clip p-0 [&_[data-current]]:w-(--popup-width) [&_[data-current]]:translate-x-0 [&_[data-current]]:opacity-100 [&_[data-current]]:transition-[translate,opacity] [&_[data-current]]:duration-[350ms,175ms] [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-1/2 data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0 data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-1/2 data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0 [&_[data-previous]]:w-(--popup-width) [&_[data-previous]]:translate-x-0 [&_[data-previous]]:opacity-100 [&_[data-previous]]:transition-[translate,opacity] [&_[data-previous]]:duration-[350ms,175ms] [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-1/2 data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0 data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-1/2 data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:opacity-0">
-                  <Show when={payload}>
+                  <Show when={ctx.payload}>
                     {(key) => (
                       <For each={MENUS[key()].groups}>
                         {(group, groupIndex) => (

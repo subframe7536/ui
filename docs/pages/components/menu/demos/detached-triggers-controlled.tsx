@@ -85,11 +85,11 @@ export function DetachedTriggersControlledMenuDemo(): JSX.Element {
         triggerId={activeTrigger()}
         onOpenChange={handleOpenChange}
       >
-        {({ payload }) => (
+        {(ctx) => (
           <Menu.Portal>
             <Menu.Positioner sideOffset={8} align="start" class="outline-hidden">
               <Menu.Popup class={popupClass}>
-                <Show when={payload}>
+                <Show when={ctx.payload}>
                   {(key) => (
                     <For each={MENUS[key()]}>
                       {(item) => (

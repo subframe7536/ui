@@ -201,6 +201,7 @@ const projectMenu = Menu.createHandle()
 Menus can render different content depending on which trigger opened them.
 Pass a `payload` prop to each `<Menu.Trigger>` and read it via a function child on `<Menu.Root>`.
 Provide a type argument to `createHandle()` to strongly type the payload.
+Read `ctx.payload` where you use it rather than destructuring it: the function runs once, so switching triggers updates the content in place and the popup moves from one trigger to the next.
 
 ```tsx title="Detached triggers with payload"
 const menus = {
@@ -224,12 +225,12 @@ const demoMenu = Menu.createHandle<{ items: string[] }>()
 </Menu.Trigger>
 
 <Menu.Root handle={demoMenu}>
-  {({ payload }) => ( // @highlight-text "payload"
+  {(ctx) => (
     <Menu.Portal>
       <Menu.Positioner>
         <Menu.Popup>
           <Menu.Viewport>
-            <For each={payload?.items ?? []}> {/* @highlight-text "payload" */}
+            <For each={ctx.payload?.items ?? []}> {/* @highlight-text "payload" */}
               {(item) => <Menu.Item>{item}</Menu.Item>}
             </For>
           </Menu.Viewport>
