@@ -1,8 +1,10 @@
 import type { JSX } from '@solidjs/web'
-import { createMemo, omit } from 'solid-js'
+import { createMemo, omit, untrack } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
+import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
+import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { useLabelableContext, useLabelableId } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -81,7 +83,21 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     },
   })
 
-  const rest = omit(props, 'nativeButton', 'disabled', 'ref', 'id', 'onClick', 'onKeyDown', 'role')
+  const field = useFieldRootContext()
+  const setFieldFocused = useSetFieldFocused(disabled, ctx.triggerElement)
+
+  const rest = omit(
+    props,
+    'nativeButton',
+    'disabled',
+    'ref',
+    'id',
+    'onClick',
+    'onKeyDown',
+    'onFocus',
+    'onBlur',
+    'role',
+  )
 
   return (
     <Render
@@ -137,6 +153,22 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
         }
         if (!ctx.open() && !ctx.multiple() && !ctx.readOnly()) {
           closedTypeahead.handleKeyDown(event)
+        }
+      })}
+      onFocus={composeHandlers(props.onFocus, () => {
+        setFieldFocused(true)
+      })}
+      onBlur={composeHandlers(props.onBlur, (event) => {
+        // Focus moving into the popup is not a blur of the field.
+        const related = event.relatedTarget
+        const positioner = untrack(ctx.positionerElement)
+        if (positioner && isNode(related) && containsComposed(positioner, related)) {
+          return
+        }
+        field.setTouched(true)
+        setFieldFocused(false)
+        if (untrack(field.validationMode) === 'onBlur') {
+          void field.validation.commit(untrack(ctx.value))
         }
       })}
     />

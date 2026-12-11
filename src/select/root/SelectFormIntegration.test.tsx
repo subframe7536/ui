@@ -66,6 +66,38 @@ describe('<Select.Root /> x <Field.Root /> x <Form />', () => {
     expect(trigger.disabled).toBe(true)
   })
 
+  it('reports focus and touched state to Field.Root and validates on blur', () => {
+    render(() => (
+      <Field.Root
+        data-testid="field"
+        validationMode="onBlur"
+        validate={(value) => (value ? null : 'Pick a fruit')}
+      >
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value />
+          </Select.Trigger>
+        </Select.Root>
+      </Field.Root>
+    ))
+
+    const field = screen.getByTestId('field')
+    const trigger = screen.getByTestId('trigger')
+    expect(field.hasAttribute('data-focused')).toBe(false)
+    expect(field.hasAttribute('data-touched')).toBe(false)
+
+    trigger.focus()
+    fireEvent.focus(trigger)
+    expect(field.hasAttribute('data-focused')).toBe(true)
+
+    trigger.blur()
+    fireEvent.blur(trigger)
+    flush()
+    expect(field.hasAttribute('data-focused')).toBe(false)
+    expect(field.hasAttribute('data-touched')).toBe(true)
+    expect(field.hasAttribute('data-invalid')).toBe(true)
+  })
+
   it('labels the trigger with Field.Label', () => {
     render(() => (
       <Field.Root>
