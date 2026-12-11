@@ -776,7 +776,9 @@ export function MenuRootInternal<Payload = unknown>(
     },
   )
 
-  // Sync controlled/initial triggerId with registered triggers
+  // Sync controlled/initial triggerId with registered triggers. This stays an effect rather than
+  // a writable derivation: `setTriggerElement` derives `activationDirection` from the previous
+  // trigger, and a derived reset would clobber the payload `setOpen` writes in the same batch.
   createEffect(
     () => {
       const handle = props.handle
