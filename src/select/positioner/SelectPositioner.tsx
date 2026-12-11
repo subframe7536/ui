@@ -1,13 +1,14 @@
 import { platform } from '@floating-ui/dom'
 import type { ClientRectObject, ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 
 import { useOptionalDirectionContext } from '../../internals/direction-context'
 import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { attachEventListener } from '../../internals/event-listener'
 import { useFloatingPosition } from '../../internals/overlay/floating'
+import { InternalBackdrop } from '../../internals/overlay/internal-backdrop'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
@@ -494,18 +495,23 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
   )
 
   return (
-    <Render
-      defaultTag="div"
-      state={state}
-      role="presentation"
-      {...ctx.transition.dataAttrs}
-      data-side={renderedSide()}
-      data-align={ctx.align()}
-      data-instant={ctx.instant()}
-      {...rest}
-      ref={[props.ref, positionerRef, (node) => setEl(node)]}
-      baseStyle={baseStyle()}
-    />
+    <>
+      <Show when={ctx.mounted() && ctx.modal()}>
+        <InternalBackdrop inert={!ctx.open()} cutout={ctx.triggerElement()} />
+      </Show>
+      <Render
+        defaultTag="div"
+        state={state}
+        role="presentation"
+        {...ctx.transition.dataAttrs}
+        data-side={renderedSide()}
+        data-align={ctx.align()}
+        data-instant={ctx.instant()}
+        {...rest}
+        ref={[props.ref, positionerRef, (node) => setEl(node)]}
+        baseStyle={baseStyle()}
+      />
+    </>
   )
 }
 

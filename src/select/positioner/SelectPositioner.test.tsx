@@ -377,3 +377,42 @@ describe('select.Positioner', () => {
     customAnchor.remove()
   })
 })
+
+describe('select internal backdrop', () => {
+  it('renders a backdrop before the positioner unless modal is false', () => {
+    const view = render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner data-testid="positioner">
+            <Select.Popup>
+              <Select.Item value="a">A</Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+    const backdrop = screen.getByTestId('positioner').previousElementSibling as HTMLElement
+    expect(backdrop.hasAttribute('data-base-ui-inert')).toBe(true)
+    expect(backdrop.getAttribute('role')).toBe('presentation')
+    view.unmount()
+
+    render(() => (
+      <Select.Root defaultOpen modal={false}>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner data-testid="positioner">
+            <Select.Popup>
+              <Select.Item value="a">A</Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+    expect(screen.getByTestId('positioner').previousElementSibling).toBeNull()
+  })
+})
