@@ -179,7 +179,10 @@ export function SelectPositioner(props: SelectPositionerProps): JSX.Element {
     }
   })
 
-  const alignItemWithTriggerActive = createMemo(() => ctx.mounted() && controlledAlign())
+  // Touch opens use regular anchored positioning: a finger covers the aligned item text.
+  const alignItemWithTriggerActive = createMemo(
+    () => ctx.mounted() && controlledAlign() && ctx.openMethod() !== 'touch',
+  )
 
   createEffect(alignItemWithTriggerActive, (active) => {
     ctx.setAlignItemWithTriggerActive(active)

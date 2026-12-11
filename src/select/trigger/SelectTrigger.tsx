@@ -96,6 +96,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     'onKeyDown',
     'onFocus',
     'onBlur',
+    'onPointerDown',
     'role',
   )
 
@@ -144,6 +145,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
         ) {
           event.preventDefault()
           if (!ctx.open()) {
+            ctx.setOpenMethod('')
             ctx.setOpen(
               true,
               createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget as Element),
@@ -153,6 +155,11 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
         }
         if (!ctx.open() && !ctx.multiple() && !ctx.readOnly()) {
           closedTypeahead.handleKeyDown(event)
+        }
+      })}
+      onPointerDown={composeHandlers(props.onPointerDown, (event) => {
+        if (!untrack(ctx.open)) {
+          ctx.setOpenMethod(event.pointerType)
         }
       })}
       onFocus={composeHandlers(props.onFocus, () => {

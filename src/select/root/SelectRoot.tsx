@@ -268,6 +268,12 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
 
   const mounted = createMemo(() => transition.mounted() || unmountPrevented())
 
+  // The pointer type that opened the popup (`'touch'`, `'mouse'`, `''` for keyboard or virtual).
+  // Held through the exit animation and reset once the popup unmounts.
+  const [openMethod, setOpenMethod] = createSignal<string | null>((prev) =>
+    mounted() ? (prev ?? null) : null,
+  )
+
   const defaultListId = createId(() => (props.id ? `${props.id}-list` : undefined), 'select-list')
   const [listId, setListId] = createSignal(() => defaultListId())
   const [labelId, setLabelId] = createSignal<string | undefined>(undefined)
@@ -690,6 +696,8 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     align,
     setAlign,
     alignItemWithTriggerActive,
+    openMethod,
+    setOpenMethod: (method) => setOpenMethod(() => method),
     setAlignItemWithTriggerActive,
     instant: () => undefined,
     filter: filterContextValue,

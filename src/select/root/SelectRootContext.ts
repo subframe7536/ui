@@ -110,6 +110,12 @@ export interface SelectContextValue {
   align: Accessor<Align>
   setAlign: (align: Align) => void
   alignItemWithTriggerActive: Accessor<boolean>
+  /**
+   * The pointer type that opened the popup, or `''` for keyboard and virtual opens.
+   * `null` while closed.
+   */
+  openMethod: Accessor<string | null>
+  setOpenMethod: (method: string) => void
   setAlignItemWithTriggerActive: (active: boolean) => void
   instant: Accessor<'click' | 'dismiss' | undefined>
   filter: SelectFilterContextValue | null

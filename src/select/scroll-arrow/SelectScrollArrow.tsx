@@ -5,14 +5,29 @@ import { attachEventListener } from '../../internals/event-listener'
 import { composeHandlers } from '../../internals/events'
 import { Render } from '../../internals/render'
 import { createTimeout } from '../../internals/timeout-manager'
+import { createTransitionStatus } from '../../internals/transition-status'
+import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
 
 export interface SelectScrollArrowState extends Record<string, unknown> {
+  /**
+   * The direction of the element.
+   */
   direction: 'up' | 'down'
+  /**
+   * Whether the element is visible.
+   */
   visible: boolean
+  /**
+   * The side of the anchor the component is placed on.
+   */
   side: Side
   align: Align
+  /**
+   * The transition status of the component.
+   */
+  transitionStatus: TransitionStatus
 }
 
 export interface SelectScrollArrowProps extends BaseUIComponentProps<
@@ -39,7 +54,10 @@ const SCROLL_INTERVAL_MS = 40
 export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.Element {
   const ctx = useSelectContext()
   const [scrollable, setScrollable] = createSignal(false)
-  const visible = (): boolean => ctx.open() && scrollable()
+  const [arrowEl, setArrowEl] = createSignal<HTMLElement>()
+  // Scroll arrows are hover-only, so they stay hidden when the popup was opened by touch.
+  const visible = (): boolean => ctx.open() && scrollable() && ctx.openMethod() !== 'touch'
+  const transition = createTransitionStatus({ open: visible, element: arrowEl })
 
   const scrollTimeout = createTimeout()
   let lastPointerX: number | undefined
@@ -141,9 +159,12 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
     },
   )
 
-  const shouldRender = () => Boolean(props.keepMounted) || visible()
+  const shouldRender = () => Boolean(props.keepMounted) || transition.mounted()
 
   const state: SelectScrollArrowState = {
+    get transitionStatus() {
+      return transition.transitionStatus()
+    },
     get direction() {
       return props.direction
     },
@@ -158,7 +179,15 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
     },
   }
 
-  const rest = omit(props, 'direction', 'keepMounted', 'children', 'onMouseMove', 'onPointerLeave')
+  const rest = omit(
+    props,
+    'ref',
+    'direction',
+    'keepMounted',
+    'children',
+    'onMouseMove',
+    'onPointerLeave',
+  )
 
   return (
     <Show when={shouldRender()}>
@@ -170,7 +199,10 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
         data-visible={visible()}
         data-side={ctx.side()}
         data-align={ctx.align()}
+        data-starting-style={transition.transitionStatus() === 'starting'}
+        data-ending-style={transition.transitionStatus() === 'ending'}
         {...rest}
+        ref={[props.ref, (node: HTMLElement) => setArrowEl(node)]}
         baseStyle={{
           position: 'absolute',
         }}

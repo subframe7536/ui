@@ -362,6 +362,116 @@ describe('select.ScrollArrow', () => {
     expect(onPointerLeave).toHaveBeenCalledTimes(1)
   })
 
+  it('stays hidden when the popup was opened by touch and shows for a mouse open', () => {
+    function renderSelect() {
+      return render(() => (
+        <Select.Root>
+          <Select.Trigger data-testid="trigger">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner data-testid="positioner">
+              <Select.Popup>
+                <Select.List
+                  ref={(el) =>
+                    mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 0 })
+                  }
+                >
+                  <Select.Item value="a">Alpha</Select.Item>
+                </Select.List>
+                <Select.ScrollDownArrow data-testid="down-arrow" />
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      ))
+    }
+
+    const touch = renderSelect()
+    fireEvent.pointerDown(screen.getByTestId('trigger'), { pointerType: 'touch' })
+    fireEvent.click(screen.getByTestId('trigger'))
+    flush()
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    expect(screen.queryByTestId('down-arrow')).toBeNull()
+    // Touch opens skip alignItemWithTrigger and use regular anchored positioning.
+    expect(screen.getByTestId('positioner').getAttribute('data-side')).not.toBe('none')
+    touch.unmount()
+
+    renderSelect()
+    fireEvent.pointerDown(screen.getByTestId('trigger'), { pointerType: 'mouse' })
+    fireEvent.click(screen.getByTestId('trigger'))
+    flush()
+    expect(screen.getByTestId('down-arrow')).toBeTruthy()
+    expect(screen.getByTestId('positioner').getAttribute('data-side')).toBe('none')
+  })
+
+  it('plays an exit animation with data-ending-style before unmounting', async () => {
+    let resolveAnimation!: () => void
+    const finished = new Promise<Animation>((resolve) => {
+      resolveAnimation = () => resolve({} as Animation)
+    })
+    let rafCallback: FrameRequestCallback | undefined
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      rafCallback = cb
+      return 1
+    })
+
+    render(() => (
+      <Select.Root defaultOpen>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.List
+                data-testid="list"
+                ref={(el) =>
+                  mockScrollMetrics(el, { scrollHeight: 300, clientHeight: 100, scrollTop: 0 })
+                }
+              >
+                <Select.Item value="a">Alpha</Select.Item>
+              </Select.List>
+              <Select.ScrollDownArrow
+                data-testid="down-arrow"
+                class={(s) => `status-${s.transitionStatus}`}
+                ref={(el) => {
+                  el.getAnimations = () => [
+                    {
+                      finished,
+                      effect: { getComputedTiming: () => ({ duration: 100 }) },
+                    } as unknown as Animation,
+                  ]
+                }}
+              />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ))
+
+    const arrow = screen.getByTestId('down-arrow')
+    const list = screen.getByTestId('list')
+
+    list.scrollTop = 200
+    fireEvent.scroll(list)
+    flush()
+
+    // Still mounted while the exit animation runs.
+    expect(screen.getByTestId('down-arrow')).toBe(arrow)
+    expect(arrow.hasAttribute('data-ending-style')).toBe(true)
+    expect(arrow.className).toBe('status-ending')
+
+    rafCallback?.(16)
+    resolveAnimation()
+    await Promise.resolve()
+    await Promise.resolve()
+    flush()
+
+    expect(screen.queryByTestId('down-arrow')).toBeNull()
+    vi.restoreAllMocks()
+  })
+
   it('stops auto-scrolling and resets visibility when the select closes', () => {
     vi.useFakeTimers()
     const [open, setOpen] = createSignal(true)
