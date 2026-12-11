@@ -1,1 +1,0 @@
-import{Q as e}from"./base-Bjfm4Dkq.js";import{Fr as t}from"./DocsLayout-BZijVZD-.js";var[n,r]=t(`ToolbarRoot`);function i(t,n,i){let a=r(),o={element:()=>t()??void 0,disabled:n};return e(t,e=>{if(e)return a.registerItem(o)}),{compositeItem:o,tabIndex:()=>{let e=i();return typeof e==`number`||typeof e==`string`?e:a.getItemTabIndex(o)}}}export{i as n,r,n as t};
