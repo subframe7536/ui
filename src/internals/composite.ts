@@ -160,10 +160,12 @@ function isItemDisabled(item: CompositeItem | undefined): boolean {
 export function findBoundaryEnabledIndex<T extends CompositeItem>(
   items: ReadonlyArray<T>,
   fromEnd = false,
+  skipDisabled = true,
 ): number {
+  const isSkipped = (item: T | undefined): boolean => skipDisabled && isItemDisabled(item)
   if (fromEnd) {
     for (let i = items.length - 1; i >= 0; i -= 1) {
-      if (!isItemDisabled(items[i])) {
+      if (!isSkipped(items[i])) {
         return i
       }
     }
@@ -171,7 +173,7 @@ export function findBoundaryEnabledIndex<T extends CompositeItem>(
   }
 
   for (let i = 0; i < items.length; i += 1) {
-    if (!isItemDisabled(items[i])) {
+    if (!isSkipped(items[i])) {
       return i
     }
   }
@@ -183,7 +185,9 @@ export function findNextEnabledIndex<T extends CompositeItem>(
   currentIndex: number,
   step: number,
   loop = true,
+  skipDisabled = true,
 ): number {
+  const isSkipped = (item: T | undefined): boolean => skipDisabled && isItemDisabled(item)
   const count = items.length
   if (count === 0 || step === 0) {
     return -1
@@ -194,7 +198,7 @@ export function findNextEnabledIndex<T extends CompositeItem>(
 
   let index = currentIndex
   if (index < 0 || index >= count) {
-    return findBoundaryEnabledIndex(items, direction < 0)
+    return findBoundaryEnabledIndex(items, direction < 0, skipDisabled)
   }
 
   for (let attempt = 0; attempt < count; attempt += 1) {
@@ -204,7 +208,7 @@ export function findNextEnabledIndex<T extends CompositeItem>(
     if (next < 0 || next >= count) {
       if (!loop) {
         if (magnitude > 1 && attempt === 0) {
-          return findBoundaryEnabledIndex(items, direction > 0)
+          return findBoundaryEnabledIndex(items, direction > 0, skipDisabled)
         }
         return -1
       }
@@ -212,7 +216,7 @@ export function findNextEnabledIndex<T extends CompositeItem>(
     }
 
     index = next
-    if (!isItemDisabled(items[index])) {
+    if (!isSkipped(items[index])) {
       return index
     }
   }
@@ -224,11 +228,17 @@ export interface HighlightListItemOptions<T extends CompositeItem> {
   onHighlight: (item: T, index: number) => void
   scrollContainer?: HTMLElement | undefined
   focusItem?: boolean
+  /**
+   * Whether a disabled item can be highlighted, as in Select where keyboard navigation reaches
+   * disabled options that still cannot be selected.
+   * @default false
+   */
+  allowDisabled?: boolean
 }
 
 /**
- * Highlights an enabled list item at `index`, optionally focusing and scrolling it into view within
- * `scrollContainer`.
+ * Highlights the list item at `index` (an enabled one unless `allowDisabled` is set), optionally
+ * focusing and scrolling it into view within `scrollContainer`.
  */
 export function highlightListItemByIndex<T extends CompositeItem>(
   items: ReadonlyArray<T>,
@@ -236,7 +246,7 @@ export function highlightListItemByIndex<T extends CompositeItem>(
   options: HighlightListItemOptions<T>,
 ): boolean {
   const item = items[index]
-  if (!item || isItemDisabled(item)) {
+  if (!item || (!options.allowDisabled && isItemDisabled(item))) {
     return false
   }
   options.onHighlight(item, index)
