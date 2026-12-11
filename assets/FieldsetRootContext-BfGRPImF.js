@@ -1,0 +1,1 @@
+import{Fr as e}from"./DocsLayout-BpCgQRJS.js";var[t,n]=e(`FieldsetRoot`);export{n,t};

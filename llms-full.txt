@@ -2417,7 +2417,7 @@ export function BasicAutocompleteDemo(): JSX.Element {
                 No tags found.
               </div>
             </Autocomplete.Empty>
-            <Autocomplete.List class="outline-0 overflow-y-auto scroll-py-[0.25rem] py-1 overscroll-contain max-h-[min(22.5rem,var(--available-height))] data-[empty]:p-0">
+            <Autocomplete.List class="outline-0 overflow-y-auto scroll-py-[0.25rem] overscroll-contain max-h-[min(22.5rem,var(--available-height))] data-[empty]:p-0">
               {(tag: Tag) => (
                 <Autocomplete.Item
                   class="flex cursor-default items-center gap-2 py-2 pr-2 pl-2 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:content-[''] data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-0 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
@@ -7042,6 +7042,7 @@ Renders a `<div>` element with `role="region"` and `aria-roledescription="carous
 | pauseOnHover | `boolean` | `true` | Whether hovering over the carousel pauses autoplay. |
 | pauseOnFocus | `boolean` | `true` | Whether focus inside the carousel pauses autoplay. |
 | actionsRef | `((actions: CarouselRootActions) => void)` | - | A ref to imperative actions for controlling the carousel programmatically. |
+| getItemAriaLabel | `((index: number, count: number) => string)` | `(index, count) => `${index + 1} of ${count}`` | Accepts a function which returns a string value that provides a user-friendly name for each slide, such as a localized "Slide 2 of 5". Receives the 0-based slide index and the slide count. An `aria-label` on an individual `Carousel.Item` takes precedence. |
 | class | `ClassValue \| ((state: CarouselRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: CarouselRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, CarouselRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -13537,10 +13538,6 @@ Renders an `<input>` element.
 | onValueChange | `((value: string, eventDetails: Input.ChangeEventDetails) => void)` | - | Callback fired when the `value` changes. Use when controlled. |
 | defaultValue | `ElementPropsOf<'input'>['value']` | - | The default value of the input. Use when uncontrolled. |
 | value | `ElementPropsOf<'input'>['value']` | - | The value of the input. Use when controlled. |
-| onInput | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<InputEvent>>` | - | - |
-| onChange | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<Event>>` | - | - |
-| onFocus | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |
-| onBlur | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |
 | class | `ClassValue \| ((state: InputState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: InputState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, InputState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -15358,6 +15355,7 @@ const projectMenu = Menu.createHandle()
 Menus can render different content depending on which trigger opened them.
 Pass a `payload` prop to each `<Menu.Trigger>` and read it via a function child on `<Menu.Root>`.
 Provide a type argument to `createHandle()` to strongly type the payload.
+Read `ctx.payload` where you use it rather than destructuring it: the function runs once, so switching triggers updates the content in place and the popup moves from one trigger to the next.
 
 ```tsx title="Detached triggers with payload"
 const menus = {
@@ -15376,12 +15374,12 @@ const demoMenu = Menu.createHandle<{ items: string[] }>()
 </Menu.Trigger>
 
 <Menu.Root handle={demoMenu}>
-  {({ payload }) => (
+  {(ctx) => (
     <Menu.Portal>
       <Menu.Positioner>
         <Menu.Popup>
           <Menu.Viewport>
-            <For each={payload?.items ?? []}>
+            <For each={ctx.payload?.items ?? []}>
               {(item) => <Menu.Item>{item}</Menu.Item>}
             </For>
           </Menu.Viewport>
@@ -15486,11 +15484,11 @@ export function DetachedTriggersControlledMenuDemo(): JSX.Element {
         triggerId={activeTrigger()}
         onOpenChange={handleOpenChange}
       >
-        {({ payload }) => (
+        {(ctx) => (
           <Menu.Portal>
             <Menu.Positioner sideOffset={8} align="start" class="outline-hidden">
               <Menu.Popup class={popupClass}>
-                <Show when={payload}>
+                <Show when={ctx.payload}>
                   {(key) => (
                     <For each={MENUS[key()]}>
                       {(item) => (
@@ -15652,7 +15650,7 @@ export function DetachedTriggersFullMenuDemo(): JSX.Element {
       </Menu.Trigger>
 
       <Menu.Root handle={demoMenu} modal={false}>
-        {({ payload }) => (
+        {(ctx) => (
           <Menu.Portal>
             <Menu.Positioner
               sideOffset={8}
@@ -15660,8 +15658,8 @@ export function DetachedTriggersFullMenuDemo(): JSX.Element {
               class="outline-none h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom,transform] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-[instant]:transition-none"
             >
               <Menu.Popup class="relative h-(--popup-height,auto) w-(--popup-width,auto) py-1 origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-none transition-[width,height,opacity,scale] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:scale-90 data-[starting-style]:opacity-0 data-[ending-style]:scale-90 data-[ending-style]:opacity-0 data-[instant]:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-                <Menu.Viewport class="relative h-full w-full overflow-clip p-0 [&_[data-current]]:w-(--popup-width) [&_[data-current]]:translate-x-0 [&_[data-current]]:opacity-100 [&_[data-current]]:transition-[translate,opacity] [&_[data-current]]:duration-[350ms,175ms] [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-1/2 data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0 data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-1/2 data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0 [&_[data-previous]]:w-(--popup-width) [&_[data-previous]]:translate-x-0 [&_[data-previous]]:opacity-100 [&_[data-previous]]:transition-[translate,opacity] [&_[data-previous]]:duration-[350ms,175ms] [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-1/2 data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0 data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-1/2 data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:opacity-0">
-                  <Show when={payload}>
+                <Menu.Viewport class="relative h-full w-full overflow-clip p-0 [&_[data-current]]:w-(--popup-width) [&_[data-current]]:translate-x-0 [&_[data-current]]:opacity-100 [&_[data-current]]:transition-[translate,opacity] [&_[data-current]]:duration-[350ms,175ms] [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:-translate-x-1/2 [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:opacity-0 [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:translate-x-1/2 [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:opacity-0 [&_[data-previous]]:w-(--popup-width) [&_[data-previous]]:translate-x-0 [&_[data-previous]]:opacity-100 [&_[data-previous]]:transition-[translate,opacity] [&_[data-previous]]:duration-[350ms,175ms] [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:translate-x-1/2 [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:opacity-0 [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:-translate-x-1/2 [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:opacity-0">
+                  <Show when={ctx.payload}>
                     {(key) => (
                       <For each={MENUS[key()].groups}>
                         {(group, groupIndex) => (
@@ -16135,7 +16133,7 @@ Doesn't render its own HTML element.
 | triggerId | `string \| null` | - | ID of the trigger that the menu is associated with. This is useful in conjunction with the `open` prop to create a controlled menu. |
 | defaultTriggerId | `string \| null` | - | ID of the trigger that the menu is associated with. This is useful in conjunction with the `defaultOpen` prop to create an initially open menu. |
 | handle | `MenuHandle<Payload>` | - | A handle to associate the menu with a trigger. If specified, allows external triggers to control the menu's open state. |
-| children | `JSX.Element \| ((props: { payload: Payload }) => JSX.Element)` | - | The content of the menu. This can be a regular JSX node or a render function that receives `{ payload }` of the active trigger. |
+| children | `JSX.Element \| ((props: { payload: Payload }) => JSX.Element)` | - | The content of the menu. This can be a regular JSX node or a render function that receives `{ payload }` of the active trigger. The function runs once and `payload` is reactive, so read it where it's used instead of destructuring it. |
 
 ##### Trigger
 
@@ -19818,10 +19816,6 @@ history.
 | onValueChange | `((value: string, eventDetails: Input.ChangeEventDetails) => void)` | - | Callback fired when the `value` changes. Use when controlled. |
 | defaultValue | `ElementPropsOf<'input'>['value']` | - | The default value of the input. Use when uncontrolled. |
 | value | `ElementPropsOf<'input'>['value']` | - | The value of the input. Use when controlled. |
-| onInput | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<InputEvent>>` | - | - |
-| onChange | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<Event>>` | - | - |
-| onFocus | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |
-| onBlur | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |
 | id | `string` | - | The id of the input element. The toggle's `aria-controls` follows it once the input mounts. To point it at the input in server-rendered markup, set `id` on `PasswordField.Root` instead. Inside a Field, the Field's id is used until hydration. |
 | autoComplete | `InputProps['autocomplete']` | `'current-password'` | The browser autofill hint for the input. Use `'new-password'` on sign-up or change-password forms so browsers and password managers offer to generate one. While the password is revealed, the input renders `autocomplete="off"` instead. Set it here rather than on a `render` element, whose props take precedence. |
 | class | `ClassValue \| ((state: PasswordFieldInputState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
@@ -20530,20 +20524,20 @@ export function PopoverDetachedTriggersFullDemo(): JSX.Element {
                     [&_[data-current]]:transition-[translate,opacity]
                     [&_[data-current]]:duration-[350ms,175ms]
                     [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)]
-                    data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-1/2
-                    data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0
-                    data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-1/2
-                    data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:-translate-x-1/2
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:opacity-0
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:translate-x-1/2
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:opacity-0
                     [&_[data-previous]]:w-[calc(var(--popup-width)-1rem)]
                     [&_[data-previous]]:translate-x-0
                     [&_[data-previous]]:opacity-100
                     [&_[data-previous]]:transition-[translate,opacity]
                     [&_[data-previous]]:duration-[350ms,175ms]
                     [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)]
-                    data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-1/2
-                    data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0
-                    data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-1/2
-                    data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:opacity-0`}
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:translate-x-1/2
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:opacity-0
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:-translate-x-1/2
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:opacity-0`}
                 >
                   {ctx.payload?.()}
                 </Popover.Viewport>
@@ -21438,7 +21432,7 @@ export function PreviewCardDetachedTriggersFullDemo() {
               <PreviewCard.Popup class="relative h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) border border-neutral-950 bg-white text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 transition-[width,height,opacity,transform] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:[transform:scale(0.98)] data-[ending-style]:opacity-0 data-[starting-style]:[transform:scale(0.98)] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
                 <PreviewCard.Arrow class="relative block h-1.5 w-3 overflow-clip data-[side=bottom]:top-[-6px] data-[side=left]:right-[-9px] data-[side=left]:rotate-90 data-[side=right]:left-[-9px] data-[side=right]:-rotate-90 data-[side=top]:bottom-[-6px] data-[side=top]:rotate-180 before:absolute before:bottom-0 before:left-1/2 before:h-[calc(6px*sqrt(2))] before:w-[calc(6px*sqrt(2))] before:border before:border-neutral-950 before:bg-white before:content-[''] before:[transform:translate(-50%,50%)_rotate(45deg)] dark:before:border-white dark:before:bg-neutral-950" />
 
-                <PreviewCard.Viewport class="relative overflow-clip w-full h-full [&_[data-previous]]:w-(--popup-width) [&_[data-previous]]:translate-x-0 [&_[data-previous]]:opacity-100 [&_[data-previous]]:transition-[translate,opacity] [&_[data-previous]]:duration-[350ms,175ms] [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_[data-current]]:w-(--popup-width) [&_[data-current]]:translate-x-0 [&_[data-current]]:opacity-100 [&_[data-current]]:transition-[translate,opacity] [&_[data-current]]:duration-[350ms,175ms] [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-[30%] data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0 data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-[30%] data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0 data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-[30%] data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0 data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-[30%] data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:opacity-0">
+                <PreviewCard.Viewport class="relative overflow-clip w-full h-full [&_[data-previous]]:w-(--popup-width) [&_[data-previous]]:translate-x-0 [&_[data-previous]]:opacity-100 [&_[data-previous]]:transition-[translate,opacity] [&_[data-previous]]:duration-[350ms,175ms] [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_[data-current]]:w-(--popup-width) [&_[data-current]]:translate-x-0 [&_[data-current]]:opacity-100 [&_[data-current]]:transition-[translate,opacity] [&_[data-current]]:duration-[350ms,175ms] [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:-translate-x-[30%] [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:opacity-0 [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:translate-x-[30%] [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:opacity-0 [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:translate-x-[30%] [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:opacity-0 [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:-translate-x-[30%] [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:opacity-0">
                   {ctx.payload?.()}
                 </PreviewCard.Viewport>
               </PreviewCard.Popup>
@@ -21603,6 +21597,11 @@ Renders a `<div>` element.
 | data-align | 'start' \| 'center' \| 'end' | Indicates how the popup is aligned relative to specified side. |
 
 ##### Viewport
+
+A viewport for displaying content transitions.
+This component is only required if one popup can be opened by multiple triggers, its content
+changes based on the trigger, and switching between them is animated.
+Renders a `<div>` element.
 
 **Viewport Props:**
 
@@ -22440,6 +22439,7 @@ Renders a `<div>` element.
 | name | `string` | - | Identifies the field when a form is submitted. |
 | form | `string` | - | Identifies the form that owns the hidden input. Useful when the rating is rendered outside the form. |
 | inputRef | `JSX.Ref<HTMLInputElement>` | - | A ref to access the hidden input element. |
+| getItemAriaLabel | `((index: number, count: number) => string)` | `(index) => `${index} ${index === 1 ? 'star' : 'stars'}`` | Accepts a function which returns a string value that provides a user-friendly name for each item, such as a localized "3 stars". Receives the 1-based item index and the item count. An `aria-label` or `aria-labelledby` on an individual `Rating.Item` takes precedence. |
 | class | `ClassValue \| ((state: RatingRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: RatingRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, RatingRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
@@ -23563,9 +23563,483 @@ Renders a `<div>` element.
 | style | `JSX.CSSProperties \| string \| ((state: ScrollAreaCornerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, ScrollAreaCornerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
 
+### Segmented Control
+
+Pick one of a few options from a row or column of buttons, with an indicator that slides to the choice.
+
+> **Note:** Segmented Control is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="SegmentedControl.tsx"
+import { SegmentedControl } from '@subf/ui/segmented-control'
+import { For } from 'solid-js'
+
+const VIEWS = [
+  { value: 'list', label: 'List' },
+  { value: 'grid', label: 'Grid' },
+  { value: 'board', label: 'Board' },
+] as const
+
+const rootClass =
+  'relative isolate inline-flex items-center border border-neutral-950 bg-neutral-100 p-0.5 dark:border-white dark:bg-neutral-900'
+
+const indicatorClass =
+  'pointer-events-none absolute -z-1 border border-neutral-950 bg-white top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height) transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none opacity-0 data-[visible]:opacity-100 dark:border-white dark:bg-neutral-950'
+
+const itemClass =
+  'relative z-1 flex h-8 items-center justify-center bg-transparent px-3 text-sm font-medium text-neutral-600 outline-none select-none transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 data-[checked]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[checked]:text-white'
+
+export function SegmentedControlBasicDemo() {
+  return (
+    <SegmentedControl.Root aria-label="View" defaultValue="list" class={rootClass}>
+      <SegmentedControl.Indicator class={indicatorClass} />
+      <For each={VIEWS}>
+        {(item) => (
+          <SegmentedControl.Item value={item.value} class={itemClass}>
+            {item.label}
+          </SegmentedControl.Item>
+        )}
+      </For>
+    </SegmentedControl.Root>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Accessible naming**: Name the control with `aria-label`, or nest `SegmentedControl.Root` inside `Field.Root` with `Field.Label` so the `radiogroup` receives an `aria-labelledby` association.
+- **Sliding indicator**: Place `SegmentedControl.Indicator` inside `SegmentedControl.Root` and style it with `--segmented-control-indicator-top`, `--segmented-control-indicator-left`, `--segmented-control-indicator-width`, and `--segmented-control-indicator-height`. Skip transitions while `data-activation-direction="none"` so the indicator does not slide on initial placement, and hide it until `data-visible` is present.
+- **Hover preview**: Enable `followHover` on `SegmentedControl.Indicator` so the indicator tracks the item under the pointer and returns to the checked item on pointer leave.
+- **Forms & toolbars**: Pass `name`, `required`, or `form` to participate in native form submission, validation, and reset. Inside `Toolbar.Root`, items automatically join the toolbar's roving focus without auto-checking on arrow movement.
+
+#### Anatomy
+
+Import the component parts and compose them inside `SegmentedControl.Root`:
+
+```tsx title="Anatomy"
+import { SegmentedControl } from '@subf/ui/segmented-control'
+
+export default () => (
+  <SegmentedControl.Root aria-label="View" defaultValue="list">
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+    <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+    <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+  </SegmentedControl.Root>
+)
+```
+
+#### Examples
+
+##### Hover-following indicator
+
+Set `followHover` on `SegmentedControl.Indicator` to follow the hovered item and return to the checked item when the pointer leaves.
+
+```tsx title="SegmentedControlFollowHover.tsx"
+import { SegmentedControl } from '@subf/ui/segmented-control'
+import { For } from 'solid-js'
+
+const OPTIONS = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'analytics', label: 'Analytics' },
+  { value: 'reports', label: 'Reports' },
+] as const
+
+const rootClass =
+  'relative isolate inline-flex items-center border border-neutral-950 bg-neutral-100 p-0.5 dark:border-white dark:bg-neutral-900'
+
+const indicatorClass =
+  'pointer-events-none absolute -z-1 border border-neutral-950 bg-white top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height) transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none opacity-0 data-[visible]:opacity-100 dark:border-white dark:bg-neutral-950'
+
+const itemClass =
+  'relative z-1 flex h-8 items-center justify-center bg-transparent px-3 text-sm font-medium text-neutral-600 outline-none select-none transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 data-[checked]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[checked]:text-white'
+
+export function SegmentedControlFollowHoverDemo() {
+  return (
+    <SegmentedControl.Root aria-label="Section" defaultValue="overview" class={rootClass}>
+      <SegmentedControl.Indicator followHover class={indicatorClass} />
+      <For each={OPTIONS}>
+        {(item) => (
+          <SegmentedControl.Item value={item.value} class={itemClass}>
+            {item.label}
+          </SegmentedControl.Item>
+        )}
+      </For>
+    </SegmentedControl.Root>
+  )
+}
+```
+
+##### Vertical orientation
+
+Set `orientation="vertical"` to stack options in a column while keeping radio-group arrow navigation and directional indicator updates.
+
+```tsx title="SegmentedControlVertical.tsx"
+import { SegmentedControl } from '@subf/ui/segmented-control'
+import { For } from 'solid-js'
+
+const POSITIONS = [
+  { value: 'top', label: 'Top' },
+  { value: 'middle', label: 'Middle' },
+  { value: 'bottom', label: 'Bottom' },
+] as const
+
+const rootClass =
+  'relative isolate inline-flex flex-col border border-neutral-950 bg-neutral-100 p-0.5 dark:border-white dark:bg-neutral-900'
+
+const indicatorClass =
+  'pointer-events-none absolute -z-1 border border-neutral-950 bg-white top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height) transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none opacity-0 data-[visible]:opacity-100 dark:border-white dark:bg-neutral-950'
+
+const itemClass =
+  'relative z-1 flex h-8 min-w-28 items-center justify-center bg-transparent px-3 text-sm font-medium text-neutral-600 outline-none select-none transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 data-[checked]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[checked]:text-white'
+
+export function SegmentedControlVerticalDemo() {
+  return (
+    <SegmentedControl.Root
+      aria-label="Alignment"
+      orientation="vertical"
+      defaultValue="top"
+      class={rootClass}
+    >
+      <SegmentedControl.Indicator class={indicatorClass} />
+      <For each={POSITIONS}>
+        {(item) => (
+          <SegmentedControl.Item value={item.value} class={itemClass}>
+            {item.label}
+          </SegmentedControl.Item>
+        )}
+      </For>
+    </SegmentedControl.Root>
+  )
+}
+```
+
+##### Disabled
+
+Disable the entire control or individual items. Disabled items cannot be focused or checked and are skipped by arrow keys.
+
+```tsx title="SegmentedControlDisabled.tsx"
+import { SegmentedControl } from '@subf/ui/segmented-control'
+
+const rootClass =
+  'relative isolate inline-flex items-center border border-neutral-950 bg-neutral-100 p-0.5 data-[disabled]:opacity-50 dark:border-white dark:bg-neutral-900'
+
+const indicatorClass =
+  'pointer-events-none absolute -z-1 border border-neutral-950 bg-white top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height) transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none opacity-0 data-[visible]:opacity-100 dark:border-white dark:bg-neutral-950'
+
+const itemClass =
+  'relative z-1 flex h-8 items-center justify-center bg-transparent px-3 text-sm font-medium text-neutral-600 outline-none select-none transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 data-[checked]:text-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[checked]:text-white'
+
+export function SegmentedControlDisabledDemo() {
+  return (
+    <div class="flex flex-col items-start gap-4">
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          Disabled control
+        </span>
+        <SegmentedControl.Root aria-label="Theme" defaultValue="system" disabled class={rootClass}>
+          <SegmentedControl.Indicator class={indicatorClass} />
+          <SegmentedControl.Item value="light" class={itemClass}>
+            Light
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="dark" class={itemClass}>
+            Dark
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="system" class={itemClass}>
+            System
+          </SegmentedControl.Item>
+        </SegmentedControl.Root>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          Disabled item
+        </span>
+        <SegmentedControl.Root aria-label="Billing period" defaultValue="monthly" class={rootClass}>
+          <SegmentedControl.Indicator class={indicatorClass} />
+          <SegmentedControl.Item value="monthly" class={itemClass}>
+            Monthly
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="yearly" class={itemClass}>
+            Yearly
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="lifetime" disabled class={itemClass}>
+            Lifetime
+          </SegmentedControl.Item>
+        </SegmentedControl.Root>
+      </div>
+    </div>
+  )
+}
+```
+
+##### Controlled and imperative actions
+
+Control the value with `value` and `onValueChange`, or call `actionsRef` methods (`getValue`, `setValue`, `focus`) from outside the control.
+
+```tsx title="SegmentedControlControlled.tsx"
+import { SegmentedControl } from '@subf/ui/segmented-control'
+import type { SegmentedControlRootActions } from '@subf/ui/segmented-control'
+import { createSignal } from 'solid-js'
+
+type Range = 'day' | 'week' | 'month'
+
+const rootClass =
+  'relative isolate inline-flex items-center border border-neutral-950 bg-neutral-100 p-0.5 dark:border-white dark:bg-neutral-900'
+
+const indicatorClass =
+  'pointer-events-none absolute -z-1 border border-neutral-950 bg-white top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height) transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none opacity-0 data-[visible]:opacity-100 dark:border-white dark:bg-neutral-950'
+
+const itemClass =
+  'relative z-1 flex h-8 items-center justify-center bg-transparent px-3 text-sm font-medium text-neutral-600 outline-none select-none transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 data-[checked]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[checked]:text-white'
+
+export function SegmentedControlControlledDemo() {
+  const [value, setValue] = createSignal<Range | null>('week')
+  const [lastReason, setLastReason] = createSignal<string>('initial')
+  let actions: SegmentedControlRootActions<Range> | undefined
+
+  return (
+    <div class="flex flex-col items-start gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <SegmentedControl.Root<Range>
+          aria-label="Date range"
+          value={value()}
+          onValueChange={(next, details) => {
+            setValue(next)
+            setLastReason(details.reason)
+          }}
+          actionsRef={(api) => {
+            actions = api
+          }}
+          class={rootClass}
+        >
+          <SegmentedControl.Indicator class={indicatorClass} />
+          <SegmentedControl.Item value="day" class={itemClass}>
+            Day
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="week" class={itemClass}>
+            Week
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="month" class={itemClass}>
+            Month
+          </SegmentedControl.Item>
+        </SegmentedControl.Root>
+
+        <button
+          type="button"
+          class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white"
+          onClick={() => actions?.setValue('month')}
+        >
+          Show Month
+        </button>
+      </div>
+
+      <p class="text-xs text-neutral-600 dark:text-neutral-400">
+        Value: <span class="font-mono text-neutral-950 dark:text-white">{value() ?? 'null'}</span>{' '}
+        (reason: <span class="font-mono">{lastReason()}</span>)
+      </p>
+    </div>
+  )
+}
+```
+
+##### Form integration
+
+Each item renders a hidden native radio input so the control participates in native form submission, `required` validation, and `<form>` reset.
+
+```tsx title="SegmentedControlForm.tsx"
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+import { SegmentedControl } from '@subf/ui/segmented-control'
+import { createSignal, Show } from 'solid-js'
+
+const rootClass =
+  'relative isolate inline-flex items-center border border-neutral-950 bg-neutral-100 p-0.5 dark:border-white dark:bg-neutral-900'
+
+const indicatorClass =
+  'pointer-events-none absolute -z-1 border border-neutral-950 bg-white top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height) transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none opacity-0 data-[visible]:opacity-100 dark:border-white dark:bg-neutral-950'
+
+const itemClass =
+  'relative z-1 flex h-8 items-center justify-center bg-transparent px-3 text-sm font-medium text-neutral-600 outline-none select-none transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 data-[checked]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[checked]:text-white'
+
+export function SegmentedControlFormDemo() {
+  const [submitted, setSubmitted] = createSignal<string | null>(null)
+
+  return (
+    <Form
+      class="flex w-full max-w-sm flex-col items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const formData = new FormData(event.currentTarget)
+        setSubmitted(
+          `theme=${String(formData.get('theme'))}, density=${String(formData.get('density'))}`,
+        )
+      }}
+      onReset={() => setSubmitted(null)}
+    >
+      <Field.Root name="theme" class="flex flex-col items-start gap-1.5">
+        <Field.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+          Theme
+        </Field.Label>
+        <SegmentedControl.Root defaultValue="light" required class={rootClass}>
+          <SegmentedControl.Indicator class={indicatorClass} />
+          <SegmentedControl.Item value="light" class={itemClass}>
+            Light
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="dark" class={itemClass}>
+            Dark
+          </SegmentedControl.Item>
+        </SegmentedControl.Root>
+      </Field.Root>
+
+      <Field.Root name="density" class="flex flex-col items-start gap-1.5">
+        <Field.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+          Density
+        </Field.Label>
+        <SegmentedControl.Root defaultValue="comfortable" class={rootClass}>
+          <SegmentedControl.Indicator class={indicatorClass} />
+          <SegmentedControl.Item value="comfortable" class={itemClass}>
+            Comfortable
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="compact" class={itemClass}>
+            Compact
+          </SegmentedControl.Item>
+        </SegmentedControl.Root>
+      </Field.Root>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="submit"
+          class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:focus-visible:outline-white"
+        >
+          Save
+        </button>
+        <button
+          type="reset"
+          class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white"
+        >
+          Reset
+        </button>
+      </div>
+
+      <p
+        class="min-h-4 text-xs leading-4 text-neutral-600 dark:text-neutral-400"
+        aria-live="polite"
+      >
+        <Show when={submitted()} fallback="Not submitted yet.">
+          {(value) => (
+            <>
+              Submitted: <span class="font-mono text-neutral-950 dark:text-white">{value()}</span>
+            </>
+          )}
+        </Show>
+      </p>
+    </Form>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+A row or column of options where at most one is checked, like a radio group
+drawn as buttons, with an optional sliding indicator.
+Renders a `<div>` element.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| value | `T \| null` | - | The checked item's value. Pass it to control the segmented control. `null` checks nothing. |
+| defaultValue | `T \| null` | - | The item checked at first, when uncontrolled. A form reset returns to it. |
+| onValueChange | `((value: T \| null, eventDetails: SegmentedControlRootChangeEventDetails) => void)` | - | Callback fired when the checked value wants to change. `eventDetails.reason` says why, and `eventDetails.cancel()` stops it. |
+| disabled | `boolean` | `false` | Disables every item: they can't be focused or changed, and the value isn't submitted. |
+| readOnly | `boolean` | `false` | Keeps the items focusable and the value submitted, but stops changes. |
+| required | `boolean` | `false` | Blocks form submission until an item is checked. |
+| name | `string` | - | The name the value submits under. Without one, the segmented control submits nothing. |
+| form | `string` | - | The id of a form to belong to, when the segmented control isn't inside that form. |
+| loop | `boolean` | `true` | Whether arrow keys wrap from the last item to the first. |
+| orientation | `SegmentedControlOrientation` | `'horizontal'` | Which way the items run, for styling and for screen readers. Arrow keys on both axes move between items either way outside a toolbar. |
+| actionsRef | `((actions: SegmentedControlRootActions<T>) => void)` | - | A ref to imperative actions (`getValue`, `setValue`, `focus`). |
+| class | `ClassValue \| ((state: SegmentedControlRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: SegmentedControlRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, SegmentedControlRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the segmented control. |
+| data-disabled | - | Present when the segmented control is disabled. |
+| data-readonly | - | Present when the segmented control is read-only. |
+| data-required | - | Present when a selection is required before form submission. |
+
+##### Item
+
+One selectable option in a segmented control, along with a hidden native radio
+input for form submission, reset, and validation.
+Renders a `<button>` element and a hidden `<input type="radio">`.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| value* | `string` | - | What the value becomes when this item is checked. |
+| disabled | `boolean` | `false` | Skips the item: arrow keys pass it and it can't be focused or checked. |
+| inputRef | `JSX.Ref<HTMLInputElement>` | - | A ref to access the hidden native radio `<input>` element. |
+| class | `ClassValue \| ((state: SegmentedControlItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: SegmentedControlItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, SegmentedControlItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Item Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-checked | - | Present when the item is checked. |
+| data-unchecked | - | Present when the item is not checked. |
+| data-disabled | - | Present when the item is disabled. |
+| data-readonly | - | Present when the segmented control is read-only. |
+| data-required | - | Present when a selection is required before form submission. |
+| data-orientation | - | Indicates the orientation of the segmented control. |
+
+##### Indicator
+
+A visual indicator that sits behind the checked item (or the hovered item when
+`followHover` is enabled) and exposes `--segmented-control-indicator-*` CSS variables.
+Renders a `<span>` element.
+
+**Indicator Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| followHover | `boolean` | `false` | Whether the indicator follows the item under the pointer, and returns to the checked item when the pointer leaves the control. |
+| class | `ClassValue \| ((state: SegmentedControlIndicatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: SegmentedControlIndicatorState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, SegmentedControlIndicatorState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Indicator Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the segmented control. |
+| data-activation-direction | - | Indicates which direction the checked item moved relative to the previous checked item. |
+| data-visible | - | Present once the indicator has a measured position and size. |
+
+**Indicator CSS Variables:**
+
+| Variable | Type | Description |
+| :------- | :--- | :---------- |
+| --segmented-control-indicator-left | length | The distance from the left edge of the segmented control root to the indicator. |
+| --segmented-control-indicator-right | length | The distance from the right edge of the segmented control root to the indicator. |
+| --segmented-control-indicator-top | length | The distance from the top edge of the segmented control root to the indicator. |
+| --segmented-control-indicator-bottom | length | The distance from the bottom edge of the segmented control root to the indicator. |
+| --segmented-control-indicator-width | length | The width of the indicator. |
+| --segmented-control-indicator-height | length | The height of the indicator. |
+
 ### Select
 
-A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
+A form control for choosing one or more predefined values from a popup list that lines up with the trigger, with typeahead, drag-to-select, optional filtering, and native form submission.
 
 ```tsx title="BasicSelect.tsx"
 import type { JSX } from '@solidjs/web'
@@ -24737,6 +25211,24 @@ Use `autoHighlight` to highlight the first match while filtering, or `autoHighli
 The highlighted item has the `data-highlighted` attribute, and `onItemHighlighted` on `<Select.Root>` reports each change with the item's value.
 Its `index` is the item's position among the items that currently match, not in `items`.
 
+Disabled items are highlighted differently depending on how the highlight moves:
+
+- **Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd>** stop on disabled items, so keyboard and screen reader users can discover every option. A disabled item can be highlighted but not selected: <kbd>Enter</kbd> and clicks do nothing on it. The same applies to the first highlight when the select opens from the keyboard.
+- **Typeahead and hover** skip disabled items.
+- **`autoHighlight`** highlights the first _enabled_ match, so <kbd>Enter</kbd> right after typing always selects something. This differs from Base UI, which highlights the first visible match even when it is disabled.
+
+```tsx title="Disabled items with autoHighlight"
+<Select.FilterProvider autoHighlight>
+  <Select.Root>
+    {/* Typing "a" highlights Argentina: Australia matches first but is disabled. */}
+    <Select.Item value="au" disabled>
+      Australia
+    </Select.Item>
+    <Select.Item value="ar">Argentina</Select.Item>
+  </Select.Root>
+</Select.FilterProvider>
+```
+
 ###### Focus and keyboard
 
 Opening the select with a click or the keyboard focuses the input. Opening it with touch or a pen does not, so the on-screen keyboard stays hidden.
@@ -24776,8 +25268,8 @@ Doesn't render its own HTML element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| value | `SelectRootValue<Value, Multiple>` | - | The controlled value of the select. |
-| defaultValue | `SelectRootValue<Value, Multiple>` | - | The uncontrolled value of the select when it is initially rendered. To render a controlled select, use the `value` prop instead. |
+| value | `SelectRootValue<Value, Multiple> \| null` | - | The controlled value of the select. |
+| defaultValue | `SelectRootValue<Value, Multiple> \| null` | - | The uncontrolled value of the select when it is initially rendered. To render a controlled select, use the `value` prop instead. |
 | onValueChange | `(( value: SelectRootValue<Value, Multiple>, eventDetails: SelectRootChangeEventDetails, ) => void)` | - | Callback fired when the value of the select changes. |
 | onItemHighlighted | `((value: Value, eventDetails: SelectRootHighlightEventDetails) => void)` | - | Callback fired when an item is highlighted or unhighlighted. |
 | multiple | `Multiple` | `false` | When `true`, multiple items can be selected at once. |
@@ -27065,6 +27557,108 @@ Renders a `<div>` element.
 | data-hidden | - | Present when the panel is hidden. |
 | data-starting-style | - | Present when the panel begins animating in. |
 | data-ending-style | - | Present when the panel is animating out. |
+
+### Textarea
+
+A native multi-line textarea element that automatically works with Field and Form, with optional auto-resizing.
+
+> **Note:** Textarea is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="Textarea.tsx"
+import { Textarea } from '@subf/ui/textarea'
+
+export function TextareaBasicDemo() {
+  return (
+    <label class="flex w-full max-w-72 flex-col items-start gap-1 text-sm font-bold text-neutral-950 dark:text-white">
+      Message
+      <Textarea
+        rows={3}
+        placeholder="Type your message here…"
+        class="w-full border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-2.5 py-2 text-sm any-pointer-coarse:text-base font-normal text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white"
+      />
+    </label>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Form controls must have an accessible name**: It can be created using a `<label>` element or the `Field` component. See the [forms guide](#forms).
+- **Bound auto-resize with CSS**: When using `autoResize`, set CSS `min-height` and `max-height` to bound growth. Browsers supporting `field-sizing: content` size the textarea natively; other browsers measure `scrollHeight` on input, value updates, form resets, and width changes.
+
+#### Anatomy
+
+Import the component and render it directly or inside `Field.Root`:
+
+```tsx title="Anatomy"
+import { Textarea } from '@subf/ui/textarea'
+
+export default () => <Textarea />
+```
+
+#### Examples
+
+##### Auto resize
+
+Set `autoResize` to grow and shrink the textarea with its text content. Combine it with CSS `min-height` and `max-height` so long content scrolls past the maximum height.
+
+```tsx title="TextareaAutoResize.tsx"
+import { Field } from '@subf/ui/field'
+import { Textarea } from '@subf/ui/textarea'
+
+export function TextareaAutoResizeDemo() {
+  return (
+    <Field.Root name="notes" class="flex w-full max-w-72 flex-col items-start gap-1">
+      <Field.Label class="text-sm font-bold text-neutral-950 dark:text-white">Notes</Field.Label>
+      <Textarea
+        autoResize
+        rows={2}
+        placeholder="Add delivery notes… type multiple lines to grow"
+        class="min-h-16 max-h-40 w-full resize-none overflow-y-auto border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-2.5 py-2 text-sm any-pointer-coarse:text-base font-normal text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white"
+      />
+      <Field.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+        Grows with your text up to max-height, then scrolls.
+      </Field.Description>
+    </Field.Root>
+  )
+}
+```
+
+##### Controlled
+
+Keep `value` in a signal and update it with `onValueChange`. Native attributes like `maxlength` and `required` forward directly to the underlying `<textarea>`.
+
+```tsx title="TextareaControlled.tsx"
+import { Field } from '@subf/ui/field'
+import { Textarea } from '@subf/ui/textarea'
+import { createSignal } from 'solid-js'
+
+export function TextareaControlledDemo() {
+  const [bio, setBio] = createSignal(
+    'Product designer in Lisbon. I write about type and interfaces.',
+  )
+
+  return (
+    <Field.Root name="bio" class="flex w-full max-w-72 flex-col items-start gap-1">
+      <Field.Label class="text-sm font-bold text-neutral-950 dark:text-white">Bio</Field.Label>
+      <Textarea
+        value={bio()}
+        onValueChange={setBio}
+        maxlength={160}
+        rows={3}
+        class="w-full border border-neutral-950 dark:border-white bg-white dark:bg-neutral-950 px-2.5 py-2 text-sm any-pointer-coarse:text-base font-normal text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 dark:focus:outline-white"
+      />
+      <Field.Description class="text-sm text-neutral-600 dark:text-neutral-400">
+        {bio().length} / 160 characters
+      </Field.Description>
+    </Field.Root>
+  )
+}
+```
+
+#### API reference
+
+<TypesTextarea />
 
 ### Toast
 
@@ -29426,16 +30020,16 @@ export function TooltipDetachedTriggersFullDemo() {
                     [&_[data-current]]:transition-[translate,transform,opacity]
                     [&_[data-current]]:[transition-duration:350ms,350ms,175ms]
                     [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)]
-                    data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-1/2
-                    data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0
-                    data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-1/2
-                    data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0
-                    data-[instant]:[&_[data-previous]]:transition-none
-                    data-[instant]:[&_[data-current]]:transition-none
-                    data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-1/2
-                    data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0
-                    data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-1/2
-                    data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:opacity-0"
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:-translate-x-1/2
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='left']:opacity-0
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:translate-x-1/2
+                    [&_[data-current][data-starting-style]]:data-[activation-direction~='right']:opacity-0
+                    [&_[data-previous]]:data-[instant]:transition-none
+                    [&_[data-current]]:data-[instant]:transition-none
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:translate-x-1/2
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='left']:opacity-0
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:-translate-x-1/2
+                    [&_[data-previous][data-ending-style]]:data-[activation-direction~='right']:opacity-0"
                 >
                   {ctx.payload}
                 </Tooltip.Viewport>

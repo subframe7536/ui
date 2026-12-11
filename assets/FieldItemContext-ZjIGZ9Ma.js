@@ -1,1 +1,0 @@
-import{wr as e}from"./DocsLayout-sXmE-XwA.js";var[t,n]=e(`FieldItem`,{defaultValue:{disabled:()=>!1}});export{n as t};

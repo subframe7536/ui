@@ -129,10 +129,6 @@ Renders an `<input>` element.
 | onValueChange | `((value: string, eventDetails: Input.ChangeEventDetails) => void)` | - | Callback fired when the `value` changes. Use when controlled. |
 | defaultValue | `ElementPropsOf<'input'>['value']` | - | The default value of the input. Use when uncontrolled. |
 | value | `ElementPropsOf<'input'>['value']` | - | The value of the input. Use when controlled. |
-| onInput | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<InputEvent>>` | - | - |
-| onChange | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<Event>>` | - | - |
-| onFocus | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |
-| onBlur | `JSX.EventHandlerUnion<HTMLInputElement, BaseUIEvent<FocusEvent>>` | - | - |
 | class | `ClassValue \| ((state: InputState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: InputState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, InputState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |

@@ -511,6 +511,7 @@ Renders a `<div>` element with `role="region"` and `aria-roledescription="carous
 | pauseOnHover | `boolean` | `true` | Whether hovering over the carousel pauses autoplay. |
 | pauseOnFocus | `boolean` | `true` | Whether focus inside the carousel pauses autoplay. |
 | actionsRef | `((actions: CarouselRootActions) => void)` | - | A ref to imperative actions for controlling the carousel programmatically. |
+| getItemAriaLabel | `((index: number, count: number) => string)` | `(index, count) => `${index + 1} of ${count}`` | Accepts a function which returns a string value that provides a user-friendly name for each slide, such as a localized "Slide 2 of 5". Receives the 0-based slide index and the slide count. An `aria-label` on an individual `Carousel.Item` takes precedence. |
 | class | `ClassValue \| ((state: CarouselRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: CarouselRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, CarouselRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |

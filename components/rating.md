@@ -395,6 +395,7 @@ Renders a `<div>` element.
 | name | `string` | - | Identifies the field when a form is submitted. |
 | form | `string` | - | Identifies the form that owns the hidden input. Useful when the rating is rendered outside the form. |
 | inputRef | `JSX.Ref<HTMLInputElement>` | - | A ref to access the hidden input element. |
+| getItemAriaLabel | `((index: number, count: number) => string)` | `(index) => `${index} ${index === 1 ? 'star' : 'stars'}`` | Accepts a function which returns a string value that provides a user-friendly name for each item, such as a localized "3 stars". Receives the 1-based item index and the item count. An `aria-label` or `aria-labelledby` on an individual `Rating.Item` takes precedence. |
 | class | `ClassValue \| ((state: RatingRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
 | style | `JSX.CSSProperties \| string \| ((state: RatingRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, RatingRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |

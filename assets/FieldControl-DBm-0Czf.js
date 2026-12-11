@@ -1,0 +1,1 @@
+import{X as e}from"./base-CTYxnO7v.js";import{t}from"./Input-BZJPl2ap.js";function n(n){return e(t,n)}export{n as t};

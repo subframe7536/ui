@@ -1,6 +1,6 @@
 ---
 title: Select
-description: A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
+description: A form control for choosing one or more predefined values from a popup list that lines up with the trigger, with typeahead, drag-to-select, optional filtering, and native form submission.
 package: '@subf/ui/select'
 ---
 
@@ -10,7 +10,7 @@ package: '@subf/ui/select'
 
 # Select
 
-A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
+A form control for choosing one or more predefined values from a popup list that lines up with the trigger, with typeahead, drag-to-select, optional filtering, and native form submission.
 
 ```tsx title="BasicSelect.tsx"
 import type { JSX } from '@solidjs/web'
@@ -1182,6 +1182,24 @@ Use `autoHighlight` to highlight the first match while filtering, or `autoHighli
 The highlighted item has the `data-highlighted` attribute, and `onItemHighlighted` on `<Select.Root>` reports each change with the item's value.
 Its `index` is the item's position among the items that currently match, not in `items`.
 
+Disabled items are highlighted differently depending on how the highlight moves:
+
+- **Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd>** stop on disabled items, so keyboard and screen reader users can discover every option. A disabled item can be highlighted but not selected: <kbd>Enter</kbd> and clicks do nothing on it. The same applies to the first highlight when the select opens from the keyboard.
+- **Typeahead and hover** skip disabled items.
+- **`autoHighlight`** highlights the first _enabled_ match, so <kbd>Enter</kbd> right after typing always selects something. This differs from Base UI, which highlights the first visible match even when it is disabled.
+
+```tsx title="Disabled items with autoHighlight"
+<Select.FilterProvider autoHighlight>
+  <Select.Root>
+    {/* Typing "a" highlights Argentina: Australia matches first but is disabled. */}
+    <Select.Item value="au" disabled>
+      Australia
+    </Select.Item>
+    <Select.Item value="ar">Argentina</Select.Item>
+  </Select.Root>
+</Select.FilterProvider>
+```
+
 #### Focus and keyboard
 
 Opening the select with a click or the keyboard focuses the input. Opening it with touch or a pen does not, so the on-screen keyboard stays hidden.
@@ -1221,8 +1239,8 @@ Doesn't render its own HTML element.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| value | `SelectRootValue<Value, Multiple>` | - | The controlled value of the select. |
-| defaultValue | `SelectRootValue<Value, Multiple>` | - | The uncontrolled value of the select when it is initially rendered. To render a controlled select, use the `value` prop instead. |
+| value | `SelectRootValue<Value, Multiple> \| null` | - | The controlled value of the select. |
+| defaultValue | `SelectRootValue<Value, Multiple> \| null` | - | The uncontrolled value of the select when it is initially rendered. To render a controlled select, use the `value` prop instead. |
 | onValueChange | `(( value: SelectRootValue<Value, Multiple>, eventDetails: SelectRootChangeEventDetails, ) => void)` | - | Callback fired when the value of the select changes. |
 | onItemHighlighted | `((value: Value, eventDetails: SelectRootHighlightEventDetails) => void)` | - | Callback fired when an item is highlighted or unhighlighted. |
 | multiple | `Multiple` | `false` | When `true`, multiple items can be selected at once. |

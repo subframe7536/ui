@@ -62,12 +62,14 @@ The library is designed to be composable and styling agnostic.
 - [Rating](https://ui.subf.dev/components/rating.md): A headless star rating primitive with half-unit precision, hover preview, keyboard navigation, and form integration.
 - [Resizable](https://ui.subf.dev/components/resizable.md): A split layout of draggable, keyboard-accessible panels for multi-pane interfaces.
 - [Scroll Area](https://ui.subf.dev/components/scroll-area.md): A native scroll container with custom scrollbars, overflow hooks, and CSP-aware style injection.
-- [Select](https://ui.subf.dev/components/select.md): A common form component for choosing one or more predefined values in a dropdown menu with Floating UI positioning and typeahead navigation.
+- [Segmented Control](https://ui.subf.dev/components/segmented-control.md): Pick one of a few options from a row or column of buttons, with an indicator that slides to the choice.
+- [Select](https://ui.subf.dev/components/select.md): A form control for choosing one or more predefined values from a popup list that lines up with the trigger, with typeahead, drag-to-select, optional filtering, and native form submission.
 - [Separator](https://ui.subf.dev/components/separator.md): A separator element accessible to screen readers.
 - [Slider](https://ui.subf.dev/components/slider.md): An easily stylable single-thumb or range slider component with keyboard, pointer, touch, and RTL support.
 - [Stepper](https://ui.subf.dev/components/stepper.md): A headless multi-step wizard and progress primitive with linear progression, validation hooks, and roving keyboard navigation.
 - [Switch](https://ui.subf.dev/components/switch.md): A control that indicates whether a setting is on or off.
 - [Tabs](https://ui.subf.dev/components/tabs.md): A component for toggling between related panels on the same page with animated indicator measurements.
+- [Textarea](https://ui.subf.dev/components/textarea.md): A native multi-line textarea element that automatically works with Field and Form, with optional auto-resizing.
 - [Toast](https://ui.subf.dev/components/toast.md): Generates accessible toast notifications with queueing, limit handling, auto-dismiss timers that pause on hover, focus, or tab switches, swipe-to-dismiss, promise tracking, and optional anchor positioning.
 - [Toggle](https://ui.subf.dev/components/toggle.md): A two-state button that can be pressed or unpressed.
 - [Toggle Group](https://ui.subf.dev/components/toggle-group.md): Provides shared selection state and roving keyboard focus for a series of toggle buttons.
