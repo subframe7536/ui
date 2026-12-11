@@ -62,6 +62,7 @@ The library is designed to be composable and styling agnostic.
 - [Rating](https://ui.subf.dev/preview/feat-segmented-control/components/rating.md): A headless star rating primitive with half-unit precision, hover preview, keyboard navigation, and form integration.
 - [Resizable](https://ui.subf.dev/preview/feat-segmented-control/components/resizable.md): A split layout of draggable, keyboard-accessible panels for multi-pane interfaces.
 - [Scroll Area](https://ui.subf.dev/preview/feat-segmented-control/components/scroll-area.md): A native scroll container with custom scrollbars, overflow hooks, and CSP-aware style injection.
+- [Segmented Control](https://ui.subf.dev/preview/feat-segmented-control/components/segmented-control.md): Pick one of a few options from a row or column of buttons, with an indicator that slides to the choice.
 - [Select](https://ui.subf.dev/preview/feat-segmented-control/components/select.md): A form control for choosing one or more predefined values from a popup list that lines up with the trigger, with typeahead, drag-to-select, optional filtering, and native form submission.
 - [Separator](https://ui.subf.dev/preview/feat-segmented-control/components/separator.md): A separator element accessible to screen readers.
 - [Slider](https://ui.subf.dev/preview/feat-segmented-control/components/slider.md): An easily stylable single-thumb or range slider component with keyboard, pointer, touch, and RTL support.
