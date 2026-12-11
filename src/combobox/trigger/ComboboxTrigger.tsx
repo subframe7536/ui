@@ -7,6 +7,7 @@ import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
+import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
 import { mergeGetterState } from '../../internals/utils'
@@ -57,6 +58,7 @@ export interface ComboboxTriggerProps
  */
 export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
   const ctx = useComboboxRootContext()
+  const labelable = useLabelableContext()
   const fieldCtx = useFieldRootContext()
 
   const [el, setEl] = createSignal<HTMLElement>()
@@ -133,7 +135,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
       aria-controls={
         ctx.open() ? (ctx.inputInsidePopup() ? ctx.popupId() : ctx.listId()) : undefined
       }
-      aria-labelledby={ctx.labelId()}
+      aria-labelledby={labelable.labelId() ?? ctx.labelId()}
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
       data-popup-open={ctx.open()}
       data-pressed={pressed()}

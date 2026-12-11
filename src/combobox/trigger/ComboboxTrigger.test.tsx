@@ -405,6 +405,23 @@ describe('<Combobox.Trigger />', () => {
       expect(trigger.getAttribute('aria-expanded')).toBe('true')
     })
 
+    it('references Field.Label in aria-labelledby', () => {
+      render(() => (
+        <Field.Root>
+          <Field.Label data-testid="label">Fruit</Field.Label>
+          <Combobox.Root items={FRUITS}>
+            <Combobox.Input />
+            <Combobox.Trigger data-testid="trigger">Toggle</Combobox.Trigger>
+          </Combobox.Root>
+        </Field.Root>
+      ))
+      flush()
+
+      expect(screen.getByTestId('trigger').getAttribute('aria-labelledby')).toBe(
+        screen.getByTestId('label').id,
+      )
+    })
+
     it('sets aria-haspopup="listbox" by default', () => {
       renderWithExternalInput()
       flush()

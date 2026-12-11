@@ -2146,6 +2146,7 @@ describe('<Autocomplete.Root />', () => {
 
       expect(screen.getByText('Favorite fruit')).toBeTruthy()
       expect(screen.getByText('Pick a fruit from the list')).toBeTruthy()
+      expect(screen.getByRole('combobox', { name: 'Favorite fruit' })).toBeTruthy()
     })
   })
 

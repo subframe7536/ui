@@ -7,6 +7,7 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { stringifyAsLabel } from '../../internals/item-equality'
+import { useLabelableContext } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, Side } from '../../internals/types'
 import { mergeGetterState } from '../../internals/utils'
@@ -62,6 +63,7 @@ export interface ComboboxInputProps extends BaseUIComponentProps<'input', Combob
  */
 export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
   const ctx = useComboboxRootContext()
+  const labelable = useLabelableContext()
   const fieldCtx = useFieldRootContext()
   const chipsCtx = useComboboxChipsContext()
   const direction = useDirection()
@@ -202,7 +204,7 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
       aria-controls={ctx.open() ? ctx.listId() : undefined}
       aria-activedescendant={ctx.open() ? ctx.highlightedId() : undefined}
       aria-haspopup={ctx.grid() ? 'grid' : 'listbox'}
-      aria-labelledby={ctx.labelId()}
+      aria-labelledby={labelable.labelId() ?? ctx.labelId()}
       aria-readonly={readOnly() ? 'true' : undefined}
       aria-required={required() ? 'true' : undefined}
       aria-invalid={ariaInvalid()}

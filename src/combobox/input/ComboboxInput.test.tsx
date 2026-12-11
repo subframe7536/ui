@@ -63,6 +63,20 @@ describe('<Combobox.Input />', () => {
     expect(screen.getByRole('combobox').getAttribute('aria-haspopup')).toBe('grid')
   })
 
+  it('is labelled by Field.Label', () => {
+    render(() => (
+      <Field.Root>
+        <Field.Label>Fruit</Field.Label>
+        <Combobox.Root items={FRUITS}>
+          <Combobox.Input />
+        </Combobox.Root>
+      </Field.Root>
+    ))
+    flush()
+
+    expect(screen.getByRole('combobox', { name: 'Fruit' })).toBeTruthy()
+  })
+
   it('supports custom id prop overriding root id', () => {
     renderCombobox({ id: 'root-id' }, { id: 'custom-input-id' })
     flush()
