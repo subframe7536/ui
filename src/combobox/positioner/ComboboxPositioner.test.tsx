@@ -116,3 +116,35 @@ describe('<Combobox.Positioner />', () => {
     expect(positioner.getAttribute('data-custom-open')).toBe('true')
   })
 })
+
+describe('combobox internal backdrop', () => {
+  it('renders a backdrop before the positioner only when modal', () => {
+    const view = render(() => (
+      <Combobox.Root items={['a']} defaultOpen modal>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner data-testid="positioner">
+            <Combobox.Popup />
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+    const backdrop = screen.getByTestId('positioner').previousElementSibling as HTMLElement
+    expect(backdrop.hasAttribute('data-base-ui-inert')).toBe(true)
+    view.unmount()
+
+    render(() => (
+      <Combobox.Root items={['a']} defaultOpen>
+        <Combobox.Input />
+        <Combobox.Portal>
+          <Combobox.Positioner data-testid="positioner">
+            <Combobox.Popup />
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+    expect(screen.getByTestId('positioner').previousElementSibling).toBeNull()
+  })
+})

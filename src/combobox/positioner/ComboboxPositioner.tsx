@@ -1,10 +1,11 @@
 import type { ReferenceElement } from '@floating-ui/dom'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, omit } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { useFloatingPosition } from '../../internals/overlay/floating'
 import type { FloatingArrowData } from '../../internals/overlay/floating'
+import { InternalBackdrop } from '../../internals/overlay/internal-backdrop'
 import { parseFloatingPlacement, resolveFloatingPlacement } from '../../internals/overlay/placement'
 import { Render } from '../../internals/render'
 import type {
@@ -237,6 +238,12 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): JSX.Element 
         arrowData,
       }}
     >
+      <Show when={ctx.mounted() && ctx.modal()}>
+        <InternalBackdrop
+          inert={!ctx.open()}
+          cutout={ctx.inputGroupElement() ?? ctx.inputElement() ?? ctx.triggerElement()}
+        />
+      </Show>
       <Render
         defaultTag="div"
         state={state}
