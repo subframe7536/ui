@@ -64,7 +64,10 @@ describe('<Carousel.Item />', () => {
 
   it('names slides with the root getItemAriaLabel formatter unless the item sets aria-label', () => {
     render(() => (
-      <Carousel.Root aria-label="Diapositives" getItemAriaLabel={(i, n) => `Diapo ${i + 1} sur ${n}`}>
+      <Carousel.Root
+        aria-label="Diapositives"
+        getItemAriaLabel={(i, n) => `Diapo ${i + 1} sur ${n}`}
+      >
         <Carousel.Viewport>
           <Carousel.Track>
             <Carousel.Item data-testid="slide-0">A</Carousel.Item>
