@@ -8,6 +8,7 @@ import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
 import type { FieldRootState } from '../../internals/field-root-context'
 import { useLabelableContext, useLabelableId } from '../../internals/labelable-provider'
+import { containsComposed, isNode } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps, NativeButtonProps, Side } from '../../internals/types'
 import { mergeGetterState } from '../../internals/utils'
@@ -204,9 +205,23 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
       )}
       onBlur={composeHandlers(
         props.onBlur as JSX.EventHandlerUnion<HTMLButtonElement, FocusEvent> | undefined,
-        () => {
+        (event) => {
           setPressed(false)
+          // Focus moving into the popup is not a blur of the field.
+          const related = event.relatedTarget
+          const positioner = untrack(ctx.positionerElement)
+          if (positioner && isNode(related) && containsComposed(positioner, related)) {
+            return
+          }
+          fieldCtx.setTouched(true)
           setFieldFocused(false)
+          if (untrack(fieldCtx.validationMode) === 'onBlur') {
+            void fieldCtx.validation.commit(
+              untrack(ctx.selectionMode) === 'none'
+                ? untrack(ctx.inputValue)
+                : untrack(ctx.selectedValue),
+            )
+          }
         },
       )}
     />

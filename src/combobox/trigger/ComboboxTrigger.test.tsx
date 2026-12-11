@@ -582,6 +582,31 @@ describe('<Combobox.Trigger />', () => {
       expect(trigger.hasAttribute('data-focused')).toBe(false)
     })
 
+    it('marks the field touched and validates on blur', () => {
+      render(() => (
+        <Field.Root
+          data-testid="field"
+          validationMode="onBlur"
+          validate={(value) => (value ? null : 'Pick a fruit')}
+        >
+          <Combobox.Root items={FRUITS}>
+            <Combobox.Trigger data-testid="trigger">Toggle</Combobox.Trigger>
+          </Combobox.Root>
+        </Field.Root>
+      ))
+      flush()
+
+      const field = screen.getByTestId('field')
+      const trigger = screen.getByTestId('trigger')
+      fireEvent.focus(trigger)
+      expect(field.hasAttribute('data-touched')).toBe(false)
+
+      fireEvent.blur(trigger)
+      flush()
+      expect(field.hasAttribute('data-touched')).toBe(true)
+      expect(field.hasAttribute('data-invalid')).toBe(true)
+    })
+
     it('supports custom render function, class function, and style function', () => {
       renderWithExternalInput(
         { defaultOpen: true },
