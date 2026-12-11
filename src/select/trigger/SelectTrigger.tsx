@@ -3,6 +3,7 @@ import { createMemo, omit } from 'solid-js'
 
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
+import { useLabelableContext } from '../../internals/labelable-provider'
 import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import { createTypeahead } from '../../internals/typeahead'
@@ -40,6 +41,7 @@ export interface SelectTriggerProps
  */
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const ctx = useSelectContext()
+  const labelable = useLabelableContext()
   const disabled = createMemo(() => ctx.disabled() || Boolean(props.disabled))
   const isNativeButton = () => props.nativeButton ?? true
 
@@ -92,7 +94,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       aria-haspopup="listbox"
       aria-expanded={ctx.open() ? 'true' : 'false'}
       aria-controls={ctx.open() ? ctx.listId() : undefined}
-      aria-labelledby={props['aria-labelledby'] ?? ctx.labelId()}
+      aria-labelledby={props['aria-labelledby'] ?? labelable.labelId() ?? ctx.labelId()}
       aria-readonly={ctx.readOnly() ? 'true' : undefined}
       aria-required={ctx.required() ? 'true' : undefined}
       data-popup-open={ctx.open()}

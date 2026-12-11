@@ -65,4 +65,47 @@ describe('<Select.Root /> x <Field.Root /> x <Form />', () => {
     const trigger = screen.getByTestId('trigger') as HTMLButtonElement
     expect(trigger.disabled).toBe(true)
   })
+
+  it('labels the trigger with Field.Label', () => {
+    render(() => (
+      <Field.Root>
+        <Field.Label>Fruit</Field.Label>
+        <Select.Root>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+        </Select.Root>
+      </Field.Root>
+    ))
+
+    expect(screen.getByRole('combobox', { name: 'Fruit' })).toBeTruthy()
+  })
+
+  it('prefers Field.Label over Select.Label and an explicit aria-labelledby over both', () => {
+    render(() => (
+      <>
+        <span id="explicit">Explicit</span>
+        <Field.Root>
+          <Field.Label>Field label</Field.Label>
+          <Select.Root>
+            <Select.Label>Select label</Select.Label>
+            <Select.Trigger data-testid="a">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Other</Field.Label>
+          <Select.Root>
+            <Select.Trigger data-testid="b" aria-labelledby="explicit">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        </Field.Root>
+      </>
+    ))
+
+    expect(screen.getByRole('combobox', { name: 'Field label' })).toBe(screen.getByTestId('a'))
+    expect(screen.getByRole('combobox', { name: 'Explicit' })).toBe(screen.getByTestId('b'))
+  })
 })
