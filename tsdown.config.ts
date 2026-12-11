@@ -42,6 +42,7 @@ const componentEntries = {
   rating: './src/rating/index.ts',
   resizable: './src/resizable/index.ts',
   'scroll-area': './src/scroll-area/index.ts',
+  'segmented-control': './src/segmented-control/index.ts',
   select: './src/select/index.ts',
   separator: './src/separator/index.ts',
   slider: './src/slider/index.ts',

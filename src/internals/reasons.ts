@@ -21,6 +21,7 @@ export const REASONS = {
   siblingOpen: 'sibling-open',
   disabled: 'disabled',
   imperativeAction: 'imperative-action',
+  reset: 'reset',
   windowResize: 'window-resize',
 } as const
 

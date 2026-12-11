@@ -144,6 +144,9 @@
       "scroll-area": [
         "./dist/scroll-area.d.mts"
       ],
+      "segmented-control": [
+        "./dist/segmented-control.d.mts"
+      ],
       "select": [
         "./dist/select.d.mts"
       ],
@@ -383,6 +386,11 @@
       "types": "./dist/scroll-area.d.mts",
       "solid": "./dist/scroll-area.jsx",
       "default": "./dist/scroll-area.mjs"
+    },
+    "./segmented-control": {
+      "types": "./dist/segmented-control.d.mts",
+      "solid": "./dist/segmented-control.jsx",
+      "default": "./dist/segmented-control.mjs"
     },
     "./select": {
       "types": "./dist/select.d.mts",
