@@ -1,9 +1,35 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
 
+import { Field } from '../../field'
 import { Select } from '../index'
 
 describe('select.Label', () => {
+  it('reflects field validity attributes and prevents text selection on double click', () => {
+    render(() => (
+      <Field.Root invalid>
+        <Select.Root>
+          <Select.Label data-testid="label">Fruit</Select.Label>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+        </Select.Root>
+      </Field.Root>
+    ))
+
+    const label = screen.getByTestId('label')
+    expect(label.hasAttribute('data-invalid')).toBe(true)
+    expect(label.hasAttribute('data-valid')).toBe(false)
+
+    const doubleClick = new MouseEvent('mousedown', { detail: 2, bubbles: true, cancelable: true })
+    label.dispatchEvent(doubleClick)
+    expect(doubleClick.defaultPrevented).toBe(true)
+
+    const singleClick = new MouseEvent('mousedown', { detail: 1, bubbles: true, cancelable: true })
+    label.dispatchEvent(singleClick)
+    expect(singleClick.defaultPrevented).toBe(false)
+  })
+
   it('wires aria-labelledby, focuses trigger on click without opening, and reflects disabled state', () => {
     render(() => (
       <Select.Root disabled={false}>

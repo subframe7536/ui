@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, untrack } from 'solid-js'
 
 import { composeHandlers } from '../../internals/events'
+import { preventLabelTextSelection } from '../../internals/labelable-provider'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { createId, mergeGetterState } from '../../internals/utils'
@@ -48,16 +49,23 @@ export function SelectLabel(props: SelectLabelProps): JSX.Element {
     },
   })
 
-  const rest = omit(props, 'id', 'ref', 'onClick')
+  const rest = omit(props, 'id', 'ref', 'onClick', 'onMouseDown')
 
   return (
     <Render
       defaultTag="div"
       state={state}
-      data-disabled={ctx.disabled()}
+      data-disabled={state.disabled}
+      data-valid={state.valid === true}
+      data-invalid={state.valid === false}
+      data-touched={state.touched}
+      data-dirty={state.dirty}
+      data-filled={state.filled}
+      data-focused={state.focused}
       {...rest}
       id={id()}
       ref={[props.ref, (node) => setEl(node)]}
+      onMouseDown={composeHandlers(props.onMouseDown, preventLabelTextSelection)}
       onClick={composeHandlers(props.onClick, () => {
         ctx.triggerElement()?.focus()
       })}
