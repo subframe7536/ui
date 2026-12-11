@@ -382,6 +382,29 @@ describe('<Combobox.Input />', () => {
         expect.objectContaining({ reason: 'focus-out' }),
       )
     })
+
+    it('stays open and keeps the query when the browser window loses focus', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      renderCombobox({ onOpenChange })
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      input.focus()
+      fireEvent.input(input, { target: { value: 'a' } })
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      onOpenChange.mockClear()
+
+      const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+      try {
+        fireEvent.blur(input, { relatedTarget: null })
+      } finally {
+        hasFocus.mockRestore()
+      }
+
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(input.value).toBe('a')
+      expect(onOpenChange).not.toHaveBeenCalled()
+    })
   })
 
   describe('interaction behavior', () => {

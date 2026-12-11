@@ -392,6 +392,24 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
             fieldCtx.setTouched(true)
 
             const relatedTarget = event.relatedTarget as Node | null
+            // Switching to another window or app blurs the input without moving focus anywhere on
+            // the page. Like upstream, which only closes when focus lands on another element, keep
+            // the popup and query as they are so they are still there when the user returns.
+            const input = event.currentTarget as HTMLInputElement
+            const commitBlurValidation = () => {
+              if (fieldCtx.validationMode() === 'onBlur') {
+                void fieldCtx.validation.commit(
+                  untrack(ctx.selectionMode) === 'none'
+                    ? untrack(ctx.inputValue)
+                    : untrack(ctx.selectedValue),
+                )
+              }
+            }
+            if (relatedTarget === null && !input.ownerDocument.hasFocus()) {
+              commitBlurValidation()
+              return
+            }
+
             const popup = untrack(ctx.popupElement)
             const clearEl = untrack(ctx.clearElement)
             const triggerEl = untrack(ctx.triggerElement)
@@ -416,13 +434,7 @@ export function ComboboxInput(props: ComboboxInputProps): JSX.Element {
                   ctx.setInputValue(expectedLabel, createChangeEventDetails('none', event))
                 }
               }
-              if (fieldCtx.validationMode() === 'onBlur') {
-                void fieldCtx.validation.commit(
-                  untrack(ctx.selectionMode) === 'none'
-                    ? untrack(ctx.inputValue)
-                    : untrack(ctx.selectedValue),
-                )
-              }
+              commitBlurValidation()
             }
           },
         )}

@@ -1476,6 +1476,45 @@ describe('<Autocomplete.Root />', () => {
       )
     })
 
+    it('keeps popup and query when the browser window loses focus', () => {
+      const onOpenChange = vi.fn<(...args: Array<any>) => any>()
+      render(() => (
+        <div>
+          <TestAutocomplete onOpenChange={onOpenChange} />
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+        </div>
+      ))
+      flush()
+
+      const input = screen.getByRole('combobox') as HTMLInputElement
+      input.focus()
+      fireEvent.input(input, { target: { value: 'ap' } })
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      onOpenChange.mockClear()
+
+      // Clicking outside the browser blurs the input without focusing another element.
+      const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+      try {
+        fireEvent.blur(input, { relatedTarget: null })
+      } finally {
+        hasFocus.mockRestore()
+      }
+
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(input.value).toBe('ap')
+      expect(onOpenChange).not.toHaveBeenCalled()
+
+      // Focus moving to another element on the page still closes it.
+      fireEvent.blur(input, { relatedTarget: screen.getByTestId('outside') })
+      expect(screen.queryByRole('listbox')).toBeNull()
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'focus-out' }),
+      )
+    })
+
     it('keeps popup open when focus moves to trigger button', () => {
       render(() => <TestAutocomplete defaultOpen withTrigger />)
       flush()
