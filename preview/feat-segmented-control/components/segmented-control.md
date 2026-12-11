@@ -292,6 +292,8 @@ export function SegmentedControlControlledDemo() {
 Each item renders a hidden native radio input so the control participates in native form submission, `required` validation, and `<form>` reset.
 
 ```tsx title="SegmentedControlForm.tsx"
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
 import { SegmentedControl } from '@subf/ui/segmented-control'
 import { createSignal, Show } from 'solid-js'
 
@@ -307,29 +309,23 @@ const itemClass =
 export function SegmentedControlFormDemo() {
   const [submitted, setSubmitted] = createSignal<string | null>(null)
 
-  const handleSubmit = (event: SubmitEvent) => {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget as HTMLFormElement)
-    setSubmitted(
-      `theme=${String(formData.get('theme'))}, density=${String(formData.get('density'))}`,
-    )
-  }
-
   return (
-    <form
+    <Form
       class="flex w-full max-w-sm flex-col items-start gap-4"
-      onSubmit={handleSubmit}
+      onSubmit={(event) => {
+        event.preventDefault()
+        const formData = new FormData(event.currentTarget)
+        setSubmitted(
+          `theme=${String(formData.get('theme'))}, density=${String(formData.get('density'))}`,
+        )
+      }}
       onReset={() => setSubmitted(null)}
     >
-      <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-medium text-neutral-600 dark:text-neutral-400">Theme</span>
-        <SegmentedControl.Root
-          aria-label="Theme"
-          name="theme"
-          defaultValue="light"
-          required
-          class={rootClass}
-        >
+      <Field.Root name="theme" class="flex flex-col items-start gap-1.5">
+        <Field.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+          Theme
+        </Field.Label>
+        <SegmentedControl.Root defaultValue="light" required class={rootClass}>
           <SegmentedControl.Indicator class={indicatorClass} />
           <SegmentedControl.Item value="light" class={itemClass}>
             Light
@@ -338,16 +334,13 @@ export function SegmentedControlFormDemo() {
             Dark
           </SegmentedControl.Item>
         </SegmentedControl.Root>
-      </div>
+      </Field.Root>
 
-      <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-medium text-neutral-600 dark:text-neutral-400">Density</span>
-        <SegmentedControl.Root
-          aria-label="Density"
-          name="density"
-          defaultValue="comfortable"
-          class={rootClass}
-        >
+      <Field.Root name="density" class="flex flex-col items-start gap-1.5">
+        <Field.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+          Density
+        </Field.Label>
+        <SegmentedControl.Root defaultValue="comfortable" class={rootClass}>
           <SegmentedControl.Indicator class={indicatorClass} />
           <SegmentedControl.Item value="comfortable" class={itemClass}>
             Comfortable
@@ -356,7 +349,7 @@ export function SegmentedControlFormDemo() {
             Compact
           </SegmentedControl.Item>
         </SegmentedControl.Root>
-      </div>
+      </Field.Root>
 
       <div class="flex items-center gap-2">
         <button
@@ -385,7 +378,7 @@ export function SegmentedControlFormDemo() {
           )}
         </Show>
       </p>
-    </form>
+    </Form>
   )
 }
 ```
