@@ -316,7 +316,10 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     reason: SelectRootHighlightEventReason = REASONS.none,
     event?: Event,
   ) {
-    const prevId = untrack(highlightedId)
+    // Compare against the synchronously-updated key: the reactive `highlightedId` still holds the
+    // previous value until the next flush, so a focus handler running in the same frame would
+    // otherwise report the same item twice.
+    const prevId = highlightProjection.getActiveKey()
     highlightProjection.setActive(nextId)
     if (prevId !== nextId && props.onItemHighlighted) {
       const list = untrack(items)
