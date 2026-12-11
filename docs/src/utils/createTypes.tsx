@@ -1,8 +1,9 @@
 import type { JSX } from '@solidjs/web'
-import { For, Show } from 'solid-js'
+import { Show } from 'solid-js'
 
 import { CssVarsTable, DataAttributesTable, PropsTable } from '../components/ApiTable'
 import type { AttributeRow, PropRow } from '../components/ApiTable'
+import { InlineMarkdown } from '../components/InlineMarkdown'
 
 interface ParsedPartDoc {
   name: string
@@ -156,21 +157,6 @@ function parseTypesMarkdown(markdown: string): Map<string, ParsedPartDoc> {
   return map
 }
 
-function InlineCodeText(props: { text: string }): JSX.Element {
-  const segments = () => props.text.split(/(`[^`]+`)/g)
-  return (
-    <>
-      <For each={segments()}>
-        {(seg) => (
-          <Show when={seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2} fallback={seg}>
-            <code class="docs-inline-code">{seg.slice(1, -1)}</code>
-          </Show>
-        )}
-      </For>
-    </>
-  )
-}
-
 function ReferenceSection(props: { doc?: ParsedPartDoc }): JSX.Element {
   return (
     <Show when={props.doc}>
@@ -178,7 +164,7 @@ function ReferenceSection(props: { doc?: ParsedPartDoc }): JSX.Element {
         <div class="mb-8">
           <Show when={doc().description}>
             <p class="docs-p">
-              <InlineCodeText text={doc().description} />
+              <InlineMarkdown text={doc().description} />
             </p>
           </Show>
           <Show when={doc().params.length > 0}>

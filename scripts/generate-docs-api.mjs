@@ -178,12 +178,27 @@ function extractJsDoc(code, nodeStart) {
   }
 
   // Collapse paragraphs while preserving line breaks cleanly
-  const description = descLines
-    .join('\n')
-    .replaceAll(/\n{3,}/g, '\n\n')
-    .trim()
+  const description = localizeBaseUiLinks(
+    descLines
+      .join('\n')
+      .replaceAll(/\n{3,}/g, '\n\n')
+      .trim(),
+  )
 
   return { description, defaultValue, deprecated, typeTag }
+}
+
+const BASE_UI_PAGE_LINK =
+  /https:\/\/base-ui\.com\/react\/(components|handbook|overview|utils)\/([\w-]+)/g
+
+/**
+ * JSDoc keeps upstream's links to Base UI pages. Point the ones these docs also have at the local
+ * page, so the API reference links within the site.
+ */
+function localizeBaseUiLinks(text) {
+  return text.replaceAll(BASE_UI_PAGE_LINK, (url, section, slug) =>
+    fs.existsSync(path.join(DOCS_PAGES_DIR, section, slug)) ? `/${section}/${slug}` : url,
+  )
 }
 
 function formatTypeText(raw) {

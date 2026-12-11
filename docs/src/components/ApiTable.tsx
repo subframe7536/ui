@@ -1,6 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { For, Show } from 'solid-js'
 
+import { InlineMarkdown } from './InlineMarkdown'
+
 export interface PropRow {
   name: string
   type: string
@@ -209,21 +211,6 @@ function HighlightedType(props: { code: string; multiline?: boolean }): JSX.Elem
   )
 }
 
-function InlineCodeText(props: { text: string }): JSX.Element {
-  const segments = () => props.text.split(/(`[^`]+`)/g)
-  return (
-    <>
-      <For each={segments()}>
-        {(seg) => (
-          <Show when={seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2} fallback={seg}>
-            <code class="docs-inline-code">{seg.slice(1, -1)}</code>
-          </Show>
-        )}
-      </For>
-    </>
-  )
-}
-
 export function PropsTable(props: {
   rows: ReadonlyArray<PropRow>
   nameLabel?: string
@@ -317,7 +304,7 @@ export function PropsTable(props: {
                         Description
                       </dt>
                       <dd class="m-0 text-(--color-foreground) [text-wrap:pretty] sm:(min-h-10 px-3 py-2.5) md:col-span-2">
-                        <InlineCodeText text={row.description} />
+                        <InlineMarkdown text={row.description} />
                       </dd>
                     </div>
                   </Show>
@@ -388,7 +375,7 @@ function KeyValueReferenceTable(props: {
 
               <div class="ref-accordion-panel overflow-hidden">
                 <div class="p-3 text-sm leading-5 text-(--color-foreground) [text-wrap:pretty]">
-                  <InlineCodeText text={row.description} />
+                  <InlineMarkdown text={row.description} />
                 </div>
               </div>
             </details>
@@ -414,7 +401,7 @@ function KeyValueReferenceTable(props: {
                     <code class="font-mono text-sm leading-5 text-(--color-navy)">{row.name}</code>
                   </td>
                   <td class="border-b border-(--color-border) px-3 py-2.5 text-(--gray-t1) [text-wrap:pretty] [tr:last-child>&]:border-b-0">
-                    <InlineCodeText text={row.description} />
+                    <InlineMarkdown text={row.description} />
                   </td>
                 </tr>
               )}
