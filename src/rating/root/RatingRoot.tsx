@@ -166,6 +166,17 @@ export interface RatingRootProps extends Omit<
    * A ref to access the hidden input element.
    */
   inputRef?: JSX.Ref<HTMLInputElement> | undefined
+  /**
+   * Accepts a function which returns a string value that provides a user-friendly name for
+   * each item, such as a localized "3 stars". Receives the 1-based item index and the item count.
+   * An `aria-label` or `aria-labelledby` on an individual `Rating.Item` takes precedence.
+   * @default (index) => `${index} ${index === 1 ? 'star' : 'stars'}`
+   */
+  getItemAriaLabel?: ((index: number, count: number) => string) | undefined
+}
+
+function defaultGetItemAriaLabel(index: number): string {
+  return `${index} ${index === 1 ? 'star' : 'stars'}`
 }
 
 function RatingRootInner(props: RatingRootProps): JSX.Element {
@@ -417,6 +428,8 @@ function RatingRootInner(props: RatingRootProps): JSX.Element {
     registerItem,
     focusItemByIndex,
     focusActiveItem,
+    getItemAriaLabel: (index) =>
+      (props.getItemAriaLabel ?? defaultGetItemAriaLabel)(index, count()),
     field,
   }
 
@@ -446,6 +459,7 @@ function RatingRootInner(props: RatingRootProps): JSX.Element {
     'name',
     'form',
     'inputRef',
+    'getItemAriaLabel',
   )
 
   return (

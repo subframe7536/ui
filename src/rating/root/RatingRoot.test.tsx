@@ -533,6 +533,43 @@ describe('<Rating.Root />', () => {
       expect(document.activeElement).toBe(radios[2])
     })
 
+    it('names items with an English default, a getItemAriaLabel formatter, or a per-item label', () => {
+      const items = () => (
+        <Rating.Control>
+          <For each={[1, 2, 3]}>
+            {(index) =>
+              index === 3 ? (
+                <Rating.Item index={index} aria-label="Top">
+                  ★
+                </Rating.Item>
+              ) : (
+                <Rating.Item index={index}>★</Rating.Item>
+              )
+            }
+          </For>
+        </Rating.Control>
+      )
+
+      const first = render(() => <Rating.Root count={3}>{items()}</Rating.Root>)
+      expect(first.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual([
+        '1 star',
+        '2 stars',
+        'Top',
+      ])
+      first.unmount()
+
+      const second = render(() => (
+        <Rating.Root count={3} getItemAriaLabel={(index, count) => `${index} / ${count} étoiles`}>
+          {items()}
+        </Rating.Root>
+      ))
+      expect(second.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual([
+        '1 / 3 étoiles',
+        '2 / 3 étoiles',
+        'Top',
+      ])
+    })
+
     it('supports function children on Rating.Value', () => {
       const { getByTestId, getAllByRole } = render(() => (
         <Rating.Root defaultValue={3} count={5}>

@@ -81,6 +81,7 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
     setHoverValue,
     selectValue,
     registerItem,
+    getItemAriaLabel,
   } = useRatingRootContext()
   const direction = useDirection()
 
@@ -261,8 +262,7 @@ export function RatingItem(props: RatingItemProps): JSX.Element {
     if (props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined) {
       return props['aria-label'] as string | undefined
     }
-    const idx = index()
-    return `${idx} ${idx === 1 ? 'star' : 'stars'}`
+    return getItemAriaLabel(index())
   })
 
   const state: RatingItemState = {
