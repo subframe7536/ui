@@ -64,34 +64,29 @@ export default function LandingPage(): JSX.Element {
           </h1>
 
           <p class="mt-4 max-w-2xl text-base leading-7 text-(--gray-t1) [text-wrap:pretty]">
+            With built-in{' '}
             <a
               href={withBase('/overview/accessibility')}
               class="text-(--color-foreground) underline decoration-(--gray-p1) decoration-1 underline-offset-4 transition-colors hover:decoration-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
             >
-              Accessible
+              accessibility
             </a>
-            ,{' '}
+            , flexible{' '}
             <a
               href={withBase('/handbook/composition')}
               class="text-(--color-foreground) underline decoration-(--gray-p1) decoration-1 underline-offset-4 transition-colors hover:decoration-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
             >
-              composable
-            </a>{' '}
-            building blocks for your design system.{' '}
+              composition
+            </a>
+            , and seamless form{' '}
             <a
-              href={withBase('/overview/about')}
-              class="font-semibold text-(--color-foreground) underline decoration-(--gray-p1) decoration-1 underline-offset-4 transition-colors hover:decoration-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
-            >
-              @subf/ui
-            </a>{' '}
-            handles keyboard navigation, focus management, and{' '}
-            <a
-              href={withBase('/handbook/customization')}
+              href={withBase('/handbook/forms')}
               class="text-(--color-foreground) underline decoration-(--gray-p1) decoration-1 underline-offset-4 transition-colors hover:decoration-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
             >
-              customization
-            </a>{' '}
-            — you own every pixel of{' '}
+              integration
+            </a>
+            , <span class="font-semibold text-(--color-foreground)">@subf/ui</span> is an open
+            source library of unstyled components for design systems and web apps, leaving{' '}
             <a
               href={withBase('/handbook/styling')}
               class="text-(--color-foreground) underline decoration-(--gray-p1) decoration-1 underline-offset-4 transition-colors hover:decoration-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
@@ -104,8 +99,8 @@ export default function LandingPage(): JSX.Element {
               class="text-(--color-foreground) underline decoration-(--gray-p1) decoration-1 underline-offset-4 transition-colors hover:decoration-(--color-foreground) focus-visible:(outline-2 outline-offset-2) focus-visible:outline-(--gray-t2)"
             >
               animation
-            </a>
-            .
+            </a>{' '}
+            entirely up to you.
           </p>
 
           <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
