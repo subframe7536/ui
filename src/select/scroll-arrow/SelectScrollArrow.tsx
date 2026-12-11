@@ -38,7 +38,8 @@ const SCROLL_INTERVAL_MS = 40
  */
 export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.Element {
   const ctx = useSelectContext()
-  const [visible, setVisible] = createSignal(false)
+  const [scrollable, setScrollable] = createSignal(false)
+  const visible = (): boolean => ctx.open() && scrollable()
 
   const scrollTimeout = createTimeout()
   let lastPointerX: number | undefined
@@ -64,18 +65,18 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
 
   function syncVisibility() {
     const container = getScrollContainer()
-    setVisible(computeVisible(container))
+    setScrollable(computeVisible(container))
   }
 
   function stepScroll() {
     const container = getScrollContainer()
     if (!container) {
-      setVisible(false)
+      setScrollable(false)
       return
     }
     const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight)
     if (maxScrollTop <= 0) {
-      setVisible(false)
+      setScrollable(false)
       return
     }
 
@@ -83,7 +84,7 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
       const next = container.scrollTop - SCROLL_STEP_PX
       if (next <= 1) {
         container.scrollTop = 0
-        setVisible(false)
+        setScrollable(false)
         return
       }
       container.scrollTop = next
@@ -91,14 +92,14 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
       const next = container.scrollTop + SCROLL_STEP_PX
       if (next >= maxScrollTop - 1) {
         container.scrollTop = maxScrollTop
-        setVisible(false)
+        setScrollable(false)
         return
       }
       container.scrollTop = next
     }
 
     const nextVisible = computeVisible(container)
-    setVisible(nextVisible)
+    setScrollable(nextVisible)
     if (nextVisible) {
       scrollTimeout.start(SCROLL_INTERVAL_MS, stepScroll)
     }
@@ -123,7 +124,6 @@ export function SelectScrollArrow(props: InternalSelectScrollArrowProps): JSX.El
     ({ isOpen, container }) => {
       if (!isOpen || !container) {
         scrollTimeout.clear()
-        setVisible(false)
         return
       }
       syncVisibility()
