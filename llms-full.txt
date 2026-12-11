@@ -4335,6 +4335,450 @@ Renders a `<span>` element.
 | style | `JSX.CSSProperties \| string \| ((state: AvatarFallbackState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
 | render | `ComponentRenderProp<HTMLProps, AvatarFallbackState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
 
+### Breadcrumbs
+
+A headless breadcrumb navigation primitive for displaying hierarchical page trails with accessible semantics and customizable separators.
+
+> **Note:** Breadcrumbs is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="Breadcrumbs.tsx"
+import type { JSX } from '@solidjs/web'
+import { Breadcrumbs } from '@subf/ui/breadcrumbs'
+
+const LINK_CLASS =
+  'text-sm text-neutral-600 no-underline transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[current]:font-medium data-[current]:text-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:text-neutral-400 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[current]:text-white dark:data-[disabled]:text-neutral-600'
+
+export function BreadcrumbsBasicDemo(): JSX.Element {
+  return (
+    <Breadcrumbs.Root>
+      <Breadcrumbs.List class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link href="#home" class={LINK_CLASS} onClick={(e) => e.preventDefault()}>
+            Home
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+        <Breadcrumbs.Separator class="text-sm text-neutral-400 select-none dark:text-neutral-600">
+          /
+        </Breadcrumbs.Separator>
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link
+            href="#components"
+            class={LINK_CLASS}
+            onClick={(e) => e.preventDefault()}
+          >
+            Components
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+        <Breadcrumbs.Separator class="text-sm text-neutral-400 select-none dark:text-neutral-600">
+          /
+        </Breadcrumbs.Separator>
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link current class={LINK_CLASS}>
+            Breadcrumbs
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+      </Breadcrumbs.List>
+    </Breadcrumbs.Root>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Landmark label**: `Breadcrumbs.Root` renders a `<nav>` with `aria-label="Breadcrumb"` by default. Provide a distinct `aria-label` if multiple breadcrumb trails appear on the same page.
+- **Valid list semantics**: `Breadcrumbs.List` renders an `<ol>`, `Breadcrumbs.Item` renders an `<li>`, and `Breadcrumbs.Separator` renders `<li role="presentation" aria-hidden="true">` so every direct child of `<ol>` remains valid HTML while screen readers ignore decorative separators.
+- **Current and disabled links**: Pass `current` on the active `Breadcrumbs.Link` to set `aria-current="page"` and `data-current`. Pass `disabled` to set `aria-disabled="true"` and `data-disabled`, omit `href`, and prevent click navigation.
+- **Interactive collapsed ellipsis**: `Breadcrumbs.Ellipsis` renders a `<span aria-hidden="true">` by default. When replacing it with an interactive trigger such as `Menu.Trigger` or `Popover.Trigger` via `render`, pass `aria-hidden={undefined}` and an accessible `aria-label` on the trigger.
+
+#### Anatomy
+
+Import the component parts and compose them inside `Breadcrumbs.Root`:
+
+```tsx title="Anatomy"
+import { Breadcrumbs } from '@subf/ui/breadcrumbs'
+
+export default () => (
+  <Breadcrumbs.Root>
+    <Breadcrumbs.List>
+      <Breadcrumbs.Item>
+        <Breadcrumbs.Link href="/">Home</Breadcrumbs.Link>
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator>/</Breadcrumbs.Separator>
+      <Breadcrumbs.Item>
+        <Breadcrumbs.Ellipsis>…</Breadcrumbs.Ellipsis>
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator>/</Breadcrumbs.Separator>
+      <Breadcrumbs.Item>
+        <Breadcrumbs.Link current>Breadcrumbs</Breadcrumbs.Link>
+      </Breadcrumbs.Item>
+    </Breadcrumbs.List>
+  </Breadcrumbs.Root>
+)
+```
+
+#### Examples
+
+##### Custom separator and disabled item
+
+`Breadcrumbs.Separator` ships with no hardcoded glyph, allowing any text or SVG icon to be placed inside it. Mark unavailable trail segments with `disabled` on `Breadcrumbs.Link`.
+
+```tsx title="BreadcrumbsCustomSeparator.tsx"
+import type { JSX } from '@solidjs/web'
+import { Breadcrumbs } from '@subf/ui/breadcrumbs'
+
+const LINK_CLASS =
+  'text-sm text-neutral-600 no-underline transition-colors hover:not-data-[disabled]:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[current]:font-medium data-[current]:text-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:text-neutral-400 dark:text-neutral-400 dark:hover:not-data-[disabled]:text-white dark:focus-visible:outline-white dark:data-[current]:text-white dark:data-[disabled]:text-neutral-600'
+
+export function BreadcrumbsCustomSeparatorDemo(): JSX.Element {
+  return (
+    <Breadcrumbs.Root aria-label="Workspace path">
+      <Breadcrumbs.List class="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link
+            href="#workspace"
+            class={LINK_CLASS}
+            onClick={(e) => e.preventDefault()}
+          >
+            Workspace
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+        <Breadcrumbs.Separator class="inline-flex items-center text-neutral-400 select-none dark:text-neutral-600">
+          <ChevronRightIcon />
+        </Breadcrumbs.Separator>
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link href="#archived" disabled class={LINK_CLASS}>
+            Archived
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+        <Breadcrumbs.Separator class="inline-flex items-center text-neutral-400 select-none dark:text-neutral-600">
+          <ChevronRightIcon />
+        </Breadcrumbs.Separator>
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link href="#design" class={LINK_CLASS} onClick={(e) => e.preventDefault()}>
+            Design System
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+        <Breadcrumbs.Separator class="inline-flex items-center text-neutral-400 select-none dark:text-neutral-600">
+          <ChevronRightIcon />
+        </Breadcrumbs.Separator>
+        <Breadcrumbs.Item class="inline-flex items-center">
+          <Breadcrumbs.Link current class={LINK_CLASS}>
+            Tokens
+          </Breadcrumbs.Link>
+        </Breadcrumbs.Item>
+      </Breadcrumbs.List>
+    </Breadcrumbs.Root>
+  )
+}
+
+function ChevronRightIcon(): JSX.Element {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
+```
+
+##### Collapsed ellipsis with Menu
+
+Compose `Breadcrumbs.Ellipsis` with `Menu.Trigger` via `render` (passing `aria-hidden={undefined}`) to reveal truncated intermediate breadcrumb levels in a dropdown menu.
+
+```tsx title="BreadcrumbsCollapsed.tsx"
+import type { JSX } from '@solidjs/web'
+import { Breadcrumbs } from '@subf/ui/breadcrumbs'
+import { Menu } from '@subf/ui/menu'
+import { createSignal, For } from 'solid-js'
+
+const LINK_CLASS =
+  'text-sm text-neutral-600 no-underline transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[current]:font-medium data-[current]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[current]:text-white'
+
+const MENU_ITEM_CLASS =
+  "flex cursor-default py-1.5 pr-6 pl-3 text-sm leading-4 outline-hidden select-none data-[highlighted]:relative data-[highlighted]:z-0 data-[highlighted]:text-white data-[highlighted]:before:absolute data-[highlighted]:before:inset-x-1 data-[highlighted]:before:inset-y-0 data-[highlighted]:before:z-[-1] data-[highlighted]:before:bg-neutral-950 data-[highlighted]:before:content-[''] dark:data-[highlighted]:text-neutral-950 dark:data-[highlighted]:before:bg-white"
+
+const COLLAPSED_ITEMS = ['Documentation', 'Handbook', 'Primitives'] as const
+
+export function BreadcrumbsCollapsedDemo(): JSX.Element {
+  const [selected, setSelected] = createSignal<string>('Breadcrumbs')
+
+  return (
+    <div class="flex flex-col items-center gap-3">
+      <Breadcrumbs.Root aria-label="Collapsed breadcrumb">
+        <Breadcrumbs.List class="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Breadcrumbs.Link
+              href="#home"
+              class={LINK_CLASS}
+              onClick={(e) => {
+                e.preventDefault()
+                setSelected('Home')
+              }}
+            >
+              Home
+            </Breadcrumbs.Link>
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Separator class="inline-flex items-center text-neutral-400 select-none dark:text-neutral-600">
+            <ChevronRightIcon />
+          </Breadcrumbs.Separator>
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Menu.Root>
+              <Breadcrumbs.Ellipsis
+                aria-hidden={undefined}
+                render={(props) => (
+                  <Menu.Trigger
+                    {...props}
+                    aria-label="Show collapsed breadcrumbs"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:bg-neutral-100 active:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[popup-open]:bg-neutral-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:active:bg-neutral-700 dark:focus-visible:outline-white dark:data-[popup-open]:bg-neutral-800"
+                  >
+                    <EllipsisIcon />
+                  </Menu.Trigger>
+                )}
+              />
+              <Menu.Portal>
+                <Menu.Positioner class="outline-hidden" sideOffset={6} align="start">
+                  <Menu.Popup class="relative origin-(--transform-origin) border border-neutral-950 bg-white py-1 text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 outline-hidden transition-[scale,opacity] duration-100 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
+                    <For each={COLLAPSED_ITEMS}>
+                      {(label) => (
+                        <Menu.Item class={MENU_ITEM_CLASS} onClick={() => setSelected(label)}>
+                          {label}
+                        </Menu.Item>
+                      )}
+                    </For>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Separator class="inline-flex items-center text-neutral-400 select-none dark:text-neutral-600">
+            <ChevronRightIcon />
+          </Breadcrumbs.Separator>
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Breadcrumbs.Link
+              href="#components"
+              class={LINK_CLASS}
+              onClick={(e) => {
+                e.preventDefault()
+                setSelected('Components')
+              }}
+            >
+              Components
+            </Breadcrumbs.Link>
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Separator class="inline-flex items-center text-neutral-400 select-none dark:text-neutral-600">
+            <ChevronRightIcon />
+          </Breadcrumbs.Separator>
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Breadcrumbs.Link current class={LINK_CLASS}>
+              Breadcrumbs
+            </Breadcrumbs.Link>
+          </Breadcrumbs.Item>
+        </Breadcrumbs.List>
+      </Breadcrumbs.Root>
+      <div class="text-xs text-neutral-600 dark:text-neutral-400">
+        Last selected: <code class="text-neutral-950 dark:text-white">{selected()}</code>
+      </div>
+    </div>
+  )
+}
+
+function ChevronRightIcon(): JSX.Element {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
+
+function EllipsisIcon(): JSX.Element {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <circle cx="3" cy="8" r="1.25" />
+      <circle cx="8" cy="8" r="1.25" />
+      <circle cx="13" cy="8" r="1.25" />
+    </svg>
+  )
+}
+```
+
+##### Router integration
+
+`Breadcrumbs.Link` renders an `<a>` element by default, which `@solidjs/router` 2 intercepts automatically via click delegation. Use the `render` prop to forward router-specific attributes such as `noscroll` or a custom router link component.
+
+```tsx title="BreadcrumbsRouter.tsx"
+import { useInRouter, useLocation } from '@solidjs/router'
+import type { JSX } from '@solidjs/web'
+import { Breadcrumbs } from '@subf/ui/breadcrumbs'
+
+const LINK_CLASS =
+  'text-sm text-neutral-600 no-underline transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[current]:font-medium data-[current]:text-neutral-950 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-white dark:data-[current]:text-white'
+
+export function BreadcrumbsRouterDemo(): JSX.Element {
+  const inRouter = useInRouter()
+  const location = inRouter ? useLocation() : undefined
+
+  return (
+    <div class="flex flex-col items-center gap-3">
+      <Breadcrumbs.Root aria-label="Docs navigation">
+        <Breadcrumbs.List class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Breadcrumbs.Link
+              href="/overview/quick-start"
+              class={LINK_CLASS}
+              render={(props) => <a {...props} noscroll />}
+            >
+              Overview
+            </Breadcrumbs.Link>
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Separator class="text-sm text-neutral-400 select-none dark:text-neutral-600">
+            /
+          </Breadcrumbs.Separator>
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Breadcrumbs.Link
+              href="/components/pagination"
+              class={LINK_CLASS}
+              render={(props) => <a {...props} noscroll />}
+            >
+              Components
+            </Breadcrumbs.Link>
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Separator class="text-sm text-neutral-400 select-none dark:text-neutral-600">
+            /
+          </Breadcrumbs.Separator>
+          <Breadcrumbs.Item class="inline-flex items-center">
+            <Breadcrumbs.Link
+              href="/components/breadcrumbs"
+              current
+              class={LINK_CLASS}
+              render={(props) => <a {...props} noscroll />}
+            >
+              Breadcrumbs
+            </Breadcrumbs.Link>
+          </Breadcrumbs.Item>
+        </Breadcrumbs.List>
+      </Breadcrumbs.Root>
+      <div class="text-xs text-neutral-600 dark:text-neutral-400">
+        Current route:{' '}
+        <code class="text-neutral-950 dark:text-white">
+          {location?.pathname ?? '/components/breadcrumbs'}
+        </code>
+      </div>
+    </div>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups all parts of the breadcrumbs navigation landmark.
+Renders a `<nav>` element with `aria-label="Breadcrumb"` by default.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: BreadcrumbsRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: BreadcrumbsRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, BreadcrumbsRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### List
+
+Contains the ordered list of breadcrumb items and separators.
+Renders an `<ol>` element.
+
+**List Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: BreadcrumbsListState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: BreadcrumbsListState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, BreadcrumbsListState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Item
+
+Represents a single entry in the breadcrumb trail.
+Renders an `<li>` element.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: BreadcrumbsItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: BreadcrumbsItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, BreadcrumbsItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Link
+
+A navigation link for a breadcrumb item.
+Renders an `<a>` element by default and supports custom router links via `render`.
+
+**Link Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| current | `boolean` | `false` | Whether this link represents the current page. Sets `aria-current="page"` and `data-current`. |
+| disabled | `boolean` | `false` | Whether this link should ignore user interaction. Sets `aria-disabled="true"` and `data-disabled`, omits `href`, and prevents click navigation. |
+| class | `ClassValue \| ((state: BreadcrumbsLinkState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: BreadcrumbsLinkState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, BreadcrumbsLinkState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Link Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-current | - | Present when the breadcrumb link represents the current page. |
+| data-disabled | - | Present when the breadcrumb link is disabled. |
+
+##### Separator
+
+Visually separates adjacent breadcrumb items while preserving valid `<ol>` list semantics.
+Renders an `<li role="presentation" aria-hidden="true">` element with no hardcoded glyph.
+
+**Separator Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: BreadcrumbsSeparatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: BreadcrumbsSeparatorState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, BreadcrumbsSeparatorState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Ellipsis
+
+Indicates collapsed breadcrumb items between visible trail segments.
+Renders a `<span aria-hidden="true">` element by default and can be customized via `render`
+(for example, as a `Menu.Trigger` or `Popover.Trigger`).
+
+**Ellipsis Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: BreadcrumbsEllipsisState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: BreadcrumbsEllipsisState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, BreadcrumbsEllipsisState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
 ### Button
 
 A button component that can be used to trigger actions with native and custom-element keyboard parity.
@@ -6094,6 +6538,722 @@ Renders a `<button>` element.
 Returns the reactive `CalendarInstance` for the nearest `<Calendar.Root>` ancestor.
 
 Must be called inside `<Calendar.Root>`.
+
+### Carousel
+
+A headless carousel primitive built on native CSS Scroll Snap with keyboard navigation, pointer drag, and autoplay.
+
+> **Note:** Carousel is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="Carousel.tsx"
+import { Carousel } from '@subf/ui/carousel'
+import { For } from 'solid-js'
+
+const SLIDES = [
+  { id: '01', title: 'Scroll Snap', subtitle: 'Native CSS scroll-snap alignment' },
+  { id: '02', title: 'Keyboard Ready', subtitle: 'Arrow keys, Home/End, and RTL' },
+  { id: '03', title: 'Pointer Drag', subtitle: 'Drag smoothly with mouse or pen' },
+  { id: '04', title: 'Zero Dependencies', subtitle: 'Pure headless SolidJS 2.0 primitive' },
+]
+
+const TRIGGER_CLASS =
+  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
+
+export function CarouselBasicDemo() {
+  return (
+    <Carousel.Root aria-label="Feature highlights" class="w-full max-w-md space-y-3">
+      <Carousel.Viewport class="cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
+        <Carousel.Track>
+          <For each={SLIDES}>
+            {(slide) => (
+              <Carousel.Item class="flex h-44 w-full flex-col items-center justify-center gap-1 p-6 text-center select-none">
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                  {slide.id}
+                </span>
+                <span class="text-lg font-medium text-neutral-950 dark:text-white">
+                  {slide.title}
+                </span>
+                <span class="text-sm text-neutral-600 dark:text-neutral-300">{slide.subtitle}</span>
+              </Carousel.Item>
+            )}
+          </For>
+        </Carousel.Track>
+      </Carousel.Viewport>
+
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <Carousel.Previous aria-label="Previous slide" class={TRIGGER_CLASS}>
+            <ChevronLeftIcon />
+          </Carousel.Previous>
+          <Carousel.Next aria-label="Next slide" class={TRIGGER_CLASS}>
+            <ChevronRightIcon />
+          </Carousel.Next>
+        </div>
+
+        <Carousel.IndicatorGroup class="flex items-center gap-1.5">
+          <For each={SLIDES}>
+            {(_, idx) => (
+              <Carousel.Indicator
+                index={idx()}
+                aria-label={`Go to slide ${idx() + 1}`}
+                class="h-2.5 w-2.5 rounded-none border border-neutral-950 bg-white transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[active]:bg-neutral-950 dark:border-white dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[active]:bg-white"
+              />
+            )}
+          </For>
+        </Carousel.IndicatorGroup>
+      </div>
+    </Carousel.Root>
+  )
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Label the carousel region**: `Carousel.Root` renders a `<div>` with `role="region"` and `aria-roledescription="carousel"`. Always provide an `aria-label` or `aria-labelledby` so assistive technologies can identify the carousel landmark.
+- **Native CSS Scroll Snap**: `Carousel.Viewport` sets functional `overflow` and `scroll-snap-type` styles while `Carousel.Item` sets `scroll-snap-align`. Size slides with CSS (`w-full`, `w-1/2`, etc.) to show one or multiple slides per viewport.
+- **Reduced motion**: When `prefers-reduced-motion: reduce` is active, autoplay is disabled by default and programmatic navigation uses instant scrolling instead of smooth scrolling.
+- **Keyboard & RTL**: Arrow keys (`ArrowLeft`/`ArrowRight` in horizontal mode, `ArrowUp`/`ArrowDown` in vertical mode) and `Home`/`End` navigate slides, automatically flipping horizontal arrow direction inside `<DirectionProvider direction="rtl">`.
+
+#### Anatomy
+
+Import the component parts and compose them inside `Carousel.Root`:
+
+```tsx title="Anatomy"
+import { Carousel } from '@subf/ui/carousel'
+
+export default () => (
+  <Carousel.Root aria-label="Featured">
+    <Carousel.Viewport>
+      <Carousel.Track>
+        <Carousel.Item>Slide 1</Carousel.Item>
+        <Carousel.Item>Slide 2</Carousel.Item>
+      </Carousel.Track>
+    </Carousel.Viewport>
+    <Carousel.Previous>Previous</Carousel.Previous>
+    <Carousel.Next>Next</Carousel.Next>
+    <Carousel.IndicatorGroup>
+      <Carousel.Indicator index={0} aria-label="Go to slide 1" />
+      <Carousel.Indicator index={1} aria-label="Go to slide 2" />
+    </Carousel.IndicatorGroup>
+    <Carousel.AutoplayTrigger>Toggle autoplay</Carousel.AutoplayTrigger>
+  </Carousel.Root>
+)
+```
+
+#### Examples
+
+##### Multi-step and draggable
+
+Set `step` to advance multiple slides per navigation or drag gesture, and toggle `draggable` to enable or disable pointer dragging. Combine `onIndexChange` with CSS transitions to animate the active indicator across steps.
+
+```tsx title="CarouselStep.tsx"
+import { Carousel } from '@subf/ui/carousel'
+import { For, createSignal } from 'solid-js'
+
+const SLIDES = [
+  { id: '01', title: 'Overview', subtitle: 'Configure how many slides move per step' },
+  { id: '02', title: 'Multi-step', subtitle: 'Jump across multiple slides in one motion' },
+  { id: '03', title: 'Scroll Snap', subtitle: 'Smooth native CSS scroll-snap alignment' },
+  { id: '04', title: 'Draggable', subtitle: 'Toggle pointer dragging on or off anytime' },
+  {
+    id: '05',
+    title: 'Stretch Indicator',
+    subtitle: 'Active indicator stretches and retracts across steps',
+  },
+  { id: '06', title: 'Accessible', subtitle: 'Full keyboard, ARIA, and reduced-motion support' },
+]
+
+const STEP_OPTIONS = [1, 2, 3] as const
+
+const TRIGGER_CLASS =
+  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
+
+const CONTROL_BUTTON_CLASS =
+  'inline-flex h-7 items-center justify-center rounded-none border border-neutral-950 bg-white px-2 text-xs font-normal text-neutral-950 select-none hover:not-data-[active]:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[active]:hover:bg-neutral-800 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[active]:bg-neutral-800 dark:focus-visible:outline-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[active]:hover:bg-neutral-200'
+
+export function CarouselStepDemo() {
+  const [step, setStep] = createSignal<number>(2)
+  const [draggable, setDraggable] = createSignal(true)
+  const [activeIndex, setActiveIndex] = createSignal(0)
+  const [direction, setDirection] = createSignal<'forward' | 'backward'>('forward')
+
+  const handleIndexChange = (nextIndex: number) => {
+    const prev = activeIndex()
+    if (nextIndex !== prev) {
+      setDirection(nextIndex > prev ? 'forward' : 'backward')
+      setActiveIndex(nextIndex)
+    }
+  }
+
+  return (
+    <div class="w-full max-w-md space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="text-neutral-600 dark:text-neutral-400">Step</span>
+          <For each={STEP_OPTIONS}>
+            {(value) => (
+              <button
+                type="button"
+                class={CONTROL_BUTTON_CLASS}
+                aria-pressed={step() === value ? 'true' : 'false'}
+                data-active={step() === value ? '' : undefined}
+                onClick={() => setStep(value)}
+              >
+                {value}
+              </button>
+            )}
+          </For>
+        </div>
+
+        <button
+          type="button"
+          class={CONTROL_BUTTON_CLASS}
+          aria-pressed={draggable() ? 'true' : 'false'}
+          data-active={draggable() ? '' : undefined}
+          onClick={() => setDraggable((prev) => !prev)}
+        >
+          {draggable() ? 'Draggable: On' : 'Draggable: Off'}
+        </button>
+      </div>
+
+      <Carousel.Root
+        aria-label="Multi-step slides"
+        step={step()}
+        draggable={draggable()}
+        onIndexChange={handleIndexChange}
+        class="space-y-3"
+      >
+        <Carousel.Viewport class="border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[draggable]:cursor-grab data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
+          <Carousel.Track>
+            <For each={SLIDES}>
+              {(slide) => (
+                <Carousel.Item class="flex h-44 w-full flex-col items-center justify-center gap-1 p-6 text-center select-none">
+                  <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                    {slide.id}
+                  </span>
+                  <span class="text-lg font-medium text-neutral-950 dark:text-white">
+                    {slide.title}
+                  </span>
+                  <span class="text-sm text-neutral-600 dark:text-neutral-300">
+                    {slide.subtitle}
+                  </span>
+                </Carousel.Item>
+              )}
+            </For>
+          </Carousel.Track>
+        </Carousel.Viewport>
+
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5">
+            <Carousel.Previous aria-label="Previous slides" class={TRIGGER_CLASS}>
+              <ChevronLeftIcon />
+            </Carousel.Previous>
+            <Carousel.Next aria-label="Next slides" class={TRIGGER_CLASS}>
+              <ChevronRightIcon />
+            </Carousel.Next>
+          </div>
+
+          <Carousel.IndicatorGroup class="relative inline-flex items-center gap-1.5">
+            <For each={SLIDES}>
+              {(slide, idx) => (
+                <Carousel.Indicator
+                  index={idx()}
+                  aria-label={`Go to slide ${idx() + 1}: ${slide.title}`}
+                  class="h-2.5 w-2.5 shrink-0 cursor-pointer rounded-none border border-neutral-950 bg-white transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:focus-visible:outline-white"
+                />
+              )}
+            </For>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute top-0 bottom-0 z-1 rounded-none bg-neutral-950 transition-[left,right] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:bg-white"
+              style={{
+                left: `${activeIndex()}rem`,
+                right: `${SLIDES.length - 1 - activeIndex()}rem`,
+                'transition-delay': direction() === 'forward' ? '110ms, 0ms' : '0ms, 110ms',
+              }}
+            />
+          </Carousel.IndicatorGroup>
+        </div>
+      </Carousel.Root>
+    </div>
+  )
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  )
+}
+```
+
+##### Autoplay and progress
+
+Enable `autoplay` and `loop` with `Carousel.AutoplayTrigger` to let users play or pause automatic slide progression. Use `--carousel-progress` (`0` to `1`) to drive a progress indicator.
+
+```tsx title="CarouselAutoplay.tsx"
+import { Carousel } from '@subf/ui/carousel'
+import { For } from 'solid-js'
+
+const SLIDES = ['Slide 1', 'Slide 2', 'Slide 3', 'Slide 4']
+
+const BUTTON_CLASS =
+  'inline-flex h-8 items-center justify-center gap-1.5 rounded-none border border-neutral-950 bg-white px-2.5 text-xs font-normal text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
+
+export function CarouselAutoplayDemo() {
+  return (
+    <Carousel.Root
+      aria-label="Autoplay showcase"
+      loop
+      autoplay
+      autoplayInterval={3000}
+      class="w-full max-w-md space-y-3"
+    >
+      <Carousel.Viewport class="cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
+        <Carousel.Track>
+          <For each={SLIDES}>
+            {(label, idx) => (
+              <Carousel.Item class="flex h-36 w-full flex-col items-center justify-center gap-1 p-6 select-none">
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                  {idx() + 1} / {SLIDES.length}
+                </span>
+                <span class="text-base font-medium text-neutral-950 dark:text-white">{label}</span>
+              </Carousel.Item>
+            )}
+          </For>
+        </Carousel.Track>
+      </Carousel.Viewport>
+
+      <div class="h-1 w-full bg-neutral-200 dark:bg-neutral-800">
+        <div class="h-full origin-left scale-x-(--carousel-progress) bg-neutral-950 dark:bg-white" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <Carousel.Previous aria-label="Previous slide" class={BUTTON_CLASS}>
+            Prev
+          </Carousel.Previous>
+          <Carousel.Next aria-label="Next slide" class={BUTTON_CLASS}>
+            Next
+          </Carousel.Next>
+        </div>
+
+        <Carousel.AutoplayTrigger class={BUTTON_CLASS}>
+          <span class="in-data-[playing]:hidden">Play</span>
+          <span class="hidden in-data-[playing]:inline">Pause</span>
+        </Carousel.AutoplayTrigger>
+      </div>
+    </Carousel.Root>
+  )
+}
+```
+
+##### Vertical orientation
+
+Set `orientation="vertical"` to scroll slides vertically with `ArrowUp` and `ArrowDown` keyboard support.
+
+```tsx title="CarouselVertical.tsx"
+import { Carousel } from '@subf/ui/carousel'
+import { For } from 'solid-js'
+
+const ITEMS = ['Overview', 'Architecture', 'Accessibility', 'Customization']
+
+const TRIGGER_CLASS =
+  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-neutral-950 bg-white text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
+
+export function CarouselVerticalDemo() {
+  return (
+    <Carousel.Root
+      aria-label="Vertical chapters"
+      orientation="vertical"
+      class="flex w-full max-w-md items-center gap-3"
+    >
+      <Carousel.Viewport class="h-40 flex-1 cursor-grab border border-neutral-950 bg-neutral-50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging]:cursor-grabbing dark:border-white dark:bg-neutral-900">
+        <Carousel.Track class="h-full">
+          <For each={ITEMS}>
+            {(title, idx) => (
+              <Carousel.Item class="flex h-40 w-full flex-col items-center justify-center gap-1 p-6 select-none">
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                  Chapter {idx() + 1}
+                </span>
+                <span class="text-base font-medium text-neutral-950 dark:text-white">{title}</span>
+              </Carousel.Item>
+            )}
+          </For>
+        </Carousel.Track>
+      </Carousel.Viewport>
+
+      <div class="flex flex-col items-center gap-2">
+        <Carousel.Previous aria-label="Previous slide" class={TRIGGER_CLASS}>
+          <ChevronUpIcon />
+        </Carousel.Previous>
+
+        <Carousel.IndicatorGroup class="flex flex-col items-center gap-1.5">
+          <For each={ITEMS}>
+            {(_, idx) => (
+              <Carousel.Indicator
+                index={idx()}
+                aria-label={`Go to chapter ${idx() + 1}`}
+                class="h-2.5 w-2.5 rounded-none border border-neutral-950 bg-white transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[active]:bg-neutral-950 dark:border-white dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:focus-visible:outline-white dark:data-[active]:bg-white"
+              />
+            )}
+          </For>
+        </Carousel.IndicatorGroup>
+
+        <Carousel.Next aria-label="Next slide" class={TRIGGER_CLASS}>
+          <ChevronDownIcon />
+        </Carousel.Next>
+      </div>
+    </Carousel.Root>
+  )
+}
+
+function ChevronUpIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M3.5 10 8 5.5l4.5 4.5" />
+    </svg>
+  )
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M3.5 6 8 10.5 12.5 6" />
+    </svg>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups all parts of the carousel and manages slide navigation, scroll state,
+keyboard interaction, and optional autoplay.
+Renders a `<div>` element with `role="region"` and `aria-roledescription="carousel"`.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| index | `number` | - | The controlled zero-based index of the active slide. |
+| defaultIndex | `number` | `0` | The uncontrolled initial zero-based index of the active slide. |
+| onIndexChange | `((index: number, eventDetails: CarouselRootChangeEventDetails) => void)` | - | Event handler called when the active slide index changes. |
+| orientation | `Orientation` | `'horizontal'` | The layout and scrolling orientation of the carousel. |
+| loop | `boolean` | `false` | Whether navigation wraps around at the start and end of the carousel. |
+| align | `CarouselAlign` | `'start'` | How slides align within the viewport when snapped. |
+| step | `number` | `1` | The number of slides to advance or retreat per navigation step. |
+| draggable | `boolean` | `true` | Whether pointer dragging on the viewport scrolls the carousel. |
+| disabled | `boolean` | `false` | Whether the carousel should ignore user interaction. |
+| autoplay | `boolean` | `false` | Whether the carousel automatically advances slides on an interval. Disabled by default when `prefers-reduced-motion: reduce` is active. |
+| autoplayInterval | `number` | `4000` | Time in milliseconds between automatic slide advances when `autoplay` is active. |
+| pauseOnHover | `boolean` | `true` | Whether hovering over the carousel pauses autoplay. |
+| pauseOnFocus | `boolean` | `true` | Whether focus inside the carousel pauses autoplay. |
+| actionsRef | `((actions: CarouselRootActions) => void)` | - | A ref to imperative actions for controlling the carousel programmatically. |
+| class | `ClassValue \| ((state: CarouselRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
+| data-dragging | - | Present while the user is dragging the carousel viewport with a pointer. |
+| data-playing | - | Present when autoplay is active. |
+| data-can-scroll-prev | - | Present when the carousel can scroll to a previous slide. |
+| data-can-scroll-next | - | Present when the carousel can scroll to a next slide. |
+
+**Root CSS Variables:**
+
+| Variable | Type | Description |
+| :------- | :--- | :---------- |
+| --carousel-index | number | The zero-based index of the currently active slide. |
+| --carousel-count | number | The total number of registered slides in the carousel. |
+| --carousel-step | number | The number of slides moved per navigation step. |
+| --carousel-progress | number | The normalized scroll progress between `0` and `1`. |
+
+##### Viewport
+
+The scrollable viewport container that applies CSS Scroll Snap and tracks scroll progress,
+slide visibility, RTL scroll offsets, and optional pointer-drag scrolling.
+Renders a `<div>` element.
+
+**Viewport Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CarouselViewportState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselViewportState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselViewportState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Viewport Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
+| data-draggable | - | Present when pointer dragging is enabled on the viewport. |
+| data-dragging | - | Present while the user is dragging the carousel viewport with a pointer. |
+| data-can-scroll-prev | - | Present when the carousel can scroll to a previous slide. |
+| data-can-scroll-next | - | Present when the carousel can scroll to a next slide. |
+
+##### Track
+
+Container holding the carousel slides along the active orientation axis.
+Renders a `<div>` element.
+
+**Track Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CarouselTrackState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselTrackState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselTrackState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Track Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
+| data-dragging | - | Present while the user is dragging the carousel viewport with a pointer. |
+
+##### Item
+
+An individual slide inside `Carousel.Track`.
+Renders a `<div>` element with `role="group"` and `aria-roledescription="slide"`.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CarouselItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Item Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
+| data-active | - | Present when this slide is the currently active slide. |
+| data-in-view | - | Present when this slide is currently visible inside the viewport. |
+| data-index | - | The zero-based index of this slide within the carousel. |
+
+##### Previous
+
+A button that navigates to the previous slide.
+Automatically disabled when the carousel is disabled, or when `loop` is `false`
+and the carousel cannot scroll further backward.
+Renders a `<button>` element.
+
+**Previous Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
+| class | `ClassValue \| ((state: CarouselPreviousState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselPreviousState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselPreviousState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Previous Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the previous slide button is disabled. |
+
+##### Next
+
+A button that navigates to the next slide.
+Automatically disabled when the carousel is disabled, or when `loop` is `false`
+and the carousel cannot scroll further forward.
+Renders a `<button>` element.
+
+**Next Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
+| class | `ClassValue \| ((state: CarouselNextState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselNextState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselNextState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Next Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the next slide button is disabled. |
+
+##### IndicatorGroup
+
+Container grouping `Carousel.Indicator` pagination controls.
+Renders a `<div>` element with `role="group"`.
+
+**IndicatorGroup Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: CarouselIndicatorGroupState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselIndicatorGroupState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselIndicatorGroupState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**IndicatorGroup Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-disabled | - | Present when the carousel is disabled. |
+
+##### Indicator
+
+A pagination dot button that navigates directly to the slide at `index`.
+Renders a `<button>` element.
+
+**Indicator Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| index* | `number` | - | The zero-based index of the slide this indicator activates. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
+| class | `ClassValue \| ((state: CarouselIndicatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselIndicatorState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselIndicatorState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Indicator Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-active | - | Present when the indicator corresponds to the currently active slide. |
+| data-index | - | The zero-based slide index targeted by this indicator. |
+| data-disabled | - | Present when the indicator button is disabled. |
+
+##### AutoplayTrigger
+
+A toggle button that starts or pauses carousel autoplay.
+Renders a `<button>` element with `aria-pressed`.
+
+**AutoplayTrigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| focusableWhenDisabled | `boolean` | `false` | Whether the button remains focusable when disabled. |
+| class | `ClassValue \| ((state: CarouselAutoplayTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: CarouselAutoplayTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, CarouselAutoplayTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**AutoplayTrigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | - | Indicates the orientation of the carousel (`'horizontal'` or `'vertical'`). |
+| data-playing | - | Present when autoplay is active. |
+| data-disabled | - | Present when the autoplay trigger button is disabled. |
 
 ### Checkbox
 
@@ -12574,6 +13734,615 @@ Renders a `<div>` element.
 | :-------- | :--- | :---------- |
 | data-disabled | - | Present when the fieldset is disabled. |
 
+### File Field
+
+A headless file upload primitive with drag-and-drop, file validation, lazy image previews, and native form integration.
+
+> **Note:** File Field is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="FileFieldDropzone.tsx"
+import type { JSX } from '@solidjs/web'
+import { FileField } from '@subf/ui/file-field'
+import { For, Show, createSignal } from 'solid-js'
+
+export function FileFieldDropzoneDemo() {
+  const [rejections, setRejections] = createSignal<Array<FileField.Root.FileRejection>>([])
+
+  return (
+    <FileField.Root
+      multiple
+      accept="image/*,.pdf"
+      maxFiles={5}
+      maxSize={5 * 1024 * 1024}
+      onValueChange={() => setRejections([])}
+      onReject={(next) => setRejections(next)}
+      class="flex w-full max-w-md flex-col gap-3"
+    >
+      <FileField.HiddenInput />
+
+      <FileField.Dropzone class="group flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-neutral-400 bg-white px-6 py-8 text-center transition-colors hover:border-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[dragging]:border-neutral-950 data-[dragging]:bg-neutral-100 data-[drag-invalid]:border-red-600 data-[drag-invalid]:bg-red-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:border-neutral-600 dark:bg-neutral-950 dark:hover:border-white dark:focus-visible:outline-white dark:data-[dragging]:border-white dark:data-[dragging]:bg-neutral-900 dark:data-[drag-invalid]:border-red-400 dark:data-[drag-invalid]:bg-red-950/30">
+        <UploadIcon class="size-6 text-neutral-600 group-data-[dragging]:text-neutral-950 dark:text-neutral-400 dark:group-data-[dragging]:text-white" />
+        <div class="flex flex-col gap-0.5">
+          <span class="text-sm font-bold text-neutral-950 dark:text-white">
+            Drag and drop files here, or click to browse
+          </span>
+          <span class="text-xs text-neutral-600 dark:text-neutral-400">
+            Images or PDFs up to 5 MB (max 5 files)
+          </span>
+        </div>
+        <FileField.Trigger class="mt-1 inline-flex h-8 cursor-pointer items-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:focus-visible:outline-white">
+          Browse files
+        </FileField.Trigger>
+      </FileField.Dropzone>
+
+      <Show when={rejections().length > 0}>
+        <ul class="m-0 list-none space-y-1 p-0 text-xs text-red-600 dark:text-red-400">
+          <For each={rejections()}>
+            {(rejection) => (
+              <li>
+                {rejection.file.name}: {rejection.message ?? rejection.reason}
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
+
+      <FileField.ItemList class="flex flex-col gap-2 empty:hidden">
+        {(file) => (
+          <FileField.Item
+            file={file}
+            class="flex items-center gap-3 border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950"
+          >
+            <FileField.ItemPreview
+              class="flex size-10 shrink-0 items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 [&_img]:size-full [&_img]:object-cover"
+              fallback={<FileIcon class="size-5" />}
+            />
+            <div class="flex min-w-0 flex-1 flex-col">
+              <FileField.ItemName class="truncate text-sm font-medium text-neutral-950 dark:text-white" />
+              <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+            </div>
+            <FileField.ItemDelete
+              aria-label={`Remove ${file.name}`}
+              class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+            >
+              <CloseIcon class="size-4" />
+            </FileField.ItemDelete>
+          </FileField.Item>
+        )}
+      </FileField.ItemList>
+
+      <div class="flex justify-end">
+        <FileField.Clear class="inline-flex h-7 cursor-pointer items-center border border-neutral-300 bg-transparent px-2.5 text-xs text-neutral-700 hover:not-data-[disabled]:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:text-neutral-300 dark:hover:not-data-[disabled]:bg-neutral-800 dark:focus-visible:outline-white">
+          Clear all
+        </FileField.Clear>
+      </div>
+    </FileField.Root>
+  )
+}
+
+function UploadIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" {...props}>
+      <path
+        d="M12 15V4m0 0L8 8m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+
+function FileIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" {...props}>
+      <path
+        d="M5 3.5A1.5 1.5 0 0 1 6.5 2h4.879a1.5 1.5 0 0 1 1.06.44l2.622 2.62a1.5 1.5 0 0 1 .439 1.061V16.5A1.5 1.5 0 0 1 14 18H6.5A1.5 1.5 0 0 1 5 16.5v-13Z"
+        stroke-width="1.25"
+      />
+    </svg>
+  )
+}
+
+function CloseIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
+      <path d="M4 4l8 8M12 4l-8 8" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Native form participation**: Include `FileField.HiddenInput` inside `FileField.Root` so selected files stay synchronized with a visually hidden `<input type="file">` for native `<form>` submission and `form.reset()`.
+- **Accessible labeling**: Wrap `FileField.Root` inside `Field.Root` with `Field.Label`, or pass an `id` to `FileField.Root` paired with a `<label for={id}>`.
+- **Lazy previews**: `FileField.Item` creates object URLs lazily when `FileField.ItemPreview` renders an image file and revokes them automatically on cleanup.
+- **Directory uploads**: Set `directory` on `FileField.Root` to enable folder picking via `webkitdirectory` and recursive folder drag-and-drop traversal.
+- **Screen-reader announcements**: `FileField.Root` includes a built-in visually hidden polite live region that announces file additions, rejections, removals, clears, and resets. Customize or suppress messages via `announcement`.
+
+#### Anatomy
+
+Import the component parts and assemble them inside `FileField.Root`:
+
+```tsx title="Anatomy"
+import { FileField } from '@subf/ui/file-field'
+
+export default () => (
+  <FileField.Root multiple>
+    <FileField.HiddenInput />
+    <FileField.Dropzone>
+      <FileField.Trigger>Choose files</FileField.Trigger>
+    </FileField.Dropzone>
+    <FileField.ItemList>
+      {(file) => (
+        <FileField.Item file={file}>
+          <FileField.ItemPreview />
+          <FileField.ItemName />
+          <FileField.ItemSize />
+          <FileField.ItemDelete>Remove</FileField.ItemDelete>
+        </FileField.Item>
+      )}
+    </FileField.ItemList>
+    <FileField.Clear>Clear</FileField.Clear>
+  </FileField.Root>
+)
+```
+
+#### Examples
+
+##### Single-file trigger with Field validation
+
+Use `FileField.Trigger` without a dropzone for compact single-file uploads inside `Field.Root`, validating file type and size via `accept`, `maxSize`, and `onReject`.
+
+```tsx title="FileFieldSingleField.tsx"
+import type { JSX } from '@solidjs/web'
+import { Field } from '@subf/ui/field'
+import { FileField } from '@subf/ui/file-field'
+import { Show, createSignal } from 'solid-js'
+
+const MAX_BYTES = 2 * 1024 * 1024
+
+export function FileFieldSingleFieldDemo() {
+  const [errorMessage, setErrorMessage] = createSignal('')
+
+  const handleReject = (rejections: Array<FileField.Root.FileRejection>) => {
+    const first = rejections[0]
+    if (!first) {
+      return
+    }
+    if (first.reason === 'file-too-large') {
+      setErrorMessage(`"${first.file.name}" exceeds the 2 MB limit.`)
+    } else if (first.reason === 'file-invalid-type') {
+      setErrorMessage(`"${first.file.name}" must be a PNG or JPEG image.`)
+    } else {
+      setErrorMessage(first.message ?? `Rejected "${first.file.name}" (${first.reason}).`)
+    }
+  }
+
+  return (
+    <Field.Root
+      name="avatar"
+      invalid={errorMessage().length > 0}
+      class="flex w-full max-w-sm flex-col gap-1.5"
+    >
+      <Field.Label class="text-sm font-bold text-neutral-950 dark:text-white">
+        Profile avatar
+      </Field.Label>
+      <FileField.Root
+        accept={['image/png', 'image/jpeg']}
+        maxSize={MAX_BYTES}
+        onValueChange={() => setErrorMessage('')}
+        onReject={handleReject}
+        class="flex flex-col gap-2"
+      >
+        <FileField.HiddenInput />
+        <div class="flex items-center gap-2">
+          <FileField.Trigger class="inline-flex h-8 cursor-pointer items-center gap-1.5 border border-neutral-950 bg-white px-3 text-sm font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white">
+            <PaperclipIcon class="size-3.5" />
+            Choose image
+          </FileField.Trigger>
+          <FileField.Clear class="inline-flex h-8 cursor-pointer items-center border border-neutral-300 bg-transparent px-2.5 text-xs text-neutral-700 hover:not-data-[disabled]:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:text-neutral-300 dark:hover:not-data-[disabled]:bg-neutral-800 dark:focus-visible:outline-white">
+            Clear
+          </FileField.Clear>
+        </div>
+
+        <FileField.ItemList class="empty:hidden">
+          {(file) => (
+            <FileField.Item
+              file={file}
+              class="flex items-center gap-2.5 border border-neutral-300 bg-white px-2.5 py-2 dark:border-neutral-700 dark:bg-neutral-950"
+            >
+              <FileField.ItemPreview class="size-8 shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 [&_img]:size-full [&_img]:object-cover" />
+              <div class="flex min-w-0 flex-1 flex-col">
+                <FileField.ItemName class="truncate text-sm text-neutral-950 dark:text-white" />
+                <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+              </div>
+              <FileField.ItemDelete
+                aria-label={`Remove ${file.name}`}
+                class="inline-flex h-6 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-none bg-transparent px-1.5 text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+              >
+                Remove
+              </FileField.ItemDelete>
+            </FileField.Item>
+          )}
+        </FileField.ItemList>
+      </FileField.Root>
+      <Field.Description class="m-0 text-xs text-neutral-600 dark:text-neutral-400">
+        PNG or JPEG up to 2 MB.
+      </Field.Description>
+      <Show when={errorMessage()}>
+        <p role="alert" class="m-0 text-xs text-red-600 dark:text-red-400">
+          {errorMessage()}
+        </p>
+      </Show>
+    </Field.Root>
+  )
+}
+
+function PaperclipIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
+      <path
+        d="M13.5 7.5 7.6 13.4a3.25 3.25 0 0 1-4.6-4.6l6.3-6.3a2.15 2.15 0 0 1 3.05 3.05L6.1 11.8a1.08 1.08 0 0 1-1.52-1.52l5.6-5.6"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+```
+
+##### Directory upload
+
+Set `directory` on `FileField.Root` to allow selecting an entire folder from the file picker or dragging and dropping a folder into `FileField.Dropzone` with recursive traversal.
+
+```tsx title="FileFieldDirectory.tsx"
+import type { JSX } from '@solidjs/web'
+import { FileField } from '@subf/ui/file-field'
+import { createSignal } from 'solid-js'
+
+export function FileFieldDirectoryDemo() {
+  const [fileCount, setFileCount] = createSignal(0)
+
+  return (
+    <FileField.Root
+      directory
+      onValueChange={(files) => setFileCount(files.length)}
+      class="flex w-full max-w-md flex-col gap-3"
+    >
+      <FileField.HiddenInput />
+
+      <FileField.Dropzone class="group flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-neutral-400 bg-white px-6 py-7 text-center transition-colors hover:border-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[dragging]:border-neutral-950 data-[dragging]:bg-neutral-100 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:border-neutral-600 dark:bg-neutral-950 dark:hover:border-white dark:focus-visible:outline-white dark:data-[dragging]:border-white dark:data-[dragging]:bg-neutral-900">
+        <FolderIcon class="size-6 text-neutral-600 group-data-[dragging]:text-neutral-950 dark:text-neutral-400 dark:group-data-[dragging]:text-white" />
+        <div class="flex flex-col gap-0.5">
+          <span class="text-sm font-bold text-neutral-950 dark:text-white">
+            Drop a folder here, or click to select
+          </span>
+          <span class="text-xs text-neutral-600 dark:text-neutral-400">
+            Subfolders are traversed automatically
+          </span>
+        </div>
+        <FileField.Trigger class="mt-1 inline-flex h-8 cursor-pointer items-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:focus-visible:outline-white">
+          Choose folder
+        </FileField.Trigger>
+      </FileField.Dropzone>
+
+      <FileField.ItemList class="flex max-h-56 flex-col gap-1.5 overflow-y-auto empty:hidden">
+        {(file) => (
+          <FileField.Item
+            file={file}
+            class="flex items-center justify-between gap-2.5 border border-neutral-300 bg-white px-2.5 py-1.5 dark:border-neutral-700 dark:bg-neutral-950"
+          >
+            <div class="flex min-w-0 flex-1 flex-col">
+              <FileField.ItemName class="truncate text-xs font-medium text-neutral-950 dark:text-white">
+                {file.webkitRelativePath || file.name}
+              </FileField.ItemName>
+              <FileField.ItemSize class="text-xs text-neutral-500 dark:text-neutral-400" />
+            </div>
+            <FileField.ItemDelete
+              aria-label={`Remove ${file.webkitRelativePath || file.name}`}
+              class="inline-flex h-6 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-none bg-transparent px-1.5 text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-white"
+            >
+              Remove
+            </FileField.ItemDelete>
+          </FileField.Item>
+        )}
+      </FileField.ItemList>
+
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-neutral-600 dark:text-neutral-400">
+          {fileCount() === 0
+            ? 'No folder selected'
+            : `${fileCount()} ${fileCount() === 1 ? 'file' : 'files'} selected`}
+        </span>
+        <FileField.Clear class="inline-flex h-7 cursor-pointer items-center border border-neutral-300 bg-transparent px-2.5 text-xs text-neutral-700 hover:not-data-[disabled]:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:text-neutral-300 dark:hover:not-data-[disabled]:bg-neutral-800 dark:focus-visible:outline-white">
+          Clear
+        </FileField.Clear>
+      </div>
+    </FileField.Root>
+  )
+}
+
+function FolderIcon(props: JSX.SvgSVGAttributes<SVGSVGElement>) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" {...props}>
+      <path
+        d="M3 7a2 2 0 0 1 2-2h4.172a2 2 0 0 1 1.414.586l1.828 1.828A2 2 0 0 0 13.828 8H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups all parts of the file field and manages file selection, validation, and form integration.
+Renders a `<div>` element.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| value | `ReadonlyArray<File>` | - | The controlled list of selected files. To render an uncontrolled file field, use the `defaultValue` prop instead. |
+| defaultValue | `ReadonlyArray<File>` | `[]` | The uncontrolled initial list of selected files. To render a controlled file field, use the `value` prop instead. |
+| onValueChange | `((files: Array<File>, eventDetails: FileFieldRoot.ChangeEventDetails) => void)` | - | Callback fired when the selected files change. Call `eventDetails.cancel()` to prevent the change. |
+| onReject | `(( rejections: Array<FileFieldRoot.FileRejection>, eventDetails: FileFieldRoot.ChangeEventDetails, ) => void)` | - | Callback fired when one or more incoming files fail validation. |
+| accept | `string \| ReadonlyArray<string>` | - | Accepted file types as a comma-separated string or array of MIME types / extensions (for example, `'image/*'` or `['.png', '.jpg', 'application/pdf']`). |
+| multiple | `boolean` | `false` | Whether multiple files can be selected. When `false`, selecting a new file replaces the current file. |
+| directory | `boolean` | `false` | Whether the user can select a directory instead of individual files. Applies `webkitdirectory` to the hidden file input and recursively traverses dropped directory entries when supported by the browser. |
+| maxFiles | `number` | - | Maximum number of files allowed. |
+| maxSize | `number` | - | Maximum allowed file size in bytes. |
+| minSize | `number` | - | Minimum allowed file size in bytes. |
+| validate | `((file: File) => string \| null)` | - | Custom per-file validator. Return a non-empty error message string to reject the file with reason `'custom'`, or `null`/`undefined` to accept it. |
+| allowDuplicates | `boolean` | `false` | Whether duplicate files (matching name, size, type, and lastModified) are allowed. |
+| announcement | `((event: FileFieldRoot.AnnouncementEvent) => string \| null)` | - | Customizes the live-region announcement text produced for `FileField.Announcement` when files are added, rejected, removed, cleared, or reset. Return `null` or `''` to suppress an announcement. |
+| disabled | `boolean` | `false` | Whether the component should ignore user interaction. |
+| readOnly | `boolean` | `false` | Whether the user should be unable to add, remove, or clear files. |
+| required | `boolean` | `false` | Whether the user must select a file before submitting a form. |
+| name | `string` | - | Identifies the field when a form is submitted. |
+| form | `string` | - | Identifies the form that owns the hidden file input. Useful when the file field is rendered outside the `<form>` element. |
+| id | `string` | - | The `id` applied to the hidden `<input type="file">` element. |
+| class | `ClassValue \| ((state: FileFieldRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the file field is disabled. |
+| data-readonly | - | Present when the file field is read-only. |
+| data-required | - | Present when the file field is required. |
+| data-empty | - | Present when no files are currently selected. |
+| data-dragging | - | Present when files are actively being dragged over the dropzone. |
+| data-valid | - | Present when the field is in a valid state. |
+| data-invalid | - | Present when the field is in an invalid state. |
+| data-touched | - | Present when the field has been touched. |
+| data-dirty | - | Present when the field's value has changed from its initial value. |
+| data-filled | - | Present when the field has at least one selected file. |
+| data-focused | - | Present when the field is focused. |
+
+##### Dropzone
+
+A drag-and-drop target area for selecting files.
+Renders a `<div>` element.
+
+**Dropzone Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| noClick | `boolean` | `false` | When `true`, clicking or pressing Enter/Space on the dropzone does not open the file picker. |
+| noDrag | `boolean` | `false` | When `true`, drag-and-drop interactions are disabled on the dropzone. |
+| allowPaste | `boolean` | `false` | When `true`, pasting files from the clipboard while the dropzone is focused adds them to the field. |
+| class | `ClassValue \| ((state: FileFieldDropzoneState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldDropzoneState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldDropzoneState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Dropzone Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-dragging | - | Present when files are actively being dragged over the dropzone. |
+| data-drag-valid | - | Present when dragged files appear valid according to the field's constraints. |
+| data-drag-invalid | - | Present when dragged files appear invalid according to the field's constraints. |
+| data-disabled | - | Present when the file field is disabled. |
+| data-readonly | - | Present when the file field is read-only. |
+| data-empty | - | Present when no files are currently selected. |
+
+##### Trigger
+
+A button that opens the native file picker dialog.
+Renders a `<button>` element.
+
+**Trigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the trigger should ignore user interaction. |
+| class | `ClassValue \| ((state: FileFieldTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Trigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the trigger is disabled. |
+| data-readonly | - | Present when the file field is read-only. |
+
+##### HiddenInput
+
+A visually hidden native `<input type="file">` synchronized with the selected files
+for native form submission and reset.
+Renders an `<input>` element.
+
+**HiddenInput Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| capture | `'user' \| 'environment'` | - | Specifies which camera to use for capturing image or video data on supported devices. |
+| class | `ClassValue \| ((state: FileFieldHiddenInputState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldHiddenInputState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldHiddenInputState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Clear
+
+A button that clears all selected files from the file field.
+Automatically disabled when no files are selected or when the field is disabled or read-only.
+Renders a `<button>` element.
+
+**Clear Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the clear button should ignore user interaction. |
+| class | `ClassValue \| ((state: FileFieldClearState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldClearState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldClearState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Clear Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the clear button is disabled. |
+| data-empty | - | Present when no files are currently selected. |
+
+##### ItemList
+
+A list container for displaying selected files.
+Supports either standard children or a per-file function child `(file, index) => JSX.Element`.
+Renders a `<div>` element with `role="list"`.
+
+**ItemList Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| children | `JSX.Element \| ((file: File, index: Accessor<number>) => JSX.Element)` | - | The list items, or a render function called for each selected `File` with `(file, index)`. |
+| class | `ClassValue \| ((state: FileFieldItemListState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldItemListState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldItemListState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemList Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-empty | - | Present when no files are currently selected. |
+| data-disabled | - | Present when the file field is disabled. |
+
+##### Item
+
+Provides per-file context and lazy preview URL lifecycle management for a single selected file.
+Renders a `<div>` element with `role="listitem"`.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| file* | `File` | - | The `File` instance represented by this item. |
+| index | `number` | - | Optional zero-based index of the file in the list. Derived automatically from the root's file list when omitted. |
+| class | `ClassValue \| ((state: FileFieldItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Item Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the file field is disabled. |
+
+##### ItemPreview
+
+Renders an `<img>` preview for image files, or optional fallback content for non-image files.
+Lazily creates an object URL managed by `FileField.Item`.
+Renders a `<div>` element.
+
+**ItemPreview Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| fallback | `JSX.Element` | - | Content rendered when the file is not an image or no preview URL is available. |
+| alt | `string` | - | Accessible alt text for the preview `<img>` element. Defaults to the file's `name`. |
+| class | `ClassValue \| ((state: FileFieldItemPreviewState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldItemPreviewState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldItemPreviewState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemPreview Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-image | - | Present when an image preview is rendered. |
+| data-fallback | - | Present when the fallback content is rendered instead of an image preview. |
+
+##### ItemName
+
+Displays the name of the file represented by the parent `FileField.Item`.
+Renders a `<span>` element.
+
+**ItemName Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: FileFieldItemNameState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldItemNameState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldItemNameState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemName Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the file field is disabled. |
+
+##### ItemSize
+
+Displays the formatted human-readable size of the file represented by the parent `FileField.Item`.
+Renders a `<span>` element.
+
+**ItemSize Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| precision | `number` | - | Number of decimal places to display when formatting kilobytes and larger units. |
+| format | `((bytes: number) => string)` | - | Custom formatter for converting the byte count into a display string. |
+| class | `ClassValue \| ((state: FileFieldItemSizeState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldItemSizeState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldItemSizeState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemSize Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the file field is disabled. |
+
+##### ItemDelete
+
+A button that removes the file represented by the parent `FileField.Item` from the selection.
+Renders a `<button>` element.
+
+**ItemDelete Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the delete button should ignore user interaction. |
+| class | `ClassValue \| ((state: FileFieldItemDeleteState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: FileFieldItemDeleteState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, FileFieldItemDeleteState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemDelete Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the delete button is disabled. |
+
 ### Form
 
 A native form element with consolidated validation and error handling.
@@ -15283,7 +17052,7 @@ import { For } from 'solid-js'
 export function BasicNavigationMenuDemo(): JSX.Element {
   return (
     <NavigationMenu.Root class="min-w-max text-neutral-950 dark:text-white">
-      <NavigationMenu.List class="relative flex gap-px">
+      <NavigationMenu.List class="relative flex">
         <NavigationMenu.Item>
           <NavigationMenu.Trigger class={triggerClassName}>
             Overview
@@ -15483,7 +17252,7 @@ import { For } from 'solid-js'
 export function NavigationMenuNestedDemo() {
   return (
     <NavigationMenu.Root class="min-w-max text-neutral-950 dark:text-white">
-      <NavigationMenu.List class="relative flex gap-px">
+      <NavigationMenu.List class="relative flex">
         <NavigationMenu.Item>
           <NavigationMenu.Trigger class={triggerClassName}>
             Overview
@@ -15694,7 +17463,7 @@ export function NavigationMenuNestedInlineDemo() {
 
   return (
     <NavigationMenu.Root class="min-w-max text-neutral-950 dark:text-white">
-      <NavigationMenu.List class="relative flex gap-px">
+      <NavigationMenu.List class="relative flex">
         <NavigationMenu.Item>
           <NavigationMenu.Trigger class={triggerClassName}>
             Product
@@ -15710,7 +17479,7 @@ export function NavigationMenuNestedInlineDemo() {
               defaultValue="developers"
             >
               <div class="grid grid-cols-1 overflow-hidden overflow-clip min-[700px]:grid-cols-[13rem_minmax(0,1fr)]">
-                <NavigationMenu.List class="m-0 flex list-none flex-row gap-1 overflow-x-auto p-2 min-[700px]:h-(--popup-height) min-[700px]:flex-col min-[700px]:gap-px min-[700px]:overflow-x-visible min-[700px]:overflow-y-clip min-[700px]:border-r min-[700px]:border-r-neutral-950 min-[700px]:transition-[height] min-[700px]:duration-(--duration) min-[700px]:ease-(--easing) dark:min-[700px]:border-r-white">
+                <NavigationMenu.List class="m-0 flex list-none flex-row gap-1 overflow-x-auto p-2 min-[700px]:h-(--popup-height) min-[700px]:flex-col min-[700px]:overflow-x-visible min-[700px]:overflow-y-clip min-[700px]:border-r min-[700px]:border-r-neutral-950 min-[700px]:transition-[height] min-[700px]:duration-(--duration) min-[700px]:ease-(--easing) dark:min-[700px]:border-r-white">
                   <For each={audienceMenus}>
                     {(menu) => (
                       <NavigationMenu.Item value={menu.value}>
@@ -20284,6 +22053,553 @@ Renders a `<span>` element.
 | data-starting-style | - | Present when the indicator is animating in. |
 | data-ending-style | - | Present when the indicator is animating out. |
 
+### Rating
+
+A headless star rating primitive with half-unit precision, hover preview, keyboard navigation, and form integration.
+
+> **Note:** Rating is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="Rating.tsx"
+import { Rating } from '@subf/ui/rating'
+import { For } from 'solid-js'
+
+const ITEMS = [1, 2, 3, 4, 5] as const
+
+export function RatingBasicDemo() {
+  return (
+    <Rating.Root defaultValue={3} class="flex flex-col items-start gap-2">
+      <div class="flex items-center gap-3">
+        <Rating.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+          Rate this component
+        </Rating.Label>
+        <Rating.Value class="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+          {(value, state) => `${value} / ${state.count}`}
+        </Rating.Value>
+      </div>
+      <Rating.Control class="inline-flex items-center gap-1">
+        <For each={ITEMS}>
+          {(index) => (
+            <Rating.Item
+              index={index}
+              class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-none text-neutral-300 transition-[color,transform] duration-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[filled]:text-amber-500 data-[highlighted]:scale-110 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:text-neutral-700 dark:focus-visible:outline-white dark:data-[filled]:text-amber-400"
+            >
+              <Rating.ItemIndicator class="inline-flex items-center justify-center">
+                <StarIcon />
+              </Rating.ItemIndicator>
+            </Rating.Item>
+          )}
+        </For>
+      </Rating.Control>
+    </Rating.Root>
+  )
+}
+
+function StarIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.15l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+    </svg>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Accessible naming**: Use `Rating.Label` or wrap `Rating.Root` inside `Field.Root` with `Field.Label` so `Rating.Control` receives an automatic `aria-labelledby` association. For standalone read-only displays without a visible label, provide `aria-label` on `Rating.Control`.
+- **Half-star precision**: Enable `allowHalf` to support `0.5` increments via pointer position (RTL- and orientation-aware) and keyboard arrow stepping. Style full and half states with `data-filled` and `data-half`.
+- **Clearing ratings**: Enable `allowClear` to let users reset the rating back to `0` by clicking the currently selected value or pressing `Backspace`, `Delete`, or `0`.
+- **Form submission & reset**: Pass `name` (or nest inside `Field.Root` with `name`) to submit the selected rating via the built-in hidden input and restore `defaultValue` on native `<form>` reset.
+
+#### Anatomy
+
+Import the component parts and compose them inside `Rating.Root`:
+
+```tsx title="Anatomy"
+import { Rating } from '@subf/ui/rating'
+
+export default () => (
+  <Rating.Root defaultValue={3} count={5}>
+    <Rating.Label>Rating</Rating.Label>
+    <Rating.Control>
+      {[1, 2, 3, 4, 5].map((index) => (
+        <Rating.Item index={index}>
+          <Rating.ItemIndicator>★</Rating.ItemIndicator>
+        </Rating.Item>
+      ))}
+    </Rating.Control>
+    <Rating.Value />
+  </Rating.Root>
+)
+```
+
+#### Examples
+
+##### Half-star precision
+
+Enable `allowHalf` for `0.5` increments with controlled `value` and `hoverValue` preview.
+
+```tsx title="RatingHalf.tsx"
+import { Rating } from '@subf/ui/rating'
+import { createSignal, For } from 'solid-js'
+
+const ITEMS = [1, 2, 3, 4, 5] as const
+
+export function RatingHalfDemo() {
+  const [value, setValue] = createSignal(3.5)
+  const [hoverValue, setHoverValue] = createSignal<number | null>(null)
+
+  const activeLabel = () => {
+    const active = hoverValue() ?? value()
+    return `${active.toFixed(1)} / 5.0`
+  }
+
+  return (
+    <Rating.Root
+      value={value()}
+      onValueChange={setValue}
+      hoverValue={hoverValue()}
+      onHoverValueChange={setHoverValue}
+      allowHalf
+      allowClear
+      class="flex flex-col items-start gap-2"
+    >
+      <div class="flex items-center gap-3">
+        <Rating.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+          Half-star precision
+        </Rating.Label>
+        <Rating.Value class="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+          {activeLabel()}
+        </Rating.Value>
+      </div>
+      <Rating.Control class="inline-flex items-center gap-1">
+        <For each={ITEMS}>
+          {(index) => (
+            <Rating.Item
+              index={index}
+              class="group relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:focus-visible:outline-white"
+            >
+              <Rating.ItemIndicator class="relative inline-flex h-6 w-6 items-center justify-center">
+                <StarIcon class="text-neutral-300 dark:text-neutral-700" />
+                <span class="pointer-events-none absolute inset-y-0 start-0 inline-flex w-0 items-center justify-start overflow-hidden text-amber-500 opacity-0 group-data-[filled]:w-full group-data-[filled]:opacity-100 group-data-[half]:w-1/2 group-data-[half]:opacity-100 dark:text-amber-400">
+                  <StarIcon class="shrink-0" />
+                </span>
+              </Rating.ItemIndicator>
+            </Rating.Item>
+          )}
+        </For>
+      </Rating.Control>
+    </Rating.Root>
+  )
+}
+
+function StarIcon(props: { class?: string }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      class={['block shrink-0', props.class]}
+    >
+      <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.15l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+    </svg>
+  )
+}
+```
+
+##### Clearable rating
+
+Enable `allowClear` to let users reset the rating to `0` by clicking the currently selected star again or pressing `Backspace`, `Delete`, or `0`.
+
+```tsx title="RatingClear.tsx"
+import { Rating } from '@subf/ui/rating'
+import { createSignal, For } from 'solid-js'
+
+const ITEMS = [1, 2, 3, 4, 5] as const
+
+export function RatingClearDemo() {
+  const [value, setValue] = createSignal(3)
+
+  return (
+    <div class="flex flex-col items-start gap-2">
+      <Rating.Root
+        value={value()}
+        onValueChange={setValue}
+        allowClear
+        class="flex flex-col items-start gap-2"
+      >
+        <div class="flex items-center gap-3">
+          <Rating.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+            Clearable rating
+          </Rating.Label>
+          <Rating.Value class="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+            {(current, state) => (current === 0 ? 'Not rated' : `${current} / ${state.count}`)}
+          </Rating.Value>
+        </div>
+        <div class="flex items-center gap-3">
+          <Rating.Control class="inline-flex items-center gap-1">
+            <For each={ITEMS}>
+              {(index) => (
+                <Rating.Item
+                  index={index}
+                  class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-none text-neutral-300 transition-[color,transform] duration-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[filled]:text-amber-500 data-[highlighted]:scale-110 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:text-neutral-700 dark:focus-visible:outline-white dark:data-[filled]:text-amber-400"
+                >
+                  <Rating.ItemIndicator class="inline-flex items-center justify-center">
+                    <StarIcon />
+                  </Rating.ItemIndicator>
+                </Rating.Item>
+              )}
+            </For>
+          </Rating.Control>
+          <button
+            type="button"
+            disabled={value() === 0}
+            onClick={() => setValue(0)}
+            class="inline-flex h-7 cursor-pointer items-center justify-center border border-neutral-950 bg-white px-2.5 text-xs font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white"
+          >
+            Clear
+          </button>
+        </div>
+      </Rating.Root>
+      <p class="m-0 text-xs text-neutral-600 dark:text-neutral-400">
+        Click the selected star again or press Backspace, Delete, or 0 to clear.
+      </p>
+    </div>
+  )
+}
+
+function StarIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.15l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+    </svg>
+  )
+}
+```
+
+##### Read-only and form integration
+
+Use `readOnly` for static rating summaries, or integrate `Rating.Root` with `Field` and `Form` for native form submission and reset.
+
+```tsx title="RatingForm.tsx"
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+import { Rating } from '@subf/ui/rating'
+import { createSignal, For, Show } from 'solid-js'
+
+const ITEMS = [1, 2, 3, 4, 5] as const
+
+export function RatingFormDemo() {
+  const [submitted, setSubmitted] = createSignal<string | null>(null)
+
+  return (
+    <div class="flex flex-col items-start gap-6">
+      <div class="flex flex-col items-start gap-1.5">
+        <span class="text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
+          Read-only summary
+        </span>
+        <Rating.Root defaultValue={4.5} allowHalf readOnly class="flex items-center gap-2">
+          <Rating.Control
+            aria-label="Average customer rating"
+            class="inline-flex items-center gap-0.5"
+          >
+            <For each={ITEMS}>
+              {(index) => (
+                <Rating.Item
+                  index={index}
+                  class="group relative inline-flex h-5 w-5 items-center justify-center"
+                >
+                  <Rating.ItemIndicator class="relative inline-flex h-5 w-5 items-center justify-center">
+                    <StarIcon class="text-neutral-300 dark:text-neutral-700" />
+                    <span class="pointer-events-none absolute inset-y-0 start-0 inline-flex w-0 items-center justify-start overflow-hidden text-amber-500 opacity-0 group-data-[filled]:w-full group-data-[filled]:opacity-100 group-data-[half]:w-1/2 group-data-[half]:opacity-100 dark:text-amber-400">
+                      <StarIcon class="shrink-0" />
+                    </span>
+                  </Rating.ItemIndicator>
+                </Rating.Item>
+              )}
+            </For>
+          </Rating.Control>
+          <Rating.Value class="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+            {(value, state) => `${value.toFixed(1)} / ${state.count}`}
+          </Rating.Value>
+        </Rating.Root>
+      </div>
+
+      <Form
+        onSubmit={(event) => {
+          event.preventDefault()
+          const formData = new FormData(event.currentTarget)
+          setSubmitted(String(formData.get('reviewRating') ?? ''))
+        }}
+        onReset={() => setSubmitted(null)}
+        class="flex flex-col items-start gap-3"
+      >
+        <Field.Root name="reviewRating" class="flex flex-col items-start gap-1.5">
+          <Field.Label class="text-sm font-bold text-neutral-950 select-none dark:text-white">
+            Your review rating
+          </Field.Label>
+          <Rating.Root defaultValue={4} required>
+            <Rating.Control class="inline-flex items-center gap-1">
+              <For each={ITEMS}>
+                {(index) => (
+                  <Rating.Item
+                    index={index}
+                    class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-none text-neutral-300 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[filled]:text-amber-500 dark:text-neutral-700 dark:focus-visible:outline-white dark:data-[filled]:text-amber-400"
+                  >
+                    <Rating.ItemIndicator class="inline-flex items-center justify-center">
+                      <StarIcon />
+                    </Rating.ItemIndicator>
+                  </Rating.Item>
+                )}
+              </For>
+            </Rating.Control>
+          </Rating.Root>
+          <Field.Description class="text-xs text-neutral-600 dark:text-neutral-400">
+            Select a score and submit or reset the form.
+          </Field.Description>
+        </Field.Root>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="submit"
+            class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:focus-visible:outline-white"
+          >
+            Submit
+          </button>
+          <button
+            type="reset"
+            class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white"
+          >
+            Reset
+          </button>
+          <Show when={submitted() !== null}>
+            <span class="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+              Submitted: {submitted()}
+            </span>
+          </Show>
+        </div>
+      </Form>
+    </div>
+  )
+}
+
+function StarIcon(props: { class?: string }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      class={['block shrink-0', props.class]}
+    >
+      <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.15l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+    </svg>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups all parts of the rating component and manages shared state and form integration.
+Renders a `<div>` element.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| value | `number` | - | The controlled rating value (`0` represents no rating). To render an uncontrolled rating, use the `defaultValue` prop instead. |
+| defaultValue | `number` | `0` | The uncontrolled initial rating value. To render an uncontrolled rating, use the `value` prop instead. |
+| onValueChange | `((value: number, eventDetails: RatingRoot.ChangeEventDetails) => void)` | - | Callback fired when the rating value changes. |
+| hoverValue | `number \| null` | - | The controlled hover preview value, or `null` when no item is hovered. |
+| onHoverValueChange | `((value: number \| null) => void)` | - | Callback fired when the hovered preview value changes. |
+| count | `number` | `5` | The total number of rating items. |
+| allowHalf | `boolean` | `false` | Whether half-unit (0.5) ratings are allowed. |
+| allowClear | `boolean` | `false` | Whether clicking the active rating or pressing Backspace/Delete/0 clears the value to `0`. |
+| orientation | `Orientation` | `'horizontal'` | The orientation of the rating control. |
+| disabled | `boolean` | `false` | Whether the component should ignore user interaction. |
+| readOnly | `boolean` | `false` | Whether the user should be unable to change the rating value. |
+| required | `boolean` | `false` | Whether a non-zero rating is required before submitting a form. |
+| name | `string` | - | Identifies the field when a form is submitted. |
+| form | `string` | - | Identifies the form that owns the hidden input. Useful when the rating is rendered outside the form. |
+| inputRef | `JSX.Ref<HTMLInputElement>` | - | A ref to access the hidden input element. |
+| class | `ClassValue \| ((state: RatingRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: RatingRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, RatingRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the rating component. |
+| data-disabled | - | Present when the rating component is disabled. |
+| data-readonly | - | Present when the rating component is read-only. |
+| data-required | - | Present when a rating value is required before submitting a form. |
+| data-filled | - | Present when the rating has a non-zero value. |
+| data-valid | - | Present when the rating is in a valid state (when wrapped in Field.Root). |
+| data-invalid | - | Present when the rating is in an invalid state (when wrapped in Field.Root). |
+| data-touched | - | Present when the rating has been touched (when wrapped in Field.Root). |
+| data-dirty | - | Present when the rating's value has changed (when wrapped in Field.Root). |
+| data-focused | - | Present when the rating is focused (when wrapped in Field.Root). |
+
+##### Label
+
+An accessible label that is automatically associated with the rating control.
+Renders a `<div>` element.
+
+**Label Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: RatingLabelState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: RatingLabelState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, RatingLabelState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Label Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the rating component. |
+| data-disabled | - | Present when the rating component is disabled. |
+| data-readonly | - | Present when the rating component is read-only. |
+| data-required | - | Present when a rating value is required before submitting a form. |
+| data-filled | - | Present when the rating has a non-zero value. |
+| data-valid | - | Present when the rating is in a valid state (when wrapped in Field.Root). |
+| data-invalid | - | Present when the rating is in an invalid state (when wrapped in Field.Root). |
+| data-touched | - | Present when the rating has been touched (when wrapped in Field.Root). |
+| data-dirty | - | Present when the rating's value has changed (when wrapped in Field.Root). |
+| data-focused | - | Present when the rating is focused (when wrapped in Field.Root). |
+
+##### Control
+
+The interactive radiogroup container for rating items, managing pointer hover preview
+and keyboard navigation.
+Renders a `<div>` element.
+
+**Control Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: RatingControlState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: RatingControlState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, RatingControlState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Control Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the rating control. |
+| data-disabled | - | Present when the rating control is disabled. |
+| data-readonly | - | Present when the rating control is read-only. |
+| data-required | - | Present when a rating value is required before submitting a form. |
+| data-filled | - | Present when the rating has a non-zero value. |
+| data-valid | - | Present when the rating is in a valid state (when wrapped in Field.Root). |
+| data-invalid | - | Present when the rating is in an invalid state (when wrapped in Field.Root). |
+| data-touched | - | Present when the rating has been touched (when wrapped in Field.Root). |
+| data-dirty | - | Present when the rating's value has changed (when wrapped in Field.Root). |
+| data-focused | - | Present when the rating is focused (when wrapped in Field.Root). |
+
+##### Item
+
+An individual interactive rating unit (such as a star).
+Renders a `<span>` element with `role="radio"`.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| index* | `number` | - | The 1-based index of this rating item (from `1` to `count`). |
+| disabled | `boolean` | `false` | Whether this rating item should ignore user interaction. |
+| class | `ClassValue \| ((state: RatingItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: RatingItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, RatingItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Item Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-filled | - | Present when the rating item is fully filled. |
+| data-half | - | Present when the rating item is half-filled. |
+| data-highlighted | - | Present when the rating item is highlighted by an active hover preview. |
+| data-checked | - | Present when the committed rating value corresponds to this item. |
+| data-disabled | - | Present when the rating item is disabled. |
+| data-readonly | - | Present when the rating item is read-only. |
+| data-required | - | Present when a rating value is required before submitting a form. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the rating control. |
+
+##### ItemIndicator
+
+Renders the visual indicator for a rating item, reflecting its filled, half,
+highlighted, and checked states via data attributes.
+Renders a `<span>` element.
+
+**ItemIndicator Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: RatingItemIndicatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: RatingItemIndicatorState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, RatingItemIndicatorState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**ItemIndicator Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-filled | - | Present when the rating item is fully filled. |
+| data-half | - | Present when the rating item is half-filled. |
+| data-highlighted | - | Present when the rating item is highlighted by an active hover preview. |
+| data-checked | - | Present when the committed rating value corresponds to this item. |
+| data-disabled | - | Present when the rating item is disabled. |
+| data-readonly | - | Present when the rating item is read-only. |
+| data-required | - | Present when a rating value is required before submitting a form. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the rating control. |
+
+##### Value
+
+Displays the current rating value as text or via a custom render callback.
+Renders an `<output>` element.
+
+**Value Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| children | `JSX.Element \| ((value: number, state: RatingValueState) => JSX.Element)` | - | Custom render function or static children for displaying the current rating value. When omitted, renders the numeric rating value as text. |
+| class | `ClassValue \| ((state: RatingValueState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: RatingValueState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, RatingValueState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Value Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the rating component. |
+| data-disabled | - | Present when the rating component is disabled. |
+| data-readonly | - | Present when the rating component is read-only. |
+| data-required | - | Present when a rating value is required before submitting a form. |
+| data-filled | - | Present when the rating has a non-zero value. |
+| data-valid | - | Present when the rating is in a valid state (when wrapped in Field.Root). |
+| data-invalid | - | Present when the rating is in an invalid state (when wrapped in Field.Root). |
+| data-touched | - | Present when the rating has been touched (when wrapped in Field.Root). |
+| data-dirty | - | Present when the rating's value has changed (when wrapped in Field.Root). |
+| data-focused | - | Present when the rating is focused (when wrapped in Field.Root). |
+
 ### Resizable
 
 A split layout of draggable, keyboard-accessible panels for multi-pane interfaces.
@@ -23476,6 +25792,852 @@ Renders a `<div>` element and a nested `<input type="range">`.
 | data-dirty | - | Present when the slider's value has changed (when wrapped in Field.Root). |
 | data-focused | - | Present when the slider is focused (when wrapped in Field.Root). |
 
+### Stepper
+
+A headless multi-step wizard and progress primitive with linear progression, validation hooks, and roving keyboard navigation.
+
+> **Note:** Stepper is currently in preview. Its API may change before it becomes stable.
+
+```tsx title="Stepper.tsx"
+import { Stepper } from '@subf/ui/stepper'
+import { For, Show } from 'solid-js'
+
+const STEPS = [
+  {
+    value: 'account',
+    title: 'Account',
+    description: 'Set up login details',
+    content: 'Choose your username and email address to create your workspace account.',
+  },
+  {
+    value: 'workspace',
+    title: 'Workspace',
+    description: 'Name your team',
+    content: 'Pick a workspace name and default region for your projects.',
+  },
+  {
+    value: 'review',
+    title: 'Review',
+    description: 'Confirm and launch',
+    content: 'Everything looks ready. Review your settings and finish onboarding.',
+  },
+] as const
+
+export function StepperBasicDemo() {
+  return (
+    <Stepper.Root defaultValue="account" class="w-full max-w-lg space-y-5">
+      <div class="h-1 w-full bg-neutral-200 dark:bg-neutral-800">
+        <div class="h-full w-full origin-left scale-x-(--stepper-progress) bg-neutral-950 transition-transform duration-200 dark:bg-white" />
+      </div>
+
+      <Stepper.List class="flex items-start">
+        <For each={STEPS}>
+          {(step, idx) => (
+            <Stepper.Item value={step.value} class="flex flex-1 items-center last:flex-none">
+              <Stepper.Trigger class="group flex flex-col items-center gap-1.5 text-center focus-visible:outline-none data-[disabled]:cursor-not-allowed">
+                <Stepper.Indicator
+                  class="inline-flex size-8 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-600 transition-colors group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-400 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[completed]:border-white dark:data-[completed]:bg-white dark:data-[completed]:text-neutral-950"
+                  render={(props, state) => (
+                    <span {...props}>
+                      <Show when={state.completed} fallback={idx() + 1}>
+                        <CheckIcon />
+                      </Show>
+                    </span>
+                  )}
+                />
+                <div class="flex flex-col">
+                  <Stepper.Title class="text-xs font-medium text-neutral-950 dark:text-white">
+                    {step.title}
+                  </Stepper.Title>
+                  <Stepper.Description class="hidden text-[11px] text-neutral-500 sm:block dark:text-neutral-400">
+                    {step.description}
+                  </Stepper.Description>
+                </div>
+              </Stepper.Trigger>
+              <Show when={idx() < STEPS.length - 1}>
+                <Stepper.Separator class="mx-2 mb-5 h-px flex-1 bg-neutral-300 transition-colors data-[completed]:bg-neutral-950 dark:bg-neutral-700 dark:data-[completed]:bg-white" />
+              </Show>
+            </Stepper.Item>
+          )}
+        </For>
+      </Stepper.List>
+
+      <div class="border border-neutral-300 bg-neutral-50 p-4 text-sm text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+        <For each={STEPS}>
+          {(step) => (
+            <Stepper.Content value={step.value}>
+              <p class="m-0">{step.content}</p>
+            </Stepper.Content>
+          )}
+        </For>
+      </div>
+    </Stepper.Root>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+    </svg>
+  )
+}
+```
+
+#### Usage guidelines
+
+- **Linear vs. non-linear flows**: Set `linear` on `Stepper.Root` to prevent users from jumping ahead to uncompleted steps via `Stepper.Trigger` while still allowing backward navigation and `Stepper.Next` progression.
+- **Built-in validation and skipping**: Configure `validateStep` and `canSkipStep` on `Stepper.Root` together with `onStepInvalid` and `onStepComplete`. Failed steps automatically receive `data-invalid` and `aria-invalid="true"`, while skippable steps receive `data-skippable` and can be bypassed.
+- **Deterministic IDs**: Pass `id` to `Stepper.Root` to assign a predictable root ID and derive deterministic `id` attributes for child `Stepper.Trigger` and `Stepper.Content` elements.
+- **Preserving form state across steps**: Set `keepMounted` on `Stepper.Content` when integrating with `Form` and `Field` so hidden step controls stay mounted and participate in form submission.
+- **Progress styling**: Read `--stepper-index`, `--stepper-count`, and `--stepper-progress` on `Stepper.Root` to drive animated progress bars without duplicating state.
+
+#### Anatomy
+
+Import the component parts and compose them inside `Stepper.Root`:
+
+```tsx title="Anatomy"
+import { Stepper } from '@subf/ui/stepper'
+
+export default () => (
+  <Stepper.Root defaultValue={0}>
+    <Stepper.List>
+      <Stepper.Item value={0}>
+        <Stepper.Trigger>
+          <Stepper.Indicator>1</Stepper.Indicator>
+          <Stepper.Title>Account</Stepper.Title>
+          <Stepper.Description>Create login details</Stepper.Description>
+        </Stepper.Trigger>
+        <Stepper.Separator />
+      </Stepper.Item>
+      <Stepper.Item value={1}>
+        <Stepper.Trigger>
+          <Stepper.Indicator>2</Stepper.Indicator>
+          <Stepper.Title>Review</Stepper.Title>
+        </Stepper.Trigger>
+      </Stepper.Item>
+    </Stepper.List>
+
+    <Stepper.Content value={0}>Step 1 content</Stepper.Content>
+    <Stepper.Content value={1}>Step 2 content</Stepper.Content>
+
+    <Stepper.Previous>Previous</Stepper.Previous>
+    <Stepper.Next>Next</Stepper.Next>
+  </Stepper.Root>
+)
+```
+
+#### Examples
+
+##### Vertical stepper with validation
+
+Use `orientation="vertical"`, `validateStep`, and `onStepInvalid` on `Stepper.Root` to block progression and mark the current step invalid until validation succeeds.
+
+```tsx title="StepperVerticalValidation.tsx"
+import { Stepper } from '@subf/ui/stepper'
+import type { StepperValue } from '@subf/ui/stepper'
+import { Show, createSignal } from 'solid-js'
+
+export function StepperVerticalValidationDemo() {
+  const [step, setStep] = createSignal<StepperValue>(0)
+  const [email, setEmail] = createSignal('')
+  const [error, setError] = createSignal<string | null>(null)
+
+  return (
+    <Stepper.Root
+      orientation="vertical"
+      linear
+      value={step()}
+      onValueChange={(nextValue) => {
+        setError(null)
+        setStep(nextValue)
+      }}
+      validateStep={(currentValue) => {
+        if (currentValue === 0) {
+          return email().includes('@')
+        }
+        return true
+      }}
+      onStepInvalid={() => {
+        setError('Enter a valid email address before continuing.')
+      }}
+      class="w-full max-w-md space-y-4"
+    >
+      <Stepper.List class="flex flex-col">
+        <Stepper.Item value={0} class="flex flex-col">
+          <Stepper.Trigger class="group flex items-start gap-3 text-left focus-visible:outline-none">
+            <Stepper.Indicator
+              class="inline-flex size-7 shrink-0 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-700 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white data-[invalid]:border-red-600 data-[invalid]:bg-red-600 data-[invalid]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-300 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[completed]:border-white dark:data-[completed]:bg-white dark:data-[completed]:text-neutral-950 dark:data-[invalid]:border-red-500 dark:data-[invalid]:bg-red-500 dark:data-[invalid]:text-white"
+              render={(props, state) => (
+                <span {...props}>
+                  <Show when={state.invalid} fallback={state.completed ? <CheckIcon /> : '1'}>
+                    !
+                  </Show>
+                </span>
+              )}
+            />
+            <div class="flex flex-col">
+              <Stepper.Title class="text-sm font-medium text-neutral-950 dark:text-white">
+                Contact email
+              </Stepper.Title>
+              <Stepper.Description class="text-xs text-neutral-500 dark:text-neutral-400">
+                Required before advancing to notifications
+              </Stepper.Description>
+            </div>
+          </Stepper.Trigger>
+          <div class="ml-3.5 flex gap-4 py-2">
+            <Stepper.Separator class="w-px shrink-0 bg-neutral-300 data-[completed]:bg-neutral-950 dark:bg-neutral-700 dark:data-[completed]:bg-white" />
+            <Stepper.Content value={0} class="flex-1 space-y-2 pb-2 pl-3">
+              <input
+                type="email"
+                value={email()}
+                onInput={(e) => {
+                  setEmail(e.currentTarget.value)
+                  if (error()) {
+                    setError(null)
+                  }
+                }}
+                placeholder="you@example.com"
+                class="h-8 w-full border border-neutral-400 bg-white px-2.5 text-xs text-neutral-950 focus-visible:outline-2 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus-visible:outline-white"
+              />
+              <Show when={error()}>
+                {(message) => <p class="m-0 text-xs text-red-600 dark:text-red-400">{message()}</p>}
+              </Show>
+            </Stepper.Content>
+          </div>
+        </Stepper.Item>
+
+        <Stepper.Item value={1} class="flex flex-col">
+          <Stepper.Trigger class="group flex items-start gap-3 text-left focus-visible:outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50">
+            <Stepper.Indicator class="inline-flex size-7 shrink-0 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-700 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-300 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[completed]:border-white dark:data-[completed]:bg-white dark:data-[completed]:text-neutral-950">
+              <Show when={Number(step()) > 1} fallback={'2'}>
+                <CheckIcon />
+              </Show>
+            </Stepper.Indicator>
+            <div class="flex flex-col">
+              <Stepper.Title class="text-sm font-medium text-neutral-950 dark:text-white">
+                Notifications
+              </Stepper.Title>
+              <Stepper.Description class="text-xs text-neutral-500 dark:text-neutral-400">
+                Choose how you receive updates
+              </Stepper.Description>
+            </div>
+          </Stepper.Trigger>
+          <div class="ml-3.5 flex gap-4 py-2">
+            <Stepper.Separator class="w-px shrink-0 bg-neutral-300 data-[completed]:bg-neutral-950 dark:bg-neutral-700 dark:data-[completed]:bg-white" />
+            <Stepper.Content
+              value={1}
+              class="flex-1 pb-2 pl-3 text-xs text-neutral-600 dark:text-neutral-300"
+            >
+              Updates will be sent to{' '}
+              <span class="font-medium text-neutral-950 dark:text-white">{email()}</span>.
+            </Stepper.Content>
+          </div>
+        </Stepper.Item>
+
+        <Stepper.Item value={2} class="flex flex-col">
+          <Stepper.Trigger class="group flex items-start gap-3 text-left focus-visible:outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50">
+            <Stepper.Indicator class="inline-flex size-7 shrink-0 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-700 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-300 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950">
+              3
+            </Stepper.Indicator>
+            <div class="flex flex-col">
+              <Stepper.Title class="text-sm font-medium text-neutral-950 dark:text-white">
+                Complete
+              </Stepper.Title>
+              <Stepper.Description class="text-xs text-neutral-500 dark:text-neutral-400">
+                All steps verified
+              </Stepper.Description>
+            </div>
+          </Stepper.Trigger>
+          <Stepper.Content
+            value={2}
+            class="pt-2 pl-10 text-xs text-neutral-600 dark:text-neutral-300"
+          >
+            Setup complete for{' '}
+            <span class="font-medium text-neutral-950 dark:text-white">{email()}</span>.
+          </Stepper.Content>
+        </Stepper.Item>
+      </Stepper.List>
+
+      <div class="flex items-center gap-2 pt-1">
+        <Stepper.Previous class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 hover:not-data-[disabled]:bg-neutral-100 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600">
+          Back
+        </Stepper.Previous>
+        <Stepper.Next class="inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white hover:not-data-[disabled]:bg-neutral-800 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:bg-neutral-400 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-200 dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:bg-neutral-600 dark:data-[disabled]:text-neutral-400">
+          Continue
+        </Stepper.Next>
+      </div>
+    </Stepper.Root>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+    </svg>
+  )
+}
+```
+
+##### Form and Field integration
+
+Combine `Stepper` with `Form` and `Field` using `keepMounted` on `Stepper.Content`, `validateStep`, `canSkipStep`, `onStepInvalid`, and `onStepComplete` to build multi-step forms with optional steps.
+
+```tsx title="StepperForm.tsx"
+import { Button } from '@subf/ui/button'
+import { Field } from '@subf/ui/field'
+import { Form } from '@subf/ui/form'
+import type { FormActions, FormValues } from '@subf/ui/form'
+import { Stepper } from '@subf/ui/stepper'
+import type { StepperValue } from '@subf/ui/stepper'
+import { Show, createSignal } from 'solid-js'
+
+const INPUT_CLASS =
+  'h-8 w-full border border-neutral-950 bg-white px-2.5 text-xs font-normal text-neutral-950 placeholder:text-neutral-500 focus:outline-2 focus:-outline-offset-1 focus:outline-neutral-950 data-[invalid]:border-red-600 dark:border-white dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-400 dark:focus:outline-white dark:data-[invalid]:border-red-500'
+
+const SECONDARY_BUTTON_CLASS =
+  'inline-flex h-8 items-center justify-center border border-neutral-950 bg-white px-3 text-xs font-medium text-neutral-950 select-none hover:not-data-[disabled]:bg-neutral-100 active:not-data-[disabled]:bg-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:text-neutral-400 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-[disabled]:bg-neutral-800 dark:active:not-data-[disabled]:bg-neutral-700 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:text-neutral-600'
+
+const PRIMARY_BUTTON_CLASS =
+  'inline-flex h-8 items-center justify-center border border-neutral-950 bg-neutral-950 px-3 text-xs font-medium text-white select-none hover:not-data-[disabled]:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 data-[disabled]:cursor-not-allowed data-[disabled]:border-neutral-400 data-[disabled]:bg-neutral-400 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:not-data-[disabled]:bg-neutral-200 dark:focus-visible:outline-white dark:data-[disabled]:border-neutral-600 dark:data-[disabled]:bg-neutral-600 dark:data-[disabled]:text-neutral-400'
+
+const INDICATOR_CLASS =
+  'inline-flex size-7 items-center justify-center border border-neutral-400 bg-white text-xs font-medium text-neutral-600 transition-colors group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-neutral-950 data-[active]:border-neutral-950 data-[active]:bg-neutral-950 data-[active]:text-white data-[completed]:border-neutral-950 data-[completed]:bg-neutral-950 data-[completed]:text-white data-[invalid]:border-red-600 data-[invalid]:bg-red-600 data-[invalid]:text-white dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-400 dark:group-focus-visible:outline-white dark:data-[active]:border-white dark:data-[active]:bg-white dark:data-[active]:text-neutral-950 dark:data-[completed]:border-white dark:data-[completed]:bg-white dark:data-[completed]:text-neutral-950 dark:data-[invalid]:border-red-500 dark:data-[invalid]:bg-red-500 dark:data-[invalid]:text-white'
+
+export function StepperFormDemo() {
+  let formActions: FormActions | undefined
+
+  const [step, setStep] = createSignal<StepperValue>('account')
+  const [email, setEmail] = createSignal('')
+  const [username, setUsername] = createSignal('')
+  const [bio, setBio] = createSignal('')
+  const [statusMessage, setStatusMessage] = createSignal<string | null>(null)
+  const [submitted, setSubmitted] = createSignal<FormValues | null>(null)
+
+  const validateStep = (currentValue: StepperValue): boolean => {
+    if (currentValue === 'account') {
+      formActions?.validate('email')
+      formActions?.validate('username')
+      return email().includes('@') && username().trim().length >= 3
+    }
+    if (currentValue === 'profile') {
+      return bio().trim().length > 0
+    }
+    return true
+  }
+
+  return (
+    <Form
+      class="w-full max-w-lg"
+      actionsRef={(actions) => {
+        formActions = actions
+      }}
+      onFormSubmit={(formValues) => {
+        setSubmitted(formValues)
+        setStatusMessage(null)
+      }}
+    >
+      <Stepper.Root
+        id="onboarding-stepper"
+        linear
+        value={step()}
+        onValueChange={(nextValue) => {
+          setStep(nextValue)
+          setSubmitted(null)
+        }}
+        validateStep={validateStep}
+        canSkipStep={(value) => value === 'profile'}
+        onStepInvalid={(failedStep) => {
+          setStatusMessage(`Please fix the errors in the "${String(failedStep)}" step.`)
+        }}
+        onStepComplete={(completedStep, _details, skip) => {
+          if (skip) {
+            setStatusMessage(`Skipped optional "${String(completedStep)}" step.`)
+          } else {
+            setStatusMessage(null)
+          }
+        }}
+        class="space-y-5"
+      >
+        <Stepper.List class="flex items-start">
+          <Stepper.Item value="account" class="flex flex-1 items-center">
+            <Stepper.Trigger class="group flex flex-col items-center gap-1.5 text-center focus-visible:outline-none">
+              <Stepper.Indicator
+                class={INDICATOR_CLASS}
+                render={(props, state) => (
+                  <span {...props}>
+                    <Show when={state.completed} fallback={state.invalid ? '!' : '1'}>
+                      <CheckIcon />
+                    </Show>
+                  </span>
+                )}
+              />
+              <Stepper.Title class="text-xs font-medium text-neutral-950 dark:text-white">
+                Account
+              </Stepper.Title>
+            </Stepper.Trigger>
+            <Stepper.Separator class="mx-2 mb-5 h-px flex-1 bg-neutral-300 data-[completed]:bg-neutral-950 dark:bg-neutral-700 dark:data-[completed]:bg-white" />
+          </Stepper.Item>
+
+          <Stepper.Item value="profile" class="flex flex-1 items-center">
+            <Stepper.Trigger class="group flex flex-col items-center gap-1.5 text-center focus-visible:outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50">
+              <Stepper.Indicator
+                class={INDICATOR_CLASS}
+                render={(props, state) => (
+                  <span {...props}>
+                    <Show when={state.completed} fallback="2">
+                      <CheckIcon />
+                    </Show>
+                  </span>
+                )}
+              />
+              <div class="flex flex-col">
+                <Stepper.Title class="text-xs font-medium text-neutral-950 dark:text-white">
+                  Profile
+                </Stepper.Title>
+                <Stepper.Description class="text-[11px] text-neutral-500 dark:text-neutral-400">
+                  Optional
+                </Stepper.Description>
+              </div>
+            </Stepper.Trigger>
+            <Stepper.Separator class="mx-2 mb-5 h-px flex-1 bg-neutral-300 data-[completed]:bg-neutral-950 dark:bg-neutral-700 dark:data-[completed]:bg-white" />
+          </Stepper.Item>
+
+          <Stepper.Item value="confirm" class="flex flex-none items-center">
+            <Stepper.Trigger class="group flex flex-col items-center gap-1.5 text-center focus-visible:outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50">
+              <Stepper.Indicator class={INDICATOR_CLASS}>3</Stepper.Indicator>
+              <Stepper.Title class="text-xs font-medium text-neutral-950 dark:text-white">
+                Confirm
+              </Stepper.Title>
+            </Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+
+        <div class="border border-neutral-300 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <Stepper.Content value="account" keepMounted class="space-y-3">
+            <Field.Root name="email" class="flex flex-col items-start gap-1">
+              <Field.Label class="text-xs font-semibold text-neutral-950 dark:text-white">
+                Email
+              </Field.Label>
+              <Field.Control
+                type="email"
+                required
+                value={email()}
+                onValueChange={(value) => {
+                  setEmail(value)
+                  setStatusMessage(null)
+                }}
+                placeholder="you@example.com"
+                class={INPUT_CLASS}
+              />
+              <Field.Error match="valueMissing" class="text-xs text-red-700 dark:text-red-400">
+                Email is required.
+              </Field.Error>
+              <Field.Error match="typeMismatch" class="text-xs text-red-700 dark:text-red-400">
+                Enter a valid email address.
+              </Field.Error>
+            </Field.Root>
+
+            <Field.Root
+              name="username"
+              validate={(val) =>
+                String(val ?? '').trim().length >= 3
+                  ? null
+                  : 'Username must be at least 3 characters.'
+              }
+              class="flex flex-col items-start gap-1"
+            >
+              <Field.Label class="text-xs font-semibold text-neutral-950 dark:text-white">
+                Username
+              </Field.Label>
+              <Field.Control
+                required
+                value={username()}
+                onValueChange={(value) => {
+                  setUsername(value)
+                  setStatusMessage(null)
+                }}
+                placeholder="subframe"
+                class={INPUT_CLASS}
+              />
+              <Field.Error class="text-xs text-red-700 dark:text-red-400" />
+            </Field.Root>
+          </Stepper.Content>
+
+          <Stepper.Content value="profile" keepMounted class="space-y-2">
+            <Field.Root name="bio" class="flex flex-col items-start gap-1">
+              <Field.Label class="text-xs font-semibold text-neutral-950 dark:text-white">
+                Bio (optional)
+              </Field.Label>
+              <Field.Control
+                value={bio()}
+                onValueChange={(value) => {
+                  setBio(value)
+                  setStatusMessage(null)
+                }}
+                placeholder="Tell us about yourself"
+                class={INPUT_CLASS}
+              />
+              <Field.Description class="text-xs text-neutral-500 dark:text-neutral-400">
+                Leave empty and click Next to skip this step.
+              </Field.Description>
+            </Field.Root>
+          </Stepper.Content>
+
+          <Stepper.Content value="confirm" keepMounted class="space-y-2 text-xs">
+            <p class="m-0 font-medium text-neutral-950 dark:text-white">Review your details</p>
+            <dl class="m-0 grid grid-cols-[80px_1fr] gap-y-1 text-neutral-700 dark:text-neutral-300">
+              <dt class="text-neutral-500 dark:text-neutral-400">Email</dt>
+              <dd class="m-0 font-medium text-neutral-950 dark:text-white">{email() || '-'}</dd>
+              <dt class="text-neutral-500 dark:text-neutral-400">Username</dt>
+              <dd class="m-0 font-medium text-neutral-950 dark:text-white">{username() || '-'}</dd>
+              <dt class="text-neutral-500 dark:text-neutral-400">Bio</dt>
+              <dd class="m-0 font-medium text-neutral-950 dark:text-white">
+                {bio().trim() || 'Skipped'}
+              </dd>
+            </dl>
+          </Stepper.Content>
+        </div>
+
+        <Show when={statusMessage()}>
+          {(message) => (
+            <p class="m-0 text-xs text-neutral-600 dark:text-neutral-400">{message()}</p>
+          )}
+        </Show>
+
+        <Show when={submitted()}>
+          {(values) => (
+            <p class="m-0 border border-neutral-950 bg-white px-3 py-2 text-xs text-neutral-950 dark:border-white dark:bg-neutral-950 dark:text-white">
+              Submitted account for <span class="font-semibold">{String(values().email)}</span>.
+            </p>
+          )}
+        </Show>
+
+        <div class="flex items-center justify-between gap-2">
+          <Stepper.Previous class={SECONDARY_BUTTON_CLASS}>Previous</Stepper.Previous>
+          <Show
+            when={step() === 'confirm'}
+            fallback={
+              <Stepper.Next class={PRIMARY_BUTTON_CLASS}>
+                {step() === 'profile' && !bio().trim() ? 'Skip' : 'Next'}
+              </Stepper.Next>
+            }
+          >
+            <Button type="submit" class={PRIMARY_BUTTON_CLASS}>
+              Submit
+            </Button>
+          </Show>
+        </div>
+      </Stepper.Root>
+    </Form>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+      class="block shrink-0"
+    >
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+    </svg>
+  )
+}
+```
+
+#### API reference
+
+##### Root
+
+Groups the step list, step content panels, and navigation triggers.
+Renders a `<div>` element.
+
+**Root Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| id | `string` | - | The `id` attribute for the root element, also used as a prefix for generated child trigger and content IDs. |
+| value | `StepperValue` | - | The value of the currently active step. Use when the component is controlled. |
+| defaultValue | `StepperValue` | `0` | The default active step value. Use when the component is uncontrolled. |
+| onValueChange | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails) => void)` | - | Callback invoked when the active step is about to change. Call `eventDetails.cancel()` to prevent the transition. |
+| validateStep | `((currentValue: StepperValue, nextValue: StepperValue) => boolean \| Promise<boolean>)` | - | Validation function executed before advancing forward from the current step. Return `true` (or a Promise resolving to `true`) to allow advancing, or `false` to fail validation. When validation returns `false` on a step where `canSkipStep(currentValue)` returns `true`, the step is skipped instead. |
+| canSkipStep | `((value: StepperValue) => boolean)` | - | Predicate returning whether a step can be skipped. Skippable steps can be bypassed in `linear` mode or when `validateStep` returns `false`. |
+| onStepInvalid | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails, error?: unknown) => void)` | - | Callback invoked when `validateStep` returns `false` on a non-skippable step, or when `validateStep` throws/rejects. |
+| onStepComplete | `((value: StepperValue, eventDetails: StepperRootChangeEventDetails, skip: boolean) => void)` | - | Callback invoked when a step is completed or skipped during a forward transition. `skip` is `true` when the step was skipped via `canSkipStep`, or `false` when completed normally. |
+| linear | `boolean` | `false` | Whether to prevent jumping ahead to uncompleted steps. |
+| orientation | `StepperRootOrientation` | `'horizontal'` | The component orientation (layout flow direction). |
+| disabled | `boolean` | `false` | Whether the stepper and all its interactive controls should ignore user interaction. |
+| loopFocus | `boolean` | `true` | Whether to loop keyboard focus back to the first or last step trigger when the end of the list is reached while using the arrow keys. |
+| activateOnFocus | `boolean` | `false` | Whether to automatically activate a step when its trigger receives keyboard focus. Otherwise, steps are activated using `Enter`, `Space`, or pointer click. |
+| class | `ClassValue \| ((state: StepperRootState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperRootState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperRootState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Root Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+| data-disabled | - | Present when the stepper is disabled. |
+| data-linear | - | Present when the stepper enforces linear progression. |
+
+**Root CSS Variables:**
+
+| Variable | Type | Description |
+| :------- | :--- | :---------- |
+| --stepper-index | number | The zero-based index of the currently active step. |
+| --stepper-count | number | The total number of registered steps. |
+| --stepper-progress | number | The normalized completion progress ratio between `0` and `1`. |
+
+##### List
+
+Container for the step headers that manages roving tabindex and arrow-key navigation.
+Renders a `<div>` element with `role="list"`.
+
+**List Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: StepperListState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperListState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperListState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**List Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+| data-disabled | - | Present when the stepper is disabled. |
+| data-linear | - | Present when the stepper enforces linear progression. |
+
+##### Item
+
+Wraps a single step header, including its trigger, indicator, title, description, and optional separator.
+Renders a `<div>` element with `role="listitem"`.
+
+**Item Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| value* | `StepperValue` | - | The unique value that identifies this step. |
+| disabled | `boolean` | `false` | Whether this step should ignore user interaction. |
+| completed | `boolean` | - | Explicitly overrides whether this step is marked as completed. When omitted, steps positioned before the active step are automatically treated as completed. |
+| invalid | `boolean` | - | Explicitly overrides whether this step is in an invalid / error state. When omitted, reflects validation errors tracked by `Stepper.Root`'s `validateStep` callback. |
+| class | `ClassValue \| ((state: StepperItemState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperItemState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperItemState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Item Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-status | 'completed' \| 'active' \| 'incomplete' | Indicates the current status of the step. |
+| data-active | - | Present when the step is currently active. |
+| data-completed | - | Present when the step is completed. |
+| data-invalid | - | Present when the step is in an invalid state. |
+| data-skippable | - | Present when the step can be skipped via `Stepper.Root`'s `canSkipStep` predicate. |
+| data-disabled | - | Present when the step is disabled. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+
+##### Trigger
+
+An interactive button that activates its enclosing step.
+Renders a `<button>` element.
+
+**Trigger Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether this trigger should ignore user interaction. |
+| class | `ClassValue \| ((state: StepperTriggerState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperTriggerState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperTriggerState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Trigger Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-status | 'completed' \| 'active' \| 'incomplete' | Indicates the current status of the step. |
+| data-active | - | Present when the step is currently active. |
+| data-completed | - | Present when the step is completed. |
+| data-invalid | - | Present when the step is in an invalid state. |
+| data-disabled | - | Present when the step trigger is disabled or blocked by linear progression. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+
+##### Indicator
+
+Displays the step number, icon, or completion indicator inside a step item.
+Renders a `<span>` element.
+
+**Indicator Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: StepperIndicatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperIndicatorState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperIndicatorState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Indicator Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-status | 'completed' \| 'active' \| 'incomplete' | Indicates the current status of the step. |
+| data-active | - | Present when the step is currently active. |
+| data-completed | - | Present when the step is completed. |
+| data-invalid | - | Present when the step is in an invalid state. |
+| data-disabled | - | Present when the step is disabled. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+
+##### Title
+
+Displays the heading or label for a step.
+Renders a `<span>` element.
+
+**Title Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: StepperTitleState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperTitleState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperTitleState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Description
+
+Displays supporting text or a subtitle for a step.
+Renders a `<span>` element.
+
+**Description Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| class | `ClassValue \| ((state: StepperDescriptionState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperDescriptionState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperDescriptionState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+##### Separator
+
+A decorative visual connector between adjacent steps.
+Renders a `<div>` element with `aria-hidden="true"`.
+
+**Separator Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| completed | `boolean` | - | Explicitly overrides whether the separator reflects a completed state. When rendered inside a `Stepper.Item`, defaults to that item's `completed` state. |
+| class | `ClassValue \| ((state: StepperSeparatorState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperSeparatorState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperSeparatorState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Separator Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-completed | - | Present when the associated step is completed. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+| data-disabled | - | Present when the associated step or stepper is disabled. |
+
+##### Content
+
+A content panel displayed when the corresponding step is active.
+Renders a `<div>` element with `role="region"`.
+
+**Content Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| value* | `StepperValue` | - | The value of the step this content panel corresponds to. |
+| keepMounted | `boolean` | `false` | Whether to keep the HTML element mounted in the DOM while the panel is hidden. |
+| class | `ClassValue \| ((state: StepperContentState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperContentState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperContentState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Content Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-hidden | - | Present when the step content panel is hidden. |
+| data-status | 'completed' \| 'active' \| 'incomplete' | Indicates the current status of the corresponding step. |
+| data-active | - | Present when the corresponding step is currently active. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+
+##### Previous
+
+A button that navigates to the previous enabled step.
+Automatically disabled when already on the first enabled step or when the stepper is disabled.
+Renders a `<button>` element.
+
+**Previous Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| class | `ClassValue \| ((state: StepperPreviousState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperPreviousState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperPreviousState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Previous Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the previous button is disabled or at the first step. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+
+##### Next
+
+A button that navigates to the next enabled step.
+Automatically disabled when already on the last enabled step or when the stepper is disabled.
+Renders a `<button>` element.
+
+**Next Props:**
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :------ | :---------- |
+| nativeButton | `boolean` | `true` | Whether the component renders a native `<button>` element. Set to `false` when rendering a non-button element via `render`. |
+| disabled | `boolean` | `false` | Whether the button should ignore user interaction. |
+| class | `ClassValue \| ((state: StepperNextState) => ClassValue)` | - | CSS class value applied to the element, or a function that returns a class based on the component's state. |
+| style | `JSX.CSSProperties \| string \| ((state: StepperNextState) => JSX.CSSProperties \| string \| undefined)` | - | Inline style applied to the element, or a function that returns styles based on the component's state. |
+| render | `ComponentRenderProp<HTMLProps, StepperNextState>` | - | Allows you to replace the component's HTML element or compose it with another component via a render function `(props, state) => JSX.Element`. |
+
+**Next Data Attributes:**
+
+| Attribute | Type | Description |
+| :-------- | :--- | :---------- |
+| data-disabled | - | Present when the next button is disabled or at the last step. |
+| data-orientation | 'horizontal' \| 'vertical' | Indicates the orientation of the stepper. |
+
 ### Switch
 
 A control that indicates whether a setting is on or off.
@@ -26255,21 +29417,21 @@ export function TooltipDetachedTriggersFullDemo() {
                     [&_[data-previous]]:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding))]
                     [&_[data-previous]]:translate-x-0
                     [&_[data-previous]]:opacity-100
-                    [&_[data-previous]]:transition-[translate,opacity]
-                    [&_[data-previous]]:duration-[350ms,175ms]
+                    [&_[data-previous]]:transition-[translate,transform,opacity]
+                    [&_[data-previous]]:[transition-duration:350ms,350ms,175ms]
                     [&_[data-previous]]:ease-[cubic-bezier(0.22,1,0.36,1)]
                     [&_[data-current]]:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding))]
                     [&_[data-current]]:translate-x-0
                     [&_[data-current]]:opacity-100
-                    [&_[data-current]]:transition-[translate,opacity]
-                    [&_[data-current]]:duration-[350ms,175ms]
+                    [&_[data-current]]:transition-[translate,transform,opacity]
+                    [&_[data-current]]:[transition-duration:350ms,350ms,175ms]
                     [&_[data-current]]:ease-[cubic-bezier(0.22,1,0.36,1)]
                     data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:-translate-x-1/2
                     data-[activation-direction~='left']:[&_[data-current][data-starting-style]]:opacity-0
                     data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:translate-x-1/2
                     data-[activation-direction~='right']:[&_[data-current][data-starting-style]]:opacity-0
-                    [[data-instant]_&_[data-previous]]:transition-none
-                    [[data-instant]_&_[data-current]]:transition-none
+                    data-[instant]:[&_[data-previous]]:transition-none
+                    data-[instant]:[&_[data-current]]:transition-none
                     data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:translate-x-1/2
                     data-[activation-direction~='left']:[&_[data-previous][data-ending-style]]:opacity-0
                     data-[activation-direction~='right']:[&_[data-previous][data-ending-style]]:-translate-x-1/2

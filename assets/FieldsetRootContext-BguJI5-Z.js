@@ -1,0 +1,1 @@
+import{wr as e}from"./DocsLayout-sXmE-XwA.js";var[t,n]=e(`FieldsetRoot`);export{n,t};
