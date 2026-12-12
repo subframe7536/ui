@@ -1,0 +1,1 @@
+import{yn as e}from"./DocsLayout-9_IF-qXW.js";var t=class extends e{};function n(){return new t}export{n,t};

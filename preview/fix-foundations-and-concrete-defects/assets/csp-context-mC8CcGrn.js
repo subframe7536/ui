@@ -1,1 +1,0 @@
-import{Ir as e}from"./DocsLayout-07muur_N.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};

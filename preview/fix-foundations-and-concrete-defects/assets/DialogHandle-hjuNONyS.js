@@ -1,1 +1,0 @@
-import{yn as e}from"./DocsLayout-07muur_N.js";var t=class extends e{};function n(){return new t}export{n,t};
