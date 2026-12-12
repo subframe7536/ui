@@ -1,1 +1,0 @@
-import{Fr as e}from"./DocsLayout-CG0DWDi2.js";var[t,n]=e(`FieldsetRoot`);export{n,t};

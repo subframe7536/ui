@@ -1,0 +1,1 @@
+import{Ir as e}from"./DocsLayout-D_V3thOv.js";var[t,n]=e(`FieldsetRoot`);export{n,t};
