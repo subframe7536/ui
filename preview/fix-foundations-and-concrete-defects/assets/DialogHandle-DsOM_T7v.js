@@ -1,0 +1,1 @@
+import{yn as e}from"./DocsLayout-DiqxKKOi.js";var t=class extends e{};function n(){return new t}export{n,t};
