@@ -623,10 +623,22 @@ export function MenuRootInternal<Payload = unknown>(
     return ownerId !== undefined && ownerId === untrack(rootId)
   }
 
+  const [portalContainer, setPortalContainer] = createSignal<Element | ShadowRoot | undefined>(
+    undefined,
+  )
+
+  const resolvedOwnerDocument = createMemo(
+    () =>
+      portalContainer()?.ownerDocument ??
+      popupElement()?.ownerDocument ??
+      triggerElement()?.ownerDocument ??
+      (typeof document !== 'undefined' ? document : undefined),
+  )
+
   const layerEntry: OverlayStackEntry = {
-    contentElement: () => untrack(popupElement),
-    triggerElement: () => untrack(triggerElement),
-    ownerDocument: typeof document !== 'undefined' ? document : undefined,
+    contentElement: popupElement,
+    triggerElement,
+    ownerDocument: resolvedOwnerDocument,
   }
 
   const hover = createHoverController()
@@ -1012,20 +1024,30 @@ export function MenuRootInternal<Payload = unknown>(
 
   // Overlay stack, modal scroll lock, aria-hide, Escape, outside press
   createEffect(
-    () => ({ isOpen: open(), isModal: modal(), reason: openReason() }),
-    ({ isOpen, isModal, reason }) => {
-      if (!isOpen) {
+    () => {
+      if (!open()) {
+        return null
+      }
+      return {
+        isModal: modal(),
+        reason: openReason(),
+        doc: resolvedOwnerDocument(),
+      }
+    },
+    (active) => {
+      if (!active || !active.doc) {
         return
       }
 
+      const { isModal, reason, doc } = active
       const popLayer = pushOverlayLayer(layerEntry)
       const shouldApplyModal = isModal && !untrack(nested) && reason !== REASONS.triggerHover
       const releaseScrollLock = shouldApplyModal
-        ? acquireBodyScrollLock(untrack(triggerElement) ?? untrack(popupElement) ?? document.body)
+        ? acquireBodyScrollLock(untrack(popupElement) ?? untrack(triggerElement) ?? doc.body)
         : undefined
 
       const releaseOutsidePointer = attachEventListener(
-        document,
+        doc,
         'pointerdown',
         (event: PointerEvent) => {
           if (!isTopOverlay(layerEntry)) {
@@ -1056,7 +1078,7 @@ export function MenuRootInternal<Payload = unknown>(
         true,
       )
 
-      const releaseKeyDown = attachEventListener(document, 'keydown', (event: KeyboardEvent) => {
+      const releaseKeyDown = attachEventListener(doc, 'keydown', (event: KeyboardEvent) => {
         if (event.key !== 'Escape') {
           return
         }
@@ -1071,7 +1093,7 @@ export function MenuRootInternal<Payload = unknown>(
         } else {
           setOpen(false, REASONS.escapeKey, event)
           const trig = untrack(triggerElement)
-          if (trig && document.contains(trig)) {
+          if (trig?.isConnected) {
             trig.focus({ preventScroll: true })
           }
         }
@@ -1199,7 +1221,7 @@ export function MenuRootInternal<Payload = unknown>(
         event.preventDefault()
         setOpen(false, REASONS.listNavigation, event)
         const trig = untrack(triggerElement)
-        if (trig && document.contains(trig)) {
+        if (trig?.isConnected) {
           trig.focus({ preventScroll: true })
         }
         return
@@ -1243,6 +1265,7 @@ export function MenuRootInternal<Payload = unknown>(
     setPayload,
     popupElement,
     setPopupElement,
+    setPortalContainer,
     positionerElement,
     setPositionerElement,
     side,

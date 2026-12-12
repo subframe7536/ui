@@ -88,11 +88,25 @@ export function createOverlayDismissal<
     isInside = (target) => isInsideOverlayLayer(layerEntry, target),
   } = options
 
+  const getExplicitDocument = (): Document | undefined =>
+    typeof layerEntry.ownerDocument === 'function'
+      ? layerEntry.ownerDocument()
+      : layerEntry.ownerDocument
+
   if (registerLayer) {
     createEffect(
-      () => (open() ? registerLayer() : false),
-      (shouldRegister) => {
-        if (!shouldRegister) {
+      () => {
+        if (!open() || !registerLayer()) {
+          return null
+        }
+        return {
+          explicitDoc: getExplicitDocument(),
+          content: layerEntry.contentElement(),
+          trigger: layerEntry.triggerElement(),
+        }
+      },
+      (active) => {
+        if (!active) {
           return
         }
         return untrack(() => pushOverlayLayer(layerEntry))
@@ -100,29 +114,40 @@ export function createOverlayDismissal<
     )
   }
 
+  const makeDetails = (
+    reason: typeof REASONS.escapeKey | typeof REASONS.outsidePress,
+    event: Event,
+  ): D =>
+    options.createDetails
+      ? options.createDetails(reason, event)
+      : (createOverlayChangeEventDetails(
+          reason as R,
+          event,
+          untrack(layerEntry.triggerElement),
+        ) as unknown as D)
+
   createEffect(
-    () => (open() ? (enabled ? enabled() : true) : false),
-    (isActive) => {
-      if (!isActive) {
+    () => {
+      if (!open() || (enabled && !enabled())) {
+        return null
+      }
+      return {
+        explicitDoc: getExplicitDocument(),
+        content: layerEntry.contentElement(),
+        trigger: layerEntry.triggerElement(),
+      }
+    },
+    (active) => {
+      if (!active) {
         return
       }
 
-      const content = untrack(layerEntry.contentElement)
-      const trigger = untrack(layerEntry.triggerElement)
-      const doc = content?.ownerDocument ?? trigger?.ownerDocument ?? document
+      const doc =
+        active.explicitDoc ??
+        active.content?.ownerDocument ??
+        active.trigger?.ownerDocument ??
+        document
       const cleanups: Array<() => void> = []
-
-      const makeDetails = (
-        reason: typeof REASONS.escapeKey | typeof REASONS.outsidePress,
-        event: Event,
-      ): D =>
-        options.createDetails
-          ? options.createDetails(reason, event)
-          : (createOverlayChangeEventDetails(
-              reason as R,
-              event,
-              untrack(layerEntry.triggerElement),
-            ) as unknown as D)
 
       if (escapeKey) {
         cleanups.push(

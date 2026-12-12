@@ -1,12 +1,14 @@
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
+import { omit, untrack } from 'solid-js'
 
 import type {
   BaseUIComponentProps,
   HTMLProps,
+  ComponentRenderProp,
   IntrinsicElementTag,
   NativeClassValue,
+  NativeStyleValue,
 } from './types'
 import { EMPTY_STATE, mergeClass, mergeStyles } from './utils'
 
@@ -55,16 +57,26 @@ export function Render<
     return mergeClass(props.baseClass, userClass)
   }
 
-  const resolvedStyle = (): JSX.CSSProperties | string | undefined => {
+  const resolvedStyle = (): NativeStyleValue => {
     const userStyle = typeof props.style === 'function' ? props.style(resolvedState()) : props.style
     return mergeStyles(props.baseStyle, userStyle)
   }
 
+  let cachedRenderProp: ComponentRenderProp<RenderFnProps, State> | undefined
+  let cachedRenderComponent: ((p: Record<string, unknown>) => JSX.Element) | undefined
+
   const Component = dynamic(() => {
     const renderProp = props.render
     if (renderProp) {
-      return (p: Record<string, unknown>) => renderProp(p as RenderFnProps, resolvedState())
+      if (renderProp !== cachedRenderProp || !cachedRenderComponent) {
+        cachedRenderProp = renderProp
+        cachedRenderComponent = (p: Record<string, unknown>) =>
+          renderProp(p as RenderFnProps, untrack(resolvedState))
+      }
+      return cachedRenderComponent
     }
+    cachedRenderProp = undefined
+    cachedRenderComponent = undefined
     return props.defaultTag
   })
 

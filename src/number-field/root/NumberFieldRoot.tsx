@@ -489,6 +489,22 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
     )
   }
 
+  createEffect(
+    () => [isControlled(), value(), inputValue(), inputElement(), hiddenInputElement()] as const,
+    ([controlled, currentVal, currentText, inputEl, hiddenEl]) => {
+      if (!controlled) {
+        return
+      }
+      if (inputEl && inputEl.defaultValue !== currentText) {
+        inputEl.defaultValue = currentText
+      }
+      const hiddenText = currentVal === null ? '' : String(currentVal)
+      if (hiddenEl && hiddenEl.defaultValue !== hiddenText) {
+        hiddenEl.defaultValue = hiddenText
+      }
+    },
+  )
+
   // Native <form> reset handling for uncontrolled number fields.
   createFormResetListener(hiddenInputElement, (event) => {
     if (untrack(isControlled)) {
@@ -496,9 +512,11 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       const expectedHidden = untrack(value) === null ? '' : String(untrack(value))
       const inputEl = untrack(inputElement)
       if (inputEl) {
+        inputEl.defaultValue = expectedText
         inputEl.value = expectedText
       }
       if (hiddenInputEl) {
+        hiddenInputEl.defaultValue = expectedHidden
         hiddenInputEl.value = expectedHidden
       }
       queueMicrotask(() => {

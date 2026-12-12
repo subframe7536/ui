@@ -6,14 +6,16 @@ import { containsComposed } from './dom'
 export interface OverlayStackEntry {
   contentElement: Accessor<HTMLElement | undefined>
   triggerElement: Accessor<HTMLElement | undefined>
-  ownerDocument?: Document
+  ownerDocument?: Document | Accessor<Document | undefined>
 }
 
 const overlayStacks = new WeakMap<Document, Array<OverlayStackEntry>>()
 
 function getOverlayDocument(entry: OverlayStackEntry): Document | undefined {
+  const explicitDocument =
+    typeof entry.ownerDocument === 'function' ? untrack(entry.ownerDocument) : entry.ownerDocument
   return (
-    entry.ownerDocument ??
+    explicitDocument ??
     untrack(entry.contentElement)?.ownerDocument ??
     untrack(entry.triggerElement)?.ownerDocument ??
     (typeof document !== 'undefined' ? document : undefined)

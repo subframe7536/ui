@@ -196,8 +196,8 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
   }
 
   const layerEntry: OverlayStackEntry = {
-    contentElement: () => untrack(popupElement),
-    triggerElement: () => untrack(triggerElement),
+    contentElement: popupElement,
+    triggerElement,
   }
 
   const hover = createHoverController()

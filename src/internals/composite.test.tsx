@@ -95,4 +95,118 @@ describe('composite navigation', () => {
     fireEvent.keyDown(three, { key: 'Home' })
     expect(document.activeElement).toBe(one)
   })
+
+  it('prefers the actual focused item in roving-focus mode when activeIndex is stale-but-valid', () => {
+    function TestToolbar() {
+      const nav = createCompositeNavigation({
+        orientation: () => 'horizontal',
+        loop: () => true,
+      })
+
+      function Item(props: { label: string }) {
+        const [el, setEl] = createSignal<HTMLElement>()
+        const item = { element: el }
+
+        createEffect(
+          () => el(),
+          (node) => {
+            if (!node) {
+              return
+            }
+            return nav.registerItem(item)
+          },
+        )
+
+        return (
+          <button ref={setEl} type="button" tabindex={nav.getItemTabIndex(item)}>
+            {props.label}
+          </button>
+        )
+      }
+
+      return (
+        <div role="toolbar" onKeyDown={(e) => nav.handleKeyDown(e)}>
+          <Item label="One" />
+          <Item label="Two" />
+          <Item label="Three" />
+          <Item label="Four" />
+        </div>
+      )
+    }
+
+    render(() => <TestToolbar />)
+    flush()
+
+    const three = screen.getByRole('button', { name: 'Three' })
+    const four = screen.getByRole('button', { name: 'Four' })
+
+    // activeIndex is still 0 (valid), but focus moves directly to item 2 without updating activeIndex.
+    three.focus()
+    fireEvent.keyDown(three, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(four)
+  })
+
+  it('retains logical activeIndex in activedescendant mode (manageFocus: false)', () => {
+    let activeIdx: () => number = () => -1
+
+    function TestListbox() {
+      const nav = createCompositeNavigation({
+        orientation: () => 'vertical',
+        loop: () => true,
+        manageFocus: () => false,
+      })
+      activeIdx = nav.activeIndex
+
+      function Option(props: { label: string }) {
+        const [el, setEl] = createSignal<HTMLElement>()
+        const item = { element: el }
+        createEffect(
+          () => el(),
+          (node) => {
+            if (!node) {
+              return
+            }
+            return nav.registerItem(item)
+          },
+        )
+        return (
+          <div ref={setEl} role="option">
+            {props.label}
+          </div>
+        )
+      }
+
+      return (
+        <div onKeyDown={(e) => nav.handleKeyDown(e)}>
+          <input aria-label="Search" />
+          <div role="listbox">
+            <Option label="Alpha" />
+            <Option label="Beta" />
+            <Option label="Gamma" />
+          </div>
+        </div>
+      )
+    }
+
+    render(() => <TestListbox />)
+    flush()
+
+    const input = screen.getByLabelText('Search')
+    input.focus()
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    flush()
+    expect(activeIdx()).toBe(0)
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    flush()
+    expect(activeIdx()).toBe(1)
+    expect(document.activeElement).toBe(input)
+
+    // Even if an event originates from a different option element, activedescendant mode
+    // continues from the logical activeIndex (1 -> 2), not the DOM event target (0).
+    const firstOption = screen.getByRole('option', { name: 'Alpha' })
+    fireEvent.keyDown(firstOption, { key: 'ArrowDown' })
+    flush()
+    expect(activeIdx()).toBe(2)
+    expect(document.activeElement).toBe(input)
+  })
 })

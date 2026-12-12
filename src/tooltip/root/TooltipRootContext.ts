@@ -60,6 +60,8 @@ export interface TooltipContextValue<Payload = unknown> {
   setTriggerElement: (el: HTMLElement | undefined) => void
   previousTriggerRect: Accessor<DOMRect | undefined>
   capturePreviousTriggerRect: () => void
+  popupId: Accessor<string | undefined>
+  setPopupId: (id: string | undefined) => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
   positionerElement: Accessor<HTMLElement | undefined>

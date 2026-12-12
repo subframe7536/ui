@@ -658,6 +658,9 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     },
   })
 
+  let nextRenderSlotIndex = 0
+  const allocateSlotIndex = (): number => nextRenderSlotIndex++
+
   const contextValue: OTPFieldRootContextValue = {
     activeIndex,
     isActiveSlot,
@@ -678,6 +681,7 @@ export function OTPFieldRoot(props: OTPFieldRootProps): JSX.Element {
     setFocused,
     setValue,
     state,
+    allocateSlotIndex,
     registerInput: collection.registerItem,
     getInputIndex: (item) => collection.items().indexOf(item),
   }

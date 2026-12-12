@@ -15,6 +15,7 @@ import type {
   Side,
 } from '../types'
 
+import { resolvePortalMount } from './dom'
 import { getFloatingArrowStyles, useFloatingPosition } from './floating'
 import type { FloatingArrowData } from './floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from './placement'
@@ -259,6 +260,7 @@ export function FloatingPortal(props: {
    */
   provider: FlowComponent<{ value: OverlayPortalContextValue }>
   mounted: Accessor<boolean>
+  ownerNode?: Accessor<Node | null | undefined>
   portalProps: BaseUIComponentProps<'div', Record<string, unknown>> & {
     container?: Element | ShadowRoot | null | undefined
     keepMounted?: boolean | undefined
@@ -269,11 +271,12 @@ export function FloatingPortal(props: {
   const keepMounted = () => Boolean(portalProps.keepMounted)
   const shouldRender = () => keepMounted() || props.mounted()
   const rest = omit(portalProps, 'container', 'keepMounted', 'ref')
+  const mount = createMemo(() => resolvePortalMount(portalProps.container, props.ownerNode?.()))
 
   return (
     <Show when={shouldRender()}>
       <Provider value={{ keepMounted }}>
-        <Portal mount={portalProps.container ?? undefined}>
+        <Portal mount={mount()}>
           <Render defaultTag="div" {...rest} ref={portalProps.ref} />
         </Portal>
       </Provider>

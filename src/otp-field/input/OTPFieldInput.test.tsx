@@ -878,4 +878,33 @@ describe('<OTPField.Input />', () => {
     expect(inputs[0]!.getAttribute('data-slot-val')).toBe('9')
     expect(capturedRef).toBe(inputs[0])
   })
+
+  it('preserves aria-label on slot 0 when no shared Field.Label is present', () => {
+    render(() => (
+      <OTPField.Root length={2}>
+        <OTPField.Input aria-label="Digit 1" />
+        <OTPField.Input aria-label="Digit 2" />
+      </OTPField.Root>
+    ))
+    flush()
+
+    const inputs = screen.getAllByRole('textbox') as Array<HTMLInputElement>
+    expect(inputs[0]!.getAttribute('aria-label')).toBe('Digit 1')
+    expect(inputs[1]!.getAttribute('aria-label')).toBe('Digit 2')
+  })
+
+  it('assigns unique sequential slot ids and values before DOM registration completes', () => {
+    render(() => (
+      <OTPField.Root length={3} defaultValue="456">
+        <OTPField.Input />
+        <OTPField.Input />
+        <OTPField.Input />
+      </OTPField.Root>
+    ))
+
+    const inputs = screen.getAllByRole('textbox') as Array<HTMLInputElement>
+    expect(new Set(inputs.map((el) => el.id)).size).toBe(3)
+    expect(inputs.map((el) => el.value)).toEqual(['4', '5', '6'])
+    expect(inputs.map((el) => el.getAttribute('tabindex'))).toEqual(['-1', '-1', '0'])
+  })
 })

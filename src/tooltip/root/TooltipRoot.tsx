@@ -110,6 +110,7 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
   const trackCursorAxis = () => props.trackCursorAxis ?? 'none'
 
   const [baseInstantType, setInstantType] = createSignal<TooltipInstantType>(undefined)
+  const [popupId, setPopupId] = createSignal<string | undefined>(undefined)
   const [popupElement, setPopupElement] = createSignal<HTMLElement | undefined>(undefined)
   const [positionerElement, setPositionerElement] = createSignal<HTMLElement | undefined>(undefined)
   const [cursorCoords, setCursorCoords] = createSignal<{ x: number; y: number } | undefined>(
@@ -322,6 +323,8 @@ export function TooltipRoot<Payload = unknown>(props: TooltipRootProps<Payload>)
     setTriggerElement,
     previousTriggerRect,
     capturePreviousTriggerRect,
+    popupId,
+    setPopupId,
     popupElement,
     setPopupElement,
     positionerElement,

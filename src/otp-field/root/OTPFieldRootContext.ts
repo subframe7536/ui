@@ -37,6 +37,7 @@ export interface OTPFieldRootContextValue {
     focusIndex?: number,
   ) => string | null
   state: OTPFieldRootState
+  allocateSlotIndex: () => number
   registerInput: (item: OTPFieldSlotItem) => () => void
   getInputIndex: (item: OTPFieldSlotItem) => number
 }

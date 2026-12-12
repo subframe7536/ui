@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { omit, untrack } from 'solid-js'
+import { createEffect, omit, untrack } from 'solid-js'
 
 import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
@@ -9,6 +9,7 @@ import { REASONS } from '../../internals/reasons'
 import { Render } from '../../internals/render'
 import type { TransitionStatus } from '../../internals/transition-status'
 import type { Align, BaseUIComponentProps, Side } from '../../internals/types'
+import { createId } from '../../internals/utils'
 import { useTooltipPortalContext } from '../portal/TooltipPortalContext'
 import { useTooltipPositionerContext } from '../positioner/TooltipPositionerContext'
 import { useTooltipRootContext } from '../root/TooltipRootContext'
@@ -51,6 +52,24 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
   const portalCtx = useTooltipPortalContext()
   const transitionRef = ctx.transition.createElementRef()
   const popupRef = createElementSetterRef(ctx.setPopupElement)
+  const popupId = createId(() => props.id, 'tooltip-popup')
+
+  createEffect(
+    () => [ctx.open(), popupId()] as const,
+    ([isOpen, id]) => {
+      if (isOpen) {
+        ctx.setPopupId(id)
+        return () => {
+          if (untrack(ctx.popupId) === id) {
+            ctx.setPopupId(undefined)
+          }
+        }
+      }
+      if (untrack(ctx.popupId) === id) {
+        ctx.setPopupId(undefined)
+      }
+    },
+  )
 
   const handleMouseEnter = () => {
     if (untrack(ctx.disabled) || untrack(ctx.disableHoverablePopup)) {
@@ -83,7 +102,7 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
     }
   }
 
-  const rest = omit(props, 'ref', 'onMouseEnter', 'onMouseLeave')
+  const rest = omit(props, 'id', 'ref', 'onMouseEnter', 'onMouseLeave')
 
   const state: TooltipPopupState = {
     get open() {
@@ -107,6 +126,8 @@ export function TooltipPopup(props: TooltipPopupProps): JSX.Element {
     <Render
       defaultTag="div"
       state={state}
+      id={popupId()}
+      role="tooltip"
       tabindex={-1}
       hidden={portalCtx.keepMounted() && !ctx.mounted() ? true : undefined}
       {...ctx.transition.dataAttrs}

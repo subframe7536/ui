@@ -1,7 +1,8 @@
 import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit } from 'solid-js'
+import { Show, createEffect, createMemo, omit } from 'solid-js'
 
+import { resolvePortalMount } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useMenuRootContext } from '../root/MenuRootContext'
@@ -34,11 +35,19 @@ export function MenuPortal(props: MenuPortalProps): JSX.Element {
   const keepMounted = () => Boolean(props.keepMounted)
   const shouldRender = () => keepMounted() || ctx.mounted()
   const rest = omit(props, 'container', 'keepMounted', 'ref')
+  const mount = createMemo(() => resolvePortalMount(props.container, ctx.triggerElement()))
+
+  createEffect(mount, (target) => {
+    ctx.setPortalContainer(target)
+    return () => {
+      ctx.setPortalContainer(undefined)
+    }
+  })
 
   return (
     <Show when={shouldRender()}>
       <MenuPortalProvider value={{ keepMounted }}>
-        <Portal mount={props.container ?? undefined}>
+        <Portal mount={mount()}>
           <Render defaultTag="div" {...rest} ref={props.ref} />
         </Portal>
       </MenuPortalProvider>

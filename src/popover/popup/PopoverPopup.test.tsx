@@ -260,4 +260,220 @@ describe('<Popover.Popup />', () => {
     expect(backdrop.classList.contains('bd-open')).toBe(true)
     expect(backdrop.hasAttribute('data-open')).toBe(true)
   })
+
+  it('preserves auto-generated popup id and aria-controls when id={undefined} is passed explicitly', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Trigger</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup id={undefined}>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    flush()
+
+    const trigger = screen.getByRole('button', { name: 'Trigger' })
+    const popup = screen.getByRole('dialog')
+    expect(popup.id).toBeTruthy()
+    expect(trigger.getAttribute('aria-controls')).toBe(popup.id)
+  })
+
+  it('does not steal focus back to trigger when dismissed by outside press on another focusable element', () => {
+    render(() => (
+      <div>
+        <Popover.Root>
+          <Popover.Trigger>Open</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <button type="button">Inside</button>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        <button type="button">Outside Button</button>
+      </div>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    const outsideButton = screen.getByRole('button', { name: 'Outside Button' })
+
+    fireEvent.click(trigger)
+    flush()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    // Simulate clicking outside focusable button: pointerdown dismisses and outsideButton receives focus.
+    fireEvent.pointerDown(outsideButton, { button: 0, pointerType: 'mouse' })
+    outsideButton.focus()
+    flush()
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(outsideButton)
+  })
+
+  it('restores focus to trigger for non-focusable, inert, and disabled-fieldset outside targets, while respecting summary, tabindex=-1, shadow DOM, and finalFocus', () => {
+    let customFinalFocusEl: HTMLButtonElement | undefined
+
+    render(() => (
+      <div>
+        <Popover.Root>
+          <Popover.Trigger>Open A</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <button type="button">Inside A</button>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        <div data-testid="non-focusable">Plain text</div>
+        <fieldset disabled>
+          <button type="button" data-testid="disabled-fieldset-btn">
+            Disabled via fieldset
+          </button>
+        </fieldset>
+        <div inert>
+          <button type="button" data-testid="inert-btn">
+            Inert button
+          </button>
+        </div>
+        <details>
+          <summary data-testid="outside-summary">Summary target</summary>
+        </details>
+        <div tabindex={-1} data-testid="programmatic-focusable">
+          Focusable panel
+        </div>
+        <div data-testid="shadow-host" />
+        <button type="button" ref={customFinalFocusEl}>
+          Explicit Final
+        </button>
+      </div>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open A' })
+
+    // 1. Non-focusable outside target -> restores focus to trigger.
+    fireEvent.click(trigger)
+    flush()
+    fireEvent.pointerDown(screen.getByTestId('non-focusable'), { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+
+    // 2. Button inside <fieldset disabled> -> not focusable -> restores focus to trigger.
+    fireEvent.click(trigger)
+    flush()
+    fireEvent.pointerDown(screen.getByTestId('disabled-fieldset-btn'), {
+      button: 0,
+      pointerType: 'mouse',
+    })
+    flush()
+    expect(document.activeElement).toBe(trigger)
+
+    // 3. Button inside [inert] -> not focusable -> restores focus to trigger.
+    fireEvent.click(trigger)
+    flush()
+    fireEvent.pointerDown(screen.getByTestId('inert-btn'), { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(document.activeElement).toBe(trigger)
+
+    // 4. <summary> -> focusable -> does not steal focus back to trigger.
+    fireEvent.click(trigger)
+    flush()
+    const summary = screen.getByTestId('outside-summary')
+    fireEvent.pointerDown(summary, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(document.activeElement).not.toBe(trigger)
+
+    // 5. tabindex="-1" -> pointer-focusable -> does not steal focus back to trigger.
+    fireEvent.click(trigger)
+    flush()
+    const programmatic = screen.getByTestId('programmatic-focusable')
+    fireEvent.pointerDown(programmatic, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(document.activeElement).not.toBe(trigger)
+
+    // 6. Focusable button inside Shadow DOM (event retargeted at shadow host) -> does not steal focus.
+    const shadowHost = screen.getByTestId('shadow-host')
+    const shadowRoot = shadowHost.attachShadow({ mode: 'open' })
+    const shadowBtn = document.createElement('button')
+    shadowBtn.textContent = 'Shadow Action'
+    shadowRoot.append(shadowBtn)
+
+    fireEvent.click(trigger)
+    flush()
+    shadowBtn.dispatchEvent(
+      new MouseEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, button: 0 }),
+    )
+    flush()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).not.toBe(trigger)
+
+    // 7. Explicit finalFocus still takes precedence over outside-press.
+    render(() => (
+      <Popover.Root>
+        <Popover.Trigger>Open B</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup finalFocus={() => customFinalFocusEl}>
+              <button type="button">Inside B</button>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    fireEvent.click(screen.getByRole('button', { name: 'Open B' }))
+    flush()
+    fireEvent.pointerDown(summary, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(document.activeElement).toBe(customFinalFocusEl)
+  })
+
+  it('supports explicit initialFocus and finalFocus targets (direct and getter) inside an iframe realm', () => {
+    const iframe = document.createElement('iframe')
+    document.body.append(iframe)
+    const doc = iframe.contentDocument!
+    const host = doc.createElement('div')
+    doc.body.append(host)
+
+    const directFinal = doc.createElement('button')
+    directFinal.type = 'button'
+    directFinal.textContent = 'Iframe Direct Final'
+    doc.body.append(directFinal)
+
+    let iframeInitialBtn: HTMLButtonElement | undefined
+
+    render(
+      () => (
+        <Popover.Root>
+          <Popover.Trigger data-testid="iframe-trigger">Open Iframe</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup initialFocus={() => iframeInitialBtn} finalFocus={directFinal}>
+                <button type="button">First Button</button>
+                <button type="button" ref={iframeInitialBtn}>
+                  Target Initial
+                </button>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ),
+      { container: host },
+    )
+    flush()
+
+    const trigger = host.querySelector('[data-testid="iframe-trigger"]') as HTMLButtonElement
+    fireEvent.click(trigger)
+    flush()
+    expect(doc.activeElement).toBe(iframeInitialBtn)
+
+    fireEvent.keyDown(doc, { key: 'Escape' })
+    flush()
+    expect(doc.activeElement).toBe(directFinal)
+
+    iframe.remove()
+  })
 })

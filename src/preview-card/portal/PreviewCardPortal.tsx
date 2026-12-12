@@ -36,6 +36,7 @@ export function PreviewCardPortal(props: PreviewCardPortalProps): JSX.Element {
     <FloatingPortal
       provider={PreviewCardPortalProvider}
       mounted={ctx.mounted}
+      ownerNode={ctx.triggerElement}
       portalProps={props}
     />
   )

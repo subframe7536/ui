@@ -1,3 +1,4 @@
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, onCleanup, onSettled, untrack } from 'solid-js'
 
@@ -106,8 +107,13 @@ export function Input(props: InputProps): JSX.Element {
   createEffect(
     () => [serializedValue(), inputElement()] as const,
     ([controlledVal, el]) => {
-      if (controlledVal !== undefined && el && el.value !== controlledVal) {
-        el.value = controlledVal
+      if (controlledVal !== undefined && el) {
+        if (el.defaultValue !== controlledVal) {
+          el.defaultValue = controlledVal
+        }
+        if (el.value !== controlledVal) {
+          el.value = controlledVal
+        }
       }
     },
   )
@@ -150,6 +156,10 @@ export function Input(props: InputProps): JSX.Element {
 
   createFormResetListener(inputElement, (event) => {
     if (untrack(isControlled)) {
+      const el = untrack(inputElement)
+      if (el) {
+        el.defaultValue = untrack(serializedValue) ?? ''
+      }
       return
     }
 
@@ -182,12 +192,15 @@ export function Input(props: InputProps): JSX.Element {
     } else {
       const defaultVal = serializeValue(untrack(() => props.defaultValue))
       if (defaultVal !== undefined) {
-        if ('defaultValue' in el) {
+        if (el.defaultValue !== defaultVal) {
           el.defaultValue = defaultVal
+          el.value = defaultVal
         }
-        el.value = defaultVal
-        uncontrolledValue = defaultVal
-        lastEmittedValue = defaultVal
+        uncontrolledValue = el.value
+        lastEmittedValue = el.value
+      } else {
+        uncontrolledValue = el.value
+        lastEmittedValue = el.value
       }
     }
   }
@@ -315,12 +328,19 @@ export function Input(props: InputProps): JSX.Element {
     'onKeyDown',
   )
 
+  const initialServerValue = isServer
+    ? (untrack(serializedValue) ?? serializeValue(untrack(() => props.defaultValue)))
+    : undefined
+
   return (
     <Render
       defaultTag="input"
       state={state}
       id={id()}
       name={name()}
+      {...(isServer && initialServerValue !== undefined
+        ? { value: initialServerValue }
+        : undefined)}
       disabled={disabled()}
       aria-labelledby={props['aria-labelledby'] ?? labelable.labelId()}
       aria-invalid={ariaInvalid()}

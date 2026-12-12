@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { createSignal, flush, Show } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CSPProvider } from '../../csp-provider'
@@ -588,5 +588,93 @@ describe('<ScrollArea.Root />', () => {
     vi.advanceTimersByTime(SCROLL_TIMEOUT)
     flush()
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('deduplicates shared scrollbar style elements across multiple instances and transfers ownership on unmount', () => {
+    const [showFirst, setShowFirst] = createSignal(true)
+
+    const { container } = render(() => (
+      <div>
+        <Show when={showFirst()}>
+          <ScrollArea.Root>
+            <ScrollArea.Viewport>First</ScrollArea.Viewport>
+          </ScrollArea.Root>
+        </Show>
+        <ScrollArea.Root>
+          <ScrollArea.Viewport>Second</ScrollArea.Viewport>
+        </ScrollArea.Root>
+      </div>
+    ))
+    flush()
+
+    expect(container.querySelectorAll('style')).toHaveLength(1)
+
+    setShowFirst(false)
+    flush()
+
+    // Ownership transfers to the remaining ScrollArea instance.
+    expect(container.querySelectorAll('style')).toHaveLength(1)
+  })
+
+  it('isolates style ownership between light DOM, ShadowRoot, secondary documents, and distinct CSP nonces', () => {
+    const { container: lightContainer } = render(() => (
+      <ScrollArea.Root>
+        <ScrollArea.Viewport>Light</ScrollArea.Viewport>
+      </ScrollArea.Root>
+    ))
+    flush()
+
+    const shadowHost = document.createElement('div')
+    document.body.append(shadowHost)
+    const shadowRoot = shadowHost.attachShadow({ mode: 'open' })
+    const shadowMount = document.createElement('div')
+    shadowRoot.append(shadowMount)
+
+    render(
+      () => (
+        <div>
+          <ScrollArea.Root>
+            <ScrollArea.Viewport>Shadow 1</ScrollArea.Viewport>
+          </ScrollArea.Root>
+          <ScrollArea.Root>
+            <ScrollArea.Viewport>Shadow 2</ScrollArea.Viewport>
+          </ScrollArea.Root>
+        </div>
+      ),
+      { container: shadowMount },
+    )
+    flush()
+
+    const secondaryDoc = document.implementation.createHTMLDocument('scroll-secondary')
+    const secondaryMount = secondaryDoc.createElement('div')
+    secondaryDoc.body.append(secondaryMount)
+    render(
+      () => (
+        <ScrollArea.Root>
+          <ScrollArea.Viewport>Secondary</ScrollArea.Viewport>
+        </ScrollArea.Root>
+      ),
+      { container: secondaryMount },
+    )
+    flush()
+
+    const { container: nonceContainer } = render(() => (
+      <CSPProvider nonce="custom-nonce">
+        <ScrollArea.Root>
+          <ScrollArea.Viewport>Nonced</ScrollArea.Viewport>
+        </ScrollArea.Root>
+      </CSPProvider>
+    ))
+    flush()
+
+    expect(lightContainer.querySelectorAll('style')).toHaveLength(1)
+    // Two instances inside the same ShadowRoot deduplicate to 1, independent of light DOM.
+    expect(shadowRoot.querySelectorAll('style')).toHaveLength(1)
+    expect(secondaryDoc.querySelectorAll('style')).toHaveLength(1)
+    const noncedStyles = nonceContainer.querySelectorAll('style')
+    expect(noncedStyles).toHaveLength(1)
+    expect(noncedStyles[0]?.getAttribute('nonce')).toBe('custom-nonce')
+
+    shadowHost.remove()
   })
 })

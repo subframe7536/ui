@@ -4,12 +4,19 @@ import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
-import { containsComposed, isNode } from '../../internals/overlay/dom'
+import {
+  containsComposed,
+  getActiveElement,
+  getEventTarget,
+  isHTMLElement,
+  isNode,
+} from '../../internals/overlay/dom'
 import {
   containFocusInContainer,
   focusContent,
   focusTrigger,
   focusWithoutScrolling,
+  getClosestFocusableElement,
 } from '../../internals/overlay/focus'
 import {
   FocusGuard,
@@ -80,17 +87,8 @@ export interface PopoverPopupProps extends BaseUIComponentProps<'div', PopoverPo
 }
 
 function resolveFocusTarget(target: PopoverFocusTarget): HTMLElement | boolean | undefined {
-  if (typeof target === 'function') {
-    const result = target()
-    if (result instanceof HTMLElement || typeof result === 'boolean') {
-      return result
-    }
-    return undefined
-  }
-  if (target instanceof HTMLElement || typeof target === 'boolean') {
-    return target
-  }
-  return undefined
+  const resolved = typeof target === 'function' ? target() : target
+  return isHTMLElement(resolved) || typeof resolved === 'boolean' ? resolved : undefined
 }
 
 /**
@@ -130,18 +128,21 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
 
   // Focus management (skipped when opened via hover).
   let previouslyFocused: HTMLElement | undefined
+  let dismissedToOutsideFocusable = false
   createEffect(
     () => ({ isOpen: ctx.open(), node: el(), reason: ctx.openReason() }),
     ({ isOpen, node, reason }) => {
       if (!isOpen || !node || reason === REASONS.triggerHover) {
         return
       }
+      dismissedToOutsideFocusable = false
       const doc = node.ownerDocument
-      previouslyFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
+      const activeEl = getActiveElement(doc)
+      previouslyFocused = isHTMLElement(activeEl) ? activeEl : undefined
 
       const resolvedInitial = resolveFocusTarget(props.initialFocus)
       if (resolvedInitial !== false) {
-        if (resolvedInitial instanceof HTMLElement) {
+        if (isHTMLElement(resolvedInitial)) {
           focusWithoutScrolling(resolvedInitial)
         } else {
           focusContent(node)
@@ -149,12 +150,17 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       }
 
       return () => {
+        const skipRestoreForOutsideTarget = dismissedToOutsideFocusable
+        dismissedToOutsideFocusable = false
         const resolvedFinal = resolveFocusTarget(props.finalFocus)
         if (resolvedFinal === false) {
           return
         }
-        if (resolvedFinal instanceof HTMLElement) {
+        if (isHTMLElement(resolvedFinal)) {
           focusWithoutScrolling(resolvedFinal)
+          return
+        }
+        if (skipRestoreForOutsideTarget) {
           return
         }
         const trigger = untrack(ctx.triggerElement)
@@ -178,7 +184,11 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       isInsideOverlayLayer(ctx.layerEntry, target) || ctx.isInsideAnyTrigger(target),
     createDetails: (reason, event) =>
       ctx.createEventDetails(reason, event, untrack(ctx.triggerElement)),
-    onDismiss: (_reason, _event, details) => {
+    onDismiss: (reason, event, details) => {
+      dismissedToOutsideFocusable =
+        reason === REASONS.outsidePress &&
+        !event.defaultPrevented &&
+        getClosestFocusableElement(getEventTarget(event)) !== null
       ctx.setOpen(false, details)
     },
   })
@@ -203,6 +213,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
 
   const rest = omit(
     props,
+    'id',
     'initialFocus',
     'finalFocus',
     'ref',
@@ -231,7 +242,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       return undefined
     }
     const match = popup.ownerDocument.querySelector(`[aria-controls="${CSS.escape(id)}"]`)
-    return match instanceof HTMLElement ? match : undefined
+    return isHTMLElement(match) ? match : undefined
   }
 
   const triggerGuards = createTriggerFocusGuards({

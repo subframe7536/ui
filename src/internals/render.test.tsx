@@ -282,4 +282,69 @@ describe('internals/Render', () => {
     flush()
     expect(el.getAttribute('data-active')).toBe('yes')
   })
+
+  it('preserves DOM identity and focus across reactive spread updates with a stable render callback', () => {
+    const [extraProps, setExtraProps] = createSignal<Record<string, unknown>>({
+      'data-step': '1',
+    })
+    const renderSpy = vi.fn<ComponentRenderProp>((p) => <button type="button" {...p} />)
+
+    const { container } = render(() => (
+      <Render defaultTag="div" render={renderSpy} {...extraProps()}>
+        Action
+      </Render>
+    ))
+
+    const initialEl = container.firstElementChild as HTMLButtonElement
+    initialEl.focus()
+    expect(document.activeElement).toBe(initialEl)
+    expect(initialEl.getAttribute('data-step')).toBe('1')
+    expect(renderSpy).toHaveBeenCalledTimes(1)
+
+    setExtraProps({ 'data-step': '2', 'aria-label': 'Updated' })
+    flush()
+
+    const updatedEl = container.firstElementChild as HTMLButtonElement
+    expect(updatedEl).toBe(initialEl)
+    expect(document.activeElement).toBe(initialEl)
+    expect(updatedEl.getAttribute('data-step')).toBe('2')
+    expect(updatedEl.getAttribute('aria-label')).toBe('Updated')
+    expect(renderSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('supports false (JSX.RemoveAttribute) and native HTMLAttributes style spreads', () => {
+    const [hideStyle, setHideStyle] = createSignal(false)
+    const nativeAttrs: JSX.HTMLAttributes<HTMLDivElement> = {
+      style: false,
+    }
+
+    const { container } = render(() => (
+      <div>
+        <Render
+          defaultTag="div"
+          data-testid="toggle-style"
+          style={() => (hideStyle() ? false : { color: 'red' })}
+        />
+        <Render
+          defaultTag="div"
+          data-testid="base-style"
+          baseStyle={{ position: 'relative' }}
+          style={false}
+        />
+        <Render defaultTag="div" data-testid="spread-style" {...nativeAttrs} />
+      </div>
+    ))
+
+    const toggleEl = container.querySelector('[data-testid="toggle-style"]') as HTMLElement
+    const baseEl = container.querySelector('[data-testid="base-style"]') as HTMLElement
+    const spreadEl = container.querySelector('[data-testid="spread-style"]') as HTMLElement
+
+    expect(toggleEl.style.color).toBe('red')
+    expect(baseEl.style.position).toBe('relative')
+    expect(spreadEl.getAttribute('style')).toBeNull()
+
+    setHideStyle(true)
+    flush()
+    expect(toggleEl.getAttribute('style')).toBeNull()
+  })
 })

@@ -28,7 +28,12 @@ export interface PopoverPortalProps extends BaseUIComponentProps<'div', PopoverP
 export function PopoverPortal(props: PopoverPortalProps): JSX.Element {
   const ctx = usePopoverContext()
   return (
-    <FloatingPortal provider={PopoverPortalProvider} mounted={ctx.mounted} portalProps={props} />
+    <FloatingPortal
+      provider={PopoverPortalProvider}
+      mounted={ctx.mounted}
+      ownerNode={ctx.triggerElement}
+      portalProps={props}
+    />
   )
 }
 

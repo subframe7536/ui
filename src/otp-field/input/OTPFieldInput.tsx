@@ -71,9 +71,10 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
     },
   )
 
+  const initialIndex = root.allocateSlotIndex()
   const index = createMemo<number>(() => {
     const idx = root.getInputIndex(slotItem)
-    return idx >= 0 ? idx : 0
+    return idx >= 0 ? idx : initialIndex
   })
 
   const setFocused = useSetFieldFocused(() => root.state.disabled, inputElement, root.setFocused)
@@ -99,7 +100,7 @@ export function OTPFieldInput(props: OTPFieldInputProps): JSX.Element {
   })
 
   const ariaLabel = (): string | JSX.RemoveAttribute =>
-    index() === 0 ? undefined : props['aria-label']
+    index() === 0 && inheritedLabel() ? undefined : props['aria-label']
   const inheritedLabel = (): string | JSX.RemoveAttribute =>
     (props['aria-labelledby'] || undefined) ?? root.inputAriaLabelledBy()
 

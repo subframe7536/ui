@@ -1,0 +1,328 @@
+import { fireEvent, render } from '@solidjs/testing-library'
+import { createSignal, flush } from 'solid-js'
+import { describe, expect, it } from 'vitest'
+
+import { Combobox } from '../../combobox'
+import { Dialog } from '../../dialog'
+import { Menu } from '../../menu'
+import { Popover } from '../../popover'
+import { Select } from '../../select'
+import { Toast } from '../../toast'
+
+function createIframeHost(): { iframe: HTMLIFrameElement; doc: Document; host: HTMLDivElement } {
+  const iframe = document.createElement('iframe')
+  document.body.append(iframe)
+  const doc = iframe.contentDocument!
+  const host = doc.createElement('div')
+  doc.body.append(host)
+  return { iframe, doc, host }
+}
+
+describe('overlay Portal owner-document fallback', () => {
+  it('mounts anchored Popover (defaultOpen and interactive) in an iframe document body and dismisses on iframe outside press', () => {
+    const { iframe, doc, host } = createIframeHost()
+    const outsideEl = doc.createElement('div')
+    outsideEl.textContent = 'Outside iframe area'
+    doc.body.append(outsideEl)
+
+    render(
+      () => (
+        <Popover.Root defaultOpen>
+          <Popover.Trigger>Iframe Trigger</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup data-testid="iframe-popup">
+                <button type="button">Iframe Action</button>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ),
+      { container: host },
+    )
+    flush()
+
+    const popup = doc.body.querySelector('[data-testid="iframe-popup"]')
+    expect(popup).not.toBeNull()
+    expect(popup?.ownerDocument).toBe(doc)
+    expect(document.body.querySelector('[data-testid="iframe-popup"]')).toBeNull()
+
+    fireEvent.pointerDown(outsideEl, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(doc.body.querySelector('[data-testid="iframe-popup"]')).toBeNull()
+    iframe.remove()
+  })
+
+  it('mounts anchored Dialog, Select, and Combobox portals in an iframe document body with keepMounted support', () => {
+    const { iframe, doc, host } = createIframeHost()
+
+    render(
+      () => (
+        <div>
+          <Dialog.Root>
+            <Dialog.Trigger data-testid="dialog-trigger">Open Dialog</Dialog.Trigger>
+            <Dialog.Portal keepMounted>
+              <Dialog.Popup data-testid="iframe-dialog">Dialog Content</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+
+          <Select.Root defaultOpen>
+            <Select.Trigger data-testid="select-trigger">Choose</Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup data-testid="iframe-select">
+                  <Select.Item value="a">Alpha</Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+
+          <Combobox.Root defaultOpen items={['one', 'two']}>
+            <Combobox.Input data-testid="combobox-input" />
+            <Combobox.Portal>
+              <Combobox.Positioner>
+                <Combobox.Popup data-testid="iframe-combobox">
+                  <Combobox.List>
+                    {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+                  </Combobox.List>
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+        </div>
+      ),
+      { container: host },
+    )
+    flush()
+
+    expect(doc.body.querySelector('[data-testid="iframe-dialog"]')?.ownerDocument).toBe(doc)
+    expect(doc.body.querySelector('[data-testid="iframe-select"]')?.ownerDocument).toBe(doc)
+    expect(doc.body.querySelector('[data-testid="iframe-combobox"]')?.ownerDocument).toBe(doc)
+    expect(document.body.querySelector('[data-testid="iframe-dialog"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="iframe-select"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="iframe-combobox"]')).toBeNull()
+
+    iframe.remove()
+  })
+
+  it('gives explicit container precedence over owner-document fallback, including ShadowRoot and ToastPortal', () => {
+    const { iframe, doc, host } = createIframeHost()
+    const explicitIframeContainer = doc.createElement('section')
+    doc.body.append(explicitIframeContainer)
+
+    const shadowHost = document.createElement('div')
+    document.body.append(shadowHost)
+    const shadowRoot = shadowHost.attachShadow({ mode: 'open' })
+
+    const [container, setContainer] = createSignal<Element | ShadowRoot | undefined>(
+      explicitIframeContainer,
+    )
+
+    render(
+      () => (
+        <div>
+          <Popover.Root defaultOpen>
+            <Popover.Trigger>Trigger</Popover.Trigger>
+            <Popover.Portal container={container()}>
+              <Popover.Positioner>
+                <Popover.Popup data-testid="explicit-popover">Body</Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+
+          <Toast.Provider>
+            <Toast.Portal container={shadowRoot}>
+              <Toast.Viewport data-testid="shadow-toast-viewport" />
+            </Toast.Portal>
+          </Toast.Provider>
+        </div>
+      ),
+      { container: host },
+    )
+    flush()
+
+    expect(explicitIframeContainer.querySelector('[data-testid="explicit-popover"]')).not.toBeNull()
+    expect(shadowRoot.querySelector('[data-testid="shadow-toast-viewport"]')).not.toBeNull()
+
+    setContainer(shadowRoot)
+    flush()
+    expect(shadowRoot.querySelector('[data-testid="explicit-popover"]')).not.toBeNull()
+    expect(explicitIframeContainer.querySelector('[data-testid="explicit-popover"]')).toBeNull()
+
+    setContainer(undefined)
+    flush()
+    expect(doc.body.querySelector('[data-testid="explicit-popover"]')).not.toBeNull()
+
+    shadowHost.remove()
+    iframe.remove()
+  })
+
+  it('handles Menu opening, outside press, Escape focus restoration, and document isolation inside an iframe', () => {
+    const { iframe, doc, host } = createIframeHost()
+    const outsideIframeEl = doc.createElement('div')
+    outsideIframeEl.textContent = 'Outside iframe'
+    doc.body.append(outsideIframeEl)
+
+    const mainOutsideEl = document.createElement('div')
+    mainOutsideEl.textContent = 'Outside main'
+    document.body.append(mainOutsideEl)
+
+    const [mainOpen, setMainOpen] = createSignal(true)
+    render(() => (
+      <Popover.Root open={mainOpen()} onOpenChange={(next) => setMainOpen(next)}>
+        <Popover.Trigger data-testid="main-popover-trigger">Main Trigger</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup data-testid="main-popover-popup">Main Popup</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+
+    render(
+      () => (
+        <Menu.Root modal>
+          <Menu.Trigger data-testid="iframe-menu-trigger">Open Menu</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup data-testid="iframe-menu-popup">
+                <Menu.Item data-testid="iframe-menu-item">Item 1</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ),
+      { container: host },
+    )
+    flush()
+
+    const iframeTrigger = doc.querySelector<HTMLButtonElement>(
+      '[data-testid="iframe-menu-trigger"]',
+    )!
+    expect(iframeTrigger).not.toBeNull()
+
+    // Open Menu inside iframe
+    fireEvent.click(iframeTrigger)
+    flush()
+
+    const iframePopup = doc.body.querySelector('[data-testid="iframe-menu-popup"]')
+    expect(iframePopup).not.toBeNull()
+    expect(iframePopup?.ownerDocument).toBe(doc)
+    expect(document.body.querySelector('[data-testid="iframe-menu-popup"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="main-popover-popup"]')).not.toBeNull()
+
+    // Main-document Escape dismisses only the main-document overlay, not the iframe Menu
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+    expect(document.body.querySelector('[data-testid="main-popover-popup"]')).toBeNull()
+    expect(doc.body.querySelector('[data-testid="iframe-menu-popup"]')).not.toBeNull()
+
+    // Main-document outside press does not dismiss the iframe Menu
+    fireEvent.pointerDown(mainOutsideEl, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(doc.body.querySelector('[data-testid="iframe-menu-popup"]')).not.toBeNull()
+
+    // Iframe outside press dismisses the iframe Menu
+    fireEvent.pointerDown(outsideIframeEl, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(doc.body.querySelector('[data-testid="iframe-menu-popup"]')).toBeNull()
+
+    // Re-open Menu inside iframe and verify Escape closes it and restores focus to iframe trigger
+    setMainOpen(true)
+    flush()
+    fireEvent.click(iframeTrigger)
+    flush()
+    expect(doc.body.querySelector('[data-testid="iframe-menu-popup"]')).not.toBeNull()
+    expect(document.body.querySelector('[data-testid="main-popover-popup"]')).not.toBeNull()
+
+    fireEvent.keyDown(doc, { key: 'Escape' })
+    flush()
+    expect(doc.body.querySelector('[data-testid="iframe-menu-popup"]')).toBeNull()
+    expect(doc.activeElement).toBe(iframeTrigger)
+    // Main-document overlay remains open (isolated overlay stacks)
+    expect(document.body.querySelector('[data-testid="main-popover-popup"]')).not.toBeNull()
+
+    mainOutsideEl.remove()
+    iframe.remove()
+  })
+
+  it('rebinds Combobox overlay stack and dismissal listeners when explicit Portal container switches documents while open', () => {
+    const { iframe, doc, host } = createIframeHost()
+    const iframeOutsideEl = doc.createElement('div')
+    iframeOutsideEl.textContent = 'Outside iframe'
+    doc.body.append(iframeOutsideEl)
+
+    const mainOutsideEl = document.createElement('div')
+    mainOutsideEl.textContent = 'Outside main'
+    document.body.append(mainOutsideEl)
+
+    const [open, setOpen] = createSignal(true)
+    const [container, setContainer] = createSignal<Element | undefined>(undefined)
+
+    render(() => (
+      <Combobox.Root open={open()} onOpenChange={(next) => setOpen(next)} items={['alpha', 'beta']}>
+        <Combobox.Input data-testid="combo-input" />
+        <Combobox.Portal container={container()}>
+          <Combobox.Positioner>
+            <Combobox.Popup data-testid="combo-popup">
+              <Combobox.List>
+                {(item: string) => <Combobox.Item value={item}>{item}</Combobox.Item>}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    ))
+    flush()
+
+    expect(document.body.querySelector('[data-testid="combo-popup"]')).not.toBeNull()
+
+    // Move open Combobox popup into the iframe container
+    setContainer(host)
+    flush()
+    expect(host.querySelector('[data-testid="combo-popup"]')).not.toBeNull()
+    expect(document.body.querySelector('[data-testid="combo-popup"]')).toBeNull()
+
+    // Old main-document listeners must be cleaned up
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.pointerDown(mainOutsideEl, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(open()).toBe(true)
+    expect(host.querySelector('[data-testid="combo-popup"]')).not.toBeNull()
+
+    // Escape inside the iframe dismisses the moved Combobox
+    fireEvent.keyDown(doc, { key: 'Escape' })
+    flush()
+    expect(open()).toBe(false)
+    expect(host.querySelector('[data-testid="combo-popup"]')).toBeNull()
+
+    // Re-open in iframe container and verify outside press inside iframe dismisses it
+    setOpen(true)
+    flush()
+    expect(host.querySelector('[data-testid="combo-popup"]')).not.toBeNull()
+    fireEvent.pointerDown(iframeOutsideEl, { button: 0, pointerType: 'mouse' })
+    flush()
+    expect(open()).toBe(false)
+
+    // Re-open in iframe container, move back to main document while open, and verify rebinding
+    setOpen(true)
+    flush()
+    expect(host.querySelector('[data-testid="combo-popup"]')).not.toBeNull()
+
+    setContainer(undefined)
+    flush()
+    expect(document.body.querySelector('[data-testid="combo-popup"]')).not.toBeNull()
+    expect(host.querySelector('[data-testid="combo-popup"]')).toBeNull()
+
+    fireEvent.keyDown(doc, { key: 'Escape' })
+    flush()
+    expect(open()).toBe(true)
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    flush()
+    expect(open()).toBe(false)
+
+    mainOutsideEl.remove()
+    iframe.remove()
+  })
+})

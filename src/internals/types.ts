@@ -45,11 +45,9 @@ export type ClassProp<State> = NativeClassValue | ((state: State) => NativeClass
 
 export type ClassNameProp<State> = ClassProp<State>
 
-export type StyleProp<State> =
-  | JSX.CSSProperties
-  | string
-  | ((state: State) => JSX.CSSProperties | string | undefined)
-  | undefined
+export type NativeStyleValue = JSX.IntrinsicElements['div']['style']
+
+export type StyleProp<State> = NativeStyleValue | ((state: State) => NativeStyleValue)
 
 /**
  * Merges `Source` with `Override`, allowing keys in `Override` to replace keys in `Source`.

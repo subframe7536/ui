@@ -1,8 +1,10 @@
 # AGENTS.md
 
-Definitive engineering guidelines for coding agents working on **@subf/ui** (`subframe7536/ui`) — an unstyled, accessible SolidJS 2.0 UI primitive library aligned with [Base UI](https://base-ui.com) component props, keyboard behavior, ARIA contracts, `data-*` DOM attributes, file structure, and public export surface.
+Definitive engineering guidelines for coding agents working on **@subf/ui** (`subframe7536/ui`) — a SolidJS 2.0 native headless primitive library and the foundation of [Moraine](https://github.com/subframe7536/moraine).
 
-Current stage: **pre-1.0, parity maintenance**. All 41 upstream public modules (39 components + 2 providers) are shipped. Work now focuses on keeping `src/`, tests, and docs in sync with upstream `ref/base-ui`, closing the residual gaps reported by `pnpm run check:parity`, and Solid 2.0 idiom refactors. Keep strict `mui/base-ui` structural & export parity for side-by-side auditing, paired with pure SolidJS 2.0 native JSX & reactivity internally.
+**Project scope:** [Base UI](https://base-ui.com) is the compatibility baseline for component APIs, accessibility, keyboard interactions, DOM contracts, `data-*` attributes, file structure, and default behavior—not the upper bound of functionality. Generic downstream requirements justify extensions: preserve Base UI defaults where practical, document intentional deviations, and avoid Moraine-specific abstractions.
+
+Current stage: **pre-1.0, parity maintenance & foundation hardening**. All 41 upstream public modules (39 components + 2 providers) are shipped. Work focuses on keeping `src/`, tests, and docs in sync with upstream `ref/base-ui`, fixing SolidJS 2.0 reactivity/SSR/overlay/form foundations, adding well-scoped generic capabilities, and closing residual gaps reported by `pnpm run check:parity`. Keep strict `mui/base-ui` structural & export parity for side-by-side auditing, paired with pure SolidJS 2.0 native JSX & reactivity internally.
 
 Always inspect upstream through the local read-only submodules in `ref/` (`ref/base-ui`, `ref/kobalte`, `ref/moraine`) — never clone or fetch remotely. Run `git submodule update --init --depth 1` if they are uninitialized.
 

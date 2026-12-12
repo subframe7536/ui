@@ -303,4 +303,55 @@ describe('<Pagination.Root />', () => {
     expect(customNav.classList.contains('page-2-of-5')).toBe(true)
     expect(customNav.style.getPropertyValue('--page')).toBe('2')
   })
+
+  it('preserves page button DOM identity, focus, and reactive indices across range updates', () => {
+    render(() => (
+      <Pagination.Root defaultPage={1} total={200} pageSize={10} siblingCount={1} boundaryCount={1}>
+        <Pagination.Items>
+          {(item, index) => {
+            if (item.type === 'ellipsis') {
+              return (
+                <Pagination.Ellipsis
+                  data-testid={`ellipsis-${item.position}`}
+                  data-index={index()}
+                />
+              )
+            }
+            return (
+              <Pagination.Item
+                page={item.page}
+                data-testid={`page-${item.page}`}
+                data-index={index()}
+              >
+                {item.page}
+              </Pagination.Item>
+            )
+          }}
+        </Pagination.Items>
+      </Pagination.Root>
+    ))
+
+    const page4Before = screen.getByTestId('page-4')
+    const page5Before = screen.getByTestId('page-5')
+    expect(page4Before.getAttribute('data-index')).toBe('3')
+    expect(page5Before.getAttribute('data-index')).toBe('4')
+
+    page5Before.focus()
+    expect(document.activeElement).toBe(page5Before)
+
+    // Clicking page 5 shifts [1, 2, 3, 4, 5, ..., 20] -> [1, ..., 4, 5, 6, ..., 20].
+    // Retained buttons keep their DOM identity and focus while their reactive indices update.
+    fireEvent.click(page5Before)
+    flush()
+
+    const page4After = screen.getByTestId('page-4')
+    const page5After = screen.getByTestId('page-5')
+    expect(page4After).toBe(page4Before)
+    expect(page5After).toBe(page5Before)
+    expect(document.activeElement).toBe(page5Before)
+    expect(page4After.getAttribute('data-index')).toBe('2')
+    expect(page5After.getAttribute('data-index')).toBe('3')
+    expect(screen.getByTestId('ellipsis-start').getAttribute('data-index')).toBe('1')
+    expect(screen.getByTestId('ellipsis-end').getAttribute('data-index')).toBe('5')
+  })
 })

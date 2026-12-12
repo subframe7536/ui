@@ -211,6 +211,45 @@ describe('<PreviewCard.Root />', () => {
       expect(screen.queryByText('Content')).toBeNull()
     })
 
+    it('does not commit hover state when controlled open ignores onOpenChange', () => {
+      vi.useFakeTimers()
+      const [open, setOpen] = createSignal(false)
+      const onOpenChange = vi.fn<(open: boolean, details: unknown) => void>()
+
+      render(() => (
+        <PreviewCard.Root open={open()} onOpenChange={onOpenChange}>
+          <PreviewCard.Trigger href="https://example.com" delay={0} closeDelay={0}>
+            Link
+          </PreviewCard.Trigger>
+          <PreviewCard.Portal>
+            <PreviewCard.Positioner>
+              <PreviewCard.Popup>Controlled content</PreviewCard.Popup>
+            </PreviewCard.Positioner>
+          </PreviewCard.Portal>
+        </PreviewCard.Root>
+      ))
+
+      // Hover trigger while controlled open refuses to open.
+      fireEvent.mouseEnter(screen.getByRole('link', { name: 'Link' }))
+      vi.advanceTimersByTime(10)
+      flush()
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything())
+      expect(screen.queryByText('Controlled content')).toBeNull()
+
+      // Open externally later — hovering out of the popup should NOT close it
+      // because the earlier refused hover never committed.
+      onOpenChange.mockClear()
+      setOpen(true)
+      flush()
+      const popup = screen.getByText('Controlled content')
+      fireEvent.mouseLeave(popup)
+      vi.advanceTimersByTime(10)
+      flush()
+
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(screen.getByText('Controlled content')).toBeTruthy()
+    })
+
     it('does not close after hovering out of a popup opened externally', () => {
       vi.useFakeTimers()
 
