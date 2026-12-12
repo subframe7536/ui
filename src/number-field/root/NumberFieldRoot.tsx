@@ -496,9 +496,11 @@ export function NumberFieldRoot(props: NumberFieldRootProps): JSX.Element {
       const expectedHidden = untrack(value) === null ? '' : String(untrack(value))
       const inputEl = untrack(inputElement)
       if (inputEl) {
+        inputEl.defaultValue = expectedText
         inputEl.value = expectedText
       }
       if (hiddenInputEl) {
+        hiddenInputEl.defaultValue = expectedHidden
         hiddenInputEl.value = expectedHidden
       }
       queueMicrotask(() => {

@@ -1,6 +1,6 @@
 import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, onCleanup } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
 import { composeHandlers } from '../../internals/events'
@@ -24,16 +24,23 @@ interface ScrollAreaStyleOwnerEntry {
   waiters: Array<{ id: symbol; setIsOwner: (value: boolean) => void }>
 }
 
-const scrollAreaStyleOwners = new WeakMap<Node, ScrollAreaStyleOwnerEntry>()
+const scrollAreaStyleOwners = new WeakMap<Node, Map<string, ScrollAreaStyleOwnerEntry>>()
 
 function claimScrollAreaStyleOwnership(
   rootNode: Node,
+  nonceKey: string,
   id: symbol,
   setIsOwner: (value: boolean) => void,
 ): () => void {
-  const existing = scrollAreaStyleOwners.get(rootNode)
+  let byNonce = scrollAreaStyleOwners.get(rootNode)
+  if (!byNonce) {
+    byNonce = new Map()
+    scrollAreaStyleOwners.set(rootNode, byNonce)
+  }
+
+  const existing = byNonce.get(nonceKey)
   if (!existing) {
-    scrollAreaStyleOwners.set(rootNode, { owner: id, waiters: [] })
+    byNonce.set(nonceKey, { owner: id, waiters: [] })
     setIsOwner(true)
   } else {
     existing.waiters.push({ id, setIsOwner })
@@ -41,8 +48,9 @@ function claimScrollAreaStyleOwnership(
   }
 
   return () => {
-    const entry = scrollAreaStyleOwners.get(rootNode)
-    if (!entry) {
+    const map = scrollAreaStyleOwners.get(rootNode)
+    const entry = map?.get(nonceKey)
+    if (!map || !entry) {
       return
     }
     if (entry.owner === id) {
@@ -51,7 +59,10 @@ function claimScrollAreaStyleOwnership(
         entry.owner = next.id
         next.setIsOwner(true)
       } else {
-        scrollAreaStyleOwners.delete(rootNode)
+        map.delete(nonceKey)
+        if (map.size === 0) {
+          scrollAreaStyleOwners.delete(rootNode)
+        }
       }
     } else {
       const idx = entry.waiters.findIndex((w) => w.id === id)
@@ -167,24 +178,33 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
   const [hiddenState, setHiddenState] = createSignal<HiddenState>(DEFAULT_HIDDEN_STATE)
 
   let rootEl: HTMLDivElement | null = null
-  const [styleRootNode, setStyleRootNode] = createSignal<Node | undefined>(
-    isServer || typeof document === 'undefined' ? undefined : document,
-  )
-  const [isStyleOwner, setIsStyleOwner] = createSignal(isServer)
+  const [rootElement, setRootElement] = createSignal<HTMLDivElement | null>(null)
+  // Start as true on both server and client so SSR and hydration DOM match before post-mount deduplication.
+  const [isStyleOwner, setIsStyleOwner] = createSignal(true)
   const styleOwnerId = Symbol('scroll-area-style')
 
-  if (!isServer) {
-    createEffect(
-      () => [csp.disableStyleElements(), styleRootNode()] as const,
-      ([disabled, targetRoot]) => {
-        if (disabled || !targetRoot) {
-          setIsStyleOwner(false)
-          return
-        }
-        return claimScrollAreaStyleOwnership(targetRoot, styleOwnerId, setIsStyleOwner)
-      },
-    )
-  }
+  createEffect(
+    () => [csp.disableStyleElements(), csp.nonce() ?? '', rootElement()] as const,
+    ([disabled, nonceKey, el]) => {
+      if (isServer) {
+        return
+      }
+      if (disabled) {
+        setIsStyleOwner(false)
+        return
+      }
+      if (!el) {
+        return
+      }
+      const rootNode = el.getRootNode()
+      // Only share ownership once attached to an actual Document or ShadowRoot.
+      if (rootNode.nodeType !== 9 && rootNode.nodeType !== 11) {
+        setIsStyleOwner(true)
+        return
+      }
+      return claimScrollAreaStyleOwnership(rootNode, nonceKey, styleOwnerId, setIsStyleOwner)
+    },
+  )
   let viewportNode: HTMLDivElement | null = null
   let scrollbarYNode: HTMLDivElement | null = null
   let scrollbarXNode: HTMLDivElement | null = null
@@ -473,15 +493,9 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
         ref={[
           props.ref,
           (el) => {
-            rootEl = el as HTMLDivElement
-            if (el) {
-              const rootNode = el.getRootNode()
-              const nextRoot =
-                rootNode.nodeType === 9 || rootNode.nodeType === 11 ? rootNode : el.ownerDocument
-              if (nextRoot && nextRoot !== untrack(styleRootNode)) {
-                setStyleRootNode(nextRoot)
-              }
-            }
+            const node = (el as HTMLDivElement | null) ?? null
+            rootEl = node
+            setRootElement(node)
           },
         ]}
         onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnterOrMove)}

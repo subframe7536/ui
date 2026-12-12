@@ -271,6 +271,10 @@ export function Textarea(props: TextareaProps): JSX.Element {
 
   createFormResetListener(textareaElement, (event) => {
     if (untrack(isControlled)) {
+      const el = untrack(textareaElement)
+      if (el) {
+        el.defaultValue = untrack(serializedValue) ?? ''
+      }
       return
     }
 

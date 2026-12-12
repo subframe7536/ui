@@ -38,27 +38,30 @@ function getFormElement(element: Element | null | undefined): HTMLFormElement | 
   return element.closest('form')
 }
 
+function getResetDispatchRoot(form: HTMLFormElement): EventTarget {
+  const rootNode = form.getRootNode()
+  if (rootNode.nodeType === 9) {
+    return (rootNode as Document).defaultView ?? rootNode
+  }
+  return rootNode
+}
+
 /**
  * Listens for native `<form>` `reset` events on the form associated with `getElement()`
  * (via the element's `.form` property, `form` attribute, or nearest ancestor `<form>`)
  * and invokes `onReset`.
  *
- * Resolves the associated form inside the effect callback so elements attached to the DOM
- * after initial `ref` assignment (such as external `form="..."` associations) are found reliably.
- * Automatically rebinds when the target element changes and cleans up on unmount.
+ * Attaches at the bubble root (`window` for document trees, or the owning `ShadowRoot`) so
+ * cancellation via `event.preventDefault()` from late-registered form listeners or ancestor
+ * bubble listeners is honored while keeping normal resets synchronous before `form.reset()`
+ * returns. A microtask fallback on the form itself handles `stopPropagation()` or
+ * non-bubbling synthetic reset events.
  */
 export function createFormResetListener(
   getElement: Accessor<Element | null | undefined>,
   onReset: (event: Event) => void,
   formId?: Accessor<string | undefined>,
 ): void {
-  const handleReset = (event: Event): void => {
-    if (event.defaultPrevented) {
-      return
-    }
-    untrack(() => onReset(event))
-  }
-
   createEffect(
     () => [getElement(), formId?.()] as const,
     ([element]) => {
@@ -67,7 +70,45 @@ export function createFormResetListener(
         return
       }
 
-      return attachEventListener(form, 'reset', handleReset)
+      const handledEvents = new WeakSet<Event>()
+      let disposed = false
+
+      const runReset = (event: Event): void => {
+        if (disposed || event.defaultPrevented || handledEvents.has(event)) {
+          return
+        }
+        handledEvents.add(event)
+        untrack(() => onReset(event))
+      }
+
+      const dispatchRoot = getResetDispatchRoot(form)
+      if (dispatchRoot === form) {
+        const stopForm = attachEventListener(form, 'reset', runReset)
+        return () => {
+          disposed = true
+          stopForm()
+        }
+      }
+
+      const stopRoot = attachEventListener(dispatchRoot, 'reset', (event) => {
+        if (event.target === form) {
+          runReset(event)
+        }
+      })
+      const stopForm = attachEventListener(form, 'reset', (event) => {
+        if (event.defaultPrevented) {
+          return
+        }
+        queueMicrotask(() => {
+          runReset(event)
+        })
+      })
+
+      return () => {
+        disposed = true
+        stopRoot()
+        stopForm()
+      }
     },
   )
 }

@@ -151,6 +151,10 @@ export function Input(props: InputProps): JSX.Element {
 
   createFormResetListener(inputElement, (event) => {
     if (untrack(isControlled)) {
+      const el = untrack(inputElement)
+      if (el) {
+        el.defaultValue = untrack(serializedValue) ?? ''
+      }
       return
     }
 
