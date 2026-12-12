@@ -141,7 +141,6 @@ export function PreviewCardRoot<Payload = unknown>(
     actionsRef: () => props.actionsRef,
     resetTriggerOnOpenWithPayload: false,
     notifyOnTriggerSwitchWhileOpen: true,
-    untrackChildren: true,
     onOpenChange: (nextOpen, eventDetails) => props.onOpenChange?.(nextOpen, eventDetails),
     onOpenChangeComplete: (nextOpen) => props.onOpenChangeComplete?.(nextOpen),
     onBeforeImperativeOpen() {

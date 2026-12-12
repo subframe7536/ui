@@ -293,6 +293,9 @@ export function RadioGroup<Value = any>(props: RadioGroupProps<Value>): JSX.Elem
       return
     }
     const resetValue = untrack(() => props.defaultValue)
+    if (Object.is(untrack(checkedValue), resetValue)) {
+      return
+    }
     const details = createChangeEventDetails(REASONS.none, event)
     setCheckedValueState(resetValue, details)
     if (details.isCanceled) {

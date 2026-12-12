@@ -14,6 +14,61 @@ import { containsComposed } from './dom'
 import { useOverlayHandle } from './handle'
 import type { OverlayHandle, OverlayHandleRootAdapter, OverlayHandleTriggerEntry } from './handle'
 
+export type OverlayChildren<Payload = unknown> =
+  | JSX.Element
+  | ((props: { payload: Payload | undefined }) => JSX.Element)
+
+/**
+ * Renders overlay children while stabilizing child setup under SolidJS 2.0:
+ * - Plain JSX children pass through directly so component setup remains untracked by Solid's
+ *   `createComponent` while conditional JSX expressions stay reactive.
+ * - Payload render functions execute inside `untrack()` so arbitrary signal reads during child
+ *   setup do not remount the overlay subtree. The `payload` property stays a reactive getter; if
+ *   a caller eagerly destructures `({ payload }) => ...` during invocation, the outer boundary
+ *   subscribes only to `resolvedPayload()` so destructured payloads remain reactive as well.
+ */
+export function renderOverlayChildren<Payload>(
+  children: OverlayChildren<Payload>,
+  resolvedPayload: Accessor<Payload | undefined>,
+  untrackSetup = true,
+): JSX.Element {
+  // In SolidJS, 0-arg functions in `children` are reactive JSX accessors/memos (e.g., `<Show>`,
+  // `<For>`, `<Switch>`, or single-child `<Portal>` returning `<Show>`). Never invoke those inside
+  // `untrack()` — pass them through so Solid tracks them normally. Only invoke payload render
+  // functions that accept the `{ payload }` argument (`children.length > 0`).
+  if (typeof children !== 'function' || children.length === 0) {
+    return children as JSX.Element
+  }
+  const renderFn = children as (props: { payload: Payload | undefined }) => JSX.Element
+  if (!untrackSetup) {
+    return renderFn({
+      get payload() {
+        return resolvedPayload()
+      },
+    })
+  }
+  let invoking = true
+  let readPayloadSynchronously = false
+  const payloadProps = {
+    get payload() {
+      if (invoking) {
+        readPayloadSynchronously = true
+      }
+      return resolvedPayload()
+    },
+  }
+  let result: JSX.Element
+  try {
+    result = untrack(() => renderFn(payloadProps))
+  } finally {
+    invoking = false
+  }
+  if (readPayloadSynchronously) {
+    resolvedPayload()
+  }
+  return result
+}
+
 export interface DetachedRootActions {
   unmount: () => void
   close: () => void
@@ -50,7 +105,7 @@ export interface CreateDetachedOverlayRootOptions<
   clearPayloadOnTriggerNull?: boolean
   /** Whether switching triggers while already open calls `onOpenChange(true, details)` (`true` for Tooltip/PreviewCard, `false` for Popover). @default false */
   notifyOnTriggerSwitchWhileOpen?: boolean
-  /** Whether function children should execute inside `untrack`. @default false */
+  /** Whether function children should execute inside `untrack`. @default true */
   untrackChildren?: boolean
 }
 
@@ -449,19 +504,10 @@ export function createDetachedOverlayRoot<
   }
 
   function renderChildren(
-    children: JSX.Element | ((props: { payload: Payload | undefined }) => JSX.Element),
+    children: OverlayChildren<Payload>,
     resolvedPayload: Accessor<Payload | undefined> = payloadState,
   ): JSX.Element {
-    if (typeof children === 'function') {
-      const invoke = () =>
-        (children as (p: { payload: Payload | undefined }) => JSX.Element)({
-          get payload() {
-            return resolvedPayload()
-          },
-        })
-      return options.untrackChildren ? untrack(invoke) : invoke()
-    }
-    return children
+    return renderOverlayChildren(children, resolvedPayload, options.untrackChildren !== false)
   }
 
   return {

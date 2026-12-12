@@ -360,6 +360,9 @@ function RatingRootInner(props: RatingRootProps): JSX.Element {
         untrack(count),
         untrack(allowHalf),
       )
+      if (Object.is(untrack(rawValue), resetVal)) {
+        return
+      }
       const details = createChangeEventDetails(REASONS.none, event)
       setRawValue(resetVal, details)
       if (details.isCanceled) {

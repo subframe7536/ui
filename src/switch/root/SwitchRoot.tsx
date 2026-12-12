@@ -211,9 +211,15 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
   })
 
   createEffect(
-    () => [checked(), inputElement()] as const,
-    ([isChecked, el]) => {
-      if (el && el.checked !== isChecked) {
+    () => [checked(), inputElement(), props.checked !== undefined] as const,
+    ([isChecked, el, isControlled]) => {
+      if (!el) {
+        return
+      }
+      if (isControlled && el.defaultChecked !== isChecked) {
+        el.defaultChecked = isChecked
+      }
+      if (el.checked !== isChecked) {
         el.checked = isChecked
       }
     },
@@ -232,6 +238,9 @@ export function SwitchRoot(props: SwitchRootProps): JSX.Element {
       return
     }
     const defaultVal = Boolean(untrack(() => props.defaultChecked))
+    if (defaultVal === untrack(checked)) {
+      return
+    }
     const details = createChangeEventDetails(REASONS.none, event)
     setCheckedState(defaultVal, details)
     if (details.isCanceled) {

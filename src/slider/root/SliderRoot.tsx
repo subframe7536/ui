@@ -370,6 +370,15 @@ export function SliderRoot<
     }
     const resetVal = untrack(() => props.defaultValue ?? min())
     const normalizedReset = Array.isArray(resetVal) ? resetVal.slice() : resetVal
+    const currentVal = untrack(fieldValue)
+    const isUnchanged =
+      Array.isArray(normalizedReset) && Array.isArray(currentVal)
+        ? normalizedReset.length === currentVal.length &&
+          normalizedReset.every((v, i) => Object.is(v, currentVal[i]))
+        : Object.is(currentVal, normalizedReset)
+    if (isUnchanged) {
+      return
+    }
     const details = createChangeEventDetails(SLIDER_REASONS.none, event, undefined, {
       activeThumbIndex: 0,
     })
