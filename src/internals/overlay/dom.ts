@@ -176,3 +176,24 @@ export function getComposedElementDescendants(container: Element): Array<Element
   walk(container)
   return descendants
 }
+
+/**
+ * Resolves the target container for Solid's `<Portal mount={...}>`.
+ * Returns an explicit `container` when provided, or the owner node's `document.body` when it
+ * belongs to a different document (e.g. an iframe). Returning `undefined` for the main document
+ * avoids toggling `mount` between `undefined` and `document.body` as refs register, which would
+ * otherwise cause `<Portal>` to dispose and remount its subtree.
+ */
+export function resolvePortalMount(
+  container: Element | ShadowRoot | null | undefined,
+  ownerNode?: Node | null | undefined,
+): Element | ShadowRoot | undefined {
+  if (container) {
+    return container
+  }
+  const ownerBody = ownerNode?.ownerDocument?.body
+  if (!ownerBody || (typeof document !== 'undefined' && ownerBody === document.body)) {
+    return undefined
+  }
+  return ownerBody
+}

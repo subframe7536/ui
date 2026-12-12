@@ -2,12 +2,11 @@ import type { JSX } from '@solidjs/web'
 import { For, Show } from 'solid-js'
 
 import { CSPProvider } from '../csp-provider'
+import { Dialog } from '../dialog'
 import { Input } from '../input'
 import { OTPField } from '../otp-field'
 import { ScrollArea } from '../scroll-area'
 import { Textarea } from '../textarea'
-
-import { OwnedPortal } from './overlay/portal'
 
 export function InputTextareaFixture(): JSX.Element {
   return (
@@ -52,15 +51,16 @@ export function ScrollAreaFixture(props: {
   )
 }
 
-export function OwnedPortalFixture(): JSX.Element {
+export function PortalFixture(): JSX.Element {
   return (
     <div data-testid="portal-wrapper">
       <span data-testid="before">Before</span>
-      <Show when>
-        <OwnedPortal>
-          <div data-testid="hydrated-portal-content">Portal Body</div>
-        </OwnedPortal>
-      </Show>
+      <Dialog.Root defaultOpen>
+        <Dialog.Trigger data-testid="portal-trigger">Open</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup data-testid="hydrated-portal-content">Portal Body</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
       <span data-testid="after">After</span>
     </div>
   )

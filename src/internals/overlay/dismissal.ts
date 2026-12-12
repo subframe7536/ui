@@ -100,29 +100,35 @@ export function createOverlayDismissal<
     )
   }
 
+  const makeDetails = (
+    reason: typeof REASONS.escapeKey | typeof REASONS.outsidePress,
+    event: Event,
+  ): D =>
+    options.createDetails
+      ? options.createDetails(reason, event)
+      : (createOverlayChangeEventDetails(
+          reason as R,
+          event,
+          untrack(layerEntry.triggerElement),
+        ) as unknown as D)
+
   createEffect(
-    () => (open() ? (enabled ? enabled() : true) : false),
-    (isActive) => {
-      if (!isActive) {
+    () => {
+      if (!open() || (enabled && !enabled())) {
+        return null
+      }
+      return {
+        content: layerEntry.contentElement(),
+        trigger: layerEntry.triggerElement(),
+      }
+    },
+    (active) => {
+      if (!active) {
         return
       }
 
-      const content = untrack(layerEntry.contentElement)
-      const trigger = untrack(layerEntry.triggerElement)
-      const doc = content?.ownerDocument ?? trigger?.ownerDocument ?? document
+      const doc = active.content?.ownerDocument ?? active.trigger?.ownerDocument ?? document
       const cleanups: Array<() => void> = []
-
-      const makeDetails = (
-        reason: typeof REASONS.escapeKey | typeof REASONS.outsidePress,
-        event: Event,
-      ): D =>
-        options.createDetails
-          ? options.createDetails(reason, event)
-          : (createOverlayChangeEventDetails(
-              reason as R,
-              event,
-              untrack(layerEntry.triggerElement),
-            ) as unknown as D)
 
       if (escapeKey) {
         cleanups.push(

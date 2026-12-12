@@ -1,7 +1,8 @@
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, omit } from 'solid-js'
+import { Show, createMemo, omit } from 'solid-js'
 
-import { OwnedPortal } from '../../internals/overlay/portal'
+import { resolvePortalMount } from '../../internals/overlay/dom'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useComboboxRootContext } from '../root/ComboboxRootContext'
@@ -33,6 +34,9 @@ export function ComboboxPortal(props: ComboboxPortalProps): JSX.Element {
   const ctx = useComboboxRootContext()
   const keepMounted = () => Boolean(props.keepMounted)
   const rest = omit(props, 'container', 'keepMounted', 'ref')
+  const mount = createMemo(() =>
+    resolvePortalMount(props.container, ctx.triggerElement() ?? ctx.inputElement()),
+  )
 
   return (
     <Show when={keepMounted() || ctx.mounted()}>
@@ -43,12 +47,9 @@ export function ComboboxPortal(props: ComboboxPortalProps): JSX.Element {
           },
         }}
       >
-        <OwnedPortal
-          container={props.container}
-          ownerNode={() => ctx.triggerElement() ?? ctx.inputElement()}
-        >
+        <Portal mount={mount()}>
           <Render defaultTag="div" {...rest} ref={props.ref} />
-        </OwnedPortal>
+        </Portal>
       </ComboboxPortalProvider>
     </Show>
   )

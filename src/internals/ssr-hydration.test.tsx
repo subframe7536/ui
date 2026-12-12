@@ -7,7 +7,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   InputTextareaFixture,
   OTPFieldFixture,
-  OwnedPortalFixture,
+  PortalFixture,
   ScrollAreaFixture,
 } from './ssr-hydration.fixtures'
 
@@ -17,7 +17,7 @@ interface SSRRenderedSnapshots {
   otpField: string
   scrollAreaNonced: string
   scrollAreaDisabled: string
-  ownedPortal: string
+  portal: string
 }
 
 function renderFixturesInNodeSSR(): SSRRenderedSnapshots {
@@ -39,7 +39,7 @@ function renderFixturesInNodeSSR(): SSRRenderedSnapshots {
         otpField: web.renderToString(() => fixtures.OTPFieldFixture({})),
         scrollAreaNonced: web.renderToString(() => fixtures.ScrollAreaFixture({ nonce: 'ssr-nonce' })),
         scrollAreaDisabled: web.renderToString(() => fixtures.ScrollAreaFixture({ disableStyleElements: true })),
-        ownedPortal: web.renderToString(() => fixtures.OwnedPortalFixture()),
+        portal: web.renderToString(() => fixtures.PortalFixture()),
       }
       process.stdout.write(JSON.stringify(out))
     } finally {
@@ -166,19 +166,21 @@ describe('real SSR and client hydration', () => {
     container.remove()
   })
 
-  it('hydrates OwnedPortal alongside sibling elements without mismatch and mounts portal on client', () => {
+  it('hydrates native Portal alongside sibling elements without mismatch and mounts portal on client', () => {
     const container = document.createElement('div')
     document.body.append(container)
-    container.innerHTML = snapshots.ownedPortal
+    container.innerHTML = snapshots.portal
 
     const beforeBefore = container.querySelector('[data-testid="before"]')
     const afterBefore = container.querySelector('[data-testid="after"]')
+    const triggerBefore = container.querySelector('[data-testid="portal-trigger"]')
 
-    const dispose = hydrate(() => OwnedPortalFixture(), container)
+    const dispose = hydrate(() => PortalFixture(), container)
     flush()
 
     expect(container.querySelector('[data-testid="before"]')).toBe(beforeBefore)
     expect(container.querySelector('[data-testid="after"]')).toBe(afterBefore)
+    expect(container.querySelector('[data-testid="portal-trigger"]')).toBe(triggerBefore)
     expect(document.body.querySelector('[data-testid="hydrated-portal-content"]')).not.toBeNull()
 
     dispose()

@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, omit, untrack } from 'solid-js'
 
+import { createElementSetterRef } from '../../internals/element-ref'
 import { createChangeEventDetails } from '../../internals/event-details'
 import { composeHandlers } from '../../internals/events'
 import { useFieldRootContext, useSetFieldFocused } from '../../internals/field-root-context'
@@ -90,6 +91,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
 
   const field = useFieldRootContext()
   const setFieldFocused = useSetFieldFocused(disabled, ctx.triggerElement)
+  const triggerRef = createElementSetterRef(ctx.setTriggerElement, ctx.triggerElement)
 
   // A mousedown on the trigger opens the popup, so pressing and dragging onto an item can select
   // it on release. The click that follows such a press must not toggle the popup again.
@@ -195,7 +197,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       data-required={ctx.required()}
       data-placeholder={!ctx.hasValue()}
       {...rest}
-      ref={[props.ref, ctx.setTriggerElement]}
+      ref={[props.ref, triggerRef]}
       onMouseDown={composeHandlers(props.onMouseDown, handleMouseDown)}
       onClick={composeHandlers(props.onClick, (event) => {
         // The press that produced this click already toggled the popup on mousedown.

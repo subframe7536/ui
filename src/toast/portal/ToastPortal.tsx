@@ -1,7 +1,7 @@
+import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 
-import { OwnedPortal } from '../../internals/overlay/portal'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 
@@ -25,9 +25,9 @@ export function ToastPortal(props: ToastPortalProps): JSX.Element {
   const rest = omit(props, 'container', 'ref')
 
   return (
-    <OwnedPortal container={props.container}>
+    <Portal mount={props.container ?? undefined}>
       <Render defaultTag="div" {...rest} ref={props.ref} />
-    </OwnedPortal>
+    </Portal>
   )
 }
 
