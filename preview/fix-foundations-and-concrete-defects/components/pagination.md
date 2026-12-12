@@ -510,11 +510,14 @@ Renders a `<div>` element.
 
 ### Items
 
+Renders the computed sequence of page items and ellipses for the pagination component.
+Does not render a DOM element of its own.
+
 **Items Props:**
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :------ | :---------- |
-| children* | `(item: PaginationEntry, index: number) => JSX.Element` | - | A render function invoked for each computed pagination entry (page or ellipsis). |
+| children* | `(item: PaginationEntry, index: Accessor<number>) => JSX.Element` | - | A render function invoked for each computed pagination entry (page or ellipsis). Receives a reactive `index` accessor so keyed items observe position shifts without losing DOM identity or focus. |
 
 ### Item
 

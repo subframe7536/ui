@@ -1,0 +1,1 @@
+import{Ir as e}from"./DocsLayout-Bl9TTGL0.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
