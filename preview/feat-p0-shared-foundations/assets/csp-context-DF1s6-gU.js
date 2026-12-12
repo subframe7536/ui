@@ -1,0 +1,1 @@
+import{Rr as e}from"./DocsLayout-CyzCH6Rf.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
