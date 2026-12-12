@@ -365,4 +365,31 @@ describe('<Textarea />', () => {
       expect(textarea.style.height).toBe('')
     })
   })
+
+  it('preserves pre-hydration user input when hydrated textarea already has matching defaultValue', async () => {
+    const preHydrated = document.createElement('textarea')
+    preHydrated.defaultValue = 'server text'
+    preHydrated.value = 'typed before hydration'
+
+    render(() => (
+      <Textarea
+        defaultValue="server text"
+        render={(props) => {
+          const refs = Array.isArray(props.ref) ? props.ref : [props.ref]
+          queueMicrotask(() => {
+            for (const r of refs) {
+              if (typeof r === 'function') {
+                r(preHydrated as never)
+              }
+            }
+          })
+          return preHydrated
+        }}
+      />
+    ))
+
+    await Promise.resolve()
+    expect(preHydrated.defaultValue).toBe('server text')
+    expect(preHydrated.value).toBe('typed before hydration')
+  })
 })

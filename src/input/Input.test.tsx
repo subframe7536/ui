@@ -119,4 +119,31 @@ describe('<Input />', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(screen.getByText('Invalid username')).toBeTruthy()
   })
+
+  it('preserves pre-hydration user input when hydrated element already has matching defaultValue', async () => {
+    const preHydrated = document.createElement('input')
+    preHydrated.defaultValue = 'server'
+    preHydrated.value = 'typed-before-hydration'
+
+    render(() => (
+      <Input
+        defaultValue="server"
+        render={(props) => {
+          const refs = Array.isArray(props.ref) ? props.ref : [props.ref]
+          queueMicrotask(() => {
+            for (const r of refs) {
+              if (typeof r === 'function') {
+                r(preHydrated as never)
+              }
+            }
+          })
+          return preHydrated
+        }}
+      />
+    ))
+
+    await Promise.resolve()
+    expect(preHydrated.defaultValue).toBe('server')
+    expect(preHydrated.value).toBe('typed-before-hydration')
+  })
 })

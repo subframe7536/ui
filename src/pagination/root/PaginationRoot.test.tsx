@@ -303,4 +303,41 @@ describe('<Pagination.Root />', () => {
     expect(customNav.classList.contains('page-2-of-5')).toBe(true)
     expect(customNav.style.getPropertyValue('--page')).toBe('2')
   })
+
+  it('preserves page button DOM identity and focus across range updates', () => {
+    render(() => (
+      <Pagination.Root defaultPage={1} total={200} pageSize={10} siblingCount={1} boundaryCount={1}>
+        <Pagination.Items>
+          {(item) => {
+            if (item.type === 'ellipsis') {
+              return <Pagination.Ellipsis data-testid={`ellipsis-${item.position}`} />
+            }
+            return (
+              <Pagination.Item page={item.page} data-testid={`page-${item.page}`}>
+                {item.page}
+              </Pagination.Item>
+            )
+          }}
+        </Pagination.Items>
+      </Pagination.Root>
+    ))
+
+    const page4Before = screen.getByTestId('page-4')
+    page4Before.focus()
+    expect(document.activeElement).toBe(page4Before)
+
+    // Clicking page 4 shifts the visible range window; page 4 remains mounted with the same DOM node and focus.
+    fireEvent.click(page4Before)
+    flush()
+
+    const page4After = screen.getByTestId('page-4')
+    expect(page4After).toBe(page4Before)
+    expect(document.activeElement).toBe(page4Before)
+
+    // Navigating to the middle renders distinct start and end ellipses.
+    fireEvent.click(screen.getByTestId('page-5'))
+    flush()
+    expect(screen.getByTestId('ellipsis-start')).toBeTruthy()
+    expect(screen.getByTestId('ellipsis-end')).toBeTruthy()
+  })
 })

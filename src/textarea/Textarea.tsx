@@ -1,5 +1,6 @@
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createSignal, omit, onCleanup, onSettled, untrack } from 'solid-js'
+import { createEffect, createSignal, omit, onCleanup, onSettled, untrack, Show } from 'solid-js'
 
 import { createChangeEventDetails } from '../internals/event-details'
 import type { BaseUIChangeEventDetails } from '../internals/event-details'
@@ -301,12 +302,15 @@ export function Textarea(props: TextareaProps): JSX.Element {
     } else {
       const defaultVal = serializeValue(untrack(() => props.defaultValue))
       if (defaultVal !== undefined) {
-        if ('defaultValue' in el) {
+        if (el.defaultValue !== defaultVal) {
           el.defaultValue = defaultVal
+          el.value = defaultVal
         }
-        el.value = defaultVal
-        uncontrolledValue = defaultVal
-        lastEmittedValue = defaultVal
+        uncontrolledValue = el.value
+        lastEmittedValue = el.value
+      } else {
+        uncontrolledValue = el.value
+        lastEmittedValue = el.value
       }
     }
 
@@ -403,6 +407,7 @@ export function Textarea(props: TextareaProps): JSX.Element {
     'disabled',
     'value',
     'defaultValue',
+    'children',
     'onValueChange',
     'autoResize',
     'aria-invalid',
@@ -413,6 +418,10 @@ export function Textarea(props: TextareaProps): JSX.Element {
     'onFocus',
     'onBlur',
   )
+
+  const initialServerValue = isServer
+    ? (untrack(serializedValue) ?? serializeValue(untrack(() => props.defaultValue)))
+    : undefined
 
   return (
     <Render
@@ -457,7 +466,11 @@ export function Textarea(props: TextareaProps): JSX.Element {
           handleBlur,
         ) as ElementPropsOf<'textarea'>['onBlur']
       }
-    />
+    >
+      <Show when={isServer && props.children === undefined} fallback={props.children}>
+        {initialServerValue}
+      </Show>
+    </Render>
   )
 }
 

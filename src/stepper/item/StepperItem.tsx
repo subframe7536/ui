@@ -136,7 +136,7 @@ export function StepperItem(props: StepperItemProps): JSX.Element {
     }
 
     const items = root.items()
-    for (let i = activeIdx; i < currentIdx; i += 1) {
+    for (let i = activeIdx + 1; i < currentIdx; i += 1) {
       const step = items[i]
       if (!step) {
         return true

@@ -259,18 +259,20 @@ describe('<Stepper.Root />', () => {
 
     expect(root.hasAttribute(StepperRootDataAttributes.linear)).toBe(true)
     expect(t0.getAttribute('aria-disabled')).toBeNull()
-    expect(t1.getAttribute('aria-disabled')).toBe('true')
-    expect(t1.hasAttribute(StepperTriggerDataAttributes.disabled)).toBe(true)
+    // Next step (step 1) is immediately reachable from active step 0
+    expect(t1.getAttribute('aria-disabled')).toBeNull()
+    // Step 2 is blocked while intermediate step 1 is incomplete
     expect(t2.getAttribute('aria-disabled')).toBe('true')
+    expect(t2.hasAttribute(StepperTriggerDataAttributes.disabled)).toBe(true)
 
     // Clicking blocked future step does nothing
     fireEvent.click(t2)
     expect(screen.getByText('Panel 0')).toBeTruthy()
 
-    // Marking step 1 completed unblocks it
+    // Marking intermediate step 1 completed unblocks step 2
     setStep1Completed(true)
     flush()
-    expect(t1.getAttribute('aria-disabled')).toBeNull()
+    expect(t2.getAttribute('aria-disabled')).toBeNull()
     fireEvent.click(t1)
     expect(screen.getByText('Panel 1')).toBeTruthy()
 
@@ -469,8 +471,8 @@ describe('<Stepper.Root />', () => {
 
     expect(item0.hasAttribute(StepperItemDataAttributes.skippable)).toBe(false)
     expect(item1.hasAttribute(StepperItemDataAttributes.skippable)).toBe(true)
-    // Step 2 is blocked while on non-skippable step 0
-    expect(t2.getAttribute('aria-disabled')).toBe('true')
+    // Step 2 is reachable from step 0 because intermediate step 1 is skippable
+    expect(t2.getAttribute('aria-disabled')).toBeNull()
 
     // Advance to skippable step 1 (completes step 0 normally with skip=false)
     fireEvent.click(screen.getByTestId('next'))
@@ -703,5 +705,41 @@ describe('<Stepper.Root />', () => {
     expect(sep.getAttribute('aria-hidden')).toBe('true')
     expect(sep.hasAttribute(StepperSeparatorDataAttributes.completed)).toBe(true)
     expect(sep.getAttribute(StepperSeparatorDataAttributes.orientation)).toBe('vertical')
+  })
+
+  it('allows clicking the next step trigger in linear mode with async validation', async () => {
+    const validateStep = vi.fn<() => Promise<boolean>>(async () => true)
+
+    render(() => (
+      <Stepper.Root defaultValue={0} linear validateStep={validateStep}>
+        <Stepper.List>
+          <Stepper.Item value={0}>
+            <Stepper.Trigger data-testid="lin-t0">Step 1</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={1}>
+            <Stepper.Trigger data-testid="lin-t1">Step 2</Stepper.Trigger>
+          </Stepper.Item>
+          <Stepper.Item value={2}>
+            <Stepper.Trigger data-testid="lin-t2">Step 3</Stepper.Trigger>
+          </Stepper.Item>
+        </Stepper.List>
+        <Stepper.Content value={0}>Linear Panel 0</Stepper.Content>
+        <Stepper.Content value={1}>Linear Panel 1</Stepper.Content>
+        <Stepper.Content value={2}>Linear Panel 2</Stepper.Content>
+      </Stepper.Root>
+    ))
+
+    const t1 = screen.getByTestId('lin-t1')
+    const t2 = screen.getByTestId('lin-t2')
+    expect(t1.getAttribute('aria-disabled')).toBeNull()
+    expect(t2.getAttribute('aria-disabled')).toBe('true')
+
+    fireEvent.click(t1)
+    await Promise.resolve()
+    flush()
+
+    expect(validateStep).toHaveBeenCalledWith(0, 1)
+    expect(screen.getByText('Linear Panel 1')).toBeTruthy()
+    expect(t2.getAttribute('aria-disabled')).toBeNull()
   })
 })
