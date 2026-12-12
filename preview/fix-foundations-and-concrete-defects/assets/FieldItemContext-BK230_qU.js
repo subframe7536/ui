@@ -1,1 +1,0 @@
-import{Ir as e}from"./DocsLayout-C8Jsz519.js";var[t,n]=e(`FieldItem`,{defaultValue:{disabled:()=>!1}});export{n as t};
