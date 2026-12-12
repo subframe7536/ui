@@ -88,11 +88,25 @@ export function createOverlayDismissal<
     isInside = (target) => isInsideOverlayLayer(layerEntry, target),
   } = options
 
+  const getExplicitDocument = (): Document | undefined =>
+    typeof layerEntry.ownerDocument === 'function'
+      ? layerEntry.ownerDocument()
+      : layerEntry.ownerDocument
+
   if (registerLayer) {
     createEffect(
-      () => (open() ? registerLayer() : false),
-      (shouldRegister) => {
-        if (!shouldRegister) {
+      () => {
+        if (!open() || !registerLayer()) {
+          return null
+        }
+        return {
+          explicitDoc: getExplicitDocument(),
+          content: layerEntry.contentElement(),
+          trigger: layerEntry.triggerElement(),
+        }
+      },
+      (active) => {
+        if (!active) {
           return
         }
         return untrack(() => pushOverlayLayer(layerEntry))
@@ -118,6 +132,7 @@ export function createOverlayDismissal<
         return null
       }
       return {
+        explicitDoc: getExplicitDocument(),
         content: layerEntry.contentElement(),
         trigger: layerEntry.triggerElement(),
       }
@@ -127,7 +142,11 @@ export function createOverlayDismissal<
         return
       }
 
-      const doc = active.content?.ownerDocument ?? active.trigger?.ownerDocument ?? document
+      const doc =
+        active.explicitDoc ??
+        active.content?.ownerDocument ??
+        active.trigger?.ownerDocument ??
+        document
       const cleanups: Array<() => void> = []
 
       if (escapeKey) {

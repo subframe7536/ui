@@ -118,6 +118,7 @@ export interface MenuRootContextValue<Payload = unknown> {
   setPayload: (payload: Payload | undefined) => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
+  setPortalContainer: (el: Element | ShadowRoot | undefined) => void
   positionerElement: Accessor<HTMLElement | undefined>
   setPositionerElement: (el: HTMLElement | undefined) => void
   side: Accessor<Side>

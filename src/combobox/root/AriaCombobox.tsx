@@ -524,26 +524,43 @@ export function AriaCombobox<
     },
   })
 
+  const [portalContainer, setPortalContainer] = createSignal<Element | ShadowRoot | undefined>(
+    undefined,
+  )
+
+  const resolvedOwnerDocument = createMemo(
+    () =>
+      portalContainer()?.ownerDocument ??
+      popupElement()?.ownerDocument ??
+      (inputGroupElement() ?? chipsElement() ?? inputElement() ?? triggerElement())
+        ?.ownerDocument ??
+      (typeof document !== 'undefined' ? document : undefined),
+  )
+
   // Overlay layer registration for Escape & outside press
   const layerEntry: OverlayStackEntry = {
-    contentElement: () => untrack(popupElement),
+    contentElement: popupElement,
     triggerElement: () =>
-      untrack(() => inputGroupElement() ?? chipsElement() ?? inputElement() ?? triggerElement()),
+      inputGroupElement() ?? chipsElement() ?? inputElement() ?? triggerElement(),
+    ownerDocument: resolvedOwnerDocument,
   }
 
   createEffect(
-    () =>
-      open() &&
-      !inline() &&
-      Boolean(
+    () => {
+      if (!open() || inline()) {
+        return null
+      }
+      const hasAnchor = Boolean(
         popupElement() ??
         inputGroupElement() ??
         chipsElement() ??
         inputElement() ??
         triggerElement(),
-      ),
-    (isOpenPopup) => {
-      if (!isOpenPopup) {
+      )
+      return hasAnchor ? (resolvedOwnerDocument() ?? null) : null
+    },
+    (ownerDoc) => {
+      if (!ownerDoc) {
         return
       }
       const release = pushOverlayLayer(layerEntry)
@@ -1330,6 +1347,7 @@ export function AriaCombobox<
     setPositionerElement,
     popupElement,
     setPopupElement,
+    setPortalContainer,
     listElement,
     setListElement,
     clearElement,

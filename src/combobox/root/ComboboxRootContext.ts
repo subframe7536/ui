@@ -134,6 +134,7 @@ export interface ComboboxRootContextValue {
   setPositionerElement: (el: HTMLElement | undefined) => void
   popupElement: Accessor<HTMLElement | undefined>
   setPopupElement: (el: HTMLElement | undefined) => void
+  setPortalContainer: (el: Element | ShadowRoot | undefined) => void
   listElement: Accessor<HTMLElement | undefined>
   setListElement: (el: HTMLElement | undefined) => void
   clearElement: Accessor<HTMLButtonElement | undefined>
