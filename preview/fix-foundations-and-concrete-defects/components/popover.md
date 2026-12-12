@@ -892,9 +892,6 @@ Renders a `<div>` element.
 
 ### Popup
 
-A container for the popover contents.
-Renders a `<div>` element.
-
 **Popup Props:**
 
 | Prop | Type | Default | Description |

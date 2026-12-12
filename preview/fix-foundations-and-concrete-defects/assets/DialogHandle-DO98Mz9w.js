@@ -1,1 +1,0 @@
-import{yn as e}from"./DocsLayout-D_V3thOv.js";var t=class extends e{};function n(){return new t}export{n,t};
