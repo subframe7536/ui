@@ -1,0 +1,1 @@
+import{Fr as e}from"./DocsLayout-CG0DWDi2.js";var[t,n]=e(`CSP`,{defaultValue:{nonce:()=>void 0,disableStyleElements:()=>!1}});export{n as t};
