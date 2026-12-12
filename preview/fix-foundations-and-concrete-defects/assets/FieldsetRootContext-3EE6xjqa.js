@@ -1,0 +1,1 @@
+import{Ir as e}from"./DocsLayout-CS8dMxlM.js";var[t,n]=e(`FieldsetRoot`);export{n,t};

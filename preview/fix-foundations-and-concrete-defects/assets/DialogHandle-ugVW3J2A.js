@@ -1,1 +1,0 @@
-import{yn as e}from"./DocsLayout-Bl9TTGL0.js";var t=class extends e{};function n(){return new t}export{n,t};
