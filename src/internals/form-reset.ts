@@ -54,8 +54,15 @@ function getResetDispatchRoot(form: HTMLFormElement): EventTarget {
  * Attaches at the bubble root (`window` for document trees, or the owning `ShadowRoot`) so
  * cancellation via `event.preventDefault()` from late-registered form listeners or ancestor
  * bubble listeners is honored while keeping normal resets synchronous before `form.reset()`
- * returns. A microtask fallback on the form itself handles `stopPropagation()` or
- * non-bubbling synthetic reset events.
+ * returns.
+ *
+ * Limitations: when a listener calls `event.stopPropagation()` without `preventDefault()` (or
+ * dispatches a non-bubbling synthetic `reset` event), headless-state reconciliation falls back
+ * to a microtask on the form itself, so native controls should keep their DOM `defaultValue`
+ * baseline synchronized for controlled values rather than relying on the reset callback to
+ * patch `defaultValue` before an immediate `new FormData(form)`. A listener registered *after*
+ * this hook on the same dispatch root (`window` / `ShadowRoot`) can also still cancel after
+ * the root listener runs, as DOM events do not expose a synchronous post-dispatch hook.
  */
 export function createFormResetListener(
   getElement: Accessor<Element | null | undefined>,

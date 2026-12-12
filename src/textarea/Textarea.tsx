@@ -217,8 +217,13 @@ export function Textarea(props: TextareaProps): JSX.Element {
   createEffect(
     () => [serializedValue(), textareaElement()] as const,
     ([controlledVal, el]) => {
-      if (controlledVal !== undefined && el && el.value !== controlledVal) {
-        el.value = controlledVal
+      if (controlledVal !== undefined && el) {
+        if (el.defaultValue !== controlledVal) {
+          el.defaultValue = controlledVal
+        }
+        if (el.value !== controlledVal) {
+          el.value = controlledVal
+        }
       }
     },
   )

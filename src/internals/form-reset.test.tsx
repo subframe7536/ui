@@ -3,6 +3,8 @@ import { Show, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Input } from '../input'
+import { NumberField } from '../number-field'
+import { Textarea } from '../textarea'
 
 import { createFormResetListener } from './form-reset'
 
@@ -237,6 +239,44 @@ describe('createFormResetListener', () => {
         controlled: 'controlled-value',
       },
     ])
+  })
+
+  it('preserves updated controlled Input, Textarea, and NumberField values on stopPropagation() + native form.reset() + immediate FormData', () => {
+    const [text, setText] = createSignal('v1')
+    const [notes, setNotes] = createSignal('n1')
+    const [amount, setAmount] = createSignal<number | null>(10)
+
+    render(() => (
+      <form
+        data-testid="form"
+        onReset={(event) => {
+          event.stopPropagation()
+        }}
+      >
+        <Input name="text" value={text()} onValueChange={(v) => setText(v)} />
+        <Textarea name="notes" value={notes()} onValueChange={(v) => setNotes(v)} />
+        <NumberField.Root name="amount" value={amount()} onValueChange={(v) => setAmount(v)}>
+          <NumberField.Input />
+        </NumberField.Root>
+      </form>
+    ))
+    flush()
+
+    // Update controlled values after initial mount so they diverge from mount-time defaults.
+    setText('v2-updated')
+    setNotes('n2-updated')
+    setAmount(42)
+    flush()
+
+    const form = screen.getByTestId('form') as HTMLFormElement
+    form.reset()
+    const snapshot = Object.fromEntries(new FormData(form).entries())
+
+    expect(snapshot).toEqual({
+      text: 'v2-updated',
+      notes: 'n2-updated',
+      amount: '42',
+    })
   })
 
   it('safely skips when the element has no associated form', () => {
