@@ -4,12 +4,19 @@ import { Show, createEffect, createSignal, omit, untrack } from 'solid-js'
 import { createElementSetterRef } from '../../internals/element-ref'
 import { composeHandlers } from '../../internals/events'
 import { createOverlayDismissal } from '../../internals/overlay/dismissal'
-import { containsComposed, isNode } from '../../internals/overlay/dom'
+import {
+  containsComposed,
+  getActiveElement,
+  getEventTarget,
+  isHTMLElement,
+  isNode,
+} from '../../internals/overlay/dom'
 import {
   containFocusInContainer,
   focusContent,
   focusTrigger,
   focusWithoutScrolling,
+  getClosestFocusableElement,
 } from '../../internals/overlay/focus'
 import {
   FocusGuard,
@@ -97,37 +104,6 @@ function resolveFocusTarget(target: PopoverFocusTarget): HTMLElement | boolean |
  * A container for the popover contents.
  * Renders a `<div>` element.
  */
-function isFocusableOutsideTarget(target: EventTarget | null): boolean {
-  if (!isNode(target)) {
-    return false
-  }
-  let current: Node | null = target
-  while (current) {
-    if (current.nodeType === 1) {
-      const element = current as HTMLElement
-      const tag = element.tagName
-      if (
-        (tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') &&
-        !(element as HTMLButtonElement).disabled
-      ) {
-        return true
-      }
-      if (tag === 'A' && element.hasAttribute('href')) {
-        return true
-      }
-      const tabIndexAttr = element.getAttribute('tabindex')
-      if (tabIndexAttr !== null && Number(tabIndexAttr) >= 0) {
-        return true
-      }
-      if (element.isContentEditable) {
-        return true
-      }
-    }
-    current = current.parentNode
-  }
-  return false
-}
-
 export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   const ctx = usePopoverContext()
   const positioner = usePopoverPositionerContext()
@@ -170,11 +146,12 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       }
       dismissedToOutsideFocusable = false
       const doc = node.ownerDocument
-      previouslyFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
+      const activeEl = getActiveElement(doc)
+      previouslyFocused = isHTMLElement(activeEl) ? activeEl : undefined
 
       const resolvedInitial = resolveFocusTarget(props.initialFocus)
       if (resolvedInitial !== false) {
-        if (resolvedInitial instanceof HTMLElement) {
+        if (isHTMLElement(resolvedInitial)) {
           focusWithoutScrolling(resolvedInitial)
         } else {
           focusContent(node)
@@ -188,7 +165,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
         if (resolvedFinal === false) {
           return
         }
-        if (resolvedFinal instanceof HTMLElement) {
+        if (isHTMLElement(resolvedFinal)) {
           focusWithoutScrolling(resolvedFinal)
           return
         }
@@ -218,7 +195,9 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       ctx.createEventDetails(reason, event, untrack(ctx.triggerElement)),
     onDismiss: (reason, event, details) => {
       dismissedToOutsideFocusable =
-        reason === REASONS.outsidePress && isFocusableOutsideTarget(event?.target ?? null)
+        reason === REASONS.outsidePress &&
+        !event.defaultPrevented &&
+        getClosestFocusableElement(getEventTarget(event)) !== null
       ctx.setOpen(false, details)
     },
   })

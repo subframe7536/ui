@@ -3,7 +3,9 @@ import {
   getActiveElement,
   getComposedElementAncestors,
   getComposedElementDescendants,
+  getComposedParent,
   isHTMLElement,
+  isNode,
 } from './dom'
 
 const FOCUSABLE_SELECTOR_PARTS = [
@@ -60,8 +62,8 @@ function isRadioInput(element: HTMLElement): element is HTMLInputElement {
   return element.localName === 'input' && (element as HTMLInputElement).type === 'radio'
 }
 
-function isSequentiallyFocusable(element: HTMLElement): boolean {
-  if (element.tabIndex < 0 || element.matches(':disabled')) {
+function isElementVisibleAndEnabled(element: HTMLElement): boolean {
+  if (element.matches(':disabled')) {
     return false
   }
 
@@ -93,6 +95,35 @@ function isSequentiallyFocusable(element: HTMLElement): boolean {
   }
 
   return true
+}
+
+function isSequentiallyFocusable(element: HTMLElement): boolean {
+  return element.tabIndex >= 0 && isElementVisibleAndEnabled(element)
+}
+
+/**
+ * Walks up the composed DOM tree (crossing ShadowRoot and slot boundaries) from `target`
+ * and returns the nearest pointer-focusable element (including `tabindex="-1"`, `<summary>`,
+ * media controls, etc.), or `null` if none is focusable/enabled.
+ */
+export function getClosestFocusableElement(target: EventTarget | null): HTMLElement | null {
+  if (!isNode(target)) {
+    return null
+  }
+  const visited = new Set<Node>()
+  let current: Node | null = target
+  while (current && !visited.has(current)) {
+    visited.add(current)
+    if (
+      isHTMLElement(current) &&
+      current.matches(FOCUSABLE_SELECTOR) &&
+      isElementVisibleAndEnabled(current)
+    ) {
+      return current
+    }
+    current = getComposedParent(current)
+  }
+  return null
 }
 
 export function focusWithoutScrolling(element: HTMLElement | undefined): void {

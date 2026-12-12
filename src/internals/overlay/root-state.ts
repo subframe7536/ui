@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, latest, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import { createControllableValue } from '../controllable-value'
@@ -188,28 +188,101 @@ export function createDetachedOverlayRoot<
     }
   }
 
+  let prevObservedOpen = untrack(open)
+  let hasPendingUncontrolledCommit = false
+  let pendingUncontrolledOpen = false
+  let pendingControlledRequest: {
+    target: boolean
+    details: Details & { readonly isUnmountPrevented?: () => boolean }
+    wasOpen: boolean
+    allowSameState: boolean
+  } | null = null
+  const [requestVersion, setRequestVersion] = createSignal(0)
+
+  function commitOpenChange(
+    nextOpen: boolean,
+    details: Details & { readonly isUnmountPrevented?: () => boolean },
+    wasOpen: boolean,
+    trackUncontrolled: boolean,
+  ): void {
+    options.onOpenWillCommit?.(nextOpen, details)
+    if (nextOpen) {
+      setUnmountPrevented(false)
+    }
+    setLastOpenChangeReason(() => details.reason as Reason)
+    if (!nextOpen && details.isUnmountPrevented?.()) {
+      setUnmountPrevented(true)
+    }
+    if (trackUncontrolled) {
+      hasPendingUncontrolledCommit = true
+      pendingUncontrolledOpen = nextOpen
+    }
+    options.onOpenCommitted?.(nextOpen, details, wasOpen)
+  }
+
+  // Reconcile controlled requests and externally driven `open` transitions on Solid's
+  // transactional flush boundary so immediate synchronous acceptance commits with its
+  // request metadata while refused or delayed requests never contaminate later changes.
+  createEffect(
+    () => [open(), requestVersion()] as const,
+    ([isOpen]) => {
+      const pending = pendingControlledRequest
+      pendingControlledRequest = null
+
+      if (isOpen === prevObservedOpen) {
+        if (hasPendingUncontrolledCommit && pendingUncontrolledOpen === isOpen) {
+          hasPendingUncontrolledCommit = false
+        }
+        if (pending && pending.allowSameState && pending.target === isOpen) {
+          commitOpenChange(isOpen, pending.details, pending.wasOpen, false)
+        }
+        return
+      }
+
+      const wasOpen = prevObservedOpen
+      prevObservedOpen = isOpen
+
+      if (hasPendingUncontrolledCommit && pendingUncontrolledOpen === isOpen) {
+        hasPendingUncontrolledCommit = false
+        return
+      }
+      hasPendingUncontrolledCommit = false
+
+      if (pending && pending.target === isOpen) {
+        commitOpenChange(isOpen, pending.details, wasOpen, false)
+        return
+      }
+
+      const externalDetails = createEventDetails(REASONS.none as Reason)
+      options.onOpenWillCommit?.(isOpen, externalDetails)
+      if (isOpen) {
+        setUnmountPrevented(false)
+      }
+      setLastOpenChangeReason(undefined)
+      options.onOpenCommitted?.(isOpen, externalDetails, wasOpen)
+    },
+  )
+
   function setOpen(nextOpen: boolean, eventDetails: Details): void {
     if (nextOpen && untrack(() => options.disabled?.())) {
       return
     }
     const details = eventDetails as Details & { readonly isUnmountPrevented?: () => boolean }
-    options.onOpenWillCommit?.(nextOpen, details)
-    if (nextOpen) {
-      setUnmountPrevented(false)
-    }
 
     const wasOpen = untrack(open)
+    const isControlled = untrack(options.open) !== undefined
+
     if (options.notifyOnTriggerSwitchWhileOpen && nextOpen && wasOpen && details.trigger) {
       untrack(() => options.onOpenChange?.(true, details))
       if (details.isCanceled) {
         return
       }
-      const controlledOpen = untrack(() => latest(options.open))
-      if (controlledOpen !== undefined && controlledOpen !== true) {
-        return
+      if (isControlled) {
+        pendingControlledRequest = { target: true, details, wasOpen, allowSameState: true }
+        setRequestVersion((v) => v + 1)
+      } else {
+        commitOpenChange(true, details, wasOpen, false)
       }
-      setLastOpenChangeReason(() => details.reason as Reason)
-      options.onOpenCommitted?.(true, details, wasOpen)
       return
     }
 
@@ -222,23 +295,31 @@ export function createDetachedOverlayRoot<
       !didChange &&
       nextOpen &&
       wasOpen &&
-      untrack(options.open) !== undefined
+      isControlled
     ) {
       untrack(() => options.onOpenChange?.(nextOpen, details))
+      if (details.isCanceled) {
+        return
+      }
+      pendingControlledRequest = { target: nextOpen, details, wasOpen, allowSameState: true }
+      setRequestVersion((v) => v + 1)
+      return
     }
 
-    const controlledOpen = untrack(() => latest(options.open))
-    const didCommit =
-      !details.isCanceled &&
-      (controlledOpen === undefined
-        ? didChange || wasOpen === nextOpen
-        : controlledOpen === nextOpen)
-    if (didCommit) {
-      setLastOpenChangeReason(() => details.reason as Reason)
-      if (!nextOpen && details.isUnmountPrevented?.()) {
-        setUnmountPrevented(true)
+    if (details.isCanceled) {
+      return
+    }
+
+    if (isControlled) {
+      if (wasOpen !== nextOpen) {
+        pendingControlledRequest = { target: nextOpen, details, wasOpen, allowSameState: false }
+        setRequestVersion((v) => v + 1)
       }
-      options.onOpenCommitted?.(nextOpen, details, wasOpen)
+      return
+    }
+
+    if (didChange || (nextOpen && wasOpen)) {
+      commitOpenChange(nextOpen, details, wasOpen, didChange)
     }
   }
 
