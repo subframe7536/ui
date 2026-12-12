@@ -510,9 +510,6 @@ Renders a `<div>` element.
 
 ### Items
 
-Renders the computed sequence of page items and ellipses for the pagination component.
-Does not render a DOM element of its own.
-
 **Items Props:**
 
 | Prop | Type | Default | Description |
