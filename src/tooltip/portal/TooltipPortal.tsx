@@ -30,7 +30,12 @@ export interface TooltipPortalProps extends BaseUIComponentProps<'div', TooltipP
 export function TooltipPortal(props: TooltipPortalProps): JSX.Element {
   const ctx = useTooltipRootContext()
   return (
-    <FloatingPortal provider={TooltipPortalProvider} mounted={ctx.mounted} portalProps={props} />
+    <FloatingPortal
+      provider={TooltipPortalProvider}
+      mounted={ctx.mounted}
+      ownerNode={ctx.triggerElement}
+      portalProps={props}
+    />
   )
 }
 

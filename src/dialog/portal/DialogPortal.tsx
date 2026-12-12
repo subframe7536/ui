@@ -1,8 +1,8 @@
-import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit } from 'solid-js'
 
 import { InternalBackdrop } from '../../internals/overlay/internal-backdrop'
+import { OwnedPortal } from '../../internals/overlay/portal'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useDialogContext } from '../root/DialogRootContext'
@@ -43,14 +43,14 @@ export function DialogPortal(props: DialogPortalProps): JSX.Element {
           },
         }}
       >
-        <Portal mount={props.container ?? undefined}>
+        <OwnedPortal container={props.container} ownerNode={ctx.triggerElement}>
           <Render defaultTag="div" {...rest} ref={props.ref}>
             <Show when={ctx.mounted() && ctx.modal() === true}>
               <InternalBackdrop inert={!ctx.open()} />
             </Show>
             {props.children}
           </Render>
-        </Portal>
+        </OwnedPortal>
       </DialogPortalProvider>
     </Show>
   )

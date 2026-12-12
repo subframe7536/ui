@@ -36,6 +36,7 @@ export function NavigationMenuPortal(props: NavigationMenuPortalProps): JSX.Elem
     <FloatingPortal
       provider={NavigationMenuPortalProvider}
       mounted={root.mounted}
+      ownerNode={root.rootElement}
       portalProps={props}
     />
   )

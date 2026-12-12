@@ -1,7 +1,7 @@
-import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, omit } from 'solid-js'
 
+import { OwnedPortal } from '../../internals/overlay/portal'
 import { Render } from '../../internals/render'
 import type { BaseUIComponentProps } from '../../internals/types'
 import { useSelectContext } from '../root/SelectRootContext'
@@ -32,9 +32,9 @@ export function SelectPortal(props: SelectPortalProps): JSX.Element {
 
   return (
     <Show when={shouldRender()}>
-      <Portal mount={props.container ?? undefined}>
+      <OwnedPortal container={props.container} ownerNode={ctx.triggerElement}>
         <Render defaultTag="div" {...rest} ref={props.ref} />
-      </Portal>
+      </OwnedPortal>
     </Show>
   )
 }

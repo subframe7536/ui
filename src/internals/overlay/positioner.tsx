@@ -1,5 +1,4 @@
 import type { Coords, Padding, ReferenceElement } from '@floating-ui/dom'
-import { Portal } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
 import { Show, createEffect, createMemo, createSignal, omit, untrack } from 'solid-js'
 import type { Accessor, FlowComponent } from 'solid-js'
@@ -18,6 +17,7 @@ import type {
 import { getFloatingArrowStyles, useFloatingPosition } from './floating'
 import type { FloatingArrowData } from './floating'
 import { parseFloatingPlacement, resolveFloatingPlacement } from './placement'
+import { OwnedPortal } from './portal'
 
 /**
  * Floating positioner state (`side`, `align`, arrow registration) each overlay's
@@ -259,6 +259,7 @@ export function FloatingPortal(props: {
    */
   provider: FlowComponent<{ value: OverlayPortalContextValue }>
   mounted: Accessor<boolean>
+  ownerNode?: Accessor<Node | null | undefined>
   portalProps: BaseUIComponentProps<'div', Record<string, unknown>> & {
     container?: Element | ShadowRoot | null | undefined
     keepMounted?: boolean | undefined
@@ -273,9 +274,9 @@ export function FloatingPortal(props: {
   return (
     <Show when={shouldRender()}>
       <Provider value={{ keepMounted }}>
-        <Portal mount={portalProps.container ?? undefined}>
+        <OwnedPortal container={portalProps.container} ownerNode={props.ownerNode}>
           <Render defaultTag="div" {...rest} ref={portalProps.ref} />
-        </Portal>
+        </OwnedPortal>
       </Provider>
     </Show>
   )
