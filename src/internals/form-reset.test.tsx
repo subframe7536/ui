@@ -100,6 +100,31 @@ describe('createFormResetListener', () => {
     expect(onReset).toHaveBeenCalledTimes(2)
   })
 
+  it('ignores reset events that have already been canceled via preventDefault()', () => {
+    const onReset = vi.fn<(...args: Array<any>) => any>()
+
+    function Sample() {
+      const [el, setEl] = createSignal<HTMLInputElement | null>(null)
+      createFormResetListener(el, onReset)
+
+      return (
+        <form
+          data-testid="form"
+          onReset={(event) => {
+            event.preventDefault()
+          }}
+        >
+          <input ref={setEl} />
+        </form>
+      )
+    }
+
+    render(() => <Sample />)
+    fireEvent.reset(screen.getByTestId('form'))
+
+    expect(onReset).not.toHaveBeenCalled()
+  })
+
   it('safely skips when the element has no associated form', () => {
     const onReset = vi.fn<(...args: Array<any>) => any>()
 

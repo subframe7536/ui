@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { createMemo, createUniqueId } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
-import type { NativeClassValue } from './types'
+import type { NativeClassValue, NativeStyleValue } from './types'
 
 export const EMPTY_STATE: Record<string, never> = Object.freeze({})
 
@@ -122,12 +122,12 @@ export function mergeGetterState<Base extends object, Extra extends object>(
  */
 export function mergeStyles(
   baseStyle: JSX.CSSProperties | undefined,
-  userStyle: JSX.CSSProperties | string | undefined,
-): JSX.CSSProperties | string | undefined {
+  userStyle: NativeStyleValue,
+): NativeStyleValue {
   if (!baseStyle) {
     return userStyle
   }
-  if (!userStyle) {
+  if (userStyle === false || userStyle === undefined || userStyle === null || userStyle === '') {
     return baseStyle
   }
   if (typeof userStyle === 'string') {

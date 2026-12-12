@@ -436,12 +436,33 @@ export function createCompositeNavigation<T extends CompositeItem>(
     }
 
     const loop = untrack(() => options.loop?.() ?? true)
+    const manageFocus = untrack(() => options.manageFocus?.() ?? true)
     let current = untrack(activeIndex)
-    if (current < 0 || current >= list.length) {
-      const target = event.target
-      if (target instanceof HTMLElement) {
-        current = list.findIndex((item) => untrack(item.element) === target)
+
+    const target = event.target
+    const targetNode =
+      target !== null && typeof target === 'object' && 'nodeType' in target
+        ? (target as Node)
+        : null
+    const findTargetIndex = (): number => {
+      if (!targetNode) {
+        return -1
       }
+      return list.findIndex((item) => {
+        const el = untrack(item.element)
+        return el !== undefined && (el === targetNode || el.contains(targetNode))
+      })
+    }
+
+    if (manageFocus) {
+      // Prefer the actual focused item in roving-focus mode so immediate `.focus()` + `keydown`
+      // does not jump from a stale-but-valid `activeIndex`.
+      const targetIndex = findTargetIndex()
+      if (targetIndex !== -1) {
+        current = targetIndex
+      }
+    } else if (current < 0 || current >= list.length) {
+      current = findTargetIndex()
     }
 
     let nextIndex: number
@@ -460,7 +481,7 @@ export function createCompositeNavigation<T extends CompositeItem>(
     event.preventDefault()
     setActiveIndex(nextIndex)
 
-    if (untrack(() => options.manageFocus?.() ?? true)) {
+    if (manageFocus) {
       const nextItem = list[nextIndex]
       if (nextItem) {
         untrack(nextItem.element)?.focus()

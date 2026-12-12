@@ -3,13 +3,22 @@ import type { Accessor } from 'solid-js'
 
 import { attachEventListener } from './event-listener'
 
+function isHtmlFormElement(node: unknown): node is HTMLFormElement {
+  return (
+    typeof node === 'object' &&
+    node !== null &&
+    (node as Node).nodeType === 1 &&
+    (node as Element).tagName === 'FORM'
+  )
+}
+
 function getFormElement(element: Element | null | undefined): HTMLFormElement | null {
   if (!element) {
     return null
   }
 
-  if ('form' in element && typeof HTMLFormElement !== 'undefined') {
-    if (element.form instanceof HTMLFormElement) {
+  if ('form' in element) {
+    if (isHtmlFormElement(element.form)) {
       return element.form
     }
     if (element.form === null && !element.hasAttribute('form')) {
@@ -21,7 +30,7 @@ function getFormElement(element: Element | null | undefined): HTMLFormElement | 
   if (formId) {
     const ownerDoc = element.ownerDocument ?? document
     const linkedForm = ownerDoc.getElementById(formId)
-    if (typeof HTMLFormElement !== 'undefined' && linkedForm instanceof HTMLFormElement) {
+    if (isHtmlFormElement(linkedForm)) {
       return linkedForm
     }
   }
@@ -44,6 +53,9 @@ export function createFormResetListener(
   formId?: Accessor<string | undefined>,
 ): void {
   const handleReset = (event: Event): void => {
+    if (event.defaultPrevented) {
+      return
+    }
     untrack(() => onReset(event))
   }
 

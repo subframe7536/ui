@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
+import { createEffect, createMemo, createSignal, latest, untrack } from 'solid-js'
 import type { Accessor } from 'solid-js'
 
 import { createControllableValue } from '../controllable-value'
@@ -204,6 +204,10 @@ export function createDetachedOverlayRoot<
       if (details.isCanceled) {
         return
       }
+      const controlledOpen = untrack(() => latest(options.open))
+      if (controlledOpen !== undefined && controlledOpen !== true) {
+        return
+      }
       setLastOpenChangeReason(() => details.reason as Reason)
       options.onOpenCommitted?.(true, details, wasOpen)
       return
@@ -223,7 +227,13 @@ export function createDetachedOverlayRoot<
       untrack(() => options.onOpenChange?.(nextOpen, details))
     }
 
-    if (!details.isCanceled) {
+    const controlledOpen = untrack(() => latest(options.open))
+    const didCommit =
+      !details.isCanceled &&
+      (controlledOpen === undefined
+        ? didChange || wasOpen === nextOpen
+        : controlledOpen === nextOpen)
+    if (didCommit) {
       setLastOpenChangeReason(() => details.reason as Reason)
       if (!nextOpen && details.isUnmountPrevented?.()) {
         setUnmountPrevented(true)
