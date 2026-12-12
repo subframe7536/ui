@@ -98,6 +98,7 @@ export function AutocompleteRoot<ItemValue = any>(
       filterQuery={mode() === 'both' ? resolvedQuery() : undefined}
       autoComplete={props.readOnly ? 'none' : mode()}
       inputValue={resolvedInputValue()}
+      isInputValueControlled={isControlled()}
       defaultInputValue={props.defaultValue}
       onInputValueChange={handleValueChange}
       onItemHighlighted={handleItemHighlighted}
@@ -134,6 +135,7 @@ export interface AutocompleteRootProps<ItemValue = any> extends Omit<
   | 'isItemEqualToValue'
   | 'inputValue'
   | 'defaultInputValue'
+  | 'isInputValueControlled'
   | 'onInputValueChange'
   | 'autoComplete'
   | 'formAutoComplete'

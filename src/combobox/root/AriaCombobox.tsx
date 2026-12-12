@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from 'solid-js'
 
+import { createLogicalCollection } from '../../internals/collection'
 import {
   findBoundaryEnabledIndex,
   findNextEnabledIndex,
@@ -138,6 +139,8 @@ export interface AriaComboboxProps<
    * The uncontrolled default input value.
    */
   defaultInputValue?: string | undefined
+  /** @internal */
+  isInputValueControlled?: boolean | undefined
   /**
    * Event handler called when the input value changes.
    */
@@ -467,7 +470,6 @@ export function AriaCombobox<
   const [closeQuery, setCloseQuery] = createSignal<string | null>(null)
   const [activeIndex, setActiveIndexSignal] = createSignal<number | null>(null)
   const registeredItemsMap = new Map<string, ComboboxRegisteredItem>()
-  const virtualizedItemsByIndex = new Map<number, ComboboxRegisteredItem>()
   const [registeredItemsVersion, setRegisteredItemsVersion] = createSignal(0)
   const registeredItems = createMemo<Array<ComboboxRegisteredItem>>(() => {
     registeredItemsVersion()
@@ -754,11 +756,39 @@ export function AriaCombobox<
   createFormResetListener(
     () => hiddenInputElement() ?? inputElement(),
     (event) => {
-      if (selectionMode() !== 'none') {
+      let canceled = false
+      if (selectionMode() !== 'none' && untrack(() => props.selectedValue === undefined)) {
         const nextDefault = Array.isArray(defaultSelected) ? [...defaultSelected] : defaultSelected
-        setSelectedValue(nextDefault, createChangeEventDetails('none', event))
+        const currentSelected = untrack(selectedValue)
+        const eq = untrack(isItemEqualToValue)
+        const selectionUnchanged =
+          Array.isArray(nextDefault) && Array.isArray(currentSelected)
+            ? nextDefault.length === currentSelected.length &&
+              nextDefault.every((v, i) => compareItemEquality(v, currentSelected[i], eq))
+            : compareItemEquality(nextDefault, currentSelected, eq)
+        if (!selectionUnchanged) {
+          const details = createChangeEventDetails('none', event)
+          setSelectedValue(nextDefault, details)
+          if (details.isCanceled) {
+            canceled = true
+          }
+        }
       }
-      setInputValue(initialInputValue, createChangeEventDetails('none', event))
+      if (
+        !canceled &&
+        !untrack(() => props.isInputValueControlled ?? props.inputValue !== undefined) &&
+        untrack(inputValue) !== initialInputValue
+      ) {
+        const inputDetails = createChangeEventDetails('none', event)
+        setInputValue(initialInputValue, inputDetails)
+        if (inputDetails.isCanceled) {
+          canceled = true
+        }
+      }
+      if (canceled) {
+        event.preventDefault()
+        return
+      }
       setFormResetTick((t) => t + 1)
     },
   )
@@ -775,6 +805,13 @@ export function AriaCombobox<
       const expected = getExpected()
       if (el.value !== expected) {
         el.value = expected
+      }
+    }
+    const inputEl = untrack(inputElement)
+    if (inputEl && inputEl.isConnected) {
+      const expectedInput = untrack(inputValue)
+      if (inputEl.value !== expectedInput) {
+        inputEl.value = expectedInput
       }
     }
   })
@@ -955,21 +992,24 @@ export function AriaCombobox<
   const indexHighlightProjection = createHighlightProjection<number>()
   const highlightedId = highlightProjection.activeKey
 
-  // Register/unregister DOM items sorted lazily in document order
-  const registerItem = (item: ComboboxRegisteredItem) => {
-    const idx = untrack(item.index)
-    if (idx !== undefined && idx >= 0) {
-      virtualizedItemsByIndex.set(idx, item)
+  const logicalCollection = createLogicalCollection<Item, ComboboxRegisteredItem>({
+    items: flatFilteredItems,
+    onMountIndex: (idx, item) => {
       if (untrack(isLogicalVirtualized) && untrack(activeIndex) === idx) {
         highlightProjection.setActive(item.id)
       }
-    }
+    },
+  })
+
+  // Register/unregister DOM items sorted lazily in document order
+  const registerItem = (item: ComboboxRegisteredItem) => {
+    const idx = untrack(item.index)
+    const unregisterMounted =
+      idx !== undefined && idx >= 0 ? logicalCollection.registerMounted(idx, item) : undefined
     registeredItemsMap.set(item.id, item)
     setRegisteredItemsVersion((v) => v + 1)
     return () => {
-      if (idx !== undefined && virtualizedItemsByIndex.get(idx) === item) {
-        virtualizedItemsByIndex.delete(idx)
-      }
+      unregisterMounted?.()
       if (registeredItemsMap.get(item.id) === item) {
         registeredItemsMap.delete(item.id)
         setRegisteredItemsVersion((v) => v + 1)
@@ -984,8 +1024,8 @@ export function AriaCombobox<
         return undefined
       }
       if (isLogicalVirtualized()) {
-        registeredItemsVersion()
-        return virtualizedItemsByIndex.get(idx)?.id
+        logicalCollection.mountedVersion()
+        return logicalCollection.getMountedIdAt(idx)
       }
       return registeredItems()[idx]?.id
     },
@@ -1009,14 +1049,13 @@ export function AriaCombobox<
     let nextVal: any
     if (untrack(isLogicalVirtualized)) {
       const mounted =
-        index !== undefined && index !== null ? virtualizedItemsByIndex.get(index) : undefined
+        index !== undefined && index !== null ? logicalCollection.getMountedAt(index) : undefined
       highlightProjection.setActive(mounted?.id)
-      const logical = untrack(flatFilteredItems)
       nextVal =
         mounted !== undefined
           ? mounted.value
-          : index !== undefined && index !== null && index >= 0 && index < logical.length
-            ? logical[index]
+          : index !== undefined && index !== null
+            ? logicalCollection.getItemAt(index)
             : undefined
     } else {
       const list = untrack(registeredItems)
@@ -1037,11 +1076,6 @@ export function AriaCombobox<
         }) as ComboboxHighlightEventDetails,
       )
     }
-  }
-
-  const isLogicalIndexDisabled = (idx: number): boolean => {
-    const mounted = virtualizedItemsByIndex.get(idx)
-    return mounted ? untrack(mounted.disabled) : false
   }
 
   // Auto-highlight effect
@@ -1070,13 +1104,7 @@ export function AriaCombobox<
       if (logical && flat) {
         const current = untrack(activeIndex)
         if (mode === 'always' || (mode === 'input-change' && untrack(queryChangedAfterOpen))) {
-          let firstEnabled = -1
-          for (let i = 0; i < flat.length; i += 1) {
-            if (!isLogicalIndexDisabled(i)) {
-              firstEnabled = i
-              break
-            }
-          }
+          const firstEnabled = logicalCollection.getFirstEnabledIndex()
           if (firstEnabled >= 0) {
             setActiveIndex(firstEnabled, 'none')
           } else if (current !== null) {
@@ -1103,54 +1131,16 @@ export function AriaCombobox<
 
   const navigateList = (direction: 'next' | 'prev' | 'first' | 'last', event: KeyboardEvent) => {
     if (untrack(isLogicalVirtualized)) {
-      const total = untrack(flatFilteredItems).length
-      if (total === 0) {
+      if (logicalCollection.count() === 0) {
         return
       }
-      const current = untrack(activeIndex)
-      const shouldLoop = untrack(loopFocus)
-      let nextIndex = -1
-
-      if (direction === 'first' || direction === 'last') {
-        const step = direction === 'first' ? 1 : -1
-        for (let i = direction === 'first' ? 0 : total - 1; i >= 0 && i < total; i += step) {
-          if (!isLogicalIndexDisabled(i)) {
-            nextIndex = i
-            break
-          }
-        }
-      } else {
-        const step = direction === 'next' ? 1 : -1
-        let idx = current ?? -1
-        if (idx < 0 || idx >= total) {
-          const boundaryStep = step > 0 ? 1 : -1
-          for (let i = step > 0 ? 0 : total - 1; i >= 0 && i < total; i += boundaryStep) {
-            if (!isLogicalIndexDisabled(i)) {
-              nextIndex = i
-              break
-            }
-          }
-        } else {
-          for (let attempt = 0; attempt < total; attempt += 1) {
-            let candidate = idx + step
-            if (candidate < 0 || candidate >= total) {
-              if (!shouldLoop) {
-                break
-              }
-              candidate = ((candidate % total) + total) % total
-            }
-            idx = candidate
-            if (!isLogicalIndexDisabled(idx)) {
-              nextIndex = idx
-              break
-            }
-          }
-        }
-      }
+      const nextIndex = logicalCollection.getNextEnabledIndex(untrack(activeIndex), direction, {
+        loop: untrack(loopFocus),
+      })
 
       if (nextIndex >= 0) {
         setActiveIndex(nextIndex, 'keyboard', event)
-        const mountedEl = virtualizedItemsByIndex.get(nextIndex)?.element()
+        const mountedEl = logicalCollection.getMountedElementAt(nextIndex)
         const scrollContainer = untrack(listElement) ?? untrack(popupElement)
         if (mountedEl && scrollContainer) {
           scrollIntoViewWithin(mountedEl, scrollContainer)
@@ -1331,7 +1321,7 @@ export function AriaCombobox<
     useItemHighlightedByIndex: indexHighlightProjection.useHighlighted,
     setActiveIndex,
     items: registeredItems,
-    getItemByIndex: (idx) => virtualizedItemsByIndex.get(idx),
+    getItemByIndex: (idx) => logicalCollection.getMountedAt(idx),
     registerItem,
     handleSelection,
     requestSubmit,
@@ -1392,7 +1382,7 @@ export function AriaCombobox<
 
   onCleanup(() => {
     registeredItemsMap.clear()
-    virtualizedItemsByIndex.clear()
+    logicalCollection.clearMounted()
     hiddenInputs.clear()
   })
 
