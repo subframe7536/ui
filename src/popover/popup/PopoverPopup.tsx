@@ -87,17 +87,8 @@ export interface PopoverPopupProps extends BaseUIComponentProps<'div', PopoverPo
 }
 
 function resolveFocusTarget(target: PopoverFocusTarget): HTMLElement | boolean | undefined {
-  if (typeof target === 'function') {
-    const result = target()
-    if (result instanceof HTMLElement || typeof result === 'boolean') {
-      return result
-    }
-    return undefined
-  }
-  if (target instanceof HTMLElement || typeof target === 'boolean') {
-    return target
-  }
-  return undefined
+  const resolved = typeof target === 'function' ? target() : target
+  return isHTMLElement(resolved) || typeof resolved === 'boolean' ? resolved : undefined
 }
 
 /**
@@ -251,7 +242,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       return undefined
     }
     const match = popup.ownerDocument.querySelector(`[aria-controls="${CSS.escape(id)}"]`)
-    return match instanceof HTMLElement ? match : undefined
+    return isHTMLElement(match) ? match : undefined
   }
 
   const triggerGuards = createTriggerFocusGuards({

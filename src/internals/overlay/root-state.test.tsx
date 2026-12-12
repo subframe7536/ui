@@ -9,15 +9,18 @@ function setupControlledRoot(options?: {
   initialOpen?: boolean
   onOpenChange?: (
     nextOpen: boolean,
-    details: { cancel: () => void; reason: string },
+    details: { cancel: () => void; preventUnmountOnClose: () => void; reason: string },
     setOpen: (v: boolean) => void,
   ) => void
+  onOpenChangeComplete?: (open: boolean) => void
 }) {
   const [open, setOpenSignal] = createSignal(options?.initialOpen ?? false)
   const onOpenWillCommit = vi.fn<(nextOpen: boolean, details: { reason: string }) => void>()
   const onOpenCommitted =
     vi.fn<(nextOpen: boolean, details: { reason: string }, wasOpen: boolean) => void>()
+  const onOpenChangeComplete = vi.fn<(nextOpen: boolean) => void>(options?.onOpenChangeComplete)
 
+  let actions: { close: () => void; unmount: () => void } | undefined
   let controller!: ReturnType<typeof createDetachedOverlayRoot>
   let dispose!: () => void
 
@@ -29,20 +32,36 @@ function setupControlledRoot(options?: {
       triggerId: () => undefined,
       defaultTriggerId: () => undefined,
       handle: () => undefined,
-      actionsRef: () => undefined,
+      actionsRef: () => (a) => {
+        actions = a
+      },
       onOpenChange: (nextOpen, details) => {
         options?.onOpenChange?.(
           nextOpen,
-          details as { cancel: () => void; reason: string },
+          details as unknown as {
+            cancel: () => void
+            preventUnmountOnClose: () => void
+            reason: string
+          },
           setOpenSignal,
         )
       },
+      onOpenChangeComplete,
       onOpenWillCommit,
       onOpenCommitted,
     })
   })
 
-  return { open, setOpenSignal, controller, onOpenWillCommit, onOpenCommitted, dispose }
+  return {
+    open,
+    setOpenSignal,
+    controller,
+    onOpenWillCommit,
+    onOpenCommitted,
+    onOpenChangeComplete,
+    getActions: () => actions,
+    dispose,
+  }
 }
 
 describe('createDetachedOverlayRoot controlled commit contract', () => {
@@ -191,6 +210,38 @@ describe('createDetachedOverlayRoot controlled commit contract', () => {
       expect.objectContaining({ reason: REASONS.none }),
       true,
     )
+    ctx.dispose()
+  })
+
+  it('establishes unmountPrevented before synchronous transition completion on controlled close and emits completion once after actions.unmount()', () => {
+    const ctx = setupControlledRoot({
+      initialOpen: true,
+      onOpenChange: (nextOpen, details, setControlled) => {
+        if (!nextOpen) {
+          details.preventUnmountOnClose()
+        }
+        setControlled(nextOpen)
+      },
+    })
+    flush()
+    ctx.onOpenChangeComplete.mockClear()
+
+    // Synchronously accepted controlled close with preventUnmountOnClose() while Web Animations
+    // is unavailable (happy-dom): must keep mounted=true and must not emit completion prematurely.
+    ctx.controller.setOpen(false, ctx.controller.createEventDetails(REASONS.escapeKey))
+    flush()
+
+    expect(ctx.controller.open()).toBe(false)
+    expect(ctx.controller.mounted()).toBe(true)
+    expect(ctx.onOpenChangeComplete).not.toHaveBeenCalled()
+
+    // Calling actions.unmount() unmounts and emits completion(false) exactly once.
+    ctx.getActions()?.unmount()
+    flush()
+
+    expect(ctx.controller.mounted()).toBe(false)
+    expect(ctx.onOpenChangeComplete).toHaveBeenCalledTimes(1)
+    expect(ctx.onOpenChangeComplete).toHaveBeenCalledWith(false)
     ctx.dispose()
   })
 })

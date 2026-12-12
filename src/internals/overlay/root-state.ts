@@ -110,19 +110,12 @@ export function createDetachedOverlayRoot<
     },
   })
 
-  const [unmountPrevented, setUnmountPrevented] = createSignal(false)
-
-  const transition = createTransitionStatus({
-    open,
-    onOpenChangeComplete(nextOpen) {
-      if (!nextOpen && untrack(unmountPrevented)) {
-        return
-      }
-      options.onOpenChangeComplete?.(nextOpen)
-    },
-  })
-
-  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
+  const [unmountPrevented, setUnmountPreventedSignal] = createSignal(false)
+  let unmountPreventedSync = false
+  function setUnmountPrevented(next: boolean): void {
+    unmountPreventedSync = next
+    setUnmountPreventedSignal(next)
+  }
 
   const [activeTriggerIdState, setActiveTriggerIdState] = createSignal<string | null>(
     untrack(() => options.triggerId() ?? options.defaultTriggerId() ?? null),
@@ -221,8 +214,11 @@ export function createDetachedOverlayRoot<
   }
 
   // Reconcile controlled requests and externally driven `open` transitions on Solid's
-  // transactional flush boundary so immediate synchronous acceptance commits with its
-  // request metadata while refused or delayed requests never contaminate later changes.
+  // transactional flush boundary before `createTransitionStatus` runs its own effect:
+  // - Immediate synchronous acceptance commits with its request metadata and establishes
+  //   `unmountPrevented` before exit completion can fire synchronously (e.g. without Web Animations).
+  // - Refused, canceled, or delayed async acceptances never carry stale request metadata; a later
+  //   external `open` flip is intentionally committed as an observed external transition (`REASONS.none`).
   createEffect(
     () => [open(), requestVersion()] as const,
     ([isOpen]) => {
@@ -262,6 +258,24 @@ export function createDetachedOverlayRoot<
       options.onOpenCommitted?.(isOpen, externalDetails, wasOpen)
     },
   )
+
+  const transition = createTransitionStatus({
+    open,
+    onOpenChangeComplete(nextOpen) {
+      if (
+        !nextOpen &&
+        (unmountPreventedSync ||
+          untrack(unmountPrevented) ||
+          (pendingControlledRequest?.target === false &&
+            pendingControlledRequest.details.isUnmountPrevented?.()))
+      ) {
+        return
+      }
+      options.onOpenChangeComplete?.(nextOpen)
+    },
+  })
+
+  const mounted = createMemo(() => transition.mounted() || unmountPrevented())
 
   function setOpen(nextOpen: boolean, eventDetails: Details): void {
     if (nextOpen && untrack(() => options.disabled?.())) {

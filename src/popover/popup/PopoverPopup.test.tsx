@@ -430,4 +430,50 @@ describe('<Popover.Popup />', () => {
     flush()
     expect(document.activeElement).toBe(customFinalFocusEl)
   })
+
+  it('supports explicit initialFocus and finalFocus targets (direct and getter) inside an iframe realm', () => {
+    const iframe = document.createElement('iframe')
+    document.body.append(iframe)
+    const doc = iframe.contentDocument!
+    const host = doc.createElement('div')
+    doc.body.append(host)
+
+    const directFinal = doc.createElement('button')
+    directFinal.type = 'button'
+    directFinal.textContent = 'Iframe Direct Final'
+    doc.body.append(directFinal)
+
+    let iframeInitialBtn: HTMLButtonElement | undefined
+
+    render(
+      () => (
+        <Popover.Root>
+          <Popover.Trigger data-testid="iframe-trigger">Open Iframe</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup initialFocus={() => iframeInitialBtn} finalFocus={directFinal}>
+                <button type="button">First Button</button>
+                <button type="button" ref={iframeInitialBtn}>
+                  Target Initial
+                </button>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      ),
+      { container: host },
+    )
+    flush()
+
+    const trigger = host.querySelector('[data-testid="iframe-trigger"]') as HTMLButtonElement
+    fireEvent.click(trigger)
+    flush()
+    expect(doc.activeElement).toBe(iframeInitialBtn)
+
+    fireEvent.keyDown(doc, { key: 'Escape' })
+    flush()
+    expect(doc.activeElement).toBe(directFinal)
+
+    iframe.remove()
+  })
 })
