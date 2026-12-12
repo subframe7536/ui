@@ -1,5 +1,6 @@
+import { isServer } from '@solidjs/web'
 import type { JSX } from '@solidjs/web'
-import { Show, createMemo, createSignal, omit, onCleanup } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, omit, onCleanup, untrack } from 'solid-js'
 
 import { useCSPContext } from '../../internals/csp-context'
 import { composeHandlers } from '../../internals/events'
@@ -17,6 +18,49 @@ import type {
   ScrollAreaRootContextValue,
 } from './ScrollAreaRootContext'
 import * as ScrollAreaRootCssVars from './ScrollAreaRootCssVars'
+
+interface ScrollAreaStyleOwnerEntry {
+  owner: symbol
+  waiters: Array<{ id: symbol; setIsOwner: (value: boolean) => void }>
+}
+
+const scrollAreaStyleOwners = new WeakMap<Node, ScrollAreaStyleOwnerEntry>()
+
+function claimScrollAreaStyleOwnership(
+  rootNode: Node,
+  id: symbol,
+  setIsOwner: (value: boolean) => void,
+): () => void {
+  const existing = scrollAreaStyleOwners.get(rootNode)
+  if (!existing) {
+    scrollAreaStyleOwners.set(rootNode, { owner: id, waiters: [] })
+    setIsOwner(true)
+  } else {
+    existing.waiters.push({ id, setIsOwner })
+    setIsOwner(false)
+  }
+
+  return () => {
+    const entry = scrollAreaStyleOwners.get(rootNode)
+    if (!entry) {
+      return
+    }
+    if (entry.owner === id) {
+      const next = entry.waiters.shift()
+      if (next) {
+        entry.owner = next.id
+        next.setIsOwner(true)
+      } else {
+        scrollAreaStyleOwners.delete(rootNode)
+      }
+    } else {
+      const idx = entry.waiters.findIndex((w) => w.id === id)
+      if (idx !== -1) {
+        entry.waiters.splice(idx, 1)
+      }
+    }
+  }
+}
 
 const DEFAULT_COORDS = { x: 0, y: 0 }
 const DEFAULT_SIZE = { width: 0, height: 0 }
@@ -123,6 +167,24 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
   const [hiddenState, setHiddenState] = createSignal<HiddenState>(DEFAULT_HIDDEN_STATE)
 
   let rootEl: HTMLDivElement | null = null
+  const [styleRootNode, setStyleRootNode] = createSignal<Node | undefined>(
+    isServer || typeof document === 'undefined' ? undefined : document,
+  )
+  const [isStyleOwner, setIsStyleOwner] = createSignal(isServer)
+  const styleOwnerId = Symbol('scroll-area-style')
+
+  if (!isServer) {
+    createEffect(
+      () => [csp.disableStyleElements(), styleRootNode()] as const,
+      ([disabled, targetRoot]) => {
+        if (disabled || !targetRoot) {
+          setIsStyleOwner(false)
+          return
+        }
+        return claimScrollAreaStyleOwnership(targetRoot, styleOwnerId, setIsStyleOwner)
+      },
+    )
+  }
   let viewportNode: HTMLDivElement | null = null
   let scrollbarYNode: HTMLDivElement | null = null
   let scrollbarXNode: HTMLDivElement | null = null
@@ -392,7 +454,7 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
 
   return (
     <ScrollAreaRootContextProvider value={contextValue}>
-      <Show when={!csp.disableStyleElements()}>
+      <Show when={!csp.disableStyleElements() && isStyleOwner()}>
         <style nonce={csp.nonce()}>{DISABLE_SCROLLBAR_CSS + SCROLL_AREA_CONTENT_CSS}</style>
       </Show>
       <Render
@@ -412,6 +474,14 @@ export function ScrollAreaRoot(props: ScrollAreaRootProps): JSX.Element {
           props.ref,
           (el) => {
             rootEl = el as HTMLDivElement
+            if (el) {
+              const rootNode = el.getRootNode()
+              const nextRoot =
+                rootNode.nodeType === 9 || rootNode.nodeType === 11 ? rootNode : el.ownerDocument
+              if (nextRoot && nextRoot !== untrack(styleRootNode)) {
+                setStyleRootNode(nextRoot)
+              }
+            }
           },
         ]}
         onPointerEnter={composeHandlers(props.onPointerEnter, handlePointerEnterOrMove)}

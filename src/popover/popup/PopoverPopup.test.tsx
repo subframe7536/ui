@@ -260,4 +260,56 @@ describe('<Popover.Popup />', () => {
     expect(backdrop.classList.contains('bd-open')).toBe(true)
     expect(backdrop.hasAttribute('data-open')).toBe(true)
   })
+
+  it('preserves auto-generated popup id and aria-controls when id={undefined} is passed explicitly', () => {
+    render(() => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Trigger</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup id={undefined}>Body</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    ))
+    flush()
+
+    const trigger = screen.getByRole('button', { name: 'Trigger' })
+    const popup = screen.getByRole('dialog')
+    expect(popup.id).toBeTruthy()
+    expect(trigger.getAttribute('aria-controls')).toBe(popup.id)
+  })
+
+  it('does not steal focus back to trigger when dismissed by outside press on another focusable element', () => {
+    render(() => (
+      <div>
+        <Popover.Root>
+          <Popover.Trigger>Open</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup>
+                <button type="button">Inside</button>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        <button type="button">Outside Button</button>
+      </div>
+    ))
+
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    const outsideButton = screen.getByRole('button', { name: 'Outside Button' })
+
+    fireEvent.click(trigger)
+    flush()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    // Simulate clicking outside focusable button: pointerdown dismisses and outsideButton receives focus.
+    fireEvent.pointerDown(outsideButton, { button: 0, pointerType: 'mouse' })
+    outsideButton.focus()
+    flush()
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(outsideButton)
+  })
 })

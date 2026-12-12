@@ -385,6 +385,7 @@ export function TooltipTrigger<Payload = unknown>(
     'closeDelay',
     'disabled',
     'id',
+    'aria-describedby',
     'onPointerEnter',
     'onPointerDown',
     'onMouseEnter',
@@ -401,12 +402,23 @@ export function TooltipTrigger<Payload = unknown>(
     },
   }
 
+  const ariaDescribedBy = (): string | undefined => {
+    const userDescribedBy = props['aria-describedby'] || undefined
+    const ctx = resolvedCtx()
+    const tooltipId = isOpenedByThisTrigger() ? ctx?.popupId() : undefined
+    if (userDescribedBy && tooltipId) {
+      return `${userDescribedBy} ${tooltipId}`
+    }
+    return userDescribedBy ?? tooltipId
+  }
+
   return (
     <Render
       defaultTag="button"
       state={state}
       type={props.render === undefined ? 'button' : undefined}
       id={triggerId()}
+      aria-describedby={ariaDescribedBy()}
       data-popup-open={isOpenedByThisTrigger()}
       data-trigger-disabled={disabled()}
       {...{ [TOOLTIP_TRIGGER_IDENTIFIER]: disabled() ? undefined : '' }}

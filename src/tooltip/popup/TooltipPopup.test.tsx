@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { Errored } from 'solid-js'
+import { flush, Errored } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 
 import { Tooltip } from '../index'
@@ -95,5 +95,24 @@ describe('<Tooltip.Popup />', () => {
     const popup = screen.getByTestId('popup')
     expect(popup.hasAttribute('data-open')).toBe(true)
     expect(popup.hasAttribute('data-starting-style')).toBe(true)
+  })
+
+  it('assigns role="tooltip", auto id, and merges trigger aria-describedby while open', () => {
+    render(() => (
+      <Tooltip.Root defaultOpen>
+        <Tooltip.Trigger aria-describedby="existing-desc">Info</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner>
+            <Tooltip.Popup>Helpful tip</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    ))
+    flush()
+
+    const trigger = screen.getByRole('button', { name: 'Info' })
+    const tooltip = screen.getByRole('tooltip')
+    expect(tooltip.id).toBeTruthy()
+    expect(trigger.getAttribute('aria-describedby')).toBe(`existing-desc ${tooltip.id}`)
   })
 })

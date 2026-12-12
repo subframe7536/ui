@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { createSignal, flush, Show } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CSPProvider } from '../../csp-provider'
@@ -588,5 +588,31 @@ describe('<ScrollArea.Root />', () => {
     vi.advanceTimersByTime(SCROLL_TIMEOUT)
     flush()
     expect(root.hasAttribute(ScrollAreaRootDataAttributes.scrolling)).toBe(false)
+  })
+
+  it('deduplicates shared scrollbar style elements across multiple instances and transfers ownership on unmount', () => {
+    const [showFirst, setShowFirst] = createSignal(true)
+
+    const { container } = render(() => (
+      <div>
+        <Show when={showFirst()}>
+          <ScrollArea.Root>
+            <ScrollArea.Viewport>First</ScrollArea.Viewport>
+          </ScrollArea.Root>
+        </Show>
+        <ScrollArea.Root>
+          <ScrollArea.Viewport>Second</ScrollArea.Viewport>
+        </ScrollArea.Root>
+      </div>
+    ))
+    flush()
+
+    expect(container.querySelectorAll('style')).toHaveLength(1)
+
+    setShowFirst(false)
+    flush()
+
+    // Ownership transfers to the remaining ScrollArea instance.
+    expect(container.querySelectorAll('style')).toHaveLength(1)
   })
 })

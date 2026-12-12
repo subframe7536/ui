@@ -97,6 +97,37 @@ function resolveFocusTarget(target: PopoverFocusTarget): HTMLElement | boolean |
  * A container for the popover contents.
  * Renders a `<div>` element.
  */
+function isFocusableOutsideTarget(target: EventTarget | null): boolean {
+  if (!isNode(target)) {
+    return false
+  }
+  let current: Node | null = target
+  while (current) {
+    if (current.nodeType === 1) {
+      const element = current as HTMLElement
+      const tag = element.tagName
+      if (
+        (tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') &&
+        !(element as HTMLButtonElement).disabled
+      ) {
+        return true
+      }
+      if (tag === 'A' && element.hasAttribute('href')) {
+        return true
+      }
+      const tabIndexAttr = element.getAttribute('tabindex')
+      if (tabIndexAttr !== null && Number(tabIndexAttr) >= 0) {
+        return true
+      }
+      if (element.isContentEditable) {
+        return true
+      }
+    }
+    current = current.parentNode
+  }
+  return false
+}
+
 export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
   const ctx = usePopoverContext()
   const positioner = usePopoverPositionerContext()
@@ -130,12 +161,14 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
 
   // Focus management (skipped when opened via hover).
   let previouslyFocused: HTMLElement | undefined
+  let dismissedToOutsideFocusable = false
   createEffect(
     () => ({ isOpen: ctx.open(), node: el(), reason: ctx.openReason() }),
     ({ isOpen, node, reason }) => {
       if (!isOpen || !node || reason === REASONS.triggerHover) {
         return
       }
+      dismissedToOutsideFocusable = false
       const doc = node.ownerDocument
       previouslyFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined
 
@@ -149,12 +182,17 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       }
 
       return () => {
+        const skipRestoreForOutsideTarget = dismissedToOutsideFocusable
+        dismissedToOutsideFocusable = false
         const resolvedFinal = resolveFocusTarget(props.finalFocus)
         if (resolvedFinal === false) {
           return
         }
         if (resolvedFinal instanceof HTMLElement) {
           focusWithoutScrolling(resolvedFinal)
+          return
+        }
+        if (skipRestoreForOutsideTarget) {
           return
         }
         const trigger = untrack(ctx.triggerElement)
@@ -178,7 +216,9 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
       isInsideOverlayLayer(ctx.layerEntry, target) || ctx.isInsideAnyTrigger(target),
     createDetails: (reason, event) =>
       ctx.createEventDetails(reason, event, untrack(ctx.triggerElement)),
-    onDismiss: (_reason, _event, details) => {
+    onDismiss: (reason, event, details) => {
+      dismissedToOutsideFocusable =
+        reason === REASONS.outsidePress && isFocusableOutsideTarget(event?.target ?? null)
       ctx.setOpen(false, details)
     },
   })
@@ -203,6 +243,7 @@ export function PopoverPopup(props: PopoverPopupProps): JSX.Element {
 
   const rest = omit(
     props,
+    'id',
     'initialFocus',
     'finalFocus',
     'ref',

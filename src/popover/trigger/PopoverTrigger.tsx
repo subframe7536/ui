@@ -140,8 +140,11 @@ export function PopoverTrigger<Payload = unknown>(
 
   onSettled(() => {
     const ctx = untrack(resolvedCtx)
-    if (ctx && el && !untrack(ctx.open) && !untrack(ctx.triggerElement)) {
-      ctx.setTriggerElement(el)
+    if (ctx && el && !untrack(ctx.triggerElement)) {
+      const activeId = untrack(ctx.activeTriggerId)
+      if (!untrack(ctx.open) || activeId === null || activeId === untrack(triggerId)) {
+        ctx.setTriggerElement(el)
+      }
     }
   })
 
