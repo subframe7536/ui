@@ -1,0 +1,1 @@
+import{Lr as e}from"./DocsLayout-BlMLpYPY.js";var[t,n]=e(`FieldItem`,{defaultValue:{disabled:()=>!1}});export{n as t};
