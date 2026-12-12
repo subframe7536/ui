@@ -2,13 +2,13 @@ import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, flush, untrack } from 'solid-js'
 
 import { createControllableValue } from '../../internals/controllable-value'
-import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { createOverlayChangeEventDetails } from '../../internals/overlay/dismissal'
 import { containsComposed } from '../../internals/overlay/dom'
 import { useOverlayHandle } from '../../internals/overlay/handle'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
+import { createOverlayModalEffects, resolveOverlayPolicy } from '../../internals/overlay/policy'
+import { renderOverlayChildren } from '../../internals/overlay/root-state'
 import { REASONS } from '../../internals/reasons'
 import { createTransitionStatus } from '../../internals/transition-status'
 import { createId } from '../../internals/utils'
@@ -242,20 +242,13 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
     },
   )
 
-  createEffect(
-    () => ({ isOpen: open(), isFullModal: modal() === true, popup: popupElement() }),
-    ({ isOpen, isFullModal, popup }) => {
-      if (!isOpen || !isFullModal || !popup) {
-        return
-      }
-      const releaseScroll = acquireBodyScrollLock(popup)
-      const releaseAria = acquireAriaHideOutside(popup)
-      return () => {
-        releaseAria()
-        releaseScroll()
-      }
-    },
-  )
+  const overlayPolicy = resolveOverlayPolicy({ modal })
+  createOverlayModalEffects({
+    active: open,
+    popupElement,
+    shouldLockScroll: overlayPolicy.shouldLockScroll,
+    shouldAriaHide: overlayPolicy.shouldAriaHide,
+  })
 
   function setOpen(nextOpen: boolean, eventDetails: DialogRootChangeEventDetails) {
     setOpenState(nextOpen, eventDetails)
@@ -370,19 +363,11 @@ export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>): 
 
   useOverlayHandle(() => props.handle, rootAdapter)
 
-  const renderChildren = (): JSX.Element => {
-    const ch = props.children
-    if (typeof ch === 'function') {
-      return (ch as (p: { payload: Payload | undefined }) => JSX.Element)({
-        get payload() {
-          return payload()
-        },
-      })
-    }
-    return ch
-  }
-
-  return <DialogProvider value={contextValue}>{renderChildren()}</DialogProvider>
+  return (
+    <DialogProvider value={contextValue}>
+      {renderOverlayChildren(props.children, payload)}
+    </DialogProvider>
+  )
 }
 
 export namespace DialogRoot {

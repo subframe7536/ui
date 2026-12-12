@@ -1,18 +1,17 @@
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js'
 
-import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { containsComposed } from '../../internals/overlay/dom'
 import { createHoverController } from '../../internals/overlay/hover'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
+import { createOverlayModalEffects, resolveOverlayPolicy } from '../../internals/overlay/policy'
 import {
   calculateRelativePosition,
   getActivationDirection,
 } from '../../internals/overlay/popup-viewport'
 import { createDetachedOverlayRoot } from '../../internals/overlay/root-state'
 import type { Point } from '../../internals/overlay/safe-polygon'
-import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
 import { REASONS } from '../../internals/reasons'
 import type { Align, Side } from '../../internals/types'
 import { createId } from '../../internals/utils'
@@ -226,24 +225,16 @@ export function PopoverRoot<Payload = unknown>(props: PopoverRootProps<Payload>)
     },
   )
 
-  createEffect(
-    () => ({
-      isOpen: open(),
-      isTrueModalNonHover: modal() === true && openReason() !== REASONS.triggerHover,
-      popup: popupElement(),
-    }),
-    ({ isOpen, isTrueModalNonHover, popup }) => {
-      if (!isOpen || !isTrueModalNonHover || !popup) {
-        return
-      }
-      const releaseScroll = acquireBodyScrollLock(popup)
-      const releaseAria = acquireAriaHideOutside(popup)
-      return () => {
-        releaseAria()
-        releaseScroll()
-      }
-    },
-  )
+  const overlayPolicy = resolveOverlayPolicy({
+    modal,
+    suspendModal: () => openReason() === REASONS.triggerHover,
+  })
+  createOverlayModalEffects({
+    active: open,
+    popupElement,
+    shouldLockScroll: overlayPolicy.shouldLockScroll,
+    shouldAriaHide: overlayPolicy.shouldAriaHide,
+  })
 
   function scheduleHoverOpen(
     triggerId: string,
