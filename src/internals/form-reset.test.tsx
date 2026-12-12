@@ -2,8 +2,14 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { Show, createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 
+import { Checkbox } from '../checkbox'
 import { Input } from '../input'
 import { NumberField } from '../number-field'
+import { Radio } from '../radio'
+import { RadioGroup } from '../radio-group'
+import { Rating } from '../rating'
+import { Slider } from '../slider'
+import { Switch } from '../switch'
 import { Textarea } from '../textarea'
 
 import { createFormResetListener } from './form-reset'
@@ -290,5 +296,146 @@ describe('createFormResetListener', () => {
 
     expect(() => render(() => <OrphanControl />)).not.toThrow()
     expect(onReset).not.toHaveBeenCalled()
+  })
+})
+
+describe('unified form-reset contract across controls', () => {
+  it('skips onCheckedChange on form reset when Switch and Checkbox are already at defaultChecked', () => {
+    const onSwitchChange = vi.fn<(...args: Array<any>) => void>()
+    const onCheckboxChange = vi.fn<(...args: Array<any>) => void>()
+
+    render(() => (
+      <form data-testid="form">
+        <Switch.Root
+          name="sw"
+          defaultChecked={true}
+          onCheckedChange={onSwitchChange}
+          data-testid="sw"
+        />
+        <Checkbox.Root
+          name="cb"
+          defaultChecked={false}
+          onCheckedChange={onCheckboxChange}
+          data-testid="cb"
+        />
+      </form>
+    ))
+    flush()
+
+    const form = screen.getByTestId('form') as HTMLFormElement
+    form.reset()
+    flush()
+
+    expect(onSwitchChange).not.toHaveBeenCalled()
+    expect(onCheckboxChange).not.toHaveBeenCalled()
+
+    // Toggle both, then reset -> each fires once with reason 'none'
+    fireEvent.click(screen.getByTestId('sw'))
+    fireEvent.click(screen.getByTestId('cb'))
+    flush()
+    onSwitchChange.mockClear()
+    onCheckboxChange.mockClear()
+
+    form.reset()
+    flush()
+
+    expect(onSwitchChange).toHaveBeenCalledTimes(1)
+    expect(onSwitchChange.mock.calls[0]?.[0]).toBe(true)
+    expect(onSwitchChange.mock.calls[0]?.[1]?.reason).toBe('none')
+
+    expect(onCheckboxChange).toHaveBeenCalledTimes(1)
+    expect(onCheckboxChange.mock.calls[0]?.[0]).toBe(false)
+    expect(onCheckboxChange.mock.calls[0]?.[1]?.reason).toBe('none')
+  })
+
+  it('preserves controlled Switch and Checkbox values in FormData after form.reset()', () => {
+    render(() => (
+      <form data-testid="form">
+        <Switch.Root name="sw" checked={true} value="yes" />
+        <Checkbox.Root name="cb" checked={true} value="accepted" />
+      </form>
+    ))
+    flush()
+
+    const form = screen.getByTestId('form') as HTMLFormElement
+    form.reset()
+    flush()
+
+    const fd = new FormData(form)
+    expect(fd.get('sw')).toBe('yes')
+    expect(fd.get('cb')).toBe('accepted')
+  })
+
+  it('respects canceled reset events across controls', () => {
+    const onSwitchChange = vi.fn<(...args: Array<any>) => void>()
+    const onRadioChange = vi.fn<(...args: Array<any>) => void>()
+    const onRatingChange = vi.fn<(...args: Array<any>) => void>()
+
+    render(() => (
+      <form
+        data-testid="form"
+        onReset={(e) => {
+          e.preventDefault()
+        }}
+      >
+        <Switch.Root
+          name="sw"
+          defaultChecked={false}
+          onCheckedChange={onSwitchChange}
+          data-testid="sw"
+        />
+        <RadioGroup name="rg" defaultValue="a" onValueChange={onRadioChange}>
+          <Radio.Root value="a" data-testid="ra" />
+          <Radio.Root value="b" data-testid="rb" />
+        </RadioGroup>
+        <Rating.Root name="rt" defaultValue={1} onValueChange={onRatingChange}>
+          <Rating.Item index={0} data-testid="rt-1" />
+          <Rating.Item index={2} data-testid="rt-3" />
+        </Rating.Root>
+      </form>
+    ))
+    flush()
+
+    fireEvent.click(screen.getByTestId('sw'))
+    fireEvent.click(screen.getByTestId('rb'))
+    fireEvent.click(screen.getByTestId('rt-3'))
+    flush()
+
+    onSwitchChange.mockClear()
+    onRadioChange.mockClear()
+    onRatingChange.mockClear()
+
+    const form = screen.getByTestId('form') as HTMLFormElement
+    form.reset()
+    flush()
+
+    expect(onSwitchChange).not.toHaveBeenCalled()
+    expect(onRadioChange).not.toHaveBeenCalled()
+    expect(onRatingChange).not.toHaveBeenCalled()
+    expect(screen.getByTestId('sw').getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('rb').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('skips Slider onValueChange on form reset when value is unchanged', () => {
+    const onValueChange = vi.fn<(...args: Array<any>) => void>()
+
+    render(() => (
+      <form data-testid="form">
+        <Slider.Root name="sl" defaultValue={40} onValueChange={onValueChange}>
+          <Slider.Control>
+            <Slider.Track>
+              <Slider.Thumb />
+            </Slider.Track>
+          </Slider.Control>
+        </Slider.Root>
+      </form>
+    ))
+    flush()
+
+    const form = screen.getByTestId('form') as HTMLFormElement
+    form.reset()
+    flush()
+
+    expect(onValueChange).not.toHaveBeenCalled()
   })
 })

@@ -13,11 +13,10 @@ import { useFormContext } from '../../internals/form-context'
 import { createFormResetListener } from '../../internals/form-reset'
 import { HiddenInput } from '../../internals/hidden-input'
 import { createHighlightProjection } from '../../internals/highlight-projection'
-import { acquireAriaHideOutside } from '../../internals/overlay/aria-hide'
 import { compareDomPosition } from '../../internals/overlay/dom'
 import { pushOverlayLayer } from '../../internals/overlay/overlay-stack'
 import type { OverlayStackEntry } from '../../internals/overlay/overlay-stack'
-import { acquireBodyScrollLock } from '../../internals/overlay/scroll-lock'
+import { createOverlayModalEffects, resolveOverlayPolicy } from '../../internals/overlay/policy'
 import { REASONS } from '../../internals/reasons'
 import { createTransitionStatus } from '../../internals/transition-status'
 import type { Align, Side } from '../../internals/types'
@@ -606,20 +605,13 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
     },
   )
 
-  createEffect(
-    () => ({ isOpen: open(), isModal: modal(), popup: popupElement() }),
-    ({ isOpen, isModal, popup }) => {
-      if (!isOpen || !isModal || !popup) {
-        return
-      }
-      const releaseScroll = acquireBodyScrollLock(popup)
-      const releaseAria = acquireAriaHideOutside(popup)
-      return () => {
-        releaseAria()
-        releaseScroll()
-      }
-    },
-  )
+  const overlayPolicy = resolveOverlayPolicy({ modal })
+  createOverlayModalEffects({
+    active: open,
+    popupElement,
+    shouldLockScroll: overlayPolicy.shouldLockScroll,
+    shouldAriaHide: overlayPolicy.shouldAriaHide,
+  })
 
   // oxlint-disable-next-line subf/solid-reactivity -- one-time read during setup; the prop is not expected to change
   if (props.actionsRef) {
@@ -728,13 +720,27 @@ export function SelectRoot<Value = string, Multiple extends boolean | undefined 
   })
 
   createFormResetListener(triggerElement, (event) => {
-    if (props.value !== undefined) {
+    if (untrack(() => props.value !== undefined)) {
       return
     }
-    const defaultVal =
-      props.defaultValue !== undefined ? props.defaultValue : untrack(multiple) ? [] : null
+    const defaultVal = untrack(() =>
+      props.defaultValue !== undefined ? props.defaultValue : untrack(multiple) ? [] : null,
+    )
+    const currentVal = untrack(value)
+    const isUnchanged =
+      Array.isArray(defaultVal) && Array.isArray(currentVal)
+        ? defaultVal.length === currentVal.length &&
+          defaultVal.every((v, i) => itemEquals(v, currentVal[i]))
+        : itemEquals(defaultVal, currentVal)
+    if (isUnchanged) {
+      return
+    }
     const details = createChangeEventDetails(REASONS.none, event)
     setValueState(defaultVal, details)
+    if (details.isCanceled) {
+      event.preventDefault()
+      return
+    }
     field.setDirty(false)
     form.clearErrors(untrack(effectiveName))
   })

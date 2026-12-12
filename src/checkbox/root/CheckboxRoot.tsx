@@ -340,14 +340,21 @@ export function CheckboxRoot(props: CheckboxRootProps): JSX.Element {
 
   let initializedInput: HTMLInputElement | null = null
   createEffect(
-    () => [checked(), computedIndeterminate(), inputElement()] as const,
-    ([isChecked, isIndeterminate, el]) => {
+    () =>
+      [
+        checked(),
+        computedIndeterminate(),
+        inputElement(),
+        controlledChecked() !== undefined,
+      ] as const,
+    ([isChecked, isIndeterminate, el, isControlled]) => {
       if (el) {
         if (initializedInput !== el) {
           initializedInput = el
-          el.defaultChecked = groupContext
-            ? isChecked
-            : Boolean(untrack(() => props.defaultChecked))
+          el.defaultChecked =
+            groupContext || isControlled ? isChecked : Boolean(untrack(() => props.defaultChecked))
+        } else if (isControlled && el.defaultChecked !== isChecked) {
+          el.defaultChecked = isChecked
         }
         if (el.checked !== isChecked) {
           el.checked = isChecked

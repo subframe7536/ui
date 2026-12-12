@@ -153,6 +153,9 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
       return
     }
     const resetValue = untrack(() => props.defaultValue ?? EMPTY_ARRAY)
+    if (areArraysEqual(untrack(value), resetValue)) {
+      return
+    }
     const details = createChangeEventDetails(REASONS.none, event)
     setValue(resetValue, details)
     if (details.isCanceled) {
